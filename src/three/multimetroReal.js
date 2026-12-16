@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { malha, V } from './pecas.js';
 import { POSICOES, ORDEM_CHAVE } from '../logic.js';
+import { Cabo } from './cabo.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const W = 80, D = 150, H = 26;          // corpo
 const DIAL = V(-8, H, 12), R_DIAL = 26; // centro da chave
@@ -49,10 +51,10 @@ function desenharVisor(ctx, Wp, Hp, txt, un) {
 
 export function multimetroReal() {
   const g = new THREE.Group();
-  const corpo = malha(new THREE.BoxGeometry(W, H, D), 0xf2c230);
+  const corpo = malha(new RoundedBoxGeometry(W, H, D, 3, 5), 0xf2c230, { contorno: false });
   corpo.position.y = H / 2; g.add(corpo);
   // borracha de proteção (moldura um pouco maior)
-  const moldura = malha(new THREE.BoxGeometry(W + 6, H - 6, D + 6), 0xe6b21c, { contorno: true }); moldura.position.y = (H - 6) / 2; g.add(moldura);
+  const moldura = malha(new RoundedBoxGeometry(W + 6, H - 6, D + 6, 3, 7), 0xe6b21c, { contorno: false }); moldura.position.y = (H - 6) / 2; g.add(moldura);
 
   const face = canvasTex(480, 900); desenharFace(face.ctx, 480, 900);
   const pFace = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshLambertMaterial({ map: face.t }));
@@ -63,7 +65,7 @@ export function multimetroReal() {
   pLcd.rotation.x = -Math.PI / 2; pLcd.position.set(0, H + 0.12, -51); g.add(pLcd);
 
   // chave giratória: base redonda e alavanca
-  const chave = new THREE.Group(); chave.position.copy(DIAL);
+  const chave = new THREE.Group(); chave.position.copy(DIAL); chave.userData.movel = true;
   const base = malha(new THREE.CylinderGeometry(R_DIAL - 4, R_DIAL - 4, 3, 32), 0xe9b81f); base.position.y = 1.5; chave.add(base);
   const alavanca = malha(new THREE.BoxGeometry(10, 6, 2 * (R_DIAL - 6)), 0xf6c93a); alavanca.position.y = 5; chave.add(alavanca);
   const seta = malha(new THREE.ConeGeometry(2.4, 5, 3), 0x23263a, { contorno: false }); seta.rotation.x = -Math.PI / 2; seta.position.set(0, 8.2, -(R_DIAL - 11)); chave.add(seta);
@@ -98,9 +100,9 @@ export class Ponta {
     const corpo = malha(new THREE.CylinderGeometry(3.6, 3, 70, 14), cor); corpo.position.y = 43; this.caneta.add(corpo);
     const guarda = malha(new THREE.CylinderGeometry(5.2, 5.2, 2.4, 14), cor); guarda.position.y = 12; this.caneta.add(guarda);
     const agulha = malha(new THREE.CylinderGeometry(0.9, 0.3, 12, 8), 0xd9dce2, { contorno: false }); agulha.position.y = 5; this.caneta.add(agulha);
+    this.banana.userData.movel = true; this.caneta.userData.movel = true;
     pai.add(this.banana, this.caneta);
-    this.cabo = null;
-    this.matCabo = new THREE.MeshLambertMaterial({ color: cor });
+    this.cabo = new Cabo(pai, cor, 1.4, 30);
     this.plug = V(0, 0, 0); this.ponta = V(0, 0, 0); this.incl = V(0.35, 1, 0.45).normalize();
   }
   // plug: onde está a ponta do pino banana; ponta: onde a agulha encosta
@@ -112,10 +114,6 @@ export class Ponta {
     const topo = ponta.clone().addScaledVector(this.incl, 80);
     const meio = plug.clone().lerp(topo, 0.5); meio.y = Math.max(plug.y, topo.y) - 10;
     const sobe = plug.clone().add(V(0, 26, 0));
-    const curva = new THREE.CatmullRomCurve3([sobe, sobe.clone().lerp(meio, 0.5).add(V(0, 10, 0)), meio, topo]);
-    if (this.cabo) { this.pai.remove(this.cabo); this.cabo.geometry.dispose(); }
-    this.cabo = new THREE.Mesh(new THREE.TubeGeometry(curva, 36, 1.4, 6), this.matCabo);
-    this.cabo.castShadow = true;
-    this.pai.add(this.cabo);
+    this.cabo.definir([sobe, sobe.clone().lerp(meio, 0.5).add(V(0, 10, 0)), meio, topo]);
   }
 }

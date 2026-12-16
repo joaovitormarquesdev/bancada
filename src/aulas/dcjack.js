@@ -1,7 +1,8 @@
 // Aula: testar a entrada de energia (DC jack) do ThinkPad T480 com o multímetro.
 // Cada passo descreve o estado final da bancada; a troca de passo anima do estado atual até ele.
 import * as THREE from 'three';
-import { t480, carregadorLenovo } from '../three/t480.js';
+import { t480, carregadorUSBC } from '../three/t480.js';
+import { Cabo } from '../three/cabo.js';
 import { multimetroReal, Ponta, BORNES } from '../three/multimetroReal.js';
 import { fio, V } from '../three/pecas.js';
 import { etiqueta } from '../three/cena.js';
@@ -9,21 +10,22 @@ import { leitura } from '../logic.js';
 
 const MM = V(250, 0, 40);                 // onde o multímetro fica na mesa
 const CARR = V(-330, 0, -150);            // carregador
-const PORTA_FORA = V(-215, 9, -72);       // plugue antes de encaixar
-const PORTA_DENTRO = V(-181, 9, -72);      // plugue encaixado
+const PORTA_FORA = V(-215, 9, -84);       // plugue antes de encaixar
+const PORTA_DENTRO = V(-175, 9, -84);      // plugue encaixado na USB-C de carga
 
 export const CENARIOS = {
-  normal: { nome: 'Tudo certo', conector: 't480in', depois: 't480out' },
-  cabo: { nome: 'Cabinho do DC-in partido', conector: 'zero', depois: 'zero' },
-  protecao: { nome: 'Energia não passa da proteção', conector: 't480in', depois: 'zero' },
+  normal: { nome: 'Tudo certo', vbus: 't480in', depois: 't480out' },
+  conector: { nome: 'Conector USB-C danificado', vbus: 'zero', depois: 'zero' },
+  negociacao: { nome: 'Negociação USB-C falhou', vbus: 'usbc5', depois: 'usbc5' },
+  protecao: { nome: 'Energia não passa da proteção', vbus: 't480in', depois: 'zero' },
 };
 
 export const PASSOS = [
   {
     titulo: 'Conheça o T480 por baixo',
-    texto: 'O notebook está virado e sem a tampa de baixo. O carregador entra pela lateral esquerda (DC-in) e um cabinho leva a energia até a placa-mãe. Dali ela passa pela proteção de entrada antes de alimentar o resto.',
+    texto: 'O notebook está virado e sem a tampa de baixo. O T480 carrega pela USB-C da lateral esquerda, a que tem o símbolo de energia. A energia entra pelo conector, que é soldado na placa, passa pela proteção de entrada e só então alimenta o resto.',
     foco: [V(-20, 0, 0), 1.35],
-    rotulos: ['dcin', 'batTras', 'batInt', 'ram', 'm2', 'gaiola', 'fan', 'cmos'],
+    rotulos: ['usbc', 'batTras', 'batInt', 'ram', 'm2', 'gaiola', 'fan', 'cmos'],
     estado: {},
   },
   {
@@ -48,7 +50,7 @@ export const PASSOS = [
   },
   {
     titulo: 'Gire a chave para V⎓ 200',
-    texto: 'O carregador do T480 entrega 20 V. Na escala de 20 o limite é 19,99, então 20,1 V estoura e aparece só um "1". A de 200 mostra até 199,9 V com uma casa decimal: é a certa aqui.',
+    texto: 'O carregador USB-C da Lenovo chega a 20 V. Na escala de 20 o limite é 19,99, então 20,1 V estoura e aparece só um "1". A de 200 mostra até 199,9 V com uma casa decimal: é a certa aqui.',
     foco: [MM.clone().add(V(-8, 0, 10)), 2.6],
     estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200' },
   },
@@ -60,23 +62,24 @@ export const PASSOS = [
     estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200', pretaEm: 'terra' },
   },
   {
-    titulo: 'Ligue o carregador',
-    texto: 'Encaixe o plugue no DC-in com o carregador na tomada. A luz do carregador acende. Nada encosta na placa além das pontas.',
-    foco: [V(-190, 0, -80), 2],
-    rotulos: ['dcin'],
+    titulo: 'Ligue o carregador USB-C',
+    texto: 'Encaixe o plugue na USB-C de carga com o carregador na tomada. Um carregador USB-C começa entregando 5 V. Ele só sobe para 20 V depois de conversar com o notebook, pelo chip de negociação que fica perto do conector.',
+    foco: [V(-150, 0, -88), 2.2],
+    rotulos: ['usbc', 'pd'],
     estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200', pretaEm: 'terra', carregador: true },
   },
   {
-    titulo: 'Meça no conector do DC-in',
-    texto: 'Encoste a ponta vermelha no pino positivo do conector, onde o cabinho chega na placa. Perto de 20 V aqui quer dizer que o carregador e o cabinho estão entregando energia.',
-    foco: [V(-130, 0, -64), 2.8],
-    estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200', pretaEm: 'terra', carregador: true, vermelhaEm: 'conector' },
-    medida: 'conector',
+    titulo: 'Meça o VBUS, ao lado do conector',
+    texto: 'Os pinos da USB-C são pequenos demais para a ponta. Por isso se mede no capacitor do VBUS, a linha de energia, logo ao lado do conector. Perto de 20 V: o carregador entregou e a negociação deu certo. 5 V: a energia chega, mas a negociação falhou.',
+    foco: [V(-145, 0, -80), 2.8],
+    rotulos: ['vbus'],
+    estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200', pretaEm: 'terra', carregador: true, vermelhaEm: 'vbus' },
+    medida: 'vbus',
   },
   {
     titulo: 'Meça depois da proteção',
     texto: 'Agora encoste no capacitor logo depois da proteção de entrada. Se os 20 V aparecem aqui também, a energia passou para a placa.',
-    foco: [V(-104, 0, -64), 2.8],
+    foco: [V(-110, 0, -76), 2.8],
     rotulos: ['mosfet'],
     estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200', pretaEm: 'terra', carregador: true, vermelhaEm: 'depois' },
     medida: 'depois',
@@ -92,9 +95,10 @@ export const PASSOS = [
 
 export function conclusao(cenario) {
   return {
-    normal: 'Os 20 V chegam no conector e passam pela proteção. A entrada de energia está boa: se o notebook não liga, o problema está mais à frente (botão power, circuito de carga, placa).',
-    cabo: 'Zero já no conector. O carregador foi testado e funciona, então a energia se perde no caminho: DC-in ou o cabinho dele. No T480 essa peça é trocada sem solda.',
-    protecao: 'Os 20 V chegam no conector, mas somem depois da proteção. A energia entra e para ali: componente da proteção de entrada em curto ou aberto. É reparo de placa.',
+    normal: 'Os 20 V chegam no VBUS e passam pela proteção. A entrada de energia está boa: se o notebook não liga, o problema está mais à frente (botão power, circuito de carga, placa).',
+    conector: 'Zero já no VBUS, com um carregador que funciona. A energia não entra: conector USB-C quebrado, com pino torto ou solda trincada. Olhe o conector com lupa antes de trocar.',
+    negociacao: 'Só 5 V. O carregador entrega, mas não sobe para 20 V porque a negociação falhou. Teste outro carregador e outro cabo USB-C. Se continuar, o suspeito é o chip de negociação ou o próprio conector.',
+    protecao: 'Os 20 V chegam no VBUS, mas somem depois da proteção. A energia entra e para ali: componente da proteção de entrada em curto ou aberto. É reparo de placa.',
   }[cenario];
 }
 
@@ -103,7 +107,7 @@ export function montarAula(cena) {
   const raiz = new THREE.Group();
   const N = t480(); raiz.add(N.objeto);
   const M = multimetroReal(); M.objeto.position.copy(MM); raiz.add(M.objeto);
-  const C = carregadorLenovo(); C.objeto.position.copy(CARR); raiz.add(C.objeto);
+  const C = carregadorUSBC(); C.objeto.position.copy(CARR); raiz.add(C.objeto);
   raiz.add(C.plugue);
   const pontaPreta = new Ponta(0x2b2f36, raiz), pontaVerm = new Ponta(0xc9362a, raiz);
 
@@ -131,8 +135,7 @@ export function montarAula(cena) {
   }
   const lerpV = (a, b, k) => a.clone().lerp(b, k);
   let atual = alvoDe({});
-  let caboCarr = null;
-  const matCarr = new THREE.MeshLambertMaterial({ color: 0x1c1d22 });
+  const caboCarr = new Cabo(raiz, 0x1c1d22, 1.5, 28);
   function aplicar(e) {
     pontaPreta.colocar(e.pretaPlug, e.pretaTip, e.pretaIncl);
     pontaVerm.colocar(e.vermPlug, e.vermTip, e.vermIncl);
@@ -140,14 +143,11 @@ export function montarAula(cena) {
     C.plugue.position.copy(e.plugue);
     N.pecas.batTras.position.z = e.batTras;
     N.pecas.conBat.position.y = e.conBat;
-    const fim = e.plugue.clone().add(V(-26, 0, 0));
-    if (caboCarr) { raiz.remove(caboCarr); caboCarr.geometry.dispose(); }
-    const curva = new THREE.CatmullRomCurve3([CARR.clone().add(V(55, 12, 0)), CARR.clone().add(V(90, 4, 40)), fim.clone().add(V(-40, -4, 10)), fim]);
-    caboCarr = new THREE.Mesh(new THREE.TubeGeometry(curva, 30, 1.6, 6), matCarr);
-    caboCarr.castShadow = true; raiz.add(caboCarr);
+    const fim = e.plugue.clone().add(V(-22, 0, 0));
+    caboCarr.definir([CARR.clone().add(V(50, 12, 0)), CARR.clone().add(V(90, 3, 40)), fim.clone().add(V(-40, -4, 10)), fim]);
   }
   aplicar(atual);
-  cena.definir({ objeto: raiz });
+  cena.definir({ objeto: raiz, congelar: true });
 
   return {
     async irPara(passo, cenario, animar = true) {

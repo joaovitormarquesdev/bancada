@@ -92,6 +92,7 @@ const ALVOS = {
   t480in: { v: 20.12, fonte: true },
   t480out:{ v: 20.05, fonte: true },
   zero:  { v: 0, fonte: true },
+  usbc5: { v: 5.02, fonte: true },
 };
 
 function noVisor(valor, pos) {

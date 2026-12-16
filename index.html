@@ -422,10 +422,10 @@
     <a class="volta" href="#aulas">Voltar para os módulos</a>
     <p class="onde">Módulo 2 · Notebooks · aula com passo a passo animado</p>
     <h1>Testar a entrada de energia do T480</h1>
-    <p class="lead">O carregador está bom e o notebook não dá sinal de vida. Antes de culpar a placa, confira se a energia do carregador chega nela e se passa da entrada. São dez passos, cada um com a sua animação.</p>
+    <p class="lead">O carregador está bom e o notebook não dá sinal de vida. Antes de culpar a placa, confira se a energia chega pela USB-C de carga e se passa da proteção de entrada. São dez passos, cada um com a sua animação.</p>
   </div>
   <div class="lab" id="lab-dc">
-    <div class="lab-topo"><span class="n">Notebook · DC-in</span><span class="t">ThinkPad T480 aberto por baixo</span>
+    <div class="lab-topo"><span class="n">Notebook · USB-C</span><span class="t">ThinkPad T480 aberto por baixo</span>
       <div class="ctl"><button type="button" class="bt claro peq" data-vista="cdc">Vista inicial</button></div></div>
     <div class="lab-cena alta"><div class="cena-host" data-cena="cdc" tabindex="0" role="img" aria-label="ThinkPad T480 aberto por baixo, carregador e multímetro. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
     <div class="passo">
@@ -439,14 +439,15 @@
         <button type="button" class="bt claro" id="dc-rep">Repetir a animação</button>
         <button type="button" class="bt" id="dc-prox">Próximo passo</button>
       </div>
-      <label class="cenario">Defeito simulado<select id="dc-cen"><option value="normal">Nenhum, tudo certo</option><option value="cabo">Cabinho do DC-in partido</option><option value="protecao">Energia não passa da proteção</option></select></label>
+      <label class="cenario">Defeito simulado<select id="dc-cen"><option value="normal">Nenhum, tudo certo</option><option value="conector">Conector USB-C danificado</option><option value="negociacao">Negociação USB-C falhou (fica em 5 V)</option><option value="protecao">Energia não passa da proteção</option></select></label>
     </div>
     <div class="bays" data-bays="dc"></div>
   </div>
   <div class="txt">
     <div class="seguranca"><strong>Segurança</strong>Com o carregador ligado, a placa está energizada. Encoste só as pontas, uma de cada vez, e não deixe a ponta vermelha escorregar para os componentes ao lado: um curto ali queima a placa.</div>
     <h2>Por que medir em dois pontos</h2>
-    <p>A primeira medida, no conector, testa o caminho até a placa: carregador, DC-in e cabinho. A segunda, depois da proteção, testa se a placa deixa a energia entrar. Comparando as duas, você sabe se troca uma peça simples ou se o reparo é na placa.</p>
+    <p>A primeira medida, no VBUS, testa se a energia entrou pelo conector e se a negociação da USB-C subiu a tensão para 20 V. A segunda, depois da proteção, testa se a placa deixa a energia passar. Comparando as duas, você sabe se o problema está no carregador, no conector ou na placa.</p>
+    <p>Em notebooks com plugue redondo ou retangular, o teste é o mesmo, sem a etapa de negociação: o carregador já entrega a tensão da etiqueta.</p>
     <div class="rodape-aula"><a href="#note-2">Antes: testar o carregador</a><a class="bt" href="#note-3">Próxima: sem sinal de vida</a></div>
   </div>
 </article>

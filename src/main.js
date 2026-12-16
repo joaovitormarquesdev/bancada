@@ -68,7 +68,7 @@ function marcarLida(n) {
   try { localStorage.setItem('bancada-lidas', JSON.stringify(lidas)); } catch { /* sem armazenamento */ }
 }
 function desenharLista() {
-  $('#lista-note').innerHTML = `<li><a href="#dcjack"><span class="n">Aula animada</span><h3>Testar a entrada de energia do T480</h3><p>Abrir por baixo, encaixar as pontas, medir no conector e depois da proteção.</p>${lidas.includes('dcjack') ? '<span class="selo">Lida</span>' : '<span class="selo breve">Novo</span>'}</a></li>` + NOTE.map((a, i) => {
+  $('#lista-note').innerHTML = `<li><a href="#dcjack"><span class="n">Aula animada</span><h3>Testar a entrada de energia do T480</h3><p>Abrir por baixo, encaixar as pontas, medir o VBUS da USB-C e depois da proteção.</p>${lidas.includes('dcjack') ? '<span class="selo">Lida</span>' : '<span class="selo breve">Novo</span>'}</a></li>` + NOTE.map((a, i) => {
     const n = i + 1;
     return `<li><a href="#note-${n}"><span class="n">Notebook ${String(n).padStart(2, '0')}</span><h3>${a[0]}</h3><p>${a[1]}</p>${lidas.includes('note-' + n) ? '<span class="selo">Lida</span>' : ''}</a></li>`;
   }).join('');
@@ -464,11 +464,11 @@ const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed'
     $('#dc-prox').textContent = i === total() - 1 ? 'Recomeçar' : 'Próximo passo';
     const L = ctrl ? await ctrl.irPara(p, cenario, animar) : mod.medir(p.estado, cenario);
     const est = p.estado;
-    const ONDE = { terra: 'parafuso de terra', conector: 'conector do DC-in', depois: 'depois da proteção' };
+    const ONDE = { terra: 'parafuso de terra', vbus: 'VBUS ao lado do conector', depois: 'depois da proteção' };
     $('[data-bays="dc"]').innerHTML =
       bay(1, 'Visor', est.chave ? (L.visor === '1' ? 'estouro' : 'ligado') : 'desligado', grande(L.visor || '–', L.un || '') + `<div class="sub">${est.chave === 'v200' ? 'V⎓ 200: até 199,9 V' : 'chave em OFF'}</div>`, est.chave ? '' : 'off') +
       bay(2, 'Pontas', est.preta ? 'encaixadas' : 'soltas', dl([['Preta', est.preta ? 'COM' + (est.pretaEm ? ', ' + ONDE[est.pretaEm] : '') : 'na mesa'], ['Vermelha', est.vermelha ? 'VΩmA' + (est.vermelhaEm ? ', ' + ONDE[est.vermelhaEm] : '') : 'na mesa']]), est.preta ? '' : 'off') +
-      bay(3, 'Bancada', mod.CENARIOS[cenario].nome, dl([['Bateria trás', est.semBatTras ? 'fora' : 'no lugar'], ['Bateria interna', est.semBatInt ? 'desconectada' : 'ligada'], ['Carregador', est.carregador ? '20 V ligado' : 'fora']]), cenario === 'normal' ? '' : 'aviso') +
+      bay(3, 'Bancada', mod.CENARIOS[cenario].nome, dl([['Bateria trás', est.semBatTras ? 'fora' : 'no lugar'], ['Bateria interna', est.semBatInt ? 'desconectada' : 'ligada'], ['Carregador', est.carregador ? 'USB-C ligado' : 'fora']]), cenario === 'normal' ? '' : 'aviso') +
       bay(4, 'Passos', `${i + 1}/${total()}`, `<ol class="lista-passos">${mod.PASSOS.map((q, k) => `<li><button type="button" data-ir="${k}" ${k === i ? 'aria-current="step"' : ''} class="${vistos.has(k) ? 'feito' : ''}"><span>${String(k + 1).padStart(2, '0')}</span>${esc(q.titulo)}</button></li>`).join('')}</ol>`);
     const st = p.medida || p.conclusao ? (L.visor && L.visor !== '0.0' ? 'Chegou energia' : 'Sem energia') : `Passo ${i + 1}`;
     status($('[data-cena="cdc"]'), st, p.medida || p.conclusao ? (L.visor && L.visor !== '0.0' ? 'ok' : 'perigo') : 'aviso');

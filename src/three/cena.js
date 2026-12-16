@@ -17,6 +17,7 @@ export class Cena {
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
     host.appendChild(this.renderer.domElement);
+    if (location.search.includes("info")) window.__r = this.renderer;
 
     this.rotulos = new CSS2DRenderer();
     this.rotulos.domElement.className = 'rotulos';
@@ -100,6 +101,7 @@ export class Cena {
   definir(montagem) {
     limpar(this.grupo);
     this.grupo.add(montagem.objeto);
+    if (montagem.congelar) montagem.objeto.traverse(o => { if (!o.userData.movel && !o.isCSS2DObject) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
     this.fluxos = (montagem.fluxos || []).map(f => criarFluxo(f, this.grupo));
     this.renderer.shadowMap.needsUpdate = true;
     // reenquadra quando o conteúdo muda muito de tamanho (ex.: notebook fechado vira aberto por baixo)
@@ -118,7 +120,7 @@ export class Cena {
   // Animação curta de um passo: `aplicar(k)` recebe 0..1 já suavizado. Com movimento reduzido, pula para o fim.
   tween(dur, aplicar) {
     return new Promise(fim => {
-      if (reduzido || dur <= 0) { aplicar(1); this.pedir(); fim(); return; }
+      if (reduzido || dur <= 0) { aplicar(1); this.renderer.shadowMap.needsUpdate = true; this.pedir(); fim(); return; }
       this.tweens.push({ ini: performance.now(), dur: dur * 1000, aplicar, fim });
       this.pedir();
     });
@@ -154,7 +156,7 @@ export class Cena {
         if (p >= 1) { tw.fim(); return false; }
         return true;
       });
-      this.renderer.shadowMap.needsUpdate = true;
+      if (!this.tweens.length) this.renderer.shadowMap.needsUpdate = true;
     }
     for (const f of this.fluxos) f.posicionar(this.tempo);
     this.renderer.render(this.scene, this.camera);

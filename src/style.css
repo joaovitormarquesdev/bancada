@@ -221,3 +221,25 @@ footer p{margin:0; max-width:46em}
 .mapa-desk li{counter-increment:m; position:relative; padding:14px 0 14px 36px; border-top:1px solid var(--linha)}
 .mapa-desk li::before{content:counter(m); position:absolute; left:0; top:16px; font:600 13px/1.6 var(--mono, monospace); color:var(--suave, #6b6f7a)}
 .mapa-desk li:last-child{border-bottom:1px solid var(--linha)}
+
+/* ilustrações */
+.il{margin:24px 0; padding:16px; background:var(--branco); border:1px solid var(--borda); border-radius:10px}
+.il svg{display:block; width:100%; height:auto; max-height:280px}
+.il figcaption{margin-top:10px; font-size:14px; color:var(--tinta-2)}
+.il text.m, .il-passos text.m{font:500 10px var(--mono); fill:var(--tinta-2)}
+.il text.b, .il-passos text.b{font:700 12px var(--texto); fill:#fff}
+.il text.h, .il-passos text.h{font:600 17px var(--mao); fill:var(--roxo)}
+.il text.tela{font:500 11px var(--mono); fill:#fff}
+.il text.tela.g{font-size:28px} .il text.tela.p{font-size:10px}
+.il-passos{list-style:none; padding:0; margin:24px 0; display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px}
+.il-passos li{position:relative; background:var(--branco); border:1px solid var(--borda); border-radius:10px; padding:12px}
+.il-passos svg{display:block; width:100%; height:auto}
+.il-passos p{margin:8px 0 0; font-size:14px; line-height:1.45}
+.il-passos .n{position:absolute; top:10px; left:10px; width:24px; height:24px; border-radius:50%; background:var(--tinta); color:#fff; font:600 12px/24px var(--mono); text-align:center}
+.grade-pecas{display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:20px; margin-top:28px}
+.peca{background:var(--branco); border:1px solid var(--borda); border-radius:12px; padding:18px; scroll-margin-top:90px}
+.peca .il{margin:0 0 14px; padding:8px; border:0; background:var(--papel)}
+.peca h3{font-size:20px}
+.peca p{font-size:15px}
+.peca .falha{color:var(--tinta-2)}
+.peca a{font-weight:600; font-size:15px}

@@ -1,0 +1,10 @@
+import assert from 'node:assert';
+import { PECAS, FIG, PASSOS } from '../src/ilustra.js';
+const todos = [...PECAS.map(x => [x.id, x.svg()]), ...Object.entries(FIG).map(([k, f]) => [k, f.svg()]), ...Object.entries(PASSOS).flatMap(([k, l]) => l.map(([, d], i) => [k + i, d]))];
+for (const [id, s] of todos) {
+  assert.ok(s.startsWith('<svg') && s.endsWith('</svg>'), id);
+  assert.ok(!/undefined|NaN/.test(s), id + ' tem valor faltando');
+  assert.ok(!/[—–]/.test(s), id + ' tem travessão');
+}
+for (const x of PECAS) for (const k of ['nome', 'texto', 'falha']) assert.ok(!/[—–]/.test(x[k]), x.id + ' ' + k);
+console.log('OK ilustrações', todos.length);

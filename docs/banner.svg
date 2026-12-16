@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420">
+  <defs>
+    <pattern id="grade" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#e6dfcf" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="420" fill="#f6f1e6"/>
+  <rect width="1280" height="420" fill="url(#grade)"/>
+
+  <!-- painel com sombra roxa deslocada -->
+  <rect x="78" y="70" width="1130" height="290" rx="14" fill="#5753c9"/>
+  <rect x="66" y="58" width="1130" height="290" rx="14" fill="#fffdf8" stroke="#23263a" stroke-width="2"/>
+  <line x1="66" y1="104" x2="1196" y2="104" stroke="#ddd5c4" stroke-width="2"/>
+  <text x="92" y="87" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#5753c9">bancada / hardware do dia a dia</text>
+  <circle cx="1150" cy="81" r="6" fill="#3f9b5a"/>
+  <text x="1136" y="87" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#23263a" text-anchor="end">ligado</text>
+
+  <!-- título -->
+  <text x="100" y="210" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="96" font-weight="800" letter-spacing="-4" fill="#23263a">bancada</text>
+  <text x="104" y="258" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" fill="#5d6070">O básico de hardware para quem está começando na TI.</text>
+  <text x="104" y="296" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#5d6070">Notebooks, computadores de mesa e eletrônica, passo a passo e em 3D.</text>
+
+  <!-- multímetro -->
+  <g transform="translate(830 128)">
+    <rect x="0" y="0" width="120" height="196" rx="14" fill="#f2c230" stroke="#23263a" stroke-width="2"/>
+    <rect x="14" y="16" width="92" height="42" rx="4" fill="#c5cfb1" stroke="#23263a" stroke-width="2"/>
+    <text x="98" y="47" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" font-weight="700" fill="#23263a" text-anchor="end">12.08</text>
+    <circle cx="60" cy="106" r="28" fill="#3a3d48" stroke="#23263a" stroke-width="2"/>
+    <rect x="57" y="80" width="6" height="26" rx="3" fill="#fffdf8"/>
+    <circle cx="26" cy="166" r="8" fill="#c9362a" stroke="#23263a" stroke-width="2"/>
+    <circle cx="60" cy="166" r="8" fill="#c9362a" stroke="#23263a" stroke-width="2"/>
+    <circle cx="94" cy="166" r="8" fill="#23263a" stroke="#23263a" stroke-width="2"/>
+  </g>
+  <path d="M890 302 C 900 380, 1010 380, 1030 226" fill="none" stroke="#c9362a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M924 302 C 940 360, 1060 370, 1090 226" fill="none" stroke="#23263a" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- conector de 24 pinos -->
+  <g transform="translate(990 186)">
+    <rect x="-6" y="-6" width="164" height="38" rx="4" fill="#f1efe8" stroke="#23263a" stroke-width="2"/>
+    <g stroke="#23263a" stroke-width="1.2">
+      <rect x="1" y="1" width="10" height="10" fill="#7a4bb0"/><rect x="14" y="1" width="10" height="10" fill="#c8423a"/><rect x="27" y="1" width="10" height="10" fill="#1c1d22"/><rect x="40" y="1" width="10" height="10" fill="#2f9a4e"/><rect x="53" y="1" width="10" height="10" fill="#1c1d22"/><rect x="66" y="1" width="10" height="10" fill="#1c1d22"/><rect x="79" y="1" width="10" height="10" fill="#1c1d22"/><rect x="92" y="1" width="10" height="10" fill="#2a59c9"/><rect x="105" y="1" width="10" height="10" fill="#c8423a"/><rect x="118" y="1" width="10" height="10" fill="#c8423a"/><rect x="131" y="1" width="10" height="10" fill="#e8862a"/><rect x="144" y="1" width="10" height="10" fill="#1c1d22" transform="translate(-3 0)"/>
+      <rect x="1" y="14" width="10" height="10" fill="#e8862a"/><rect x="14" y="14" width="10" height="10" fill="#e8862a"/><rect x="27" y="14" width="10" height="10" fill="#1c1d22"/><rect x="40" y="14" width="10" height="10" fill="#c8423a"/><rect x="53" y="14" width="10" height="10" fill="#1c1d22"/><rect x="66" y="14" width="10" height="10" fill="#c8423a"/><rect x="79" y="14" width="10" height="10" fill="#1c1d22"/><rect x="92" y="14" width="10" height="10" fill="#9aa0aa"/><rect x="105" y="14" width="10" height="10" fill="#7a4bb0"/><rect x="118" y="14" width="10" height="10" fill="#f0c419"/><rect x="131" y="14" width="10" height="10" fill="#f0c419"/><rect x="141" y="14" width="10" height="10" fill="#e8862a"/>
+    </g>
+    <text x="76" y="62" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#5d6070" text-anchor="middle">ATX 24 pinos</text>
+  </g>
+</svg>

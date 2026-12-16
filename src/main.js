@@ -3,6 +3,7 @@ import { criarMultimetro, nomePosicao } from './multimetro.js';
 import { PASSOS as DG, FINS as DG_FIM, INICIO as DG_INICIO } from './diagnostico.js';
 import { desenharFluxo } from './fluxograma.js';
 
+import { montarIlustracoes } from './ilustra.js';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -517,6 +518,8 @@ for (const host of $$('[data-animada]')) {
   q('select').addEventListener('input', e => { cenario = e.target.value; ir(i, false); });
   q('.bays').addEventListener('click', e => { const bt = e.target.closest('[data-ir]'); if (bt) ir(+bt.dataset.ir); });
 }
+
+montarIlustracoes();
 
 // ---------- rotas ----------
 function rota() {

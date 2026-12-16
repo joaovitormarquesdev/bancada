@@ -24,6 +24,7 @@
       <a href="#inicio" data-nav="inicio">Começo</a>
       <a href="#aulas" data-nav="aulas">Trilhas</a>
       <a href="#note-1" data-nav="note">Diagnóstico</a>
+      <a href="#pecas" data-nav="pecas">Peças</a>
       <a href="#glossario" data-nav="glossario">Glossário</a>
     </nav>
   </div>
@@ -37,7 +38,7 @@
   <div class="wrap">
     <div class="hero">
       <h1><span>Manutenção de computadores</span> <span>entendendo o que</span> <span>acontece por dentro</span></h1>
-      <p>Diagnóstico de notebook passo a passo, com bancadas em 3D para testar carregador, memória e tela. E as aulas de eletrônica básica para entender o que o multímetro está medindo.</p>
+      <p>Diagnóstico de notebooks e computadores de mesa passo a passo, com bancadas em 3D, as peças do dia a dia desenhadas e as aulas de eletrônica básica para entender o que o multímetro está medindo.</p>
       <div class="acoes">
         <a class="bt" href="#note-1">Diagnosticar um notebook</a>
         <a class="bt claro" href="#aulas">Ver as trilhas</a>
@@ -483,8 +484,10 @@
     <p>Ligue outro aparelho na mesma tomada. Filtro de linha e estabilizador também queimam, então teste o PC direto na parede. Troque o cabo de força por outro, de preferência de um monitor que esteja funcionando.</p>
     <h2>A chave atrás da fonte</h2>
     <p>Muitas fontes têm uma chave I/O atrás, e ela desliga com um esbarrão. Fontes antigas podem ter também a chave seletora 127/220 V. Se ela estiver em 220 numa tomada de 127, a fonte não liga. O contrário, 127 numa tomada de 220, queima a fonte.</p>
+    <figure data-il="chaveFonte"></figure>
     <h2>Abra e olhe</h2>
     <p>Com o PC fora da tomada, tire a lateral e olhe com uma lanterna. Procure capacitor estufado na placa-mãe, marca de queimado, parafuso solto embaixo da placa e cabo desencaixado. Confira os dois conectores de energia da placa: o grande de 24 pinos e o de 4 ou 8 pinos perto do processador. Sem o segundo, a placa recebe energia mas o processador não.</p>
+    <figure data-il="eps"></figure>
     <h2>Poeira</h2>
     <p>Poeira grossa no cooler e na fonte não impede o PC de ligar, mas explica desligamentos. Anote, porque isso volta na <a href="#desk-8">aula de desligamento</a>.</p>
     <div class="rodape-aula"><a href="#desk-1">Anterior</a><a class="bt" href="#fonteatx">Próxima: testar a fonte</a></div>
@@ -500,6 +503,7 @@
   <div data-animada="fonteatx"></div>
   <div class="txt">
     <div class="seguranca"><strong>Segurança</strong>Meça só pelo conector, com as pontas entrando por trás ao lado dos fios. Nunca abra a fonte: os capacitores de entrada guardam tensão da rede por minutos depois de desligar.</div>
+    <figure data-il="pinagem"></figure>
     <h2>Por que o jumper</h2>
     <p>A fonte ATX fica em espera enquanto o fio verde estiver solto. Quando você aperta o botão do gabinete, a placa-mãe liga o verde ao terra e a fonte parte. O clipe faz o papel da placa e deixa você testar a fonte sozinha.</p>
     <h2>Testador de fonte</h2>
@@ -517,6 +521,7 @@
     <p class="lead">A fonte passou no teste e o PC continua morto. Sobram o botão do gabinete, a placa-mãe e o processador.</p>
     <h2>O botão do gabinete</h2>
     <p>O botão chega na placa por dois fios finos, no conjunto de pinos do painel frontal, geralmente marcado PWR_SW ou PWR. Tire esses dois fios e encoste uma chave de fenda nos dois pinos por um instante. Se o PC liga, o defeito está no botão ou no fio dele.</p>
+    <ol data-passos="power"></ol>
     <h2>Monte o mínimo</h2>
     <p>Desligue tudo que não é necessário para ligar: SSD, HD, leitor, placas extras, USBs da frente e todas as memórias menos uma. Deixe placa-mãe, processador com cooler, uma memória e a fonte. Se ligar assim, vá devolvendo uma peça por vez até achar a que derruba o resto.</p>
     <h2>Curto na placa</h2>
@@ -534,10 +539,13 @@
     <p class="lead">As ventoinhas giram, as luzes acendem e o monitor diz que não há sinal. Aqui a causa costuma ser simples, mas a ordem dos testes importa.</p>
     <h2>O cabo está na saída certa?</h2>
     <p>Com placa de vídeo instalada, o cabo do monitor vai na placa de vídeo, nas saídas de baixo do gabinete. As saídas da placa-mãe ficam desativadas na maioria dos casos. Confira também a entrada escolhida no próprio monitor, HDMI ou DisplayPort.</p>
+    <figure data-il="saidas"></figure>
     <h2>Memória</h2>
     <p>Memória mal encaixada é a causa mais comum de tela preta. Tire os pentes, limpe os contatos dourados com borracha branca e encaixe até as travas fecharem sozinhas. Teste com um pente só, em cada slot, e depois com cada pente.</p>
+    <ol data-passos="memoria"></ol>
     <h2>Limpar a CMOS</h2>
     <p>Uma configuração errada na BIOS, como um overclock de memória, pode impedir o vídeo de aparecer. Com o PC fora da tomada, tire a bateria redonda da placa por um minuto, ou use o jumper CLR_CMOS se a placa tiver. A BIOS volta ao padrão.</p>
+    <ol data-passos="cmos"></ol>
     <h2>Placa de vídeo</h2>
     <p>Se o processador tem vídeo integrado, tire a placa de vídeo e ligue o monitor na placa-mãe. Se aparecer imagem, a suspeita passa para a placa de vídeo ou para os cabos de energia de 6 ou 8 pinos dela.</p>
     <p>Placas mais novas têm luzes de diagnóstico perto do conector de 24 pinos, marcadas CPU, DRAM, VGA e BOOT. A luz que fica acesa aponta onde o teste parou.</p>
@@ -552,6 +560,7 @@
     <p class="lead">Ao ligar, a placa-mãe faz uma checagem rápida chamada POST. Quando algo falha antes de existir imagem, ela avisa pelo speaker, um alto-falante pequeno ligado à placa.</p>
     <h2>Tem speaker?</h2>
     <p>Muitos gabinetes vêm sem speaker. Ele é uma pecinha preta, ligada em quatro pinos da placa marcados SPEAKER ou SPK, e custa pouco. Vale ter um na bancada só para diagnóstico.</p>
+    <figure data-il="speaker"></figure>
     <h2>Os códigos mudam com o fabricante da BIOS</h2>
     <p>Um bipe curto quase sempre quer dizer que o POST passou. O resto depende da BIOS. Na AMI, bipes longos repetidos costumam indicar memória. Na Award e na Phoenix, a sequência é outra. Procure o manual da placa-mãe pelo modelo, que está escrito na própria placa, entre os slots.</p>
     <h2>Silêncio também é resposta</h2>
@@ -567,8 +576,10 @@
     <p class="lead">Aparece o logo da placa-mãe e depois uma mensagem de que não há sistema, ou a tela fica presa. Antes de reinstalar qualquer coisa, entre na BIOS.</p>
     <h2>O disco aparece?</h2>
     <p>Aperte Del ou F2 logo ao ligar para entrar na BIOS. Procure a lista de discos ou a ordem de boot. Se o SSD não aparece, o problema é físico: cabo SATA, cabo de energia do disco ou o próprio SSD. Troque o cabo SATA e a porta na placa antes de condenar o disco.</p>
+    <figure data-il="sata"></figure>
     <h2>A ordem de boot</h2>
     <p>Um pendrive esquecido na USB ou uma ordem de boot trocada depois de limpar a CMOS faz o PC procurar o sistema no lugar errado. Coloque o SSD do sistema, ou o Windows Boot Manager, em primeiro.</p>
+    <figure data-il="bios"></figure>
     <h2>UEFI e modo legado</h2>
     <p>O Windows instalado em UEFI não inicia se a BIOS estiver em modo legado, que algumas placas chamam de CSM. Isso costuma acontecer depois de limpar a CMOS. Volte a opção para UEFI e tente de novo.</p>
     <h2>O disco aparece e mesmo assim não inicia</h2>
@@ -584,6 +595,7 @@
     <p class="lead">A tela azul é o Windows parando porque algo deu errado demais para continuar. Ela mostra um código de parada, e é esse código que diz por onde começar.</p>
     <h2>Anote o código</h2>
     <p>O código aparece em letras maiúsculas, como MEMORY_MANAGEMENT ou CRITICAL_PROCESS_DIED. Tire uma foto da tela. Se o PC reinicia rápido demais, desative a reinicialização automática nas configurações avançadas do sistema.</p>
+    <figure data-il="telaAzul"></figure>
     <h2>Peça ou software?</h2>
     <p>Telas azuis que acontecem em momentos aleatórios, com códigos diferentes a cada vez, apontam para peça: memória, disco ou temperatura. Telas que acontecem sempre na mesma ação, como abrir um jogo ou plugar um aparelho, apontam para driver.</p>
     <h2>Testes que ajudam</h2>
@@ -599,6 +611,7 @@
     <p class="lead">O PC funciona e, do nada, apaga como se tivessem tirado da tomada. Os dois suspeitos principais são temperatura e fonte.</p>
     <h2>Temperatura</h2>
     <p>Processador quente demais faz a placa cortar a energia para se proteger. Veja a temperatura na BIOS ou com um programa como o HWMonitor. Em repouso, a maioria dos processadores fica abaixo de 50 °C. Se passar de 90 °C em uso, limpe o cooler, confira se ele está bem preso e troque a pasta térmica.</p>
+    <ol data-passos="pasta"></ol>
     <h2>Fonte</h2>
     <p>Se o PC apaga quando você abre um jogo ou um programa pesado, a fonte pode não aguentar a carga. Meça os 12 V com o PC em uso, pelo conector de 24 pinos, e compare com a <a href="#fonteatx">faixa da norma</a>. Tensão caindo abaixo de 11,40 V sob carga é sinal de fonte fraca.</p>
     <h2>Energia da tomada</h2>
@@ -668,6 +681,7 @@
     <p class="lead">Metade dos notebooks "mortos" que chegam na bancada têm o carregador ruim. Com o multímetro amarelo você descobre isso em um minuto.</p>
     <h2>O que diz a etiqueta</h2>
     <p>Todo carregador tem a saída escrita na etiqueta, como OUTPUT 19V ⎓ 3.42A. O número em volts é a tensão que ele deve entregar no plugue. A maioria dos notebooks usa entre 19 e 20 V.</p>
+    <figure data-il="carregador"></figure>
     <p>O desenho com o círculo e os sinais de + e − mostra a polaridade. No plugue redondo comum, o centro é o positivo e a parte de fora é o negativo.</p>
     <h2>Como medir</h2>
     <ol>
@@ -713,8 +727,10 @@
     <p>Bateria em curto puxa toda a energia e o notebook não liga. Com ele desligado e fora da tomada, tire a bateria (ou desconecte o cabo dela na placa, nos modelos de bateria interna). Segure o power por 30 segundos para descarregar o que sobrou e ligue só no carregador.</p>
     <h2>Conector de carga (DC jack)</h2>
     <p>O plugue do carregador entra no DC jack. Com o tempo ele folga e a solda pode trincar. Desconfie dele quando o notebook só carrega com o cabo numa certa posição, ou quando a luz de carga apaga se você mexe no plugue. A <a href="#dcjack">aula animada da entrada de energia</a> mostra onde medir para ter certeza.</p>
+    <figure data-il="dcjack"></figure>
     <h2>Botão power</h2>
     <p>Em muitos notebooks o botão fica numa plaquinha à parte, ligada por cabo flat. Se a trava do conector abriu ou o cabo rachou, o notebook fica com cara de placa morta. Na <a href="#power">aula animada do botão power</a> você testa a plaquinha fora do notebook.</p>
+    <figure data-il="flat"></figure>
   </div>
   <div class="lab">
     <div class="lab-topo"><span class="n">Notebook 03</span><span class="t">Bateria e conector de carga</span>
@@ -799,6 +815,14 @@
 </article>
 
 <!-- ============ GLOSSÁRIO ============ -->
+<section data-rota="pecas" class="aula" hidden>
+  <div class="wrap">
+    <a class="volta" href="#aulas">Voltar para os módulos</a>
+    <h1>Peças do dia a dia</h1>
+    <p class="lead">As peças e os conectores que aparecem toda semana na bancada. Para cada uma: como reconhecer, o que costuma falhar e a aula onde ela é testada.</p>
+    <div class="grade-pecas" id="grade-pecas"></div>
+  </div>
+</section>
 <section data-rota="glossario" class="aula" hidden>
   <div class="txt">
     <h1>Glossário</h1>

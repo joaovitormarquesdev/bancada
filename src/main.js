@@ -1,10 +1,18 @@
 import { ohm, resistorLed, proximoE12, serie, paralelo, fmt, leitura, POSICOES } from './logic.js';
 import { criarMultimetro, nomePosicao } from './multimetro.js';
+import { PASSOS as DG, FINS as DG_FIM, INICIO as DG_INICIO } from './diagnostico.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const NOTE = [
+  ['Diagnóstico guiado', 'Uma pergunta por vez, do teste mais barato ao mais difícil.'],
+  ['Testar o carregador', 'Multímetro no plugue: centro positivo, perto de 19 V.'],
+  ['Sem sinal de vida', 'Bateria, conector de carga e botão power.'],
+  ['Liga, mas não dá imagem', 'Monitor externo, cabo flat, luz de fundo e memória.'],
+  ['O Windows não carrega', 'Disco na BIOS, modo de boot, tela azul e temperatura.'],
+];
 const AULAS = [
   ['Tensão, corrente e resistência', 'O que cada grandeza quer dizer e por que o circuito precisa estar fechado.'],
   ['Lei de Ohm', 'A conta que liga as três grandezas, com uma calculadora na bancada.'],
@@ -21,6 +29,9 @@ const VIDEOS = {
   3: [['FVboQL03Ww8', 'Calcule o resistor para qualquer LED', 'WR Kits']],
   4: [['2q_Acg3WLpc', 'Revisão: Resistores em Série e Paralelo (exercícios resolvidos e teoria)', 'DaLuz Aulas']],
   5: [['zLUQmFZnJac', 'Como usar o multímetro (Atualizado)', 'Bruno Cerqueira']],
+  n1: [['Iy_bvXkxPVo', 'Acer Nitro 5 não liga, mas acende LED: diagnóstico passo a passo', 'drinfohouse']],
+  n2: [['BZ2inqKq77g', 'Como usar um multímetro para testar fontes de notebook', 'Dicas e Tutoriais Legais']],
+  n4: [['aV5R7Uy22BE', 'Notebook liga a luz mas não acende a tela (5 soluções)', 'Flash Manutenção']],
 };
 
 // ---------- mini player ----------
@@ -56,6 +67,10 @@ function marcarLida(n) {
   try { localStorage.setItem('bancada-lidas', JSON.stringify(lidas)); } catch { /* sem armazenamento */ }
 }
 function desenharLista() {
+  $('#lista-note').innerHTML = NOTE.map((a, i) => {
+    const n = i + 1;
+    return `<li><a href="#note-${n}"><span class="n">Notebook ${String(n).padStart(2, '0')}</span><h3>${a[0]}</h3><p>${a[1]}</p>${lidas.includes('note-' + n) ? '<span class="selo">Lida</span>' : ''}</a></li>`;
+  }).join('');
   $('#lista-aulas').innerHTML = AULAS.map((a, i) => {
     const n = i + 1;
     return `<li><a href="#aula-${n}"><span class="n">Aula ${String(n).padStart(2, '0')}</span><h3>${a[0]}</h3><p>${a[1]}</p>${lidas.includes(n) ? '<span class="selo">Lida</span>' : ''}</a></li>`;
@@ -64,7 +79,7 @@ function desenharLista() {
 
 // ---------- painéis de dados (bays) ----------
 function bay(n, titulo, pill, corpo, nivelPill = '') {
-  return `<section class="bay"><header><span>${String(n).padStart(2, '0')} · ${titulo}</span>${pill ? `<span class="pill ${nivelPill}">${pill}</span>` : ''}</header>${corpo}</section>`;
+  return `<section class="bay"><div class="bh"><span>${String(n).padStart(2, '0')} · ${titulo}</span>${pill ? `<span class="pill ${nivelPill}">${pill}</span>` : ''}</div>${corpo}</section>`;
 }
 const grande = (v, un) => `<div class="grande">${v}<small>${un}</small></div>`;
 const numUn = txt => { const m = String(txt).match(/^(-?[\d,]+|--)\s*(.*)$/); return m ? [m[1], m[2]] : [txt, '']; };
@@ -81,7 +96,7 @@ function status(host, txt, nivel = 'ok') { const el = $('.status', host.closest(
 const bancadas = {};
 const ativas = new Map();
 let carregar3d = null;
-const modulo3d = () => (carregar3d ||= Promise.all([import('./three/cena.js'), import('./three/cenas.js')]).then(([c, s]) => ({ Cena: c.Cena, ...s })));
+const modulo3d = () => (carregar3d ||= Promise.all([import('./three/cena.js'), import('./three/cenas.js'), import('./three/cenasNote.js')]).then(([c, s, n]) => ({ Cena: c.Cena, ...s, ...n })));
 
 function registrar(id, montar) {
   const b = { id, montar, cena: null, estado: null };
@@ -112,15 +127,14 @@ const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed'
 
 // ---------- destaque da página inicial ----------
 {
-  const b = registrar('c-hero', 'cenaLed');
-  const mA = (9 - 2) / 470 * 1000;
-  b.atualizar({ v: 9, r: 470, vf: 2, cor: 0xd8342a });
+  const b = registrar('c-hero', 'cenaNotebook');
+  b.atualizar({ tampa: 'aberta', tela: 'windows', led: true, carregador: true });
   $('[data-bays="hero"]').innerHTML =
-    bay(1, 'Energia', 'bateria', grande('9,0', 'V') + '<div class="sub">bateria de 9 V</div>') +
-    bay(2, 'LED', 'aceso', `<div class="led"><i style="background:#d8342a"></i>LED vermelho</div>${dl([['Vf', '≈ 2,0 V'], ['Corrente', fmt(mA / 1000, 'A')]])}`) +
-    bay(3, 'Resistor', '470 Ω', grande('7,0', 'V') + `<div class="sub">sobra no resistor · ${fmt(7 * mA / 1000, 'W')}</div>`) +
-    bay(4, 'Como ler', '', '<ul class="passos"><li class="feito">Corrente sai do +</li><li class="feito">Passa pelo resistor</li><li class="feito">Acende o LED</li><li class="feito">Volta pelo −</li></ul>');
-  status($('[data-cena="c-hero"]'), 'LED aceso');
+    bay(1, 'Carregador', 'ok', grande('19,6', 'V') + '<div class="sub">etiqueta: 19 V ⎓ 3,42 A</div>') +
+    bay(2, 'Notebook', 'ligado', dl([['LED', 'aceso'], ['Tela', 'imagem ok'], ['Sistema', 'Windows carregou']])) +
+    bay(3, 'Roteiro', '15 perguntas', dl([['Começa', 'sinal de vida?'], ['Termina', 'qual peça testar']])) +
+    bay(4, 'Ordem', '', '<ul class="passos"><li class="feito">Tomada e cabo</li><li class="feito">Carregador</li><li class="feito">Bateria e conector</li><li>Imagem e memória</li><li>Disco e boot</li></ul>');
+  status($('[data-cena="c-hero"]'), 'Ligado');
 }
 
 // ---------- Aula 1 ----------
@@ -305,6 +319,118 @@ const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed'
   atualizar();
 }
 
+// ---------- Notebook 01: diagnóstico guiado ----------
+{
+  const b = registrar('cn1', 'cenaNotebook');
+  let caminho = [DG_INICIO];
+  const NIVEL = { ok: 'ok', aviso: 'aviso', perigo: 'perigo' };
+  function mostrar() {
+    const id = caminho[caminho.length - 1], p = DG[id], f = DG_FIM[id];
+    const caixa = $('#dg-pergunta');
+    if (p) {
+      caixa.innerHTML = `<p style="font:500 13px var(--mono);color:var(--roxo);margin:0">Pergunta ${caminho.length}</p><h3 style="font-size:24px;margin:6px 0 8px">${esc(p.pergunta)}</h3><p style="margin:0;color:var(--tinta-2)">${esc(p.ajuda)}</p>`;
+    } else {
+      caixa.innerHTML = `<p style="font:500 13px var(--mono);color:var(--roxo);margin:0">Conclusão</p><h3 style="font-size:24px;margin:6px 0 8px">${esc(f.titulo)}</h3><p style="margin:0">${esc(f.texto)}</p>${f.aula ? `<p style="margin:10px 0 0"><a href="#${f.aula}">Abrir a aula que ajuda neste teste</a></p>` : ''}`;
+    }
+    $('#dg-sim').hidden = $('#dg-nao').hidden = !p;
+    $('#dg-voltar').disabled = caminho.length < 2;
+    const hist = caminho.slice(0, -1).map((k, i) => `<li class="feito">${esc(DG[k].pergunta.replace(/\?.*$/, '?'))} ${caminho[i + 1] === DG[k].sim ? 'Sim' : 'Não'}</li>`).join('');
+    $('[data-bays="n1"]').innerHTML =
+      bay(1, 'Situação', p ? 'investigando' : 'conclusão', grande(String(caminho.length - (p ? 0 : 1)), caminho.length === 2 && !p ? 'resposta' : 'respostas') + `<div class="sub">${p ? 'responda para avançar' : esc(f.titulo)}</div>`, p ? 'aviso' : NIVEL[f.nivel]) +
+      bay(2, 'Caminho', '', `<ul class="passos">${hist || '<li>Nenhuma resposta ainda</li>'}</ul>`) +
+      bay(3, 'Bancada', '', dl([['Carregador', (p || f).cena.carregador ? 'ligado' : '-'], ['Tela', { off: 'preta', windows: 'Windows', bios: 'BIOS', azul: 'tela azul', logo: 'logo', fraca: 'imagem fraca' }[(p || f).cena.tela] || '-'], ['Aberto', (p || f).cena.base === 'aberta' ? 'sim, por baixo' : 'não']]));
+    status($('[data-cena="cn1"]'), p ? 'Pergunta ' + caminho.length : f.titulo, p ? 'aviso' : f.nivel);
+    b.atualizar((p || f).cena);
+  }
+  const responder = r => { const p = DG[caminho[caminho.length - 1]]; if (p) { caminho.push(p[r]); mostrar(); } };
+  $('#dg-sim').addEventListener('click', () => responder('sim'));
+  $('#dg-nao').addEventListener('click', () => responder('nao'));
+  $('#dg-voltar').addEventListener('click', () => { if (caminho.length > 1) { caminho.pop(); mostrar(); } });
+  $('#dg-recomecar').addEventListener('click', () => { caminho = [DG_INICIO]; mostrar(); });
+  mostrar();
+}
+
+// ---------- Notebook 02: carregador ----------
+{
+  const b = registrar('cn2', 'cenaCarregador');
+  let pos = 'off', jack = 'v', invertido = false; const feitos = new Set();
+  const PASSOS = [['v20', 'Chave em V⎓ 20'], ['mediu', 'Ler perto de 19 V'], ['inv', 'Ver o sinal de menos'], ['ruim', 'Testar um carregador ruim']];
+  const mm = criarMultimetro($('#mm2-host'), p => { pos = p; atualizar(); });
+  function atualizar() {
+    const alvo = $('#n2-alvo').value;
+    const L = leitura({ pos, alvo, jack, invertido, fusivel: true });
+    if (pos === 'v20') feitos.add('v20');
+    if (alvo === 'p4' && L.nivel === 'ok' && /^19/.test(L.visor)) feitos.add('mediu');
+    if (/^-/.test(L.visor)) feitos.add('inv');
+    if (alvo === 'p4ruim' && ['v20', 'v200'].includes(pos)) feitos.add('ruim');
+    mm.mostrar({ pos, visor: L.visor, un: L.un, bip: L.bip, jack, fusivel: true });
+    let nota = (pos === 'off' ? 'Gire a chave para começar. ' : 'Chave em ' + nomePosicao(pos) + '. ') + L.nota;
+    if (alvo === 'p4ruim' && pos.startsWith('v') && L.nivel === 'ok') nota = 'Chave em ' + nomePosicao(pos) + '. Zero volt na saída: o carregador está com defeito, ou o cabo dele partiu. Teste outro carregador antes de abrir o notebook.';
+    const al = $('#n2-nota'); al.textContent = nota; al.className = 'alerta ' + (L.nivel === 'perigo' ? '' : L.nivel);
+    $('[data-bays="n2"]').innerHTML =
+      bay(1, 'Visor', L.nivel === 'ok' ? 'ok' : L.nivel === 'aviso' ? 'confira' : 'curto', grande(L.visor || '–', L.un) + '<div class="sub">etiqueta: 19 V ⎓ 3,42 A</div>', L.nivel === 'ok' ? '' : L.nivel) +
+      bay(2, 'Carregador', alvo === 'p4' ? 'LED aceso' : 'LED apagado', dl([['Saída', alvo === 'p4' ? '19,6 V sem carga' : '0 V'], ['Centro', 'positivo (+)'], ['Fora', 'negativo (−)']]), alvo === 'p4' ? '' : 'perigo') +
+      bay(3, 'Pontas', invertido ? 'invertidas' : 'normal', dl([['Vermelha', (jack === 'a10' ? '10A' : 'VΩmA') + (invertido ? ', fora' : ', centro')], ['Preta', 'COM' + (invertido ? ', centro' : ', fora')]]), jack === 'a10' ? 'perigo' : '') +
+      passos(PASSOS, feitos);
+    status($('[data-cena="cn2"]'), L.nivel === 'perigo' ? 'Curto-circuito' : alvo === 'p4ruim' ? 'Carregador sem saída' : L.nivel === 'ok' && L.visor ? 'Leitura ok' : 'Confira a ligação', L.nivel === 'ok' && alvo === 'p4' ? 'ok' : L.nivel === 'perigo' ? 'perigo' : 'aviso');
+    b.atualizar({ alvo, jack, visor: L.visor, invertido });
+  }
+  $('#n2-alvo').addEventListener('input', atualizar);
+  $('#n2-inv').addEventListener('click', e => { invertido = alternar(e.currentTarget, 'Desinverter as pontas', 'Inverter as pontas'); atualizar(); });
+  $$('[data-jack2]').forEach(bt => bt.addEventListener('click', () => { jack = bt.dataset.jack2; $$('[data-jack2]').forEach(x => x.setAttribute('aria-pressed', x === bt)); atualizar(); }));
+  atualizar();
+}
+
+// ---------- Notebook 03 a 05: estados do notebook ----------
+{
+  const b3 = registrar('cn3', 'cenaNotebook');
+  let bat = false, aberto = false;
+  const at3 = () => {
+    const est = aberto ? { base: 'aberta', destaque: 'bateria' } : { tampa: 'aberta', tela: bat ? 'windows' : 'off', led: bat, carregador: true, bateriaFora: bat };
+    $('[data-bays="n3"]').innerHTML =
+      bay(1, 'Bateria', bat ? 'fora' : 'no lugar', dl([['Teste', 'ligar só no carregador'], ['Resultado', bat ? 'ligou: a bateria era o problema' : 'sem sinal']]), bat ? '' : 'aviso') +
+      bay(2, 'Conector de carga', 'DC jack', dl([['Sinal', 'folga, mau contato'], ['Troca', 'conector ou cabinho']])) +
+      bay(3, 'Botão power', 'placa à parte', dl([['Teste', 'diodo: perto de zero'], ['Cuidado', 'cabo flat solto']]));
+    status($('[data-cena="cn3"]'), bat ? 'Ligou sem a bateria' : 'Sem sinal de vida', bat ? 'ok' : 'aviso');
+    b3.atualizar(est);
+  };
+  $('#n3-bat').addEventListener('click', e => { bat = alternar(e.currentTarget, 'Pôr a bateria de volta', 'Tirar a bateria'); at3(); });
+  $('#n3-abrir').addEventListener('click', e => { aberto = alternar(e.currentTarget, 'Fechar', 'Abrir por baixo'); at3(); });
+  at3();
+
+  const b4 = registrar('cn4', 'cenaNotebook');
+  let mon = false, img = false, ram = false;
+  const at4 = () => {
+    const est = ram ? { base: 'aberta', destaque: 'ram' } : { tampa: 'aberta', tela: mon && img ? 'fraca' : 'off', led: true, carregador: true, monitor: mon, monitorImagem: img };
+    const conclusao = !mon ? 'Ligue o monitor externo' : img ? 'Defeito na tela, cabo flat ou luz de fundo' : 'Vá para a memória e a BIOS';
+    $('[data-bays="n4"]').innerHTML =
+      bay(1, 'Tela do notebook', 'preta', dl([['LED', 'aceso'], ['Lanterna', mon && img ? 'imagem fraca: luz de fundo' : 'nada']]), 'aviso') +
+      bay(2, 'Monitor externo', mon ? (img ? 'com imagem' : 'sem imagem') : 'desligado', dl([['Cabo', 'HDMI'], ['Mostra', mon ? (img ? 'área de trabalho' : 'nada') : '-']]), mon && !img ? 'perigo' : mon ? '' : 'off') +
+      bay(3, 'Conclusão', '', `<div class="sub" style="font-size:13px;color:var(--tinta)">${conclusao}</div>`);
+    status($('[data-cena="cn4"]'), conclusao, mon && img ? 'ok' : 'aviso');
+    b4.atualizar(est);
+  };
+  $('#n4-mon').addEventListener('click', e => { mon = alternar(e.currentTarget, 'Desligar monitor externo', 'Ligar monitor externo'); at4(); });
+  $('#n4-img').addEventListener('click', e => { img = alternar(e.currentTarget, 'Monitor sem imagem', 'Monitor mostra imagem'); at4(); });
+  $('#n4-ram').addEventListener('click', e => { ram = alternar(e.currentTarget, 'Fechar', 'Abrir e ver a memória'); at4(); });
+  at4();
+
+  const b5 = registrar('cn5', 'cenaNotebook');
+  const TEXTO5 = { logo: 'Para no logo: confira se o disco aparece na BIOS.', bios: 'Na BIOS: disco listado, boot em UEFI, SATA em AHCI, Windows Boot Manager primeiro.', azul: 'Tela azul: teste o disco (SMART) e a memória antes de reinstalar.', ssd: 'SSD: encaixe firme e parafuso no lugar. Teste em outro PC com case USB.', fan: 'Ventoinha: poeira e pasta térmica seca derrubam o notebook quando ele esquenta.' };
+  const at5 = k => {
+    const est = k === 'ssd' || k === 'fan' ? { base: 'aberta', destaque: k } : { tampa: 'aberta', tela: k, led: true, carregador: true };
+    $$('[data-tela]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tela === k));
+    $('[data-bays="n5"]').innerHTML =
+      bay(1, 'Sintoma', { logo: 'logo', bios: 'BIOS', azul: 'tela azul', ssd: 'disco', fan: 'calor' }[k], `<div class="sub" style="font-size:13px;color:var(--tinta)">${TEXTO5[k]}</div>`) +
+      bay(2, 'BIOS', 'F2 · Del · F10', dl([['Modo', 'UEFI'], ['SATA', 'AHCI'], ['1º boot', 'Windows Boot Manager']])) +
+      bay(3, 'Antes de formatar', 'backup', dl([['Pergunte', 'arquivos do cliente'], ['Teste', 'SMART e memória']]), 'aviso');
+    status($('[data-cena="cn5"]'), { logo: 'Para no logo', bios: 'BIOS', azul: 'Tela azul', ssd: 'Conferir o SSD', fan: 'Temperatura' }[k], k === 'azul' ? 'perigo' : 'aviso');
+    b5.atualizar(est);
+  };
+  $$('[data-tela]').forEach(x => x.addEventListener('click', () => at5(x.dataset.tela)));
+  at5('logo');
+}
+
 // ---------- rotas ----------
 function rota() {
   let h = location.hash.slice(1);
@@ -314,15 +440,16 @@ function rota() {
   if (!alvo) { if (!document.getElementById(h)) location.hash = '#inicio'; return; }
   const mudou = alvo.hidden;
   $$('[data-rota]').forEach(s => { s.hidden = s !== alvo; });
-  const atual = h.startsWith('aula-') || ancoraHome ? 'aulas' : h;
+  const atual = h.startsWith('note-') ? 'note' : h.startsWith('aula-') || ancoraHome ? 'aulas' : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const m = h.match(/^aula-(\d)$/);
   if (m) marcarLida(+m[1]);
+  if (/^note-\d$/.test(h)) marcarLida(h);
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }
   if (ancoraHome) $('#aulas').scrollIntoView(); else window.scrollTo(0, 0);
   if (h !== 'inicio' && !ancoraHome) $('#conteudo').focus({ preventScroll: true });
-  document.title = h === 'inicio' || ancoraHome ? 'Bancada: eletrônica e informática na prática' : (alvo.querySelector('h1')?.textContent || 'Bancada') + ' | Bancada';
+  document.title = h === 'inicio' || ancoraHome ? 'Bancada: manutenção de computadores na prática' : (alvo.querySelector('h1')?.textContent || 'Bancada') + ' | Bancada';
 }
 window.addEventListener('hashchange', rota);
 rota();

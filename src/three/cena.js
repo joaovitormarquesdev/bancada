@@ -84,14 +84,14 @@ export class Cena {
       this.controles.target.copy(this.alvo);
       this.camera.zoom = 1;
     }
-    const r = this.raio * 0.78;
+    const r = this.raio * 0.84;
     const a = this.aspecto;
     Object.assign(this.camera, a > 1 ? { left: -r * a, right: r * a, top: r, bottom: -r } : { left: -r, right: r, top: r / a, bottom: -r / a });
     this.camera.updateProjectionMatrix();
     this.controles.update();
   }
 
-  resetar() { this.ajustado = false; this.enquadrar(); this.pedir(); }
+  resetar() { this.ajustado = false; this.enquadrar(); this.renderer.shadowMap.needsUpdate = true; this.pedir(); }
 
   pausar(p) { this.pausado = p; this.pedir(); }
 
@@ -101,6 +101,10 @@ export class Cena {
     this.grupo.add(montagem.objeto);
     this.fluxos = (montagem.fluxos || []).map(f => criarFluxo(f, this.grupo));
     this.renderer.shadowMap.needsUpdate = true;
+    // reenquadra quando o conteúdo muda muito de tamanho (ex.: notebook fechado vira aberto por baixo)
+    const tam = new THREE.Box3().setFromObject(montagem.objeto).getSize(new THREE.Vector3()).length();
+    if (this.tamanho && (tam / this.tamanho > 1.25 || this.tamanho / tam > 1.25)) this.ajustado = false;
+    this.tamanho = tam;
     if (!this.ajustado) this.enquadrar();
     this.pedir();
   }

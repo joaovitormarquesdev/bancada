@@ -64,8 +64,8 @@ nav.menu a:hover, nav.menu a[aria-current="page"]{color:var(--tinta)}
 .trilha h3{font-size:19px}
 .trilha p{margin:4px 0 0; color:var(--tinta-2); font-size:15px}
 .trilha .breve h3{color:var(--tinta-2)}
-.aviso{max-width:46em; background:var(--branco); border:1px solid var(--borda); border-left:4px solid var(--vermelho); border-radius:8px; padding:14px 18px; margin:28px 0}
-.aviso strong{display:block; font-size:16px}
+.seguranca{max-width:46em; background:var(--branco); border:1px solid var(--borda); border-left:4px solid var(--vermelho); border-radius:8px; padding:14px 18px; margin:28px 0}
+.seguranca strong{display:block; font-size:16px}
 
 /* laboratório */
 .lab{position:relative; background:var(--branco); border:1px solid var(--borda); border-radius:12px; box-shadow:10px 10px 0 var(--roxo); margin:28px 10px 36px 0; overflow:hidden}
@@ -104,7 +104,7 @@ input[type=number],select{width:100%; font:inherit; font-size:16px; padding:9px 
 /* painéis de dados ao vivo */
 .bays{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; padding:12px; background:#efe9dc; border-top:1px solid var(--linha)}
 .bay{background:var(--branco); border:1.3px solid var(--tinta); border-radius:8px; padding:10px 12px 12px; font-size:13px}
-.bay header{display:flex; justify-content:space-between; align-items:center; gap:8px; font:600 10.5px var(--mono); text-transform:uppercase; letter-spacing:.03em}
+.bay .bh{display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; font:600 10.5px var(--mono); text-transform:uppercase; letter-spacing:.03em}
 .bay .pill{font:600 10px var(--mono); text-transform:uppercase; padding:1px 7px; border:1.2px solid var(--tinta); border-radius:999px; background:#bfe3c6}
 .bay .pill.aviso{background:var(--amarelo)} .bay .pill.perigo{background:#f3b3aa} .bay .pill.off{background:#e4ddcd}
 .bay .grande{font:600 30px/1.1 var(--mono); letter-spacing:-.02em; margin:10px 0 2px}

@@ -22,7 +22,8 @@
     </a>
     <nav class="menu" aria-label="Principal">
       <a href="#inicio" data-nav="inicio">Começo</a>
-      <a href="#aulas" data-nav="aulas">Aulas</a>
+      <a href="#aulas" data-nav="aulas">Trilhas</a>
+      <a href="#note-1" data-nav="note">Diagnóstico</a>
       <a href="#glossario" data-nav="glossario">Glossário</a>
     </nav>
   </div>
@@ -35,11 +36,11 @@
 <section data-rota="inicio">
   <div class="wrap">
     <div class="hero">
-      <h1><span>Aprenda eletrônica</span> <span>montando o circuito</span> <span>antes da protoboard</span></h1>
-      <p>Cada aula explica um conceito e traz uma bancada para mexer. Você muda a tensão, troca o resistor, inverte o LED e vê o que acontece com a corrente.</p>
+      <h1><span>Manutenção de computadores</span> <span>entendendo o que</span> <span>acontece por dentro</span></h1>
+      <p>Diagnóstico de notebook passo a passo, com bancadas em 3D para testar carregador, memória e tela. E as aulas de eletrônica básica para entender o que o multímetro está medindo.</p>
       <div class="acoes">
-        <a class="bt" href="#aula-1">Começar pela aula 1</a>
-        <a class="bt claro" href="#aulas">Ver as aulas</a>
+        <a class="bt" href="#note-1">Diagnosticar um notebook</a>
+        <a class="bt claro" href="#aulas">Ver as trilhas</a>
       </div>
     </div>
 
@@ -48,35 +49,39 @@
     </div>
     <div class="lab" id="lab-hero">
       <div class="lab-topo">
-        <span class="n">Aula 03</span><span class="t">LED e resistor: acenda sem queimar</span>
+        <span class="n">Notebook 01</span><span class="t">Diagnóstico guiado: o notebook não liga</span>
         <div class="ctl">
           <button type="button" class="icone" data-pausa="c-hero" aria-label="Pausar a corrente"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg></button>
-          <a class="bt peq" href="#aula-3">Abrir a aula</a>
+          <a class="bt peq" href="#note-1">Começar o diagnóstico</a>
         </div>
       </div>
-      <div class="lab-cena"><div class="cena-host" data-cena="c-hero" tabindex="0" role="img" aria-label="Bancada 3D com bateria, resistor e LED. Arraste ou use as setas para girar."></div><span class="status" id="st-hero">LED aceso</span><span class="girar">Arraste para girar</span></div>
+      <div class="lab-cena"><div class="cena-host" data-cena="c-hero" tabindex="0" role="img" aria-label="Notebook em 3D ligado no carregador. Arraste ou use as setas para girar."></div><span class="status" id="st-hero">Ligado</span><span class="girar">Arraste para girar</span></div>
       <div class="bays" data-bays="hero"></div>
     </div>
   </div>
 
   <div class="wrap bloco" id="aulas">
-    <h2>Aulas</h2>
-    <p>Estão em ordem. Cada uma usa o que veio antes.</p>
+    <h2>Manutenção de notebooks</h2>
+    <p>Para quem está começando na bancada: do "não liga" ao "não carrega o Windows", com um roteiro de diagnóstico e testes práticos.</p>
+    <ul class="cards" id="lista-note"></ul>
+    <h2 style="margin-top:48px">Fundamentos de eletrônica</h2>
+    <p>O que acontece por baixo dos panos: tensão, corrente, resistor, LED e multímetro. Base para diagnosticar com segurança.</p>
     <ul class="cards" id="lista-aulas"></ul>
   </div>
 
   <div class="wrap bloco">
     <h2>A trilha</h2>
-    <p>A primeira etapa de eletrônica está pronta. A trilha de informática vem em seguida.</p>
+    <p>O foco é manutenção de computadores. A eletrônica entra como base para entender e diagnosticar.</p>
     <ol class="trilha">
-      <li><span class="n">Etapa 1</span><div><h3>Eletrônica do zero</h3><p>Tensão, corrente, Lei de Ohm, LED, série e paralelo, multímetro. Cinco aulas.</p></div></li>
-      <li class="breve"><span class="n">Informática</span><div><h3>Manutenção de computadores</h3><p>Testar fonte ATX, diagnosticar PC que não liga, crimpar cabo de rede, montar e desmontar. Próxima etapa.</p></div></li>
+      <li><span class="n">Eletrônica</span><div><h3>Eletrônica do zero</h3><p>Tensão, corrente, Lei de Ohm, LED, série e paralelo, multímetro. Cinco aulas.</p></div></li>
+      <li><span class="n">Notebooks</span><div><h3>Manutenção de notebooks</h3><p>Diagnóstico guiado, carregador, sem sinal de vida, sem imagem e problemas de boot. Pronto.</p></div></li>
+      <li class="breve"><span class="n">Desktops</span><div><h3>Manutenção de PCs de mesa</h3><p>Testar fonte ATX, PC que não liga, montar e desmontar, cabo de rede. Próxima etapa.</p></div></li>
       <li class="breve"><span class="n">Etapa 2</span><div><h3>Componentes do dia a dia</h3><p>Capacitor, diodo, transistor e botão. Em breve.</p></div></li>
       <li class="breve"><span class="n">Etapa 3</span><div><h3>Arduino e ESP32</h3><p>Ler um botão, piscar um LED, ler um sensor. Em breve.</p></div></li>
       <li class="breve"><span class="n">Etapa 4</span><div><h3>Motores e sensores</h3><p>Servo, motor DC com driver, sensor ultrassônico. Em breve.</p></div></li>
       <li class="breve"><span class="n">Etapa 5</span><div><h3>Projeto completo</h3><p>Montar, soldar e documentar um projeto seu. Em breve.</p></div></li>
     </ol>
-    <div class="aviso">
+    <div class="seguranca">
       <strong>Antes de montar qualquer coisa</strong>
       Nesta trilha a energia vem de pilhas, de uma bateria de 9 V ou da porta USB (5 V). A tomada da parede fica de fora: 127 V e 220 V podem matar. Se algo esquentar, cheirar a queimado ou estalar, desconecte a fonte antes de mexer.
     </div>
@@ -121,7 +126,7 @@
   <p class="legenda"><b>Bancada 01.</b> Mais tensão empurra mais corrente; mais resistência segura.</p>
 
   <div class="txt">
-    <div class="aviso"><strong>Segurança</strong>A bateria de 9 V não dá choque que você sinta. O perigo é ligar o polo positivo direto no negativo: isso é um curto-circuito, a corrente dispara e a bateria esquenta. Sempre deixe algum componente entre os polos.</div>
+    <div class="seguranca"><strong>Segurança</strong>A bateria de 9 V não dá choque que você sinta. O perigo é ligar o polo positivo direto no negativo: isso é um curto-circuito, a corrente dispara e a bateria esquenta. Sempre deixe algum componente entre os polos.</div>
 
     <h2>Confira</h2>
     <details><summary>Se você dobrar a tensão e manter o resistor, o que acontece com a corrente?</summary><p>Dobra também. Tensão e corrente andam juntas quando a resistência não muda.</p></details>
@@ -250,7 +255,7 @@
   <p class="legenda"><b>Bancada 03.</b> O resistor segura a corrente. Troque por um fio e veja o que acontece com o LED.</p>
 
   <div class="txt">
-    <div class="aviso"><strong>Segurança</strong>LED direto na bateria queima em segundos e o corpo pode trincar. Se o resistor ficar quente ao toque, a potência passou do ponto: troque por um valor maior.</div>
+    <div class="seguranca"><strong>Segurança</strong>LED direto na bateria queima em segundos e o corpo pode trincar. Se o resistor ficar quente ao toque, a potência passou do ponto: troque por um valor maior.</div>
 
     <h2>Montando na protoboard</h2>
     <ol>
@@ -394,7 +399,7 @@
       <li>Resistência e continuidade só com o circuito desligado.</li>
       <li>Terminou de medir corrente, volte a ponta vermelha para o VΩmA na mesma hora.</li>
     </ol>
-    <div class="aviso"><strong>Segurança</strong>Na escala de corrente o multímetro é quase um fio. Encostar as pontas nos polos da bateria nessa posição é um curto: na escala de mA o fusível interno queima, e na de 10 A a bateria esquenta. Multímetro barato, sem categoria CAT impressa, não deve ser usado na tomada.</div>
+    <div class="seguranca"><strong>Segurança</strong>Na escala de corrente o multímetro é quase um fio. Encostar as pontas nos polos da bateria nessa posição é um curto: na escala de mA o fusível interno queima, e na de 10 A a bateria esquenta. Multímetro barato, sem categoria CAT impressa, não deve ser usado na tomada.</div>
 
     <h2>Confira</h2>
     <details><summary>Qual escala usar para ver se uma bateria de 9 V está boa?</summary><p>V⎓ 20. A de 2000m mostra "1" porque 9 V passa do limite, e a de 200 mostra só uma casa decimal.</p></details>
@@ -407,6 +412,180 @@
     <h2>Peças</h2>
     <ul class="pecas"><li>1 multímetro digital simples</li><li>O circuito do LED da aula 3</li><li>Resistores variados para medir</li></ul>
     <div class="rodape-aula"><a href="#aula-4">Anterior: série e paralelo</a><a class="bt" href="#aulas">Voltar para as aulas</a></div>
+  </div>
+</article>
+
+
+<article data-rota="note-1" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para as trilhas</a>
+    <p class="onde">Notebook 01 de 05</p>
+    <h1>Diagnóstico guiado</h1>
+    <p class="lead">Responda uma pergunta por vez. Cada resposta leva ao próximo teste, sempre do mais simples e barato para o mais difícil.</p>
+    <h2>Antes de abrir qualquer coisa</h2>
+    <p>Quem está começando costuma abrir o notebook cedo demais. A ordem certa é a do custo: primeiro a tomada e o carregador, depois a bateria, depois o que exige chave de fenda. Assim você não desmonta um notebook que só estava com o carregador ruim.</p>
+    <p>Anote o que o cliente relatou e o que você viu. "Não liga" pode querer dizer sem nenhum sinal, liga sem imagem ou liga e desliga, e cada um tem um caminho diferente.</p>
+  </div>
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Notebook 01</span><span class="t">Responda e veja o próximo teste</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn1">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="cn1" tabindex="0" role="img" aria-label="Notebook em 3D mostrando o teste da pergunta atual. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl">
+      <div id="dg-pergunta"></div>
+      <div class="acoes-lab">
+        <button type="button" class="bt" id="dg-sim">Sim</button>
+        <button type="button" class="bt claro" id="dg-nao">Não</button>
+        <button type="button" class="bt claro peq" id="dg-voltar">Voltar uma pergunta</button>
+        <button type="button" class="bt claro peq" id="dg-recomecar">Recomeçar</button>
+      </div>
+    </div>
+    <div class="bays" data-bays="n1"></div>
+  </div>
+  <div class="txt">
+    <div class="seguranca"><strong>Segurança</strong>Antes de abrir, desligue o notebook, tire o carregador e desconecte a bateria. Bateria estufada não se aperta nem se fura: separe e descarte em ponto de coleta.</div>
+    <h2>De onde veio este roteiro</h2>
+    <p>É a sequência que técnicos de bancada usam no dia a dia, escrita com as minhas palavras e simplificada para quem está começando. Diagnóstico de placa-mãe fica para a trilha avançada.</p>
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="n1"></div>
+    <div class="rodape-aula"><span></span><a class="bt" href="#note-2">Próxima: testar o carregador</a></div>
+  </div>
+</article>
+
+<article data-rota="note-2" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para as trilhas</a>
+    <p class="onde">Notebook 02 de 05</p>
+    <h1>Testar o carregador</h1>
+    <p class="lead">Metade dos notebooks "mortos" que chegam na bancada têm o carregador ruim. Com o multímetro amarelo você descobre isso em um minuto.</p>
+    <h2>O que diz a etiqueta</h2>
+    <p>Todo carregador tem a saída escrita na etiqueta, como OUTPUT 19V ⎓ 3.42A. O número em volts é a tensão que ele deve entregar no plugue. A maioria dos notebooks usa entre 19 e 20 V.</p>
+    <p>O desenho com o círculo e os sinais de + e − mostra a polaridade. No plugue redondo comum, o centro é o positivo e a parte de fora é o negativo.</p>
+    <h2>Como medir</h2>
+    <ol>
+      <li>Ligue o carregador na tomada, sem o notebook.</li>
+      <li>Chave em V⎓ 20 (a de 20 V cobre até 19,99, então serve para 19 V).</li>
+      <li>Ponta vermelha no borne VΩmA e encostada dentro do furo do plugue. Ponta preta no COM e encostada na parte de fora.</li>
+      <li>O visor deve mostrar perto do valor da etiqueta. Um pouco acima, como 19,6, é normal sem carga.</li>
+    </ol>
+  </div>
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Notebook 02</span><span class="t">Plugue do carregador no multímetro</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn2">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="cn2" tabindex="0" role="img" aria-label="Carregador de notebook com o plugue medido pelo multímetro amarelo. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+    <div class="multi" style="border-top:1px solid var(--linha)"><div class="frente"><div id="mm2-host"></div></div>
+      <div class="lab-ctl" style="border-top:0">
+        <label>Carregador<select id="n2-alvo"><option value="p4">Carregador bom</option><option value="p4ruim">Carregador com defeito</option></select></label>
+        <div class="acoes-lab">
+          <button type="button" class="bt claro peq" id="n2-inv" aria-pressed="false">Inverter as pontas</button>
+          <div class="seg" role="group" aria-label="Borne da ponta vermelha"><button type="button" data-jack2="v" aria-pressed="true">VΩmA</button><button type="button" data-jack2="a10" aria-pressed="false">10A</button></div>
+        </div>
+        <p class="alerta ok" id="n2-nota" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="bays" data-bays="n2"></div>
+  </div>
+  <div class="txt">
+    <div class="seguranca"><strong>Segurança</strong>Não meça o carregador com a ponta vermelha no borne 10A: é curto direto na saída dele. E não abra o carregador ligado na tomada: dentro dele tem tensão da rede.</div>
+    <h2>Quando a luz do carregador apaga</h2>
+    <p>Se o LED do carregador acende sozinho, mas apaga quando você liga no notebook, o carregador está se protegendo de um curto. O problema costuma estar no notebook: bateria, conector de carga ou algo na placa. Tente sem a bateria antes de culpar o carregador.</p>
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="n2"></div>
+    <div class="rodape-aula"><a href="#note-1">Anterior</a><a class="bt" href="#note-3">Próxima: sem sinal de vida</a></div>
+  </div>
+</article>
+
+<article data-rota="note-3" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para as trilhas</a>
+    <p class="onde">Notebook 03 de 05</p>
+    <h1>Sem sinal de vida</h1>
+    <p class="lead">O carregador está bom e o notebook não reage. Agora entram a bateria, o conector de carga e o botão power.</p>
+    <h2>Tire a bateria</h2>
+    <p>Bateria em curto puxa toda a energia e o notebook não liga. Com ele desligado e fora da tomada, tire a bateria (ou desconecte o cabo dela na placa, nos modelos de bateria interna). Segure o power por 30 segundos para descarregar o que sobrou e ligue só no carregador.</p>
+    <h2>Conector de carga (DC jack)</h2>
+    <p>É onde o plugue encaixa. Com o uso ele folga, e a solda na placa pode trincar. Sinais típicos: só carrega com o cabo em certa posição, faz mau contato, ou a luz de carga pisca. Em muitos modelos o conector vem em um cabinho separado, mais fácil de trocar.</p>
+    <h2>Botão power</h2>
+    <p>Muitos notebooks têm o botão em uma placa pequena ligada por cabo flat. Cabo solto parece placa-mãe morta. Teste o botão com o multímetro na posição de diodo (o visor vai perto de zero quando aperta).</p>
+  </div>
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Notebook 03</span><span class="t">Bateria e conector de carga</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn3">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="cn3" tabindex="0" role="img" aria-label="Notebook em 3D com bateria e conector de carga. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl"><div class="acoes-lab">
+      <button type="button" class="bt claro peq" id="n3-bat" aria-pressed="false">Tirar a bateria</button>
+      <button type="button" class="bt claro peq" id="n3-abrir" aria-pressed="false">Abrir por baixo</button>
+    </div></div>
+    <div class="bays" data-bays="n3"></div>
+  </div>
+  <div class="txt">
+    <div class="seguranca"><strong>Segurança</strong>Dar um toque nos dois pinos do power com uma chave é um teste que técnicos usam, mas um deslize encosta em outro ponto da placa. Faça só quando tiver certeza do ponto.</div>
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="n3"></div>
+    <div class="rodape-aula"><a href="#note-2">Anterior</a><a class="bt" href="#note-4">Próxima: liga sem imagem</a></div>
+  </div>
+</article>
+
+<article data-rota="note-4" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para as trilhas</a>
+    <p class="onde">Notebook 04 de 05</p>
+    <h1>Liga, mas não dá imagem</h1>
+    <p class="lead">O LED acende e a ventoinha gira, mas a tela fica preta. O primeiro teste separa tela de placa.</p>
+    <h2>Monitor externo primeiro</h2>
+    <p>Ligue um monitor ou TV pelo HDMI. Se aparecer imagem lá, o notebook está funcionando e o defeito está na tela: cabo flat, luz de fundo ou o próprio painel. Com uma lanterna bem perto da tela, às vezes dá para ver a imagem fraca: isso indica luz de fundo apagada.</p>
+    <h2>Sem imagem em lugar nenhum</h2>
+    <p>Aí entra a memória. Desligue, tire carregador e bateria, remova os pentes, limpe os contatos com borracha branca e álcool isopropílico e teste um pente por vez em cada slot. Depois resete a BIOS. A luz do Caps Lock ajuda: se ela acende e apaga quando você aperta, o sistema chegou a rodar algo.</p>
+  </div>
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Notebook 04</span><span class="t">Monitor externo e memória</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn4">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="cn4" tabindex="0" role="img" aria-label="Notebook em 3D com monitor externo e memórias. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl"><div class="acoes-lab">
+      <button type="button" class="bt claro peq" id="n4-mon" aria-pressed="false">Ligar monitor externo</button>
+      <button type="button" class="bt claro peq" id="n4-img" aria-pressed="false">Monitor mostra imagem</button>
+      <button type="button" class="bt claro peq" id="n4-ram" aria-pressed="false">Abrir e ver a memória</button>
+    </div></div>
+    <div class="bays" data-bays="n4"></div>
+  </div>
+  <div class="txt">
+    <div class="seguranca"><strong>Segurança</strong>Memória e placa não gostam de eletricidade estática. Toque em uma parte metálica sem pintura antes de mexer e segure os pentes pelas bordas.</div>
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="n4"></div>
+    <div class="rodape-aula"><a href="#note-3">Anterior</a><a class="bt" href="#note-5">Próxima: não carrega o Windows</a></div>
+  </div>
+</article>
+
+<article data-rota="note-5" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para as trilhas</a>
+    <p class="onde">Notebook 05 de 05</p>
+    <h1>Dá imagem, mas o Windows não carrega</h1>
+    <p class="lead">A tela acende, aparece o logo e para por aí, reinicia ou dá tela azul.</p>
+    <h2>O disco aparece na BIOS?</h2>
+    <p>Entre na BIOS ao ligar (normalmente F2, Del ou F10) e procure o SSD ou HD. Se ele não aparece, o problema é físico: encaixe, cabo, adaptador ou o próprio disco. Teste em outro computador com um case USB.</p>
+    <h2>Configuração de boot</h2>
+    <p>Se o disco aparece, confira o modo de boot (UEFI na maioria dos notebooks recentes), o SATA em AHCI e a ordem: Windows Boot Manager primeiro. Um reset de BIOS muda essas opções e o Windows some.</p>
+    <h2>Tela azul e desligamentos</h2>
+    <p>Tela azul recorrente costuma vir do disco, da memória ou de um driver. Desligar sozinho com o notebook quente é temperatura: ventoinha suja e pasta térmica seca.</p>
+  </div>
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Notebook 05</span><span class="t">BIOS, tela azul e temperatura</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn5">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="cn5" tabindex="0" role="img" aria-label="Notebook em 3D mostrando a BIOS ou uma tela azul. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl"><div class="seg" role="group" aria-label="O que a tela mostra">
+      <button type="button" data-tela="logo" aria-pressed="true">Para no logo</button>
+      <button type="button" data-tela="bios" aria-pressed="false">Entrar na BIOS</button>
+      <button type="button" data-tela="azul" aria-pressed="false">Tela azul</button>
+      <button type="button" data-tela="ssd" aria-pressed="false">Abrir: SSD</button>
+      <button type="button" data-tela="fan" aria-pressed="false">Abrir: ventoinha</button>
+    </div></div>
+    <div class="bays" data-bays="n5"></div>
+  </div>
+  <div class="txt">
+    <div class="seguranca"><strong>Antes de formatar</strong>Pergunte sobre os arquivos do cliente. Formatar sem backup apaga fotos e documentos que ninguém vai recuperar depois.</div>
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="n5"></div>
+    <div class="rodape-aula"><a href="#note-4">Anterior</a><a class="bt" href="#aulas">Ver as trilhas</a></div>
   </div>
 </article>
 

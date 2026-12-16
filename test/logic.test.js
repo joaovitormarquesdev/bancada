@@ -39,4 +39,17 @@ assert.ok(M({ pos: 'diodo', alvo: 'fio' }).bip);
 assert.strictEqual(M({ pos: 'diodo', alvo: 'r10k' }).visor, '1');
 assert.strictEqual(M({ pos: 'hfe', alvo: 'fio' }).nivel, 'aviso');
 assert.strictEqual(M({ pos: 'off', alvo: 'bat9' }).visor, '');
+// carregador de notebook (plugue P4)
+assert.strictEqual(M({ pos: 'v20', alvo: 'p4' }).visor, '19.62');
+assert.strictEqual(M({ pos: 'v200', alvo: 'p4' }).visor, '19.6');
+assert.strictEqual(M({ pos: 'v20', alvo: 'p4', invertido: true }).visor, '-19.62');
+assert.strictEqual(M({ pos: 'v20', alvo: 'p4ruim' }).visor, '0.00');
 console.log('OK');
+
+// roteiro de diagnóstico: todo caminho leva a um passo ou a um fim existente
+import { PASSOS, FINS, INICIO } from '../src/diagnostico.js';
+assert.ok(PASSOS[INICIO]);
+for (const [id, p] of Object.entries(PASSOS)) for (const k of ['sim', 'nao']) assert.ok(PASSOS[p[k]] || FINS[p[k]], `${id}.${k} -> ${p[k]}`);
+const alcancados = new Set(); (function anda(id) { if (alcancados.has(id)) return; alcancados.add(id); const p = PASSOS[id]; if (p) { anda(p.sim); anda(p.nao); } })(INICIO);
+for (const id of [...Object.keys(PASSOS), ...Object.keys(FINS)]) assert.ok(alcancados.has(id), 'inalcançável: ' + id);
+console.log('OK diagnóstico');

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bancada: eletrônica do zero</title>
+<meta name="claude:search" content="Site de estudo de eletrônica básica com aulas escritas e bancadas 3D interativas: tensão e corrente, Lei de Ohm, LED e resistor, série e paralelo e multímetro com visor simulado. Visual de papel creme, títulos grandes, painéis de laboratório com etiquetas e sombras roxas. Cada aula indica videoaulas do YouTube com créditos.">
+<meta name="theme-color" content="#f6f1e6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Geist+Mono:wght@500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="#inicio">
+      <svg width="20" height="26" viewBox="0 0 20 26" aria-hidden="true"><path d="M3 12a7 7 0 0 1 14 0v5H3z" fill="#5753c9" stroke="#23263a" stroke-width="1.6"/><path d="M1.5 17h17" stroke="#23263a" stroke-width="2"/><path d="M7 17v8M13 17v6" stroke="#23263a" stroke-width="1.6"/></svg>
+      bancada
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <a href="#inicio" data-nav="inicio">Começo</a>
+      <a href="#aulas" data-nav="aulas">Aulas</a>
+      <a href="#glossario" data-nav="glossario">Glossário</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+
+
+<!-- ============ INÍCIO ============ -->
+<section data-rota="inicio">
+  <div class="wrap">
+    <div class="hero">
+      <h1><span>Aprenda eletrônica</span> <span>montando o circuito</span> <span>antes da protoboard</span></h1>
+      <p>Cada aula explica um conceito e traz uma bancada para mexer. Você muda a tensão, troca o resistor, inverte o LED e vê o que acontece com a corrente.</p>
+      <div class="acoes">
+        <a class="bt" href="#aula-1">Começar pela aula 1</a>
+        <a class="bt claro" href="#aulas">Ver as aulas</a>
+      </div>
+    </div>
+
+    <div class="mao" aria-hidden="true">ou teste aqui mesmo
+      <svg width="46" height="34" viewBox="0 0 46 34"><path d="M2 8 C 18 0, 34 4, 38 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M31 19 l7 7 l5 -9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="lab" id="lab-hero">
+      <div class="lab-topo">
+        <span class="n">Aula 03</span><span class="t">LED e resistor: acenda sem queimar</span>
+        <div class="ctl">
+          <button type="button" class="icone" data-pausa="c-hero" aria-label="Pausar a corrente"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg></button>
+          <a class="bt peq" href="#aula-3">Abrir a aula</a>
+        </div>
+      </div>
+      <div class="lab-cena"><div class="cena-host" data-cena="c-hero" tabindex="0" role="img" aria-label="Bancada 3D com bateria, resistor e LED. Arraste ou use as setas para girar."></div><span class="status" id="st-hero">LED aceso</span><span class="girar">Arraste para girar</span></div>
+      <div class="bays" data-bays="hero"></div>
+    </div>
+  </div>
+
+  <div class="wrap bloco" id="aulas">
+    <h2>Aulas</h2>
+    <p>Estão em ordem. Cada uma usa o que veio antes.</p>
+    <ul class="cards" id="lista-aulas"></ul>
+  </div>
+
+  <div class="wrap bloco">
+    <h2>A trilha</h2>
+    <p>A primeira etapa de eletrônica está pronta. A trilha de informática vem em seguida.</p>
+    <ol class="trilha">
+      <li><span class="n">Etapa 1</span><div><h3>Eletrônica do zero</h3><p>Tensão, corrente, Lei de Ohm, LED, série e paralelo, multímetro. Cinco aulas.</p></div></li>
+      <li class="breve"><span class="n">Informática</span><div><h3>Manutenção de computadores</h3><p>Testar fonte ATX, diagnosticar PC que não liga, crimpar cabo de rede, montar e desmontar. Próxima etapa.</p></div></li>
+      <li class="breve"><span class="n">Etapa 2</span><div><h3>Componentes do dia a dia</h3><p>Capacitor, diodo, transistor e botão. Em breve.</p></div></li>
+      <li class="breve"><span class="n">Etapa 3</span><div><h3>Arduino e ESP32</h3><p>Ler um botão, piscar um LED, ler um sensor. Em breve.</p></div></li>
+      <li class="breve"><span class="n">Etapa 4</span><div><h3>Motores e sensores</h3><p>Servo, motor DC com driver, sensor ultrassônico. Em breve.</p></div></li>
+      <li class="breve"><span class="n">Etapa 5</span><div><h3>Projeto completo</h3><p>Montar, soldar e documentar um projeto seu. Em breve.</p></div></li>
+    </ol>
+    <div class="aviso">
+      <strong>Antes de montar qualquer coisa</strong>
+      Nesta trilha a energia vem de pilhas, de uma bateria de 9 V ou da porta USB (5 V). A tomada da parede fica de fora: 127 V e 220 V podem matar. Se algo esquentar, cheirar a queimado ou estalar, desconecte a fonte antes de mexer.
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ AULA 1 ============ -->
+<article data-rota="aula-1" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para as aulas</a>
+    <p class="onde">Aula 01 de 05</p>
+    <h1>Tensão, corrente e resistência</h1>
+    <p class="lead">Três grandezas explicam quase tudo nesta etapa. Vale gastar um tempo nelas antes de seguir.</p>
+
+    <h2>Uma caixa d'água e um cano</h2>
+    <p>Imagine uma caixa d'água ligada a um cano. Quanto mais alta a caixa, mais força a água tem para descer: isso é a tensão. A quantidade de água que passa pelo cano em um segundo é a corrente. Se um trecho do cano for estreito, passa menos água. Esse aperto é a resistência.</p>
+    <p>A comparação tem furos, mas acerta no que importa agora: mais tensão empurra mais corrente, e mais resistência segura a corrente.</p>
+
+    <h2>As unidades</h2>
+    <p>Tensão se mede em volts (V) e sempre entre dois pontos. Uma pilha AA tem 1,5 V, a bateria quadrada tem 9 V e a porta USB entrega 5 V.</p>
+    <p>Corrente se mede em ampères (A). Em circuitos pequenos você vai ver muito o miliampère: 1 A são 1000 mA. Um LED comum trabalha com 10 a 20 mA.</p>
+    <p>Resistência se mede em ohms (Ω). Os resistores vêm com valores como 220 Ω, 1 kΩ (mil ohms) e 10 kΩ.</p>
+    <p>Para a corrente existir, o caminho precisa estar fechado: ela sai de um polo da fonte, passa pelos componentes e volta pelo outro polo. Se um fio soltar em qualquer ponto, a corrente para no circuito todo, e não só depois do ponto solto.</p>
+  </div>
+
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Bancada 01</span><span class="t">Fonte, resistor e corrente</span>
+      <div class="ctl"><button type="button" class="icone" data-pausa="c1" aria-label="Pausar a corrente"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg></button><button type="button" class="bt claro peq" data-vista="c1">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="c1" tabindex="0" role="img" aria-label="Bancada 3D com fonte e resistor ligados por fios. Pontos laranja mostram a corrente."></div><span class="status" id="st1"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl">
+      <div class="campos">
+        <label>Tensão da fonte <small id="b1-vl">9 V</small><input type="range" id="b1-v" min="1.5" max="12" step="0.5" value="9"></label>
+        <label>Resistência <small id="b1-rl">450 Ω</small><input type="range" id="b1-r" min="50" max="2000" step="10" value="450"></label>
+      </div>
+      <div class="acoes-lab">
+        <button type="button" class="bt claro peq" id="b1-solta" aria-pressed="false">Soltar o fio vermelho</button>
+      </div>
+    </div>
+    <div class="bays" data-bays="1"></div>
+  </div>
+  <p class="legenda"><b>Bancada 01.</b> Mais tensão empurra mais corrente; mais resistência segura.</p>
+
+  <div class="txt">
+    <div class="aviso"><strong>Segurança</strong>A bateria de 9 V não dá choque que você sinta. O perigo é ligar o polo positivo direto no negativo: isso é um curto-circuito, a corrente dispara e a bateria esquenta. Sempre deixe algum componente entre os polos.</div>
+
+    <h2>Confira</h2>
+    <details><summary>Se você dobrar a tensão e manter o resistor, o que acontece com a corrente?</summary><p>Dobra também. Tensão e corrente andam juntas quando a resistência não muda.</p></details>
+    <details><summary>Um fio soltou no meio do circuito. A corrente para só depois do ponto solto?</summary><p>Não. Sem caminho fechado, ela para no circuito inteiro. Teste na bancada com o botão "Soltar o fio vermelho".</p></details>
+    <details><summary>Quantos mA são 0,02 A?</summary><p>20 mA. Basta multiplicar por 1000.</p></details>
+
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="1"></div>
+
+    <h2>Peças</h2>
+    <p>Nenhuma por enquanto. Esta aula é só de conceito.</p>
+    <div class="rodape-aula"><span></span><a class="bt" href="#aula-2">Próxima: Lei de Ohm</a></div>
+  </div>
+</article>
+
+<!-- ============ AULA 2 ============ -->
+<article data-rota="aula-2" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para as aulas</a>
+    <p class="onde">Aula 02 de 05</p>
+    <h1>Lei de Ohm</h1>
+    <p class="lead">Uma multiplicação liga tensão, corrente e resistência. Com ela você calcula quase tudo desta etapa.</p>
+    <div class="formula" aria-label="V igual a R vezes I">V = R × I</div>
+    <p>Dá para virar a conta de dois jeitos. Para achar a corrente, divida a tensão pela resistência (I = V ÷ R). Para escolher um resistor, divida a tensão pela corrente que você quer (R = V ÷ I).</p>
+
+    <h2>Um exemplo</h2>
+    <p>Bateria de 9 V e resistor de 1 kΩ. I = 9 ÷ 1000 = 0,009 A, que são 9 mA.</p>
+    <p>O erro mais comum é misturar unidades. Faça a conta sempre em volts, ohms e ampères. 1 kΩ vira 1000 Ω, e 20 mA vira 0,02 A.</p>
+
+    <h2>Potência, ou quanto esquenta</h2>
+    <p>Parte da energia vira calor no resistor. A potência é P = V × I, em watts (W). O resistor comum de protoboard aguenta 0,25 W (1/4 W). Se a conta passar disso, ele vai esquentar além do que foi feito para aguentar.</p>
+  </div>
+
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Bancada 02</span><span class="t">Calculadora da Lei de Ohm</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="c2">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="c2" tabindex="0" role="img" aria-label="Bancada 3D com a fonte e o resistor da calculadora."></div><span class="status" id="st2"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl">
+      <div class="seg" role="group" aria-label="O que calcular">
+        <button type="button" data-calc="i" aria-pressed="true">Achar a corrente</button>
+        <button type="button" data-calc="r" aria-pressed="false">Achar o resistor</button>
+        <button type="button" data-calc="v" aria-pressed="false">Achar a tensão</button>
+      </div>
+      <div class="campos">
+        <label data-campo="v">Tensão (V)<input type="number" id="b2-v" min="0" step="0.1" value="9"></label>
+        <label data-campo="r">Resistência (Ω)<input type="number" id="b2-r" min="0" step="1" value="1000"></label>
+        <label data-campo="i" hidden>Corrente (mA)<input type="number" id="b2-i" min="0" step="0.1" value="9"></label>
+      </div>
+      <p class="alerta" id="b2-alerta" role="status"></p>
+    </div>
+    <div class="bays" data-bays="2"></div>
+  </div>
+  <p class="legenda"><b>Bancada 02.</b> Escolha o que quer descobrir e preencha os outros dois valores.</p>
+
+  <div class="txt">
+    <h2>Confira</h2>
+    <details><summary>5 V em um resistor de 250 Ω. Qual a corrente?</summary><p>5 ÷ 250 = 0,02 A, ou 20 mA.</p></details>
+    <details><summary>Você quer 10 mA com 5 V. Qual resistor?</summary><p>5 ÷ 0,01 = 500 Ω.</p></details>
+    <details><summary>Um resistor de 1/4 W aguenta 12 V em 100 Ω?</summary><p>A corrente seria 0,12 A e a potência 12 × 0,12 = 1,44 W. Passa muito de 0,25 W, então não aguenta.</p></details>
+
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="2"></div>
+
+    <h2>Peças</h2>
+    <p>Nenhuma ainda. A próxima aula usa tudo isso na prática.</p>
+    <div class="rodape-aula"><a href="#aula-1">Anterior: tensão, corrente e resistência</a><a class="bt" href="#aula-3">Próxima: LED e resistor</a></div>
+  </div>
+</article>
+
+<!-- ============ AULA 3 ============ -->
+<article data-rota="aula-3" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para as aulas</a>
+    <p class="onde">Aula 03 de 05</p>
+    <h1>LED e resistor</h1>
+    <p class="lead">O primeiro circuito de verdade: acender um LED sem queimar.</p>
+
+    <h2>O LED tem lado</h2>
+    <p>LED é um diodo que solta luz, e diodo só deixa a corrente passar em um sentido. A perna mais comprida é o ânodo e vai no positivo. A mais curta, do lado chanfrado do corpo, é o cátodo e vai no negativo.</p>
+    <p>Ao contrário, ele só não acende. Direto na bateria, sem nada segurando a corrente, ele queima.</p>
+
+    <figure>
+      <svg viewBox="0 0 560 200" role="img" aria-label="Esquema: fonte, resistor e LED em série">
+        <g fill="none" stroke="#23263a" stroke-width="2.2">
+          <path d="M90 50 H230 M310 50 H470 V150 H380 M330 150 H90 V50"/>
+          <rect x="230" y="36" width="80" height="28" fill="#e8d3ac" rx="4"/>
+          <path d="M78 92 H102 M84 108 H96"/><path d="M90 50 V92 M90 108 V150"/>
+        </g>
+        <g stroke="#23263a" stroke-width="2.2" stroke-linejoin="round">
+          <path d="M380 132 V168 L345 150 Z" fill="#f5c84b"/><path d="M342 132 V168"/>
+          <path d="M352 122 l10 -14 M364 126 l10 -14" stroke-width="1.6"/>
+        </g>
+        <g font-family="Geist Mono, monospace" font-weight="600" font-size="14" fill="#23263a">
+          <text x="18" y="105">FONTE</text><text x="270" y="26" text-anchor="middle">RESISTOR</text><text x="362" y="192" text-anchor="middle">LED</text><text x="106" y="88">+</text>
+        </g>
+      </svg>
+      <figcaption>A corrente sai do + da fonte, passa pelo resistor, entra no LED pelo ânodo e volta para o −.</figcaption>
+    </figure>
+
+    <h2>Qual resistor usar</h2>
+    <p>Aceso, o LED fica com uma tensão quase fixa, a tensão direta (Vf). O resto da tensão da fonte sobra para o resistor:</p>
+    <div class="formula">R = (Vfonte − Vf) ÷ I</div>
+    <p>LED vermelho e amarelo ficam por volta de 2 V. Verde, azul e branco, perto de 3 V. Para um LED comum, use entre 10 e 20 mA. Se tiver a folha de dados do seu LED, ela manda.</p>
+    <p>Exemplo com USB (5 V), LED vermelho (2 V) e 15 mA: (5 − 2) ÷ 0,015 = 200 Ω. Esse valor não é fácil de achar, então pegue o próximo comercial acima, 220 Ω. Arredondar para cima diminui um pouco a corrente, e isso é seguro.</p>
+  </div>
+
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Bancada 03</span><span class="t">Escolha o resistor e teste os erros comuns</span>
+      <div class="ctl"><button type="button" class="icone" data-pausa="c3" aria-label="Pausar a corrente"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg></button><button type="button" class="bt claro peq" data-vista="c3">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="c3" tabindex="0" role="img" aria-label="Bancada 3D com fonte, resistor e LED. As faixas do resistor mostram o valor sugerido."></div><span class="status" id="st3"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl">
+      <div class="campos">
+        <label>Fonte<select id="b3-f"><option value="3">2 pilhas AA (3 V)</option><option value="5" selected>USB (5 V)</option><option value="9">Bateria (9 V)</option><option value="12">Fonte de 12 V</option></select></label>
+        <label>Cor do LED<select id="b3-c"><option value="2|#d8342a">Vermelho (≈ 2,0 V)</option><option value="2.1|#f0b323">Amarelo (≈ 2,1 V)</option><option value="3|#2f9a4e">Verde (≈ 3,0 V)</option><option value="3.1|#2a59c9">Azul (≈ 3,1 V)</option><option value="3.1|#e9eef7">Branco (≈ 3,1 V)</option></select></label>
+        <label>Corrente desejada <small id="b3-il">15 mA</small><input type="range" id="b3-i" min="5" max="20" step="1" value="15"></label>
+      </div>
+      <div class="acoes-lab">
+        <button type="button" class="bt claro peq" id="b3-inv" aria-pressed="false">Inverter o LED</button>
+        <button type="button" class="bt claro peq" id="b3-semr" aria-pressed="false">Trocar o resistor por um fio</button>
+        <button type="button" class="bt peq" id="b3-novo" hidden>Colocar um LED novo</button>
+      </div>
+      <p class="alerta" id="b3-alerta" role="status"></p>
+    </div>
+    <div class="bays" data-bays="3"></div>
+  </div>
+  <p class="legenda"><b>Bancada 03.</b> O resistor segura a corrente. Troque por um fio e veja o que acontece com o LED.</p>
+
+  <div class="txt">
+    <div class="aviso"><strong>Segurança</strong>LED direto na bateria queima em segundos e o corpo pode trincar. Se o resistor ficar quente ao toque, a potência passou do ponto: troque por um valor maior.</div>
+
+    <h2>Montando na protoboard</h2>
+    <ol>
+      <li>Ligue o fio vermelho do + da fonte em uma coluna da protoboard e o preto em outra, longe dali.</li>
+      <li>Encaixe o resistor saindo da coluna do fio vermelho para uma coluna livre.</li>
+      <li>Ponha a perna comprida do LED na mesma coluna do resistor e a curta na coluna vizinha.</li>
+      <li>Ligue a coluna da perna curta ao fio preto.</li>
+      <li>Conecte a fonte. Se não acender, inverta o LED antes de procurar outro problema.</li>
+    </ol>
+
+    <h2>Confira</h2>
+    <details><summary>9 V, LED verde (3 V) e 15 mA. Qual resistor?</summary><p>(9 − 3) ÷ 0,015 = 400 Ω. O próximo comercial acima é 470 Ω.</p></details>
+    <details><summary>O LED não acendeu. O que você confere primeiro?</summary><p>O lado: perna comprida no positivo. Depois, se o circuito está fechado.</p></details>
+    <details><summary>Duas pilhas AA acendem um LED azul?</summary><p>Mal. As pilhas dão 3 V e o LED azul pede uns 3,1 V. Ele acende fraco ou nem acende.</p></details>
+
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="3"></div>
+
+    <h2>Peças</h2>
+    <ul class="pecas"><li>1 protoboard</li><li>1 LED de 5 mm, de qualquer cor</li><li>Resistores de 220 Ω e 470 Ω</li><li>Bateria de 9 V com clipe, ou cabo USB</li><li>Fios jumper</li></ul>
+    <div class="rodape-aula"><a href="#aula-2">Anterior: Lei de Ohm</a><a class="bt" href="#aula-4">Próxima: série e paralelo</a></div>
+  </div>
+</article>
+
+<!-- ============ AULA 4 ============ -->
+<article data-rota="aula-4" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para as aulas</a>
+    <p class="onde">Aula 04 de 05</p>
+    <h1>Série e paralelo</h1>
+    <p class="lead">Há dois jeitos de ligar componentes juntos, e cada um mexe na corrente de um jeito.</p>
+
+    <h2>Em série</h2>
+    <p>Um depois do outro, em um caminho só. A corrente é a mesma em todos e as resistências se somam:</p>
+    <div class="formula">Req = R1 + R2</div>
+    <p>A tensão da fonte se divide entre eles. O resistor maior fica com a parte maior.</p>
+
+    <h2>Em paralelo</h2>
+    <p>Lado a lado, cada um ligado nos mesmos dois pontos. Todos recebem a tensão inteira e a corrente se divide entre os caminhos. O total fica menor que o menor resistor:</p>
+    <div class="formula">Req = (R1 × R2) ÷ (R1 + R2)</div>
+    <p>Com dois resistores iguais, o resultado é a metade de um. As tomadas da sua casa estão em paralelo, e por isso cada aparelho recebe a tensão completa.</p>
+  </div>
+
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Bancada 04</span><span class="t">Dois resistores, dois jeitos de ligar</span>
+      <div class="ctl"><button type="button" class="icone" data-pausa="c4" aria-label="Pausar a corrente"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg></button><button type="button" class="bt claro peq" data-vista="c4">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="c4" tabindex="0" role="img" aria-label="Bancada 3D com dois resistores em série ou em paralelo."></div><span class="status" id="st4"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl">
+      <div class="acoes-lab">
+        <div class="seg" role="group" aria-label="Tipo de ligação">
+          <button type="button" data-lig="serie" aria-pressed="true">Série</button>
+          <button type="button" data-lig="paralelo" aria-pressed="false">Paralelo</button>
+        </div>
+        <button type="button" class="bt claro peq" id="b4-tira" aria-pressed="false">Tirar o R2</button>
+      </div>
+      <div class="campos">
+        <label>R1 (Ω)<input type="number" id="b4-r1" min="1" step="1" value="220"></label>
+        <label>R2 (Ω)<input type="number" id="b4-r2" min="1" step="1" value="470"></label>
+      </div>
+      <p class="alerta" id="b4-alerta" role="status"></p>
+    </div>
+    <div class="bays" data-bays="4"></div>
+  </div>
+  <p class="legenda"><b>Bancada 04.</b> Em série a corrente é uma só. Em paralelo ela se divide entre os caminhos.</p>
+
+  <div class="txt">
+    <h2>Confira</h2>
+    <details><summary>Dois resistores de 1 kΩ em série dão quanto?</summary><p>2 kΩ.</p></details>
+    <details><summary>E os mesmos dois em paralelo?</summary><p>500 Ω, a metade de um.</p></details>
+    <details><summary>Em série, se um componente abrir, o que acontece com os outros?</summary><p>Todos param, porque o único caminho foi cortado. Em paralelo, os outros seguem funcionando. Teste com o botão "Tirar o R2".</p></details>
+
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="4"></div>
+
+    <h2>Peças</h2>
+    <ul class="pecas"><li>Dois resistores de cada: 220 Ω, 470 Ω e 1 kΩ</li><li>Protoboard e fios jumper</li><li>Bateria de 9 V com clipe</li></ul>
+    <div class="rodape-aula"><a href="#aula-3">Anterior: LED e resistor</a><a class="bt" href="#aula-5">Próxima: multímetro</a></div>
+  </div>
+</article>
+
+<!-- ============ AULA 5 ============ -->
+<article data-rota="aula-5" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para as aulas</a>
+    <p class="onde">Aula 05 de 05</p>
+    <h1>Multímetro na prática</h1>
+    <p class="lead">O multímetro mostra o que está acontecendo no circuito, desde que esteja ligado do jeito certo. Aqui você gira a chave, muda as pontas de lugar e vê o que o visor responde.</p>
+
+    <h2>As partes</h2>
+    <p>A chave giratória escolhe o que medir e o limite da escala. A ponta preta fica sempre no borne COM. A vermelha fica no VΩmA para quase tudo e só vai para o 10A quando você mede corrente alta.</p>
+    <p>O multímetro amarelo que se acha em qualquer loja é de 3½ dígitos: o visor vai até 1999. Por isso as escalas têm nomes como 200m, 2000m, 20 e 200. Na escala de 20 V, por exemplo, o maior valor que aparece é 19,99 V. Esse modelo não apita: a continuidade se testa na posição de diodo, olhando se o visor marca perto de zero.</p>
+
+    <h2>Como ler o visor</h2>
+    <p>O número aparece na unidade da escala escolhida. Em 20k (Ω) o visor mostra quilo-ohms, então 0.22 quer dizer 220 Ω. Em 200m (A) ele mostra miliampères.</p>
+    <p>Um "1" sozinho no lado esquerdo não é o valor 1. Ele avisa que a medida passou do limite da escala. A saída é girar para uma escala maior. Um sinal de menos na frente indica que as pontas estão invertidas, e isso não estraga nada.</p>
+  </div>
+
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Bancada 05</span><span class="t">Gire a chave e veja o visor</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="c5">Vista inicial</button></div></div>
+    <div class="multi">
+      <div class="frente">
+        <div id="mm-host"></div>
+      </div>
+      <div class="lab-cena"><div class="cena-host" data-cena="c5" tabindex="0" role="img" aria-label="Bancada 3D mostrando onde as pontas do multímetro estão encostadas."></div><span class="status" id="st5"></span><span class="girar">Arraste para girar</span></div>
+    </div>
+    <div class="lab-ctl">
+      <div class="campos">
+        <label>As pontas estão em
+          <select id="b5-alvo">
+            <option value="bat9">Bateria de 9 V</option>
+            <option value="pilha">Pilha AA</option>
+            <option value="r220">Resistor de 220 Ω solto</option>
+            <option value="r10k">Resistor de 10 kΩ solto</option>
+            <option value="fio">Fio jumper solto (continuidade)</option>
+            <option value="led">No lugar do fio do LED (em série)</option>
+          </select>
+        </label>
+        <div><span style="font-weight:600;font-size:15px">Ponta vermelha no borne</span><br>
+          <div class="seg" role="group" aria-label="Borne da ponta vermelha" style="margin-top:6px">
+            <button type="button" data-jack="v" aria-pressed="true">VΩmA</button>
+            <button type="button" data-jack="a10" aria-pressed="false">10A</button>
+          </div>
+        </div>
+      </div>
+      <div class="acoes-lab">
+        <button type="button" class="bt claro peq" id="b5-inv" aria-pressed="false">Inverter as pontas</button>
+        <button type="button" class="bt peq" id="b5-fus" hidden>Trocar o fusível</button>
+      </div>
+      <p class="alerta ok" id="b5-nota" aria-live="polite"></p>
+    </div>
+    <div class="bays" data-bays="5"></div>
+  </div>
+  <p class="legenda"><b>Bancada 05.</b> Clique nas posições da chave. O visor responde como um multímetro de 3½ dígitos.</p>
+
+  <div class="txt">
+    <h2>Quatro regras</h2>
+    <ol>
+      <li>Tensão se mede em paralelo, com as pontas nos dois pontos e o circuito ligado.</li>
+      <li>Corrente se mede em série. Você abre o circuito e o multímetro passa a fazer parte do caminho.</li>
+      <li>Resistência e continuidade só com o circuito desligado.</li>
+      <li>Terminou de medir corrente, volte a ponta vermelha para o VΩmA na mesma hora.</li>
+    </ol>
+    <div class="aviso"><strong>Segurança</strong>Na escala de corrente o multímetro é quase um fio. Encostar as pontas nos polos da bateria nessa posição é um curto: na escala de mA o fusível interno queima, e na de 10 A a bateria esquenta. Multímetro barato, sem categoria CAT impressa, não deve ser usado na tomada.</div>
+
+    <h2>Confira</h2>
+    <details><summary>Qual escala usar para ver se uma bateria de 9 V está boa?</summary><p>V⎓ 20. A de 2000m mostra "1" porque 9 V passa do limite, e a de 200 mostra só uma casa decimal.</p></details>
+    <details><summary>O visor mostra 0.22 com a chave em 20k. Quanto é?</summary><p>0,22 kΩ, ou seja, 220 Ω. Na escala de 2000 o mesmo resistor aparece como 219.</p></details>
+    <details><summary>Por que não medir resistência com o circuito ligado?</summary><p>Para medir resistência o multímetro manda uma corrente pequena dele mesmo. A tensão do circuito atrapalha essa medida e pode danificar o aparelho.</p></details>
+
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="5"></div>
+
+    <h2>Peças</h2>
+    <ul class="pecas"><li>1 multímetro digital simples</li><li>O circuito do LED da aula 3</li><li>Resistores variados para medir</li></ul>
+    <div class="rodape-aula"><a href="#aula-4">Anterior: série e paralelo</a><a class="bt" href="#aulas">Voltar para as aulas</a></div>
+  </div>
+</article>
+
+<!-- ============ GLOSSÁRIO ============ -->
+<section data-rota="glossario" class="aula" hidden>
+  <div class="txt">
+    <h1>Glossário</h1>
+    <p class="lead">Os termos que aparecem nas aulas, em ordem alfabética.</p>
+    <dl class="glo">
+      <dt>Ampère (A)</dt><dd>Unidade de corrente. 1 A = 1000 mA.</dd>
+      <dt>Ânodo</dt><dd>Terminal positivo do diodo ou do LED. No LED, a perna mais comprida.</dd>
+      <dt>Cátodo</dt><dd>Terminal negativo do diodo ou do LED. No LED, a perna mais curta, do lado chanfrado.</dd>
+      <dt>Circuito aberto</dt><dd>Caminho interrompido em algum ponto. Não passa corrente.</dd>
+      <dt>Circuito fechado</dt><dd>Caminho completo, da fonte pelos componentes e de volta à fonte.</dd>
+      <dt>Continuidade</dt><dd>Teste do multímetro que apita quando dois pontos estão ligados.</dd>
+      <dt>Corrente</dt><dd>Quantidade de carga que passa por um ponto a cada segundo.</dd>
+      <dt>Curto-circuito</dt><dd>Ligação quase sem resistência entre os polos da fonte. A corrente dispara e alguma coisa esquenta ou queima.</dd>
+      <dt>Diodo</dt><dd>Componente que só deixa a corrente passar em um sentido.</dd>
+      <dt>E12</dt><dd>Série de valores comerciais de resistor: 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82 e seus múltiplos.</dd>
+      <dt>Escala</dt><dd>Limite escolhido na chave do multímetro. Valor acima dele aparece como "1" no lado esquerdo do visor.</dd>
+      <dt>Fusível</dt><dd>Peça que queima de propósito quando a corrente passa do limite, para proteger o resto.</dd>
+      <dt>LED</dt><dd>Diodo que emite luz.</dd>
+      <dt>Lei de Ohm</dt><dd>V = R × I. Liga tensão, resistência e corrente.</dd>
+      <dt>Ohm (Ω)</dt><dd>Unidade de resistência. 1 kΩ = 1000 Ω.</dd>
+      <dt>Paralelo</dt><dd>Componentes ligados nos mesmos dois pontos. Todos recebem a mesma tensão.</dd>
+      <dt>Potência</dt><dd>Energia por segundo, em watts (W). No resistor, P = V × I.</dd>
+      <dt>Protoboard</dt><dd>Placa com furos ligados por dentro, para montar circuitos sem solda.</dd>
+      <dt>Resistor</dt><dd>Componente com resistência conhecida. Serve para limitar a corrente.</dd>
+      <dt>Série</dt><dd>Componentes ligados um depois do outro, em um único caminho. Todos têm a mesma corrente.</dd>
+      <dt>Tensão</dt><dd>Diferença de potencial entre dois pontos, em volts (V).</dd>
+      <dt>Tensão direta (Vf)</dt><dd>Tensão que o diodo ou o LED precisa para conduzir. Fica quase fixa enquanto ele está aceso.</dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Bancada é um caderno pessoal de estudo de eletrônica. Os valores das aulas são típicos, então confira a folha de dados dos seus componentes. Os vídeos indicados são de outros canais e ficam no YouTube; os direitos são dos autores.</p>
+    <p>Bancadas desenhadas em código, sem modelos 3D.</p>
+  </div>
+</footer>
+
+<div class="player" id="player" hidden role="region" aria-label="Mini player de vídeo">
+  <div class="player-topo"><span class="t" id="player-t"></span>
+    <button type="button" class="icone" id="player-min" aria-label="Minimizar o vídeo"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 10h10" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button type="button" class="icone" id="player-fechar" aria-label="Fechar o vídeo"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg></button></div>
+  <div class="player-video" id="player-video"></div>
+  <div class="player-rodape"><span id="player-c"></span><a id="player-yt" href="#" target="_blank" rel="noopener">Abrir no YouTube</a></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

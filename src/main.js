@@ -1,0 +1,328 @@
+import { ohm, resistorLed, proximoE12, serie, paralelo, fmt, leitura, POSICOES } from './logic.js';
+import { criarMultimetro, nomePosicao } from './multimetro.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const AULAS = [
+  ['Tensão, corrente e resistência', 'O que cada grandeza quer dizer e por que o circuito precisa estar fechado.'],
+  ['Lei de Ohm', 'A conta que liga as três grandezas, com uma calculadora na bancada.'],
+  ['LED e resistor', 'Escolha o resistor certo e veja o que acontece quando ele falta.'],
+  ['Série e paralelo', 'Dois resistores, dois jeitos de ligar e para onde vai a corrente.'],
+  ['Multímetro na prática', 'Gire a chave, troque a escala e aprenda a ler o visor.'],
+];
+// Vídeos de outros canais. Títulos e canais conferidos no YouTube.
+const VIDEOS = {
+  1: [['sEltu4swmAM', 'Eletrônica Básica para Iniciantes: Aula 01, Como a Eletricidade Funciona?', 'Maike Tech']],
+  2: [['Dx8glwnHw9Q', 'Eletrônica Básica para Iniciantes: Aula 04, Lei de Ohm', 'Maike Tech'],
+      ['R-mm4AHYRUw', 'Eletrônica Básica para Iniciantes: Aula 05, Lei de Ohm na Prática', 'Maike Tech'],
+      ['JFUBx2QsEhg', 'CRC01: Introdução ao curso e Lei de Ohm', 'Me Salva! ENEM']],
+  3: [['FVboQL03Ww8', 'Calcule o resistor para qualquer LED', 'WR Kits']],
+  4: [['2q_Acg3WLpc', 'Revisão: Resistores em Série e Paralelo (exercícios resolvidos e teoria)', 'DaLuz Aulas']],
+  5: [['zLUQmFZnJac', 'Como usar o multímetro (Atualizado)', 'Bruno Cerqueira']],
+};
+
+// ---------- mini player ----------
+const player = $('#player');
+function tocar(id, titulo, canal) {
+  $('#player-t').textContent = titulo;
+  $('#player-c').textContent = 'Vídeo de ' + canal;
+  $('#player-yt').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+  f.title = titulo;
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.allowFullscreen = true;
+  $('#player-video').replaceChildren(f);
+  player.classList.remove('min');
+  player.hidden = false;
+}
+$('#player-fechar').addEventListener('click', () => { player.hidden = true; $('#player-video').replaceChildren(); });
+$('#player-min').addEventListener('click', () => player.classList.toggle('min'));
+
+$$('[data-videos]').forEach(el => {
+  const lista = VIDEOS[el.dataset.videos] || [];
+  el.innerHTML = lista.map(([id, t, canal]) => `<button type="button" class="video" data-id="${esc(id)}" data-t="${esc(t)}" data-c="${esc(canal)}"><span class="play" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M1 1l10 6-10 6z" fill="#fff"/></svg></span><span><b>${esc(t)}</b><span>Canal ${esc(canal)}. Toca aqui mesmo, no mini player.</span></span></button>`).join('');
+  el.insertAdjacentHTML('afterend', '<p class="credito">Vídeos de outros canais, exibidos pelo player do YouTube. Créditos e direitos dos autores citados.</p>');
+  el.addEventListener('click', e => { const b = e.target.closest('.video'); if (b) tocar(b.dataset.id, b.dataset.t, b.dataset.c); });
+});
+
+// ---------- progresso local ----------
+const lidas = (() => { try { return JSON.parse(localStorage.getItem('bancada-lidas') || '[]'); } catch { return []; } })();
+function marcarLida(n) {
+  if (lidas.includes(n)) return;
+  lidas.push(n);
+  try { localStorage.setItem('bancada-lidas', JSON.stringify(lidas)); } catch { /* sem armazenamento */ }
+}
+function desenharLista() {
+  $('#lista-aulas').innerHTML = AULAS.map((a, i) => {
+    const n = i + 1;
+    return `<li><a href="#aula-${n}"><span class="n">Aula ${String(n).padStart(2, '0')}</span><h3>${a[0]}</h3><p>${a[1]}</p>${lidas.includes(n) ? '<span class="selo">Lida</span>' : ''}</a></li>`;
+  }).join('');
+}
+
+// ---------- painéis de dados (bays) ----------
+function bay(n, titulo, pill, corpo, nivelPill = '') {
+  return `<section class="bay"><header><span>${String(n).padStart(2, '0')} · ${titulo}</span>${pill ? `<span class="pill ${nivelPill}">${pill}</span>` : ''}</header>${corpo}</section>`;
+}
+const grande = (v, un) => `<div class="grande">${v}<small>${un}</small></div>`;
+const numUn = txt => { const m = String(txt).match(/^(-?[\d,]+|--)\s*(.*)$/); return m ? [m[1], m[2]] : [txt, '']; };
+const dl = pares => `<dl>${pares.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+function passos(lista, feitos) {
+  const total = lista.filter(([k]) => feitos.has(k)).length;
+  return bay(4, 'Passos', `${total}/${lista.length}`, `<ul class="passos">${lista.map(([k, t]) => `<li class="${feitos.has(k) ? 'feito' : ''}">${t}</li>`).join('')}</ul>`, total === lista.length ? '' : 'off');
+}
+const corLed = { '#d8342a': 'vermelho', '#f0b323': 'amarelo', '#2f9a4e': 'verde', '#2a59c9': 'azul', '#e9eef7': 'branco' };
+
+function status(host, txt, nivel = 'ok') { const el = $('.status', host.closest('.lab')); if (el) { el.textContent = txt; el.className = 'status ' + nivel; el.hidden = !txt; } }
+
+// ---------- bancadas: cada uma cria a cena 3D quando a aula abre ----------
+const bancadas = {};
+const ativas = new Map();
+let carregar3d = null;
+const modulo3d = () => (carregar3d ||= Promise.all([import('./three/cena.js'), import('./three/cenas.js')]).then(([c, s]) => ({ Cena: c.Cena, ...s })));
+
+function registrar(id, montar) {
+  const b = { id, montar, cena: null, estado: null };
+  bancadas[id] = b;
+  b.atualizar = estado => { b.estado = estado; if (b.cena && b.cenas) b.cena.definir(b.cenas[montar](estado)); };
+  return b;
+}
+async function ligar(id) {
+  const b = bancadas[id]; if (!b || b.cena) return;
+  const host = $(`[data-cena="${id}"]`);
+  host.innerHTML = '<span class="carregando">carregando a bancada…</span>';
+  const m = await modulo3d();
+  if (!host.isConnected || host.closest('[hidden]')) { host.replaceChildren(); return; }
+  host.replaceChildren();
+  b.cenas = m; b.cena = new m.Cena(host);
+  ativas.set(id, b);
+  if (b.estado) b.cena.definir(m[b.montar](b.estado));
+}
+function desligarTudo() { for (const [, b] of ativas) { b.cena.destruir(); b.cena = null; } ativas.clear(); }
+$$('[data-vista]').forEach(btn => btn.addEventListener('click', () => bancadas[btn.dataset.vista]?.cena?.resetar()));
+$$('[data-pausa]').forEach(btn => btn.addEventListener('click', () => {
+  const c = bancadas[btn.dataset.pausa]?.cena; if (!c) return;
+  c.pausar(!c.pausado);
+  btn.setAttribute('aria-label', c.pausado ? 'Continuar a corrente' : 'Pausar a corrente');
+  btn.innerHTML = c.pausado ? '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"/></svg>' : '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg>';
+}));
+const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', on); btn.textContent = on ? sim : nao; return on; };
+
+// ---------- destaque da página inicial ----------
+{
+  const b = registrar('c-hero', 'cenaLed');
+  const mA = (9 - 2) / 470 * 1000;
+  b.atualizar({ v: 9, r: 470, vf: 2, cor: 0xd8342a });
+  $('[data-bays="hero"]').innerHTML =
+    bay(1, 'Energia', 'bateria', grande('9,0', 'V') + '<div class="sub">bateria de 9 V</div>') +
+    bay(2, 'LED', 'aceso', `<div class="led"><i style="background:#d8342a"></i>LED vermelho</div>${dl([['Vf', '≈ 2,0 V'], ['Corrente', fmt(mA / 1000, 'A')]])}`) +
+    bay(3, 'Resistor', '470 Ω', grande('7,0', 'V') + `<div class="sub">sobra no resistor · ${fmt(7 * mA / 1000, 'W')}</div>`) +
+    bay(4, 'Como ler', '', '<ul class="passos"><li class="feito">Corrente sai do +</li><li class="feito">Passa pelo resistor</li><li class="feito">Acende o LED</li><li class="feito">Volta pelo −</li></ul>');
+  status($('[data-cena="c-hero"]'), 'LED aceso');
+}
+
+// ---------- Aula 1 ----------
+{
+  const v = $('#b1-v'), r = $('#b1-r'), solta = $('#b1-solta'), b = registrar('c1', 'cenaSimples');
+  let solto = false; const feitos = new Set();
+  const PASSOS = [['v', 'Mudar a tensão'], ['r', 'Mudar a resistência'], ['solta', 'Soltar um fio'], ['volta', 'Fechar o circuito de novo']];
+  function atualizar() {
+    const V = +v.value, R = +r.value, i = solto ? 0 : ohm({ v: V, r: R }).i;
+    $('#b1-vl').textContent = fmt(V, 'V'); $('#b1-rl').textContent = fmt(R, 'Ω');
+    const [ni, ui] = numUn(fmt(i, 'A'));
+    $('[data-bays="1"]').innerHTML =
+      bay(1, 'Energia', solto ? 'aberto' : 'ligada', grande(String(V).replace('.', ','), 'V') + '<div class="sub">tensão da fonte</div>', solto ? 'aviso' : '') +
+      bay(2, 'Corrente', solto ? '0' : 'passando', grande(solto ? '0' : ni, solto ? 'mA' : ui) + `<div class="sub">I = V ÷ R = ${String(V).replace('.', ',')} ÷ ${R}</div>`, solto ? 'off' : '') +
+      bay(3, 'Resistor', fmt(R, 'Ω'), grande(fmt(V * i, 'W').split(' ')[0], fmt(V * i, 'W').split(' ')[1] || 'W') + `<div class="sub">potência ${V * i > 0.25 ? 'acima de 1/4 W' : 'dentro de 1/4 W'}</div>`, V * i > 0.25 ? 'aviso' : '') +
+      passos(PASSOS, feitos);
+    status($('[data-cena="c1"]'), solto ? 'Circuito aberto' : 'Corrente ' + fmt(i, 'A'), solto ? 'aviso' : 'ok');
+    b.atualizar({ v: V, r: R, solto });
+  }
+  solta.addEventListener('click', () => { solto = alternar(solta, 'Encaixar o fio de volta', 'Soltar o fio vermelho'); feitos.add(solto ? 'solta' : 'volta'); atualizar(); });
+  v.addEventListener('input', () => { feitos.add('v'); atualizar(); });
+  r.addEventListener('input', () => { feitos.add('r'); atualizar(); });
+  atualizar();
+}
+
+// ---------- Aula 2 ----------
+{
+  let alvo = 'i', interagiu = false; const feitos = new Set();
+  const nomes = { i: 'corrente', r: 'resistor', v: 'tensão' };
+  const campos = { v: $('#b2-v'), r: $('#b2-r'), i: $('#b2-i') };
+  const b = registrar('c2', 'cenaSimples');
+  const PASSOS = [['i', 'Achar uma corrente'], ['r', 'Achar um resistor'], ['v', 'Achar uma tensão'], ['quente', 'Passar de 1/4 W']];
+  function calc() {
+    const V = parseFloat(campos.v.value), R = parseFloat(campos.r.value), I = parseFloat(campos.i.value) / 1000;
+    let txt = '--', P = null, aviso = '', vC = null, rC = null, iC = null;
+    if (alvo === 'i') {
+      if (!(V >= 0) || !(R > 0)) aviso = 'Preencha a tensão e uma resistência maior que zero.';
+      else { iC = ohm({ v: V, r: R }).i; txt = fmt(iC, 'A'); P = V * iC; vC = V; rC = R; }
+    } else if (alvo === 'r') {
+      if (!(V >= 0) || !(I > 0)) aviso = 'Preencha a tensão e uma corrente maior que zero.';
+      else { rC = V / I; txt = fmt(rC, 'Ω'); P = V * I; vC = V; iC = I; }
+    } else if (!(R > 0) || !(I >= 0)) aviso = 'Preencha uma resistência maior que zero e a corrente.';
+    else { vC = R * I; txt = fmt(vC, 'V'); P = vC * I; rC = R; iC = I; }
+    if (!aviso && interagiu) feitos.add(alvo);
+    const quente = !aviso && P > 0.25;
+    if (quente) { aviso = 'Passa de 0,25 W: um resistor comum de 1/4 W vai esquentar demais.'; if (interagiu) feitos.add('quente'); }
+    const al = $('#b2-alerta'); al.textContent = aviso; al.className = 'alerta ' + (quente ? '' : 'aviso');
+    const [n, u] = numUn(txt), [np, up] = numUn(fmt(P, 'W'));
+    $('[data-bays="2"]').innerHTML =
+      bay(1, 'Entrada', 'você digita', dl([['V', vC !== null && alvo !== 'v' ? fmt(vC, 'V') : alvo === 'v' ? '?' : '--'], ['R', rC !== null && alvo !== 'r' ? fmt(rC, 'Ω') : alvo === 'r' ? '?' : '--'], ['I', iC !== null && alvo !== 'i' ? fmt(iC, 'A') : alvo === 'i' ? '?' : '--']])) +
+      bay(2, 'Resultado', nomes[alvo], grande(n, u) + `<div class="sub">${alvo === 'i' ? 'I = V ÷ R' : alvo === 'r' ? 'R = V ÷ I' : 'V = R × I'}</div>`, aviso && !quente ? 'aviso' : '') +
+      bay(3, 'Potência', quente ? 'esquenta' : 'ok', grande(np, up) + '<div class="sub">P = V × I · limite 1/4 W</div>', quente ? 'perigo' : '') +
+      passos(PASSOS, feitos);
+    status($('[data-cena="c2"]'), aviso ? (quente ? 'Resistor esquentando' : 'Faltam valores') : 'Potência ' + fmt(P, 'W'), aviso ? (quente ? 'perigo' : 'aviso') : 'ok');
+    if (vC !== null && rC > 0) b.atualizar({ v: Math.round(vC * 10) / 10, r: rC });
+  }
+  $$('[data-calc]').forEach(bt => bt.addEventListener('click', () => {
+    alvo = bt.dataset.calc; interagiu = true;
+    $$('[data-calc]').forEach(x => x.setAttribute('aria-pressed', x === bt));
+    $$('[data-campo]').forEach(l => { l.hidden = l.dataset.campo === alvo; });
+    calc();
+  }));
+  Object.values(campos).forEach(c => c.addEventListener('input', () => { interagiu = true; calc(); }));
+  calc();
+}
+
+// ---------- Aula 3 ----------
+{
+  const f = $('#b3-f'), c = $('#b3-c'), i = $('#b3-i'), inv = $('#b3-inv'), semr = $('#b3-semr'), novo = $('#b3-novo');
+  const b = registrar('c3', 'cenaLed');
+  let invertido = false, semR = false, queimado = false; const feitos = new Set();
+  const PASSOS = [['fonte', 'Trocar a fonte'], ['corrente', 'Mudar a corrente'], ['inv', 'Inverter o LED'], ['queima', 'Tirar o resistor'], ['novo', 'Pôr um LED novo']];
+  function calc() {
+    const [vfTxt, cor] = c.value.split('|'), vf = parseFloat(vfTxt), vfonte = +f.value, iMa = +i.value;
+    $('#b3-il').textContent = iMa + ' mA';
+    const res = resistorLed({ vf, vfonte, iMa });
+    const e = proximoE12(res.r);
+    if (semR && !invertido && vfonte > vf) { queimado = true; feitos.add('queima'); }
+    const mA = !queimado && !invertido && !semR && e && vfonte > vf ? (vfonte - vf) / e * 1000 : 0;
+    let aviso = '', st = 'LED aceso', nivel = 'ok';
+    if (queimado) { aviso = 'Sem resistor nada limitou a corrente e o LED queimou. Ponha o resistor de volta e um LED novo.'; st = 'LED queimado'; nivel = 'perigo'; }
+    else if (invertido) { aviso = 'O LED está ao contrário. Ele não conduz, então não acende e nada queima.'; st = 'LED invertido'; nivel = 'aviso'; }
+    else if (!res.ok) { aviso = 'A fonte não tem tensão suficiente para este LED. Ele não acende.'; st = 'LED apagado'; nivel = 'aviso'; }
+    else if (vfonte - vf < 1) aviso = 'Sobra pouca tensão para o resistor. Funciona, mas o brilho muda muito conforme a pilha gasta.';
+    const al = $('#b3-alerta'); al.textContent = aviso; al.className = 'alerta ' + (nivel === 'perigo' ? '' : 'aviso');
+    novo.hidden = !queimado;
+    const pR = e && mA ? Math.pow(mA / 1000, 2) * e : 0;
+    const [nr, ur] = numUn(fmt(res.r, 'Ω'));
+    $('[data-bays="3"]').innerHTML =
+      bay(1, 'Energia', f.options[f.selectedIndex].text.split(' (')[0], grande(String(vfonte), 'V') + `<div class="sub">sobra ${res.ok ? fmt(vfonte - vf, 'V') : '0 V'} para o resistor</div>`) +
+      bay(2, 'LED', queimado ? 'queimado' : invertido ? 'invertido' : mA ? 'aceso' : 'apagado', `<div class="led"><i style="background:${queimado ? '#6b6560' : mA ? cor : '#e4ddcd'}"></i>LED ${corLed[cor] || ''}</div>${dl([['Vf', '≈ ' + String(vf).replace('.', ',') + ' V'], ['Corrente', fmt(mA / 1000, 'A')], ['Limite', '20 mA']])}`, nivel === 'ok' ? '' : nivel) +
+      bay(3, 'Resistor', semR ? 'fio' : fmt(e, 'Ω'), grande(nr, ur) + `<div class="sub">calculado · use ${fmt(e, 'Ω')} · ${fmt(pR, 'W')}</div>`, semR ? 'perigo' : '') +
+      passos(PASSOS, feitos);
+    status($('[data-cena="c3"]'), st, nivel);
+    b.atualizar({ v: vfonte, r: e || 0, vf, cor: parseInt(cor.slice(1), 16), invertido, semR, queimado });
+  }
+  inv.addEventListener('click', () => { invertido = alternar(inv, 'Desvirar o LED', 'Inverter o LED'); feitos.add('inv'); calc(); });
+  semr.addEventListener('click', () => { semR = alternar(semr, 'Pôr o resistor de volta', 'Trocar o resistor por um fio'); calc(); });
+  novo.addEventListener('click', () => {
+    if (semR) { semR = false; semr.setAttribute('aria-pressed', 'false'); semr.textContent = 'Trocar o resistor por um fio'; }
+    queimado = false; feitos.add('novo'); calc();
+  });
+  f.addEventListener('input', () => { feitos.add('fonte'); calc(); });
+  i.addEventListener('input', () => { feitos.add('corrente'); calc(); });
+  c.addEventListener('input', calc);
+  calc();
+}
+
+// ---------- Aula 4 ----------
+{
+  let lig = 'serie', semR2 = false; const feitos = new Set();
+  const r1 = $('#b4-r1'), r2 = $('#b4-r2'), tira = $('#b4-tira'), b = registrar('c4', 'cenaSerPar');
+  const PASSOS = [['serie', 'Ver em série'], ['paralelo', 'Ver em paralelo'], ['tiraS', 'Tirar R2 em série'], ['tiraP', 'Tirar R2 em paralelo']];
+  function calc() {
+    const a = parseFloat(r1.value), c = parseFloat(r2.value);
+    feitos.add(lig);
+    if (semR2) feitos.add(lig === 'serie' ? 'tiraS' : 'tiraP');
+    if (!(a > 0) || !(c > 0)) {
+      const al = $('#b4-alerta'); al.textContent = 'Use valores maiores que zero. Um resistor de 0 Ω é um fio, e em paralelo isso vira curto-circuito.'; al.className = 'alerta';
+      status($('[data-cena="c4"]'), 'Valor inválido', 'aviso');
+      return;
+    }
+    let req = semR2 ? (lig === 'serie' ? Infinity : a) : (lig === 'serie' ? serie([a, c]) : paralelo([a, c]));
+    const I = isFinite(req) ? ohm({ v: 9, r: req }).i : 0;
+    const i1 = lig === 'serie' ? I : 9 / a, i2 = semR2 ? 0 : lig === 'serie' ? I : 9 / c;
+    const v1 = i1 * a, v2 = i2 * c;
+    let aviso = '';
+    if (semR2 && lig === 'serie') aviso = 'Em série, tirar um resistor abre o único caminho. A corrente para em tudo.';
+    else if (semR2) aviso = 'Em paralelo, o R1 continua com a tensão inteira e a corrente dele não muda.';
+    else if (9 * I > 0.25) aviso = 'A potência total passa de 0,25 W. Com resistores de 1/4 W, algum deles pode esquentar demais.';
+    const al = $('#b4-alerta'); al.textContent = aviso; al.className = 'alerta aviso';
+    const [nq, uq] = isFinite(req) ? numUn(fmt(req, 'Ω')) : ['aberto', ''];
+    $('[data-bays="4"]').innerHTML =
+      bay(1, 'Ligação', lig === 'serie' ? 'série' : 'paralelo', grande(nq, uq) + `<div class="sub">total · fonte entrega ${fmt(I, 'A')}</div>`, I ? '' : 'aviso') +
+      bay(2, 'R1', fmt(a, 'Ω'), dl([['Corrente', fmt(i1, 'A')], ['Tensão', fmt(v1, 'V')], ['Potência', fmt(v1 * i1, 'W')]])) +
+      bay(3, 'R2', semR2 ? 'fora' : fmt(c, 'Ω'), dl([['Corrente', fmt(i2, 'A')], ['Tensão', fmt(v2, 'V')], ['Potência', fmt(v2 * i2, 'W')]]), semR2 ? 'perigo' : '') +
+      passos(PASSOS, feitos);
+    status($('[data-cena="c4"]'), I ? 'Corrente ' + fmt(I, 'A') : 'Circuito aberto', I ? 'ok' : 'aviso');
+    b.atualizar({ lig, r1: a, r2: c, semR2 });
+  }
+  $$('[data-lig]').forEach(btn => btn.addEventListener('click', () => { lig = btn.dataset.lig; $$('[data-lig]').forEach(x => x.setAttribute('aria-pressed', x === btn)); calc(); }));
+  tira.addEventListener('click', () => { semR2 = alternar(tira, 'Pôr o R2 de volta', 'Tirar o R2'); calc(); });
+  [r1, r2].forEach(x => x.addEventListener('input', calc));
+  calc();
+}
+
+// ---------- Aula 5: multímetro ----------
+{
+  const b = registrar('c5', 'cenaMulti');
+  let pos = 'off', jack = 'v', invertido = false, fusivel = true; const feitos = new Set();
+  const PASSOS = [['bat', 'Medir a bateria em 20 V'], ['estouro', 'Ver o "1" de estouro'], ['ohm', 'Ler o resistor de 220 Ω'], ['ma', 'Medir a corrente do LED'], ['cont', 'Testar o fio']];
+  const mm = criarMultimetro($('#mm-host'), p => { pos = p; atualizar(); });
+  const ALVO_NOME = { bat9: 'bateria 9 V', pilha: 'pilha AA', r220: 'resistor 220 Ω', r10k: 'resistor 10 kΩ', fio: 'fio jumper', led: 'em série no LED' };
+  function atualizar() {
+    const alvo = $('#b5-alvo').value;
+    const L = leitura({ pos, alvo, jack, invertido, fusivel });
+    if (L.queimaFusivel) fusivel = false;
+    if (L.nivel === 'ok' && alvo === 'bat9' && pos === 'v20' && !invertido) feitos.add('bat');
+    if (L.visor === '1') feitos.add('estouro');
+    if (L.nivel === 'ok' && alvo === 'r220' && ['o2000', 'o20k', 'o200k'].includes(pos)) feitos.add('ohm');
+    if (L.nivel === 'ok' && alvo === 'led' && ['a20m', 'a200m'].includes(pos)) feitos.add('ma');
+    if (alvo === 'fio' && L.bip) feitos.add('cont');
+    mm.mostrar({ pos, visor: L.visor, un: L.un, bip: L.bip, jack, fusivel });
+    const nota = $('#b5-nota');
+    nota.textContent = (pos === 'off' ? '' : 'Chave em ' + nomePosicao(pos) + '. ') + L.nota;
+    nota.className = 'alerta ' + (L.nivel === 'perigo' ? '' : L.nivel);
+    $('#b5-fus').hidden = fusivel;
+    const correnteOn = alvo === 'led' && (((pos === 'a20m' || pos === 'a200m' || pos === 'a2000u' || pos === 'a200u') && jack === 'v' && fusivel) || (pos === 'a10' && jack === 'a10'));
+    const pill = L.nivel === 'perigo' ? (L.curto || L.queimaFusivel ? 'curto' : 'cuidado') : L.nivel === 'aviso' ? 'confira' : 'ok';
+    $('[data-bays="5"]').innerHTML =
+      bay(1, 'Visor', pill, grande(L.visor || '–', L.un) + `<div class="sub">${L.visor === '1' ? 'estouro de escala' : '3½ dígitos · até 1999'}</div>`, L.nivel === 'ok' ? '' : L.nivel) +
+      bay(2, 'Chave', POSICOES[pos].rot || 'OFF', dl([['Modo', nomePosicao(pos)], ['Unidade', L.un || '–']])) +
+      bay(3, 'Pontas', fusivel ? 'fusível ok' : 'fusível queimado', dl([['Vermelha', jack === 'a10' ? '10A' : 'VΩmA'], ['Preta', 'COM'], ['Onde', ALVO_NOME[alvo]], ['Sentido', invertido ? 'invertido' : 'normal']]), fusivel ? '' : 'perigo') +
+      passos(PASSOS, feitos);
+    status($('[data-cena="c5"]'), pill === 'ok' ? 'Leitura ok' : pill === 'confira' ? 'Confira a ligação' : pill === 'curto' ? 'Curto-circuito' : 'Cuidado', L.nivel);
+    b.atualizar({ alvo, jack, visor: L.visor, correnteOn });
+  }
+  $$('[data-jack]').forEach(bt => bt.addEventListener('click', () => { jack = bt.dataset.jack; $$('[data-jack]').forEach(x => x.setAttribute('aria-pressed', x === bt)); atualizar(); }));
+  $('#b5-alvo').addEventListener('input', atualizar);
+  $('#b5-inv').addEventListener('click', e => { invertido = alternar(e.currentTarget, 'Desinverter as pontas', 'Inverter as pontas'); atualizar(); });
+  $('#b5-fus').addEventListener('click', () => { fusivel = true; atualizar(); });
+  atualizar();
+}
+
+// ---------- rotas ----------
+function rota() {
+  let h = location.hash.slice(1);
+  if (h === '') h = 'inicio';
+  const ancoraHome = h === 'aulas';
+  const alvo = $(`[data-rota="${ancoraHome ? 'inicio' : h}"]`);
+  if (!alvo) { if (!document.getElementById(h)) location.hash = '#inicio'; return; }
+  const mudou = alvo.hidden;
+  $$('[data-rota]').forEach(s => { s.hidden = s !== alvo; });
+  const atual = h.startsWith('aula-') || ancoraHome ? 'aulas' : h;
+  $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  const m = h.match(/^aula-(\d)$/);
+  if (m) marcarLida(+m[1]);
+  desenharLista();
+  if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }
+  if (ancoraHome) $('#aulas').scrollIntoView(); else window.scrollTo(0, 0);
+  if (h !== 'inicio' && !ancoraHome) $('#conteudo').focus({ preventScroll: true });
+  document.title = h === 'inicio' || ancoraHome ? 'Bancada: eletrônica e informática na prática' : (alvo.querySelector('h1')?.textContent || 'Bancada') + ' | Bancada';
+}
+window.addEventListener('hashchange', rota);
+rota();

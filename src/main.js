@@ -1,6 +1,7 @@
 import { ohm, resistorLed, proximoE12, serie, paralelo, fmt, leitura, POSICOES } from './logic.js';
 import { criarMultimetro, nomePosicao } from './multimetro.js';
 import { PASSOS as DG, FINS as DG_FIM, INICIO as DG_INICIO } from './diagnostico.js';
+import { desenharFluxo } from './fluxograma.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -67,7 +68,7 @@ function marcarLida(n) {
   try { localStorage.setItem('bancada-lidas', JSON.stringify(lidas)); } catch { /* sem armazenamento */ }
 }
 function desenharLista() {
-  $('#lista-note').innerHTML = NOTE.map((a, i) => {
+  $('#lista-note').innerHTML = `<li><a href="#dcjack"><span class="n">Aula animada</span><h3>Testar a entrada de energia do T480</h3><p>Abrir por baixo, encaixar as pontas, medir no conector e depois da proteção.</p>${lidas.includes('dcjack') ? '<span class="selo">Lida</span>' : '<span class="selo breve">Novo</span>'}</a></li>` + NOTE.map((a, i) => {
     const n = i + 1;
     return `<li><a href="#note-${n}"><span class="n">Notebook ${String(n).padStart(2, '0')}</span><h3>${a[0]}</h3><p>${a[1]}</p>${lidas.includes('note-' + n) ? '<span class="selo">Lida</span>' : ''}</a></li>`;
   }).join('');
@@ -101,7 +102,7 @@ const modulo3d = () => (carregar3d ||= Promise.all([import('./three/cena.js'), i
 function registrar(id, montar) {
   const b = { id, montar, cena: null, estado: null };
   bancadas[id] = b;
-  b.atualizar = estado => { b.estado = estado; if (b.cena && b.cenas) b.cena.definir(b.cenas[montar](estado)); };
+  b.atualizar = estado => { b.estado = estado; if (b.cena && b.cenas && typeof montar === 'string') b.cena.definir(b.cenas[montar](estado)); };
   return b;
 }
 async function ligar(id) {
@@ -113,9 +114,10 @@ async function ligar(id) {
   host.replaceChildren();
   b.cenas = m; b.cena = new m.Cena(host);
   ativas.set(id, b);
+  if (typeof b.montar === 'function') { await b.montar(b.cena); return; }
   if (b.estado) b.cena.definir(m[b.montar](b.estado));
 }
-function desligarTudo() { for (const [, b] of ativas) { b.cena.destruir(); b.cena = null; } ativas.clear(); }
+function desligarTudo() { for (const [, b] of ativas) { b.cena.destruir(); b.cena = null; b.aoDesligar?.(); } ativas.clear(); }
 $$('[data-vista]').forEach(btn => btn.addEventListener('click', () => bancadas[btn.dataset.vista]?.cena?.resetar()));
 $$('[data-pausa]').forEach(btn => btn.addEventListener('click', () => {
   const c = bancadas[btn.dataset.pausa]?.cena; if (!c) return;
@@ -324,7 +326,7 @@ const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed'
   const b = registrar('cn1', 'cenaNotebook');
   let caminho = [DG_INICIO];
   const NIVEL = { ok: 'ok', aviso: 'aviso', perigo: 'perigo' };
-  function mostrar() {
+  let mostrar = function () {
     const id = caminho[caminho.length - 1], p = DG[id], f = DG_FIM[id];
     const caixa = $('#dg-pergunta');
     if (p) {
@@ -342,6 +344,16 @@ const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed'
     status($('[data-cena="cn1"]'), p ? 'Pergunta ' + caminho.length : f.titulo, p ? 'aviso' : f.nivel);
     b.atualizar((p || f).cena);
   }
+  const NOME_AULA = { 'note-2': 'Testar o carregador', 'note-3': 'Sem sinal de vida', 'note-4': 'Liga, mas não dá imagem', 'note-5': 'O Windows não carrega', dcjack: 'Testar a entrada de energia do T480 (animada)' };
+  const caminhoAte = alvo => { const busca = (id, acc) => { const nv = [...acc, id]; if (id === alvo) return nv; const p = DG[id]; return p ? busca(p.sim, nv) || busca(p.nao, nv) : null; }; return busca(DG_INICIO, []); };
+  const fluxo = desenharFluxo($('#fluxo'), id => { caminho = caminhoAte(id) || [DG_INICIO]; mostrar(); });
+  const mostrarOrig = mostrar;
+  mostrar = () => {
+    mostrarOrig();
+    const id = caminho[caminho.length - 1], p = DG[id], f = DG_FIM[id], aula = (p || f).aula;
+    $('#fluxo-det').innerHTML = `<p style="font:500 12px var(--mono);color:var(--roxo);margin:0">${p ? 'Pergunta' : 'Conclusão'}</p><h3>${esc(p ? p.pergunta : f.titulo)}</h3><p>${esc(p ? p.ajuda : f.texto)}</p>${aula ? `<p><a href="#${aula}">Aula que ensina este teste: ${esc(NOME_AULA[aula] || aula)}</a></p>` : ''}`;
+    fluxo.marcar(caminho, id);
+  };
   const responder = r => { const p = DG[caminho[caminho.length - 1]]; if (p) { caminho.push(p[r]); mostrar(); } };
   $('#dg-sim').addEventListener('click', () => responder('sim'));
   $('#dg-nao').addEventListener('click', () => responder('nao'));
@@ -431,6 +443,43 @@ const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed'
   at5('logo');
 }
 
+// ---------- Aula animada: DC-in do T480 ----------
+{
+  let ctrl = null, mod = null, i = 0, cenario = 'normal', vistos = new Set([0]);
+  const b = registrar('cdc', async cena => {
+    mod = await import('./aulas/dcjack.js');
+    ctrl = mod.montarAula(cena);
+    ir(i, false);
+  });
+  b.aoDesligar = () => { ctrl = null; };
+  const total = () => mod?.PASSOS.length || 10;
+  async function ir(n, animar = true) {
+    if (!mod) return;
+    i = Math.max(0, Math.min(total() - 1, n)); vistos.add(i);
+    const p = mod.PASSOS[i];
+    $('#dc-n').textContent = `Passo ${i + 1} de ${total()}`;
+    $('#dc-t').textContent = p.titulo;
+    $('#dc-x').textContent = p.conclusao ? mod.conclusao(cenario) : p.texto;
+    $('#dc-ant').disabled = i === 0;
+    $('#dc-prox').textContent = i === total() - 1 ? 'Recomeçar' : 'Próximo passo';
+    const L = ctrl ? await ctrl.irPara(p, cenario, animar) : mod.medir(p.estado, cenario);
+    const est = p.estado;
+    const ONDE = { terra: 'parafuso de terra', conector: 'conector do DC-in', depois: 'depois da proteção' };
+    $('[data-bays="dc"]').innerHTML =
+      bay(1, 'Visor', est.chave ? (L.visor === '1' ? 'estouro' : 'ligado') : 'desligado', grande(L.visor || '–', L.un || '') + `<div class="sub">${est.chave === 'v200' ? 'V⎓ 200: até 199,9 V' : 'chave em OFF'}</div>`, est.chave ? '' : 'off') +
+      bay(2, 'Pontas', est.preta ? 'encaixadas' : 'soltas', dl([['Preta', est.preta ? 'COM' + (est.pretaEm ? ', ' + ONDE[est.pretaEm] : '') : 'na mesa'], ['Vermelha', est.vermelha ? 'VΩmA' + (est.vermelhaEm ? ', ' + ONDE[est.vermelhaEm] : '') : 'na mesa']]), est.preta ? '' : 'off') +
+      bay(3, 'Bancada', mod.CENARIOS[cenario].nome, dl([['Bateria trás', est.semBatTras ? 'fora' : 'no lugar'], ['Bateria interna', est.semBatInt ? 'desconectada' : 'ligada'], ['Carregador', est.carregador ? '20 V ligado' : 'fora']]), cenario === 'normal' ? '' : 'aviso') +
+      bay(4, 'Passos', `${i + 1}/${total()}`, `<ol class="lista-passos">${mod.PASSOS.map((q, k) => `<li><button type="button" data-ir="${k}" ${k === i ? 'aria-current="step"' : ''} class="${vistos.has(k) ? 'feito' : ''}"><span>${String(k + 1).padStart(2, '0')}</span>${esc(q.titulo)}</button></li>`).join('')}</ol>`);
+    const st = p.medida || p.conclusao ? (L.visor && L.visor !== '0.0' ? 'Chegou energia' : 'Sem energia') : `Passo ${i + 1}`;
+    status($('[data-cena="cdc"]'), st, p.medida || p.conclusao ? (L.visor && L.visor !== '0.0' ? 'ok' : 'perigo') : 'aviso');
+  }
+  $('#dc-prox').addEventListener('click', () => ir(i === total() - 1 ? 0 : i + 1));
+  $('#dc-ant').addEventListener('click', () => ir(i - 1));
+  $('#dc-rep').addEventListener('click', async () => { if (!ctrl) return; const k = i; await ir(Math.max(0, k - 1), false); ir(k); });
+  $('#dc-cen').addEventListener('input', e => { cenario = e.target.value; ir(i, false); });
+  $('[data-bays="dc"]').addEventListener('click', e => { const bt = e.target.closest('[data-ir]'); if (bt) ir(+bt.dataset.ir); });
+}
+
 // ---------- rotas ----------
 function rota() {
   let h = location.hash.slice(1);
@@ -440,11 +489,11 @@ function rota() {
   if (!alvo) { if (!document.getElementById(h)) location.hash = '#inicio'; return; }
   const mudou = alvo.hidden;
   $$('[data-rota]').forEach(s => { s.hidden = s !== alvo; });
-  const atual = h.startsWith('note-') ? 'note' : h.startsWith('aula-') || ancoraHome ? 'aulas' : h;
+  const atual = h.startsWith('note-') || h === 'dcjack' ? 'note' : h.startsWith('aula-') || ancoraHome ? 'aulas' : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const m = h.match(/^aula-(\d)$/);
   if (m) marcarLida(+m[1]);
-  if (/^note-\d$/.test(h)) marcarLida(h);
+  if (/^note-\d$/.test(h) || h === 'dcjack') marcarLida(h);
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }
   if (ancoraHome) $('#aulas').scrollIntoView(); else window.scrollTo(0, 0);

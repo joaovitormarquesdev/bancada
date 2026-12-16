@@ -61,10 +61,10 @@
   </div>
 
   <div class="wrap bloco" id="aulas">
-    <h2>Manutenção de notebooks</h2>
+    <h2>Módulo 2 · Notebooks</h2>
     <p>Para quem está começando na bancada: do "não liga" ao "não carrega o Windows", com um roteiro de diagnóstico e testes práticos.</p>
     <ul class="cards" id="lista-note"></ul>
-    <h2 style="margin-top:48px">Fundamentos de eletrônica</h2>
+    <h2 style="margin-top:48px">Módulo 1 · Eletrônica por cima</h2>
     <p>O que acontece por baixo dos panos: tensão, corrente, resistor, LED e multímetro. Base para diagnosticar com segurança.</p>
     <ul class="cards" id="lista-aulas"></ul>
   </div>
@@ -416,6 +416,40 @@
 </article>
 
 
+
+<article data-rota="dcjack" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para os módulos</a>
+    <p class="onde">Módulo 2 · Notebooks · aula com passo a passo animado</p>
+    <h1>Testar a entrada de energia do T480</h1>
+    <p class="lead">O carregador está bom e o notebook não dá sinal de vida. Antes de culpar a placa, confira se a energia do carregador chega nela e se passa da entrada. São dez passos, cada um com a sua animação.</p>
+  </div>
+  <div class="lab" id="lab-dc">
+    <div class="lab-topo"><span class="n">Notebook · DC-in</span><span class="t">ThinkPad T480 aberto por baixo</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cdc">Vista inicial</button></div></div>
+    <div class="lab-cena alta"><div class="cena-host" data-cena="cdc" tabindex="0" role="img" aria-label="ThinkPad T480 aberto por baixo, carregador e multímetro. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+    <div class="passo">
+      <div class="passo-txt" aria-live="polite">
+        <p class="passo-n" id="dc-n">Passo 1 de 10</p>
+        <h2 id="dc-t"></h2>
+        <p id="dc-x"></p>
+      </div>
+      <div class="passo-ctl">
+        <button type="button" class="bt claro" id="dc-ant">Anterior</button>
+        <button type="button" class="bt claro" id="dc-rep">Repetir a animação</button>
+        <button type="button" class="bt" id="dc-prox">Próximo passo</button>
+      </div>
+      <label class="cenario">Defeito simulado<select id="dc-cen"><option value="normal">Nenhum, tudo certo</option><option value="cabo">Cabinho do DC-in partido</option><option value="protecao">Energia não passa da proteção</option></select></label>
+    </div>
+    <div class="bays" data-bays="dc"></div>
+  </div>
+  <div class="txt">
+    <div class="seguranca"><strong>Segurança</strong>Com o carregador ligado, a placa está energizada. Encoste só as pontas, uma de cada vez, e não deixe a ponta vermelha escorregar para os componentes ao lado: um curto ali queima a placa.</div>
+    <h2>Por que medir em dois pontos</h2>
+    <p>A primeira medida, no conector, testa o caminho até a placa: carregador, DC-in e cabinho. A segunda, depois da proteção, testa se a placa deixa a energia entrar. Comparando as duas, você sabe se troca uma peça simples ou se o reparo é na placa.</p>
+    <div class="rodape-aula"><a href="#note-2">Antes: testar o carregador</a><a class="bt" href="#note-3">Próxima: sem sinal de vida</a></div>
+  </div>
+</article>
 <article data-rota="note-1" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para as trilhas</a>
@@ -425,7 +459,11 @@
     <h2>Antes de abrir qualquer coisa</h2>
     <p>Quem está começando costuma abrir o notebook cedo demais. A ordem certa é a do custo: primeiro a tomada e o carregador, depois a bateria, depois o que exige chave de fenda. Assim você não desmonta um notebook que só estava com o carregador ruim.</p>
     <p>Anote o que o cliente relatou e o que você viu. "Não liga" pode querer dizer sem nenhum sinal, liga sem imagem ou liga e desliga, e cada um tem um caminho diferente.</p>
+    <h2>O mapa</h2>
+    <p>Cada losango é uma pergunta e cada caixa colorida é uma conclusão. O ponto roxo marca as perguntas que têm uma aula ensinando o teste. Clique em qualquer etapa para ver o que fazer ali, ou responda as perguntas na bancada abaixo e acompanhe o caminho pintado.</p>
   </div>
+  <div class="fluxo" id="fluxo" aria-label="Fluxograma de diagnóstico de notebook"></div>
+  <div class="fluxo-det" id="fluxo-det" aria-live="polite"></div>
   <div class="lab">
     <div class="lab-topo"><span class="n">Notebook 01</span><span class="t">Responda e veja o próximo teste</span>
       <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn1">Vista inicial</button></div></div>

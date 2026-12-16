@@ -44,6 +44,8 @@ assert.strictEqual(M({ pos: 'v20', alvo: 'p4' }).visor, '19.62');
 assert.strictEqual(M({ pos: 'v200', alvo: 'p4' }).visor, '19.6');
 assert.strictEqual(M({ pos: 'v20', alvo: 'p4', invertido: true }).visor, '-19.62');
 assert.strictEqual(M({ pos: 'v20', alvo: 'p4ruim' }).visor, '0.00');
+assert.strictEqual(M({ pos: 'v200', alvo: 't480in' }).visor, '20.1');
+assert.strictEqual(M({ pos: 'v20', alvo: 't480in' }).visor, '1');
 console.log('OK');
 
 // roteiro de diagnóstico: todo caminho leva a um passo ou a um fim existente

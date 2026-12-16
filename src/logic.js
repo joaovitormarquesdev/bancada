@@ -89,6 +89,9 @@ const ALVOS = {
   led:   { serie: true, v: 7.4, i: 0.0149 },
   p4:    { v: 19.62, fonte: true },
   p4ruim:{ v: 0, fonte: true },
+  t480in: { v: 20.12, fonte: true },
+  t480out:{ v: 20.05, fonte: true },
+  zero:  { v: 0, fonte: true },
 };
 
 function noVisor(valor, pos) {

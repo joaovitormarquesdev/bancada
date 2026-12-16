@@ -49,6 +49,7 @@ export class Cena {
     this.controles.listenToKeyEvents(host);
 
     this.fluxos = [];
+    this.tweens = [];
     this.pausado = false;
     this.tempo = 0;
     this.visivel = true;
@@ -114,13 +115,47 @@ export class Cena {
     this.anim = requestAnimationFrame(t => this.quadro(t));
   }
 
+  // Animação curta de um passo: `aplicar(k)` recebe 0..1 já suavizado. Com movimento reduzido, pula para o fim.
+  tween(dur, aplicar) {
+    return new Promise(fim => {
+      if (reduzido || dur <= 0) { aplicar(1); this.pedir(); fim(); return; }
+      this.tweens.push({ ini: performance.now(), dur: dur * 1000, aplicar, fim });
+      this.pedir();
+    });
+  }
+  pararTweens() { for (const tw of this.tweens) { tw.aplicar(1); tw.fim(); } this.tweens = []; }
+
+  // Move a câmera para olhar um ponto com um zoom
+  focar(alvo, zoom = 1, dur = 0.9) {
+    const a0 = this.controles.target.clone(), z0 = this.camera.zoom;
+    const desloc = this.camera.position.clone().sub(this.controles.target);
+    return this.tween(dur, k => {
+      this.controles.target.lerpVectors(a0, alvo, k);
+      this.camera.position.copy(this.controles.target).add(desloc);
+      this.camera.zoom = z0 + (zoom - z0) * k;
+      this.camera.updateProjectionMatrix();
+      this.controles.update();
+    });
+  }
+
   quadro(t) {
     this.anim = 0;
     const dt = this.ultimo ? Math.min(0.1, (t - this.ultimo) / 1000) : 0;
-    const animando = !reduzido && !this.pausado && this.visivel && this.fluxos.some(f => f.vel > 0);
-    if (animando && t - this.ultimo < 32) { this.anim = requestAnimationFrame(x => this.quadro(x)); return; }
+    const temTween = this.tweens.length > 0;
+    const animando = temTween || (!reduzido && !this.pausado && this.visivel && this.fluxos.some(f => f.vel > 0));
+    if (animando && !temTween && t - this.ultimo < 32) { this.anim = requestAnimationFrame(x => this.quadro(x)); return; }
     this.ultimo = t;
     if (animando) this.tempo += dt;
+    if (temTween) {
+      const agora = performance.now();
+      this.tweens = this.tweens.filter(tw => {
+        const p = Math.min(1, (agora - tw.ini) / tw.dur);
+        tw.aplicar(p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+        if (p >= 1) { tw.fim(); return false; }
+        return true;
+      });
+      this.renderer.shadowMap.needsUpdate = true;
+    }
     for (const f of this.fluxos) f.posicionar(this.tempo);
     this.renderer.render(this.scene, this.camera);
     this.rotulos.render(this.scene, this.camera);

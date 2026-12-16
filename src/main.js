@@ -10,33 +10,37 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 // Módulos da página inicial: [rota, rótulo, título, resumo]. As animadas levam o selo de passo a passo.
 const MODULOS = {
-  'lista-aulas': [
-    ['aula-1', 'Aula 01', 'Tensão, corrente e resistência', 'O que cada grandeza quer dizer e por que o circuito precisa estar fechado.'],
-    ['aula-2', 'Aula 02', 'Lei de Ohm', 'A conta que liga as três grandezas, com uma calculadora na bancada.'],
-    ['aula-3', 'Aula 03', 'LED e resistor', 'Escolha o resistor certo e veja o que acontece quando ele falta.'],
-    ['aula-4', 'Aula 04', 'Série e paralelo', 'Dois resistores, dois jeitos de ligar e para onde vai a corrente.'],
-    ['aula-5', 'Aula 05', 'Multímetro na prática', 'Gire a chave, troque a escala e aprenda a ler o visor.'],
+  'lista-base': [
+    ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
+    ['pecas', 'Peças do dia a dia', 'Treze peças e conectores desenhados, com o defeito típico de cada um.'],
   ],
-  'lista-note': [
-    ['note-1', 'Notebook 01', 'Diagnóstico guiado', 'Uma pergunta por vez, do teste mais barato ao mais difícil.'],
-    ['note-2', 'Notebook 02', 'Testar o carregador', 'Multímetro no plugue: centro positivo, perto de 19 V.'],
-    ['dcjack', 'Notebook 03', 'Testar a entrada de energia', 'Abrir por baixo e medir no DC jack e depois da proteção.', true],
-    ['power', 'Notebook 04', 'Testar o botão power', 'Tirar a plaquinha e medir o botão em continuidade.', true],
-    ['note-3', 'Notebook 05', 'Sem sinal de vida', 'Bateria, conector de carga e botão power.'],
-    ['note-4', 'Notebook 06', 'Liga, mas não dá imagem', 'Monitor externo, cabo flat, luz de fundo e memória.'],
-    ['note-5', 'Notebook 07', 'O Windows não carrega', 'Disco na BIOS, modo de boot, tela azul e temperatura.'],
+  'lista-aulas': [
+    ['aula-1', 'Tensão, corrente e resistência', 'O que cada grandeza quer dizer e por que um fio solto para tudo.'],
+    ['aula-2', 'Lei de Ohm', 'A conta que liga as três, com uma calculadora na bancada.'],
+    ['aula-3', 'LED e resistor', 'Por que o LED precisa de um resistor e como escolher o valor.'],
+    ['aula-4', 'Série e paralelo', 'Dois jeitos de ligar e para onde vai a corrente em cada um.'],
+    ['aula-5', 'Multímetro na prática', 'Chave, escalas, bornes e o que o "1" no visor quer dizer.'],
   ],
   'lista-desk': [
-    ['desk-1', 'Desktop 01', 'Por onde começar', 'O mapa do diagnóstico e as perguntas antes de abrir o gabinete.'],
-    ['desk-2', 'Desktop 02', 'Tomada, cabos e olho', 'Os testes que não pedem ferramenta e resolvem muita coisa.'],
-    ['fonteatx', 'Desktop 03', 'Sem sinal de vida: a fonte', 'Medir os pinos do conector de 24 pinos e fazer o jumper.', true],
-    ['desk-3', 'Desktop 04', 'Sem sinal de vida: o resto', 'Botão do gabinete, processador e placa-mãe.'],
-    ['desk-4', 'Desktop 05', 'Liga, mas não dá tela', 'Cabo no lugar certo, memória, CMOS e placa de vídeo.'],
-    ['desk-5', 'Desktop 06', 'O que os bipes dizem', 'O speaker da placa-mãe conta o que falhou no POST.'],
-    ['desk-6', 'Desktop 07', 'O Windows não inicia', 'O que conferir na BIOS antes de mexer no sistema.'],
-    ['desk-7', 'Desktop 08', 'Tela azul', 'Ler o código de parada e separar defeito de peça de defeito de software.'],
-    ['desk-8', 'Desktop 09', 'Desliga sozinho', 'Temperatura, fonte e o que muda com a carga.'],
-    ['desk-9', 'Desktop 10', 'Some a imagem, mas continua ligado', 'Placa de vídeo, driver, cabo e monitor.'],
+    ['desk-1', 'Por onde começar', 'Em qual dos cinco casos o PC está e a ordem de testes de cada um.'],
+    ['desk-2', 'Tomada, cabos e olho', 'Os testes sem ferramenta que resolvem boa parte dos casos.'],
+    ['fonteatx', 'Sem sinal de vida: a fonte', 'Medir os pinos do conector de 24 pinos e fazer o jumper.', true],
+    ['desk-3', 'Sem sinal de vida: o resto', 'Botão do gabinete, montagem mínima e processador.'],
+    ['desk-4', 'Liga, mas não dá tela', 'Saída de vídeo certa, memória, CMOS e placa de vídeo.'],
+    ['desk-5', 'O que os bipes dizem', 'Para que serve o speaker e onde achar a tabela dos bipes.'],
+    ['desk-6', 'O Windows não inicia', 'O disco aparece na BIOS? Ordem de boot e modo UEFI.'],
+    ['desk-7', 'Tela azul', 'Ler o código de parada e separar peça de driver.'],
+    ['desk-8', 'Desliga sozinho', 'Temperatura, fonte fraca e a energia da casa.'],
+    ['desk-9', 'Some a imagem, mas continua ligado', 'Cabo, driver e placa de vídeo, nessa ordem.'],
+  ],
+  'lista-note': [
+    ['note-1', 'Diagnóstico guiado', 'Uma pergunta por vez, do teste mais barato ao mais caro.'],
+    ['note-2', 'Testar o carregador', 'Multímetro no plugue: centro positivo, perto de 19 V.'],
+    ['dcjack', 'Entrada de energia', 'Abrir por baixo e medir no DC jack e depois da proteção.', true],
+    ['power', 'Botão power', 'Tirar a plaquinha e testar o botão em continuidade.', true],
+    ['note-3', 'Sem sinal de vida', 'Bateria, conector de carga e botão, nessa ordem.'],
+    ['note-4', 'Liga, mas não dá imagem', 'Monitor externo, luz de fundo e memória.'],
+    ['note-5', 'O Windows não carrega', 'Disco na BIOS, modo de boot, tela azul e temperatura.'],
   ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.map(([r]) => [r, lista])));
@@ -88,9 +92,9 @@ function marcarLida(n) {
 }
 function desenharLista() {
   for (const [id, itens] of Object.entries(MODULOS)) {
-    const ul = document.getElementById(id); if (!ul) continue;
-    ul.innerHTML = itens.map(([r, rot, tit, txt, anim]) =>
-      `<li><a href="#${r}"><span class="n">${rot}${anim ? ', passo a passo' : ''}</span><h3>${tit}</h3><p>${txt}</p>${lidas.includes(r) ? '<span class="selo">Lida</span>' : ''}</a></li>`).join('');
+    const ol = document.getElementById(id); if (!ol) continue;
+    ol.innerHTML = itens.map(([r, tit, txt, anim]) =>
+      `<li><a href="#${r}"><span class="tit">${tit}</span><span class="txt">${txt}</span>${anim ? '<span class="tag">animada</span>' : ''}${lidas.includes(r) ? '<span class="tag lida">lida</span>' : ''}</a></li>`).join('');
   }
 }
 
@@ -530,7 +534,7 @@ function rota() {
   if (!alvo) { if (!document.getElementById(h)) location.hash = '#inicio'; return; }
   const mudou = alvo.hidden;
   $$('[data-rota]').forEach(s => { s.hidden = s !== alvo; });
-  const atual = h === 'note-1' ? 'note' : ROTAS_MOD[h] || ancoraHome ? 'aulas' : h;
+  const atual = h === 'note-1' ? 'note' : h === 'pecas' ? 'pecas' : ROTAS_MOD[h] || ancoraHome ? 'aulas' : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (ROTAS_MOD[h]) marcarLida(h);
   desenharLista();

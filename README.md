@@ -3,15 +3,18 @@
 </p>
 
 <p align="center">
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-5753c9?style=flat-square">
-  <img alt="three.js" src="https://img.shields.io/badge/three.js-0.187-23263a?style=flat-square">
-  <img alt="Deploy na Vercel" src="https://img.shields.io/badge/deploy-Vercel-23263a?style=flat-square">
+  <a href="https://bancada-three-ebon.vercel.app"><img alt="Abrir o site" src="https://img.shields.io/badge/abrir%20o%20site-bancada-5753c9?style=for-the-badge"></a>
+</p>
+
+<p align="center">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-português-f5c84b?style=flat-square">
+  <img alt="Módulos" src="https://img.shields.io/badge/módulos-4%20prontos-23263a?style=flat-square">
+  <img alt="Aulas" src="https://img.shields.io/badge/aulas-24-23263a?style=flat-square">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20construção-3f9b5a?style=flat-square">
 </p>
 
 <p align="center">
-  <b>Aulas passo a passo para quem está começando na TI aprender o hardware do dia a dia.</b><br>
+  <b>Uma introdução ao hardware para quem está começando na TI.</b><br>
   Testar uma fonte, achar o defeito de um notebook que não liga, saber onde encaixar as pontas do multímetro.
 </p>
 
@@ -21,20 +24,21 @@
 
 ---
 
-## Sobre
+## Do que se trata
 
-A Bancada nasceu de uma dúvida comum de quem entra em suporte ou assistência técnica: o PC não liga, e agora? Os vídeos mostram alguém fazendo, mas pulam o porquê. Aqui cada teste é um passo com animação, e você vê o multímetro, as pontas e o visor mudando conforme avança.
+Quem entra em suporte, assistência técnica ou faz o primeiro estágio de TI acaba ouvindo a mesma frase: "o computador não liga". Os vídeos mostram alguém resolvendo, mas quase nunca explicam por que aquele teste vem antes do outro.
 
-A eletrônica aparece só até onde ajuda no diagnóstico. A ideia é entender o suficiente para medir com segurança e tirar uma conclusão, sem virar curso de engenharia.
+A Bancada é um site gratuito que ensina o caminho. Cada teste vira um passo, com o computador em 3D, o multímetro na mesa e o visor mostrando o que você leria de verdade. A eletrônica aparece só até onde ajuda a medir e a tirar uma conclusão.
 
-## O que tem
+## A trilha
 
-| Módulo | Aulas | Destaque |
-| --- | --- | --- |
-| **1. Eletrônica por cima** | 5 | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo comum, com escalas e bornes |
-| **2. Notebooks** | 7 | Diagnóstico guiado por fluxograma, carregador, entrada de energia (DC jack) e botão power animados |
-| **3. Computadores de mesa** | 10 | Teste da fonte ATX pelo conector de 24 pinos, tela preta, bipes, BIOS, tela azul e desligamentos |
-| **Peças do dia a dia** | 13 | Cada peça desenhada, com como reconhecer, o que costuma falhar e a aula onde ela é testada |
+| | Módulo | O que você aprende |
+| :-: | --- | --- |
+| 1 | **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e 13 peças desenhadas, com o defeito típico de cada uma |
+| 2 | **Eletrônica para o diagnóstico** | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo, com escalas e bornes |
+| 3 | **Computadores de mesa** | Testar a fonte pelo conector de 24 pinos, tela preta, bipes, BIOS, tela azul e PC que desliga sozinho |
+| 4 | **Notebooks** | Roteiro de diagnóstico, carregador, entrada de energia e botão power, medindo na placa |
+| 5 | **Rede e infraestrutura** *(em preparação)* | Nobreak, rack, switch e hub, e o caminho do cabo do patch panel até o ponto de rede na mesa |
 
 <p align="center">
   <img src="docs/aula-fonte.png" alt="Aula animada medindo os 12 V da fonte ATX" width="49%">
@@ -43,57 +47,23 @@ A eletrônica aparece só até onde ajuda no diagnóstico. A ideia é entender o
 
 ## Como as aulas funcionam
 
-As aulas animadas usam o mesmo formato: um passo por vez, com o botão **Próximo passo**. Cada passo move a câmera, as peças e as pontas do multímetro, e os painéis de baixo mostram o visor, onde está cada ponta e o estado da bancada.
+Nas aulas animadas você avança com o botão **Próximo passo**. A câmera vai até a peça, as pontas do multímetro se mexem e os painéis embaixo mostram o visor e onde cada ponta está encostada.
 
-Toda aula animada tem um seletor de **defeito simulado**. Você refaz o teste com a fonte que não parte ou com o cabinho do DC jack partido e vê o que muda na leitura. O último passo explica o que a medida quer dizer em cada caso.
+Cada aula animada tem um seletor de **defeito simulado**. Dá para refazer o teste com uma fonte que não liga ou com o cabinho do DC jack partido e comparar a leitura. O último passo explica o que a medida diz em cada caso.
 
-As aulas de texto têm ilustrações no mesmo estilo e sequências numeradas para os procedimentos, como reencaixar a memória, limpar a CMOS e trocar a pasta térmica.
+As aulas de texto trazem desenhos das peças e quadros numerados para os procedimentos: reencaixar a memória, limpar a CMOS, trocar a pasta térmica.
 
 <p align="center">
-  <img src="docs/passos-memoria.png" alt="Sequência ilustrada para reencaixar a memória" width="80%">
+  <img src="docs/passos-memoria.png" alt="Sequência desenhada para reencaixar a memória" width="80%">
 </p>
-
-## Rodar localmente
-
-Precisa de Node.js 20.19 ou mais novo (exigência do Vite 8).
-
-```bash
-git clone https://github.com/joaovitormarquesdev/bancada.git
-cd bancada
-npm install
-npm run dev      # abre em http://localhost:5173
-npm test         # testa a lógica do multímetro, o fluxograma e as ilustrações
-npm run build    # gera a pasta dist/
-```
-
-O deploy na Vercel acontece sozinho a cada push na `main`.
-
-## Estrutura
-
-```
-index.html              páginas do site (rotas por hash: #inicio, #fonteatx, #pecas...)
-src/main.js             rotas, listas dos módulos, painéis e o motor das aulas animadas
-src/logic.js            cálculos puros: Lei de Ohm, leitura do multímetro, faixa da norma ATX
-src/diagnostico.js      perguntas e conclusões do diagnóstico de notebook
-src/ilustra.js          ilustrações em SVG das peças e dos passo a passo
-src/aulas/              uma aula animada por arquivo (dcjack, power, fonteatx) e o kit comum
-src/three/              motor 3D: cena, multímetro, cabos, notebook e computador de mesa
-test/                   testes em Node, sem dependências extras
-```
-
-### Criar uma aula animada
-
-1. Crie `src/aulas/minha-aula.js` exportando `META`, `PASSOS`, `CENARIOS`, `textoDe`, `montarAula`, `paineis` e `statusDe`. Use `dcjack.js` como modelo.
-2. Registre o arquivo em `ANIMADAS`, no `src/main.js`.
-3. Coloque `<div data-animada="minha-aula"></div>` na página da aula, no `index.html`.
 
 ## Segurança
 
-As aulas medem tensões baixas, depois da fonte ou do carregador. A Bancada não ensina a abrir fontes nem a mexer na rede elétrica, porque os capacitores de entrada de uma fonte guardam tensão alta mesmo depois de desligados.
+Todas as medidas do site são feitas em tensão baixa, depois da fonte ou do carregador. A Bancada não ensina a abrir fonte nem a mexer na rede elétrica: os capacitores de entrada guardam tensão da tomada por minutos depois de desligados.
 
 ## Créditos
 
-Os vídeos indicados nas aulas são de outros canais e tocam pelo player do YouTube, com o nome do autor ao lado de cada um. Os textos, as ilustrações e os modelos 3D foram feitos para este projeto.
+Os vídeos indicados nas aulas são de outros canais. Eles tocam pelo player do YouTube, com o nome do autor ao lado. Os textos, os desenhos e os modelos 3D foram feitos para o projeto.
 
 <p align="center">
   Feito em Palmas, TO, por <a href="https://github.com/joaovitormarquesdev">João Vitor Marques</a>.

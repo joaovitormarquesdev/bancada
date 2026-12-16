@@ -38,7 +38,7 @@
   <div class="wrap">
     <div class="hero">
       <h1><span>Manutenção de computadores</span> <span>entendendo o que</span> <span>acontece por dentro</span></h1>
-      <p>Diagnóstico de notebooks e computadores de mesa passo a passo, com bancadas em 3D, as peças do dia a dia desenhadas e as aulas de eletrônica básica para entender o que o multímetro está medindo.</p>
+      <p>Uma introdução ao hardware para quem está começando na TI. Você abre o computador em 3D, mede com o multímetro e entende o que cada peça faz antes de mexer numa de verdade.</p>
       <div class="acoes">
         <a class="bt" href="#note-1">Diagnosticar um notebook</a>
         <a class="bt claro" href="#aulas">Ver as trilhas</a>
@@ -62,33 +62,15 @@
   </div>
 
   <div class="wrap bloco" id="aulas">
-    <h2>Módulo 1 · Eletrônica por cima</h2>
-    <p>O que acontece por baixo dos panos: tensão, corrente, resistor, LED e multímetro. É a base para diagnosticar sem chutar.</p>
-    <ul class="cards" id="lista-aulas"></ul>
-    <h2 style="margin-top:48px">Módulo 2 · Notebooks</h2>
-    <p>Do "não liga" ao "não carrega o Windows", com um roteiro de diagnóstico e as medidas feitas na placa.</p>
-    <ul class="cards" id="lista-note"></ul>
-    <h2 style="margin-top:48px">Módulo 3 · Computadores de mesa</h2>
-    <p>O mesmo raciocínio aplicado ao gabinete: fonte, placa-mãe, memória, vídeo e sistema, um teste de cada vez.</p>
-    <ul class="cards" id="lista-desk"></ul>
-  </div>
-
-  <div class="wrap bloco">
     <h2>A trilha</h2>
-    <p>O foco é manutenção de computadores. A eletrônica entra como base para entender e diagnosticar.</p>
-    <ol class="trilha">
-      <li><span class="n">Eletrônica</span><div><h3>Eletrônica do zero</h3><p>Tensão, corrente, Lei de Ohm, LED, série e paralelo, multímetro. Cinco aulas.</p></div></li>
-      <li><span class="n">Notebooks</span><div><h3>Manutenção de notebooks</h3><p>Diagnóstico guiado, carregador, sem sinal de vida, sem imagem e problemas de boot. Pronto.</p></div></li>
-      <li class="breve"><span class="n">Desktops</span><div><h3>Manutenção de PCs de mesa</h3><p>Testar fonte ATX, PC que não liga, montar e desmontar, cabo de rede. Próxima etapa.</p></div></li>
-      <li class="breve"><span class="n">Etapa 2</span><div><h3>Componentes do dia a dia</h3><p>Capacitor, diodo, transistor e botão. Em breve.</p></div></li>
-      <li class="breve"><span class="n">Etapa 3</span><div><h3>Arduino e ESP32</h3><p>Ler um botão, piscar um LED, ler um sensor. Em breve.</p></div></li>
-      <li class="breve"><span class="n">Etapa 4</span><div><h3>Motores e sensores</h3><p>Servo, motor DC com driver, sensor ultrassônico. Em breve.</p></div></li>
-      <li class="breve"><span class="n">Etapa 5</span><div><h3>Projeto completo</h3><p>Montar, soldar e documentar um projeto seu. Em breve.</p></div></li>
+    <p>Uma introdução ao hardware para quem está começando na TI. Os módulos estão na ordem em que fazem sentido, e cada um usa o que o anterior ensinou.</p>
+    <ol class="rota">
+      <li class="mod"><span class="pad">1</span><div><h3>Começando na bancada</h3><p>O que ter na mesa, os cuidados com energia e as peças que você vai pegar na mão toda semana.</p><ol class="aulas-mod" id="lista-base"></ol></div></li>
+      <li class="mod"><span class="pad">2</span><div><h3>Eletrônica para o diagnóstico</h3><p>Só a eletrônica que você usa ao medir um PC: tensão, corrente, resistência e o multímetro.</p><ol class="aulas-mod" id="lista-aulas"></ol></div></li>
+      <li class="mod"><span class="pad">3</span><div><h3>Computadores de mesa</h3><p>O gabinete aberto é o melhor lugar para aprender: as peças são grandes, separadas e fáceis de trocar.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
+      <li class="mod"><span class="pad">4</span><div><h3>Notebooks</h3><p>O mesmo raciocínio num espaço apertado, com carregador, bateria e peças que vêm soldadas.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
+      <li class="mod breve"><span class="pad">5</span><div><h3>Rede e infraestrutura, em preparação</h3><p>Como funciona um nobreak, o que fica dentro de um rack, a diferença entre switch e hub, e o caminho que o cabo faz do patch panel até o ponto de rede na mesa do computador. Depois vêm crimpar cabo de rede e montar um PC do zero.</p></div></li>
     </ol>
-    <div class="seguranca">
-      <strong>Antes de montar qualquer coisa</strong>
-      Nesta trilha a energia vem de pilhas, de uma bateria de 9 V ou da porta USB (5 V). A tomada da parede fica de fora: 127 V e 220 V podem matar. Se algo esquentar, cheirar a queimado ou estalar, desconecte a fonte antes de mexer.
-    </div>
   </div>
 </section>
 
@@ -96,14 +78,14 @@
 <!-- ============ AULA 1 ============ -->
 <article data-rota="aula-1" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para as aulas</a>
-    <p class="onde">Aula 01 de 05</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 2, aula 1 de 5</p>
     <h1>Tensão, corrente e resistência</h1>
-    <p class="lead">Três grandezas explicam quase tudo nesta etapa. Vale gastar um tempo nelas antes de seguir.</p>
+    <p class="lead">Quando o multímetro mostra 19,5 V no carregador ou 12,08 V na fonte do PC, ele está medindo tensão. Esta aula explica o que é isso e as duas grandezas que andam junto com ela.</p>
 
     <h2>Uma caixa d'água e um cano</h2>
     <p>Imagine uma caixa d'água ligada a um cano. Quanto mais alta a caixa, mais força a água tem para descer: isso é a tensão. A quantidade de água que passa pelo cano em um segundo é a corrente. Se um trecho do cano for estreito, passa menos água. Esse aperto é a resistência.</p>
-    <p>A comparação tem furos, mas acerta no que importa agora: mais tensão empurra mais corrente, e mais resistência segura a corrente.</p>
+    <p>A comparação não é perfeita, mas serve para guardar a regra: mais tensão empurra mais corrente, e mais resistência segura a corrente.</p>
 
     <h2>As unidades</h2>
     <p>Tensão se mede em volts (V) e sempre entre dois pontos. Uma pilha AA tem 1,5 V, a bateria quadrada tem 9 V e a porta USB entrega 5 V.</p>
@@ -142,17 +124,17 @@
 
     <h2>Peças</h2>
     <p>Nenhuma por enquanto. Esta aula é só de conceito.</p>
-    <div class="rodape-aula"><span></span><a class="bt" href="#aula-2">Próxima: Lei de Ohm</a></div>
+    <div class="rodape-aula"><a href="#pecas">Anterior: peças do dia a dia</a><a class="bt" href="#aula-2">Próxima: Lei de Ohm</a></div>
   </div>
 </article>
 
 <!-- ============ AULA 2 ============ -->
 <article data-rota="aula-2" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para as aulas</a>
-    <p class="onde">Aula 02 de 05</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 2, aula 2 de 5</p>
     <h1>Lei de Ohm</h1>
-    <p class="lead">Uma multiplicação liga tensão, corrente e resistência. Com ela você calcula quase tudo desta etapa.</p>
+    <p class="lead">Tensão, corrente e resistência se ligam por uma multiplicação. É essa conta que explica por que um curto esquenta e por que um fusível queima.</p>
     <div class="formula" aria-label="V igual a R vezes I">V = R × I</div>
     <p>Dá para virar a conta de dois jeitos. Para achar a corrente, divida a tensão pela resistência (I = V ÷ R). Para escolher um resistor, divida a tensão pela corrente que você quer (R = V ÷ I).</p>
 
@@ -203,10 +185,10 @@
 <!-- ============ AULA 3 ============ -->
 <article data-rota="aula-3" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para as aulas</a>
-    <p class="onde">Aula 03 de 05</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 2, aula 3 de 5</p>
     <h1>LED e resistor</h1>
-    <p class="lead">O primeiro circuito de verdade: acender um LED sem queimar.</p>
+    <p class="lead">Todo computador tem LEDs: o do botão power, o de atividade do disco, os da placa-mãe. Montar um na protoboard ensina polaridade, a mesma ideia do centro positivo no plugue do carregador.</p>
 
     <h2>O LED tem lado</h2>
     <p>LED é um diodo que solta luz, e diodo só deixa a corrente passar em um sentido. A perna mais comprida é o ânodo e vai no positivo. A mais curta, do lado chanfrado do corpo, é o cátodo e vai no negativo.</p>
@@ -287,10 +269,10 @@
 <!-- ============ AULA 4 ============ -->
 <article data-rota="aula-4" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para as aulas</a>
-    <p class="onde">Aula 04 de 05</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 2, aula 4 de 5</p>
     <h1>Série e paralelo</h1>
-    <p class="lead">Há dois jeitos de ligar componentes juntos, e cada um mexe na corrente de um jeito.</p>
+    <p class="lead">Componentes podem ser ligados um atrás do outro ou lado a lado. A fonte do PC alimenta as peças lado a lado, em paralelo, e por isso todas recebem os mesmos 12 V.</p>
 
     <h2>Em série</h2>
     <p>Um depois do outro, em um caminho só. A corrente é a mesma em todos e as resistências se somam:</p>
@@ -343,10 +325,10 @@
 <!-- ============ AULA 5 ============ -->
 <article data-rota="aula-5" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para as aulas</a>
-    <p class="onde">Aula 05 de 05</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 2, aula 5 de 5</p>
     <h1>Multímetro na prática</h1>
-    <p class="lead">O multímetro mostra o que está acontecendo no circuito, desde que esteja ligado do jeito certo. Aqui você gira a chave, muda as pontas de lugar e vê o que o visor responde.</p>
+    <p class="lead">É a ferramenta que você mais vai usar nos módulos de desktop e notebook. Nesta bancada você gira a chave, troca as pontas de lugar e vê o que o visor responde antes de medir um aparelho de verdade.</p>
 
     <h2>As partes</h2>
     <p>A chave giratória escolhe o que medir e o limite da escala. A ponta preta fica sempre no borne COM. A vermelha fica no VΩmA para quase tudo e só vai para o 10A quando você mede corrente alta.</p>
@@ -415,7 +397,7 @@
 
     <h2>Peças</h2>
     <ul class="pecas"><li>1 multímetro digital simples</li><li>O circuito do LED da aula 3</li><li>Resistores variados para medir</li></ul>
-    <div class="rodape-aula"><a href="#aula-4">Anterior: série e paralelo</a><a class="bt" href="#aulas">Voltar para as aulas</a></div>
+    <div class="rodape-aula"><a href="#aula-4">Anterior: série e paralelo</a><a class="bt" href="#desk-1">Próximo módulo: computadores de mesa</a></div>
   </div>
 </article>
 
@@ -423,8 +405,8 @@
 
 <article data-rota="dcjack" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Notebook 03 de 07 · aula animada</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 3 de 7, animada</p>
     <h1>Testar a entrada de energia do notebook</h1>
     <p class="lead">O carregador está bom e o notebook não dá sinal de vida. Antes de culpar a placa, confira se a energia chega pelo DC jack e se passa da proteção de entrada. São dez passos e cada um tem a sua animação.</p>
   </div>
@@ -440,8 +422,8 @@
 </article>
 <article data-rota="power" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Notebook 04 de 07 · aula animada</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 4 de 7, animada</p>
     <h1>Testar o botão power</h1>
     <p class="lead">A energia chega na placa e mesmo assim nada acontece quando você aperta o botão. Na maioria dos notebooks o botão fica numa plaquinha separada, ligada por um cabo flat. Dá para testar só ela, fora do notebook, com o multímetro em continuidade.</p>
   </div>
@@ -455,8 +437,8 @@
 </article>
 <article data-rota="desk-1" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Módulo 3 · Computadores de mesa · aula 1 de 10</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 3, aula 1 de 10</p>
     <h1>Por onde começar</h1>
     <p class="lead">Um PC com defeito quase sempre cai em um de poucos casos. Descobrir em qual deles você está economiza horas, porque cada caso tem a sua ordem de testes.</p>
     <h2>Pergunte antes de abrir</h2>
@@ -471,15 +453,15 @@
     </ol>
     <h2>Uma mudança por vez</h2>
     <p>Troque ou teste uma peça, ligue, anote o resultado. Se você mexer em três coisas juntas e o PC voltar, não vai saber qual delas resolveu, e o defeito pode voltar sem você ter aprendido nada.</p>
-    <div class="rodape-aula"><a href="#note-1">Módulo 2: notebooks</a><a class="bt" href="#desk-2">Próxima: tomada, cabos e olho</a></div>
+    <div class="rodape-aula"><a href="#aula-5">Anterior: multímetro na prática</a><a class="bt" href="#desk-2">Próxima: tomada, cabos e olho</a></div>
   </div>
 </article>
 <article data-rota="desk-2" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Módulo 3 · Computadores de mesa · aula 2 de 10</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 3, aula 2 de 10</p>
     <h1>Tomada, cabos e olho</h1>
-    <p class="lead">Boa parte dos PCs que chegam "sem ligar" volta a funcionar sem nenhuma ferramenta. Esses testes levam cinco minutos e vêm antes de qualquer multímetro.</p>
+    <p class="lead">Muitos PCs que chegam "sem ligar" voltam a funcionar sem ferramenta nenhuma. Estes testes levam cinco minutos e vêm antes do multímetro.</p>
     <h2>A tomada e o cabo de força</h2>
     <p>Ligue outro aparelho na mesma tomada. Filtro de linha e estabilizador também queimam, então teste o PC direto na parede. Troque o cabo de força por outro, de preferência de um monitor que esteja funcionando.</p>
     <h2>A chave atrás da fonte</h2>
@@ -495,8 +477,8 @@
 </article>
 <article data-rota="fonteatx" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Módulo 3 · Computadores de mesa · aula 3 de 10, animada</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 3, aula 3 de 10, animada</p>
     <h1>Sem sinal de vida: testar a fonte</h1>
     <p class="lead">Tomada e cabos estão certos e o PC continua sem reação. Agora você mede a fonte pelo conector de 24 pinos, com a fonte ligada sozinha, sem a placa-mãe no caminho.</p>
   </div>
@@ -515,8 +497,8 @@
 </article>
 <article data-rota="desk-3" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Módulo 3 · Computadores de mesa · aula 4 de 10</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 3, aula 4 de 10</p>
     <h1>Sem sinal de vida: o resto</h1>
     <p class="lead">A fonte passou no teste e o PC continua morto. Sobram o botão do gabinete, a placa-mãe e o processador.</p>
     <h2>O botão do gabinete</h2>
@@ -533,8 +515,8 @@
 </article>
 <article data-rota="desk-4" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Módulo 3 · Computadores de mesa · aula 5 de 10</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 3, aula 5 de 10</p>
     <h1>Liga, mas não dá tela</h1>
     <p class="lead">As ventoinhas giram, as luzes acendem e o monitor diz que não há sinal. Aqui a causa costuma ser simples, mas a ordem dos testes importa.</p>
     <h2>O cabo está na saída certa?</h2>
@@ -554,8 +536,8 @@
 </article>
 <article data-rota="desk-5" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Módulo 3 · Computadores de mesa · aula 6 de 10</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 3, aula 6 de 10</p>
     <h1>O que os bipes dizem</h1>
     <p class="lead">Ao ligar, a placa-mãe faz uma checagem rápida chamada POST. Quando algo falha antes de existir imagem, ela avisa pelo speaker, um alto-falante pequeno ligado à placa.</p>
     <h2>Tem speaker?</h2>
@@ -570,8 +552,8 @@
 </article>
 <article data-rota="desk-6" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Módulo 3 · Computadores de mesa · aula 7 de 10</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 3, aula 7 de 10</p>
     <h1>O Windows não inicia</h1>
     <p class="lead">Aparece o logo da placa-mãe e depois uma mensagem de que não há sistema, ou a tela fica presa. Antes de reinstalar qualquer coisa, entre na BIOS.</p>
     <h2>O disco aparece?</h2>
@@ -589,8 +571,8 @@
 </article>
 <article data-rota="desk-7" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Módulo 3 · Computadores de mesa · aula 8 de 10</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 3, aula 8 de 10</p>
     <h1>Tela azul</h1>
     <p class="lead">A tela azul é o Windows parando porque algo deu errado demais para continuar. Ela mostra um código de parada, e é esse código que diz por onde começar.</p>
     <h2>Anote o código</h2>
@@ -605,8 +587,8 @@
 </article>
 <article data-rota="desk-8" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Módulo 3 · Computadores de mesa · aula 9 de 10</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 3, aula 9 de 10</p>
     <h1>Desliga sozinho</h1>
     <p class="lead">O PC funciona e, do nada, apaga como se tivessem tirado da tomada. Os dois suspeitos principais são temperatura e fonte.</p>
     <h2>Temperatura</h2>
@@ -621,8 +603,8 @@
 </article>
 <article data-rota="desk-9" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
-    <p class="onde">Módulo 3 · Computadores de mesa · aula 10 de 10</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 3, aula 10 de 10</p>
     <h1>Some a imagem, mas continua ligado</h1>
     <p class="lead">O monitor apaga ou fica sem sinal enquanto o PC segue ligado, com as ventoinhas girando e às vezes até com som. O defeito está no caminho do vídeo.</p>
     <h2>Comece pelo mais barato</h2>
@@ -631,13 +613,13 @@
     <p>Se a imagem volta sozinha depois de alguns segundos, o Windows reiniciou o driver de vídeo. Instale o driver mais recente do site do fabricante da placa. Se o problema começou depois de uma atualização, volte para a versão anterior.</p>
     <h2>Placa de vídeo</h2>
     <p>Imagem que some só em jogos, com a placa de vídeo quente, aponta para temperatura ou energia da placa. Limpe as ventoinhas dela e confira os cabos de 6 ou 8 pinos. Se o processador tem vídeo integrado, teste por um dia ligado na placa-mãe: se o defeito some, a placa de vídeo é a culpada.</p>
-    <div class="rodape-aula"><a href="#desk-8">Anterior</a><a class="bt" href="#desk-1">Voltar ao mapa</a></div>
+    <div class="rodape-aula"><a href="#desk-8">Anterior</a><a class="bt" href="#note-1">Próximo módulo: notebooks</a></div>
   </div>
 </article>
 <article data-rota="note-1" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para as trilhas</a>
-    <p class="onde">Notebook 01 de 07</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 1 de 7</p>
     <h1>Diagnóstico guiado</h1>
     <p class="lead">Responda uma pergunta por vez. Cada resposta leva ao próximo teste, sempre do mais simples e barato para o mais difícil.</p>
     <h2>Antes de abrir qualquer coisa</h2>
@@ -665,20 +647,20 @@
   </div>
   <div class="txt">
     <div class="seguranca"><strong>Segurança</strong>Antes de abrir, desligue o notebook, tire o carregador e desconecte a bateria. Bateria estufada não se aperta nem se fura: separe e descarte em ponto de coleta.</div>
-    <h2>De onde veio este roteiro</h2>
-    <p>É a sequência que técnicos de bancada usam no dia a dia, escrita com as minhas palavras e simplificada para quem está começando. Diagnóstico de placa-mãe fica para a trilha avançada.</p>
+    <h2>Por que nessa ordem</h2>
+    <p>A ordem segue o custo de cada teste. Tomada e carregador não pedem ferramenta, a bateria pede no máximo uma chave, e abrir o notebook vem depois. Defeito de componente na placa-mãe fica fora deste módulo, porque pede solda e equipamento de bancada.</p>
     <h2>Para ver em vídeo</h2>
     <div class="videos" data-videos="n1"></div>
-    <div class="rodape-aula"><span></span><a class="bt" href="#note-2">Próxima: testar o carregador</a></div>
+    <div class="rodape-aula"><a href="#desk-9">Anterior: módulo de desktops</a><a class="bt" href="#note-2">Próxima: testar o carregador</a></div>
   </div>
 </article>
 
 <article data-rota="note-2" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para as trilhas</a>
-    <p class="onde">Notebook 02 de 07</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 2 de 7</p>
     <h1>Testar o carregador</h1>
-    <p class="lead">Metade dos notebooks "mortos" que chegam na bancada têm o carregador ruim. Com o multímetro amarelo você descobre isso em um minuto.</p>
+    <p class="lead">Antes de abrir um notebook que não liga, teste o carregador. É o teste mais rápido da lista: um minuto com o multímetro e você sabe se ele entrega a tensão da etiqueta.</p>
     <h2>O que diz a etiqueta</h2>
     <p>Todo carregador tem a saída escrita na etiqueta, como OUTPUT 19V ⎓ 3.42A. O número em volts é a tensão que ele deve entregar no plugue. A maioria dos notebooks usa entre 19 e 20 V.</p>
     <figure data-il="carregador"></figure>
@@ -713,14 +695,14 @@
     <p>Se o LED do carregador acende sozinho, mas apaga quando você liga no notebook, o carregador está se protegendo de um curto. O problema costuma estar no notebook: bateria, conector de carga ou algo na placa. Tente sem a bateria antes de culpar o carregador.</p>
     <h2>Para ver em vídeo</h2>
     <div class="videos" data-videos="n2"></div>
-    <div class="rodape-aula"><a href="#note-1">Anterior</a><a class="bt" href="#note-3">Próxima: sem sinal de vida</a></div>
+    <div class="rodape-aula"><a href="#note-1">Anterior: diagnóstico guiado</a><a class="bt" href="#dcjack">Próxima: entrada de energia</a></div>
   </div>
 </article>
 
 <article data-rota="note-3" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para as trilhas</a>
-    <p class="onde">Notebook 05 de 07</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 5 de 7</p>
     <h1>Sem sinal de vida</h1>
     <p class="lead">O carregador está bom e o notebook não reage. Agora entram a bateria, o conector de carga e o botão power.</p>
     <h2>Tire a bateria</h2>
@@ -746,14 +728,14 @@
     <div class="seguranca"><strong>Segurança</strong>Dar um toque nos dois pinos do power com uma chave é um teste que técnicos usam, mas um deslize encosta em outro ponto da placa. Faça só quando tiver certeza do ponto.</div>
     <h2>Para ver em vídeo</h2>
     <div class="videos" data-videos="n3"></div>
-    <div class="rodape-aula"><a href="#note-2">Anterior</a><a class="bt" href="#note-4">Próxima: liga sem imagem</a></div>
+    <div class="rodape-aula"><a href="#power">Anterior: botão power</a><a class="bt" href="#note-4">Próxima: liga sem imagem</a></div>
   </div>
 </article>
 
 <article data-rota="note-4" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para as trilhas</a>
-    <p class="onde">Notebook 06 de 07</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 6 de 7</p>
     <h1>Liga, mas não dá imagem</h1>
     <p class="lead">O LED acende e a ventoinha gira, mas a tela fica preta. O primeiro teste separa tela de placa.</p>
     <h2>Monitor externo primeiro</h2>
@@ -782,8 +764,8 @@
 
 <article data-rota="note-5" class="aula" hidden>
   <div class="txt">
-    <a class="volta" href="#aulas">Voltar para as trilhas</a>
-    <p class="onde">Notebook 07 de 07</p>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 7 de 7</p>
     <h1>Dá imagem, mas o Windows não carrega</h1>
     <p class="lead">A tela acende, aparece o logo e para por aí, reinicia ou dá tela azul.</p>
     <h2>O disco aparece na BIOS?</h2>
@@ -810,17 +792,47 @@
     <div class="seguranca"><strong>Antes de formatar</strong>Pergunte sobre os arquivos do cliente. Formatar sem backup apaga fotos e documentos que ninguém vai recuperar depois.</div>
     <h2>Para ver em vídeo</h2>
     <div class="videos" data-videos="n5"></div>
-    <div class="rodape-aula"><a href="#note-4">Anterior</a><a class="bt" href="#aulas">Ver as trilhas</a></div>
+    <div class="rodape-aula"><a href="#note-4">Anterior</a><a class="bt" href="#aulas">Voltar para a trilha</a></div>
   </div>
 </article>
 
 <!-- ============ GLOSSÁRIO ============ -->
+<article data-rota="comecando" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 1, aula 1 de 2</p>
+    <h1>Ferramentas e segurança</h1>
+    <p class="lead">Para as aulas deste site você precisa de pouca coisa. O kit abaixo cabe numa caixa de sapato e custa menos que um SSD.</p>
+    <figure data-il="kit"></figure>
+    <h2>O kit mínimo</h2>
+    <ul class="pecas">
+      <li>Chave Phillips número 0 e número 1. A número 1 abre quase todo gabinete, a 0 abre quase todo notebook.</li>
+      <li>Espátula de plástico, ou um cartão velho, para soltar as travas de notebook sem riscar.</li>
+      <li>Multímetro digital simples, o amarelo de loja de eletrônica.</li>
+      <li>Pulseira antiestática, presa no metal do gabinete.</li>
+      <li>Álcool isopropílico, pincel e pano que não solta fiapo.</li>
+      <li>Pasta térmica, borracha branca escolar e uma lanterna.</li>
+      <li>Um potinho ou forma de gelo para separar os parafusos.</li>
+    </ul>
+    <h2>Fora da tomada, sempre</h2>
+    <p>Antes de abrir, tire o cabo de força ou o carregador. No PC de mesa, desligar o botão não basta: a fonte continua mandando 5 V para a placa enquanto estiver na tomada. Depois de tirar o cabo, aperte o botão power uma vez para gastar o que sobrou.</p>
+    <p>No notebook, tire também a bateria ou solte o conector dela na placa antes de mexer em qualquer peça.</p>
+    <h2>Eletricidade estática</h2>
+    <p>Encostar num componente depois de andar no tapete pode queimar uma memória sem você sentir nada. Use a pulseira, ou toque no metal do gabinete antes de pegar cada peça. Segure placas pelas bordas, sem encostar nos contatos dourados.</p>
+    <div class="seguranca"><strong>Nunca abra uma fonte</strong>Os capacitores de entrada da fonte de PC e do carregador de notebook guardam tensão da tomada por minutos depois de desligados. Fonte com defeito se troca inteira. Este site só mede tensões baixas, depois da fonte.</div>
+    <h2>Parafusos</h2>
+    <p>Separe os parafusos na ordem em que saíram. No notebook eles costumam ter tamanhos diferentes, e um parafuso comprido no furo errado fura a placa por dentro.</p>
+    <div class="rodape-aula"><a href="#aulas">Voltar para a trilha</a><a class="bt" href="#pecas">Próxima: peças do dia a dia</a></div>
+  </div>
+</article>
 <section data-rota="pecas" class="aula" hidden>
   <div class="wrap">
-    <a class="volta" href="#aulas">Voltar para os módulos</a>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 1, aula 2 de 2</p>
     <h1>Peças do dia a dia</h1>
-    <p class="lead">As peças e os conectores que aparecem toda semana na bancada. Para cada uma: como reconhecer, o que costuma falhar e a aula onde ela é testada.</p>
+    <p class="lead">Treze peças e conectores que você vai encontrar quase toda vez que abrir um computador. Em cada uma: como reconhecer, o que costuma dar defeito e em qual aula ela é testada.</p>
     <div class="grade-pecas" id="grade-pecas"></div>
+    <div class="rodape-aula"><a href="#comecando">Anterior: ferramentas e segurança</a><a class="bt" href="#aula-1">Próximo módulo: eletrônica</a></div>
   </div>
 </section>
 <section data-rota="glossario" class="aula" hidden>

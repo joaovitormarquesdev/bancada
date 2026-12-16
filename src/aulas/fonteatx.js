@@ -16,10 +16,10 @@ const TOMADA_FORA = V(-280, 6, 110);
 
 const LINHA = { 9: '5VSB', 10: '12V', 6: '5V', 2: '3.3V' };
 export const CENARIOS = {
-  boa: { nome: 'Nenhum, fonte boa', vsb: 5.05, on: { 10: 12.08, 6: 5.03, 2: 3.34, 8: 4.98 } },
-  naoParte: { nome: 'Fonte não liga com o jumper', vsb: 5.05, on: {} },
-  baixa12: { nome: '12 V abaixo do limite', vsb: 5.05, on: { 10: 11.21, 6: 5.02, 2: 3.33, 8: 4.97 } },
-  semVSB: { nome: 'Sem os 5 V de espera', vsb: 0, on: {} },
+  boa: { nome: 'Nenhum defeito', desc: 'Fonte boa. Todas as tensões dentro da faixa.', vsb: 5.05, on: { 10: 12.08, 6: 5.03, 2: 3.34, 8: 4.98 } },
+  naoParte: { nome: 'Fonte não parte', desc: 'Tem os 5 V de espera, mas não liga com o jumper.', vsb: 5.05, on: {} },
+  baixa12: { nome: '12 V baixo', desc: 'Liga, mas os 12 V ficam abaixo de 11,40 V.', vsb: 5.05, on: { 10: 11.21, 6: 5.02, 2: 3.33, 8: 4.97 } },
+  semVSB: { nome: 'Sem os 5 V de espera', desc: 'Nada acontece: nem o roxo tem tensão.', vsb: 0, on: {} },
 };
 function tensao(est, cen, pino) {
   if (!est.tomada) return 0;
@@ -81,10 +81,11 @@ export function montarAula(cena) {
 
   const rotulos = {};
   for (const [k, [txt, p]] of Object.entries(D.rotulos)) rotulos[k] = etiqueta(txt, p);
-  for (const n of [9, 16, 10, 6, 2, 8, 24]) {
+  // rótulos em leque, cada um numa altura, para não se encobrirem quando aparecem juntos
+  [9, 16, 10, 6, 2, 8, 24].forEach((n, k) => {
     const [cor, funcao] = ATX24.pinos[n];
-    rotulos['p' + n] = etiqueta(`pino ${n}, ${cor}: ${funcao}`, pinos[n].clone().add(V(0, 40, n <= 12 ? -12 : 12)));
-  }
+    rotulos['p' + n] = etiqueta(`pino ${n}, ${cor}: ${funcao}`, pinos[n].clone().add(V(0, 44 + k * 9, n <= 12 ? 14 : -14)));
+  });
   for (const e of Object.values(rotulos)) { e.visible = false; raiz.add(e); }
 
   const fimChicote = new THREE.Vector3(), dir = new THREE.Vector3();

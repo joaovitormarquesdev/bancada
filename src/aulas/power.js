@@ -2,6 +2,7 @@
 import { notebookAberto } from '../three/notebookAberto.js';
 import { bancadaMedicao, controlador, etiqueta, V, THREE } from './kit.js';
 import { leitura } from '../logic.js';
+import { FIG } from '../ilustra.js';
 
 export const META = {
   rotulo: 'Notebook · botão power', titulo: 'Plaquinha do botão na bancada',
@@ -13,9 +14,9 @@ const NO_NOTE = V(150, 6.2, 34), MESA = V(120, 0.7, 175);
 const FLAT_NOTE = V(128, 5.9, 34), FLAT_MESA = MESA.clone().add(V(-24, -0.4, 0));
 
 export const CENARIOS = {
-  normal: { nome: 'Nenhum, botão bom', solto: null, apertado: 0.4 },
-  gasto: { nome: 'Botão gasto, não fecha', solto: null, apertado: null },
-  preso: { nome: 'Botão em curto, sempre fechado', solto: 0.4, apertado: 0.4 },
+  normal: { nome: 'Nenhum defeito', desc: 'O botão abre e fecha o contato como deve.', solto: null, apertado: 0.4 },
+  gasto: { nome: 'Botão gasto', desc: 'O contato de dentro gastou e não fecha mais ao apertar.', solto: null, apertado: null },
+  preso: { nome: 'Botão em curto', desc: 'Sujeira ou oxidação deixou o contato sempre fechado.', solto: 0.4, apertado: 0.4 },
 };
 
 const NA_MESA = { zifAberto: true, naMesa: true };
@@ -23,6 +24,8 @@ const PRONTO = { ...NA_MESA, preta: 'com', vermelha: 'v', chave: 'diodo' };
 export const PASSOS = [
   { titulo: 'Ache a plaquinha do botão', foco: [V(135, 0, 34), 2.6], rotulos: ['power', 'zif'], estado: {},
     texto: 'Em muitos notebooks o botão power não fica na placa-mãe. Ele vem numa plaquinha separada, ligada por um cabo flat a um conector com trava, o ZIF. Desligue o carregador e a bateria antes de mexer.' },
+  { titulo: 'Por que apertar o botão liga', foco: [V(120, 0, 34), 3.2], rotulos: ['power', 'zif'], esquema: true, estado: {},
+    texto: 'O botão não leva energia para lugar nenhum. Um dos fios fica em 3,3 V, puxado por um resistor na placa, e o outro é terra. Apertar junta os dois e o sinal cai para 0 V por um instante. Um chip que continua ligado mesmo com o notebook desligado, o controlador (EC), percebe essa queda e liga as outras tensões, uma de cada vez. Por isso encostar uma chave de fenda nos dois pinos liga o aparelho: é o mesmo curto que o botão faz.' },
   { titulo: 'Abra a trava do conector ZIF', foco: [V(110, 0, 34), 4], rotulos: ['zif'], estado: { zifAberto: true },
     texto: 'Levante a tampinha preta do conector com a unha ou uma espátula de plástico. Ela gira para cima e solta o cabo. Puxar o flat com a trava fechada rasga as trilhas.' },
   { titulo: 'Leve a plaquinha para a mesa', foco: [MESA, 3], estado: { ...NA_MESA },
@@ -89,6 +92,7 @@ export function montarAula(cena) {
 
 export function paineis(passo, L, cenario, h) {
   const est = passo.estado;
+  if (passo.esquema) return h.bay(1, 'Como o botão liga', 'sinal PWR_BTN#', `<figure class="il">${FIG.botaoSinal.svg()}</figure>`).replace('class="bay', 'class="bay largo');
   return [
     h.bay(1, 'Visor', est.chave ? 'ligado' : 'desligado', h.grande(L.visor || '–', L.un || '') + `<div class="sub">${est.chave ? '1 é aberto, 000 é fechado' : 'chave em OFF'}</div>`, est.chave ? '' : 'off'),
     h.bay(2, 'Botão', est.apertado ? 'apertado' : 'solto', h.dl([['Plaquinha', est.naMesa ? 'na mesa' : 'no notebook'], ['Trava do ZIF', est.zifAberto ? 'aberta' : 'fechada'], ['Pontas', est.pretaEm ? 'nos pads' : est.preta ? 'encaixadas' : 'na mesa']])),

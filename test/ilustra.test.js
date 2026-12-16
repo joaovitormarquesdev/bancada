@@ -8,3 +8,9 @@ for (const [id, s] of todos) {
 }
 for (const x of PECAS) for (const k of ['nome', 'texto', 'falha']) assert.ok(!/[—–]/.test(x[k]), x.id + ' ' + k);
 console.log('OK ilustrações', todos.length);
+import { DETALHE } from '../src/pecasDetalhe.js';
+for (const x of PECAS) {
+  assert.ok(DETALHE[x.id]?.length, 'sem detalhe: ' + x.id);
+  for (const [h, ps] of DETALHE[x.id]) for (const t of [h, ...ps]) assert.ok(!/[—–]/.test(t), x.id + ' detalhe com travessão');
+}
+console.log('OK detalhes', Object.keys(DETALHE).length);

@@ -13,9 +13,9 @@ const MM = V(250, 0, 40), CARR = V(-330, 0, -160);
 const PLUG_FORA = V(-215, 9, -96), PLUG_DENTRO = V(-181, 9, -96);
 
 export const CENARIOS = {
-  normal: { nome: 'Nenhum, tudo certo', conector: 19.48, depois: 19.45 },
-  cabinho: { nome: 'Cabinho do DC jack partido', conector: 0, depois: 0 },
-  protecao: { nome: 'Energia não passa da proteção', conector: 19.48, depois: 0 },
+  normal: { nome: 'Nenhum defeito', desc: 'Carregador, DC jack e placa bons. Serve de referência.', conector: 19.48, depois: 19.45 },
+  cabinho: { nome: 'Cabinho do DC jack partido', desc: 'Um fio rompeu dentro da capa, perto do conector.', conector: 0, depois: 0 },
+  protecao: { nome: 'Proteção de entrada queimada', desc: 'A energia chega na placa e para no primeiro componente.', conector: 19.48, depois: 0 },
 };
 
 const BASE = { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v' };

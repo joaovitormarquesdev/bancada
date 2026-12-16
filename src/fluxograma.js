@@ -42,7 +42,22 @@ export function desenharFluxo(host, aoEscolher) {
     <defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#23263a"/></marker></defs>
     ${ligacoes.join('')}${nos.join('')}</svg>`;
   const svg = host.firstElementChild;
-  const escolher = e => { const n = e.target.closest('[data-no]'); if (n) aoEscolher(n.dataset.no); };
+  // arrastar com o mouse ou o dedo para mover o fluxograma; um arraste não conta como clique
+  let arraste = null, arrastou = false;
+  host.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    arraste = { x: e.clientX, y: e.clientY, sl: host.scrollLeft, st: host.scrollTop, id: e.pointerId }; arrastou = false;
+  });
+  host.addEventListener('pointermove', e => {
+    if (!arraste) return;
+    const dx = e.clientX - arraste.x, dy = e.clientY - arraste.y;
+    if (!arrastou && Math.hypot(dx, dy) < 5) return;
+    if (!arrastou) { arrastou = true; host.setPointerCapture(arraste.id); host.classList.add('arrastando'); }
+    host.scrollLeft = arraste.sl - dx; host.scrollTop = arraste.st - dy;
+  });
+  const soltar = () => { arraste = null; host.classList.remove('arrastando'); };
+  host.addEventListener('pointerup', soltar); host.addEventListener('pointercancel', soltar);
+  const escolher = e => { if (arrastou) { arrastou = false; return; } const n = e.target.closest('[data-no]'); if (n) aoEscolher(n.dataset.no); };
   svg.addEventListener('click', escolher);
   svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); escolher(e); } });
   return {

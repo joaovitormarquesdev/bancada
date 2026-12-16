@@ -2,40 +2,57 @@
 // Lateral aberta voltada para +Z, frente do gabinete em +X, traseira em -X.
 import * as THREE from 'three';
 import { malha, V } from './pecas.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const caixa = (w, h, d, cor, x, y, z, o) => { const g = malha(new THREE.BoxGeometry(w, h, d), cor, o); g.position.set(x, y, z); return g; };
 const cilindro = (r, h, cor, o) => malha(new THREE.CylinderGeometry(r, r, h, 18), cor, o);
 
 // Cores e funções dos 24 pinos do conector ATX, na numeração da norma
 export const ATX24 = (() => {
-  const cor = { laranja: 0xe8862a, preto: 0x1c1d22, vermelho: 0xc9362a, cinza: 0x9aa0aa, roxo: 0x7a4bb0, amarelo: 0xf0c419, azul: 0x2a59c9, verde: 0x2f9a4e, branco: 0xeeeeee };
+  const cor = { laranja: 0xe8862a, preto: 0x1c1d22, vermelho: 0xc9362a, cinza: 0x9aa0aa, roxo: 0x7a4bb0, amarelo: 0xf0c419, azul: 0x2a59c9, verde: 0x2f9a4e, branco: 0xeeeeee, vazio: 0xece6d4 };
   const p = {};
   for (const n of [1, 2, 12, 13]) p[n] = ['laranja', '3,3 V'];
   for (const n of [3, 5, 7, 15, 17, 18, 19, 24]) p[n] = ['preto', 'terra'];
   for (const n of [4, 6, 21, 22, 23]) p[n] = ['vermelho', '5 V'];
   p[8] = ['cinza', 'PWR_OK']; p[9] = ['roxo', '5 V de espera']; p[10] = p[11] = ['amarelo', '12 V'];
-  p[14] = ['azul', '-12 V']; p[16] = ['verde', 'PS_ON']; p[20] = ['branco', 'sem uso'];
+  p[14] = ['azul', '-12 V']; p[16] = ['verde', 'PS_ON']; p[20] = ['vazio', 'sem fio nas fontes atuais'];
   return { cor, pinos: p };
 })();
 const PASSO = 4.2;
 // posição do pino n no conector, em coordenadas locais (topo da carcaça)
-export const pinoLocal = n => { const c = n <= 12 ? n - 1 : n - 13, f = n <= 12 ? 0 : 1; return V((c - 5.5) * PASSO, 10, (f - 0.5) * PASSO); };
+// os pinos 11, 12, 23 e 24 ficam num bloco de 4 que solta (conector 20 + 4)
+const VAO = 1.2;
+export const pinoLocal = n => { const c = n <= 12 ? n - 1 : n - 13, f = n <= 12 ? 0 : 1; return V((c - 5.5) * PASSO + (c >= 10 ? VAO : 0) - VAO / 2, 10, (f - 0.5) * PASSO); };
 
-// Conector de 24 pinos com os fios saindo para cima (+Y local) e o jumper verde-preto opcional
+// Conector de 24 pinos (Molex Mini-Fit Jr., passo de 4,2 mm), dividido em 20 + 4, com os fios saindo
+// para cima (+Y local) até o chicote. O pino 20 vem vazio e o 13 tem também o fio marrom de medição do 3,3 V.
 export function conector24() {
   const g = new THREE.Group(); g.userData.movel = true;
-  g.add(caixa(12 * PASSO + 3, 10, 2 * PASSO + 3, 0xf1efe8, 0, 5, 0));
-  g.add(caixa(10, 3, 3, 0xf1efe8, 0, 7, -PASSO - 2.5)); // trava
-  const fios = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.2, 1.2, 1, 6), new THREE.MeshLambertMaterial(), 24);
-  const m = new THREE.Matrix4(), c = new THREE.Color();
-  for (let n = 1; n <= 24; n++) {
-    const p = pinoLocal(n);
-    // os fios sobem e se juntam no chicote
-    const alto = 26;
-    m.compose(V(p.x * 0.85, 10 + alto / 2, p.z), new THREE.Quaternion(), V(1, alto, 1));
-    fios.setMatrixAt(n - 1, m); fios.setColorAt(n - 1, c.setHex(ATX24.cor[ATX24.pinos[n][0]]));
-  }
-  g.add(fios);
+  const NYLON = 0xece6d4, larg20 = 10 * PASSO + 2, larg4 = 2 * PASSO + 2, prof = 2 * PASSO + 3;
+  const x20 = pinoLocal(1).x + 4.5 * PASSO, x4 = pinoLocal(11).x + PASSO / 2;
+  g.add(caixa(larg20, 10, prof, NYLON, x20, 5, 0));
+  g.add(caixa(larg4, 10, prof, NYLON, x4, 5, 0));
+  // trava: lingueta em cima da face dos pinos 13 a 24, com o gancho na ponta
+  g.add(caixa(9, 2, 1.6, NYLON, x20 - PASSO / 2, 8, prof / 2 + 0.9));
+  g.add(caixa(9, 1.6, 2.6, NYLON, x20 - PASSO / 2, 1.5, prof / 2 + 1.4));
+  // furos de entrada dos fios, escuros, no topo
+  const furos = [];
+  for (let n = 1; n <= 24; n++) { const p = pinoLocal(n); const f = new THREE.BoxGeometry(PASSO - 1.4, 0.4, PASSO - 1.4); f.translate(p.x, 10.1, p.z); furos.push(f); }
+  g.add(new THREE.Mesh(mergeGeometries(furos), new THREE.MeshLambertMaterial({ color: 0x8c8676 })));
+  // fios: um tubo por pino, todos juntos numa geometria só com cor por vértice
+  const tubos = [], cor = new THREE.Color(), topo = V(0, 34, 0);
+  const tubo = (n, cHex, dx = 0) => {
+    const p = pinoLocal(n), ini = V(p.x + dx, 10, p.z);
+    const fim = topo.clone().add(V(p.x * 0.22 + dx, 0, p.z * 0.4));
+    const curva = new THREE.CatmullRomCurve3([ini, ini.clone().add(V(0, 9, 0)), V((ini.x + fim.x) / 2, 24, (ini.z + fim.z) / 2), fim]);
+    const geo = new THREE.TubeGeometry(curva, 10, 1.15, 6);
+    cor.setHex(cHex); const cores = new Float32Array(geo.attributes.position.count * 3);
+    for (let i = 0; i < cores.length; i += 3) { cores[i] = cor.r; cores[i + 1] = cor.g; cores[i + 2] = cor.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(cores, 3)); tubos.push(geo);
+  };
+  for (let n = 1; n <= 24; n++) { if (n === 20) continue; tubo(n, ATX24.cor[ATX24.pinos[n][0]]); }
+  tubo(13, 0x7a4a2a, 1.1);
+  g.add(new THREE.Mesh(mergeGeometries(tubos), new THREE.MeshLambertMaterial({ vertexColors: true })));
   // jumper: clipe entre o pino 16 (verde) e o 15 (preto)
   const a = pinoLocal(16), b = pinoLocal(15);
   const curva = new THREE.CatmullRomCurve3([a.clone().add(V(0.6, 0, 0)), a.clone().add(V(0.6, 7, 0)), b.clone().add(V(-0.6, 7, 0)), b.clone().add(V(-0.6, 0, 0))]);

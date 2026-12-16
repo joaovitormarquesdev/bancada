@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bancada: eletrônica do zero</title>
-<meta name="claude:search" content="Site de estudo de eletrônica básica com aulas escritas e bancadas 3D interativas: tensão e corrente, Lei de Ohm, LED e resistor, série e paralelo e multímetro com visor simulado. Visual de papel creme, títulos grandes, painéis de laboratório com etiquetas e sombras roxas. Cada aula indica videoaulas do YouTube com créditos.">
+<title>Bancada: manutenção de computadores na prática</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<meta name="description" content="Introdução ao hardware para quem está começando na TI: diagnóstico de computadores de mesa e notebooks, peças do dia a dia e eletrônica básica, com aulas passo a passo e bancadas em 3D.">
 <meta name="theme-color" content="#f6f1e6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +23,7 @@
     </a>
     <nav class="menu" aria-label="Principal">
       <a href="#inicio" data-nav="inicio">Começo</a>
-      <a href="#aulas" data-nav="aulas">Trilhas</a>
+      <a href="#aulas" data-nav="aulas">Trilha</a>
       <a href="#note-1" data-nav="note">Diagnóstico</a>
       <a href="#pecas" data-nav="pecas">Peças</a>
       <a href="#glossario" data-nav="glossario">Glossário</a>
@@ -41,7 +42,7 @@
       <p>Uma introdução ao hardware para quem está começando na TI. Você abre o computador em 3D, mede com o multímetro e entende o que cada peça faz antes de mexer numa de verdade.</p>
       <div class="acoes">
         <a class="bt" href="#note-1">Diagnosticar um notebook</a>
-        <a class="bt claro" href="#aulas">Ver as trilhas</a>
+        <a class="bt claro" href="#aulas">Ver a trilha</a>
       </div>
     </div>
 
@@ -69,7 +70,7 @@
       <li class="mod"><span class="pad">2</span><div><h3>Eletrônica para o diagnóstico</h3><p>Só a eletrônica que você usa ao medir um PC: tensão, corrente, resistência e o multímetro.</p><ol class="aulas-mod" id="lista-aulas"></ol></div></li>
       <li class="mod"><span class="pad">3</span><div><h3>Computadores de mesa</h3><p>O gabinete aberto é o melhor lugar para aprender: as peças são grandes, separadas e fáceis de trocar.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
       <li class="mod"><span class="pad">4</span><div><h3>Notebooks</h3><p>O mesmo raciocínio num espaço apertado, com carregador, bateria e peças que vêm soldadas.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
-      <li class="mod breve"><span class="pad">5</span><div><h3>Rede e infraestrutura, em preparação</h3><p>Como funciona um nobreak, o que fica dentro de um rack, a diferença entre switch e hub, e o caminho que o cabo faz do patch panel até o ponto de rede na mesa do computador. Depois vêm crimpar cabo de rede e montar um PC do zero.</p></div></li>
+      <li class="mod"><span class="pad">5</span><div><h3>Rede e infraestrutura</h3><p>O que fica fora do gabinete e mantém o computador funcionando: o nobreak, o rack, o switch e o cabo que sai da sala técnica e chega na tomada de rede da mesa.</p><figure class="il trilha-fig" data-il="caminho"></figure><ol class="aulas-mod" id="lista-infra"></ol></div></li>
     </ol>
   </div>
 </section>
@@ -429,6 +430,11 @@
   </div>
   <div data-animada="power"></div>
   <div class="txt">
+    <h2>Por que um curto liga o notebook</h2>
+    <p>O botão power não passa energia para o notebook. Ele só liga um fio de sinal ao terra. Esse fio fica em 3,3 V o tempo todo, mantido por um resistor dentro da placa. Quando você aperta, o fio vai a 0 V por um instante.</p>
+    <p>Quem presta atenção nisso é o controlador da placa, o EC. Ele é um chip pequeno que continua ligado com o notebook desligado, alimentado pela bateria ou pelo carregador. Quando vê o sinal cair, ele liga as outras tensões da placa numa ordem certa, e só então o processador parte.</p>
+    <figure data-il="botaoSinal"></figure>
+    <p>Por isso o teste da pinça funciona: encostar nos dois pinos faz o mesmo curto que o botão. No PC de mesa é igual, com os pinos PWR_SW do painel frontal no lugar do cabo flat.</p>
     <h2>Teste rápido sem multímetro</h2>
     <p>Com a plaquinha solta, alguns técnicos encostam uma pinça nos dois pinos do botão no conector da placa-mãe, com o carregador ligado. Se o notebook liga assim, o defeito está no botão ou no cabo flat. Faça isso só se souber exatamente quais são os pinos, porque o conector tem outros sinais ao lado.</p>
     <p>Cabo flat dobrado ou com a trilha rachada dá o mesmo sintoma do botão gasto. Olhe o cabo contra a luz antes de trocar a plaquinha.</p>
@@ -503,6 +509,7 @@
     <p class="lead">A fonte passou no teste e o PC continua morto. Sobram o botão do gabinete, a placa-mãe e o processador.</p>
     <h2>O botão do gabinete</h2>
     <p>O botão chega na placa por dois fios finos, no conjunto de pinos do painel frontal, geralmente marcado PWR_SW ou PWR. Tire esses dois fios e encoste uma chave de fenda nos dois pinos por um instante. Se o PC liga, o defeito está no botão ou no fio dele.</p>
+    <p>Isso funciona porque o botão não carrega energia: ele só junta o fio de sinal ao terra por um instante, e a placa entende isso como o pedido para ligar. A <a href="#power">aula do botão power do notebook</a> mostra esse sinal em detalhe.</p>
     <ol data-passos="power"></ol>
     <h2>Monte o mínimo</h2>
     <p>Desligue tudo que não é necessário para ligar: SSD, HD, leitor, placas extras, USBs da frente e todas as memórias menos uma. Deixe placa-mãe, processador com cooler, uma memória e a fonte. Se ligar assim, vá devolvendo uma peça por vez até achar a que derruba o resto.</p>
@@ -547,7 +554,60 @@
     <p>Um bipe curto quase sempre quer dizer que o POST passou. O resto depende da BIOS. Na AMI, bipes longos repetidos costumam indicar memória. Na Award e na Phoenix, a sequência é outra. Procure o manual da placa-mãe pelo modelo, que está escrito na própria placa, entre os slots.</p>
     <h2>Silêncio também é resposta</h2>
     <p>Speaker ligado e nenhum bipe significa que a placa nem chegou a testar a memória. Volte para o <a href="#desk-3">teste com o mínimo de peças</a> e confira processador e placa-mãe.</p>
-    <div class="rodape-aula"><a href="#desk-4">Anterior</a><a class="bt" href="#desk-6">Próxima: o Windows não inicia</a></div>
+    <div class="rodape-aula"><a href="#desk-4">Anterior</a><a class="bt" href="#boot">Próxima: como o PC encontra o Windows</a></div>
+  </div>
+</article>
+<article data-rota="boot" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como o PC encontra o Windows</h1>
+    <p class="lead">Antes de consertar um "não inicia", você precisa saber o que acontece entre apertar o botão e aparecer o logo do Windows. Esta aula explica UEFI, Legacy, MBR e GPT, e depois mostra os casos que aparecem na bancada.</p>
+
+    <h2>Primeiro o firmware, depois o sistema</h2>
+    <p>Todo computador tem um programa gravado num chip da placa-mãe, o firmware. É ele que roda quando você liga: testa processador, memória e vídeo, procura um disco que saiba dar a partida e passa o controle para o sistema. A tela de configuração que abre com Del ou F2 é desse programa.</p>
+    <p>Por muitos anos esse firmware foi a BIOS. As placas de hoje usam UEFI, que faz o mesmo trabalho de um jeito diferente. Muita gente continua chamando tudo de BIOS, e não tem problema, desde que você saiba em qual modo a placa está funcionando.</p>
+
+    <h2>Legacy e UEFI: dois jeitos de dar a partida</h2>
+    <p>No modo Legacy, o firmware lê o primeiro setor do disco, um pedaço de 512 bytes, e executa o código que está ali. Esse código chama o gerenciador do Windows. No modo UEFI, o firmware procura uma partição pequena, formatada em FAT32, chamada partição de sistema EFI, e abre um arquivo dentro dela. No caso do Windows, o arquivo é o <code>bootmgfw.efi</code>.</p>
+    <figure data-il="partida"></figure>
+    <p>Placas UEFI costumam ter uma opção para imitar o modo antigo, chamada CSM ou Legacy. Com o CSM ligado, a placa aceita os dois caminhos. Com ele desligado, só o UEFI funciona. Várias placas novas já nem têm mais o CSM.</p>
+
+    <h2>MBR e GPT: como o disco anota as partições</h2>
+    <p>Um disco precisa de uma tabela que diga onde cada partição começa e termina. Existem dois formatos dessa tabela. O MBR é o antigo: aceita até quatro partições principais e não enxerga mais que 2 TB. O GPT é o atual: no Windows aceita até 128 partições, funciona com discos bem maiores e guarda uma cópia da tabela no fim do disco, para o caso de o começo estragar.</p>
+    <figure data-il="discos"></figure>
+
+    <h2>A regra que resolve a maioria dos casos</h2>
+    <p>Para dar a partida no Windows, o formato do disco precisa combinar com o modo do firmware:</p>
+    <table class="tabela">
+      <thead><tr><th>Firmware</th><th>Disco MBR</th><th>Disco GPT</th></tr></thead>
+      <tbody>
+        <tr><th>Legacy (ou CSM ligado)</th><td class="sim">Inicia</td><td class="nao">Não inicia</td></tr>
+        <tr><th>UEFI (CSM desligado)</th><td class="nao">Não inicia</td><td class="sim">Inicia</td></tr>
+      </tbody>
+    </table>
+    <p>Isso vale para o disco do sistema. Um segundo disco, só com arquivos, pode ter qualquer formato. O Windows 11 exige UEFI, então na prática ele está sempre num disco GPT.</p>
+
+    <h2>Como descobrir o que você tem</h2>
+    <p>Com o Windows funcionando, aperte Windows + R, digite <code>msinfo32</code> e procure a linha "Modo da BIOS" no resumo do sistema. Ela mostra UEFI ou Herdado, que é o Legacy.</p>
+    <p>Para ver o formato do disco, abra o Gerenciamento de disco, clique com o botão direito no "Disco 0", vá em Propriedades, aba Volumes, e leia o "Estilo de partição". No prompt, o <code>diskpart</code> com o comando <code>list disk</code> mostra um asterisco na coluna Gpt dos discos GPT.</p>
+    <p>Com o PC sem sistema, entre no firmware e procure as opções Boot Mode, CSM ou Legacy. A lista de boot também dá uma pista: quando aparece "Windows Boot Manager", aquele disco está instalado em UEFI.</p>
+
+    <h2>Na bancada: casos reais</h2>
+    <h3>SSD clonado que não dá partida no PC novo</h3>
+    <p>Você clonou o SSD de um PC antigo, que usava Legacy e disco MBR, para um PC novo com CSM desligado. O PC novo diz que não encontrou dispositivo de boot. O SSD está bom: o firmware procura a partição EFI e ela não existe num disco MBR. Ou você liga o CSM, se a placa tiver, ou converte o disco para GPT e deixa a placa em UEFI.</p>
+    <h3>Parou de iniciar depois de limpar a CMOS</h3>
+    <p>Limpar a CMOS ou atualizar a BIOS devolve as configurações de fábrica. Em algumas placas isso liga o CSM ou muda a ordem de boot. O Windows estava em UEFI, num disco GPT, e some da lista. Volte para UEFI e coloque o Windows Boot Manager em primeiro.</p>
+    <h3>A instalação do Windows recusa o disco</h3>
+    <p>Você deu a partida pelo pendrive em modo UEFI e a instalação avisa que o disco tem tabela MBR e que, em sistemas EFI, só instala em GPT. Se o disco não tem nada importante, apague as partições na própria tela de instalação e escolha o espaço não alocado: o instalador cria o disco em GPT sozinho. Se tem arquivos, salve antes. Apagar partições apaga os dados.</p>
+    <h3>HD de 4 TB aparecendo com 2 TB</h3>
+    <p>O disco foi iniciado como MBR, que não enxerga além de 2 TB. A solução é convertê-lo para GPT no Gerenciamento de disco, com o disco vazio. A conversão por ali apaga o conteúdo, então copie os arquivos antes.</p>
+
+    <h2>Converter o disco do sistema sem perder os dados</h2>
+    <p>O próprio Windows 10 e 11 tem uma ferramenta para passar o disco do sistema de MBR para GPT sem formatar, o <code>mbr2gpt</code>. Ela funciona só no disco onde o Windows está instalado. Abra o prompt como administrador e teste primeiro:</p>
+    <pre><code>mbr2gpt /validate /disk:0 /allowFullOS</code></pre>
+    <p>Se a validação passar, converta com <code>mbr2gpt /convert /disk:0 /allowFullOS</code>, reinicie, entre no firmware e mude para UEFI. Sem essa última troca o PC não dá partida, porque o disco já virou GPT. Faça uma cópia dos arquivos importantes antes, mesmo a ferramenta não apagando nada quando funciona.</p>
+    <div class="rodape-aula"><a href="#desk-5">Anterior: os bipes</a><a class="bt" href="#desk-6">Próxima: o Windows não inicia</a></div>
   </div>
 </article>
 <article data-rota="desk-6" class="aula" hidden>
@@ -562,11 +622,11 @@
     <h2>A ordem de boot</h2>
     <p>Um pendrive esquecido na USB ou uma ordem de boot trocada depois de limpar a CMOS faz o PC procurar o sistema no lugar errado. Coloque o SSD do sistema, ou o Windows Boot Manager, em primeiro.</p>
     <figure data-il="bios"></figure>
-    <h2>UEFI e modo legado</h2>
-    <p>O Windows instalado em UEFI não inicia se a BIOS estiver em modo legado, que algumas placas chamam de CSM. Isso costuma acontecer depois de limpar a CMOS. Volte a opção para UEFI e tente de novo.</p>
+    <h2>O modo do firmware combina com o disco?</h2>
+    <p>Disco GPT precisa da placa em UEFI, disco MBR precisa do modo Legacy. Se o disco aparece na lista mas o PC diz que não há sistema, confira essa combinação antes de qualquer outra coisa. A <a href="#boot">aula anterior</a> explica como descobrir o formato do disco e o modo da placa, com os casos mais comuns.</p>
     <h2>O disco aparece e mesmo assim não inicia</h2>
     <p>Aí o defeito pode estar no sistema. Inicie por um pendrive de instalação do Windows e use a opção de reparo de inicialização. Se for reinstalar, salve antes os arquivos da pessoa.</p>
-    <div class="rodape-aula"><a href="#desk-5">Anterior</a><a class="bt" href="#desk-7">Próxima: tela azul</a></div>
+    <div class="rodape-aula"><a href="#boot">Anterior: como o PC encontra o Windows</a><a class="bt" href="#desk-7">Próxima: tela azul</a></div>
   </div>
 </article>
 <article data-rota="desk-7" class="aula" hidden>
@@ -616,6 +676,37 @@
     <div class="rodape-aula"><a href="#desk-8">Anterior</a><a class="bt" href="#note-1">Próximo módulo: notebooks</a></div>
   </div>
 </article>
+<article data-rota="infra-1" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Do rack até a mesa</h1>
+    <p class="lead">Quando alguém diz "a internet do meu computador caiu", o problema pode estar em qualquer ponto de um caminho que começa numa sala técnica e termina atrás da mesa. Esta aula mostra esse caminho, peça por peça.</p>
+    <figure data-il="caminho"></figure>
+
+    <h2>Cabeamento estruturado</h2>
+    <p>Em empresas, escolas e prédios públicos, os cabos de rede não vão direto do switch ao computador. Eles seguem um padrão chamado cabeamento estruturado: um cabo fixo, que fica dentro da parede ou da eletrocalha e não se mexe, e dois cabos curtos e flexíveis nas pontas, os patch cords, que são os que você troca.</p>
+    <p>A vantagem é que mudar um computador de lugar, ou trocar um switch, não exige passar cabo novo. Basta mudar um patch cord de porta.</p>
+
+    <h2>Na sala técnica: o rack</h2>
+    <p>O rack é o armário de metal onde ficam os equipamentos de rede. A largura padrão é 19 polegadas, e a altura é contada em unidades, as U. Uma U tem 44,45 mm. Um switch comum ocupa 1U, um patch panel de 24 portas também.</p>
+    <p>O <strong>patch panel</strong> é um painel de tomadas de rede. Atrás dele chegam os cabos fixos, um por porta, presos num conector de engate. Na frente ficam as portas numeradas. Ele não tem energia nem eletrônica: só organiza.</p>
+    <p>O <strong>switch</strong> é quem faz a rede funcionar. Ele recebe os dados de uma porta e entrega só para a porta do destino, porque aprende qual aparelho está ligado em cada uma. Um patch cord curto liga cada porta usada do patch panel a uma porta do switch.</p>
+    <p>Embaixo costuma ficar o <strong>nobreak</strong>. Ele mantém o switch e o roteador ligados quando a energia cai, por tempo suficiente para a luz voltar ou para desligar tudo com calma.</p>
+
+    <h2>No caminho: o cabo fixo</h2>
+    <p>Da parte de trás do patch panel sai o cabo fixo. Ele sobe, corre pela eletrocalha no teto e desce dentro da parede até a sala de trabalho. A norma de cabeamento limita esse trecho a 90 metros, e o caminho inteiro, com os dois patch cords, a 100 metros.</p>
+
+    <h2>Na sala: a tomada e o patch cord</h2>
+    <p>O cabo fixo termina numa tomada de rede na parede, com um número. Esse número é o mesmo da porta no patch panel. Por isso, quando o ponto 07 da sala não funciona, você sabe que precisa olhar a porta 07 lá no rack.</p>
+    <p>Da tomada até o computador vai outro patch cord. É o cabo que mais estraga: alguém prende na cadeira, a travinha quebra, o conector solta.</p>
+
+    <h2>Onde procurar quando a rede cai</h2>
+    <p>Comece pela ponta mais perto do usuário, porque é a mais fácil de trocar. A luz da placa de rede, atrás do PC, acende? Se não, troque o patch cord da mesa. Se continuar apagada, vá ao rack: confira se a porta com o mesmo número está ligada ao switch e se a luz daquela porta do switch acende. Se o switch inteiro está apagado, olhe o nobreak e a tomada dele.</p>
+    <p>Se tudo acende e mesmo assim não há internet, o problema deixa de ser físico e passa a ser de configuração: endereço IP, cabo do roteador, provedor. Esse lado fica para as próximas aulas do módulo.</p>
+    <div class="rodape-aula"><a href="#note-5">Anterior: módulo de notebooks</a><a class="bt" href="#aulas">Voltar para a trilha</a></div>
+  </div>
+</article>
 <article data-rota="note-1" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -628,6 +719,7 @@
     <h2>O mapa</h2>
     <p>Cada losango é uma pergunta e cada caixa colorida é uma conclusão. O ponto roxo marca as perguntas que têm uma aula ensinando o teste. Clique em qualquer etapa para ver o que fazer ali, ou responda as perguntas na bancada abaixo e acompanhe o caminho pintado.</p>
   </div>
+  <p class="fluxo-dica">Arraste o fluxograma com o mouse ou o dedo para ver as outras partes.</p>
   <div class="fluxo" id="fluxo" aria-label="Fluxograma de diagnóstico de notebook"></div>
   <div class="fluxo-det" id="fluxo-det" aria-live="polite"></div>
   <div class="lab">
@@ -792,7 +884,7 @@
     <div class="seguranca"><strong>Antes de formatar</strong>Pergunte sobre os arquivos do cliente. Formatar sem backup apaga fotos e documentos que ninguém vai recuperar depois.</div>
     <h2>Para ver em vídeo</h2>
     <div class="videos" data-videos="n5"></div>
-    <div class="rodape-aula"><a href="#note-4">Anterior</a><a class="bt" href="#aulas">Voltar para a trilha</a></div>
+    <div class="rodape-aula"><a href="#note-4">Anterior</a><a class="bt" href="#infra-1">Próximo módulo: rede e infraestrutura</a></div>
   </div>
 </article>
 
@@ -809,7 +901,6 @@
       <li>Chave Phillips número 0 e número 1. A número 1 abre quase todo gabinete, a 0 abre quase todo notebook.</li>
       <li>Espátula de plástico, ou um cartão velho, para soltar as travas de notebook sem riscar.</li>
       <li>Multímetro digital simples, o amarelo de loja de eletrônica.</li>
-      <li>Pulseira antiestática, presa no metal do gabinete.</li>
       <li>Álcool isopropílico, pincel e pano que não solta fiapo.</li>
       <li>Pasta térmica, borracha branca escolar e uma lanterna.</li>
       <li>Um potinho ou forma de gelo para separar os parafusos.</li>
@@ -818,13 +909,14 @@
     <p>Antes de abrir, tire o cabo de força ou o carregador. No PC de mesa, desligar o botão não basta: a fonte continua mandando 5 V para a placa enquanto estiver na tomada. Depois de tirar o cabo, aperte o botão power uma vez para gastar o que sobrou.</p>
     <p>No notebook, tire também a bateria ou solte o conector dela na placa antes de mexer em qualquer peça.</p>
     <h2>Eletricidade estática</h2>
-    <p>Encostar num componente depois de andar no tapete pode queimar uma memória sem você sentir nada. Use a pulseira, ou toque no metal do gabinete antes de pegar cada peça. Segure placas pelas bordas, sem encostar nos contatos dourados.</p>
+    <p>Encostar num componente depois de andar no tapete pode queimar uma memória sem você sentir nada. Antes de pegar cada peça, toque numa parte de metal sem pintura do gabinete. Segure placas pelas bordas, sem encostar nos contatos dourados.</p>
     <div class="seguranca"><strong>Nunca abra uma fonte</strong>Os capacitores de entrada da fonte de PC e do carregador de notebook guardam tensão da tomada por minutos depois de desligados. Fonte com defeito se troca inteira. Este site só mede tensões baixas, depois da fonte.</div>
     <h2>Parafusos</h2>
     <p>Separe os parafusos na ordem em que saíram. No notebook eles costumam ter tamanhos diferentes, e um parafuso comprido no furo errado fura a placa por dentro.</p>
     <div class="rodape-aula"><a href="#aulas">Voltar para a trilha</a><a class="bt" href="#pecas">Próxima: peças do dia a dia</a></div>
   </div>
 </article>
+<article data-rota="peca" class="aula" hidden></article>
 <section data-rota="pecas" class="aula" hidden>
   <div class="wrap">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -869,8 +961,8 @@
 
 <footer>
   <div class="wrap">
-    <p>Bancada é um caderno pessoal de estudo de eletrônica. Os valores das aulas são típicos, então confira a folha de dados dos seus componentes. Os vídeos indicados são de outros canais e ficam no YouTube; os direitos são dos autores.</p>
-    <p>Bancadas desenhadas em código, sem modelos 3D.</p>
+    <p>Bancada é uma introdução gratuita ao hardware para quem está começando na TI. Os valores das medidas são típicos: confira a etiqueta e o manual do aparelho que estiver na sua mesa. Os vídeos indicados são de outros canais e os direitos são dos autores.</p>
+    <p>Feito em Palmas, TO.</p>
   </div>
 </footer>
 

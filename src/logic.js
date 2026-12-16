@@ -106,7 +106,8 @@ function noVisor(valor, pos) {
 function leitura({ pos, alvo, jack = 'v', invertido = false, fusivel = true }) {
   const P = POSICOES[pos], A = typeof alvo === 'object' ? alvo : ALVOS[alvo];
   const sinal = invertido ? -1 : 1;
-  const r = (visor, nivel, nota, extra) => Object.assign({ visor, un: P.un || '', nivel, nota }, extra);
+  // "1" sozinho é estouro de escala: o visor não mostra unidade nesse caso
+  const r = (visor, nivel, nota, extra) => Object.assign({ visor, un: visor === '1' || !P ? '' : P.un || '', nivel, nota }, extra);
   if (!P || !A) return r('', 'ok', '');
   if (P.tipo === 'off') return r('', 'ok', 'Multímetro desligado.');
   if (P.tipo === 'hfe') return r('0', 'aviso', 'hFE testa o ganho de transistores no soquete azul. As pontas não são usadas aqui.');

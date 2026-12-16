@@ -54,19 +54,35 @@ const fio = (d, cor, w = 4) => p(d, 'none', INK, w + 2) + p(d, 'none', cor, w);
 
 // ---------- peças ----------
 const ATX = { 1: LAR, 2: LAR, 12: LAR, 13: LAR, 4: VERM, 6: VERM, 21: VERM, 22: VERM, 23: VERM, 8: '#9aa0aa', 9: ROX, 10: AM, 11: AM, 14: AZ, 16: VERDE, 20: B };
+// conector de 24 pinos visto pelo lado dos fios: bloco de 20 + bloco de 4 (pinos 11, 12, 23, 24),
+// furos quadrados ou com cantos arredondados, pino 20 vazio e o fio marrom junto do 13
 function conector24(x, y, s = 13, numeros = true, comFios = false) {
+  const gap = 5, px = c => x + c * s + (c >= 10 ? gap : 0);
+  const NY = '#ece6d4';
   let o = '';
-  if (comFios) for (let n = 1; n <= 24; n++) {
-    const col = n <= 12 ? n - 1 : n - 13, cx = x + col * s + s / 2, dy = n <= 12 ? 0 : 3;
-    o += fio(`M${cx} ${y - 4} C${cx} ${y - 30 - dy} ${x + 6 * s + (cx - x - 6 * s) * .4} ${y - 40} ${x + 6 * s + (cx - x - 6 * s) * .3} ${y - 60}`, ATX[n] || PRETO, 2.2);
+  if (comFios) {
+    const fx = (c, d = 0) => px(c) + s / 2 + d, alvo = c => x + 6 * s + (fx(c) - x - 6 * s) * .3;
+    for (let n = 1; n <= 24; n++) {
+      if (n === 20) continue;
+      const col = n <= 12 ? n - 1 : n - 13, dy = n <= 12 ? 0 : 3;
+      o += fio(`M${fx(col)} ${y - 4} C${fx(col)} ${y - 30 - dy} ${alvo(col)} ${y - 40} ${alvo(col)} ${y - 62}`, ATX[n] || PRETO, 2.2);
+    }
+    o += fio(`M${fx(0, 3)} ${y - 4} C${fx(0, 3)} ${y - 30} ${alvo(0) + 3} ${y - 40} ${alvo(0) + 3} ${y - 62}`, '#7a4a2a', 1.6);
+    o += corpo(x + 6 * s - 26, y - 78, 52, 18, '#2b2f36', 6) + `<text x="${x + 6 * s}" y="${y - 66}" class="mini claro" text-anchor="middle">chicote</text>`;
   }
-  o += corpo(x - 5, y - 5, 12 * s + 10, 2 * s + 10, '#f1efe8', 4);
-  o += r(x + 4.8 * s, y - 13, 2.4 * s, 9, '#f1efe8', 2) + l(x + 5.2 * s, y - 9, x + 6.8 * s, y - 9, '#9aa0aa', 1.4);
+  o += corpo(x - 5, y - 5, 10 * s + 8, 2 * s + 10, NY, 4) + corpo(px(10) - 3, y - 5, 2 * s + 8, 2 * s + 10, NY, 4);
+  o += r(x + 3.6 * s, y - 13, 2.4 * s, 9, NY, 2) + l(x + 4 * s, y - 9, x + 5.6 * s, y - 9, '#9aa0aa', 1.4);
   for (let n = 1; n <= 24; n++) {
-    const col = n <= 12 ? n - 1 : n - 13, lin = n <= 12 ? 1 : 0, px = x + col * s + 1.5, py = y + lin * s + 1.5;
-    o += r(px, py, s - 3, s - 3, ATX[n] || PRETO, n % 2 ? 2 : 4, 1.4) + `<rect x="${px + 3}" y="${py + 3}" width="${s - 9}" height="${s - 9}" rx="1" fill="#000" opacity=".25"/>`;
+    const col = n <= 12 ? n - 1 : n - 13, lin = n <= 12 ? 1 : 0, qx = px(col) + 1.5, qy = y + lin * s + 1.5;
+    const redondo = (col + lin) % 3 === 1;
+    if (n === 20) { o += r(qx, qy, s - 3, s - 3, NY, 2, 1.4) + `<rect x="${qx + 3}" y="${qy + 3}" width="${s - 9}" height="${s - 9}" rx="1" fill="#8c8676" opacity=".5"/>`; continue; }
+    o += r(qx, qy, s - 3, s - 3, ATX[n] || PRETO, redondo ? 5 : 1.5, 1.4) + `<rect x="${qx + 3}" y="${qy + 3}" width="${s - 9}" height="${s - 9}" rx="1" fill="#000" opacity=".22"/>`;
   }
-  if (numeros) o += t(x + s / 2, y + 2 * s + 18, '1', 'm', 'middle') + t(x + 11.5 * s, y + 2 * s + 18, '12', 'm', 'middle') + t(x + s / 2, y - 10, '13', 'm', 'middle') + t(x + 11.5 * s, y - 10, '24', 'm', 'middle');
+  if (numeros) {
+    o += t(px(0) + s / 2, y + 2 * s + 18, '1', 'm', 'middle') + t(px(11) + s / 2, y + 2 * s + 18, '12', 'm', 'middle') + t(px(10) + s, y + 2 * s + 30, 'bloco de 4', 'mini', 'middle');
+    if (!comFios) o += t(px(0) + s / 2, y - 10, '13', 'm', 'middle') + t(px(11) + s / 2, y - 10, '24', 'm', 'middle');
+    o += t(px(0), y + 2 * s + 30, 'pino 20 vazio', 'mini');
+  }
   return o;
 }
 function pente(x, y, w = 200, h = 44) {
@@ -241,7 +257,7 @@ function chaveFenda(x, y, ang = -30) {
     r(x + 60, y - 3, 70, 6, '#b9bdc4', 2, 1.6) + p(`M${x + 130} ${y - 3} l10 3 l-10 3`, '#b9bdc4', INK, 1.6) + `</g>`;
 }
 export const FIG = {
-  kit: { legenda: 'O kit mínimo: chave Phillips, espátula, multímetro, pulseira antiestática, álcool isopropílico, pasta térmica, borracha e um potinho para os parafusos.',
+  kit: { legenda: 'O kit mínimo: chave Phillips, espátula, multímetro, álcool isopropílico, pasta térmica, borracha e um potinho para os parafusos.',
     svg: () => {
       let o = chaveFenda(20, 70, -12) + chaveFenda(30, 110, -4);
       o += sombra(30, 140, 110, 16, 6) + p('M30 140 h96 l14 8 l-14 8 h-96 z', '#5d9cec', INK, 2);
@@ -249,8 +265,6 @@ export const FIG = {
       o += corpo(186, 24, 74, 120, '#f2c230', 10) + r(196, 34, 54, 28, '#c5cfb1', 3, 1.6) + `<text x="244" y="54" class="lcd" text-anchor="end">19.48</text>` + c(223, 92, 17, '#3a3d48') + l(223, 92, 223, 77, B, 3) +
         c(203, 128, 5, VERM, 1.4) + c(223, 128, 5, VERM, 1.4) + c(243, 128, 5, PRETO, 1.4);
       o += fio('M223 144 C220 176 190 178 176 190', VERM, 3) + fio('M243 144 C246 178 270 180 290 190', PRETO, 3);
-      // pulseira
-      o += `<ellipse cx="320" cy="60" rx="30" ry="18" fill="none" stroke="${INK}" stroke-width="8"/><ellipse cx="320" cy="60" rx="30" ry="18" fill="none" stroke="#2a59c9" stroke-width="5"/>` + fio('M348 66 C370 90 350 110 372 130', '#2a59c9', 2) + corpo(364, 128, 16, 22, '#c9ccd3', 2);
       // álcool
       o += corpo(410, 40, 50, 100, '#eef3f7', 8) + r(424, 26, 22, 16, '#2a59c9', 3) + etiquetaTxt(414, 70, 42, 40, ['ÁLCOOL', 'ISOPROP.', '99%']);
       // pasta térmica
@@ -259,6 +273,88 @@ export const FIG = {
       o += corpo(310, 160, 44, 22, '#f3b7c2', 4) + corpo(186, 196, 120, 30, B, 8) + [0, 1, 2].map(i => l(226 + i * 40, 198, 226 + i * 40, 224, INK, 1.4) + parafuso(206 + i * 40, 211, 4)).join('');
       o += t(30, 28, 'Phillips 0 e 1', 'h') + t(40, 190, 'espátula', 'h');
       return svg(510, 236, o);
+    } },
+  botaoSinal: { legenda: 'O botão só liga um fio ao terra. O fio fica em 3,3 V enquanto ninguém aperta. Ao apertar, cai para 0 V, e o controlador da placa entende isso como um pedido para ligar.',
+    svg: () => {
+      let o = '';
+      // controlador
+      o += corpo(20, 40, 110, 90, PRETO, 4);
+      for (let i = 48; i < 126; i += 8) o += l(16, i, 20, i, '#9aa0aa', 2) + l(130, i, 134, i, '#9aa0aa', 2);
+      o += `<text x="75" y="80" class="chip g" text-anchor="middle">EC</text><text x="75" y="98" class="chip" text-anchor="middle">controlador</text><text x="75" y="110" class="chip" text-anchor="middle">fica sempre ligado</text>`;
+      // 3,3 V, resistor e nó do sinal
+      o += t(196, 24, '3,3 V', 'b2', 'middle') + l(196, 30, 196, 44) + p('M196 44 l7 4 l-14 6 l14 6 l-14 6 l14 6 l-14 6 l7 4', 'none', INK, 2) + l(196, 86, 196, 100);
+      o += c(196, 100, 4, INK) + l(134, 100, 192, 100) + l(196, 100, 300, 100);
+      o += `<text x="160" y="94" class="mini">PWR_BTN#</text>`;
+      // botão
+      o += l(300, 100, 300, 118) + c(300, 120, 3, B, 1.6) + c(300, 150, 3, B, 1.6) + p('M300 123 L318 146', 'none', INK, 2.4) + p('M322 128 h10 M327 128 v-10', 'none', INK, 2) + t(340, 140, 'botão', 'h');
+      o += l(300, 153, 300, 170) + l(286, 170, 314, 170, INK, 2.4) + l(291, 176, 309, 176) + l(296, 182, 304, 182) + t(300, 198, 'terra', 'm', 'middle');
+      o += t(206, 66, 'resistor', 'm');
+      // forma de onda
+      o += r(400, 40, 200, 120, B, 6, 1.4) + t(410, 58, 'tensão no fio do botão', 'm');
+      o += p('M412 82 H480 V138 H516 V82 H588', 'none', ROXO, 3) + t(410, 78, '3,3 V', 'm') + t(410, 150, '0 V', 'm') + t(540, 124, 'apertou', 'h');
+      o += seta(538, 118, 506, 132, 8);
+      return svg(620, 206, o);
+    } },
+  discos: { legenda: 'O mesmo SSD organizado das duas formas. No MBR a tabela fica toda no primeiro setor. No GPT ela tem uma cópia no fim do disco, e o Windows cria uma partição pequena de sistema EFI para dar a partida.',
+    svg: () => {
+      const faixa = (y, partes, titulo) => {
+        let o = t(20, y - 10, titulo, 'b2'), x = 20;
+        for (const [w, cor, txt, cl] of partes) { o += r(x, y, w, 46, cor, 2, 1.6) + `<text x="${x + w / 2}" y="${y + 27}" class="${cl || 'mini'}" text-anchor="middle">${txt}</text>`; x += w; }
+        return o + sombra(20, y, x - 20, 46, 2).replace('opacity=".14"', 'opacity=".08"');
+      };
+      let o = faixa(40, [[34, '#f5c84b', 'MBR'], [150, '#d9dbe0', 'reservado do sistema'], [396, '#c9e0cd', 'C: Windows']], 'MBR: até 4 partições principais, discos até 2 TB');
+      o += faixa(140, [[30, '#f5c84b', 'GPT'], [70, '#e8b7f0', 'EFI (FAT32)'], [40, '#d9dbe0', 'MSR'], [404, '#c9e0cd', 'C: Windows'], [36, '#f5c84b', 'cópia']], 'GPT: até 128 partições no Windows, discos muito maiores');
+      o += t(56, 214, 'a tabela de partições', 'h') + seta(70, 202, 36, 188, 10) + t(400, 214, 'a cópia da tabela fica no fim', 'h') + seta(560, 204, 580, 188, -10);
+      return svg(620, 226, o);
+    } },
+  partida: { legenda: 'Os dois caminhos da partida. No modo Legacy o firmware executa o código gravado no primeiro setor. No modo UEFI ele abre um arquivo dentro da partição EFI.',
+    svg: () => {
+      const caixa = (x, y, w, txt, sub, cor = B) => corpo(x, y, w, 54, cor, 8) + `<text x="${x + w / 2}" y="${y + 24}" class="b2" text-anchor="middle">${txt}</text><text x="${x + w / 2}" y="${y + 41}" class="mini" text-anchor="middle">${sub}</text>`;
+      let o = t(20, 30, 'Modo Legacy (BIOS antiga ou CSM ligado)', 'b2');
+      o += caixa(20, 44, 140, 'Firmware', 'testa as peças (POST)') + seta(166, 71, 214, 71, 0) + caixa(220, 44, 170, 'Setor 0 do disco', 'código do MBR, 512 bytes', '#f5c84b') + seta(396, 71, 444, 71, 0) + caixa(450, 44, 150, 'Windows', 'bootmgr');
+      o += t(20, 150, 'Modo UEFI', 'b2');
+      o += caixa(20, 164, 140, 'Firmware', 'testa as peças (POST)') + seta(166, 191, 214, 191, 0) + caixa(220, 164, 170, 'Partição EFI', 'abre bootmgfw.efi', '#e8b7f0') + seta(396, 191, 444, 191, 0) + caixa(450, 164, 150, 'Windows', 'Windows Boot Manager');
+      o += t(310, 250, 'disco MBR combina com Legacy, disco GPT combina com UEFI', 'h', 'middle');
+      return svg(620, 262, o);
+    } },
+  caminho: { legenda: 'O caminho de um ponto de rede. No rack, um patch cord liga a porta 07 do patch panel ao switch. Atrás do patch panel sai o cabo fixo, que corre pela eletrocalha e desce pela parede até a tomada 07 da sala. Dali outro patch cord vai até o computador.',
+    svg: () => {
+      let o = '';
+      // parede e piso
+      o += `<rect x="300" y="20" width="20" height="300" fill="#e6dfcf"/>` + l(10, 320, 790, 320, INK, 2) + `<text x="150" y="340" class="mini" text-anchor="middle">SALA TÉCNICA</text><text x="560" y="340" class="mini" text-anchor="middle">SALA DE TRABALHO</text>`;
+      // eletrocalha no teto
+      o += corpo(150, 26, 500, 14, '#c9ccd3', 2) + `<text x="400" y="36" class="mini" text-anchor="middle">ELETROCALHA</text>`;
+      // rack
+      o += corpo(60, 60, 170, 260, '#2b2f36', 6) + r(74, 70, 142, 240, '#3a3f4a', 2, 1.4);
+      for (let i = 0; i < 12; i++) o += c(80, 78 + i * 19, 1.6, '#9aa0aa', 1) + c(210, 78 + i * 19, 1.6, '#9aa0aa', 1);
+      // patch panel
+      o += corpo(84, 80, 122, 26, '#d9dbe0', 2);
+      for (let i = 0; i < 12; i++) o += r(90 + i * 9.6, 88, 7, 7, PRETO, 1, 1);
+      o += `<text x="146" y="104" class="mini" text-anchor="middle">PATCH PANEL</text>` + r(90 + 6 * 9.6 - 1.5, 86.5, 10, 10, 'none', 2).replace(`stroke="${INK}"`, `stroke="${AM}" stroke-width="2.5"`);
+      // organizador
+      o += corpo(84, 114, 122, 14, PRETO, 2);
+      // switch
+      o += corpo(84, 136, 122, 26, '#e9e9ec', 2);
+      for (let i = 0; i < 12; i++) o += r(90 + i * 9.6, 145, 7, 7, PRETO, 1, 1) + `<circle cx="${93.5 + i * 9.6}" cy="141" r="1.4" fill="${i % 3 ? '#6fd16a' : '#f5c84b'}"/>`;
+      o += `<text x="146" y="160" class="mini" text-anchor="middle">SWITCH</text>` + r(90 + 3 * 9.6 - 1.5, 143.5, 10, 10, 'none', 2).replace(`stroke="${INK}"`, `stroke="${AM}" stroke-width="2.5"`);
+      // patch cord do rack: porta 07 do patch panel até o switch
+      o += fio(`M${93.5 + 6 * 9.6} 95 C${93.5 + 6 * 9.6} 126 ${93.5 + 3 * 9.6} 122 ${93.5 + 3 * 9.6} 150`, '#2a59c9', 2.4);
+      // prateleira e nobreak
+      o += corpo(84, 236, 122, 66, PRETO, 4) + r(96, 248, 44, 22, '#9ed1ff', 2, 1.2) + `<text x="118" y="263" class="mini" text-anchor="middle">220V 80%</text>` + c(184, 258, 7, '#3a3f4a', 1.4) + `<text x="146" y="292" class="mini claro" text-anchor="middle">NOBREAK</text>`;
+      o += fio('M200 300 C240 312 250 318 270 318', PRETO, 3);
+      // cabo horizontal: atrás do patch panel, sobe, corre na eletrocalha, desce na parede
+      o += p('M206 92 C230 92 236 60 250 44 L560 44 L560 70', 'none', '#5b8fd6', 4) + p('M560 70 L560 236', 'none', '#5b8fd6', 4).replace('stroke-linecap="round"', 'stroke-linecap="round" stroke-dasharray="7 6"');
+      // parede da sala, tomada
+      o += `<rect x="540" y="40" width="40" height="280" fill="#e6dfcf" opacity=".6"/>` + corpo(546, 232, 28, 34, B, 4) + r(553, 242, 14, 12, PRETO, 2, 1.2) + `<text x="560" y="262" class="mini" text-anchor="middle">07</text>`;
+      // mesa, PC e monitor
+      o += corpo(630, 220, 150, 10, '#c9a77a', 2) + l(645, 230, 645, 320, '#8a6a46', 5) + l(765, 230, 765, 320, '#8a6a46', 5);
+      o += corpo(660, 146, 80, 56, PRETO, 4) + r(666, 152, 68, 42, '#9ed1ff', 2, 1) + l(700, 202, 700, 220, INK, 4);
+      o += corpo(740, 240, 36, 76, ESC, 4) + c(758, 256, 3, '#6fd16a', 1);
+      o += fio('M560 262 C590 300 700 310 742 290', '#2a59c9', 2.4);
+      // anotações
+      o += t(400, 64, 'cabo fixo, até 90 m', 'h', 'middle') + t(236, 210, 'patch cord', 'h') + seta(244, 196, 160, 124, 16) + t(600, 120, 'tomada de rede', 'h') + seta(620, 128, 576, 240, 18) + t(470, 304, 'patch cord', 'h', 'middle');
+      o += t(400, 200, 'o mesmo número', 'h', 'middle') + t(400, 218, 'nas duas pontas', 'h', 'middle');
+      return svg(800, 352, o);
     } },
   pinagem: { legenda: 'Os pinos do conector de 24 pinos vistos pelo lado dos fios. O verde do 16 e qualquer preto, como o 15, são os dois do jumper.',
     svg: () => svg(320, 180, conector24(62, 110, 14, true, true) + p(`M${62 + 2 * 14 + 7} ${110 + 7} q 7 -34 14 0`, 'none', '#ffffff', 5) + p(`M${62 + 2 * 14 + 7} ${110 + 7} q 7 -34 14 0`, 'none', '#9aa0aa', 3) + t(20, 168, 'clipe no 16 e no 15', 'h') + seta(70, 156, 100, 104, 14)) },
@@ -328,5 +424,24 @@ export function montarIlustracoes(raiz = document) {
     el.innerHTML = lista.map(([txt, desenho], i) => `<li><span class="n">${i + 1}</span>${desenho}<p>${esc(txt)}</p></li>`).join('');
   }
   const grade = raiz.querySelector('#grade-pecas');
-  if (grade) grade.innerHTML = PECAS.map(x => `<article class="peca" id="peca-${x.id}"><figure class="il">${x.svg()}</figure><h3>${esc(x.nome)}</h3><p>${esc(x.texto)}</p><p class="falha"><strong>Quando dá problema.</strong> ${esc(x.falha)}</p><a href="#${x.aula[0]}">Aula: ${esc(x.aula[1])}</a></article>`).join('');
+  if (grade) grade.innerHTML = PECAS.map(x => `<article class="peca" id="card-${x.id}"><figure class="il">${x.svg()}</figure><h3>${esc(x.nome)}</h3><p>${esc(x.texto)}</p><p class="falha"><strong>Quando dá problema.</strong> ${esc(x.falha)}</p><p class="peca-links"><a class="bt peq" href="#peca-${x.id}">Como funciona por dentro</a><a href="#${x.aula[0]}">Aula: ${esc(x.aula[1])}</a></p></article>`).join('');
+}
+
+// página de detalhe de uma peça (#peca-<id>)
+export function montarDetalhe(el, id, DETALHE) {
+  const i = PECAS.findIndex(x => x.id === id);
+  if (i < 0) return false;
+  const x = PECAS[i], ant = PECAS[i - 1], prox = PECAS[i + 1];
+  el.innerHTML = `<div class="txt">
+    <a class="volta" href="#pecas">Voltar para as peças</a>
+    <p class="onde">Peça ${i + 1} de ${PECAS.length}</p>
+    <h1>${esc(x.nome)}</h1>
+    <p class="lead">${esc(x.texto)}</p>
+    <figure class="il grande">${x.svg()}</figure>
+    ${(DETALHE[id] || []).map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(t => `<p>${esc(t)}</p>`).join('')}`).join('')}
+    <h2>Quando dá problema</h2><p>${esc(x.falha)}</p>
+    <p><a class="bt" href="#${x.aula[0]}">Ver a aula: ${esc(x.aula[1])}</a></p>
+    <div class="rodape-aula">${ant ? `<a href="#peca-${ant.id}">Anterior: ${esc(ant.nome)}</a>` : '<a href="#pecas">Todas as peças</a>'}${prox ? `<a class="bt" href="#peca-${prox.id}">Próxima: ${esc(prox.nome)}</a>` : '<a class="bt" href="#pecas">Todas as peças</a>'}</div>
+  </div>`;
+  return true;
 }

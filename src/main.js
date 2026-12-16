@@ -3,7 +3,8 @@ import { criarMultimetro, nomePosicao } from './multimetro.js';
 import { PASSOS as DG, FINS as DG_FIM, INICIO as DG_INICIO } from './diagnostico.js';
 import { desenharFluxo } from './fluxograma.js';
 
-import { montarIlustracoes } from './ilustra.js';
+import { montarIlustracoes, montarDetalhe } from './ilustra.js';
+import { DETALHE } from './pecasDetalhe.js';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,10 +29,18 @@ const MODULOS = {
     ['desk-3', 'Sem sinal de vida: o resto', 'Botão do gabinete, montagem mínima e processador.'],
     ['desk-4', 'Liga, mas não dá tela', 'Saída de vídeo certa, memória, CMOS e placa de vídeo.'],
     ['desk-5', 'O que os bipes dizem', 'Para que serve o speaker e onde achar a tabela dos bipes.'],
-    ['desk-6', 'O Windows não inicia', 'O disco aparece na BIOS? Ordem de boot e modo UEFI.'],
+    ['boot', 'Como o PC encontra o Windows', 'Firmware, UEFI e Legacy, discos MBR e GPT, e os casos da bancada.'],
+    ['desk-6', 'O Windows não inicia', 'O disco aparece na BIOS? Ordem de boot e a combinação certa de modo e disco.'],
     ['desk-7', 'Tela azul', 'Ler o código de parada e separar peça de driver.'],
     ['desk-8', 'Desliga sozinho', 'Temperatura, fonte fraca e a energia da casa.'],
     ['desk-9', 'Some a imagem, mas continua ligado', 'Cabo, driver e placa de vídeo, nessa ordem.'],
+  ],
+  'lista-infra': [
+    ['infra-1', 'Do rack até a mesa', 'O caminho de um ponto de rede: switch, patch panel, cabo fixo, tomada e patch cord.'],
+    ['', 'Nobreak por dentro', 'Bateria, inversor e por que existem o offline, o interativo e o online.', false, true],
+    ['', 'Switch, hub e roteador', 'Quem entrega o pacote para quem, e por que o hub saiu de cena.', false, true],
+    ['', 'O rack e a sala técnica', 'Unidades de altura, organização dos cabos e etiquetas que salvam o dia.', false, true],
+    ['', 'Crimpar e testar cabo de rede', 'A ordem das cores, o alicate e o testador.', false, true],
   ],
   'lista-note': [
     ['note-1', 'Diagnóstico guiado', 'Uma pergunta por vez, do teste mais barato ao mais caro.'],
@@ -43,7 +52,7 @@ const MODULOS = {
     ['note-5', 'O Windows não carrega', 'Disco na BIOS, modo de boot, tela azul e temperatura.'],
   ],
 };
-const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.map(([r]) => [r, lista])));
+const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
 // Vídeos de outros canais. Títulos e canais conferidos no YouTube.
 const VIDEOS = {
   1: [['sEltu4swmAM', 'Eletrônica Básica para Iniciantes: Aula 01, Como a Eletricidade Funciona?', 'Maike Tech']],
@@ -93,8 +102,9 @@ function marcarLida(n) {
 function desenharLista() {
   for (const [id, itens] of Object.entries(MODULOS)) {
     const ol = document.getElementById(id); if (!ol) continue;
-    ol.innerHTML = itens.map(([r, tit, txt, anim]) =>
-      `<li><a href="#${r}"><span class="tit">${tit}</span><span class="txt">${txt}</span>${anim ? '<span class="tag">animada</span>' : ''}${lidas.includes(r) ? '<span class="tag lida">lida</span>' : ''}</a></li>`).join('');
+    ol.innerHTML = itens.map(([r, tit, txt, anim, breve]) => breve
+      ? `<li class="breve"><span class="item"><span class="tit">${tit}</span><span class="txt">${txt}</span><span class="tag">em breve</span></span></li>`
+      : `<li><a href="#${r}"><span class="tit">${tit}</span><span class="txt">${txt}</span>${anim ? '<span class="tag">animada</span>' : ''}${lidas.includes(r) ? '<span class="tag lida">lida</span>' : ''}</a></li>`).join('');
   }
 }
 
@@ -484,8 +494,13 @@ for (const host of $$('[data-animada]')) {
         <button type="button" class="bt claro" data-a="rep">Repetir a animação</button>
         <button type="button" class="bt" data-a="prox">Próximo passo</button>
       </div>
-      <label class="cenario">Defeito simulado<select></select></label>
     </div>
+    <fieldset class="defeitos">
+      <legend>Simular um defeito</legend>
+      <p class="def-ajuda">Escolha um caso e refaça as medidas. As peças se movem igual, só a leitura do multímetro muda.</p>
+      <div class="opcoes" role="radiogroup"></div>
+      <p class="def-ir" hidden><span></span><button type="button" class="bt claro peq">Ir para a medida</button></p>
+    </fieldset>
     <div class="bays"></div>`;
   const q = sel => $(sel, host);
   let ctrl = null, mod = null, i = 0, cenario = 'normal', vistos = new Set([0]);
@@ -494,7 +509,7 @@ for (const host of $$('[data-animada]')) {
     if (!mod.CENARIOS[cenario]) cenario = Object.keys(mod.CENARIOS)[0];
     q('.lab-topo .n').textContent = mod.META.rotulo; q('.lab-topo .t').textContent = mod.META.titulo;
     q('.cena-host').setAttribute('aria-label', mod.META.aria + '. Arraste ou use as setas para girar.');
-    q('select').innerHTML = Object.entries(mod.CENARIOS).map(([k, c]) => `<option value="${k}"${k === cenario ? ' selected' : ''}>${esc(c.nome)}</option>`).join('');
+    q('.opcoes').innerHTML = Object.entries(mod.CENARIOS).map(([k, c], n) => `<label class="op${n ? ' defeito' : ''}"><input type="radio" name="def-${id}" value="${k}"${k === cenario ? ' checked' : ''}><span class="led" aria-hidden="true"></span><span class="op-nome">${esc(c.nome)}</span><span class="op-desc">${esc(c.desc || '')}</span></label>`).join('');
     ctrl = mod.montarAula(cena);
     ir(i, false);
   });
@@ -519,22 +534,37 @@ for (const host of $$('[data-animada]')) {
   q('[data-a="prox"]').addEventListener('click', () => ir(i === total() - 1 ? 0 : i + 1));
   q('[data-a="ant"]').addEventListener('click', () => ir(i - 1));
   q('[data-a="rep"]').addEventListener('click', async () => { if (!ctrl) return; const k = i; await ir(Math.max(0, k - 1), false); ir(k); });
-  q('select').addEventListener('input', e => { cenario = e.target.value; ir(i, false); });
+  q('.opcoes').addEventListener('change', e => {
+    cenario = e.target.value; ir(i, false);
+    const p = mod.PASSOS[i], alvo = mod.PASSOS.findIndex(x => x.medida);
+    const aviso = q('.def-ir');
+    aviso.hidden = !!(p.medida || p.conclusao) || alvo < 0;
+    if (!aviso.hidden) { aviso.dataset.alvo = alvo; $('span', aviso).textContent = `A diferença aparece a partir do passo ${alvo + 1}, ${mod.PASSOS[alvo].titulo.toLowerCase()}.`; }
+  });
+  q('.def-ir button').addEventListener('click', () => { const a = +q('.def-ir').dataset.alvo; q('.def-ir').hidden = true; ir(a); });
   q('.bays').addEventListener('click', e => { const bt = e.target.closest('[data-ir]'); if (bt) ir(+bt.dataset.ir); });
 }
 
 montarIlustracoes();
+
+// cabeçalho "Módulo X, aula N de M" de cada aula, a partir da ordem da trilha
+const ORDEM_MOD = ['lista-base', 'lista-aulas', 'lista-desk', 'lista-note', 'lista-infra'];
+ORDEM_MOD.forEach((id, m) => MODULOS[id].forEach(([r, , , anim], n, itens) => {
+  const el = r && $(`[data-rota="${r}"] .onde`);
+  if (el) el.textContent = `Módulo ${m + 1}, aula ${n + 1} de ${itens.length}${anim ? ', animada' : ''}`;
+}));
 
 // ---------- rotas ----------
 function rota() {
   let h = location.hash.slice(1);
   if (h === '') h = 'inicio';
   const ancoraHome = h === 'aulas';
-  const alvo = $(`[data-rota="${ancoraHome ? 'inicio' : h}"]`);
+  const ehPeca = h.startsWith('peca-') && montarDetalhe($('[data-rota="peca"]'), h.slice(5), DETALHE);
+  const alvo = $(`[data-rota="${ancoraHome ? 'inicio' : ehPeca ? 'peca' : h}"]`);
   if (!alvo) { if (!document.getElementById(h)) location.hash = '#inicio'; return; }
-  const mudou = alvo.hidden;
+  const mudou = alvo.hidden || ehPeca;
   $$('[data-rota]').forEach(s => { s.hidden = s !== alvo; });
-  const atual = h === 'note-1' ? 'note' : h === 'pecas' ? 'pecas' : ROTAS_MOD[h] || ancoraHome ? 'aulas' : h;
+  const atual = h === 'note-1' ? 'note' : h === 'pecas' || ehPeca ? 'pecas' : ROTAS_MOD[h] || ancoraHome ? 'aulas' : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (ROTAS_MOD[h]) marcarLida(h);
   desenharLista();

@@ -12,12 +12,13 @@ export function cenaNotebook(est) {
   const grupo = g(N);
   if (est.carregador && est.base !== 'aberta') {
     const C = carregador(true);
-    C.objeto.position.set(-330, 0, 60);
+    // como na mesa de verdade: a fonte fica atrás, à esquerda, e o cabo vem até a lateral
+    C.objeto.position.set(-300, 0, -170);
     grupo.add(C.objeto);
-    const saida = V(-330 - 55, 15, 60);
+    const saida = V(-300 + 55, 15, -170);
     grupo.add(fio(saida, V(N.dcjack.x - 24, N.dcjack.y, N.dcjack.z), 0x2b2f36, 30, 1.6).objeto);
     grupo.add(plugue(V(N.dcjack.x - 16, N.dcjack.y, N.dcjack.z), 1).objeto);
-    if (est.medir) grupo.add(etiqueta('medir o plugue', V(-330, 50, 60)));
+    if (est.medir) grupo.add(etiqueta('medir o plugue', V(N.dcjack.x - 60, 40, N.dcjack.z)));
   }
   if (est.monitor) {
     const M = monitorExterno(est.monitorImagem);

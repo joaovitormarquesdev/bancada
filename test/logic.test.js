@@ -53,6 +53,8 @@ assert.strictEqual(L.dentroATX('12V', 12.08), true);
 assert.strictEqual(L.dentroATX('12V', 11.21), false);
 assert.strictEqual(L.dentroATX('3.3V', 3.34), true);
 assert.strictEqual(L.dentroATX('5VSB', 4.70), false);
+assert.strictEqual(M({ pos: 'diodo', alvo: {} }).un, '');
+assert.strictEqual(M({ pos: 'v20', alvo: 'dc19' }).un, 'V');
 console.log('OK');
 
 // roteiro de diagnóstico: todo caminho leva a um passo ou a um fim existente

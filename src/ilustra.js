@@ -409,6 +409,156 @@ export const PASSOS = {
   ],
 };
 
+// ---------- variações e seções do guia de peças ----------
+// desenho em escala: cada item é [rótulo, largura mm, altura mm, desenhar(x, y, w, h)]
+function emEscala(itens, k, alturaMax, legenda = 'mesma escala') {
+  let x = 20, o = '';
+  const base = 30 + alturaMax * k;
+  for (const [rot, wmm, hmm, desenhar] of itens) {
+    const w = wmm * k, h = hmm * k, y = base - h;
+    o += desenhar(x, y, w, h) + t(x + w / 2, base + 18, rot, 'b2', 'middle') + t(x + w / 2, base + 32, `${String(wmm).replace('.', ',')} x ${String(hmm).replace('.', ',')} mm`, 'm', 'middle');
+    x += w + 48;
+  }
+  o += t(x - 34, 22, legenda, 'h', 'end');
+  return svg(x - 14, base + 44, o);
+}
+const frenteFonte = (x, y, w, h) => corpo(x, y, w, h, ESC, 4) + r(x + w * .08, y + h * .3, w * .22, h * .4, PRETO, 2, 1.2) + r(x + w * .36, y + h * .35, w * .12, h * .3, PRETO, 2, 1.2) +
+  [...Array(Math.max(3, Math.round(w / 14)))].map((_, i) => l(x + w * .55 + i * 5, y + h * .2, x + w * .55 + i * 5, y + h * .8, '#2b2f36', 2)).filter((_, i) => x + w * .55 + i * 5 < x + w - 6).join('');
+function placaMae(x, y, w, h, slots, ram) {
+  let o = placa(x, y, w, h, Math.round(w));
+  const u = w / 244;
+  o += corpo(x + w * .3, y + 18 * u, 40 * u, 40 * u, '#c9ccd3', 2) + r(x + w * .3 + 8 * u, y + 26 * u, 24 * u, 24 * u, '#9aa0aa', 1, 1);
+  for (let i = 0; i < ram; i++) o += r(x + w * .3 + 50 * u + i * 8 * u, y + 10 * u, 4 * u, 120 * u > h - 20 ? h * .6 : 120 * u, PRETO, 1, 1);
+  for (let i = 0; i < slots; i++) o += r(x + 10 * u, y + h - 30 * u - i * 20 * u, Math.min(w - 20 * u, 90 * u), 5 * u, i === 0 ? PRETO : '#e9e9ec', 1, 1);
+  o += r(x + w - 18 * u, y + 40 * u, 10 * u, 50 * u, '#e9e9ec', 1, 1);
+  return o;
+}
+function disco(x, y, w, h) {
+  return corpo(x, y, w, h, '#b9bdc4', 4) + c(x + w / 2, y + h * .42, Math.min(w, h) * .32, '#d9dbe0', 1.4) + c(x + w / 2, y + h * .42, Math.min(w, h) * .06, '#9aa0aa', 1) + etiquetaTxt(x + w * .12, y + h * .78, w * .76, h * .14, [], '#eceae4');
+}
+function ssd25(x, y, w, h) { return corpo(x, y, w, h, ESC, 4) + etiquetaTxt(x + w * .12, y + h * .22, w * .76, h * .5, ['SSD'], '#d9dbe0'); }
+function m2(x, y, w, h, chave = 'M') {
+  let o = placa(x, y, w, h, Math.round(w)) + chip(x + w * .2, y + h * .2, w * .25, h * .6, '', false) + (w > 60 ? chip(x + w * .5, y + h * .2, w * .3, h * .6, '', false) : '');
+  o += `<rect x="${x}" y="${y + 2}" width="6" height="${h - 4}" fill="${OURO}"/>`;
+  if (chave.includes('M')) o += `<rect x="${x - 1}" y="${y + h * .22}" width="7" height="3" fill="${B}"/>`;
+  if (chave.includes('B')) o += `<rect x="${x - 1}" y="${y + h * .7}" width="7" height="3" fill="${B}"/>`;
+  return o + `<path d="M${x + w} ${y + h * .3} a${h * .2} ${h * .2} 0 0 1 0 ${h * .4}" fill="${PCB}" stroke="${INK}" stroke-width="1.6"/>`;
+}
+function penteVar(x, y, w, h, notch, rot) {
+  let o = corpo(x, y, w, h, PCB, 2);
+  for (let i = 0; i < 8 && w > 100; i++) o += chip(x + 10 + i * (w - 20) / 8, y + 8, (w - 20) / 8 - 5, h - 26, '', false);
+  if (w <= 100) for (let i = 0; i < 4; i++) o += chip(x + 8 + i * (w - 16) / 4, y + 8, (w - 16) / 4 - 4, h - 24, '', false);
+  for (let i = 5; i < w - 5; i += 2.6) o += `<rect x="${x + i}" y="${y + h - 8}" width="1.8" height="6" fill="${OURO}"/>`;
+  o += `<rect x="${x + w * notch - 2}" y="${y + h - 9}" width="5" height="11" fill="${B}"/>` + l(x + w * notch + .5, y + h + 4, x + w * notch + .5, y + h + 14, ROXO, 2);
+  return o + t(x - 10, y + h / 2 + 4, rot, 'b2', 'end');
+}
+function plugueFrente(cx, cy, ext, int, pino, cor = '#b9bdc4') {
+  let o = c(cx, cy, ext * 6 + 8, PRETO) + c(cx, cy, ext * 6, cor, 1.6) + c(cx, cy, int * 6, '#2b2f36', 1.4);
+  if (pino) o += c(cx, cy, 3, OURO, 1);
+  return o;
+}
+function porta(x, y, tipo) {
+  if (tipo === 'HDMI') return p(`M${x} ${y} h70 v14 l-8 10 h-54 l-8 -10 z`, PRETO, INK, 2) + r(x + 10, y + 6, 50, 6, '#c9ccd3', 1, 1);
+  if (tipo === 'DisplayPort') return p(`M${x} ${y} h70 v24 h-60 l-10 -10 z`, PRETO, INK, 2) + r(x + 14, y + 8, 48, 6, '#c9ccd3', 1, 1);
+  if (tipo === 'DVI') { let o = corpo(x - 10, y - 4, 92, 34, B, 3); for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) o += c(x + 4 + i * 7, y + 6 + j * 8, 1.6, PRETO, .8); return o + r(x + 64, y + 8, 12, 10, PRETO, 1, 1); }
+  if (tipo === 'VGA') { let o = p(`M${x} ${y} h72 l-6 30 h-60 z`, AZ, INK, 2); for (let j = 0; j < 3; j++) for (let i = 0; i < 5 - (j === 1 ? 0 : 0); i++) o += c(x + 14 + i * 11 + (j === 1 ? 5 : 0), y + 7 + j * 8, 2, PRETO, .8); return o; }
+  if (tipo === 'USB-C') return r(x + 8, y + 4, 56, 18, PRETO, 9, 2) + r(x + 20, y + 11, 32, 4, '#c9ccd3', 2, 1);
+  return '';
+}
+
+export const SECOES = [
+  ['energia', 'Energia', 'O que leva a energia da tomada até as peças: a fonte e os conectores dela, o carregador do notebook e o nobreak.'],
+  ['placa', 'Placa-mãe e conexões', 'A placa onde tudo se liga, a pilha que guarda as configurações e os pinos e cabos pequenos que mais dão mau contato.'],
+  ['memoria', 'Memória e armazenamento', 'Onde ficam os programas abertos e onde ficam os arquivos guardados.'],
+  ['sistema', 'Sistema e partida', 'Não são peças que se pega na mão, mas decidem se o computador encontra o Windows: o firmware da placa e o formato do disco.'],
+  ['video', 'Vídeo', 'Por onde a imagem sai do computador até o monitor.'],
+];
+const SECAO = { fonte: 'energia', con24: 'energia', eps: 'energia', carregador: 'energia', dcjack: 'energia', cmos: 'placa', painel: 'placa', speaker: 'placa', flat: 'placa', ram: 'memoria', sata: 'memoria', m2: 'memoria', saidas: 'video' };
+for (const x of PECAS) x.secao = SECAO[x.id];
+const peca = id => PECAS.find(x => x.id === id);
+peca('eps').nome = 'Outros conectores da fonte';
+
+PECAS.push(
+  { id: 'nobreak', secao: 'energia', nome: 'Nobreak', aula: ['infra-1', 'Do rack até a mesa'],
+    texto: 'Uma bateria com um inversor que segura o computador ligado quando a luz cai. Dá tempo de salvar o trabalho e desligar, ou de esperar a energia voltar.',
+    falha: 'A bateria dura de dois a quatro anos. Quando gasta, o nobreak apita e desliga junto com a falta de luz, ou nem liga sem tomada.',
+    svg: () => svg(320, 170, corpo(90, 20, 140, 136, PRETO, 8) + r(110, 40, 70, 32, '#9ed1ff', 3, 1.4) + `<text x="145" y="61" class="lcd" text-anchor="middle">220V</text>` + c(205, 56, 10, '#3a3f4a', 1.6) + `<circle cx="205" cy="56" r="3" fill="#6fd16a"/>` +
+      [0, 1, 2, 3].map(i => corpo(108 + (i % 2) * 58, 92 + Math.floor(i / 2) * 30, 46, 24, '#e9e9ec', 4) + c(124 + (i % 2) * 58, 104 + Math.floor(i / 2) * 30, 3, PRETO, 1) + c(138 + (i % 2) * 58, 104 + Math.floor(i / 2) * 30, 3, PRETO, 1)).join('') +
+      t(250, 46, 'tela e botão', 'h') + t(250, 120, 'tomadas', 'h') + seta(256, 126, 224, 116, 8)) },
+  { id: 'placa', secao: 'placa', nome: 'Placa-mãe', aula: ['desk-3', 'Sem sinal de vida: o resto'],
+    texto: 'A placa onde se ligam processador, memória, discos, placa de vídeo e fonte. O tamanho dela define o gabinete que serve e quantas peças cabem.',
+    falha: 'Capacitor estufado, curto causado por parafuso solto embaixo dela e pino torto no soquete do processador são os defeitos que dá para ver no olho.',
+    svg: () => svg(320, 260, placaMae(40, 10, 244, 244 * 1.25 > 240 ? 240 : 244, 4, 4)) },
+  { id: 'disco', secao: 'memoria', nome: 'HD e SSD', aula: ['boot', 'Como o PC encontra o Windows'],
+    texto: 'Onde ficam o sistema e os arquivos, mesmo com o PC desligado. O HD guarda em discos que giram. O SSD guarda em chips de memória e é bem mais rápido.',
+    falha: 'HD com defeito faz barulho de clique e deixa o PC lento. SSD costuma morrer de uma vez e sumir da BIOS. Os dois avisam antes pelo SMART.',
+    svg: () => svg(330, 190, disco(20, 20, 120, 160) + l(80, 70, 118, 40, '#5d6070', 4) + ssd25(180, 46, 120, 134) + t(80, 186, 'HD 3,5"', 'b2', 'middle').replace('y="186"', 'y="188"') + t(240, 188, 'SSD 2,5"', 'b2', 'middle')) },
+  { id: 'firmware', secao: 'sistema', nome: 'BIOS e UEFI', aula: ['boot', 'Como o PC encontra o Windows'],
+    texto: 'O programa gravado num chip da placa-mãe que roda antes do Windows: testa as peças e procura um disco para dar a partida. A BIOS é a versão antiga, a UEFI é a atual.',
+    falha: 'Configuração errada depois de limpar a CMOS ou atualizar, como o CSM ligado ou a ordem de boot trocada, faz o PC dizer que não há sistema com o disco bom.',
+    svg: () => FIG.partida.svg() },
+  { id: 'particao', secao: 'sistema', nome: 'MBR e GPT', aula: ['boot', 'Como o PC encontra o Windows'],
+    texto: 'Os dois formatos da tabela que diz onde cada partição do disco começa e termina. MBR é o antigo, GPT é o atual. O formato precisa combinar com o modo da placa.',
+    falha: 'Disco MBR com a placa só em UEFI, ou disco GPT com a placa em Legacy, não dá partida, mesmo com o Windows inteiro no disco.',
+    svg: () => FIG.discos.svg() },
+);
+
+const VAR = {
+  fonte: { legenda: 'A frente de cada fonte na mesma escala. O formato precisa caber no gabinete: uma SFX entra num gabinete ATX com um suporte adaptador, o contrário não.',
+    svg: () => emEscala([['ATX', 150, 86, frenteFonte], ['SFX', 125, 63.5, frenteFonte], ['TFX', 85, 64, frenteFonte], ['Flex ATX', 81.5, 40.5, frenteFonte]], 1.05, 86),
+    itens: [['ATX', 'A comum dos PCs de mesa, 150 x 86 mm de frente. O comprimento varia de 140 a 180 mm ou mais, conforme a potência.'], ['SFX e SFX-L', '125 x 63,5 mm de frente, para gabinetes pequenos. A SFX tem 100 mm de comprimento e a SFX-L, 130 mm, com espaço para uma ventoinha maior.'], ['TFX', 'Comprida e estreita, comum em PCs de escritório finos, como os de marca.'], ['Flex ATX', 'A menor das quatro, usada em mini PCs, servidores pequenos e alguns equipamentos de rede.']] },
+  placa: { legenda: 'Os três tamanhos de placa-mãe mais comuns, vistos de cima e na mesma escala. Repare em quantos slots de expansão cabem em cada uma.',
+    svg: () => emEscala([['ATX', 305, 244, (x, y, w, h) => placaMae(x, y, w, h, 7, 4)], ['Micro-ATX', 244, 244, (x, y, w, h) => placaMae(x, y, w, h, 4, 4)], ['Mini-ITX', 170, 170, (x, y, w, h) => placaMae(x, y, w, h, 1, 2)]], .62, 244),
+    itens: [['ATX', '305 x 244 mm, até sete slots de expansão. É a de PCs de mesa maiores.'], ['Micro-ATX', '244 x 244 mm. Até quatro slots, cabe na maioria dos gabinetes e é a mais comum em PCs de escritório.'], ['Mini-ITX', '170 x 170 mm, um slot só. Para gabinetes pequenos, normalmente com duas memórias.'], ['Gabinete', 'Gabinete ATX aceita as três. Gabinete micro-ATX aceita micro-ATX e Mini-ITX. Confira sempre a tabela do fabricante do gabinete.']] },
+  eps: { legenda: 'Os conectores que saem da fonte além do de 24 pinos, desenhados de frente.',
+    svg: () => {
+      const blocoPinos = (x, y, cols, rows, s, cores) => { let o = corpo(x - 4, y - 4, cols * s + 8, rows * s + 8, '#ece6d4', 3); for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) o += r(x + i * s + 1.5, y + j * s + 1.5, s - 3, s - 3, cores(i, j), (i + j) % 3 === 1 ? 4 : 1.5, 1.2); return o; };
+      let o = blocoPinos(20, 40, 4, 2, 14, (i, j) => j ? PRETO : AM) + t(48, 92, 'EPS 8, CPU', 'm', 'middle');
+      o += blocoPinos(110, 40, 3, 2, 14, (i, j) => j ? PRETO : AM) + blocoPinos(160, 40, 1, 2, 14, () => PRETO) + t(146, 92, 'PCIe 6+2, vídeo', 'm', 'middle');
+      o += blocoPinos(210, 44, 6, 2, 9, (i, j) => j ? PRETO : AM) + blocoPinos(214, 30, 4, 1, 5, () => '#ece6d4') + t(240, 92, '12V-2x6, vídeo', 'm', 'middle');
+      o += corpo(300, 46, 70, 16, PRETO, 2) + p('M300 62 v6 h10', 'none', INK, 2) + t(335, 92, 'SATA, discos', 'm', 'middle');
+      o += corpo(390, 42, 70, 24, B, 4) + [0, 1, 2, 3].map(i => c(402 + i * 15, 54, 4, [AM, PRETO, PRETO, VERM][i], 1.2)).join('') + t(425, 92, 'Molex 4 pinos', 'm', 'middle');
+      return svg(480, 104, o);
+    },
+    itens: [['EPS de 4 ou 8 pinos', 'Energia do processador. Metade dos pinos é 12 V, metade é terra.'], ['PCIe de 6 e de 6+2 pinos', 'Energia extra da placa de vídeo. O bloco de 2 encaixa ao lado para formar o de 8.'], ['12V-2x6 de 16 pinos', 'O conector das placas de vídeo novas: 12 pinos de energia e 4 pequenos de sinal em cima. Precisa entrar até o fim.'], ['SATA de energia', 'Achatado, em L, para SSDs e HDs.'], ['Molex de 4 pinos', 'O antigo, de drives de DVD e ventoinhas. Hoje aparece pouco.']] },
+  carregador: { legenda: 'Pontas de carregador de notebook vistas de frente, na mesma escala. O pino no centro de alguns modelos é um fio de identificação.',
+    svg: () => {
+      let o = plugueFrente(50, 56, 5.5, 2.5) + t(50, 118, '5,5 x 2,5 mm', 'm', 'middle');
+      o += plugueFrente(150, 56, 4.5, 3.0, true) + t(150, 118, '4,5 x 3,0 mm', 'm', 'middle') + t(150, 132, 'com pino', 'mini', 'middle');
+      o += plugueFrente(260, 56, 7.4, 5.0, true) + t(260, 118, '7,4 x 5,0 mm', 'm', 'middle') + t(260, 132, 'com pino', 'mini', 'middle');
+      o += r(340, 44, 72, 26, PRETO, 13, 2) + r(354, 53, 44, 8, '#c9ccd3', 3, 1) + t(376, 118, 'USB-C', 'm', 'middle');
+      return svg(430, 142, o);
+    },
+    itens: [['Plugue redondo', 'Cada marca usa um tamanho. Os números são o diâmetro de fora e o furo de dentro. Um plugue de 5,5 x 2,1 entra num jack de 5,5 x 2,5, mas fica frouxo.'], ['Com pino central', 'Alguns fabricantes colocam um pino fino no meio, que diz ao notebook qual carregador está ligado. Se esse fio rompe, o notebook liga mas não carrega.'], ['USB-C', 'O carregador começa em 5 V e só sobe a tensão depois de combinar com o notebook. Um carregador de celular fraco pode até ligar o notebook, mas não carrega direito.']] },
+  nobreak: { legenda: 'Os três tipos de nobreak pelo caminho que a energia faz. Quanto mais conversão no caminho, mais estável a saída e mais caro o aparelho.',
+    svg: () => {
+      const bx = (x, y, w, txt, cor = B) => corpo(x, y, w, 30, cor, 5) + `<text x="${x + w / 2}" y="${y + 19}" class="m" text-anchor="middle">${txt}</text>`;
+      let o = t(20, 22, 'Offline', 'b2') + bx(20, 30, 70, 'TOMADA') + seta(94, 45, 300, 45, 0) + bx(304, 30, 70, 'SAÍDA') + bx(150, 70, 90, 'BATERIA', '#f5c84b') + t(195, 118, 'entra só quando a luz cai', 'm', 'middle');
+      o += t(400, 22, 'Interativo', 'b2') + bx(400, 30, 70, 'TOMADA') + seta(474, 45, 500, 45, 0) + bx(504, 30, 90, 'REGULADOR', '#d9dbe0') + seta(598, 45, 624, 45, 0) + bx(628, 30, 70, 'SAÍDA') + bx(530, 70, 90, 'BATERIA', '#f5c84b') + t(575, 118, 'corrige tensão baixa ou alta', 'm', 'middle');
+      o += t(20, 152, 'Online (dupla conversão)', 'b2') + bx(20, 160, 70, 'TOMADA') + seta(94, 175, 120, 175, 0) + bx(124, 160, 100, 'RETIFICADOR', '#d9dbe0') + seta(228, 175, 254, 175, 0) + bx(258, 160, 90, 'BATERIA', '#f5c84b') + seta(352, 175, 378, 175, 0) + bx(382, 160, 90, 'INVERSOR', '#d9dbe0') + seta(476, 175, 502, 175, 0) + bx(506, 160, 70, 'SAÍDA') + t(300, 212, 'a saída vem sempre do inversor', 'm', 'middle');
+      return svg(710, 222, o);
+    },
+    itens: [['Offline', 'Passa a energia da tomada direto. Quando a luz cai, um relé troca para a bateria em alguns milissegundos. É o mais barato e serve para PC doméstico.'], ['Interativo', 'Tem um regulador que corrige tensão baixa ou alta sem gastar a bateria. É o mais comum em escritório.'], ['Online', 'Converte tudo para contínua e de volta para alternada o tempo todo. A saída nunca pisca. Usado em servidores e equipamentos sensíveis.'], ['Onda', 'Nobreaks baratos geram uma onda "senoidal aproximada", em degraus. Fontes com PFC ativo às vezes não gostam dela e desligam. Para esses casos existe o nobreak senoidal puro.']] },
+  ram: { legenda: 'Pentes vistos de frente, na mesma escala. A linha roxa marca o chanfro, que muda de lugar a cada geração.',
+    svg: () => svg(330, 250, penteVar(110, 16, 200, 34, .41, 'DDR3') + penteVar(110, 72, 200, 34, .53, 'DDR4') + penteVar(110, 128, 200, 34, .49, 'DDR5') + penteVar(110, 190, 101, 34, .42, 'SO-DIMM') + t(250, 214, 'notebook', 'h') + t(60, 246, 'posição do chanfro aproximada', 'mini')),
+    itens: [['DDR3', '240 contatos, 1,5 V. Chanfro bem deslocado para um lado.'], ['DDR4', '288 contatos, 1,2 V. Chanfro quase no centro.'], ['DDR5', '288 contatos como a DDR4, mas com o chanfro em outra posição, um pouco para o outro lado. Não entra em slot de DDR4.'], ['SO-DIMM', 'O pente de notebook e mini PC, com mais ou menos metade do comprimento. Tem DDR3 (204 contatos), DDR4 (260) e DDR5 (262).']] },
+  disco: { legenda: 'Os formatos de armazenamento vistos de cima, na mesma escala.',
+    svg: () => emEscala([['HD 3,5"', 101.6, 147, disco], ['2,5"', 69.85, 100, ssd25], ['M.2', 22, 80, (x, y, w, h) => `<g transform="rotate(0)">${m2(x, y, w, h)}</g>`]], 1.1, 147),
+    itens: [['HD de 3,5"', 'O de PC de mesa. Disco girando a 5.400 ou 7.200 rotações por minuto, barato por terabyte, lento para o sistema.'], ['HD ou SSD de 2,5"', 'Mesmo tamanho para os dois. O de notebook e o SSD SATA mais vendido. Usa os cabos SATA.'], ['SSD M.2', 'Sem cabo, preso na placa. Pode ser SATA ou NVMe, que é várias vezes mais rápido.'], ['Onde ver a saúde', 'Programas que leem o SMART, como o CrystalDiskInfo, mostram setores realocados no HD e o desgaste do SSD.']] },
+  m2: { legenda: 'Os comprimentos de SSD M.2 e as chaves, os recortes no conector.',
+    svg: () => {
+      let o = '', y = 20;
+      for (const [n, comp] of [['2230', 30], ['2242', 42], ['2260', 60], ['2280', 80]]) { o += m2(60, y, comp * 3, 22 * 1.2) + t(50, y + 18, n, 'b2', 'end'); y += 40; }
+      o += t(350, 40, 'chave M: NVMe', 'h') + m2(360, 50, 60, 26, 'M') + t(350, 112, 'chaves B e M: SATA', 'h') + m2(360, 122, 60, 26, 'BM');
+      return svg(560, 180, o);
+    },
+    itens: [['Comprimento', '2230, 2242, 2260 e 2280: largura 22 mm e o comprimento nos dois últimos números. Notebooks finos e consoles portáteis usam os curtos.'], ['Chave M', 'Um recorte de um lado. É a dos SSDs NVMe.'], ['Chaves B e M', 'Dois recortes. Normalmente é SSD M.2 SATA, que entra em slot M mas só funciona se o slot aceitar SATA.']] },
+  saidas: { legenda: 'As saídas de vídeo mais comuns, de frente.',
+    svg: () => svg(560, 90, porta(20, 20, 'HDMI') + t(55, 76, 'HDMI', 'm', 'middle') + porta(120, 20, 'DisplayPort') + t(155, 76, 'DisplayPort', 'm', 'middle') + porta(230, 22, 'DVI') + t(266, 76, 'DVI', 'm', 'middle') + porta(350, 20, 'VGA') + t(386, 76, 'VGA', 'm', 'middle') + porta(450, 20, 'USB-C') + t(486, 76, 'USB-C', 'm', 'middle')),
+    itens: [['HDMI', 'O da TV e da maioria dos monitores. Leva imagem e som.'], ['DisplayPort', 'Canto chanfrado e trava. Comum em monitores de computador e placas de vídeo.'], ['DVI', 'Branco e grande, com parafusos. Digital, sem som. Aparece em placas e monitores mais antigos.'], ['VGA', 'Azul, 15 pinos, analógico. Ainda comum em projetores e monitores velhos.'], ['USB-C', 'Em notebooks, pode levar imagem se a porta tiver o símbolo de DisplayPort ou de Thunderbolt ao lado.']] },
+};
+for (const [id, v] of Object.entries(VAR)) peca(id).variacoes = v;
+
 // ---------- montagem na página ----------
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 export function montarIlustracoes(raiz = document) {
@@ -424,21 +574,27 @@ export function montarIlustracoes(raiz = document) {
     el.innerHTML = lista.map(([txt, desenho], i) => `<li><span class="n">${i + 1}</span>${desenho}<p>${esc(txt)}</p></li>`).join('');
   }
   const grade = raiz.querySelector('#grade-pecas');
-  if (grade) grade.innerHTML = PECAS.map(x => `<article class="peca" id="card-${x.id}"><figure class="il">${x.svg()}</figure><h3>${esc(x.nome)}</h3><p>${esc(x.texto)}</p><p class="falha"><strong>Quando dá problema.</strong> ${esc(x.falha)}</p><p class="peca-links"><a class="bt peq" href="#peca-${x.id}">Como funciona por dentro</a><a href="#${x.aula[0]}">Aula: ${esc(x.aula[1])}</a></p></article>`).join('');
+  if (grade) {
+    grade.innerHTML = `<nav class="secoes" aria-label="Seções do guia">${SECOES.map(([id, nome]) => `<button type="button" class="bt claro peq" data-secao="${id}">${esc(nome)}</button>`).join('')}</nav>` +
+      SECOES.map(([id, nome, intro]) => `<section class="secao-pecas" id="secao-${id}"><h2>${esc(nome)}</h2><p>${esc(intro)}</p><div class="grade-pecas">${PECAS.filter(x => x.secao === id).map(x => `<article class="peca" id="card-${x.id}"><figure class="il">${x.svg()}</figure><h3>${esc(x.nome)}</h3><p>${esc(x.texto)}</p>${x.variacoes ? `<p class="n-var">${x.variacoes.itens.length} variações explicadas</p>` : ''}<p class="peca-links"><a class="bt peq" href="#peca-${x.id}">Como funciona por dentro</a><a href="#${x.aula[0]}">Aula: ${esc(x.aula[1])}</a></p></article>`).join('')}</div></section>`).join('');
+    grade.querySelector('.secoes').addEventListener('click', e => { const b = e.target.closest('[data-secao]'); if (b) document.getElementById('secao-' + b.dataset.secao).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  }
 }
 
 // página de detalhe de uma peça (#peca-<id>)
 export function montarDetalhe(el, id, DETALHE) {
-  const i = PECAS.findIndex(x => x.id === id);
+  const ordem = SECOES.flatMap(([sec]) => PECAS.filter(z => z.secao === sec));
+  const i = ordem.findIndex(z => z.id === id);
   if (i < 0) return false;
-  const x = PECAS[i], ant = PECAS[i - 1], prox = PECAS[i + 1];
+  const x = ordem[i], ant = ordem[i - 1], prox = ordem[i + 1];
   el.innerHTML = `<div class="txt">
     <a class="volta" href="#pecas">Voltar para as peças</a>
-    <p class="onde">Peça ${i + 1} de ${PECAS.length}</p>
+    <p class="onde">${esc((SECOES.find(z => z[0] === x.secao) || [, ''])[1])}</p>
     <h1>${esc(x.nome)}</h1>
     <p class="lead">${esc(x.texto)}</p>
     <figure class="il grande">${x.svg()}</figure>
     ${(DETALHE[id] || []).map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map(t => `<p>${esc(t)}</p>`).join('')}`).join('')}
+    ${x.variacoes ? `<h2>Variações</h2><figure class="il grande">${x.variacoes.svg()}<figcaption>${esc(x.variacoes.legenda)}</figcaption></figure><dl class="variacoes">${x.variacoes.itens.map(([n, t]) => `<dt>${esc(n)}</dt><dd>${esc(t)}</dd>`).join('')}</dl>` : ''}
     <h2>Quando dá problema</h2><p>${esc(x.falha)}</p>
     <p><a class="bt" href="#${x.aula[0]}">Ver a aula: ${esc(x.aula[1])}</a></p>
     <div class="rodape-aula">${ant ? `<a href="#peca-${ant.id}">Anterior: ${esc(ant.nome)}</a>` : '<a href="#pecas">Todas as peças</a>'}${prox ? `<a class="bt" href="#peca-${prox.id}">Próxima: ${esc(prox.nome)}</a>` : '<a class="bt" href="#pecas">Todas as peças</a>'}</div>

@@ -298,3 +298,13 @@ footer p{margin:0; max-width:46em}
 .trilha-fig{margin:18px 0 0}
 .trilha-fig figcaption{display:none}
 @media (max-width:760px){ .aulas-mod li.breve .item{grid-template-columns:28px 1fr auto} .aulas-mod li.breve .txt{grid-column:2 / -1} }
+.secoes{display:flex; flex-wrap:wrap; gap:8px; margin:24px 0 8px; position:sticky; top:64px; z-index:5; padding:10px 0; background:var(--papel)}
+.secao-pecas{scroll-margin-top:130px; margin-top:36px}
+.secao-pecas > h2{font-size:clamp(26px,3vw,34px)}
+.secao-pecas > p{color:var(--tinta-2); max-width:40em}
+.secao-pecas .grade-pecas{margin-top:16px}
+.n-var{font:500 13px var(--mono); color:var(--roxo)}
+.variacoes{display:grid; grid-template-columns:minmax(8em,max-content) 1fr; gap:10px 18px; margin:8px 0 24px}
+.variacoes dt{font-weight:700}
+.variacoes dd{margin:0}
+@media (max-width:600px){ .variacoes{grid-template-columns:1fr} .variacoes dd{margin-bottom:8px} }

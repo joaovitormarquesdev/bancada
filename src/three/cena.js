@@ -7,18 +7,26 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 export const TINTA = 0x23263a;
 const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Qualidade adaptativa: começa no máximo e desce um nível quando os quadros das animações ficam lentos.
+// 0: resolução da tela até 1,5x e sombras; 1: resolução 1x; 2: sem sombras; 3: resolução 0,75x.
+// O nível escolhido vale para todas as cenas e fica salvo no navegador.
+const lerNivel = () => { try { return Math.min(3, +localStorage.getItem('bancada-qualidade') || 0); } catch { return 0; } };
+let nivelQualidade = lerNivel();
+const dprDoNivel = n => n >= 3 ? 0.75 : n >= 1 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+
 export class Cena {
   constructor(host) {
     this.host = host;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    this.renderer.setPixelRatio(this.dpr);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // em telas de alta densidade o antisserrilhado custa caro e quase não aparece
+    this.renderer = new THREE.WebGLRenderer({ antialias: (window.devicePixelRatio || 1) < 1.5, alpha: true, powerPreference: 'high-performance' });
+    this.nivel = nivelQualidade;
+    this.renderer.setPixelRatio(dprDoNivel(this.nivel));
+    this.renderer.shadowMap.enabled = this.nivel < 2;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
     host.appendChild(this.renderer.domElement);
-    if (location.search.includes("info")) window.__r = this.renderer;
+    if (location.search.includes("info")) (window.__cenas ||= []).push(this);
 
     this.rotulos = new CSS2DRenderer();
     this.rotulos.domElement.className = 'rotulos';
@@ -31,10 +39,10 @@ export class Cena {
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0xd9cfbb, 2.2));
     const sol = new THREE.DirectionalLight(0xffffff, 1.6);
     sol.position.set(-60, 160, 90);
-    sol.castShadow = true;
+    sol.castShadow = this.nivel < 2;
+    this.sol = sol;
     sol.shadow.mapSize.set(1024, 1024);
     Object.assign(sol.shadow.camera, { left: -140, right: 140, top: 140, bottom: -140, near: 1, far: 400 });
-    sol.shadow.radius = 4;
     this.scene.add(sol);
 
     const chao = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({ color: 0x3a3428, opacity: 0.16 }));
@@ -46,7 +54,7 @@ export class Cena {
     this.scene.add(this.grupo);
 
     this.controles = new OrbitControls(this.camera, this.renderer.domElement);
-    Object.assign(this.controles, { enablePan: false, enableDamping: false, minZoom: 0.7, maxZoom: 3, minPolarAngle: 0.35, maxPolarAngle: 1.3 });
+    Object.assign(this.controles, { enablePan: false, enableDamping: false, minZoom: 0.7, maxZoom: 6, minPolarAngle: 0.35, maxPolarAngle: 1.3 });
     this.controles.addEventListener('change', () => this.pedir());
     this.controles.listenToKeyEvents(host);
 
@@ -123,7 +131,6 @@ export class Cena {
   tween(dur, aplicar) {
     return new Promise(fim => {
       if (reduzido || dur <= 0) { aplicar(1); this.renderer.shadowMap.needsUpdate = true; this.pedir(); fim(); return; }
-      if (!this.tweens.length && this.dpr > 1) { this.renderer.setPixelRatio(1); this.medir(true); }
       this.tweens.push({ ini: performance.now(), dur: dur * 1000, aplicar, fim });
       this.pedir();
     });
@@ -151,7 +158,9 @@ export class Cena {
     const dt = this.ultimo ? Math.min(0.1, (t - this.ultimo) / 1000) : 0;
     const temTween = this.tweens.length > 0;
     const animando = temTween || (!reduzido && !this.pausado && this.visivel && this.fluxos.some(f => f.vel > 0));
-    if (animando && !temTween && t - this.ultimo < 32) { this.anim = requestAnimationFrame(x => this.quadro(x)); return; }
+    // até 60 quadros/s nas transições e 30 na animação da corrente, mesmo em monitores de 144 Hz
+    if (animando && this.ultimo && t - this.ultimo < (temTween ? 15 : 32)) { this.anim = requestAnimationFrame(x => this.quadro(x)); return; }
+    if (temTween && this.ultimo) this.medirDesempenho(t - this.ultimo);
     this.ultimo = t;
     if (animando) this.tempo += dt;
     if (temTween) {
@@ -162,13 +171,35 @@ export class Cena {
         if (p >= 1) { tw.fim(); return false; }
         return true;
       });
-      if (!this.tweens.length) { this.renderer.shadowMap.needsUpdate = true; if (this.dpr > 1) { this.renderer.setPixelRatio(this.dpr); this.medir(true); } }
+      if (!this.tweens.length) this.renderer.shadowMap.needsUpdate = true;
     }
     for (const f of this.fluxos) f.posicionar(this.tempo);
     this.renderer.render(this.scene, this.camera);
     this.rotulos.render(this.scene, this.camera);
     if (animando) this.anim = requestAnimationFrame(x => this.quadro(x));
     else this.ultimo = 0;
+  }
+
+  // média móvel do intervalo entre quadros durante as transições; acima de ~33 ms (menos de 30 quadros/s) desce um nível
+  medirDesempenho(dt) {
+    if (document.hidden || dt > 250) return;
+    this.media = this.media ? this.media * 0.85 + dt * 0.15 : dt;
+    this.amostras = (this.amostras || 0) + 1;
+    if (this.amostras > 20 && this.media > 33 && nivelQualidade < 3) {
+      nivelQualidade++;
+      try { localStorage.setItem('bancada-qualidade', nivelQualidade); } catch { /* navegador sem armazenamento: vale só nesta visita */ }
+      this.amostras = 0; this.media = 0;
+    }
+    if (this.nivel !== nivelQualidade) this.aplicarNivel(nivelQualidade);
+  }
+  aplicarNivel(n) {
+    this.nivel = n;
+    this.renderer.setPixelRatio(dprDoNivel(n));
+    this.medir(true);
+    if (n >= 2 && this.renderer.shadowMap.enabled) {
+      this.renderer.shadowMap.enabled = false; this.sol.castShadow = false;
+      this.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+    }
   }
 
   destruir() {

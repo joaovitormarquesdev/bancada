@@ -14,3 +14,10 @@ for (const x of PECAS) {
   for (const [h, ps] of DETALHE[x.id]) for (const t of [h, ...ps]) assert.ok(!/[—–]/.test(t), x.id + ' detalhe com travessão');
 }
 console.log('OK detalhes', Object.keys(DETALHE).length);
+for (const x of PECAS.filter(z => z.variacoes)) {
+  const s = x.variacoes.svg();
+  assert.ok(s.startsWith('<svg') && !/undefined|NaN/.test(s), 'variação ' + x.id);
+  for (const t of [x.variacoes.legenda, ...x.variacoes.itens.flat()]) assert.ok(!/[—–]/.test(t), 'travessão em variação ' + x.id);
+}
+assert.ok(PECAS.every(x => x.secao), 'peça sem seção');
+console.log('OK variações', PECAS.filter(z => z.variacoes).length);

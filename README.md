@@ -34,7 +34,7 @@ A Bancada é um site gratuito que ensina o caminho. Cada teste vira um passo, co
 
 | | Módulo | O que você aprende |
 | :-: | --- | --- |
-| 1 | **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e 13 peças desenhadas, cada uma com uma página explicando como funciona |
+| 1 | **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e o guia de peças por assunto (energia, placa-mãe, memória e discos, sistema e vídeo), com as variações de cada peça |
 | 2 | **Eletrônica para o diagnóstico** | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo, com escalas e bornes |
 | 3 | **Computadores de mesa** | Testar a fonte pelo conector de 24 pinos, tela preta, bipes, UEFI e Legacy, discos MBR e GPT, tela azul e PC que desliga sozinho |
 | 4 | **Notebooks** | Roteiro de diagnóstico, carregador, entrada de energia e botão power, medindo na placa |

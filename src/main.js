@@ -13,7 +13,7 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const MODULOS = {
   'lista-base': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
-    ['pecas', 'Peças do dia a dia', 'Treze peças e conectores desenhados, com o defeito típico de cada um.'],
+    ['pecas', 'Guia de peças', 'Energia, placa-mãe, memória e discos, sistema e vídeo, com as variações de cada peça.'],
   ],
   'lista-aulas': [
     ['aula-1', 'Tensão, corrente e resistência', 'O que cada grandeza quer dizer e por que um fio solto para tudo.'],

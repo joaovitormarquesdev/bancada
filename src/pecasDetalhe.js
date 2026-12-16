@@ -153,4 +153,66 @@ export const DETALHE = {
       'Cabo dobrado no vinco racha uma trilha e para de funcionar só aquela tecla ou aquela função. Contra a luz dá para ver a marca. Trava fechada com o cabo torto também faz mau contato.',
     ]],
   ],
+  nobreak: [
+    ['Como funciona', [
+      'Dentro do nobreak tem uma bateria, quase sempre de chumbo-ácido selada, um carregador que mantém essa bateria cheia e um inversor, que transforma os 12 V ou 24 V da bateria de volta em tensão de tomada. Quando a energia cai, o inversor assume.',
+      'A autonomia depende do que está ligado nele. Um nobreak pequeno segura um PC de escritório e um monitor por alguns minutos, o suficiente para salvar e desligar com calma.',
+    ]],
+    ['Como escolher o tamanho', [
+      'A potência vem em VA e em watts. Some o consumo do que vai ficar ligado e deixe folga: um PC de escritório com monitor gasta perto de 100 a 200 W. Impressora a laser não vai no nobreak, porque o aquecedor dela puxa muito na hora de imprimir.',
+    ]],
+    ['Manutenção', [
+      'A bateria é a peça que gasta. Muitos nobreaks têm um teste de bateria no botão. Se ele apita e desliga logo no teste, é hora de trocar a bateria, não o aparelho.',
+    ]],
+  ],
+  placa: [
+    ['O que ela faz', [
+      'A placa-mãe liga tudo. O processador encaixa no soquete, as memórias nos slots ao lado, os SSDs M.2 direto na placa, a placa de vídeo no slot PCIe mais perto do processador. A fonte entra pelo conector de 24 pinos e pelo EPS.',
+      'O chipset, um chip coberto por um dissipador, controla as portas USB, SATA e parte dos slots. O firmware fica num chip pequeno de memória, perto da bateria.',
+    ]],
+    ['Soquete e compatibilidade', [
+      'Cada geração de processador usa um soquete, como AM4, AM5 ou LGA1700. O processador só funciona na placa do mesmo soquete, e às vezes ainda precisa de uma atualização de BIOS. O site do fabricante da placa tem a lista de processadores aceitos.',
+    ]],
+    ['Defeitos que dá para ver', [
+      'Capacitor com o topo estufado ou vazando, marca de queimado perto dos reguladores de tensão do processador, pino torto no soquete e espaçador encostando onde não tem furo. Tudo isso aparece com uma lanterna antes de qualquer medida.',
+    ]],
+  ],
+  disco: [
+    ['HD', [
+      'O HD guarda os dados em discos magnéticos que giram, lidos por uma cabeça que se move sobre eles a uma fração de milímetro. Por ter partes mecânicas, sofre com pancada, principalmente ligado. É lento para o sistema, mas ainda barato para guardar muitos arquivos.',
+    ]],
+    ['SSD', [
+      'O SSD guarda em chips de memória flash, sem nada que se mexa. Um SSD SATA já deixa o Windows várias vezes mais rápido que um HD. O NVMe, no formato M.2, vai além.',
+      'O SSD tem um limite de gravações, que aparece no SMART como porcentagem de desgaste. Em uso normal ele dura anos.',
+    ]],
+    ['Antes de trocar', [
+      'Disco que some da BIOS de vez em quando pode ser só cabo. Disco que aparece mas deixa o Windows lento e travando precisa de um teste de SMART. E disco que aparece mas não dá partida pode ser só a combinação de MBR, GPT e modo da placa, que a aula sobre a partida explica.',
+    ]],
+  ],
+  firmware: [
+    ['O programa antes do sistema', [
+      'Quando você aperta o botão, o processador começa executando um programa gravado num chip da placa-mãe: o firmware. Ele testa processador, memória e vídeo (o POST), procura um disco que saiba dar a partida e entrega o controle para o sistema.',
+      'É nesse programa que você entra com Del ou F2 para mudar a ordem de boot, ver a temperatura ou ligar a virtualização.',
+    ]],
+    ['BIOS e UEFI', [
+      'BIOS é o nome do firmware antigo, dos PCs dos anos 80 até perto de 2010. UEFI é o atual: tela com mouse, discos maiores, partida mais rápida e o Secure Boot, que só deixa iniciar sistemas assinados. Muita gente chama os dois de BIOS.',
+    ]],
+    ['Legacy e CSM', [
+      'Placas UEFI costumam ter uma opção que imita a BIOS antiga, chamada CSM ou Legacy. Com ela ligada, a placa dá partida em discos MBR do jeito antigo. O Windows 11 exige UEFI, então o CSM precisa ficar desligado para ele.',
+    ]],
+  ],
+  particao: [
+    ['Para que serve a tabela', [
+      'Um disco é uma sequência enorme de setores. A tabela de partições, gravada no começo dele, diz onde cada partição começa e termina. Sem ela o disco aparece como "não inicializado" no Gerenciamento de disco.',
+    ]],
+    ['MBR', [
+      'O formato antigo. Aceita até quatro partições principais e não enxerga mais que 2 TB. Está ligado ao modo de partida antigo, Legacy.',
+    ]],
+    ['GPT', [
+      'O formato atual. No Windows aceita até 128 partições, funciona com discos muito maiores e guarda uma cópia da tabela no fim do disco. É o que a partida em UEFI usa.',
+    ]],
+    ['Como ver qual é', [
+      'No Gerenciamento de disco: botão direito no disco, Propriedades, aba Volumes, Estilo de partição. No prompt, o diskpart com list disk marca com asterisco os discos GPT.',
+    ]],
+  ],
 };

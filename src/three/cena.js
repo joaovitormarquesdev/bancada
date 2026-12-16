@@ -10,8 +10,9 @@ const reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export class Cena {
   constructor(host) {
     this.host = host;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.renderer.setPixelRatio(this.dpr);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
@@ -64,10 +65,11 @@ export class Cena {
     this.io.observe(host);
   }
 
-  medir() {
+  medir(soResolucao) {
     const w = this.host.clientWidth, h = this.host.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
+    if (soResolucao) return;
     this.rotulos.setSize(w, h);
     this.aspecto = w / h;
     this.enquadrar();
@@ -121,6 +123,7 @@ export class Cena {
   tween(dur, aplicar) {
     return new Promise(fim => {
       if (reduzido || dur <= 0) { aplicar(1); this.renderer.shadowMap.needsUpdate = true; this.pedir(); fim(); return; }
+      if (!this.tweens.length && this.dpr > 1) { this.renderer.setPixelRatio(1); this.medir(true); }
       this.tweens.push({ ini: performance.now(), dur: dur * 1000, aplicar, fim });
       this.pedir();
     });
@@ -128,11 +131,14 @@ export class Cena {
   pararTweens() { for (const tw of this.tweens) { tw.aplicar(1); tw.fim(); } this.tweens = []; }
 
   // Move a câmera para olhar um ponto com um zoom
-  focar(alvo, zoom = 1, dur = 0.9) {
+  focar(alvo, zoom = 1, dur = 0.9, dir) {
     const a0 = this.controles.target.clone(), z0 = this.camera.zoom;
-    const desloc = this.camera.position.clone().sub(this.controles.target);
+    const d0 = this.camera.position.clone().sub(this.controles.target);
+    const d1 = dir ? dir.clone().normalize().multiplyScalar(d0.length()) : d0;
+    const desloc = new THREE.Vector3();
     return this.tween(dur, k => {
       this.controles.target.lerpVectors(a0, alvo, k);
+      desloc.lerpVectors(d0, d1, k).setLength(d0.length());
       this.camera.position.copy(this.controles.target).add(desloc);
       this.camera.zoom = z0 + (zoom - z0) * k;
       this.camera.updateProjectionMatrix();
@@ -156,7 +162,7 @@ export class Cena {
         if (p >= 1) { tw.fim(); return false; }
         return true;
       });
-      if (!this.tweens.length) this.renderer.shadowMap.needsUpdate = true;
+      if (!this.tweens.length) { this.renderer.shadowMap.needsUpdate = true; if (this.dpr > 1) { this.renderer.setPixelRatio(this.dpr); this.medir(true); } }
     }
     for (const f of this.fluxos) f.posicionar(this.tempo);
     this.renderer.render(this.scene, this.camera);

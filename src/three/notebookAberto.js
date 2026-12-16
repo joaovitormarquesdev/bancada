@@ -1,5 +1,5 @@
-// ThinkPad T480 virado, sem a tampa de baixo. Medidas aproximadas em mm, Y para cima.
-// Lado das dobradiças em -Z (fundo da cena), frente em +Z. O T480 carrega pela USB-C (lado esquerdo).
+// Notebook genérico virado, sem a tampa de baixo (carcaça inspirada em um ThinkPad). Medidas em mm, Y para cima.
+// Dobradiças em -Z (fundo da cena), frente em +Z. Carrega por um DC jack de plugue redondo, ligado à placa por um cabinho.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { malha, V } from './pecas.js';
@@ -37,7 +37,7 @@ const texGaiola = textura((c, W, H) => {
   c.fillStyle = '#7d828b'; for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { c.beginPath(); c.arc(40 + i * 70, 40 + j * 70, 13, 0, 7); c.fill(); }
 }, 460, 320);
 
-export function t480() {
+export function notebookAberto() {
   const g = new THREE.Group();
   const W = 336, D = 232;
   const pecas = {}, pontos = {}, rotulos = {};
@@ -52,32 +52,53 @@ export function t480() {
   const topo = adesivo(250, 150, 5.65, texPlaca); topo.position.set(0, 5.65, -30); g.add(topo);
 
   // portas na lateral esquerda: USB-C de carga, USB-C/Thunderbolt, USB-A, HDMI
-  const portasEsq = [['usbc', -84, 9, 3.6], ['usbc2', -70, 9, 3.6], ['usba', -50, 13, 6], ['hdmi', -28, 15, 6]];
+  const portasEsq = [['usbc', -76, 9, 3.6], ['usba', -54, 13, 6], ['hdmi', -30, 15, 6]];
   for (const [k, z, larg, alt] of portasEsq) {
     g.add(caixa(3, alt + 1.2, larg + 1.2, 0x8a8f9c, -W / 2 + 0.5, 9, z, { contorno: false }));
     g.add(caixa(3.2, alt, larg, 0x0a0a0a, -W / 2 + 0.4, 9, z, { contorno: false }));
   }
   // portas na lateral direita: áudio, USB-A, RJ45
   for (const [z, larg, alt] of [[-80, 6, 6], [-60, 13, 6], [-34, 16, 13]]) g.add(caixa(3.2, alt, larg, 0x0a0a0a, W / 2 - 0.4, 9, z, { contorno: false }));
-  // conector USB-C de carga soldado na placa, com capacitor de VBUS e MOSFETs de entrada
-  const usbc = redonda(10, 4, 10, 1, 0xb9bdc4, -W / 2 + 13, 7.6, -84); g.add(usbc);
-  const capVbus = malha(new THREE.CylinderGeometry(1.8, 1.8, 3, 12), 0x23263a); capVbus.position.set(-W / 2 + 26, 7.2, -88); g.add(capVbus);
-  for (let i = 0; i < 2; i++) g.add(caixa(5, 1.3, 5, 0x111111, -122 + i * 8, 6.3, -84, { contorno: false }));
-  const capEntrada = malha(new THREE.CylinderGeometry(2.4, 2.4, 4, 12), 0x23263a); capEntrada.position.set(-100, 7.7, -84); g.add(capEntrada);
-  g.add(caixa(8, 1.2, 8, 0x111111, -112, 6.2, -98, { contorno: false })); // chip de negociação USB-C (PD)
-  rotulos.usbc = ['USB-C de carga', V(-W / 2, 20, -84)];
-  rotulos.vbus = ['VBUS: capacitor ao lado do conector', V(-W / 2 + 26, 14, -88)];
-  rotulos.mosfet = ['proteção de entrada', V(-112, 13, -84)];
-  rotulos.pd = ['chip de negociação USB-C', V(-112, 11, -98)];
+  // DC jack na lateral esquerda, preso na carcaça, com cabinho até o conector da placa
+  const jack = malha(new THREE.CylinderGeometry(4.5, 4.5, 12, 16), 0x111111); jack.rotation.z = Math.PI / 2; jack.position.set(-W / 2 + 7, 9, -96); g.add(jack);
+  const pino = malha(new THREE.CylinderGeometry(1, 1, 12.2, 8), 0xd9a515, { contorno: false }); pino.rotation.z = Math.PI / 2; pino.position.set(-W / 2 + 7, 9, -96); g.add(pino);
+  for (const [cor, dz] of [[0xc9362a, -1.2], [0x111111, 1.2]]) {
+    const pts = new THREE.CatmullRomCurve3([V(-W / 2 + 14, 9, -96 + dz), V(-146, 8, -92 + dz), V(-136, 7, -86 + dz)]).getPoints(12);
+    g.add(malha(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.9, 6), cor, { contorno: false }));
+  }
+  g.add(caixa(10, 4, 8, 0xe9e9ec, -132, 7, -86)); // conector do cabinho na placa
+  for (let i = 0; i < 2; i++) g.add(caixa(5, 1.3, 5, 0x111111, -118 + i * 8, 6.3, -86, { contorno: false }));
+  const capEntrada = malha(new THREE.CylinderGeometry(2.4, 2.4, 4, 12), 0x23263a); capEntrada.position.set(-98, 7.7, -86); g.add(capEntrada);
+  rotulos.dcjack = ['DC jack: entrada do carregador', V(-W / 2, 20, -96)];
+  rotulos.conector = ['conector do cabinho na placa', V(-132, 14, -86)];
+  rotulos.mosfet = ['proteção de entrada', V(-112, 13, -86)];
+
+  // plaquinha do botão power, ligada por cabo flat a um conector ZIF da placa
+  const placaPower = new THREE.Group(); placaPower.userData.movel = true;
+  placaPower.add(caixa(34, 1.4, 18, 0x2c6e46, 0, 0, 0));
+  const botao = new THREE.Group(); botao.userData.movel = true;
+  botao.add(caixa(7, 3, 7, 0x8a8f9c, 0, 2, 0));
+  botao.add(malha(new THREE.CylinderGeometry(2, 2, 1.6, 12), 0x23263a, { contorno: false }));
+  botao.children[1].position.y = 4.2;
+  botao.position.set(-6, 0.7, 0); placaPower.add(botao);
+  for (const dz of [-5, 5]) placaPower.add(caixa(2.4, 0.3, 2.4, 0xd9b45a, 8, 0.85, dz, { contorno: false })); // pads de teste
+  placaPower.position.set(150, 6.2, 34); g.add(placaPower);
+  const flat = caixa(30, 0.3, 9, 0xd99a3a, 128, 5.9, 34, { contorno: false }); flat.userData.movel = true; g.add(flat);
+  const zif = new THREE.Group(); zif.userData.movel = true; zif.position.set(110, 6.2, 34);
+  zif.add(caixa(4, 2, 12, 0xe9e9ec, 0, 0, 0)); const trava = caixa(2, 1, 12, 0x1c1d22, -2, 1.4, 0, { contorno: false }); zif.add(trava);
+  g.add(zif);
+  pecas.placaPower = placaPower; pecas.botao = botao; pecas.flat = flat; pecas.trava = trava;
+  rotulos.power = ['plaquinha do botão power', V(150, 14, 34)];
+  rotulos.zif = ['conector ZIF do cabo flat', V(110, 12, 34)];
 
   // bateria traseira (sai por fora) e bateria interna, com etiqueta
   const batTras = redonda(170, 9, 52, 2.5, 0x1c1d22, -10, 9, -86);
-  batTras.add(Object.assign(adesivo(146, 38, 4.6, texto(['10.8V  24Wh  Li-ion'], { titulo: 'Battery 61+' })), {}));
+  batTras.add(adesivo(146, 38, 4.6, texto(['10.8V  24Wh  Li-ion'], { titulo: 'Bateria externa' })));
   batTras.userData.movel = true;
   g.add(batTras); pecas.batTras = batTras; rotulos.batTras = ['bateria traseira (sai por fora)', V(-10, 18, -86)];
 
   const batInt = redonda(186, 8, 66, 2.5, 0x1c1d22, 46, 8.5, 72);
-  batInt.add(adesivo(166, 52, 4.1, texto(['11.46V  24Wh  Li-ion', 'FRU 01AV421'], { titulo: 'Lenovo' })));
+  batInt.add(adesivo(166, 52, 4.1, texto(['11.4V  24Wh  Li-ion', 'Não perfure, não aqueça'], { titulo: 'Bateria' })));
   g.add(batInt); rotulos.batInt = ['bateria interna', V(46, 18, 72)];
   const conBat = caixa(22, 4, 8, 0xe9e9ec, -54, 7, 44); conBat.userData.movel = true;
   g.add(conBat); pecas.conBat = conBat; rotulos.conBat = ['conector da bateria interna', V(-54, 14, 44)];
@@ -134,24 +155,24 @@ export function t480() {
   g.add(paraf);
   rotulos.terra = ['terra: parafuso na carcaça', V(-128, 12, -56)];
 
-  pontos.porta = V(-W / 2 - 4, 9, -84);
-  pontos.vbus = V(-W / 2 + 26, 8.9, -88);
-  pontos.depois = V(-100, 9.9, -84);
+  pontos.porta = V(-W / 2 - 6, 9, -96);
+  pontos.conector = V(-132, 9.4, -86);
+  pontos.depois = V(-98, 9.9, -86);
   pontos.terra = V(-128, 7.4, -56);
 
   return { objeto: g, pecas, pontos, rotulos };
 }
 
-// Carregador Lenovo USB-C de 65 W com cabo e plugue USB-C
-export function carregadorUSBC() {
+// Carregador comum de 19 V com plugue redondo
+export function carregador19() {
   const g = new THREE.Group();
   g.add(redonda(100, 28, 50, 6, 0x1c1d22, 0, 14, 0));
-  const etq = adesivo(64, 34, 28.06, texto(['OUTPUT 5V⎓3A  9V⎓3A', '15V⎓3A  20V⎓3.25A', 'USB-C  65W'], { titulo: 'AC ADAPTER', w: 360, h: 190, tam: 22, fundo: '#d9dbe0' }));
+  const etq = adesivo(64, 34, 28.06, texto(['INPUT 100-240V~', 'OUTPUT 19.5V⎓3.33A', '⊖-◖-⊕  centro positivo'], { titulo: 'AC ADAPTER', w: 360, h: 190, tam: 22, fundo: '#d9dbe0' }));
   etq.position.set(-10, 28.06, 0); g.add(etq);
   const led = malha(new THREE.SphereGeometry(1.6, 10, 8), 0x444a44, { contorno: false });
   led.position.set(38, 28.5, 12); g.add(led);
   const plugue = new THREE.Group(); plugue.userData.movel = true;
-  plugue.add(redonda(22, 7, 13, 2.5, 0x1c1d22, -11, 0, 0));
-  plugue.add(redonda(7, 2.6, 8.4, 1.2, 0xc9ccd2, 3.5, 0, 0));
+  const corpo = malha(new THREE.CylinderGeometry(4.5, 4.5, 24, 14), 0x1c1d22); corpo.rotation.z = Math.PI / 2; corpo.position.x = -12; plugue.add(corpo);
+  const ponta = malha(new THREE.CylinderGeometry(2.75, 2.75, 10, 14, 1, true), 0xb9bdc4, { contorno: false }); ponta.rotation.z = Math.PI / 2; ponta.position.x = 5; plugue.add(ponta);
   return { objeto: g, led, plugue };
 }

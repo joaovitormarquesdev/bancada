@@ -1,201 +1,101 @@
-// Aula: testar a entrada de energia (DC jack) do ThinkPad T480 com o multímetro.
-// Cada passo descreve o estado final da bancada; a troca de passo anima do estado atual até ele.
-import * as THREE from 'three';
-import { t480, carregadorUSBC } from '../three/t480.js';
+// Aula: testar a entrada de energia (DC jack) de um notebook com o multímetro.
+import { notebookAberto, carregador19 } from '../three/notebookAberto.js';
 import { Cabo } from '../three/cabo.js';
-import { multimetroReal, Ponta, BORNES } from '../three/multimetroReal.js';
-import { fio, V } from '../three/pecas.js';
-import { etiqueta } from '../three/cena.js';
-import { leitura } from '../logic.js';
+import { bancadaMedicao, controlador, medirTensao, etiqueta, V, THREE } from './kit.js';
 
-const MM = V(250, 0, 40);                 // onde o multímetro fica na mesa
-const CARR = V(-330, 0, -150);            // carregador
-const PORTA_FORA = V(-215, 9, -84);       // plugue antes de encaixar
-const PORTA_DENTRO = V(-175, 9, -84);      // plugue encaixado na USB-C de carga
-
-export const CENARIOS = {
-  normal: { nome: 'Tudo certo', vbus: 't480in', depois: 't480out' },
-  conector: { nome: 'Conector USB-C danificado', vbus: 'zero', depois: 'zero' },
-  negociacao: { nome: 'Negociação USB-C falhou', vbus: 'usbc5', depois: 'usbc5' },
-  protecao: { nome: 'Energia não passa da proteção', vbus: 't480in', depois: 'zero' },
+export const META = {
+  rotulo: 'Notebook · DC jack', titulo: 'Notebook aberto por baixo',
+  aria: 'Notebook aberto por baixo, carregador e multímetro',
+  escala: 'V⎓ 20: até 19,99 V',
 };
 
+const MM = V(250, 0, 40), CARR = V(-330, 0, -160);
+const PLUG_FORA = V(-215, 9, -96), PLUG_DENTRO = V(-181, 9, -96);
+
+export const CENARIOS = {
+  normal: { nome: 'Nenhum, tudo certo', conector: 19.48, depois: 19.45 },
+  cabinho: { nome: 'Cabinho do DC jack partido', conector: 0, depois: 0 },
+  protecao: { nome: 'Energia não passa da proteção', conector: 19.48, depois: 0 },
+};
+
+const BASE = { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v' };
+const MEDINDO = { ...BASE, chave: 'v20', pretaEm: 'terra', carregador: true };
 export const PASSOS = [
-  {
-    titulo: 'Conheça o T480 por baixo',
-    texto: 'O notebook está virado e sem a tampa de baixo. O T480 carrega pela USB-C da lateral esquerda, a que tem o símbolo de energia. A energia entra pelo conector, que é soldado na placa, passa pela proteção de entrada e só então alimenta o resto.',
-    foco: [V(-20, 0, 0), 1.35],
-    rotulos: ['usbc', 'batTras', 'batInt', 'ram', 'm2', 'gaiola', 'fan', 'cmos'],
-    estado: {},
-  },
-  {
-    titulo: 'Tire a bateria traseira',
-    texto: 'No T480 a bateria de trás sai por fora, com as duas travas. Com ela no lugar, a leitura mistura a tensão da bateria com a do carregador.',
-    foco: [V(-10, 0, -86), 1.5],
-    rotulos: ['batTras'],
-    estado: { semBatTras: true },
-  },
-  {
-    titulo: 'Solte o conector da bateria interna',
-    texto: 'A bateria interna fica ligada na placa por este conector. Puxe pelas laterais, sem forçar os fios. Outra opção é desativar a bateria interna na BIOS (Config, Power, Disable built-in battery).',
-    foco: [V(-40, 0, 40), 2.2],
-    rotulos: ['conBat'],
-    estado: { semBatTras: true, semBatInt: true },
-  },
-  {
-    titulo: 'Encaixe as pontas no multímetro',
-    texto: 'A ponta preta vai sempre no borne COM, o de baixo. A vermelha vai no VΩmA, o do meio. O borne 10A, o de cima, é só para corrente alta: com a ponta ali, medir tensão vira curto.',
-    foco: [MM.clone().add(V(10, 0, 30)), 2.6],
-    estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v' },
-  },
-  {
-    titulo: 'Gire a chave para V⎓ 200',
-    texto: 'O carregador USB-C da Lenovo chega a 20 V. Na escala de 20 o limite é 19,99, então 20,1 V estoura e aparece só um "1". A de 200 mostra até 199,9 V com uma casa decimal: é a certa aqui.',
-    foco: [MM.clone().add(V(-8, 0, 10)), 2.6],
-    estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200' },
-  },
-  {
-    titulo: 'Ponta preta no terra',
-    texto: 'O terra é qualquer parte metálica ligada ao negativo, como este parafuso da carcaça. A ponta preta fica parada aqui durante todas as medidas.',
-    foco: [V(-130, 0, -56), 2.4],
-    rotulos: ['terra'],
-    estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200', pretaEm: 'terra' },
-  },
-  {
-    titulo: 'Ligue o carregador USB-C',
-    texto: 'Encaixe o plugue na USB-C de carga com o carregador na tomada. Um carregador USB-C começa entregando 5 V. Ele só sobe para 20 V depois de conversar com o notebook, pelo chip de negociação que fica perto do conector.',
-    foco: [V(-150, 0, -88), 2.2],
-    rotulos: ['usbc', 'pd'],
-    estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200', pretaEm: 'terra', carregador: true },
-  },
-  {
-    titulo: 'Meça o VBUS, ao lado do conector',
-    texto: 'Os pinos da USB-C são pequenos demais para a ponta. Por isso se mede no capacitor do VBUS, a linha de energia, logo ao lado do conector. Perto de 20 V: o carregador entregou e a negociação deu certo. 5 V: a energia chega, mas a negociação falhou.',
-    foco: [V(-145, 0, -80), 2.8],
-    rotulos: ['vbus'],
-    estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200', pretaEm: 'terra', carregador: true, vermelhaEm: 'vbus' },
-    medida: 'vbus',
-  },
-  {
-    titulo: 'Meça depois da proteção',
-    texto: 'Agora encoste no capacitor logo depois da proteção de entrada. Se os 20 V aparecem aqui também, a energia passou para a placa.',
-    foco: [V(-110, 0, -76), 2.8],
-    rotulos: ['mosfet'],
-    estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200', pretaEm: 'terra', carregador: true, vermelhaEm: 'depois' },
-    medida: 'depois',
-  },
-  {
-    titulo: 'O que as duas medidas dizem',
-    texto: '',
-    foco: [V(-60, 0, -20), 1.3],
-    estado: { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v', chave: 'v200', pretaEm: 'terra', carregador: true, vermelhaEm: 'depois' },
-    conclusao: true,
-  },
+  { titulo: 'Conheça o notebook por baixo', foco: [V(-20, 0, 0), 1.35], rotulos: ['dcjack', 'batTras', 'batInt', 'ram', 'm2', 'fan', 'cmos'], estado: {},
+    texto: 'O notebook está virado e sem a tampa de baixo. O carregador entra pelo DC jack, na lateral esquerda, e um cabinho leva a energia até um conector na placa. Dali ela passa pela proteção de entrada antes de seguir para o resto.' },
+  { titulo: 'Tire a bateria externa', foco: [V(-10, 0, -86), 1.5], rotulos: ['batTras'], estado: { semBatTras: true },
+    texto: 'Alguns modelos têm uma bateria que sai por fora, presa por travas. Com ela no lugar, a leitura mistura a tensão da bateria com a do carregador e você não sabe de onde veio.' },
+  { titulo: 'Solte o conector da bateria interna', foco: [V(-40, 0, 40), 2.2], rotulos: ['conBat'], estado: { semBatTras: true, semBatInt: true },
+    texto: 'A bateria interna liga na placa por este conector. Puxe pelas laterais, sem forçar os fios, e faça isso com o carregador fora da tomada.' },
+  { titulo: 'Encaixe as pontas no multímetro', foco: [MM.clone().add(V(10, 0, 30)), 2.6], estado: { ...BASE },
+    texto: 'A ponta preta vai no borne COM, o de baixo. A vermelha vai no VΩmA, o do meio. O 10A, o de cima, é só para corrente alta: com a ponta nele, medir tensão vira um curto.' },
+  { titulo: 'Gire a chave para V⎓ 20', foco: [MM.clone().add(V(-8, 0, 10)), 2.6], estado: { ...BASE, chave: 'v20' },
+    texto: 'A etiqueta do carregador diz 19,5 V. A escala de 20 vai até 19,99 V com duas casas, então serve. Para um carregador de 20 V ou mais, use a de 200.' },
+  { titulo: 'Ponta preta no terra', foco: [V(-130, 0, -56), 2.4], rotulos: ['terra'], estado: { ...BASE, chave: 'v20', pretaEm: 'terra' },
+    texto: 'Terra é qualquer metal ligado ao negativo, como este parafuso da carcaça. A ponta preta fica aqui nas duas medidas.' },
+  { titulo: 'Ligue o carregador', foco: [V(-180, 0, -100), 2.2], rotulos: ['dcjack'], estado: { ...BASE, chave: 'v20', pretaEm: 'terra', carregador: true },
+    texto: 'Ligue o carregador na tomada e encaixe o plugue no DC jack. A luz dele acende. A partir daqui, só as pontas encostam na placa.' },
+  { titulo: 'Meça no conector do cabinho', foco: [V(-128, 0, -82), 2.8], rotulos: ['conector'], medida: true, estado: { ...MEDINDO, vermelhaEm: 'conector' },
+    texto: 'Encoste a ponta vermelha no pino do fio vermelho, onde o cabinho chega na placa. Perto de 19,5 V quer dizer que carregador, DC jack e cabinho estão entregando energia.' },
+  { titulo: 'Meça depois da proteção', foco: [V(-104, 0, -82), 2.8], rotulos: ['mosfet'], medida: true, estado: { ...MEDINDO, vermelhaEm: 'depois' },
+    texto: 'Agora encoste no capacitor logo depois da proteção de entrada. Se a tensão aparece aqui também, a energia entrou na placa.' },
+  { titulo: 'O que as duas medidas dizem', foco: [V(-60, 0, -20), 1.3], conclusao: true, estado: { ...MEDINDO, vermelhaEm: 'depois' } },
 ];
 
-export function conclusao(cenario) {
+export function textoDe(passo, cenario) {
+  if (!passo.conclusao) return passo.texto;
   return {
-    normal: 'Os 20 V chegam no VBUS e passam pela proteção. A entrada de energia está boa: se o notebook não liga, o problema está mais à frente (botão power, circuito de carga, placa).',
-    conector: 'Zero já no VBUS, com um carregador que funciona. A energia não entra: conector USB-C quebrado, com pino torto ou solda trincada. Olhe o conector com lupa antes de trocar.',
-    negociacao: 'Só 5 V. O carregador entrega, mas não sobe para 20 V porque a negociação falhou. Teste outro carregador e outro cabo USB-C. Se continuar, o suspeito é o chip de negociação ou o próprio conector.',
-    protecao: 'Os 20 V chegam no VBUS, mas somem depois da proteção. A energia entra e para ali: componente da proteção de entrada em curto ou aberto. É reparo de placa.',
+    normal: 'A tensão chega no conector e passa pela proteção, então a entrada de energia está boa. Se o notebook não liga, o problema está mais à frente: botão power, circuito de carga ou placa.',
+    cabinho: 'Não chega nada no conector, mesmo com um carregador bom. A energia se perde no DC jack ou no cabinho dele. Na maioria dos notebooks com cabinho a peça sai inteira e a troca não pede solda.',
+    protecao: 'A tensão chega no conector e some depois da proteção. A energia entra na placa e para ali, com algum componente da proteção em curto ou aberto. Isso já é reparo de placa.',
   }[cenario];
 }
 
-// Monta a bancada e devolve o controlador da aula
 export function montarAula(cena) {
   const raiz = new THREE.Group();
-  const N = t480(); raiz.add(N.objeto);
-  const M = multimetroReal(); M.objeto.position.copy(MM); raiz.add(M.objeto);
-  const C = carregadorUSBC(); C.objeto.position.copy(CARR); raiz.add(C.objeto);
-  raiz.add(C.plugue);
-  const pontaPreta = new Ponta(0x2b2f36, raiz), pontaVerm = new Ponta(0xc9362a, raiz);
-
+  const N = notebookAberto(); raiz.add(N.objeto);
+  const C = carregador19(); C.objeto.position.copy(CARR); raiz.add(C.objeto, C.plugue);
+  const B = bancadaMedicao(raiz, MM, N.pontos);
+  const cabo = new Cabo(raiz, 0x1c1d22, 1.5, 28);
   const rotulos = {};
   for (const [k, [txt, p]] of Object.entries(N.rotulos)) { const e = etiqueta(txt, p); e.visible = false; rotulos[k] = e; raiz.add(e); }
-  const etqVisor = etiqueta('', MM.clone().add(V(0, 40, -50)), 'visor'); raiz.add(etqVisor);
+  const ledMat = C.led.children[0]?.material || C.led.material;
 
-  // posições de cada estado
-  const borne = k => BORNES[k].clone().add(MM).add(V(0, 1, 0));
-  const MESA = { pretaPlug: MM.clone().add(V(70, 2, 70)), vermPlug: MM.clone().add(V(80, 2, 90)), pretaTip: MM.clone().add(V(-30, 3, 110)), vermTip: MM.clone().add(V(-20, 3, 125)) };
-  const deitada = V(1, 0.12, 0.2);
-  function alvoDe(est) {
-    return {
-      pretaPlug: est.preta === 'com' ? borne('com') : MESA.pretaPlug,
-      vermPlug: est.vermelha === 'v' ? borne('v') : est.vermelha === 'a10' ? borne('a10') : MESA.vermPlug,
-      pretaTip: est.pretaEm === 'terra' ? N.pontos.terra : MESA.pretaTip,
-      vermTip: est.vermelhaEm ? N.pontos[est.vermelhaEm] : MESA.vermTip,
-      pretaIncl: est.pretaEm ? V(0.3, 1, 0.5) : deitada,
-      vermIncl: est.vermelhaEm ? V(0.55, 1, 0.35) : deitada,
-      chave: M.anguloDe(est.chave || 'off'),
-      plugue: est.carregador ? PORTA_DENTRO : PORTA_FORA,
-      batTras: est.semBatTras ? -150 : -86,
-      conBat: est.semBatInt ? 14 : 7,
-    };
-  }
-  const lerpV = (a, b, k) => a.clone().lerp(b, k);
-  let atual = alvoDe({});
-  const caboCarr = new Cabo(raiz, 0x1c1d22, 1.5, 28);
-  function aplicar(e) {
-    pontaPreta.colocar(e.pretaPlug, e.pretaTip, e.pretaIncl);
-    pontaVerm.colocar(e.vermPlug, e.vermTip, e.vermIncl);
-    M.chave.rotation.y = e.chave;
-    C.plugue.position.copy(e.plugue);
-    N.pecas.batTras.position.z = e.batTras;
-    N.pecas.conBat.position.y = e.conBat;
-    const fim = e.plugue.clone().add(V(-22, 0, 0));
-    caboCarr.definir([CARR.clone().add(V(50, 12, 0)), CARR.clone().add(V(90, 3, 40)), fim.clone().add(V(-40, -4, 10)), fim]);
-  }
-  aplicar(atual);
-  cena.definir({ objeto: raiz, congelar: true });
-
-  return {
-    async irPara(passo, cenario, animar = true) {
+  const ctrl = controlador(cena, {
+    alvo: est => ({ ...B.alvo(est), plugue: est.carregador ? PLUG_DENTRO : PLUG_FORA, batTras: est.semBatTras ? -150 : -86, conBat: est.semBatInt ? 14 : 7 }),
+    aplicar: e => {
+      B.aplicar(e);
+      C.plugue.position.copy(e.plugue);
+      N.pecas.batTras.position.z = e.batTras;
+      N.pecas.conBat.position.y = e.conBat;
+      const fim = e.plugue.clone().add(V(-24, 0, 0));
+      cabo.definir([CARR.clone().add(V(50, 12, 0)), CARR.clone().add(V(90, 3, 40)), fim.clone().add(V(-40, -4, 10)), fim]);
+    },
+    aoPasso: (passo, cenario) => {
       const est = passo.estado;
-      const alvo = alvoDe(est);
       for (const [k, e] of Object.entries(rotulos)) e.visible = (passo.rotulos || []).includes(k);
-      // LED do carregador
-      C.led.children[0].material.emissive = new THREE.Color(est.carregador ? 0x6fd16a : 0x000000);
-      C.led.children[0].material.color = new THREE.Color(est.carregador ? 0x6fd16a : 0x444a44);
-      // visor
-      const L = medir(est, cenario);
-      M.setVisor(L.visor, L.un);
-      etqVisor.element.textContent = L.visor ? `visor: ${L.visor} ${L.un}` : 'visor apagado';
-      const de = atual;
-      cena.pararTweens();
-      const dur = animar ? 1.4 : 0;
-      await Promise.all([
-        cena.focar(passo.foco[0], passo.foco[1], animar ? 1 : 0),
-        cena.tween(dur, k => {
-          aplicar({
-            pretaPlug: lerpV(de.pretaPlug, alvo.pretaPlug, k), vermPlug: lerpV(de.vermPlug, alvo.vermPlug, k),
-            pretaTip: arcoEntre(de.pretaTip, alvo.pretaTip, k), vermTip: arcoEntre(de.vermTip, alvo.vermTip, k),
-            pretaIncl: lerpV(de.pretaIncl, alvo.pretaIncl, k), vermIncl: lerpV(de.vermIncl, alvo.vermIncl, k),
-            chave: de.chave + (alvo.chave - de.chave) * k, plugue: lerpV(de.plugue, alvo.plugue, k),
-            batTras: de.batTras + (alvo.batTras - de.batTras) * k, conBat: de.conBat + (alvo.conBat - de.conBat) * k,
-          });
-        }),
-      ]);
-      atual = alvo;
+      ledMat.color.set(est.carregador ? 0x6fd16a : 0x444a44); ledMat.emissive?.set(est.carregador ? 0x2f8a2a : 0x000000);
+      const L = medirTensao(est, est.carregador && est.vermelhaEm ? CENARIOS[cenario][est.vermelhaEm] : null);
+      B.mostrar(L);
       return L;
     },
-  };
+  });
+  cena.definir({ objeto: raiz, congelar: true });
+  return ctrl;
 }
 
-// A ponta sobe, vai e desce, em vez de atravessar as peças
-function arcoEntre(a, b, k) {
-  const p = a.clone().lerp(b, k);
-  if (a.distanceTo(b) > 1) p.y += Math.sin(Math.PI * k) * 40;
-  return p;
+const ONDE = { terra: 'parafuso de terra', conector: 'conector do cabinho', depois: 'depois da proteção' };
+export function paineis(passo, L, cenario, h) {
+  const est = passo.estado;
+  return [
+    h.bay(1, 'Visor', est.chave ? 'ligado' : 'desligado', h.grande(L.visor || '–', L.un || '') + `<div class="sub">${est.chave ? META.escala : 'chave em OFF'}</div>`, est.chave ? '' : 'off'),
+    h.bay(2, 'Pontas', est.preta ? 'encaixadas' : 'soltas', h.dl([['Preta', est.preta ? 'COM' + (est.pretaEm ? ', ' + ONDE[est.pretaEm] : '') : 'na mesa'], ['Vermelha', est.vermelha ? 'VΩmA' + (est.vermelhaEm ? ', ' + ONDE[est.vermelhaEm] : '') : 'na mesa']]), est.preta ? '' : 'off'),
+    h.bay(3, 'Bancada', CENARIOS[cenario].nome, h.dl([['Bateria externa', est.semBatTras ? 'fora' : 'no lugar'], ['Bateria interna', est.semBatInt ? 'desconectada' : 'ligada'], ['Carregador', est.carregador ? '19,5 V ligado' : 'fora']]), cenario === 'normal' ? '' : 'aviso'),
+  ].join('');
 }
 
-export function medir(est, cenario) {
-  const pos = est.chave || 'off';
-  if (pos === 'off') return { visor: '', un: '', nivel: 'ok', nota: 'Multímetro desligado.' };
-  if (!est.pretaEm || !est.vermelhaEm || !est.carregador) {
-    const L = leitura({ pos, alvo: 'zero' });
-    return { ...L, nota: 'Sem as duas pontas no circuito, o visor fica em zero.' };
-  }
-  const alvo = CENARIOS[cenario][est.vermelhaEm];
-  return leitura({ pos, alvo });
+export function statusDe(passo, L) {
+  if (!passo.medida && !passo.conclusao) return null;
+  const tem = parseFloat(L.visor) > 1;
+  return [tem ? 'Chegou energia' : 'Sem energia', tem ? 'ok' : 'perigo'];
 }

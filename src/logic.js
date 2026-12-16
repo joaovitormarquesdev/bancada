@@ -93,6 +93,8 @@ const ALVOS = {
   t480out:{ v: 20.05, fonte: true },
   zero:  { v: 0, fonte: true },
   usbc5: { v: 5.02, fonte: true },
+  dc19:  { v: 19.48, fonte: true },
+  dc19b: { v: 19.45, fonte: true },
 };
 
 function noVisor(valor, pos) {
@@ -102,7 +104,7 @@ function noVisor(valor, pos) {
 }
 
 function leitura({ pos, alvo, jack = 'v', invertido = false, fusivel = true }) {
-  const P = POSICOES[pos], A = ALVOS[alvo];
+  const P = POSICOES[pos], A = typeof alvo === 'object' ? alvo : ALVOS[alvo];
   const sinal = invertido ? -1 : 1;
   const r = (visor, nivel, nota, extra) => Object.assign({ visor, un: P.un || '', nivel, nota }, extra);
   if (!P || !A) return r('', 'ok', '');
@@ -148,4 +150,8 @@ function leitura({ pos, alvo, jack = 'v', invertido = false, fusivel = true }) {
   return r(n.visor, 'ok', P.un === 'kΩ' ? 'Leitura em kΩ: ' + n.visor.replace('.', ',') + ' kΩ.' : 'Leitura em ohms.');
 }
 
-export { leitura, POSICOES, ORDEM_CHAVE, bandas, ohm, resistorLed, serie, paralelo, proximoE12, fmt };
+// Tolerância das saídas de uma fonte ATX: 5% para mais ou para menos
+const ATX = { '12V': 12, '5V': 5, '3.3V': 3.3, '5VSB': 5 };
+function dentroATX(linha, v) { const n = ATX[linha]; return n ? Math.abs(v - n) <= n * 0.05 : null; }
+
+export { dentroATX, leitura, POSICOES, ORDEM_CHAVE, bandas, ohm, resistorLed, serie, paralelo, proximoE12, fmt };

@@ -27,7 +27,7 @@ p{margin:12px 0}
 .bt[aria-pressed="true"]{background:var(--tinta); color:#fff; border-color:var(--tinta)}
 
 /* cabeçalho */
-header.topo{position:sticky; top:0; z-index:10; background:rgba(246,241,230,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--linha)}
+header.topo{position:sticky; top:0; z-index:10; background:#f6f1e6; border-bottom:1px solid var(--linha)}
 header.topo .wrap{display:flex; align-items:center; gap:32px; height:64px}
 .marca{display:flex; align-items:center; gap:8px; font:700 19px var(--texto); letter-spacing:-.02em; color:var(--tinta); text-decoration:none}
 nav.menu{display:flex; gap:22px; flex-wrap:wrap}
@@ -217,3 +217,7 @@ footer p{margin:0; max-width:46em}
 .fluxo-det h3{font-size:18px; margin:2px 0 4px}
 .fluxo-det p{margin:4px 0}
 @media (max-width:640px){ .etq{font-size:8.5px; padding:2px 5px} .lab-cena.alta{aspect-ratio:4/3} }
+.mapa-desk{padding:0; list-style:none; counter-reset:m; margin:16px 0 0}
+.mapa-desk li{counter-increment:m; position:relative; padding:14px 0 14px 36px; border-top:1px solid var(--linha)}
+.mapa-desk li::before{content:counter(m); position:absolute; left:0; top:16px; font:600 13px/1.6 var(--mono, monospace); color:var(--suave, #6b6f7a)}
+.mapa-desk li:last-child{border-bottom:1px solid var(--linha)}

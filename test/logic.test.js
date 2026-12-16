@@ -47,6 +47,12 @@ assert.strictEqual(M({ pos: 'v20', alvo: 'p4ruim' }).visor, '0.00');
 assert.strictEqual(M({ pos: 'v200', alvo: 't480in' }).visor, '20.1');
 assert.strictEqual(M({ pos: 'v20', alvo: 't480in' }).visor, '1');
 assert.strictEqual(M({ pos: 'v200', alvo: 'usbc5' }).visor, '5.0');
+assert.strictEqual(M({ pos: 'v20', alvo: { v: 12.08, fonte: true } }).visor, '12.08');
+assert.strictEqual(M({ pos: 'v20', alvo: 'dc19' }).visor, '19.48');
+assert.strictEqual(L.dentroATX('12V', 12.08), true);
+assert.strictEqual(L.dentroATX('12V', 11.21), false);
+assert.strictEqual(L.dentroATX('3.3V', 3.34), true);
+assert.strictEqual(L.dentroATX('5VSB', 4.70), false);
 console.log('OK');
 
 // roteiro de diagnóstico: todo caminho leva a um passo ou a um fim existente

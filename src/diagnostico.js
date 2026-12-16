@@ -40,8 +40,8 @@ export const PASSOS = {
     cena: { base: 'aberta' },
   },
   power: {
-    curto: 'Botão power funciona?', aula: 'note-3',
-    pergunta: 'O botão power funciona? (testado com multímetro em continuidade ou pela plaquinha do botão)',
+    curto: 'Botão power funciona?', aula: 'power',
+    pergunta: 'O botão power fecha o contato quando você aperta? Teste a plaquinha com o multímetro em continuidade.',
     ajuda: 'Em muitos modelos o botão fica em uma placa separada, ligada por cabo flat. Cabo solto ou botão gasto parecem "placa morta".',
     sim: 'fimPlacaSemVida', nao: 'fimPower',
     cena: { tampa: 'aberta', tela: 'off', led: false, carregador: true },

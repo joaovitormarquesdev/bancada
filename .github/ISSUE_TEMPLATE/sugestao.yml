@@ -1,0 +1,18 @@
+name: Sugestão de aula
+description: Um assunto que faltou, um equipamento para desenhar ou uma dúvida comum para responder.
+labels: ["sugestão"]
+body:
+  - type: input
+    id: assunto
+    attributes:
+      label: Assunto
+      placeholder: "Como configurar uma impressora em rede"
+    validations:
+      required: true
+  - type: textarea
+    id: por-que
+    attributes:
+      label: Por que ajudaria
+      description: Onde você esbarrou nisso no dia a dia, e o que gostaria de ver na aula.
+    validations:
+      required: true

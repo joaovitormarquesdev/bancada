@@ -1,0 +1,29 @@
+name: Erro no site
+description: Algo errado numa aula, num desenho ou no funcionamento do site.
+labels: ["erro"]
+body:
+  - type: input
+    id: pagina
+    attributes:
+      label: Em qual página?
+      description: O nome da aula ou o endereço que aparece no navegador.
+      placeholder: "Nobreak, aba Qual comprar"
+    validations:
+      required: true
+  - type: textarea
+    id: o-que
+    attributes:
+      label: O que aconteceu e o que você esperava
+      description: Se for um erro de conteúdo, diga qual é o certo e, se puder, de onde vem a informação.
+    validations:
+      required: true
+  - type: input
+    id: aparelho
+    attributes:
+      label: Aparelho e navegador
+      placeholder: "Celular Moto G, Chrome"
+  - type: textarea
+    id: print
+    attributes:
+      label: Print
+      description: Cole a imagem aqui, se tiver.

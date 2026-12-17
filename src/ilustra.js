@@ -373,6 +373,51 @@ export const FIG = {
       o += t(66, 210, 'principal', 'm', 'middle') + t(273, 210, 'remoto', 'm', 'middle') + t(336, 120, 'o 7 não acendeu', 'h') + seta(334, 124, 290, 150, 16);
       return svg(440, 218, o);
     } },
+  apPartes: { legenda: 'Access point de teto visto por baixo e de lado. A única ligação é o cabo de rede, que leva os dados e a energia (PoE). A luz mostra se ele está ligado e conectado.',
+    svg: () => {
+      let o = c(110, 90, 66, '#f5f2ea', 2) + c(110, 90, 30, 'none', 1.4).replace('fill="none"', 'fill="none" stroke-dasharray="3 3"') + p('M84 90 a26 26 0 0 1 52 0', 'none', '#5ab0ff', 4);
+      o += t(110, 176, 'por baixo: a luz de status', 'm', 'middle');
+      // de lado, com o suporte e o cabo
+      o += r(220, 70, 150, 14, '#f5f2ea', 6) + r(262, 56, 66, 14, '#c9ccd3', 2, 1.6) + r(286, 40, 18, 16, '#1c1d22', 2, 1.4) + fio('M295 40 C295 10 360 10 400 14', AZ, 4);
+      o += [0, 1, 2].map(i => p(`M${236 + i * 40} 84 q10 -8 20 0`, 'none', '#9aa0aa', 1.4)).join('');
+      o += t(400, 32, 'porta de rede: dados e PoE', 'm', 'end') + t(296, 110, 'suporte do teto', 'm', 'middle') + t(296, 134, 'antenas por dentro da tampa', 'm', 'middle');
+      return svg(420, 184, o);
+    } },
+  vlanSwitch: { legenda: 'Um switch só, dividido em três redes. As portas azuis só falam com as azuis, as verdes com as verdes. Para uma VLAN chegar na outra, o pacote precisa passar pelo firewall.',
+    svg: () => {
+      const cores = [AZ, AZ, AZ, VERDE, VERDE, LAR, LAR, '#8a8f9c'];
+      let o = corpo(30, 30, 380, 60, '#e9e9ec', 6);
+      cores.forEach((cor, i) => { const x = 50 + i * 44; o += r(x, 46, 30, 26, cor, 3, 1.6) + `<text x="${x + 15}" y="${88}" class="mini" text-anchor="middle">${i + 1}</text>`; });
+      o += fio('M65 90 C65 130 110 130 110 150', AZ, 3) + fio('M153 90 v60', AZ, 3) + fio('M241 90 C241 130 280 130 280 150', VERDE, 3) + fio('M329 90 C329 130 360 130 360 150', LAR, 3);
+      o += r(84, 150, 52, 30, AZ, 4, 1.6) + r(130, 150, 46, 30, AZ, 4, 1.6) + r(256, 150, 48, 30, VERDE, 4, 1.6) + r(336, 150, 48, 30, LAR, 4, 1.6);
+      o += t(130, 202, 'VLAN 10 · Empresa', 'm', 'middle') + t(280, 202, 'VLAN 20 · RH', 'm', 'middle') + t(360, 222, 'VLAN 30 · Visitantes', 'm', 'middle') + t(394, 24, 'porta 8: trunk', 'm', 'end');
+      return svg(440, 230, o);
+    } },
+  trunk: { legenda: 'Na porta access passa uma VLAN só, sem etiqueta. Na trunk passam várias no mesmo cabo, cada pacote com a etiqueta da sua VLAN.',
+    svg: () => {
+      let o = corpo(20, 50, 110, 50, '#e9e9ec', 6) + t(75, 40, 'switch', 'h', 'middle') + corpo(310, 50, 110, 50, '#f5f2ea', 25) + t(365, 40, 'access point', 'h', 'middle');
+      o += l(130, 75, 310, 75, INK, 8) + l(130, 75, 310, 75, '#c9ccd3', 5);
+      [[160, AZ, '10'], [210, LAR, '30'], [260, AZ, '10']].forEach(([x, cor, n]) => { o += r(x - 16, 62, 32, 26, cor, 4, 1.6) + `<text x="${x}" y="79" class="b" text-anchor="middle">${n}</text>`; });
+      o += t(220, 120, 'trunk: os pacotes levam a etiqueta da VLAN', 'm', 'middle');
+      o += corpo(20, 150, 110, 40, AZ, 6) + `<text x="75" y="175" class="b" text-anchor="middle">PC</text>` + l(130, 170, 310, 170, INK, 8) + l(130, 170, 310, 170, AZ, 5) + corpo(310, 150, 110, 40, '#e9e9ec', 6) + t(220, 205, 'access: só a VLAN 10, sem etiqueta', 'm', 'middle');
+      return svg(440, 214, o);
+    } },
+  vaW: { legenda: 'W é a potência que vira trabalho. VA é a que circula no fio. O fator de potência liga as duas: W = VA × FP. Num nobreak de 1200 VA com FP 0,5, o limite real é 600 W.',
+    svg: () => {
+      let o = p('M40 170 L300 170 L300 40 Z', '#fff6d6', INK, 2);
+      o += t(170, 194, 'W: potência real', 'b2', 'middle') + t(312, 110, 'parte que vai e volta', 'm') + t(150, 92, 'VA: potência aparente', 'b2', 'end');
+      o += p('M80 170 A40 40 0 0 0 76 154', 'none', ROXO, 2) + t(96, 162, 'FP', 'h');
+      o += corpo(350, 30, 120, 60, '#1c1d22', 6) + `<text x="410" y="56" class="mini claro" text-anchor="middle">1200 VA</text><text x="410" y="72" class="mini claro" text-anchor="middle">600 W · FP 0,5</text>`;
+      return svg(490, 204, o);
+    } },
+  nobreakServidor: { legenda: 'Nobreak de rack: uma gaveta de 2U com o módulo de bateria extra embaixo, ligado por um cabo próprio. Atrás, as tomadas, a porta USB e a placa de rede que avisam o servidor.',
+    svg: () => {
+      let o = corpo(40, 30, 300, 44, '#1c1d22', 4) + r(60, 42, 60, 20, '#9ed1ff', 2, 1.2) + `<text x="90" y="56" class="mini" text-anchor="middle">ONLINE</text>` + [0, 1, 2, 3].map(i => c(150 + i * 14, 52, 4, i < 3 ? '#6fd16a' : '#3a3d36', 1)).join('');
+      o += corpo(40, 86, 300, 44, '#2b2f36', 4) + `<text x="190" y="113" class="mini claro" text-anchor="middle">MÓDULO DE BATERIAS</text>`;
+      o += fio('M340 60 C376 60 376 108 340 108', '#1c1d22', 4);
+      o += t(350, 24, '2U', 'h') + t(60, 152, 'atrás: tomadas, USB e placa de rede (SNMP)', 'm');
+      return svg(400, 160, o);
+    } },
   alicate: { legenda: 'Alicate de crimpar com catraca. A cavidade 8P faz o RJ45 e a 6P o conector de telefone. A lâmina serrilhada entre os braços corta e desencapa, a catraca só deixa abrir depois de fechar até o fim, e a etiqueta no braço lembra a ordem das cores.',
     svg: () => svg(440, 186, alicateSvg(20, 30, 1, 1) + t(16, 16, 'cavidade 8P', 'h') + seta(40, 20, 46, 56, -10) + t(104, 182, 'pivô com catraca', 'm', 'middle') + seta(104, 172, 104, 100, 0) + t(250, 182, 'lâmina de cortar e desencapar', 'm', 'middle') + seta(220, 172, 152, 94, 10) + t(178, 14, 'cores T568A no braço', 'm') + seta(200, 18, 170, 52, 10) + t(380, 96, 'cabos com', 'm', 'middle') + t(380, 108, 'borracha', 'm', 'middle')) },
   ordemA: { legenda: 'T568A visto de frente, com a trava para baixo: o pino 1 fica à esquerda. O par laranja fica dividido nos pinos 3 e 6, com o azul no meio.',
@@ -614,7 +659,7 @@ const peca = id => PECAS.find(x => x.id === id);
 peca('eps').nome = 'Outros conectores da fonte';
 
 PECAS.push(
-  { id: 'nobreak', secao: 'energia', nome: 'Nobreak', aula: ['infra-1', 'Do rack até a mesa'],
+  { id: 'nobreak', secao: 'energia', nome: 'Nobreak', aula: ['infra-2', 'Nobreak'],
     texto: 'Uma bateria com um inversor que segura o computador ligado quando a luz cai. Dá tempo de salvar o trabalho e desligar, ou de esperar a energia voltar.',
     falha: 'A bateria dura de dois a quatro anos. Quando gasta, o nobreak apita e desliga junto com a falta de luz, ou nem liga sem tomada.',
     svg: () => svg(320, 170, corpo(90, 20, 140, 136, PRETO, 8) + r(110, 40, 70, 32, '#9ed1ff', 3, 1.4) + `<text x="145" y="61" class="lcd" text-anchor="middle">220V</text>` + c(205, 56, 10, '#3a3f4a', 1.6) + `<circle cx="205" cy="56" r="3" fill="#6fd16a"/>` +
@@ -761,7 +806,7 @@ function painelPortas(x, y, n, w, cor, numeros) {
 }
 
 PECAS.push(
-  { id: 'switch', secao: 'rede', nome: 'Switch', aula: ['infra-1', 'Do rack até a mesa'],
+  { id: 'switch', secao: 'rede', nome: 'Switch', aula: ['infra-3', 'Switch'],
     texto: 'Distribui a rede entre os aparelhos. Aprende qual aparelho está em cada porta e entrega os dados só para a porta certa. Cada porta tem uma luz que mostra se há algo ligado do outro lado.',
     falha: 'Porta queimada depois de raio, fonte do switch morta e, o mais comum, um cabo ligando duas portas do mesmo switch, que cria um loop e derruba a rede inteira.',
     svg: () => {
@@ -771,7 +816,7 @@ PECAS.push(
       o += t(20, 30, 'luz acesa: tem algo ligado', 'h') + seta(150, 34, 136, 54, 8) + t(300, 128, 'porta 4 vazia, luz apagada', 'h', 'end') + seta(250, 116, 184, 62, -14);
       return svg(340, 140, o);
     } },
-  { id: 'roteador', secao: 'rede', nome: 'Roteador', aula: ['infra-1', 'Do rack até a mesa'],
+  { id: 'roteador', secao: 'rede', nome: 'Roteador', aula: ['infra-roteador', 'Roteador'],
     texto: 'Liga a rede do escritório à internet. É ele que entrega um endereço IP para cada aparelho e, nos modelos de casa, também faz o Wi-Fi e tem algumas portas de switch.',
     falha: 'Trava depois de muitos dias ligado, perde a configuração depois de um reset e esquenta quando fica abafado. Reiniciar resolve muita coisa, mas não deveria ser rotina.',
     svg: () => {
@@ -781,21 +826,21 @@ PECAS.push(
       o += t(320, 140, 'WAN: cabo que vem da operadora', 'h', 'end') + seta(220, 144, 98, 110, -16);
       return svg(340, 160, o);
     } },
-  { id: 'patchpanel', secao: 'rede', nome: 'Patch panel', aula: ['infra-1', 'Do rack até a mesa'],
+  { id: 'patchpanel', secao: 'rede', nome: 'Patch panel', aula: ['infra-patch', 'Patch panel e tomada'],
     texto: 'Um painel de tomadas de rede preso no rack, sem eletrônica nenhuma. Atrás chegam os cabos fixos que vêm das salas. Na frente, cada porta tem o mesmo número da tomada na parede.',
     falha: 'Fio mal encaixado atrás, depois de alguém mexer, e etiquetas apagadas ou erradas, que fazem você procurar o ponto 07 na porta 17.',
     svg: () => svg(360, 170, painelPortas(20, 30, 12, 320, '#d9dbe0', true) + t(30, 98, 'frente: o patch cord encaixa aqui', 'm') +
       corpo(20, 110, 320, 30, '#c9ccd3', 3) + [...Array(12)].map((_, i) => r(42 + i * 25, 116, 20, 18, '#f2efe8', 2, 1) + [0, 1, 2, 3].map(j => l(45 + i * 25 + j * 4.5, 118, 45 + i * 25 + j * 4.5, 132, [LAR, VERDE, AZ, '#7a4a2a'][j], 1.6)).join('')).join('') +
       t(30, 160, 'trás: entra o cabo fixo, fio por fio', 'm')) },
-  { id: 'cabo', secao: 'rede', nome: 'Cabo de rede e conector RJ45', aula: ['infra-1', 'Do rack até a mesa'],
+  { id: 'cabo', secao: 'rede', nome: 'Cabo de rede e conector RJ45', aula: ['infra-6', 'Crimpar e testar cabo de rede'],
     texto: 'Quatro pares de fios trançados dentro de uma capa, com um conector RJ45 de 8 vias em cada ponta. O cabo fixo tem fio sólido. O patch cord tem fio flexível, feito para dobrar.',
     falha: 'Travinha quebrada que deixa o conector solto, cabo amassado por porta ou cadeira, e conector mal crimpado, em que a rede funciona a 100 Mb/s em vez de 1 Gb/s.',
     svg: () => svg(260, 200, rj45(90, 20, T568A, 1.2) + t(254, 60, 'pino 1', 'h', 'end') + seta(220, 66, 100, 34, 18) + t(20, 194, 'padrão T568A visto de frente, trava para baixo', 'mini')) },
-  { id: 'tomada', secao: 'rede', nome: 'Tomada de rede', aula: ['infra-1', 'Do rack até a mesa'],
+  { id: 'tomada', secao: 'rede', nome: 'Tomada de rede', aula: ['infra-patch', 'Patch panel e tomada'],
     texto: 'Onde o cabo fixo termina na sala. Por dentro tem um conector fêmea, o keystone, encaixado num espelho como os de tomada de energia. Cada uma tem um número igual ao da porta no patch panel.',
     falha: 'Keystone solto dentro da caixa, contatos oxidados e espelho sem número. Uma tomada sem número vira uma caça ao tesouro no rack.',
     svg: () => svg(260, 180, corpo(70, 20, 120, 120, '#f5f2ea', 8) + parafuso(130, 34, 4) + parafuso(130, 126, 4) + corpo(104, 60, 52, 42, '#f2efe8', 4) + r(116, 70, 28, 22, PRETO, 2, 1.2) + `<rect x="124" y="88" width="12" height="4" fill="#2b2f36"/>` + etiquetaTxt(108, 106, 44, 14, ['PONTO 07']) + t(130, 166, 'espelho 4x2 com um keystone', 'm', 'middle')) },
-  { id: 'rack', secao: 'rede', nome: 'Rack', aula: ['infra-1', 'Do rack até a mesa'],
+  { id: 'rack', secao: 'rede', nome: 'Rack', aula: ['infra-5', 'Rack, servidor e sala técnica'],
     texto: 'O armário de metal dos equipamentos de rede. A largura padrão é 19 polegadas, e a altura é contada em U: 1U tem 4,45 cm. Um switch ou um patch panel comum ocupa 1U.',
     falha: 'Rack sem ventilação esquenta switch e roteador. Cabos sem organização impedem de achar uma porta e derrubam outros cabos quando você puxa um.',
     svg: () => { let o = corpo(80, 14, 120, 200, '#2b2f36', 6) + r(92, 26, 96, 176, '#3a3f4a', 2, 1.2); o += painelPortas(96, 32, 12, 88, '#d9dbe0', false).replace(/height="34"/, 'height="20"'); o += corpo(96, 60, 88, 14, '#e9e9ec', 2) + corpo(96, 160, 88, 36, PRETO, 3) + r(104, 170, 24, 12, '#9ed1ff', 2, 1); for (let i = 0; i < 9; i++) o += c(98, 34 + i * 18, 1.4, '#9aa0aa', .6); return svg(330, 230, o + t(214, 40, 'patch panel', 'h') + t(214, 72, 'switch', 'h') + t(214, 184, 'nobreak', 'h')); } },

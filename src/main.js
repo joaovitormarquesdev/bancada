@@ -6,6 +6,8 @@ import { desenharFluxo } from './fluxograma.js';
 import { montarIlustracoes, montarDetalhe, FIG, PECAS } from './ilustra.js';
 import { montarCmd, cmdHTML } from './cmd.js';
 import { DETALHE } from './pecasDetalhe.js';
+import { montarAbas, montarNobreak, montarVlan, montarPlanejar } from './redeUI.js';
+import { montarGlossario, montarApoie, carregarIssues } from './apoio.js';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,13 +38,24 @@ const MODULOS = {
     ['desk-8', 'Desliga sozinho', 'Temperatura, fonte fraca e a energia da casa.'],
     ['desk-9', 'Some a imagem, mas continua ligado', 'Cabo, driver e placa de vídeo, nessa ordem.'],
   ],
-  'lista-infra': [
+  'lista-infra-eq': [
+    ['infra-3', 'Switch', 'Tabela de MAC, luzes, loop, gerenciável e PoE, e como fica numa empresa.'],
+    ['infra-roteador', 'Roteador', 'WAN, LAN, DHCP, NAT e gateway, a ONU em bridge e o firewall da empresa.'],
+    ['infra-ap', 'Access point', 'Wi-Fi em 3D: cobertura de 2,4 e 5 GHz, canais, PoE, roaming e controladora.'],
+    ['infra-patch', 'Patch panel e tomada', 'As duas pontas do cabo fixo, a ferramenta de inserção e a certificação.'],
+    ['infra-2', 'Nobreak', 'Tipos, nobreak de servidor, VA, W, kVA e fator de potência, com calculadora.'],
+    ['infra-5', 'Rack, servidor e sala técnica', 'Unidades de altura, ordem no rack, servidor de rack e o que a sala precisa.'],
+  ],
+  'lista-infra-junta': [
     ['infra-1', 'Do rack até a mesa', 'Um escritório em 3D com o caminho do cabo: switch, patch panel, eletrocalha, tomada e patch cord.', true],
-    ['infra-2', 'Nobreak por dentro', 'Bateria, carregador e inversor, os três tipos, a forma da onda e a troca da bateria.'],
-    ['infra-3', 'Switch, hub e roteador', 'Quem entrega o pacote para quem, as luzes do switch e o loop que derruba a rede.'],
+    ['infra-6', 'Crimpar e testar cabo de rede', 'Em 3D, no padrão T568A, do corte da capa ao teste nas duas pontas.', true],
     ['infra-4', 'Testes de rede no prompt de comando', 'ipconfig, ping, tracert e nslookup, com a saída de verdade e o que olhar.'],
-    ['infra-5', 'O rack e a sala técnica', 'Unidades de altura, ordem dos equipamentos, etiquetas e ventilação.'],
-    ['infra-6', 'Crimpar e testar cabo de rede', 'Em 3D, do corte da capa à crimpagem e ao teste, com os erros comuns.', true],
+  ],
+  'lista-infra-real': [
+    ['infra-vlan', 'VLANs', 'Uma rede para cada setor, porta access e trunk, VLAN no AP e uma tela de switch para configurar.'],
+    ['infra-planejar', 'Planejar a rede de um escritório', 'Da contagem de aparelhos ao switch, ao rack e ao nobreak.'],
+    [null, 'Um andar de empresa em 3D', 'Setores coloridos por VLAN, APs no teto e o caminho até a sala técnica.', false, true],
+    [null, 'Controladora de access points', 'Tela simulada para criar a rede da empresa e a de visitantes.', false, true],
   ],
   'lista-note': [
     ['note-1', 'Diagnóstico guiado', 'Uma pergunta por vez, do teste mais barato ao mais caro.'],
@@ -581,13 +594,36 @@ for (const host of $$('[data-animada]')) {
   });
 }
 
+// sala com o access point em 3D, com os botões das faixas de 2,4 e 5 GHz
+{
+  let sala = null;
+  const b = registrar('c-ap', async cena => {
+    const m = await import('./three/apSala.js');
+    sala = m.montarSalaAP(cena);
+    $$('[data-ap]').forEach(bt => sala.mostrar(bt.dataset.ap, bt.getAttribute('aria-pressed') === 'true'));
+  });
+  b.aoDesligar = () => { sala = null; };
+  $$('[data-ap]').forEach(bt => bt.addEventListener('click', () => {
+    const on = bt.getAttribute('aria-pressed') !== 'true';
+    bt.setAttribute('aria-pressed', String(on));
+    sala?.mostrar(bt.dataset.ap, on);
+  }));
+}
+
+montarAbas();
+montarNobreak();
+montarVlan();
+montarPlanejar();
+montarGlossario();
+montarApoie();
 montarIlustracoes();
 montarCmd();
 
 // cada módulo pertence a uma seção da página inicial: Manutenções ou Guias
 const SECAO_MOD = {
   'lista-desk': ['manutencoes', 'Manutenções', 'Computadores de mesa'], 'lista-note': ['manutencoes', 'Manutenções', 'Notebooks'],
-  'lista-base': ['guias', 'Guias', 'Começando na bancada'], 'lista-infra': ['guias', 'Guias', 'Rede e infraestrutura'], 'lista-aulas': ['guias', 'Guias', 'Eletrônica'],
+  'lista-base': ['guias', 'Guias', 'Começando na bancada'], 'lista-aulas': ['guias', 'Guias', 'Eletrônica'],
+  'lista-infra-eq': ['guias', 'Guias', 'Rede, os equipamentos'], 'lista-infra-junta': ['guias', 'Guias', 'Rede, juntando tudo'], 'lista-infra-real': ['guias', 'Guias', 'Rede na empresa'],
 };
 // cabeçalho "Seção, módulo, aula N de M" e os links de volta de cada aula
 for (const [id, [ancora, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {
@@ -597,6 +633,18 @@ for (const [id, [ancora, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id]
   if (el) el.textContent = `${secao}, ${nome}, aula ${n + 1} de ${itens.length}${anim ? ', animada' : ''}`;
   $$('a[href="#aulas"]', art).forEach(a => { a.href = '#' + ancora; a.textContent = a.textContent.replace('a trilha', secao === 'Guias' ? 'os guias' : 'as manutenções'); });
 });
+// rodapé com a aula anterior e a próxima, na ordem da página inicial, para as aulas marcadas com data-auto
+{
+  const ordem = ['lista-desk', 'lista-note', 'lista-base', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-aulas'];
+  const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, ancora: SECAO_MOD[id][0] })));
+  aulas.forEach((a, i) => {
+    const el = $(`[data-rota="${a.r}"] .rodape-aula[data-auto]`); if (!el) return;
+    const ant = aulas[i - 1], prox = aulas[i + 1];
+    const mesma = x => x && x.ancora === a.ancora;
+    el.innerHTML = (mesma(ant) ? `<a href="#${ant.r}">Anterior: ${esc(ant.tit)}</a>` : '<span></span>') +
+      (mesma(prox) ? `<a class="bt" href="#${prox.r}">Próxima: ${esc(prox.tit)}</a>` : `<a class="bt" href="#${a.ancora}">Voltar para ${a.ancora === 'guias' ? 'os guias' : 'as manutenções'}</a>`);
+  });
+}
 
 // ---------- rotas ----------
 function rota() {
@@ -611,6 +659,7 @@ function rota() {
   const atual = h === 'pecas' || ehPeca ? 'pecas' : ROTAS_MOD[h] ? (SECAO_MOD[ROTAS_MOD[h]] || ['guias'])[0] : ancoraHome ? (h === 'aulas' ? 'manutencoes' : h) : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (ROTAS_MOD[h]) marcarLida(h);
+  if (h === 'apoie') carregarIssues();
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }
   if (ancoraHome) $('#' + (h === 'aulas' ? 'manutencoes' : h)).scrollIntoView(); else window.scrollTo(0, 0);

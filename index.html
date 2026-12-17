@@ -17,17 +17,20 @@
 
 <header class="topo">
   <div class="wrap">
-    <a class="marca" href="#inicio">
-      <svg width="20" height="26" viewBox="0 0 20 26" aria-hidden="true"><path d="M3 12a7 7 0 0 1 14 0v5H3z" fill="#5753c9" stroke="#23263a" stroke-width="1.6"/><path d="M1.5 17h17" stroke="#23263a" stroke-width="2"/><path d="M7 17v8M13 17v6" stroke="#23263a" stroke-width="1.6"/></svg>
-      bancada
+    <a class="marca" href="#inicio" aria-label="Bancada, página inicial">
+      <svg width="22" height="28" viewBox="0 0 20 26" aria-hidden="true"><path d="M3 12a7 7 0 0 1 14 0v5H3z" fill="#5753c9" stroke="#23263a" stroke-width="1.6"/><path d="M1.5 17h17" stroke="#23263a" stroke-width="2"/><path d="M7 17v8M13 17v6" stroke="#23263a" stroke-width="1.6"/></svg>
+      <span>bancada</span><small>TI prática</small>
     </a>
     <nav class="menu" aria-label="Principal">
-      <a href="#inicio" data-nav="inicio">Início</a>
       <a href="#manutencoes" data-nav="manutencoes">Manutenções</a>
       <a href="#guias" data-nav="guias">Guias</a>
       <a href="#pecas" data-nav="pecas">Peças</a>
       <a href="#glossario" data-nav="glossario">Glossário</a>
     </nav>
+    <div class="topo-acoes">
+      <a class="bt-apoie" href="#apoie" data-nav="apoie">Apoie</a>
+      <a class="bt-gh" href="https://github.com/joaovitormarquesdev/bancada" target="_blank" rel="noopener" aria-label="Código da Bancada no GitHub (abre em nova aba)" title="Código no GitHub"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </div>
   </div>
 </header>
 
@@ -76,7 +79,10 @@
     <p>O que você precisa saber para as manutenções darem certo: as ferramentas, as peças, a eletrônica que aparece no multímetro e a rede que liga tudo.</p>
     <ol class="rota">
       <li class="mod"><span class="pad">1</span><div><h3>Começando na bancada</h3><p>O que ter na mesa, os cuidados com energia e as peças que você vai pegar na mão toda semana.</p><ol class="aulas-mod" id="lista-base"></ol></div></li>
-      <li class="mod"><span class="pad">2</span><div><h3>Rede e infraestrutura</h3><p>O que fica fora do gabinete e mantém o computador funcionando: o nobreak, o rack, o switch e o cabo que sai da sala técnica e chega na tomada de rede da mesa.</p><figure class="il trilha-fig" data-il="caminho"></figure><ol class="aulas-mod" id="lista-infra"></ol></div></li>
+      <li class="mod"><span class="pad">2</span><div><h3>Rede e infraestrutura</h3><p>O que fica fora do gabinete e mantém o computador funcionando: o nobreak, o rack, o switch e o cabo que sai da sala técnica e chega na tomada de rede da mesa.</p><figure class="il trilha-fig" data-il="caminho"></figure>
+        <h4 class="parte"><span>1</span>Os equipamentos, um por vez</h4><p class="parte-txt">Cada um com como funciona, tipos, dúvidas comuns e como ele é usado numa empresa.</p><ol class="aulas-mod" id="lista-infra-eq"></ol>
+        <h4 class="parte"><span>2</span>Juntando tudo</h4><p class="parte-txt">Os equipamentos trabalhando juntos num escritório pequeno, e as mãos na massa.</p><ol class="aulas-mod" id="lista-infra-junta"></ol>
+        <h4 class="parte"><span>3</span>No mundo real: a empresa</h4><p class="parte-txt">Como uma empresa separa, configura e planeja a rede.</p><ol class="aulas-mod" id="lista-infra-real"></ol></div></li>
       <li class="mod"><span class="pad">3</span><div><h3>Eletrônica para o diagnóstico</h3><p>Só a eletrônica que você usa ao medir um PC: tensão, corrente, resistência e o multímetro.</p><ol class="aulas-mod" id="lista-aulas"></ol></div></li>
     </ol>
   </div>
@@ -725,59 +731,7 @@
       <li>Se nada disso resolver, teste o cabo fixo com um testador, uma ponta no patch panel e a outra na tomada.</li>
     </ol>
     <p>As peças desta aula têm página própria no <a href="#pecas">guia de peças</a>, na seção Rede: switch, roteador, patch panel, cabo de rede, tomada e rack.</p>
-    <div class="rodape-aula"><a href="#note-5">Anterior: módulo de notebooks</a><a class="bt" href="#infra-2">Próxima: nobreak por dentro</a></div>
-  </div>
-</article>
-<article data-rota="infra-2" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde"></p>
-    <h1>Nobreak por dentro</h1>
-    <p class="lead">O nobreak parece uma caixa preta com tomadas, mas por dentro tem só três partes: uma bateria, um carregador e um inversor. Entender cada uma ajuda a escolher o modelo certo e a saber quando o problema é só a bateria.</p>
-    <figure data-il="nobreakDentro"></figure>
-    <h2>As três partes</h2>
-    <p>A bateria guarda a energia. Nos nobreaks de escritório ela é selada, de chumbo-ácido, quase sempre de 12 V e 7 Ah, a mesma de alarme e cerca elétrica. Modelos maiores usam duas ou mais ligadas em série.</p>
-    <p>O carregador mantém a bateria cheia enquanto há energia na tomada. O inversor faz o caminho contrário: pega os 12 V contínuos da bateria e transforma em 127 V ou 220 V alternados para as tomadas de saída. É ele que entra em ação quando a luz cai.</p>
-    <h2>Offline, interativo e online</h2>
-    <p>Os três tipos diferem no caminho que a energia faz enquanto a luz está boa.</p>
-    <figure data-il="nobreakTipos"></figure>
-    <p>No offline, a tomada passa direto para a saída, e um relé troca para a bateria quando falta energia. O interativo tem um regulador no caminho que corrige tensão baixa ou alta sem gastar bateria, e é o mais comum em escritório. No online, tudo passa o tempo todo pela bateria e pelo inversor, por isso a saída nunca pisca. É o usado em servidores.</p>
-    <h2>A forma da onda</h2>
-    <figure data-il="onda"></figure>
-    <p>Na etiqueta ou no manual aparece "senoidal pura" ou "senoidal aproximada" (às vezes "PWM" ou "semi-senoidal"). Computador comum funciona com as duas. Algumas fontes de PC com PFC ativo desligam ou fazem barulho quando o nobreak passa para a bateria com onda aproximada. Se isso acontecer, o problema é a combinação, não a fonte.</p>
-    <h2>Quanto ele aguenta</h2>
-    <p>A potência vem em VA e em watts, e a que importa para a conta é a em watts. Some o consumo do que vai ficar ligado e deixe folga de uns 30%. Um PC de escritório com monitor gasta entre 100 e 200 W. Impressora a laser fica fora: o aquecedor dela puxa muito na hora de imprimir e o nobreak desarma.</p>
-    <p>A autonomia de um nobreak pequeno com um PC é de poucos minutos. Ele serve para salvar o trabalho e desligar com calma, ou para atravessar uma piscada de energia, não para trabalhar horas sem luz.</p>
-    <h2>Trocar a bateria</h2>
-    <p>A bateria dura de dois a quatro anos. Os sinais de que acabou: o nobreak apita e desliga assim que a luz cai, o teste da bateria pelo botão falha, ou a luz de bateria fica acesa mesmo depois de horas na tomada. Na maioria dos modelos a troca é simples:</p>
-    <ol data-passos="bateria"></ol>
-    <div class="seguranca"><strong>Cuidado com os terminais</strong>Uma bateria de 12 V não dá choque, mas fecha um curto enorme se a chave de fenda encostar nos dois polos ao mesmo tempo. Solte primeiro o negativo e não deixe ferramenta em cima da bateria. Bateria velha vai para descarte em loja que recebe, nunca no lixo comum.</div>
-    <div class="rodape-aula"><a href="#infra-1">Anterior: do rack até a mesa</a><a class="bt" href="#infra-3">Próxima: switch, hub e roteador</a></div>
-  </div>
-</article>
-<article data-rota="infra-3" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde"></p>
-    <h1>Switch, hub e roteador</h1>
-    <p class="lead">Os três ficam juntos no rack e muita gente chama tudo de "o roteador". Cada um faz uma coisa, e saber qual faz o quê diz por onde começar quando um computador ou todos ficam sem rede.</p>
-    <h2>A rede pequena completa</h2>
-    <figure data-il="redeCasa"></figure>
-    <p>A operadora entrega a internet por fibra até um aparelho chamado ONU, ou por cabo até um modem. O roteador fica logo depois: liga a porta WAN nesse aparelho e cria a rede do escritório do outro lado. Como o roteador tem poucas portas, um switch multiplica as portas para os computadores. Um access point leva a rede para o Wi-Fi.</p>
-    <h2>Hub e switch</h2>
-    <figure data-il="hubSwitch"></figure>
-    <p>O hub repetia tudo o que chegava para todas as portas. Com dez computadores, todos recebiam o tráfego de todos, e a rede ficava lenta. O switch aprende o endereço físico (MAC) de cada aparelho e em qual porta ele está, e entrega os dados só na porta certa. Hub não se fabrica mais. Se você encontrar um, vale trocar.</p>
-    <h2>As luzes do switch</h2>
-    <figure data-il="switch"></figure>
-    <p>Luz acesa fixa: tem um aparelho ligado do outro lado. Piscando: está passando dados. Apagada com o cabo ligado: o cabo, a tomada ou a placa de rede do outro lado está com defeito. Muitos switches usam a cor para mostrar a velocidade, verde para 1 Gb/s e laranja para 100 Mb/s, mas confira na etiqueta da frente, porque cada fabricante usa um código.</p>
-    <h2>O loop</h2>
-    <figure data-il="loop"></figure>
-    <p>Um cabo ligando duas portas do mesmo switch, ou dois switches ligados entre si por dois caminhos, faz os dados darem voltas sem parar. A rede inteira fica lenta ou cai, e todas as luzes piscam juntas. Desconfie de loop quando alguém acabou de "arrumar os cabos" e tudo parou. Switches gerenciáveis detectam e bloqueiam isso. Nos simples, ache o cabo a mais.</p>
-    <h2>O roteador</h2>
-    <figure data-il="roteador"></figure>
-    <p>Além de ligar a rede à internet, o roteador entrega um endereço IP para cada aparelho que se conecta, pelo serviço chamado DHCP. É por isso que um computador que não acha o roteador fica com um endereço estranho, começando com 169.254. A <a href="#infra-4">próxima aula</a> mostra como ver isso no prompt de comando.</p>
-    <p>O botão de reset apaga a configuração inteira, incluindo a senha do Wi-Fi e o usuário que a operadora configurou. Antes de apertar, anote as configurações ou tenha os dados da operadora à mão.</p>
-    <div class="rodape-aula"><a href="#infra-2">Anterior: nobreak por dentro</a><a class="bt" href="#infra-4">Próxima: testes no prompt de comando</a></div>
+    <div class="rodape-aula" data-auto></div>
   </div>
 </article>
 <article data-rota="infra-4" class="aula" hidden>
@@ -810,37 +764,7 @@
     <p>Para ver quais aparelhos o computador já encontrou na rede, com o MAC de cada um:</p>
     <figure data-cmd="arp"></figure>
     <div class="seguranca"><strong>Resumo</strong>Mídia desconectada: cabo. Endereço 169.254: o roteador não respondeu. Ping no roteador falha: rede local. Ping no roteador funciona e no 8.8.8.8 não: operadora. Ping no 8.8.8.8 funciona e pelo nome não: DNS.</div>
-    <div class="rodape-aula"><a href="#infra-3">Anterior: switch, hub e roteador</a><a class="bt" href="#infra-5">Próxima: o rack e a sala técnica</a></div>
-  </div>
-</article>
-<article data-rota="infra-5" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde"></p>
-    <h1>O rack e a sala técnica</h1>
-    <p class="lead">Um rack organizado se mantém sozinho. Um rack bagunçado transforma uma troca de cabo de cinco minutos numa tarde inteira. Esta aula mostra como ele é medido, a ordem dos equipamentos e o que anotar.</p>
-    <figure data-il="rackU"></figure>
-    <h2>Medidas: 19 polegadas e U</h2>
-    <p>Todo rack tem a mesma largura útil, 19 polegadas, cerca de 48 cm, e por isso qualquer equipamento de rack serve em qualquer rack. A altura é contada em unidades, as U, de 4,45 cm cada. As colunas têm furos em grupos de três por U, e as porcas-gaiola encaixam neles para receber os parafusos.</p>
-    <p>Um rack de parede costuma ter de 6U a 12U, e um de piso de 24U a 44U. A profundidade também conta: confira se o nobreak e o switch cabem antes de comprar.</p>
-    <h2>Uma ordem que funciona</h2>
-    <p>De cima para baixo: ventilação, patch panel, organizador, switch, e de novo patch panel, organizador e switch se houver mais pontos. O roteador vai numa bandeja e o nobreak fica embaixo, por ser o mais pesado. Com cada patch panel logo acima do seu switch, os patch cords ficam curtos e retos.</p>
-    <h2>Etiquetas e uma planilha</h2>
-    <p>Cada porta do patch panel tem o número da tomada da sala. Uma planilha simples evita a caça ao ponto na próxima manutenção:</p>
-    <table class="tabela">
-      <thead><tr><th>Ponto</th><th>Sala</th><th>Porta do switch</th><th>O que está ligado</th></tr></thead>
-      <tbody>
-        <tr><td>07</td><td>Financeiro</td><td>SW1 porta 7</td><td>PC da Ana</td></tr>
-        <tr><td>08</td><td>Financeiro</td><td>SW1 porta 8</td><td>Impressora</td></tr>
-        <tr><td>15</td><td>Recepção</td><td>SW1 porta 15</td><td>Telefone IP</td></tr>
-        <tr><td>16</td><td>Recepção</td><td>livre</td><td></td></tr>
-      </tbody>
-    </table>
-    <h2>Patch cords</h2>
-    <p>Use o comprimento certo: sobra de cabo enrolada vira um ninho na frente do rack. Cores diferentes por tipo de uso, como azul para computadores, amarelo para câmeras e vermelho para os links entre equipamentos, ajudam a achar as coisas de longe.</p>
-    <h2>Ventilação e energia</h2>
-    <p>Switch e roteador esquentam. Rack fechado precisa de ventilador no teto, e a porta não pode ficar encostada na parede. Ligue tudo no nobreak por uma régua de tomadas de rack, e não use benjamim nem extensão doméstica.</p>
-    <div class="rodape-aula"><a href="#infra-4">Anterior: testes no prompt de comando</a><a class="bt" href="#infra-6">Próxima: crimpar e testar cabo</a></div>
+    <div class="rodape-aula" data-auto></div>
   </div>
 </article>
 <article data-rota="infra-6" class="aula" hidden>
@@ -871,7 +795,430 @@
     <p>As luzes de 1 a 8 acendem em sequência nas duas partes. Luz que não acende é fio sem contato: corte o conector e refaça. Luzes acendendo fora de ordem no remoto são fios trocados. A G é da blindagem e fica apagada em cabo comum (UTP). Para testar o cabo fixo de uma sala, ligue o principal no patch panel e o remoto na tomada da mesa.</p>
     <h2>Erros comuns</h2>
     <p>Capa do cabo fora do conector: a trava interna não segura nada e o primeiro puxão solta os fios. Fios curtos que não chegam ao fim do conector: o testador às vezes passa e o cabo falha depois. Destrançar demais os pares: a rede funciona, mas perde velocidade e aparecem erros. E conector de cabo sólido usado em cabo flexível, ou o contrário: os contatos não furam o fio direito.</p>
-    <div class="rodape-aula"><a href="#infra-5">Anterior: o rack e a sala técnica</a><a class="bt" href="#aulas">Voltar para a trilha</a></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+<article data-rota="infra-3" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Switch</h1>
+    <p class="lead">É a caixa cheia de portas que fica no rack. Todo cabo que vem das mesas termina, direta ou indiretamente, numa porta de switch. Quando um computador sozinho fica sem rede, o problema pode estar na porta dele. Quando todos ficam, quase sempre o switch está no caminho.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <h2>O que ele faz</h2>
+      <p>Cada aparelho de rede tem um endereço físico gravado na placa, o MAC. O switch anota numa tabela em qual porta viu cada MAC. Quando chega um pacote para um aparelho, ele consulta a tabela e entrega só naquela porta. Os outros computadores nem ficam sabendo.</p>
+      <figure data-il="hubSwitch"></figure>
+      <p>O hub, que veio antes, não tinha essa tabela e repetia tudo para todas as portas. Com dez computadores, cada um recebia o tráfego dos outros nove e a rede ficava lenta.</p>
+      <h2>As luzes</h2>
+      <figure data-il="switch"></figure>
+      <p>Luz acesa fixa: tem um aparelho ligado do outro lado do cabo. Piscando: está passando dados. Apagada com o cabo encaixado: o cabo, a tomada ou a placa de rede do outro lado está com defeito. Muitos switches usam a cor para a velocidade, verde para 1 Gb/s e laranja para 100 Mb/s, mas cada fabricante tem seu código. Confira na frente do aparelho.</p>
+      <h2>O loop</h2>
+      <figure data-il="loop"></figure>
+      <p>Um cabo ligando duas portas do mesmo switch, ou dois switches ligados por dois caminhos, faz os pacotes darem voltas sem parar. A rede inteira fica lenta ou cai, e todas as luzes piscam juntas. Desconfie de loop quando alguém acabou de "arrumar os cabos" e tudo parou.</p>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <h2>Os tipos que você vai encontrar</h2>
+      <table class="tabela">
+        <thead><tr><th></th><th>Não gerenciável</th><th>Gerenciável</th><th>Com PoE</th></tr></thead>
+        <tbody>
+          <tr><td>Configuração</td><td>Nenhuma: liga e funciona</td><td>Página web ou linha de comando</td><td>Pode ser dos dois tipos</td></tr>
+          <tr><td>VLAN</td><td>Não</td><td>Sim</td><td>Se for gerenciável</td></tr>
+          <tr><td>Bloqueia loop</td><td>Alguns modelos novos</td><td>Sim, com STP</td><td>Se for gerenciável</td></tr>
+          <tr><td>Onde aparece</td><td>Casa, sala pequena</td><td>Empresa</td><td>Câmeras, APs, telefones IP</td></tr>
+        </tbody>
+      </table>
+      <p>Na caixa, o gerenciável às vezes aparece como "smart" ou "L2". O "L3" também faz roteamento entre VLANs, coisa que normalmente fica com o roteador.</p>
+      <h2>Velocidade e portas</h2>
+      <dl class="variacoes">
+        <dt>100 Mb/s</dt><dd>Fast Ethernet. Só serve para impressora e telefone. Para computador, já está ultrapassado.</dd>
+        <dt>1 Gb/s</dt><dd>Gigabit. O padrão de hoje em qualquer escritório.</dd>
+        <dt>2,5 e 10 Gb/s</dt><dd>Aparecem nas portas de ligação entre switches, no servidor e nos access points mais novos.</dd>
+        <dt>SFP</dt><dd>Porta sem conector fixo, onde encaixa um módulo de fibra ou de cabo. É como os switches de andares diferentes se ligam por fibra.</dd>
+        <dt>Uplink</dt><dd>A porta que liga o switch ao roteador ou a outro switch. Em muitos modelos é qualquer porta. Em outros vem marcada.</dd>
+      </dl>
+      <h2>Hub, switch e roteador</h2>
+      <p>O hub repete tudo e não se fabrica mais. O switch entrega cada pacote na porta certa dentro da mesma rede. O roteador liga redes diferentes, como a do escritório e a internet. A <a href="#infra-roteador">aula do roteador</a> mostra a parte dele.</p>
+    </div></section>
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details><summary>Posso ligar um switch em outro?</summary><p>Pode, é assim que a rede cresce. Use um cabo só entre os dois. Dois cabos entre os mesmos switches formam um loop, a não ser que eles sejam gerenciáveis e estejam configurados para isso.</p></details>
+      <details><summary>Um switch de 1 Gb/s deixa a internet mais rápida?</summary><p>Não. A internet continua limitada pelo plano da operadora. O que fica mais rápido é a cópia de arquivos entre computadores e o acesso ao servidor da própria empresa.</p></details>
+      <details><summary>Qualquer porta serve para ligar no roteador?</summary><p>Na maioria dos switches, sim. As placas de hoje detectam sozinhas o tipo de cabo. Só confira se não há uma porta marcada como uplink ou de console.</p></details>
+      <details><summary>O switch precisa de IP?</summary><p>O não gerenciável não tem IP nenhum. O gerenciável tem um IP só para a página de configuração, que não interfere no funcionamento das portas.</p></details>
+      <details><summary>A luz da porta está laranja. É defeito?</summary><p>Em muitos modelos, laranja quer dizer que a porta negociou 100 Mb/s em vez de 1 Gb/s. As causas mais comuns são cabo mal crimpado com um par sem contato, cabo muito longo ou placa de rede antiga.</p></details>
+      <details><summary>Posso ligar um switch PoE em qualquer computador?</summary><p>Pode. O PoE de verdade só manda energia quando reconhece um aparelho que pede. O perigo está nos injetores "PoE passivo" baratos, que mandam tensão sempre e podem queimar uma placa de rede.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>Núcleo e acesso</h2>
+      <p>Numa empresa com mais de um andar, um switch maior fica na sala técnica, o núcleo (core), e liga os switches de cada andar, os de acesso, geralmente por fibra. Os computadores ficam nos de acesso. Assim um problema num andar não derruba os outros.</p>
+      <h2>O que se configura</h2>
+      <ul>
+        <li>VLANs, para separar setores e visitantes. Veja a <a href="#infra-vlan">aula de VLAN</a>, com a tela de configuração simulada.</li>
+        <li>Proteção contra loop (STP), que desliga uma porta quando detecta o laço.</li>
+        <li>Orçamento de PoE: a soma do que câmeras e APs puxam não pode passar do total que a fonte do switch entrega.</li>
+        <li>Descrição de cada porta com o número do ponto, para quem vier depois.</li>
+      </ul>
+      <p>Antes de mexer num switch gerenciável de produção, salve a configuração atual num arquivo. Uma VLAN errada numa porta de ligação derruba um andar inteiro.</p>
+    </div></section>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-roteador" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Roteador</h1>
+    <p class="lead">Muita gente chama de roteador a caixinha da operadora, o Wi-Fi e até o switch. Ele faz uma coisa específica: liga a rede do escritório a outra rede, quase sempre a internet, e organiza os endereços de quem está do lado de dentro.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <h2>A rede pequena completa</h2>
+      <figure data-il="redeCasa"></figure>
+      <p>A operadora entrega a internet por fibra até a ONU, ou por cabo até um modem. O roteador liga a porta WAN nesse aparelho e cria a rede interna nas portas LAN. Como ele tem poucas portas, um switch multiplica as portas para os computadores, e um access point leva a rede para o Wi-Fi.</p>
+      <h2>O que ele faz o tempo todo</h2>
+      <dl class="variacoes">
+        <dt>DHCP</dt><dd>Entrega um endereço IP para cada aparelho que se conecta. Computador que não recebe endereço fica com um que começa com 169.254.</dd>
+        <dt>Gateway</dt><dd>É a porta de saída da rede. Todo computador tem o IP do roteador anotado como gateway padrão.</dd>
+        <dt>NAT</dt><dd>A operadora dá um endereço só. O roteador faz todos os aparelhos de dentro saírem para a internet por esse único endereço e devolve cada resposta para quem pediu.</dd>
+        <dt>DNS</dt><dd>Repassa as consultas de nome, como "google.com", para o servidor DNS da operadora ou outro configurado.</dd>
+      </dl>
+      <figure data-il="roteador"></figure>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <dl class="variacoes">
+        <dt>Roteador com Wi-Fi</dt><dd>O de casa e de escritório pequeno: roteador, switch de quatro portas e access point na mesma caixa.</dd>
+        <dt>ONU com roteador</dt><dd>Muitas operadoras entregam a ONU já roteando. Quando a empresa usa um roteador próprio, a ONU costuma ir para o modo bridge, para não ficar com dois roteadores em sequência.</dd>
+        <dt>Roteador corporativo ou firewall</dt><dd>Sem Wi-Fi, com várias WANs, regras de bloqueio, VPN para quem trabalha de fora e relatórios. Fica no rack.</dd>
+        <dt>Mesh</dt><dd>Vários aparelhos que formam um Wi-Fi só pela casa. Um deles é o roteador e os outros funcionam como access points.</dd>
+      </dl>
+      <p>Roteador liga redes diferentes. Switch distribui dentro da mesma rede. Access point leva a rede para o Wi-Fi. Numa caixa de casa, os três estão juntos, e por isso a confusão.</p>
+    </div></section>
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details><summary>Qual é o IP do roteador?</summary><p>É o gateway padrão que aparece no <code>ipconfig</code>. Os mais comuns são 192.168.0.1 e 192.168.1.1. Digite esse número no navegador para abrir a página de configuração.</p></details>
+      <details><summary>Posso apertar o reset?</summary><p>Só se tiver os dados de acesso da operadora e a senha do Wi-Fi anotados. O reset apaga tudo, inclusive o usuário que a operadora configurou para a internet funcionar.</p></details>
+      <details><summary>Ligar dois roteadores um atrás do outro tem problema?</summary><p>Funciona, mas cria duas camadas de NAT. Câmeras, VPN e jogos online costumam dar problema. Prefira deixar um deles em modo bridge ou como access point.</p></details>
+      <details><summary>A internet cai todo dia e volta quando reinicio o roteador.</summary><p>Pode ser aquecimento, firmware antigo ou aparelho no fim da vida. Veja se ele está abafado, atualize o firmware e, se continuar, troque. Reiniciar todo dia não é solução.</p></details>
+      <details><summary>Por que a impressora muda de IP?</summary><p>Porque o DHCP entrega endereços emprestados. Crie uma reserva no roteador, amarrando o MAC da impressora a um IP fixo, e os computadores param de perder a impressora.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>O roteador vira firewall</h2>
+      <p>Em empresa, o roteador de casa dá lugar a um firewall no rack. Ele recebe dois links de operadoras diferentes e troca sozinho quando um cai. Também libera ou bloqueia sites e serviços e cria a VPN para quem trabalha de fora.</p>
+      <h2>Um gateway por VLAN</h2>
+      <p>Cada VLAN é uma rede separada, com sua faixa de IPs. O firewall tem um endereço em cada uma e decide quem pode falar com quem. O financeiro chega no servidor de arquivos, e a rede de visitantes só chega na internet. A <a href="#infra-vlan">aula de VLAN</a> mostra isso funcionando.</p>
+      <h2>Documentação</h2>
+      <p>Anote a faixa de IPs de cada rede, as reservas de DHCP (impressoras, câmeras, relógio de ponto) e o contato do suporte de cada operadora, com o número do contrato.</p>
+    </div></section>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-ap" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Access point</h1>
+    <p class="lead">O access point, ou AP, é o aparelho que leva a rede cabeada para o Wi-Fi. Em casa ele vem dentro do roteador. Em escritório, fica separado, preso no teto, ligado por um cabo de rede que também leva a energia.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona e 3D"><div class="txt">
+      <h2>Cobertura em 3D</h2>
+      <p>Um AP de teto numa sala de 12 por 8 metros. A área de 2,4 GHz vai mais longe e atravessa melhor as paredes. A de 5 GHz é menor e mais rápida.</p>
+    </div>
+      <div class="lab" id="lab-ap">
+        <div class="lab-topo"><span class="n">Rede · access point</span><span class="t">Sala com um AP de teto</span>
+          <div class="ctl"><button type="button" class="bt claro peq" data-ap="24" aria-pressed="true">2,4 GHz</button><button type="button" class="bt claro peq" data-ap="5" aria-pressed="true">5 GHz</button><button type="button" class="bt claro peq" data-vista="c-ap">Vista inicial</button></div></div>
+        <div class="lab-cena"><div class="cena-host" data-cena="c-ap" tabindex="0" role="img" aria-label="Sala de escritório em 3D com um access point no teto e as áreas de cobertura de 2,4 e 5 GHz. Arraste ou use as setas para girar."></div><span class="girar">Arraste para girar</span></div>
+      </div>
+      <div class="txt">
+      <h2>O aparelho</h2>
+      <figure data-il="apPartes"></figure>
+      <p>Por dentro tem um rádio para cada faixa e as antenas, escondidas na tampa. Atrás fica uma porta de rede só. Por ela chegam os dados e, com PoE, a energia. Por isso não precisa de tomada no teto.</p>
+      <h2>2,4 e 5 GHz</h2>
+      <table class="tabela">
+        <thead><tr><th></th><th>2,4 GHz</th><th>5 GHz</th></tr></thead>
+        <tbody>
+          <tr><td>Alcance</td><td>Maior, atravessa paredes</td><td>Menor, perde força nas paredes</td></tr>
+          <tr><td>Velocidade</td><td>Menor</td><td>Maior</td></tr>
+          <tr><td>Canais livres</td><td>3: o 1, o 6 e o 11</td><td>Muitos</td></tr>
+          <tr><td>Interferência</td><td>Muita: vizinhos, micro-ondas, Bluetooth</td><td>Pouca</td></tr>
+        </tbody>
+      </table>
+      <p>Os aparelhos de hoje escolhem sozinhos a faixa melhor quando as duas têm o mesmo nome de rede (SSID).</p>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <dl class="variacoes">
+        <dt>AP de teto</dt><dd>Redondo ou quadrado, espalha o sinal para baixo e para os lados. O mais comum em escritório.</dd>
+        <dt>AP de parede</dt><dd>Fica no lugar de uma tomada de rede, com algumas portas embaixo. Bom para quarto de hotel e sala pequena.</dd>
+        <dt>AP externo</dt><dd>Vedado contra chuva, para pátio, galpão e estacionamento.</dd>
+        <dt>Roteador com Wi-Fi</dt><dd>Faz o papel de AP, mas também é roteador. Dois deles numa rede geram duas redes, a não ser que um seja configurado como AP.</dd>
+        <dt>Repetidor</dt><dd>Pega o sinal pelo ar e repete. Fácil de instalar, mas corta a velocidade pela metade. Só use quando não dá para passar cabo.</dd>
+        <dt>Mesh</dt><dd>Vários aparelhos que se coordenam. Funciona melhor quando eles se ligam por cabo.</dd>
+      </dl>
+      <h2>As gerações de Wi-Fi</h2>
+      <p>Wi-Fi 5 (802.11ac) ainda é muito comum. Wi-Fi 6 (802.11ax) aguenta mais aparelhos ao mesmo tempo, que é o que importa num escritório cheio. Wi-Fi 6E e 7 usam também a faixa de 6 GHz.</p>
+      <h2>PoE: quanto cada AP puxa</h2>
+      <p>O padrão 802.3af entrega até 15,4 W por porta, o 802.3at (PoE+) até 30 W e o 802.3bt até 60 ou 90 W. Um AP Wi-Fi 6 de teto costuma pedir PoE+. Confira na etiqueta antes de escolher o switch.</p>
+    </div></section>
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details><summary>Colocar a potência no máximo melhora o Wi-Fi?</summary><p>Quase nunca. O celular ouve o AP de longe, mas o AP não ouve o celular, que tem um rádio fraco. A conexão fica instável. Mais APs com potência média funcionam melhor que um no máximo.</p></details>
+      <details><summary>Quantas pessoas um AP aguenta?</summary><p>Depende do modelo e do uso. Uma conta prática para escritório é um AP para cada 20 a 30 pessoas, e um por sala fechada com paredes grossas.</p></details>
+      <details><summary>Por que o Wi-Fi cai num canto da sala?</summary><p>Pode ser distância, parede, armário de metal, ou dois APs no mesmo canal. Use um aplicativo de análise de Wi-Fi no celular para ver o sinal e os canais em uso.</p></details>
+      <details><summary>Qual canal usar no 2,4 GHz?</summary><p>O 1, o 6 ou o 11, que não se sobrepõem. APs vizinhos em canais diferentes entre esses três.</p></details>
+      <details><summary>Posso usar o mesmo nome de rede em todos os APs?</summary><p>Deve. Com o mesmo SSID e a mesma senha, o aparelho passa de um AP para outro enquanto a pessoa anda, o roaming. Com nomes diferentes, ele fica preso no primeiro até o sinal acabar.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>Controladora</h2>
+      <p>Com mais de dois ou três APs, eles passam a ser configurados juntos por uma controladora, que pode ser um aparelho, um programa num servidor ou um serviço na nuvem do fabricante. Você cria a rede uma vez e ela vale para todos os APs. A controladora também escolhe os canais e a potência de cada um.</p>
+      <h2>Uma rede Wi-Fi para cada VLAN</h2>
+      <p>O AP pode transmitir várias redes ao mesmo tempo. A rede "Empresa" cai na VLAN dos funcionários, e a "Visitantes" numa VLAN separada que só chega na internet. Para isso, a porta do switch onde o AP está precisa levar as duas VLANs, em modo trunk. A <a href="#infra-vlan">aula de VLAN</a> mostra a configuração.</p>
+      <h2>Antes de instalar</h2>
+      <ul>
+        <li>Passe um cabo para cada AP até o rack. Nada de repetidor em escritório.</li>
+        <li>Prefira o centro da sala, no teto, longe de armários de metal.</li>
+        <li>Confira o orçamento de PoE do switch.</li>
+        <li>Depois de instalar, ande pela sala com o celular medindo o sinal.</li>
+      </ul>
+    </div></section>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-patch" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Patch panel e tomada de rede</h1>
+    <p class="lead">São as duas pontas do cabo fixo, o que corre pela parede. Nenhum dos dois tem eletrônica: são só conexões. Mesmo assim, boa parte dos pontos sem rede de um escritório se resolve aqui.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <figure data-il="patchpanel"></figure>
+      <p>O cabo fixo sai da tomada da sala, passa pela eletrocalha e chega atrás do patch panel. Ali cada um dos oito fios é empurrado numa fenda com a ferramenta de inserção (punch down), que corta a sobra e faz o contato sem descascar. Na frente fica uma porta RJ45 para cada cabo.</p>
+      <p>Do patch panel até o switch vai um patch cord curto. Assim, trocar um computador de porta é só mudar um patch cord, sem mexer no cabo da parede.</p>
+      <figure data-il="tomada"></figure>
+      <p>Na sala, o cabo termina num keystone, o conector fêmea, encaixado num espelho igual ao de tomada de energia. O número da tomada é o mesmo da porta do patch panel.</p>
+      <figure data-il="caminho"></figure>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <dl class="variacoes">
+        <dt>Cat5e, Cat6, Cat6A</dt><dd>O patch panel, os keystones e o cabo precisam ser da mesma categoria. Um componente Cat5e numa instalação Cat6 limita tudo ao Cat5e.</dd>
+        <dt>24 ou 48 portas</dt><dd>O de 24 ocupa 1U do rack, o de 48 ocupa 2U.</dd>
+        <dt>Fixo ou modular</dt><dd>No fixo, as portas fazem parte do painel. No modular (descarregado), você encaixa keystones, e pode misturar rede, telefone e fibra.</dd>
+        <dt>Blindado</dt><dd>Para cabo blindado (FTP ou STP), com aterramento no rack. Em escritório comum, o não blindado (UTP) é o normal.</dd>
+      </dl>
+    </div></section>
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details><summary>Precisa mesmo de patch panel? Não dá para ligar o cabo da parede direto no switch?</summary><p>Dá, crimpando um conector no cabo fixo, mas o fio sólido da parede não aguenta ficar sendo dobrado e trocado de porta. Com o tempo um fio parte lá dentro. O patch panel protege o cabo fixo e deixa o rack organizado.</p></details>
+      <details><summary>Posso crimpar conector comum em cabo sólido?</summary><p>Existe conector próprio para fio sólido. O comum, feito para fio flexível, costuma dar mau contato no sólido.</p></details>
+      <details><summary>A tomada não tem número. Como acho a porta?</summary><p>Ligue a parte remota do testador na tomada e procure no patch panel com a principal, porta por porta. Ou use um gerador de tom, que apita na porta certa. Depois, etiquete as duas pontas.</p></details>
+      <details><summary>Qual a ordem das cores atrás do patch panel?</summary><p>A etiqueta de cores impressa do lado das fendas mostra o T568A e o T568B. Use o mesmo padrão da tomada. Aqui no site usamos o T568A.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>Certificação</h2>
+      <p>Numa instalação nova, a empresa que passou os cabos deve entregar um relatório de certificação: cada ponto testado com um aparelho que mede comprimento, perdas e interferência. O testador de luzes só diz se os fios chegaram.</p>
+      <h2>Etiquetas e planilha</h2>
+      <p>Mesmo número nas duas pontas do cabo, no espelho e no patch panel, e uma planilha ligando ponto, sala, porta do switch e o que está ligado. A <a href="#infra-5">aula do rack</a> tem um modelo.</p>
+    </div></section>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-2" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Nobreak</h1>
+    <p class="lead">Parece uma caixa preta com tomadas, mas por dentro tem só três partes: bateria, carregador e inversor. Entender cada uma, e saber ler VA e W na etiqueta, é o que separa comprar o modelo certo de comprar um que desarma na primeira queda de luz.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <figure data-il="nobreakDentro"></figure>
+      <h2>As três partes</h2>
+      <p>A bateria guarda a energia. Nos nobreaks de escritório ela é selada, de chumbo-ácido, quase sempre de 12 V e 7 Ah, a mesma de alarme e cerca elétrica. Modelos maiores usam duas ou mais em série.</p>
+      <p>O carregador mantém a bateria cheia enquanto há energia na tomada. O inversor faz o caminho contrário: pega os 12 V contínuos da bateria e transforma em 127 V ou 220 V alternados. É ele que entra em ação quando a luz cai.</p>
+      <h2>A forma da onda</h2>
+      <figure data-il="onda"></figure>
+      <p>Na etiqueta aparece "senoidal pura" ou "senoidal aproximada" (às vezes "PWM" ou "semi-senoidal"). Computador comum funciona com as duas. Algumas fontes com PFC ativo desligam ou fazem barulho com a onda aproximada. Se isso acontecer, o problema é a combinação, não a fonte.</p>
+      <h2>Trocar a bateria</h2>
+      <p>A bateria dura de dois a quatro anos. Os sinais de que acabou: o nobreak desliga assim que a luz cai, o teste pelo botão falha, ou a luz de bateria fica acesa mesmo depois de horas na tomada.</p>
+      <ol data-passos="bateria"></ol>
+      <div class="seguranca"><strong>Cuidado com os terminais</strong>A bateria de 12 V não dá choque, mas fecha um curto enorme se a chave de fenda encostar nos dois polos ao mesmo tempo. Solte primeiro o negativo. Bateria velha vai para descarte em loja que recebe, nunca no lixo comum.</div>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <h2>Offline, interativo e online</h2>
+      <figure data-il="nobreakTipos"></figure>
+      <table class="tabela">
+        <thead><tr><th></th><th>Offline</th><th>Interativo</th><th>Online (dupla conversão)</th></tr></thead>
+        <tbody>
+          <tr><td>Com a luz boa</td><td>A tomada passa direto</td><td>Um regulador corrige a tensão</td><td>Tudo passa pela bateria e pelo inversor</td></tr>
+          <tr><td>Quando a luz cai</td><td>Um relé troca para a bateria</td><td>Um relé troca para a bateria</td><td>Nada muda: já estava no inversor</td></tr>
+          <tr><td>Onda</td><td>Quase sempre aproximada</td><td>Aproximada ou pura</td><td>Pura</td></tr>
+          <tr><td>Onde usar</td><td>PC de casa</td><td>Escritório</td><td>Servidor, rack, equipamento sensível</td></tr>
+        </tbody>
+      </table>
+      <h2>Nobreak de servidor</h2>
+      <figure data-il="nobreakServidor"></figure>
+      <p>O de rack tem formato de gaveta, de 1U a 3U, e quase sempre é online com onda pura. Aceita módulos de bateria externos para aumentar a autonomia. Ele tem porta USB ou placa de rede (SNMP) para avisar o servidor quando a bateria está acabando. Um programa no servidor recebe o aviso e desliga tudo com segurança antes de a bateria zerar.</p>
+    </div></section>
+    <section data-aba="Qual comprar"><div class="txt">
+      <h2>VA, W e fator de potência</h2>
+      <figure data-il="vaW"></figure>
+      <p>A etiqueta mostra duas potências. O W (watt) é a potência que o aparelho realmente usa para trabalhar. O VA (volt-ampère) é a tensão vezes a corrente que circula no fio. Eles diferem porque fontes de computador e motores puxam corrente fora do ritmo da tensão, e parte dessa corrente vai e volta sem virar trabalho.</p>
+      <p>O fator de potência (FP) é a relação entre os dois: <b>W = VA × FP</b>. Um nobreak de 1200 VA com FP 0,5 entrega no máximo 600 W. kVA é só o VA dividido por mil: 3 kVA são 3000 VA.</p>
+      <p>Os dois limites valem ao mesmo tempo. Para escolher, a conta que importa é em W, porque é o número que costuma estourar primeiro em nobreak barato.</p>
+      <h2>Calculadora</h2>
+      <div class="calc" id="calc-nobreak">
+        <div class="calc-itens"></div>
+        <label>Fator de potência do nobreak <small>o W da etiqueta dividido pelo VA</small>
+          <select id="cn-fp"><option value="0.5">0,5: o mais comum nos de escritório</option><option value="0.6">0,6</option><option value="0.7">0,7</option><option value="0.9">0,9: online e de servidor</option></select></label>
+        <label>Baterias de 12 V 7 Ah dentro <small>para estimar a autonomia</small><input type="number" id="cn-bat" min="1" max="8" value="1"></label>
+        <div class="calc-res" aria-live="polite"></div>
+      </div>
+      <p>A conta soma o consumo médio, põe 30% de folga e converte para VA pelo fator de potência do nobreak. A autonomia é uma estimativa: bateria de chumbo rende menos quando a carga é alta, e uma bateria velha rende bem menos.</p>
+    </div></section>
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details><summary>Posso ligar a impressora laser no nobreak?</summary><p>Não. O aquecedor dela puxa centenas de watts ao imprimir e o nobreak desarma ou desgasta a bateria. Ligue na tomada comum ou num filtro de linha. A jato de tinta pode ir no nobreak.</p></details>
+      <details><summary>Preciso de estabilizador junto com o nobreak?</summary><p>Não. O interativo e o online já corrigem a tensão. Estabilizador antes do nobreak pode até atrapalhar, e as fontes de computador de hoje aceitam variação de tensão sem problema.</p></details>
+      <details><summary>Quanto tempo ele segura?</summary><p>Um nobreak pequeno com um PC segura poucos minutos. Ele serve para salvar o trabalho e desligar, ou atravessar uma piscada. Para horas sem luz, só gerador ou banco de baterias grande.</p></details>
+      <details><summary>Ele fica apitando. O que é?</summary><p>Apito a cada poucos segundos: está na bateria, a luz caiu ou a tensão da tomada está fora da faixa. Apito contínuo: sobrecarga ou bateria no fim. Veja o manual, porque cada fabricante usa um código.</p></details>
+      <details><summary>A bateria inchou. Posso continuar usando?</summary><p>Não. Desligue o nobreak e troque a bateria. Bateria inchada costuma ser carregador com defeito ou calor, e pode vazar.</p></details>
+      <details><summary>Posso ligar um filtro de linha na saída do nobreak?</summary><p>Os fabricantes desaconselham, porque fica fácil passar do limite de potência ligando coisas a mais. Se faltar tomada, use um nobreak maior ou uma régua própria indicada pelo fabricante.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>Um nobreak para o rack</h2>
+      <p>O rack recebe um nobreak online de rack, que alimenta switches, firewall, servidor e gravador de câmeras. Os computadores das mesas ficam com nobreaks pequenos ou sem nobreak, conforme o trabalho.</p>
+      <h2>O que se configura e se acompanha</h2>
+      <ul>
+        <li>Desligamento automático do servidor pela porta USB ou pela placa de rede.</li>
+        <li>Alerta por e-mail quando a luz cai e quando a bateria passa de um limite.</li>
+        <li>Teste de bateria agendado e troca planejada a cada dois ou três anos, antes de falhar.</li>
+        <li>Carga sempre abaixo de uns 70% da capacidade, para sobrar autonomia.</li>
+      </ul>
+      <h2>Gerador e bypass</h2>
+      <p>Empresas que não podem parar têm gerador. O nobreak segura os segundos até o gerador entrar. Os nobreaks maiores têm chave de bypass, que liga a carga direto na rede para trocar a bateria sem desligar nada.</p>
+    </div></section>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-5" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Rack, servidor e sala técnica</h1>
+    <p class="lead">Um rack organizado se mantém sozinho. Um rack bagunçado transforma uma troca de cabo de cinco minutos numa tarde inteira. Aqui estão as medidas, a ordem dos equipamentos, o servidor e o que a sala em volta precisa ter.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <figure data-il="rackU"></figure>
+      <h2>Medidas: 19 polegadas e U</h2>
+      <p>Todo rack tem a mesma largura útil, 19 polegadas, cerca de 48 cm, e por isso qualquer equipamento de rack serve em qualquer rack. A altura é contada em U, de 4,45 cm cada. As colunas têm furos em grupos de três por U, e as porcas-gaiola encaixam neles para receber os parafusos.</p>
+      <h2>Uma ordem que funciona</h2>
+      <p>De cima para baixo: ventilação, patch panel, organizador, switch, e de novo patch panel, organizador e switch se houver mais pontos. O roteador vai numa bandeja, o servidor no meio, e o nobreak embaixo, por ser o mais pesado. Com cada patch panel logo acima do seu switch, os patch cords ficam curtos e retos.</p>
+      <h2>Etiquetas e uma planilha</h2>
+      <table class="tabela">
+        <thead><tr><th>Ponto</th><th>Sala</th><th>Porta do switch</th><th>O que está ligado</th></tr></thead>
+        <tbody>
+          <tr><td>07</td><td>Financeiro</td><td>SW1 porta 7</td><td>PC da Ana</td></tr>
+          <tr><td>08</td><td>Financeiro</td><td>SW1 porta 8</td><td>Impressora</td></tr>
+          <tr><td>15</td><td>Recepção</td><td>SW1 porta 15</td><td>Telefone IP</td></tr>
+          <tr><td>16</td><td>Recepção</td><td>livre</td><td></td></tr>
+        </tbody>
+      </table>
+      <h2>Patch cords</h2>
+      <p>Use o comprimento certo: sobra enrolada vira um ninho na frente do rack. Cores por tipo de uso, como azul para computadores, amarelo para câmeras e vermelho para ligações entre equipamentos, ajudam a achar as coisas de longe.</p>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <dl class="variacoes">
+        <dt>Rack de parede</dt><dd>De 4U a 12U, preso na parede. Serve para escritório pequeno: um patch panel, um switch, o roteador e um nobreak pequeno.</dd>
+        <dt>Rack de piso</dt><dd>De 24U a 44U, com rodinhas ou pés. É o da sala técnica, com servidor e nobreak de rack.</dd>
+        <dt>Aberto ou fechado</dt><dd>O aberto é só a estrutura e ventila melhor. O fechado tem porta com chave e laterais, e precisa de ventilador.</dd>
+        <dt>Profundidade</dt><dd>Servidor e nobreak de rack são fundos, de 60 cm para cima. Confira antes de comprar o rack.</dd>
+      </dl>
+      <h2>Servidor de torre e de rack</h2>
+      <p>O de torre parece um computador grande e fica no chão. O de rack é achatado, de 1U ou 2U, desliza em trilhos e tem duas fontes, discos que trocam com ele ligado e uma porta de gerenciamento para ligar e ver a tela pela rede. Os dois fazem o mesmo trabalho: guardar arquivos, rodar o sistema da empresa, controlar os usuários.</p>
+    </div></section>
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details><summary>O rack precisa de aterramento?</summary><p>Sim. O rack e o nobreak devem estar ligados ao terra da instalação elétrica. Sem isso, cabo blindado e proteção contra surto não funcionam direito.</p></details>
+      <details><summary>Posso deixar o rack fechado sem ventilador?</summary><p>Não com switch PoE ou servidor dentro. A temperatura sobe e os equipamentos travam ou estragam antes do tempo.</p></details>
+      <details><summary>Quantos U eu preciso?</summary><p>Some 1U por patch panel de 24 portas, 1U por organizador, 1U por switch, uma bandeja para o roteador, de 1U a 3U para o nobreak, e sobre ao menos 30% livres para crescer. A <a href="#infra-planejar">aula de planejar a rede</a> faz essa conta.</p></details>
+      <details><summary>Posso usar benjamim ou extensão comum no rack?</summary><p>Não. Use régua de tomadas de rack, ligada no nobreak.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>A sala técnica</h2>
+      <ul>
+        <li>Temperatura entre 18 °C e 27 °C, com ar-condicionado que não desligue à noite e, de preferência, um segundo aparelho de reserva.</li>
+        <li>Acesso com chave, só para quem cuida da TI.</li>
+        <li>Sem janela batendo sol, sem cano de água passando no teto.</li>
+        <li>Tomadas exclusivas, com o rack aterrado e o nobreak de rack alimentando tudo.</li>
+      </ul>
+      <h2>O servidor</h2>
+      <p>Backup em outro lugar, fora da sala e de preferência fora do prédio. Discos em RAID protegem contra um disco que morre, mas não contra arquivo apagado, vírus ou incêndio. Teste a restauração de vez em quando: backup que nunca foi restaurado não foi testado.</p>
+    </div></section>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-vlan" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>VLANs: uma rede separada para cada setor</h1>
+    <p class="lead">Numa empresa, o financeiro, o RH, as câmeras e os visitantes do Wi-Fi não deveriam estar na mesma rede. Comprar um switch para cada setor sairia caro. A VLAN divide um switch só em várias redes separadas.</p>
+    <h2>A ideia</h2>
+    <figure data-il="vlanSwitch"></figure>
+    <p>Cada porta do switch recebe um número de VLAN, de 1 a 4094. Aparelhos em portas da mesma VLAN se falam como se estivessem num switch só deles. Entre VLANs diferentes, nada passa, a não ser que um roteador ou firewall deixe.</p>
+    <h2>Porta access e porta trunk</h2>
+    <figure data-il="trunk"></figure>
+    <p>A porta access pertence a uma VLAN só. É onde ficam computadores, impressoras e câmeras, que nem sabem que VLAN existe. A porta trunk leva várias VLANs no mesmo cabo, e cada pacote vai com uma etiqueta (o padrão 802.1Q) dizendo de qual VLAN ele é. Trunk liga switch com switch, switch com firewall e switch com access point.</p>
+    <h2>VLAN no access point</h2>
+    <p>O AP transmite uma rede Wi-Fi para cada VLAN: "Empresa" na VLAN 10 e "Visitantes" na 30, por exemplo. A porta do switch onde ele está precisa ser trunk com as duas. Se ela ficar como access da VLAN 10, a rede de visitantes aparece no celular mas não entrega endereço nenhum.</p>
+    <h2>Configure você</h2>
+    <p>Uma tela no estilo dos switches gerenciáveis. Mude o modo e a VLAN das portas e veja quem consegue falar com quem.</p>
+  </div>
+  <div class="sim-vlan" id="sim-vlan"></div>
+  <div class="txt">
+    <h2>Como as VLANs se falam</h2>
+    <p>Cada VLAN é uma rede com sua faixa de IPs, por exemplo 192.168.10.0 para a 10 e 192.168.20.0 para a 20. O firewall tem um endereço em cada uma e é o gateway delas. Ele decide: o RH chega no servidor de arquivos, os visitantes só chegam na internet, as câmeras só falam com o gravador.</p>
+    <h2>Dúvidas comuns</h2>
+    <details><summary>A VLAN 1 serve para quê?</summary><p>É a que vem configurada de fábrica em todas as portas. Boa prática: não usar a VLAN 1 para nada, e criar VLANs próprias.</p></details>
+    <details><summary>Preciso configurar VLAN no computador?</summary><p>Não. Em porta access, quem coloca o computador na VLAN é o switch. O computador só recebe o IP da faixa daquela VLAN.</p></details>
+    <details><summary>Mudei a porta de VLAN e o computador ficou sem rede.</summary><p>Ele ainda está com o IP da rede antiga. Desligue e ligue o cabo, ou rode <code>ipconfig /renew</code>, para ele pedir um endereço novo.</p></details>
+    <details><summary>VLAN deixa a rede mais rápida?</summary><p>Não diretamente. Ela organiza e protege. A rede melhora porque cada setor deixa de receber o tráfego de difusão dos outros.</p></details>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="infra-planejar" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Planejar a rede de um escritório</h1>
+    <p class="lead">Antes de comprar qualquer coisa, conte os aparelhos. Dessa contagem saem o número de pontos, o switch, o patch panel, o tamanho do rack e o nobreak. Preencha com um escritório que você conhece.</p>
+  </div>
+  <div class="calc calc-plan" id="calc-plan">
+    <div class="campos">
+      <label>Computadores <input type="number" min="0" max="500" value="15" data-p="pcs"></label>
+      <label>Impressoras <input type="number" min="0" max="50" value="2" data-p="impressoras"></label>
+      <label>Câmeras <small>PoE</small><input type="number" min="0" max="100" value="4" data-p="cameras"></label>
+      <label>Access points <small>PoE</small><input type="number" min="0" max="50" value="2" data-p="aps"></label>
+      <label>Telefones IP <small>PoE</small><input type="number" min="0" max="200" value="0" data-p="telefones"></label>
+    </div>
+    <div class="calc-res plan-res" aria-live="polite"></div>
+  </div>
+  <div class="txt">
+    <h2>De onde vem cada número</h2>
+    <ul>
+      <li><b>Pontos:</b> um por aparelho com cabo, mais 20% de reserva. Passar cabo depois custa muito mais que passar a mais agora.</li>
+      <li><b>Switch:</b> uma porta por ponto e mais uma para o roteador. Com câmeras, APs ou telefones, ele precisa ser PoE.</li>
+      <li><b>Patch panel:</b> um de 24 portas para cada 24 pontos.</li>
+      <li><b>Rack:</b> patch panels, um organizador para cada um, switches, bandeja do roteador, nobreak e sobra.</li>
+      <li><b>Nobreak do rack:</b> o consumo dos switches, do PoE e do roteador, com fator de potência 0,7 e 30% de folga.</li>
+    </ul>
+    <p>É um ponto de partida. Uma instalação real ainda considera a distância de cada sala até o rack (o cabo vai até 90 metros), as VLANs de cada setor e a planta do prédio.</p>
+    <div class="rodape-aula" data-auto></div>
   </div>
 </article>
 <article data-rota="note-1" class="aula" hidden>
@@ -1097,38 +1444,62 @@
 <section data-rota="glossario" class="aula" hidden>
   <div class="txt">
     <h1>Glossário</h1>
-    <p class="lead">Os termos que aparecem nas aulas, em ordem alfabética.</p>
-    <dl class="glo">
-      <dt>Ampère (A)</dt><dd>Unidade de corrente. 1 A = 1000 mA.</dd>
-      <dt>Ânodo</dt><dd>Terminal positivo do diodo ou do LED. No LED, a perna mais comprida.</dd>
-      <dt>Cátodo</dt><dd>Terminal negativo do diodo ou do LED. No LED, a perna mais curta, do lado chanfrado.</dd>
-      <dt>Circuito aberto</dt><dd>Caminho interrompido em algum ponto. Não passa corrente.</dd>
-      <dt>Circuito fechado</dt><dd>Caminho completo, da fonte pelos componentes e de volta à fonte.</dd>
-      <dt>Continuidade</dt><dd>Teste do multímetro que apita quando dois pontos estão ligados.</dd>
-      <dt>Corrente</dt><dd>Quantidade de carga que passa por um ponto a cada segundo.</dd>
-      <dt>Curto-circuito</dt><dd>Ligação quase sem resistência entre os polos da fonte. A corrente dispara e alguma coisa esquenta ou queima.</dd>
-      <dt>Diodo</dt><dd>Componente que só deixa a corrente passar em um sentido.</dd>
-      <dt>E12</dt><dd>Série de valores comerciais de resistor: 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82 e seus múltiplos.</dd>
-      <dt>Escala</dt><dd>Limite escolhido na chave do multímetro. Valor acima dele aparece como "1" no lado esquerdo do visor.</dd>
-      <dt>Fusível</dt><dd>Peça que queima de propósito quando a corrente passa do limite, para proteger o resto.</dd>
-      <dt>LED</dt><dd>Diodo que emite luz.</dd>
-      <dt>Lei de Ohm</dt><dd>V = R × I. Liga tensão, resistência e corrente.</dd>
-      <dt>Ohm (Ω)</dt><dd>Unidade de resistência. 1 kΩ = 1000 Ω.</dd>
-      <dt>Paralelo</dt><dd>Componentes ligados nos mesmos dois pontos. Todos recebem a mesma tensão.</dd>
-      <dt>Potência</dt><dd>Energia por segundo, em watts (W). No resistor, P = V × I.</dd>
-      <dt>Protoboard</dt><dd>Placa com furos ligados por dentro, para montar circuitos sem solda.</dd>
-      <dt>Resistor</dt><dd>Componente com resistência conhecida. Serve para limitar a corrente.</dd>
-      <dt>Série</dt><dd>Componentes ligados um depois do outro, em um único caminho. Todos têm a mesma corrente.</dd>
-      <dt>Tensão</dt><dd>Diferença de potencial entre dois pontos, em volts (V).</dd>
-      <dt>Tensão direta (Vf)</dt><dd>Tensão que o diodo ou o LED precisa para conduzir. Fica quase fixa enquanto ele está aceso.</dd>
+    <p class="lead">Os termos que aparecem nas aulas. Cada um leva para a aula onde ele é explicado com calma.</p>
+  </div>
+  <div class="glo-ctl">
+    <label class="glo-busca">Procurar um termo<input type="search" id="glo-q" placeholder="VLAN, fator de potência, UEFI..." autocomplete="off"></label>
+    <div class="glo-cats" role="group" aria-label="Filtrar por assunto"></div>
+  </div>
+  <p class="glo-cont" id="glo-cont" aria-live="polite"></p>
+  <dl class="glo" id="glo-lista"></dl>
+</section>
+
+<section data-rota="apoie" class="aula" hidden>
+  <div class="txt">
+    <h1>Apoie a Bancada</h1>
+    <p class="lead">A Bancada é gratuita e o código é aberto no GitHub. Dá para ajudar sem programar: apontando um erro, sugerindo uma aula ou contando para quem está começando na TI.</p>
+    <div class="apoio-acoes">
+      <a class="bt" href="https://github.com/joaovitormarquesdev/bancada" target="_blank" rel="noopener">Dar uma estrela no GitHub</a>
+      <button type="button" class="bt claro" id="compartilhar">Compartilhar o site</button>
+      <span class="apoio-aviso" id="compartilhar-ok" aria-live="polite"></span>
+    </div>
+
+    <h2>O que está aberto agora</h2>
+    <p>Pedidos e correções que já estão no GitHub. Se o seu já estiver na lista, comente nele em vez de abrir outro.</p>
+    <div class="issues" id="issues"><p class="issues-msg">Carregando as issues...</p></div>
+
+    <h2>Ideias que ajudariam</h2>
+    <dl class="variacoes">
+      <dt>Revisar o conteúdo</dt><dd>Trabalha com manutenção ou rede? Leia uma aula e aponte o que está errado, incompleto ou diferente do que você vê no dia a dia.</dd>
+      <dt>Sugerir aulas</dt><dd>Já estão na fila: um andar de empresa em 3D, a controladora de access points, solda, montar e desmontar um PC e impressoras. Diga o que faltou quando você começou.</dd>
+      <dt>Fotos de equipamentos</dt><dd>Fotos suas de rack, patch panel, nobreak aberto ou placa com defeito ajudam a deixar os desenhos e os modelos 3D mais fiéis.</dd>
+      <dt>Testar no celular</dt><dd>As aulas em 3D precisam rodar em aparelho simples. Conte o modelo do celular e se alguma aula travou.</dd>
+      <dt>Acessibilidade</dt><dd>Usa leitor de tela ou navega só pelo teclado? Qualquer ponto em que você ficou preso vale uma issue.</dd>
+      <dt>Código</dt><dd>O site é HTML, CSS e JavaScript com three.js, sem framework. Para começar por algo pequeno, comente numa issue pedindo uma tarefa simples.</dd>
     </dl>
+
+    <h2>Como abrir uma issue</h2>
+    <ol class="rotina">
+      <li>Crie uma conta grátis no <a href="https://github.com/signup" target="_blank" rel="noopener">GitHub</a>, se ainda não tiver.</li>
+      <li>Abra a <a href="https://github.com/joaovitormarquesdev/bancada/issues/new/choose" target="_blank" rel="noopener">página de nova issue</a> do projeto.</li>
+      <li>Escolha o modelo: "Erro no site" ou "Sugestão de aula".</li>
+      <li>Escreva um título que diga o problema, como "Aula do nobreak: conta de VA errada".</li>
+      <li>Conte em qual página foi, o que você esperava e o que aconteceu. Diga o aparelho e o navegador.</li>
+      <li>Se puder, cole um print. Dá para colar direto na caixa de texto.</li>
+    </ol>
+
+    <section class="pix" id="apoio-financeiro" hidden>
+      <h2>Apoio financeiro</h2>
+      <p>Se quiser ajudar a pagar a hospedagem e o tempo das aulas novas, qualquer valor ajuda.</p>
+      <p class="pix-chave">Chave Pix: <code id="pix-chave"></code> <button type="button" class="bt claro peq" id="pix-copiar">Copiar</button></p>
+    </section>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>Bancada é uma introdução gratuita ao hardware para quem está começando na TI. Os valores das medidas são típicos: confira a etiqueta e o manual do aparelho que estiver na sua mesa. Os vídeos indicados são de outros canais e os direitos são dos autores.</p>
+    <p>Bancada é uma introdução gratuita à TI prática para quem está começando. O código é aberto no <a href="https://github.com/joaovitormarquesdev/bancada" target="_blank" rel="noopener">GitHub</a>, e você pode <a href="#apoie">apoiar o projeto</a>. Os valores das medidas são típicos: confira a etiqueta e o manual do aparelho que estiver na sua mesa. Os vídeos indicados são de outros canais e os direitos são dos autores.</p>
     <p>Feito em Palmas, TO.</p>
   </div>
 </footer>

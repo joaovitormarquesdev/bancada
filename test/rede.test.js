@@ -1,0 +1,43 @@
+import assert from 'node:assert';
+import * as R from '../src/calcRede.js';
+
+// nobreak: 2 PCs de 120 W e 2 monitores de 25 W = 290 W; com 30% de folga 377 W; FP 0,5 pede 754 VA
+const d = R.dimensionarNobreak([{ w: 120, qtd: 2 }, { w: 25, qtd: 2 }], 0.5);
+assert.strictEqual(d.w, 290);
+assert.ok(Math.abs(d.wAlvo - 377) < 1e-9);
+assert.ok(Math.abs(d.va - 754) < 1e-9);
+assert.strictEqual(d.modelo, 800);
+assert.strictEqual(d.wModelo, 400);
+assert.strictEqual(R.dimensionarNobreak([], 0.5).modelo, 600);
+assert.strictEqual(R.dimensionarNobreak([{ w: 9000, qtd: 1 }], 0.5).modelo, null);
+assert.strictEqual(R.dimensionarNobreak([{ w: 'x', qtd: -3 }], 0.5).w, 0);
+// autonomia cai mais que proporcionalmente com a carga
+const a150 = R.autonomiaMin(150), a300 = R.autonomiaMin(300);
+assert.ok(a150 > 8 && a150 < 20, String(a150));
+assert.ok(a300 < a150 / 2);
+assert.strictEqual(R.autonomiaMin(0), null);
+
+// VLAN
+const portas = { 1: { modo: 'access', vlan: 10 }, 2: { modo: 'access', vlan: 10 }, 3: { modo: 'access', vlan: 20 }, 8: { modo: 'trunk' } };
+const pcA = { porta: 1 }, pcB = { porta: 2 }, rh = { porta: 3 }, visit = { porta: 8, ssid: 'Visitantes' }, cel = { porta: 8, ssid: 'Empresa' };
+assert.deepStrictEqual(R.alcanca(pcA, pcB, portas), { ok: true, motivo: 'mesma' });
+assert.strictEqual(R.alcanca(pcA, rh, portas).motivo, 'vlans-diferentes');
+assert.strictEqual(R.alcanca(pcA, rh, portas, { roteamento: true }).motivo, 'roteado');
+assert.strictEqual(R.alcanca(pcA, visit, portas, { roteamento: true }).motivo, 'bloqueado');
+assert.strictEqual(R.alcanca(cel, pcA, portas).ok, true);
+// AP numa porta access da VLAN 10: o SSID de visitantes fica sem rede
+const apAccess = { ...portas, 8: { modo: 'access', vlan: 10 } };
+assert.strictEqual(R.alcanca(visit, pcA, apAccess).motivo, 'sem-vlan');
+assert.strictEqual(R.alcanca(cel, pcA, apAccess).ok, true);
+
+// planejar: 15 PCs, 2 impressoras, 4 câmeras, 2 APs = 23 aparelhos; com 20% de reserva 28 pontos
+const p = R.planejarRede({ pcs: 15, impressoras: 2, cameras: 4, aps: 2 });
+assert.strictEqual(p.usados, 23);
+assert.strictEqual(p.pontos, 28);
+assert.strictEqual(p.poe, 6);
+assert.deepStrictEqual(p.switches, [48]);
+assert.strictEqual(p.patchPanels, 2);
+assert.strictEqual(p.rackU, 10);
+assert.deepStrictEqual(R.planejarRede({}).switches, []);
+assert.deepStrictEqual(R.planejarRede({ pcs: 10 }).switches, [24]);
+console.log('OK rede');

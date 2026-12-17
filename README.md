@@ -39,7 +39,7 @@ O site tem duas seções. Manutenções parte do defeito na sua frente e mostra 
 | Manutenções | **Computadores de mesa** | Testar a fonte pelo conector de 24 pinos, tela preta, bipes, UEFI e Legacy, discos MBR e GPT, tela azul e PC que desliga sozinho |
 | Manutenções | **Notebooks** | Roteiro de diagnóstico, carregador, entrada de energia e botão power, medindo na placa |
 | Guias | **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e o guia de peças por assunto (energia, placa-mãe, memória e discos, sistema, vídeo e rede), com as variações de cada peça |
-| Guias | **Rede e infraestrutura** | Um escritório em 3D com o caminho do cabo do rack até a mesa, nobreak por dentro, switch e roteador, testes no prompt de comando (ipconfig, ping, tracert), o rack e a crimpagem em 3D no padrão T568A, com alicate de catraca e testador nas duas pontas |
+| Guias | **Rede e infraestrutura** | Em três partes. Os equipamentos, um por página (switch, roteador, access point em 3D, patch panel, nobreak com VA, W e fator de potência, rack e servidor), cada um com como funciona, tipos, dúvidas e uso na empresa. Depois tudo junto no escritório em 3D, a crimpagem em T568A e os testes no prompt. Por fim a empresa: VLANs com uma tela de switch para configurar e o planejamento de uma rede |
 | Guias | **Eletrônica para o diagnóstico** | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo, com escalas e bornes |
 
 <p align="center">
@@ -58,6 +58,10 @@ As aulas de texto trazem desenhos das peças e quadros numerados para os procedi
 <p align="center">
   <img src="docs/passos-memoria.png" alt="Sequência desenhada para reencaixar a memória" width="80%">
 </p>
+
+## Como apoiar
+
+Abra uma issue com um erro que encontrou ou uma aula que faltou: há modelos prontos para os dois. A página [Apoie](https://bancada-three-ebon.vercel.app/#apoie) do site explica o passo a passo e lista as ideias que mais ajudariam.
 
 ## Segurança
 

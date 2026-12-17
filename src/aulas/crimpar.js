@@ -2,6 +2,7 @@
 import { Cabo } from '../three/cabo.js';
 import { malha } from '../three/pecas.js';
 import { controlador, etiqueta, V, THREE } from './kit.js';
+import { alicateCrimpar, testadorCabo } from '../three/ferramentasRede.js';
 
 export const META = {
   rotulo: 'Rede · crimpar', titulo: 'Cabo, conector e alicate', aria: 'Cabo de rede sendo desencapado, organizado e crimpado num conector RJ45, com alicate e testador',
@@ -9,11 +10,11 @@ export const META = {
 };
 
 const Y = 14; // altura do cabo sobre a mesa
-// ordem T568B: posição no conector -> [cor, cor da listra ou null, par]
+// ordem T568A: posição no conector -> [cor, cor da listra ou null, par]
 const FIOS = [
-  ['#f2ece2', 0xe8862a, 'laranja'], ['#e8862a', null, 'laranja'],
-  ['#f2ece2', 0x3f9b5a, 'verde'], ['#2a59c9', null, 'azul'],
-  ['#f2ece2', 0x2a59c9, 'azul'], ['#3f9b5a', null, 'verde'],
+  ['#f2ece2', 0x3f9b5a, 'verde'], ['#3f9b5a', null, 'verde'],
+  ['#f2ece2', 0xe8862a, 'laranja'], ['#2a59c9', null, 'azul'],
+  ['#f2ece2', 0x2a59c9, 'azul'], ['#e8862a', null, 'laranja'],
   ['#f2ece2', 0x7a4a2a, 'marrom'], ['#7a4a2a', null, 'marrom'],
 ];
 // centro de cada par dentro da capa (y, z) e fase da trança
@@ -22,7 +23,7 @@ const PASSO_PINO = 1.02;
 
 export const CENARIOS = {
   normal: { nome: 'Nenhum erro', desc: 'Ordem certa, fios cortados retos e capa dentro do conector.' },
-  ordem: { nome: 'Dois fios trocados', desc: 'O branco-verde e o verde ficaram nas posições um do outro.' },
+  ordem: { nome: 'Dois fios trocados', desc: 'O branco-laranja e o laranja ficaram nas posições um do outro.' },
   curto: { nome: 'Fio curto', desc: 'O branco-marrom ficou mais curto e não chega no contato.' },
   capa: { nome: 'Capa fora do conector', desc: 'Os fios foram deixados compridos demais e a capa ficou para fora.' },
 };
@@ -31,57 +32,47 @@ const slotDe = (i, cen) => cen === 'ordem' ? [0, 1, 5, 3, 4, 2, 6, 7][i] : i;
 
 const MESA = { cortador: 0, decap: 0, giro: 0, ponta: 0, fios: 0, tranca: 1, abre: 0, alinha: 0, corte: 0, insere: 0, alicate: 0, crimpa: 0, testador: 0, teste: 0 };
 export const PASSOS = [
-  { titulo: 'O material', foco: [V(10, 10, 20), 1, V(0.4, 0.7, 1)], rotulos: ['cabo', 'rj45', 'alicate', 'decap', 'testador'], fig: 'cabo', estado: { ...MESA },
-    texto: 'Para um patch cord você precisa de cabo de fio flexível, dois conectores RJ45 da mesma categoria do cabo, um desencapador, um alicate de crimpar e um testador. Capas de borracha (boots) protegem a trava, e entram no cabo antes de tudo.' },
-  { titulo: 'Corte a ponta reta', foco: [V(0, Y, 0), 3.5, V(0.5, 0.6, 1)], fig: 'caboCorte', estado: { ...MESA, cortador: 1 },
-    texto: 'A ponta que vem do rolo costuma estar amassada ou torta. Corte uns 2 cm fora com a lâmina do alicate, bem reto. Ponta torta é o começo de fios com tamanhos diferentes.' },
+  { titulo: 'O material', foco: [V(-10, 10, 0), 1, V(0.4, 0.8, 1)], rotulos: ['cabo', 'rj45', 'alicate', 'decap', 'guardado'], fig: 'alicate', estado: { ...MESA },
+    texto: 'Para fazer um patch cord: cabo de fio flexível, dois conectores RJ45 da mesma categoria do cabo, um desencapador, o alicate de crimpar com catraca e o testador de duas partes. Se for usar capas de borracha (boots), passe as duas no cabo antes de tudo.',
+    atencao: 'O alicate do desenho tem catraca: ele só abre depois de fechar até o fim. Isso garante a mesma força em todo conector.' },
+  { titulo: 'Corte a ponta reta', foco: [V(0, Y, 10), 1.5, V(-1, 0.6, 0.55)], rotulos: ['lamina'], fig: 'caboCorte', estado: { ...MESA, cortador: 1 },
+    texto: 'A ponta que vem do rolo costuma estar amassada ou torta. Corte uns 2 cm fora na lâmina do alicate, com o cabo bem reto entre os braços. Ponta torta é o começo de fios com tamanhos diferentes.' },
   { titulo: 'Desencape 3 cm', foco: [V(-20, Y, 0), 4, V(0.5, 0.6, 1)], rotulos: ['decap'], estado: { ...MESA, decap: 1, giro: 1 },
-    texto: 'Coloque o desencapador a 3 cm da ponta e gire uma ou duas voltas. A lâmina corta só a capa externa. Se apertar demais, ela fere o isolamento dos fios, e o defeito só aparece semanas depois.' },
+    texto: 'Coloque o desencapador a 3 cm da ponta e gire uma ou duas voltas. A lâmina corta só a capa externa.',
+    atencao: 'Apertar demais fere o isolamento dos fios. O cabo passa no teste e o defeito só aparece semanas depois.' },
   { titulo: 'Tire a capa', foco: [V(-10, Y, 0), 4, V(0.5, 0.6, 1)], estado: { ...MESA, decap: 0, giro: 1, ponta: 1, fios: 1 },
-    texto: 'Puxe o pedaço de capa para fora. Aparecem os quatro pares trançados: laranja, verde, azul e marrom, cada um com seu par branco listrado. Corte o fio de náilon que vem junto, se o cabo tiver.' },
+    texto: 'Puxe o pedaço de capa para fora. Aparecem os quatro pares trançados: verde, laranja, azul e marrom, cada um com seu par branco listrado. Corte o fio de náilon que vem junto, se o cabo tiver.' },
   { titulo: 'Destrance os pares', foco: [V(-12, Y, 0), 5, V(0.4, 0.9, 1)], estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, abre: 1 },
     texto: 'Desenrole cada par até a capa e abra os fios em leque. Estique cada um entre os dedos para tirar as ondulações: fio reto entra melhor no conector.' },
-  { titulo: 'Alinhe na ordem T568B', foco: [V(-12, Y, 0), 5.5, V(0.25, 1, 0.6)], rotulos: ['ordem'], fig: 'cabo', estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, abre: 0, alinha: 1 },
-    texto: 'Coloque os fios lado a lado, achatados, nesta ordem: branco-laranja, laranja, branco-verde, azul, branco-azul, verde, branco-marrom, marrom. Repare que o verde pula o par azul. Use a mesma ordem nas duas pontas do cabo.' },
-  { titulo: 'Corte deixando 13 mm', foco: [V(-20, Y, 0), 5.5, V(0.25, 1, 0.6)], estado: { ...MESA, cortador: 2, ponta: 1, fios: 1, tranca: 0, alinha: 1, corte: 1 },
-    texto: 'Segurando os fios achatados, corte reto deixando uns 13 mm para fora da capa. Todos precisam ficar do mesmo tamanho. Fio comprido demais deixa a capa fora do conector, e a trava interna não segura nada.' },
-  { titulo: 'Empurre no conector', foco: [V(-25, Y, 0), 5, V(0.4, 0.7, 1)], rotulos: ['rj45'], estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, alinha: 1, corte: 1, insere: 1 },
-    texto: 'Com a trava do RJ45 para baixo, empurre os fios até o fim. Olhe pela ponta: os oito fios têm que encostar na parede da frente, e a capa azul precisa entrar alguns milímetros no conector.' },
-  { titulo: 'Crimpe com o alicate', foco: [V(-22, Y + 6, 0), 3.2, V(0.5, 0.5, 1)], rotulos: ['alicate'], estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, alinha: 1, corte: 1, insere: 1, alicate: 1, crimpa: 1 },
-    texto: 'Encaixe o conector no alicate e aperte até o fim do curso. Os oito contatos dourados descem e furam o isolamento de cada fio, e uma cunha de plástico prende a capa. Depois disso não dá para corrigir: só cortando o conector.' },
-  { titulo: 'Teste o cabo', foco: [V(15, Y, -10), 2.4, V(0.4, 0.8, 1)], rotulos: ['testador'], fig: 'testador', estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, alinha: 1, corte: 1, insere: 1, crimpa: 1, testador: 1, teste: 1 },
-    texto: 'Faça a outra ponta igual e ligue uma em cada parte do testador. As luzes de 1 a 8 acendem em sequência nas duas. Luz que não acende é fio sem contato. Ordem diferente na parte remota é fio trocado.' },
-  { titulo: 'O que o teste diz', foco: [V(0, 10, 0), 1.6, V(0.4, 0.7, 1)], conclusao: true, estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, alinha: 1, corte: 1, insere: 1, crimpa: 1, testador: 1, teste: 1 } },
+  { titulo: 'Alinhe na ordem T568A', foco: [V(-12, Y, 0), 5.5, V(0.25, 1, 0.6)], rotulos: ['ordem'], fig: 'ordemA', estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, abre: 0, alinha: 1 },
+    texto: 'Coloque os fios lado a lado, achatados, nesta ordem: branco-verde, verde, branco-laranja, azul, branco-azul, laranja, branco-marrom, marrom. O laranja pula o par azul e fica na posição 6.',
+    atencao: 'Use o T568A nas duas pontas. Uma ponta em A e outra em B vira cabo cruzado.' },
+  { titulo: 'Corte deixando 13 mm', foco: [V(-17, Y, 10), 1.7, V(-1, 0.6, 0.55)], rotulos: ['lamina'], estado: { ...MESA, cortador: 2, ponta: 1, fios: 1, tranca: 0, alinha: 1, corte: 1 },
+    texto: 'Segurando os fios achatados entre os dedos, corte reto na lâmina do alicate deixando uns 13 mm para fora da capa. Os oito precisam ficar do mesmo tamanho.',
+    atencao: 'Fio comprido demais deixa a capa fora do conector, e a trava interna não segura nada.' },
+  { titulo: 'Empurre no conector', foco: [V(-25, Y, 0), 5, V(0.4, 0.7, 1)], rotulos: ['rj45'], fig: 'cabo', estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, alinha: 1, corte: 1, insere: 1 },
+    texto: 'Com a trava do RJ45 para baixo, empurre os fios até o fim. Olhe pela ponta: os oito têm que encostar na parede da frente, e a capa azul precisa entrar alguns milímetros no conector. Branco-verde fica no pino 1, à esquerda.' },
+  { titulo: 'Crimpe com o alicate', foco: [V(-22, Y, 0), 3, V(-0.7, 0.55, 0.8)], rotulos: ['alicate', 'cavidade'], fig: 'alicate', estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, alinha: 1, corte: 1, insere: 1, alicate: 1, crimpa: 1 },
+    texto: 'Encaixe o conector na cavidade 8P, com a trava no rebaixo de baixo, e aperte até a catraca soltar. O punção desce, os oito contatos dourados furam o isolamento e uma cunha de plástico prende a capa.',
+    atencao: 'Depois de crimpado não tem conserto: só cortando o conector e começando de novo.' },
+  { titulo: 'Ligue as duas pontas', foco: [V(-30, Y, 25), 1.7, V(0.3, 1, 0.55)], rotulos: ['testador', 'remoto'], fig: 'testador', estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, alinha: 1, corte: 1, insere: 1, crimpa: 1, testador: 1, teste: 1 },
+    texto: 'Faça a outra ponta igual. Ligue uma no testador principal e a outra no remoto, e passe a chave para ON. As luzes de 1 a 8 acendem em sequência nas duas partes, ao mesmo tempo.',
+    atencao: 'A luz G só acende em cabo blindado. Em cabo comum (UTP) ela fica apagada mesmo com o cabo bom.' },
+  { titulo: 'O que o teste diz', foco: [V(-30, Y, 25), 1.7, V(0.3, 1, 0.55)], rotulos: ['remoto'], conclusao: true, estado: { ...MESA, ponta: 1, fios: 1, tranca: 0, alinha: 1, corte: 1, insere: 1, crimpa: 1, testador: 1, teste: 1 } },
 ];
 
 export function textoDe(passo, cenario) {
   if (!passo.conclusao) return passo.texto;
   return {
-    normal: 'As oito luzes acendem na ordem, nas duas partes. O cabo está pronto. A capa dentro do conector garante que um puxão não solte os fios.',
-    ordem: 'Na parte remota, as luzes 3 e 6 acendem trocadas. O cabo até funciona a 100 Mb/s em alguns casos, mas o par verde ficou separado e a rede falha ou fica lenta. Corte o conector e refaça na ordem certa.',
-    curto: 'A luz 7 não acende na parte remota: o branco-marrom não chegou no contato. Como a rede a 1 Gb/s usa os quatro pares, esse cabo ficaria preso em 100 Mb/s ou cairia. Refaça cortando todos os fios do mesmo tamanho.',
+    normal: 'As oito luzes acendem na mesma ordem nas duas partes, e a G fica apagada porque o cabo não é blindado. O cabo está pronto. A capa dentro do conector garante que um puxão não solte os fios.',
+    ordem: 'No remoto, as luzes 3 e 6 acendem trocadas: quando o principal acende a 3, o remoto acende a 6. O cabo até funciona a 100 Mb/s em alguns casos, mas o par laranja ficou separado e a rede falha ou fica lenta. Corte o conector e refaça na ordem certa.',
+    curto: 'A luz 7 não acende no remoto: o branco-marrom não chegou no contato. Como a rede a 1 Gb/s usa os quatro pares, esse cabo ficaria preso em 100 Mb/s ou cairia. Refaça cortando todos os fios do mesmo tamanho.',
     capa: 'O testador passa, mas o cabo está ruim: a capa ficou fora do conector, e a cunha de plástico prendeu só os fios. No primeiro puxão eles se soltam dos contatos. Refaça deixando 13 mm de fio.',
   }[cenario];
 }
 
 function caixaM(w, h, d, cor, x, y, z, o) { const g = malha(new THREE.BoxGeometry(w, h, d), cor, o); g.position.set(x, y, z); return g; }
 
-// alicate de crimpar visto de lado: cabeça com a matriz e dois cabos vermelhos
-function alicate() {
-  const g = new THREE.Group(); g.userData.movel = true;
-  // cabeça semitransparente, para ver o conector e os contatos lá dentro durante a crimpagem
-  const vidroMetal = new THREE.MeshLambertMaterial({ color: 0x8a8f9c, transparent: true, opacity: 0.35, depthWrite: false });
-  const cab = new THREE.BoxGeometry(30, 26, 18);
-  g.add(new THREE.Mesh(cab, vidroMetal), new THREE.LineSegments(new THREE.EdgesGeometry(cab), new THREE.LineBasicMaterial({ color: 0x3a3f4a })));
-  const fixo = new THREE.Group(); fixo.add(caixaM(80, 8, 10, 0x8a8f9c, 52, -10, 0)); fixo.add(caixaM(60, 11, 13, 0xc8423a, 70, -11, 0)); g.add(fixo);
-  const movel = new THREE.Group(); movel.userData.movel = true; movel.position.set(12, 10, 0);
-  movel.add(caixaM(80, 8, 10, 0x8a8f9c, 40, 0, 0)); movel.add(caixaM(60, 11, 13, 0xc8423a, 58, 1, 0));
-  movel.add(caixaM(12, 6, 11, 0xb9bdc4, -12, -4, 0)); // punção que empurra os contatos
-  g.add(movel);
-  // lâmina de corte na lateral
-  g.add(caixaM(18, 2, 14, 0xd9dbe0, 30, 4, 0));
-  return { objeto: g, movel };
-}
 function decapador() {
   const g = new THREE.Group(); g.userData.movel = true;
   const anel = malha(new THREE.TorusGeometry(7, 2.6, 8, 20), 0x2a59c9); anel.rotation.y = Math.PI / 2; g.add(anel);
@@ -89,16 +80,24 @@ function decapador() {
   g.add(caixaM(1.5, 3, 1, 0xd9dbe0, 0, 4.2, 0, { contorno: false })); // lâmina
   return g;
 }
-function testador() {
-  const g = new THREE.Group(); g.userData.movel = true;
-  const corpo = caixaM(44, 16, 66, 0x2b2f36, 0, 8, 0); g.add(corpo);
-  g.add(caixaM(4, 10, 14, 0x1c1d22, -22, 8, 0, { contorno: false })); // porta RJ45
-  const leds = [];
-  for (let i = 0; i < 8; i++) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 1, 10), new THREE.MeshBasicMaterial({ color: 0x444a44 }));
-    m.position.set(10, 16.5, -21 + i * 6); g.add(m); leds.push(m);
-  }
-  return { objeto: g, leds };
+// testador deitado na mesa, com a frente para cima e as portas viradas para -X
+function deitado(t) {
+  const fora = new THREE.Group(); fora.userData.movel = true;
+  t.objeto.rotation.x = -Math.PI / 2; fora.add(t.objeto); fora.rotation.y = Math.PI / 2;
+  // posição da porta em relação ao centro do grupo de fora
+  fora.userData.porta = V(-t.H / 2, 0, -t.porta.x);
+  return fora;
+}
+// coloca o testador com a porta num ponto da mesa
+function naPorta(fora, destino) { fora.position.copy(destino).sub(fora.userData.porta); }
+
+// conector já crimpado, para a outra ponta do cabo
+function conectorPronto(geo, mat) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(geo, mat), new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x5d7080 })));
+  FIOS.forEach(([cor], i) => { const f = new THREE.Mesh(new THREE.BoxGeometry(14, 0.9, 0.8), new THREE.MeshLambertMaterial({ color: cor })); f.position.set(-3, -0.6, (i - 3.5) * PASSO_PINO); g.add(f); });
+  for (let i = 0; i < 8; i++) g.add(caixaM(3.2, 2.2, 0.4, 0xd9b45a, 7, 3.2, (i - 3.5) * PASSO_PINO, { contorno: false }));
+  return g;
 }
 
 export function montarAula(cena) {
@@ -122,20 +121,29 @@ export function montarAula(cena) {
   rj.add(contatos);
   raiz.add(rj);
   // alicate, desencapador e testador
-  const A = alicate(); raiz.add(A.objeto);
+  const A = alicateCrimpar(); raiz.add(A.objeto);
   const D = decapador(); raiz.add(D);
-  const T = testador(); raiz.add(T.objeto);
-  const remoto = testador(); remoto.objeto.position.set(60, 0, 60); raiz.add(remoto.objeto);
+  const T = testadorCabo(true), TF = deitado(T); raiz.add(TF);
+  const remoto = testadorCabo(false), RF = deitado(remoto); raiz.add(RF);
+  // a outra ponta do cabo: sai do fim da capa, dá a volta e entra no remoto
+  const XR = -45, ZR = 82;
+  const volta = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-190, Y, 0), V(-212, Y, 18), V(-208, Y, 62), V(-180, Y, ZR), V(-110, Y, ZR), V(XR - 6, Y + 0.6, ZR)]), 60, 3, 10), matCapa);
+  volta.castShadow = true; volta.userData.movel = true; raiz.add(volta);
+  const outra = conectorPronto(corpoRj.geometry, corpoRj.material); outra.userData.movel = true; outra.position.set(XR + 4.5, Y + 0.6, ZR); raiz.add(outra);
   // conectores soltos e o rolo, para a cena ter o material todo na mesa
   for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(corpoRj.geometry, corpoRj.material); s.position.set(-60 + i * 14, 4, 40); raiz.add(s); }
 
   const rotulos = {
     cabo: etiqueta('cabo de rede, fio flexível', V(-70, Y + 10, 0)),
     rj45: etiqueta('conector RJ45, trava para baixo', V(-25, Y + 12, 0)),
-    alicate: etiqueta('alicate de crimpar', V(60, 40, -50)),
+    alicate: etiqueta('alicate de crimpar com catraca', V(-100, 30, -75)),
+    lamina: etiqueta('lâmina: o cabo passa aqui', V(0, 0, 0)),
+    cavidade: etiqueta('cavidade 8P: trava do conector para baixo', V(-22, Y + 22, -10)),
     decap: etiqueta('desencapador', V(-30, Y + 22, 0)),
-    testador: etiqueta('testador: principal e remoto', V(40, 26, 20)),
-    ordem: etiqueta('1 a 8: br-laranja, laranja, br-verde, azul, br-azul, verde, br-marrom, marrom', V(-10, Y + 12, 0)),
+    testador: etiqueta('testador principal', V(30, 34, 55)),
+    guardado: etiqueta('testador: principal e remoto encaixados', V(95, 34, -60)),
+    remoto: etiqueta('remoto: a outra ponta do cabo', V(0, 34, 95)),
+    ordem: etiqueta('T568A, 1 a 8: br-verde, verde, br-laranja, azul, br-azul, laranja, br-marrom, marrom', V(-10, Y + 12, 0)),
   };
   for (const e of Object.values(rotulos)) { e.visible = false; raiz.add(e); }
 
@@ -195,24 +203,38 @@ export function montarAula(cena) {
       rj.position.copy(mesa.lerp(frente, a1)); rj.position.x -= 36 * a2;
       contatos.position.y = 4.6 - 1.4 * e.crimpa;
       // desencapador gira em volta da capa a 3 cm da ponta
-      D.visible = e.decap > 0.01;
-      D.position.set(-30, Y + (1 - e.decap) * 60, (1 - e.decap) * -40); D.rotation.x = e.giro * Math.PI * 4;
-      // alicate: guardado ao fundo, na lâmina para cortar ou com a cabeça em volta do conector
-      const emUso = e.alicate > 0.01 || e.cortador > 0.01;
-      const xCorte = e.cortador > 1.5 ? ponteira : 0;
-      A.objeto.position.set(...(e.alicate > 0.01 ? [centroRj, Y + 2, 0] : e.cortador > 0.01 ? [xCorte, Y + 2, -30] : [70, 18, -60]));
-      A.objeto.rotation.set(0, emUso ? Math.PI / 2 : 0, 0);
-      A.movel.rotation.z = -0.35 + 0.35 * Math.max(e.crimpa, emUso && e.alicate < 0.01 ? 1 : 0);
-      // testador principal encosta no conector
-      T.objeto.position.set(e.testador > 0.5 ? ponteira + 2 + 22 : 45, 0, e.testador > 0.5 ? 0 : -10);
+      if (e.decap > 0.01) { D.position.set(-30, Y + (1 - e.decap) * 60, (1 - e.decap) * -40); D.rotation.set(e.giro * Math.PI * 4, 0, 0); }
+      else { D.position.set(-120, 3.5, 48); D.rotation.set(Math.PI / 2, 0, 0.4); }
+      rotulos.decap.position.copy(D.position).add(V(0, 24, 0));
+      rotulos.rj45.position.copy(rj.position).add(V(0, 12, 0));
+      // alicate: deitado na mesa, com a lâmina no ponto de corte ou com a cavidade em volta do conector
+      if (e.alicate > 0.01) {
+        A.objeto.rotation.set(0, -Math.PI / 2, 0); A.objeto.position.set(centroRj, Y + 0.6, 0); A.fechar(0.35 + 0.65 * e.crimpa);
+      } else if (e.cortador > 0.01) {
+        const xc = e.cortador > 1.5 ? ponteira : 2;
+        A.objeto.rotation.set(0, -Math.PI / 2, 0);
+        // rotação de -90° em Y leva o ponto local (x, y, z) para (-z, y, x)
+        A.objeto.position.set(xc + A.lamina.z, Y - A.lamina.y + 1, -A.lamina.x); A.fechar(1);
+      } else {
+        A.objeto.rotation.set(-Math.PI / 2, 0, 0); A.objeto.position.set(-190, 9.8, -78); A.fechar(0.3);
+      }
+      // testadores: guardados juntos no fundo ou ligados nas duas pontas do cabo
+      const ligado = e.testador > 0.5;
+      volta.visible = outra.visible = ligado;
+      // com o alicate na mão, os testadores saem de cena para não tampar o corte
+      TF.visible = RF.visible = ligado || (e.cortador < 0.01 && e.alicate < 0.01);
+      rotulos.lamina.position.copy(A.objeto.position).add(V(-A.lamina.z, A.lamina.y + 8, A.lamina.x));
+      if (ligado) { naPorta(TF, V(ponteira + 2 - 15, Y + 0.6, 0)); naPorta(RF, V(XR, Y + 0.6, ZR)); }
+      else { TF.position.set(95, 13.5, -66); RF.position.set(95, 13.5, -112); }
       // luzes: acendem uma a uma conforme o teste avança
       const acesas = Math.floor(e.teste * 8.99);
       const ordemRemota = cenario === 'ordem' ? [0, 1, 5, 3, 4, 2, 6, 7] : [0, 1, 2, 3, 4, 5, 6, 7];
-      T.leds.forEach((l, i) => l.material.color.set(i < acesas ? 0x6fd16a : 0x444a44));
+      T.leds.forEach((l, i) => l.material.color.set(i < 8 && i < acesas ? 0x6fd16a : 0x3a3d36));
       remoto.leds.forEach((l, i) => {
+        if (i === 8) return;
         const fio = ordemRemota.indexOf(i);
         const on = fio < acesas && !(cenario === 'curto' && i === 6);
-        l.material.color.set(on ? (cenario === 'ordem' && (i === 2 || i === 5) ? 0xf5c84b : 0x6fd16a) : 0x444a44);
+        l.material.color.set(on ? (cenario === 'ordem' && (i === 2 || i === 5) ? 0xf5c84b : 0x6fd16a) : 0x3a3d36);
       });
     },
     aoPasso: (passo, cen) => {
@@ -221,7 +243,7 @@ export function montarAula(cena) {
       return { cen };
     },
   });
-  cena.definir({ objeto: raiz, congelar: true, sombra: 160 });
+  cena.definir({ objeto: raiz, congelar: true, sombra: 220 });
   return ctrl;
 }
 
@@ -230,9 +252,9 @@ export function paineis(passo, { cen }, cenario, h) {
   const etapa = e.teste ? 'testado' : e.crimpa ? 'crimpado' : e.insere ? 'no conector' : e.corte ? 'cortado em 13 mm' : e.alinha ? 'alinhado' : e.fios ? 'desencapado' : 'inteiro';
   const remota = cenario === 'ordem' ? '1 2 6 4 5 3 7 8' : cenario === 'curto' ? '1 2 3 4 5 6 - 8' : '1 2 3 4 5 6 7 8';
   return [
-    h.bay(1, 'Cabo', etapa, h.dl([['Capa tirada', e.fios ? (cenario === 'capa' && e.corte ? 'demais' : '3 cm') : 'não'], ['Fios', e.alinha ? (cenario === 'ordem' ? 'alinhados, 3 e 6 trocados' : 'na ordem T568B') : e.fios ? 'trançados' : 'dentro da capa'], ['Fora da capa', e.corte ? (cenario === 'capa' ? '26 mm' : '13 mm') : e.fios ? '30 mm' : '0']])),
+    h.bay(1, 'Cabo', etapa, h.dl([['Capa tirada', e.fios ? (cenario === 'capa' && e.corte ? 'demais' : '3 cm') : 'não'], ['Fios', e.alinha ? (cenario === 'ordem' ? 'alinhados, 3 e 6 trocados' : 'na ordem T568A') : e.fios ? 'trançados' : 'dentro da capa'], ['Fora da capa', e.corte ? (cenario === 'capa' ? '26 mm' : '13 mm') : e.fios ? '30 mm' : '0']])),
     h.bay(2, 'Conector', e.crimpa ? 'crimpado' : e.insere ? 'encaixado' : 'na mesa', h.dl([['Fios na ponta', e.insere ? (cenario === 'curto' ? '7 de 8' : '8 de 8') : '-'], ['Capa dentro', e.insere ? (cenario === 'capa' ? 'não' : 'sim') : '-'], ['Contatos', e.crimpa ? 'baixados' : 'levantados']]), e.insere && cenario !== 'normal' && cenario !== 'ordem' ? 'aviso' : ''),
-    h.bay(3, 'Testador', e.teste ? 'resultado' : 'desligado', h.dl([['Principal', e.teste ? '1 2 3 4 5 6 7 8' : '-'], ['Remoto', e.teste ? remota : '-']]), e.teste && cenario !== 'normal' && cenario !== 'capa' ? 'perigo' : ''),
+    h.bay(3, 'Testador', e.teste ? 'resultado' : 'desligado', h.dl([['Principal', e.teste ? '1 2 3 4 5 6 7 8' : '-'], ['Remoto', e.teste ? remota : '-'], ['Luz G', e.teste ? 'apagada, cabo UTP' : '-']]), e.teste && cenario !== 'normal' && cenario !== 'capa' ? 'perigo' : ''),
   ].join('');
 }
 

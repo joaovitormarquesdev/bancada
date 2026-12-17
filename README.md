@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Bancada: o básico de hardware para quem está começando na TI" width="100%">
+  <img src="docs/banner.svg" alt="Bancada: introdução à TI prática para o dia a dia" width="100%">
 </p>
 
 <p align="center">
@@ -8,14 +8,14 @@
 
 <p align="center">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-português-f5c84b?style=flat-square">
-  <img alt="Módulos" src="https://img.shields.io/badge/módulos-5-23263a?style=flat-square">
+  <img alt="Seções" src="https://img.shields.io/badge/seções-manutenções%20e%20guias-23263a?style=flat-square">
   <img alt="Aulas" src="https://img.shields.io/badge/aulas-31-23263a?style=flat-square">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20construção-3f9b5a?style=flat-square">
 </p>
 
 <p align="center">
-  <b>Uma introdução ao hardware para quem está começando na TI.</b><br>
-  Testar uma fonte, achar o defeito de um notebook que não liga, saber onde encaixar as pontas do multímetro.
+  <b>Introdução à TI prática para o dia a dia.</b><br>
+  Testar uma fonte, achar o defeito de um notebook que não liga, crimpar um cabo de rede, saber onde encaixar as pontas do multímetro.
 </p>
 
 <p align="center">
@@ -30,15 +30,17 @@ Quem entra em suporte, assistência técnica ou faz o primeiro estágio de TI ac
 
 A Bancada é um site gratuito que ensina o caminho. Cada teste vira um passo, com o computador em 3D, o multímetro na mesa e o visor mostrando o que você leria de verdade. A eletrônica aparece só até onde ajuda a medir e a tirar uma conclusão.
 
-## A trilha
+## O que tem no site
 
-| | Módulo | O que você aprende |
-| :-: | --- | --- |
-| 1 | **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e o guia de peças por assunto (energia, placa-mãe, memória e discos, sistema, vídeo e rede), com as variações de cada peça |
-| 2 | **Eletrônica para o diagnóstico** | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo, com escalas e bornes |
-| 3 | **Computadores de mesa** | Testar a fonte pelo conector de 24 pinos, tela preta, bipes, UEFI e Legacy, discos MBR e GPT, tela azul e PC que desliga sozinho |
-| 4 | **Notebooks** | Roteiro de diagnóstico, carregador, entrada de energia e botão power, medindo na placa |
-| 5 | **Rede e infraestrutura** | Um escritório em 3D com o caminho do cabo do rack até a mesa, nobreak por dentro, switch e roteador, testes no prompt de comando (ipconfig, ping, tracert), o rack e a crimpagem de cabo em 3D |
+O site tem duas seções. Manutenções parte do defeito na sua frente e mostra a ordem dos testes. Guias explica o que você precisa saber para as manutenções darem certo.
+
+| Seção | Assunto | O que você aprende |
+| --- | --- | --- |
+| Manutenções | **Computadores de mesa** | Testar a fonte pelo conector de 24 pinos, tela preta, bipes, UEFI e Legacy, discos MBR e GPT, tela azul e PC que desliga sozinho |
+| Manutenções | **Notebooks** | Roteiro de diagnóstico, carregador, entrada de energia e botão power, medindo na placa |
+| Guias | **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e o guia de peças por assunto (energia, placa-mãe, memória e discos, sistema, vídeo e rede), com as variações de cada peça |
+| Guias | **Rede e infraestrutura** | Um escritório em 3D com o caminho do cabo do rack até a mesa, nobreak por dentro, switch e roteador, testes no prompt de comando (ipconfig, ping, tracert), o rack e a crimpagem em 3D no padrão T568A, com alicate de catraca e testador nas duas pontas |
+| Guias | **Eletrônica para o diagnóstico** | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo, com escalas e bornes |
 
 <p align="center">
   <img src="docs/aula-fonte.png" alt="Aula animada medindo os 12 V da fonte ATX" width="49%">
@@ -47,7 +49,7 @@ A Bancada é um site gratuito que ensina o caminho. Cada teste vira um passo, co
 
 ## Como as aulas funcionam
 
-Nas aulas animadas você avança com o botão **Próximo passo**. A câmera vai até a peça, as pontas do multímetro se mexem e os painéis embaixo mostram o visor e onde cada ponta está encostada.
+Nas aulas animadas a explicação fica ao lado da cena 3D, na mesma tela: o texto do passo, um desenho de apoio, os cuidados e o estado de cada peça. Você avança com **Próximo** ou clicando no número do passo, e a câmera vai até a peça.
 
 Cada aula animada tem um seletor de **defeito simulado**. Dá para refazer o teste com uma fonte que não liga ou com o cabinho do DC jack partido e comparar a leitura. O último passo explica o que a medida diz em cada caso.
 

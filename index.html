@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bancada: manutenção de computadores na prática</title>
+<title>Bancada: introdução à TI prática para o dia a dia</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<meta name="description" content="Introdução ao hardware para quem está começando na TI: diagnóstico de computadores de mesa e notebooks, peças do dia a dia e eletrônica básica, com aulas passo a passo e bancadas em 3D.">
+<meta name="description" content="Introdução à TI prática para o dia a dia: manutenção de computadores e notebooks, peças, rede e eletrônica básica, com aulas passo a passo em 3D.">
 <meta name="theme-color" content="#f6f1e6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,9 +22,9 @@
       bancada
     </a>
     <nav class="menu" aria-label="Principal">
-      <a href="#inicio" data-nav="inicio">Começo</a>
-      <a href="#aulas" data-nav="aulas">Trilha</a>
-      <a href="#note-1" data-nav="note">Diagnóstico</a>
+      <a href="#inicio" data-nav="inicio">Início</a>
+      <a href="#manutencoes" data-nav="manutencoes">Manutenções</a>
+      <a href="#guias" data-nav="guias">Guias</a>
       <a href="#pecas" data-nav="pecas">Peças</a>
       <a href="#glossario" data-nav="glossario">Glossário</a>
     </nav>
@@ -38,11 +38,11 @@
 <section data-rota="inicio">
   <div class="wrap">
     <div class="hero">
-      <h1><span>Manutenção de computadores</span> <span>entendendo o que</span> <span>acontece por dentro</span></h1>
-      <p>Uma introdução ao hardware para quem está começando na TI. Você abre o computador em 3D, mede com o multímetro e entende o que cada peça faz antes de mexer numa de verdade.</p>
+      <h1><span>Introdução à TI</span> <span>prática, para o</span> <span>dia a dia</span></h1>
+      <p>Para quem está começando no suporte. Computador que não liga, notebook sem imagem, cabo de rede para crimpar, nobreak apitando: cada aula mostra em 3D o que acontece por dentro antes de você mexer num de verdade.</p>
       <div class="acoes">
-        <a class="bt" href="#note-1">Diagnosticar um notebook</a>
-        <a class="bt claro" href="#aulas">Ver a trilha</a>
+        <a class="bt" href="#manutencoes">Ver as manutenções</a>
+        <a class="bt claro" href="#guias">Ver os guias</a>
       </div>
     </div>
 
@@ -62,15 +62,22 @@
     </div>
   </div>
 
-  <div class="wrap bloco" id="aulas">
-    <h2>A trilha</h2>
-    <p>Uma introdução ao hardware para quem está começando na TI. Os módulos estão na ordem em que fazem sentido, e cada um usa o que o anterior ensinou.</p>
+  <div class="wrap bloco" id="manutencoes">
+    <h2>Manutenções</h2>
+    <p>O defeito na sua frente e a ordem dos testes, do mais barato ao mais caro. Se é a primeira vez abrindo um computador, passe antes pelo guia de ferramentas e segurança.</p>
+    <ol class="rota">
+      <li class="mod"><span class="pad">1</span><div><h3>Computadores de mesa</h3><p>O gabinete aberto é o melhor lugar para aprender: as peças são grandes, separadas e fáceis de trocar.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
+      <li class="mod"><span class="pad">2</span><div><h3>Notebooks</h3><p>O mesmo raciocínio num espaço apertado, com carregador, bateria e peças que vêm soldadas.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
+    </ol>
+  </div>
+
+  <div class="wrap bloco" id="guias">
+    <h2>Guias</h2>
+    <p>O que você precisa saber para as manutenções darem certo: as ferramentas, as peças, a eletrônica que aparece no multímetro e a rede que liga tudo.</p>
     <ol class="rota">
       <li class="mod"><span class="pad">1</span><div><h3>Começando na bancada</h3><p>O que ter na mesa, os cuidados com energia e as peças que você vai pegar na mão toda semana.</p><ol class="aulas-mod" id="lista-base"></ol></div></li>
-      <li class="mod"><span class="pad">2</span><div><h3>Eletrônica para o diagnóstico</h3><p>Só a eletrônica que você usa ao medir um PC: tensão, corrente, resistência e o multímetro.</p><ol class="aulas-mod" id="lista-aulas"></ol></div></li>
-      <li class="mod"><span class="pad">3</span><div><h3>Computadores de mesa</h3><p>O gabinete aberto é o melhor lugar para aprender: as peças são grandes, separadas e fáceis de trocar.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
-      <li class="mod"><span class="pad">4</span><div><h3>Notebooks</h3><p>O mesmo raciocínio num espaço apertado, com carregador, bateria e peças que vêm soldadas.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
-      <li class="mod"><span class="pad">5</span><div><h3>Rede e infraestrutura</h3><p>O que fica fora do gabinete e mantém o computador funcionando: o nobreak, o rack, o switch e o cabo que sai da sala técnica e chega na tomada de rede da mesa.</p><figure class="il trilha-fig" data-il="caminho"></figure><ol class="aulas-mod" id="lista-infra"></ol></div></li>
+      <li class="mod"><span class="pad">2</span><div><h3>Rede e infraestrutura</h3><p>O que fica fora do gabinete e mantém o computador funcionando: o nobreak, o rack, o switch e o cabo que sai da sala técnica e chega na tomada de rede da mesa.</p><figure class="il trilha-fig" data-il="caminho"></figure><ol class="aulas-mod" id="lista-infra"></ol></div></li>
+      <li class="mod"><span class="pad">3</span><div><h3>Eletrônica para o diagnóstico</h3><p>Só a eletrônica que você usa ao medir um PC: tensão, corrente, resistência e o multímetro.</p><ol class="aulas-mod" id="lista-aulas"></ol></div></li>
     </ol>
   </div>
 </section>
@@ -850,12 +857,18 @@
     <figure data-il="caboCorte"></figure>
     <h2>A ordem das cores</h2>
     <figure data-il="cabo"></figure>
-    <p>Existem dois padrões, T568A e T568B. Tanto faz qual você usa, desde que seja o mesmo nas duas pontas. O cabo com padrões diferentes em cada ponta é o cabo cruzado, que só era necessário para ligar dois computadores direto, antes das placas de rede detectarem isso sozinhas.</p>
+    <p>Existem dois padrões, T568A e T568B. Aqui usamos o T568A: branco-verde, verde, branco-laranja, azul, branco-azul, laranja, branco-marrom, marrom. O par laranja fica dividido nos pinos 3 e 6, com o azul no meio.</p>
+    <figure data-il="ordemA"></figure>
+    <p>O que não pode é misturar. Se a rede da empresa já está toda em T568B, siga o B nela. Um cabo com A numa ponta e B na outra é o cabo cruzado, que só era necessário para ligar dois computadores direto, antes das placas de rede detectarem isso sozinhas.</p>
+    <h2>O alicate</h2>
+    <figure data-il="alicate"></figure>
+    <p>O modelo com catraca é o que vale a pena ter. Ele não abre no meio do aperto, então todo conector recebe a mesma força. A lâmina entre os braços corta o cabo e tira a capa, e a cavidade 6P, menor, serve para o conector de telefone RJ11. Alguns aceitam conector vazado (passante): os fios saem pela frente do RJ45 e a lâmina da cabeça corta rente na hora de crimpar, o que facilita conferir a ordem.</p>
     <h2>Resumo do passo a passo</h2>
     <ol data-passos="crimpar"></ol>
     <h2>Testar</h2>
     <figure data-il="testador"></figure>
-    <p>No testador, as luzes de 1 a 8 acendem em sequência nas duas partes. Luz que não acende é fio sem contato: corte o conector e refaça. Luzes acendendo fora de ordem na parte remota são fios trocados. Para testar o cabo fixo de uma sala, ligue a parte principal no patch panel e a remota na tomada.</p>
+    <p>O testador tem duas partes que andam encaixadas. Para usar, separe o remoto, ligue uma ponta do cabo no principal e a outra no remoto, e passe a chave para ON. A posição S faz a mesma varredura mais devagar, boa para conferir luz por luz.</p>
+    <p>As luzes de 1 a 8 acendem em sequência nas duas partes. Luz que não acende é fio sem contato: corte o conector e refaça. Luzes acendendo fora de ordem no remoto são fios trocados. A G é da blindagem e fica apagada em cabo comum (UTP). Para testar o cabo fixo de uma sala, ligue o principal no patch panel e o remoto na tomada da mesa.</p>
     <h2>Erros comuns</h2>
     <p>Capa do cabo fora do conector: a trava interna não segura nada e o primeiro puxão solta os fios. Fios curtos que não chegam ao fim do conector: o testador às vezes passa e o cabo falha depois. Destrançar demais os pares: a rede funciona, mas perde velocidade e aparecem erros. E conector de cabo sólido usado em cabo flexível, ou o contrário: os contatos não furam o fio direito.</p>
     <div class="rodape-aula"><a href="#infra-5">Anterior: o rack e a sala técnica</a><a class="bt" href="#aulas">Voltar para a trilha</a></div>

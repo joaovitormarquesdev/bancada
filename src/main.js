@@ -490,23 +490,28 @@ for (const host of $$('[data-animada]')) {
   host.className = 'lab';
   host.innerHTML = `<div class="lab-topo"><span class="n"></span><span class="t"></span>
       <div class="ctl"><button type="button" class="bt claro peq" data-vista="${cid}">Vista inicial</button></div></div>
-    <div class="lab-cena alta"><div class="cena-host" data-cena="${cid}" tabindex="0" role="img"></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
-    <div class="passo">
-      <div class="passo-txt" aria-live="polite"><p class="passo-n"></p><h2></h2><p class="passo-x"></p></div>
-      <figure class="passo-fig" hidden></figure>
-      <div class="passo-ctl">
-        <button type="button" class="bt claro" data-a="ant">Anterior</button>
-        <button type="button" class="bt claro" data-a="rep">Repetir a animação</button>
-        <button type="button" class="bt" data-a="prox">Próximo passo</button>
-      </div>
+    <div class="palco">
+      <div class="lab-cena"><div class="cena-host" data-cena="${cid}" tabindex="0" role="img"></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+      <aside class="painel-passo">
+        <nav class="trilho" aria-label="Passos da aula"></nav>
+        <div class="pp-corpo">
+          <div class="passo-txt" aria-live="polite"><p class="passo-n"></p><h2></h2><p class="passo-x"></p><p class="atencao" hidden></p></div>
+          <figure class="passo-fig" hidden></figure>
+          <details class="estado" open><summary>Como está agora</summary><div class="bays"></div></details>
+        </div>
+        <div class="passo-ctl">
+          <button type="button" class="bt claro" data-a="ant" aria-label="Passo anterior">Anterior</button>
+          <button type="button" class="bt claro" data-a="rep" aria-label="Repetir a animação do passo">Repetir</button>
+          <button type="button" class="bt" data-a="prox">Próximo</button>
+        </div>
+      </aside>
     </div>
     <fieldset class="defeitos">
       <legend>Simular um defeito</legend>
       <p class="def-ajuda">Escolha um caso e refaça as medidas. As peças se movem igual, só a leitura do multímetro muda.</p>
       <div class="opcoes" role="radiogroup"></div>
       <p class="def-ir" hidden><span></span><button type="button" class="bt claro peq">Ir para a medida</button></p>
-    </fieldset>
-    <div class="bays"></div>`;
+    </fieldset>`;
   const q = sel => $(sel, host);
   let ctrl = null, mod = null, i = 0, cenario = 'normal', vistos = new Set([0]); const ligados = {};
   const b = registrar(cid, async cena => {
@@ -545,11 +550,14 @@ for (const host of $$('[data-animada]')) {
     fig.hidden = !(p.fig || cmdId);
     fig.innerHTML = p.fig ? `<figure class="il">${(FIG[p.fig] || PECAS.find(x => x.id === p.fig) || { svg: () => '' }).svg()}</figure>` : cmdId ? `<figure class="cmd">${cmdHTML(cmdId)}</figure>` : '';
     q('.passo-x').textContent = mod.textoDe(p, cenario);
+    const at = q('.atencao'); at.hidden = !p.atencao; at.textContent = p.atencao || '';
+    q('.pp-corpo').scrollTop = 0;
     q('[data-a="ant"]').disabled = i === 0;
-    q('[data-a="prox"]').textContent = i === total() - 1 ? 'Recomeçar' : 'Próximo passo';
+    q('[data-a="prox"]').textContent = i === total() - 1 ? 'Recomeçar' : 'Próximo';
+    // trilho de passos no topo do painel: um botão por passo, com o título no rótulo
+    q('.trilho').innerHTML = mod.PASSOS.map((x, k) => `<button type="button" data-ir="${k}" title="${esc(x.titulo)}" aria-label="Passo ${k + 1}: ${esc(x.titulo)}" ${k === i ? 'aria-current="step"' : ''} class="${vistos.has(k) ? 'feito' : ''}">${k + 1}</button>`).join('');
     const info = await ctrl.irPara(p, cenario, animar);
-    q('.bays').innerHTML = mod.paineis(p, info, cenario, H) +
-      bay(4, 'Passos', `${i + 1}/${total()}`, `<ol class="lista-passos">${mod.PASSOS.map((x, k) => `<li><button type="button" data-ir="${k}" ${k === i ? 'aria-current="step"' : ''} class="${vistos.has(k) ? 'feito' : ''}"><span>${String(k + 1).padStart(2, '0')}</span>${esc(x.titulo)}</button></li>`).join('')}</ol>`);
+    q('.bays').innerHTML = mod.paineis(p, info, cenario, H);
     const st = mod.statusDe(p, info, cenario) || [`Passo ${i + 1}`, 'aviso'];
     status(q('.cena-host'), st[0], st[1]);
   }
@@ -565,37 +573,49 @@ for (const host of $$('[data-animada]')) {
     if (!aviso.hidden) { aviso.dataset.alvo = alvo; $('span', aviso).textContent = `A diferença aparece a partir do passo ${alvo + 1}, ${mod.PASSOS[alvo].titulo.toLowerCase()}.`; }
   });
   q('.def-ir button').addEventListener('click', () => { const a = +q('.def-ir').dataset.alvo; q('.def-ir').hidden = true; ir(a); });
-  q('.bays').addEventListener('click', e => { const bt = e.target.closest('[data-ir]'); if (bt) ir(+bt.dataset.ir); });
+  q('.trilho').addEventListener('click', e => { const bt = e.target.closest('[data-ir]'); if (bt) ir(+bt.dataset.ir); });
+  // setas do teclado com o foco no painel mudam de passo
+  q('.painel-passo').addEventListener('keydown', e => {
+    if (e.target.closest('input, summary')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); ir(i + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(i - 1); }
+  });
 }
 
 montarIlustracoes();
 montarCmd();
 
-// cabeçalho "Módulo X, aula N de M" de cada aula, a partir da ordem da trilha
-const ORDEM_MOD = ['lista-base', 'lista-aulas', 'lista-desk', 'lista-note', 'lista-infra'];
-ORDEM_MOD.forEach((id, m) => MODULOS[id].forEach(([r, , , anim], n, itens) => {
-  const el = r && $(`[data-rota="${r}"] .onde`);
-  if (el) el.textContent = `Módulo ${m + 1}, aula ${n + 1} de ${itens.length}${anim ? ', animada' : ''}`;
-}));
+// cada módulo pertence a uma seção da página inicial: Manutenções ou Guias
+const SECAO_MOD = {
+  'lista-desk': ['manutencoes', 'Manutenções', 'Computadores de mesa'], 'lista-note': ['manutencoes', 'Manutenções', 'Notebooks'],
+  'lista-base': ['guias', 'Guias', 'Começando na bancada'], 'lista-infra': ['guias', 'Guias', 'Rede e infraestrutura'], 'lista-aulas': ['guias', 'Guias', 'Eletrônica'],
+};
+// cabeçalho "Seção, módulo, aula N de M" e os links de volta de cada aula
+for (const [id, [ancora, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {
+  const art = r && $(`[data-rota="${r}"]`);
+  if (!art) return;
+  const el = $('.onde', art);
+  if (el) el.textContent = `${secao}, ${nome}, aula ${n + 1} de ${itens.length}${anim ? ', animada' : ''}`;
+  $$('a[href="#aulas"]', art).forEach(a => { a.href = '#' + ancora; a.textContent = a.textContent.replace('a trilha', secao === 'Guias' ? 'os guias' : 'as manutenções'); });
+});
 
 // ---------- rotas ----------
 function rota() {
   let h = location.hash.slice(1);
   if (h === '') h = 'inicio';
-  const ancoraHome = h === 'aulas';
+  const ancoraHome = ['aulas', 'manutencoes', 'guias'].includes(h);
   const ehPeca = h.startsWith('peca-') && montarDetalhe($('[data-rota="peca"]'), h.slice(5), DETALHE);
   const alvo = $(`[data-rota="${ancoraHome ? 'inicio' : ehPeca ? 'peca' : h}"]`);
   if (!alvo) { if (!document.getElementById(h)) location.hash = '#inicio'; return; }
   const mudou = alvo.hidden || ehPeca;
   $$('[data-rota]').forEach(s => { s.hidden = s !== alvo; });
-  const atual = h === 'note-1' ? 'note' : h === 'pecas' || ehPeca ? 'pecas' : ROTAS_MOD[h] || ancoraHome ? 'aulas' : h;
+  const atual = h === 'pecas' || ehPeca ? 'pecas' : ROTAS_MOD[h] ? (SECAO_MOD[ROTAS_MOD[h]] || ['guias'])[0] : ancoraHome ? (h === 'aulas' ? 'manutencoes' : h) : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (ROTAS_MOD[h]) marcarLida(h);
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }
-  if (ancoraHome) $('#aulas').scrollIntoView(); else window.scrollTo(0, 0);
+  if (ancoraHome) $('#' + (h === 'aulas' ? 'manutencoes' : h)).scrollIntoView(); else window.scrollTo(0, 0);
   if (h !== 'inicio' && !ancoraHome) $('#conteudo').focus({ preventScroll: true });
-  document.title = h === 'inicio' || ancoraHome ? 'Bancada: manutenção de computadores na prática' : (alvo.querySelector('h1')?.textContent || 'Bancada') + ' | Bancada';
+  document.title = h === 'inicio' || ancoraHome ? 'Bancada: introdução à TI prática para o dia a dia' : (alvo.querySelector('h1')?.textContent || 'Bancada') + ' | Bancada';
 }
 window.addEventListener('hashchange', rota);
 rota();

@@ -365,11 +365,18 @@ export const FIG = {
     } },
   placaRede: { legenda: 'A traseira do gabinete. O conector da placa de rede tem duas luzes: uma acende quando há link, a outra pisca com os dados passando. Apagadas com o cabo ligado: problema no caminho físico.',
     svg: () => svg(340, 200, pc(30, 14) + fio('M58 81 C58 120 150 150 220 150', '#2a59c9', 4) + t(160, 50, 'luz de link', 'h') + seta(166, 54, 52, 74, 20) + t(230, 190, 'patch cord', 'm', 'middle')) },
-  testador: { legenda: 'O testador de cabo tem duas partes, uma em cada ponta. As luzes acendem em sequência, de 1 a 8, nas duas. Luz faltando é fio aberto. Ordem diferente na segunda parte é fio trocado.',
+  testador: { legenda: 'Testador de duas partes, uma em cada ponta do cabo. Com a chave em ON, as luzes de 1 a 8 acendem em sequência nas duas. Aqui o remoto mostra o 7 apagado: o branco-marrom ficou sem contato. A luz G só acende em cabo blindado.',
     svg: () => {
-      const caixa = (x, ordem, falta) => { let o = corpo(x, 30, 150, 90, '#2b2f36', 8) + r(x + 50, 98, 50, 22, PRETO, 2, 1.2); ordem.forEach((n, i) => { const on = n !== falta; o += c(x + 20 + i * 16, 60, 5, on ? (n === ordem[3] && i === 3 ? '#6fd16a' : '#6fd16a') : '#444a44', 1) + `<text x="${x + 20 + i * 16}" y="${50}" class="mini claro" text-anchor="middle">${i + 1}</text>`; }); return o; };
-      return svg(380, 150, caixa(20, [1, 2, 3, 4, 5, 6, 7, 8], 0) + caixa(210, [1, 2, 3, 4, 5, 6, 7, 8], 7) + t(95, 142, 'principal', 'm', 'middle') + t(285, 142, 'remota: o 7 não acendeu', 'm', 'middle'));
+      let o = testadorSvg(20, 40, true, [0, 1, 2, 3, 4, 5, 6, 7]) + testadorSvg(250, 40, false, [0, 1, 2, 3, 4, 5, 7]);
+      o += fio('M43 34 C43 6 160 4 200 16 S 273 6 273 34', '#5b8fd6', 6);
+      o += r(36, 24, 14, 14, '#e8f1f6', 2, 1.4) + r(266, 24, 14, 14, '#e8f1f6', 2, 1.4);
+      o += t(66, 210, 'principal', 'm', 'middle') + t(273, 210, 'remoto', 'm', 'middle') + t(336, 120, 'o 7 não acendeu', 'h') + seta(334, 124, 290, 150, 16);
+      return svg(440, 218, o);
     } },
+  alicate: { legenda: 'Alicate de crimpar com catraca. A cavidade 8P faz o RJ45 e a 6P o conector de telefone. A lâmina serrilhada entre os braços corta e desencapa, a catraca só deixa abrir depois de fechar até o fim, e a etiqueta no braço lembra a ordem das cores.',
+    svg: () => svg(440, 186, alicateSvg(20, 30, 1, 1) + t(16, 16, 'cavidade 8P', 'h') + seta(40, 20, 46, 56, -10) + t(104, 182, 'pivô com catraca', 'm', 'middle') + seta(104, 172, 104, 100, 0) + t(250, 182, 'lâmina de cortar e desencapar', 'm', 'middle') + seta(220, 172, 152, 94, 10) + t(178, 14, 'cores T568A no braço', 'm') + seta(200, 18, 170, 52, 10) + t(380, 96, 'cabos com', 'm', 'middle') + t(380, 108, 'borracha', 'm', 'middle')) },
+  ordemA: { legenda: 'T568A visto de frente, com a trava para baixo: o pino 1 fica à esquerda. O par laranja fica dividido nos pinos 3 e 6, com o azul no meio.',
+    svg: () => svg(300, 210, rj45(100, 20, T568A, 1.3) + ['1', '2', '3', '4', '5', '6', '7', '8'].map((n, i) => `<text x="${100 + (7 + i * 6.6) * 1.3 + 3}" y="${14}" class="mini" text-anchor="middle">${n}</text>`).join('') + t(20, 60, 'pino 1:', 'm') + t(20, 74, 'branco-verde', 'm') + t(200, 60, 'pinos 3 e 6:', 'm') + t(200, 74, 'par laranja', 'm') + t(150, 204, 'trava para baixo', 'm', 'middle')) },
   kit: { legenda: 'O kit mínimo: chave Phillips, espátula, multímetro, álcool isopropílico, pasta térmica, borracha e um potinho para os parafusos.',
     svg: () => {
       let o = chaveFenda(20, 70, -12) + chaveFenda(30, 110, -4);
@@ -498,11 +505,11 @@ const painel = corpo => svg(P_W, P_H, corpo);
 export const PASSOS = {
   crimpar: [
     ['Corte o cabo reto e tire uns 3 cm da capa, sem ferir os fios.', painel(p('M10 60 h90', 'none', INK, 22) + p('M10 60 h90', 'none', '#5b8fd6', 18) + [LAR, VERDE, AZ, '#7a4a2a'].map((c2, i) => p(`M100 ${52 + i * 5} q20 ${(i - 1.5) * 6} 50 ${(i - 1.5) * 10}`, 'none', c2, 3)).join('') + t(130, 108, '3 cm', 'h', 'middle') + l(100, 96, 160, 96, ROXO, 1.6))],
-    ['Destrance os pares e alinhe na ordem do padrão, achatando os fios.', painel(p('M10 60 h70', 'none', INK, 22) + p('M10 60 h70', 'none', '#5b8fd6', 18) + T568B.map((c2, i) => `<rect x="80" y="${38 + i * 6}" width="70" height="4.6" fill="${c2}" stroke="${INK}" stroke-width=".6"/>` + (LISTRA[c2] ? [0, 1, 2, 3].map(j => `<rect x="${86 + j * 16}" y="${38 + i * 6}" width="6" height="4.6" fill="${LISTRA[c2]}"/>`).join('') : '')).join('') + t(116, 100, 'T568B', 'h', 'middle'))],
-    ['Corte as pontas retas, deixando uns 13 mm de fio para fora da capa.', painel(p('M10 60 h90', 'none', INK, 22) + p('M10 60 h90', 'none', '#5b8fd6', 18) + T568B.map((c2, i) => `<rect x="100" y="${38 + i * 6}" width="30" height="4.6" fill="${c2}" stroke="${INK}" stroke-width=".6"/>`).join('') + l(132, 30, 132, 92, VERM, 2) + t(116, 108, '13 mm', 'h', 'middle'))],
-    ['Empurre no RJ45, trava para baixo, até os fios tocarem a ponta e a capa entrar no conector.', painel(rj45(56, 8, T568B, 1).replace(/height="130"/, '') + seta(150, 40, 120, 40, 0))],
-    ['Coloque no alicate e aperte até o fim. Os contatos dourados descem e furam os fios.', painel(p('M20 40 L90 56 L160 40', 'none', INK, 16) + p('M20 80 L90 64 L160 80', 'none', INK, 16) + r(76, 52, 28, 16, '#e8f1f6', 2, 1.4) + seta(150, 20, 110, 50, 10) + seta(150, 100, 110, 70, -10))],
-    ['Teste com o testador: as luzes de 1 a 8 acendem na mesma ordem nas duas pontas.', painel(corpo(20, 30, 140, 60, '#2b2f36', 8) + [...Array(8)].map((_, i) => c(36 + i * 16, 60, 5, '#6fd16a', 1)).join('') + ok(150, 100))],
+    ['Destrance os pares e alinhe na ordem do padrão, achatando os fios.', painel(p('M10 60 h70', 'none', INK, 22) + p('M10 60 h70', 'none', '#5b8fd6', 18) + T568A.map((c2, i) => `<rect x="80" y="${38 + i * 6}" width="70" height="4.6" fill="${c2}" stroke="${INK}" stroke-width=".6"/>` + (LISTRA[c2] ? [0, 1, 2, 3].map(j => `<rect x="${86 + j * 16}" y="${38 + i * 6}" width="6" height="4.6" fill="${LISTRA[c2]}"/>`).join('') : '')).join('') + t(116, 100, 'T568A', 'h', 'middle'))],
+    ['Corte as pontas retas, deixando uns 13 mm de fio para fora da capa.', painel(p('M10 60 h90', 'none', INK, 22) + p('M10 60 h90', 'none', '#5b8fd6', 18) + T568A.map((c2, i) => `<rect x="100" y="${38 + i * 6}" width="30" height="4.6" fill="${c2}" stroke="${INK}" stroke-width=".6"/>`).join('') + l(132, 30, 132, 92, VERM, 2) + t(116, 108, '13 mm', 'h', 'middle'))],
+    ['Empurre no RJ45, trava para baixo, até os fios tocarem a ponta e a capa entrar no conector.', painel(rj45(56, 8, T568A, 1).replace(/height="130"/, '') + seta(150, 40, 120, 40, 0))],
+    ['Coloque na cavidade 8P e aperte até a catraca soltar. Os contatos dourados descem e furam os fios.', painel(alicateSvg(6, 6, 0.52, 0.3) + r(13, 19, 13, 10, '#e8f1f6', 1, 1.2) + seta(150, 104, 120, 70, 10))],
+    ['Ligue uma ponta em cada parte do testador: as luzes de 1 a 8 acendem na mesma ordem nas duas.', painel(`<g transform="translate(30 20) scale(.62)">${testadorSvg(0, 10, true, [0, 1, 2, 3, 4, 5, 6, 7]) + testadorSvg(120, 10, false, [0, 1, 2, 3, 4, 5, 6, 7]) + fio('M23 4 C23 -20 143 -20 143 4', '#5b8fd6', 6)}</g>` + ok(165, 108))],
   ],
   bateria: [
     ['Desligue o nobreak, tire da tomada e desligue os aparelhos dele.', painel(corpo(50, 20, 80, 90, PRETO, 6) + r(62, 32, 40, 16, '#2b2f36', 2, 1) + plugue(130, 40))],
@@ -687,6 +694,49 @@ const VAR = {
 };
 for (const [id, v] of Object.entries(VAR)) peca(id).variacoes = v;
 // ---------- rede ----------
+
+// alicate de crimpar com catraca, de lado: cabeça preta com as cavidades e os cabos azuis
+function alicateSvg(x, y, k = 1, aberto = 1) {
+  const X = v => x + v * k, Y = v => y + v * k;
+  const ang = -10 * aberto; // o braço de cima abre girando no pivô
+  let o = sombra(X(4), Y(10), 92 * k, 74 * k, 10 * k);
+  // braço de baixo: aço, guia amarela, lâmina serrilhada, cabo azul com a mola
+  o += p(`M${X(80)} ${Y(70)} L${X(170)} ${Y(86)} L${X(168)} ${Y(98)} L${X(78)} ${Y(84)} Z`, PRETO);
+  o += `<path d="M${X(176)} ${Y(84)} L${X(300)} ${Y(106)} q${8 * k} ${2 * k} ${6 * k} ${10 * k} l${-2 * k} ${4 * k} q${-2 * k} ${6 * k} ${-10 * k} ${5 * k} L${X(170)} ${Y(100)} Z" fill="#2f7fd8" stroke="${INK}" stroke-width="2"/>`;
+  o += p(`M${X(200)} ${Y(96)} ` + [...Array(12)].map((_, i) => `l${4 * k} ${(i % 2 ? 5 : -5) * k}`).join(' '), 'none', '#c9ccd3', 1.6);
+  o += r(X(112), Y(62), 26 * k, 16 * k, '#2b2f36', 2, 1.4) + [...Array(6)].map((_, i) => r(X(114 + i * 4), Y(57), 2.4 * k, 6 * k, '#2b2f36', 0, 1)).join('');
+  o += p(`M${X(86)} ${Y(66)} h${16 * k} v${-12 * k} h${-5 * k} v${6 * k} h${-6 * k} v${-6 * k} h${-5 * k} Z`, '#f2c230');
+  // braço de cima, girando no pivô
+  o += `<g transform="rotate(${ang} ${X(84)} ${Y(64)})">` + p(`M${X(80)} ${Y(44)} L${X(170)} ${Y(30)} L${X(172)} ${Y(42)} L${X(82)} ${Y(58)} Z`, PRETO) +
+    [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${X(104 + i * 7)}" y="${Y(42 - i * 1.1)}" width="${5 * k}" height="${5 * k}" fill="${T568A[i]}" stroke="${INK}" stroke-width=".6"/>`).join('') +
+    `<path d="M${X(176)} ${Y(28)} L${X(300)} ${Y(8)} q${8 * k} ${-1 * k} ${10 * k} ${6 * k} l${1 * k} ${4 * k} q${0} ${6 * k} ${-8 * k} ${7 * k} L${X(172)} ${Y(44)} Z" fill="#2f7fd8" stroke="${INK}" stroke-width="2"/></g>`;
+  // cabeça
+  o += r(X(0), Y(4), 92 * k, 74 * k, PRETO, 10 * k, 2);
+  o += r(X(14), Y(26), 26 * k, 20 * k, '#f6f1e6', 2, 1.6) + r(X(16), Y(28), 22 * k, 4 * k, '#c9ccd3', 0, 1) + r(X(50), Y(30), 18 * k, 14 * k, '#f6f1e6', 2, 1.6);
+  o += `<text x="${X(27)}" y="${Y(58)}" class="mini claro" text-anchor="middle">8P</text><text x="${X(59)}" y="${Y(58)}" class="mini claro" text-anchor="middle">6P</text>`;
+  for (const [a, b] of [[8, 12], [82, 12], [8, 70], [70, 70]]) o += c(X(a), Y(b), 2.6 * k, '#3a3f4a', 1);
+  o += c(X(84), Y(64), 6 * k, '#c9ccd3', 1.6) + c(X(84), Y(64), 2.4 * k, '#8a8f9c', 1);
+  return o;
+}
+// testador de cabo amarelo, de frente: painel preto, portas no topo e a régua de luzes 1 a 8 e G
+function testadorSvg(x, y, principal, acesas = [], cores = {}) {
+  const w = principal ? 92 : 46, h = 150;
+  let o = corpo(x, y, w, h, '#f2a51c', 10);
+  o += r(x + 6, y + 12, w - 12, h - 36, PRETO, 5, 1.4);
+  if (principal) o += `<text x="${x + 11}" y="${y + 26}" class="mini claro">TESTADOR DE</text><text x="${x + 11}" y="${y + 35}" class="mini claro">CABO DE REDE</text>`;
+  o += `<text x="${x + (principal ? 66 : w / 2)}" y="${y + (principal ? 46 : 23)}" class="mini claro" text-anchor="middle">${principal ? 'PRINCIPAL' : 'REMOTO'}</text>`;
+  const lx = x + (principal ? 70 : w / 2 + 6), y0 = y + (principal ? 54 : 32);
+  ['1', '2', '3', '4', '5', '6', '7', '8', 'G'].forEach((n, i) => {
+    o += `<text x="${lx - 8}" y="${y0 + i * 8.6 + 3}" class="mini claro" text-anchor="end">${n}</text>`;
+    o += `<rect x="${lx - 4}" y="${y0 + i * 8.6 - 2}" width="10" height="4.4" rx="1" fill="${cores[i] || (acesas.includes(i) ? '#6fd16a' : '#3a3d36')}"/>`;
+  });
+  if (principal) o += r(x + 12, y + 104, 8, 12, '#e8862a', 2, 1) + `<text x="${x + 12}" y="${y + 100}" class="mini claro">OFF ON</text>` + r(x + w / 2 - 10, y + h - 18, 20, 10, '#2b2f36', 4, 1);
+  // portas no topo
+  o += r(x + (principal ? 14 : 14), y - 6, 18, 8, '#c9ccd3', 1, 1.4);
+  if (principal) o += r(x + 50, y - 5, 13, 7, '#c9ccd3', 1, 1.4);
+  return o;
+}
+
 function rj45(x, y, cores, escala = 1) {
   const k = escala;
   let o = fio(`M${x + 30 * k} ${y + 76 * k} C${x + 30 * k} ${y + 100 * k} ${x + 30 * k} ${y + 110 * k} ${x + 30 * k} ${y + 130 * k}`, '#5b8fd6', 14 * k);
@@ -740,7 +790,7 @@ PECAS.push(
   { id: 'cabo', secao: 'rede', nome: 'Cabo de rede e conector RJ45', aula: ['infra-1', 'Do rack até a mesa'],
     texto: 'Quatro pares de fios trançados dentro de uma capa, com um conector RJ45 de 8 vias em cada ponta. O cabo fixo tem fio sólido. O patch cord tem fio flexível, feito para dobrar.',
     falha: 'Travinha quebrada que deixa o conector solto, cabo amassado por porta ou cadeira, e conector mal crimpado, em que a rede funciona a 100 Mb/s em vez de 1 Gb/s.',
-    svg: () => svg(260, 200, rj45(90, 20, T568B, 1.2) + t(254, 60, 'pino 1', 'h', 'end') + seta(220, 66, 100, 34, 18) + t(20, 194, 'padrão T568B visto de frente, trava para baixo', 'mini')) },
+    svg: () => svg(260, 200, rj45(90, 20, T568A, 1.2) + t(254, 60, 'pino 1', 'h', 'end') + seta(220, 66, 100, 34, 18) + t(20, 194, 'padrão T568A visto de frente, trava para baixo', 'mini')) },
   { id: 'tomada', secao: 'rede', nome: 'Tomada de rede', aula: ['infra-1', 'Do rack até a mesa'],
     texto: 'Onde o cabo fixo termina na sala. Por dentro tem um conector fêmea, o keystone, encaixado num espelho como os de tomada de energia. Cada uma tem um número igual ao da porta no patch panel.',
     falha: 'Keystone solto dentro da caixa, contatos oxidados e espelho sem número. Uma tomada sem número vira uma caça ao tesouro no rack.',
@@ -752,7 +802,7 @@ PECAS.push(
 );
 
 Object.assign(VAR, {
-  cabo: { legenda: 'Os dois padrões de ordem das cores. O que importa é usar o mesmo nas duas pontas. No Brasil o T568A aparece muito em instalações prediais, e o T568B em cabos prontos.',
+  cabo: { legenda: 'Os dois padrões de ordem das cores. Aqui no site usamos o T568A, que é o mais comum em instalações prediais no Brasil. O que importa é usar o mesmo nas duas pontas e em toda a rede.',
     svg: () => svg(330, 200, rj45(40, 20, T568A, 1.2) + t(76, 196, 'T568A', 'b2', 'middle') + rj45(200, 20, T568B, 1.2) + t(236, 196, 'T568B', 'b2', 'middle')),
     itens: [['T568A', 'Branco-verde, verde, branco-laranja, azul, branco-azul, laranja, branco-marrom, marrom.'], ['T568B', 'Branco-laranja, laranja, branco-verde, azul, branco-azul, verde, branco-marrom, marrom.'], ['Cat5e', 'Até 1 Gb/s em 100 m. Ainda resolve a maioria dos escritórios.'], ['Cat6', 'Até 1 Gb/s em 100 m e 10 Gb/s em trechos curtos, até uns 55 m.'], ['Cat6A', '10 Gb/s nos 100 m inteiros. Mais grosso e mais caro.'], ['Sólido ou flexível', 'Fio sólido no cabo fixo da parede, fio flexível nos patch cords. Crimpar conector comum em cabo sólido costuma dar mau contato.']] },
   switch: { legenda: 'Os tipos mais comuns no dia a dia.',

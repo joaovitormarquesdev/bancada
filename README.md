@@ -34,11 +34,11 @@ A Bancada é um site gratuito que ensina o caminho. Cada teste vira um passo, co
 
 | | Módulo | O que você aprende |
 | :-: | --- | --- |
-| 1 | **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e o guia de peças por assunto (energia, placa-mãe, memória e discos, sistema e vídeo), com as variações de cada peça |
+| 1 | **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e o guia de peças por assunto (energia, placa-mãe, memória e discos, sistema, vídeo e rede), com as variações de cada peça |
 | 2 | **Eletrônica para o diagnóstico** | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo, com escalas e bornes |
 | 3 | **Computadores de mesa** | Testar a fonte pelo conector de 24 pinos, tela preta, bipes, UEFI e Legacy, discos MBR e GPT, tela azul e PC que desliga sozinho |
 | 4 | **Notebooks** | Roteiro de diagnóstico, carregador, entrada de energia e botão power, medindo na placa |
-| 5 | **Rede e infraestrutura** *(começando)* | O caminho do cabo do rack até a tomada da mesa. Depois: nobreak, switch e hub, o rack e crimpar cabo |
+| 5 | **Rede e infraestrutura** *(começando)* | Um escritório em 3D com o caminho do cabo do rack até a mesa e os defeitos mais comuns. Depois: nobreak, switch e hub, o rack e crimpar cabo |
 
 <p align="center">
   <img src="docs/aula-fonte.png" alt="Aula animada medindo os 12 V da fonte ATX" width="49%">

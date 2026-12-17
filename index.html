@@ -681,8 +681,10 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Do rack até a mesa</h1>
-    <p class="lead">Quando alguém diz "a internet do meu computador caiu", o problema pode estar em qualquer ponto de um caminho que começa numa sala técnica e termina atrás da mesa. Esta aula mostra esse caminho, peça por peça.</p>
-    <figure data-il="caminho"></figure>
+    <p class="lead">Quando alguém diz "a internet do meu computador caiu", o problema pode estar em qualquer ponto de um caminho que começa numa sala técnica e termina atrás da mesa. Na bancada abaixo você percorre esse caminho num escritório em 3D e simula os defeitos mais comuns.</p>
+  </div>
+  <div data-animada="rede"></div>
+  <div class="txt">
 
     <h2>Cabeamento estruturado</h2>
     <p>Em empresas, escolas e prédios públicos, os cabos de rede não vão direto do switch ao computador. Eles seguem um padrão chamado cabeamento estruturado: um cabo fixo, que fica dentro da parede ou da eletrocalha e não se mexe, e dois cabos curtos e flexíveis nas pontas, os patch cords, que são os que você troca.</p>
@@ -703,7 +705,18 @@
 
     <h2>Onde procurar quando a rede cai</h2>
     <p>Comece pela ponta mais perto do usuário, porque é a mais fácil de trocar. A luz da placa de rede, atrás do PC, acende? Se não, troque o patch cord da mesa. Se continuar apagada, vá ao rack: confira se a porta com o mesmo número está ligada ao switch e se a luz daquela porta do switch acende. Se o switch inteiro está apagado, olhe o nobreak e a tomada dele.</p>
-    <p>Se tudo acende e mesmo assim não há internet, o problema deixa de ser físico e passa a ser de configuração: endereço IP, cabo do roteador, provedor. Esse lado fica para as próximas aulas do módulo.</p>
+    <p>Se tudo acende e mesmo assim não há internet, o problema deixa de ser físico e passa a ser de configuração. No prompt do Windows, <code>ipconfig</code> mostra o endereço do computador. Um endereço começando com 169.254 quer dizer que ele não conseguiu falar com o roteador. Depois, <code>ping</code> no endereço do roteador testa a rede local, e <code>ping 8.8.8.8</code> testa a saída para a internet.</p>
+
+    <h2>Uma rotina para quando a rede cai</h2>
+    <ol class="rotina">
+      <li>Pergunte se é só um computador ou vários. Vários ao mesmo tempo apontam para o rack: switch, roteador ou nobreak.</li>
+      <li>Olhe a luz da placa de rede atrás do PC. Apagada é problema físico. Acesa, siga para o <code>ipconfig</code>.</li>
+      <li>Troque o patch cord da mesa por um que você sabe que funciona.</li>
+      <li>Ligue um notebook na mesma tomada. Se ele também não pega, o problema não é o computador.</li>
+      <li>No rack, ache a porta com o número da tomada e confira se o patch cord está nela e no switch, e se a luz acende.</li>
+      <li>Se nada disso resolver, teste o cabo fixo com um testador, uma ponta no patch panel e a outra na tomada.</li>
+    </ol>
+    <p>As peças desta aula têm página própria no <a href="#pecas">guia de peças</a>, na seção Rede: switch, roteador, patch panel, cabo de rede, tomada e rack.</p>
     <div class="rodape-aula"><a href="#note-5">Anterior: módulo de notebooks</a><a class="bt" href="#aulas">Voltar para a trilha</a></div>
   </div>
 </article>

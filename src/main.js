@@ -36,7 +36,7 @@ const MODULOS = {
     ['desk-9', 'Some a imagem, mas continua ligado', 'Cabo, driver e placa de vídeo, nessa ordem.'],
   ],
   'lista-infra': [
-    ['infra-1', 'Do rack até a mesa', 'O caminho de um ponto de rede: switch, patch panel, cabo fixo, tomada e patch cord.'],
+    ['infra-1', 'Do rack até a mesa', 'Um escritório em 3D com o caminho do cabo: switch, patch panel, eletrocalha, tomada e patch cord.', true],
     ['', 'Nobreak por dentro', 'Bateria, inversor e por que existem o offline, o interativo e o online.', false, true],
     ['', 'Switch, hub e roteador', 'Quem entrega o pacote para quem, e por que o hub saiu de cena.', false, true],
     ['', 'O rack e a sala técnica', 'Unidades de altura, organização dos cabos e etiquetas que salvam o dia.', false, true],
@@ -479,6 +479,7 @@ const ANIMADAS = {
   dcjack: () => import('./aulas/dcjack.js'),
   power: () => import('./aulas/power.js'),
   fonteatx: () => import('./aulas/fonteatx.js'),
+  rede: () => import('./aulas/rede.js'),
 };
 const H = { bay, grande, dl };
 for (const host of $$('[data-animada]')) {

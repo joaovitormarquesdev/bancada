@@ -113,6 +113,9 @@ export class Cena {
     this.grupo.add(montagem.objeto);
     if (montagem.congelar) montagem.objeto.traverse(o => { if (!o.userData.movel && !o.isCSS2DObject) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
     this.fluxos = (montagem.fluxos || []).map(f => criarFluxo(f, this.grupo));
+    // cenas grandes (uma sala em centímetros) pedem a sombra cobrindo uma área maior
+    const r = montagem.sombra || 140, cam = this.sol.shadow.camera;
+    if (cam.right !== r) { Object.assign(cam, { left: -r, right: r, top: r, bottom: -r, far: r * 3 }); cam.updateProjectionMatrix(); this.sol.position.set(-60, 160, 90).multiplyScalar(r / 140); }
     this.renderer.shadowMap.needsUpdate = true;
     // reenquadra quando o conteúdo muda muito de tamanho (ex.: notebook fechado vira aberto por baixo)
     const tam = new THREE.Box3().setFromObject(montagem.objeto).getSize(new THREE.Vector3()).length();
@@ -216,22 +219,22 @@ export class Cena {
 // Bolinhas laranja que andam pelo caminho da corrente
 const geoBolinha = new THREE.SphereGeometry(0.75, 8, 6);
 const matBolinha = new THREE.MeshBasicMaterial({ color: 0xe8792a });
-function criarFluxo({ caminho, vel }, pai) {
+function criarFluxo({ caminho, vel, escala = 1, passo = 9 }, pai) {
   const curva = new THREE.CurvePath();
   for (let i = 1; i < caminho.length; i++) if (caminho[i].distanceTo(caminho[i - 1]) > 0.01) curva.add(new THREE.LineCurve3(caminho[i - 1], caminho[i]));
   const L = curva.getLength() || 1;
-  const n = Math.max(2, Math.round(L / 9));
+  const n = Math.max(2, Math.round(L / passo));
   const mesh = new THREE.InstancedMesh(geoBolinha, matBolinha, n);
   mesh.visible = vel > 0;
   pai.add(mesh);
   const m = new THREE.Matrix4();
   return {
-    vel,
+    vel, mesh,
     posicionar(t) {
-      if (!vel) return;
+      if (!this.vel) return;
       for (let i = 0; i < n; i++) {
-        const u = ((i / n) + (t * vel) / L) % 1;
-        m.setPosition(curva.getPointAt(u));
+        const u = ((i / n) + (t * this.vel) / L) % 1;
+        m.makeScale(escala, escala, escala).setPosition(curva.getPointAt(u));
         mesh.setMatrixAt(i, m);
       }
       mesh.instanceMatrix.needsUpdate = true;

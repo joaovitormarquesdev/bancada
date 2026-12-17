@@ -308,3 +308,6 @@ footer p{margin:0; max-width:46em}
 .variacoes dt{font-weight:700}
 .variacoes dd{margin:0}
 @media (max-width:600px){ .variacoes{grid-template-columns:1fr} .variacoes dd{margin-bottom:8px} }
+.rotina{padding-left:1.4em; margin:12px 0 20px}
+.rotina li{margin:8px 0; padding-left:4px}
+.rotina li::marker{font:600 15px var(--mono); color:var(--roxo)}

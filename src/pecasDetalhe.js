@@ -215,4 +215,76 @@ export const DETALHE = {
       'No Gerenciamento de disco: botão direito no disco, Propriedades, aba Volumes, Estilo de partição. No prompt, o diskpart com list disk marca com asterisco os discos GPT.',
     ]],
   ],
+  switch: [
+    ['Como ele decide para onde mandar', [
+      'Toda placa de rede tem um endereço físico próprio, o MAC. Quando um aparelho manda dados, o switch anota em qual porta aquele MAC apareceu. Da próxima vez que alguém mandar algo para ele, o switch entrega só naquela porta. Por isso dois computadores podem conversar sem atrapalhar os outros.',
+    ]],
+    ['As luzes', [
+      'Cada porta tem uma ou duas luzes. Acesa fixa quer dizer que há um aparelho ligado do outro lado do cabo. Piscando quer dizer que está passando dados. Muitos modelos mudam a cor conforme a velocidade: verde para 1 Gb/s e laranja para 100 Mb/s é comum, mas cada fabricante usa um código, e o manual ou a etiqueta na frente explica.',
+      'Uma porta que acende em 100 Mb/s quando o computador e o switch são de 1 Gb/s costuma indicar cabo ou conector com um par rompido. A rede funciona, só que mais devagar.',
+    ]],
+    ['O erro que derruba tudo', [
+      'Ligar as duas pontas de um mesmo cabo no mesmo switch, ou em dois switches que já estão ligados entre si, cria um loop. Os dados ficam girando e a rede inteira fica lenta ou para. As luzes de todas as portas piscam sem parar. Switches gerenciáveis bloqueiam isso. Nos simples, ache e tire o cabo a mais.',
+    ]],
+    ['No dia a dia', [
+      'Antes de trocar um switch, troque o cabo e a porta. Se o problema muda de porta junto com o cabo, é o cabo. Se fica na porta, é a porta. Deixe sempre algumas portas livres: são elas que você usa para testar.',
+    ]],
+  ],
+  roteador: [
+    ['O que ele faz', [
+      'O roteador fica entre a rede do escritório e a internet. Do lado de fora, a porta WAN recebe o cabo do modem ou da ONU da operadora de fibra. Do lado de dentro, ele cria a rede local e entrega um endereço IP para cada aparelho que se conecta. Esse serviço se chama DHCP.',
+      'Em casa e em escritório pequeno, a mesma caixa faz o papel de roteador, switch de quatro portas e Wi-Fi. Em redes maiores cada função fica num aparelho separado.',
+    ]],
+    ['Testes rápidos no Windows', [
+      'No prompt, ipconfig mostra o endereço do computador e o gateway padrão, que é o endereço do roteador. Se o endereço começa com 169.254, o computador não conseguiu falar com o roteador: o problema é de cabo, de Wi-Fi ou do DHCP.',
+      'ping seguido do endereço do roteador testa a rede local. ping 8.8.8.8 testa a saída para a internet. Se o primeiro responde e o segundo não, o problema está do roteador para fora: operadora, modem ou configuração da WAN.',
+    ]],
+    ['Cuidados', [
+      'O botão de reset apaga tudo, inclusive a senha do Wi-Fi e o usuário da operadora. Antes de apertar, anote a configuração ou tenha os dados da operadora em mãos. A senha de administração de fábrica precisa ser trocada.',
+    ]],
+  ],
+  patchpanel: [
+    ['Para que serve', [
+      'Sem o patch panel, os cabos fixos que vêm das salas iriam direto nas portas do switch. Qualquer troca de switch obrigaria a mexer nos cabos da parede. Com ele, o cabo fixo fica parado atrás do painel e só os patch cords da frente mudam de lugar.',
+    ]],
+    ['Como os cabos entram', [
+      'Atrás de cada porta tem um bloco com oito fendas, uma para cada fio, com as cores impressas nos padrões T568A e T568B. O fio é empurrado na fenda com uma ferramenta de inserção, que corta a sobra. Não precisa descascar: a própria fenda corta o isolamento e faz o contato.',
+    ]],
+    ['Etiquetas', [
+      'O número da porta no patch panel e o número da tomada na sala precisam ser iguais. Uma planilha simples, com o número, a sala e o que está ligado, economiza horas na próxima vez que alguém disser que a rede caiu.',
+    ]],
+  ],
+  cabo: [
+    ['Por que os fios são trançados', [
+      'Os oito fios vêm em quatro pares, cada par enrolado um no outro. Cada par leva o sinal ida e volta, e a trança faz a interferência de fora atingir os dois fios igual, o que permite cancelar o ruído na chegada. Por isso, ao crimpar, destrance só o necessário: a norma pede no máximo uns 13 mm destrançados.',
+    ]],
+    ['Quantos pares são usados', [
+      'A 100 Mb/s a rede usa só dois pares, os dos pinos 1, 2, 3 e 6. A 1 Gb/s usa os quatro. Um cabo com o par azul ou o marrom rompido funciona a 100 Mb/s e parece bom, mas fica dez vezes mais lento.',
+    ]],
+    ['Testar', [
+      'Um testador de cabo simples tem duas partes, uma em cada ponta, e acende as luzes de 1 a 8 em sequência. Luz faltando é fio aberto. Luzes fora de ordem são fios trocados. Ele não mede qualidade: um cabo pode passar no testador e ainda falhar a 1 Gb/s.',
+    ]],
+    ['Limites', [
+      'O caminho inteiro, com os patch cords, vai até 100 metros. Acima disso o sinal enfraquece e aparecem quedas. Também não vale passar cabo de rede junto com fios de energia no mesmo eletroduto.',
+    ]],
+  ],
+  tomada: [
+    ['O keystone', [
+      'O conector de dentro da tomada se chama keystone. Ele encaixa no espelho por pressão e recebe o cabo fixo por trás, da mesma forma que o patch panel: fio na fenda, empurrado com a ferramenta de inserção.',
+    ]],
+    ['No dia a dia', [
+      'Quando um ponto para de funcionar, teste a tomada antes de culpar o computador: ligue um notebook nela com outro patch cord. Se continuar sem rede, vá ao rack e confira a porta com o mesmo número. Se o keystone estiver solto dentro da caixa, recoloque antes de qualquer teste.',
+    ]],
+  ],
+  rack: [
+    ['Medidas', [
+      'A largura útil de todo rack é 19 polegadas, cerca de 48 cm, e é por isso que qualquer equipamento de rack encaixa em qualquer rack. A altura é contada em U, de 4,45 cm cada. Um rack de 12U tem espaço para doze equipamentos de 1U.',
+    ]],
+    ['Organização', [
+      'Uma ordem comum, de cima para baixo: patch panel, organizador de cabos, switch, de novo patch panel e switch se houver mais, roteador numa bandeja e o nobreak embaixo, por ser pesado. Patch cords curtos e de cores diferentes por tipo de uso (computadores, câmeras, telefones) ajudam a achar as coisas.',
+    ]],
+    ['Ventilação', [
+      'Switch e roteador esquentam. Rack fechado sem ventilador no teto, ou com a porta encostada na parede, faz os equipamentos travarem no verão. Deixe espaço atrás e não coloque nada em cima do rack.',
+    ]],
+  ],
 };

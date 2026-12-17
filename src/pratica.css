@@ -1,64 +1,127 @@
-/* Prática: casos reais do dia a dia */
+/* Prática: Central de Chamados estilo GLPI e Simulador de Acesso Remoto */
 
-.pratica-wrap {
+.glpi-shell {
   margin-top: 24px;
-  display: grid;
-  gap: 22px;
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 7px 7px 0 var(--roxo);
+  overflow: hidden;
 }
 
-/* Barra de progresso geral e filtros */
-.pratica-topo {
-  display: grid;
+/* Barra superior estilo GLPI */
+.glpi-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 14px;
+  flex-wrap: wrap;
+  padding: 13px 18px;
+  background: #1a3540;
+  color: #f6f1e6;
+  border-bottom: 1.5px solid var(--tinta);
 }
 
-.pratica-prog {
+.glpi-bar-esq {
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-  padding: 12px 16px;
-  background: var(--branco);
-  border: 1.5px solid var(--tinta);
-  border-radius: 10px;
-  box-shadow: 4px 4px 0 var(--roxo);
-  font: 600 13.5px var(--mono);
-  color: var(--tinta);
 }
 
-.pratica-prog-txt {
+.glpi-logo {
+  font: 700 13.5px var(--mono);
+  letter-spacing: 0.02em;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(246, 241, 230, 0.14);
+  border: 1px solid rgba(246, 241, 230, 0.28);
+  color: #fffdf8;
   white-space: nowrap;
 }
 
-.pratica-prog-bar {
-  flex: 1 1 180px;
-  height: 10px;
-  background: var(--papel);
-  border: 1.3px solid var(--tinta);
-  border-radius: 999px;
-  overflow: hidden;
+.glpi-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 13.5px var(--texto);
+  color: rgba(246, 241, 230, 0.8);
 }
 
-.pratica-prog-bar i {
-  display: block;
-  height: 100%;
-  background: var(--verde);
-  transition: width 0.25s ease;
+.glpi-crumb strong {
+  color: #fff;
+  font-weight: 650;
 }
 
-.pratica-limpar {
+.glpi-sep {
+  opacity: 0.55;
+  font-family: var(--mono);
+}
+
+.glpi-crumb-link {
+  appearance: none;
   background: none;
   border: 0;
-  padding: 2px 6px;
-  font: 600 12px var(--mono);
-  color: var(--tinta-2);
+  padding: 0;
+  font: inherit;
+  color: #f5c84b;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
 }
 
-.pratica-limpar:hover {
-  color: var(--vermelho);
+.glpi-crumb-link:hover {
+  color: #fff;
+}
+
+.glpi-prog {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 12.5px var(--mono);
+  color: #f6f1e6;
+}
+
+.glpi-prog-txt {
+  white-space: nowrap;
+}
+
+.glpi-prog-bar {
+  width: 112px;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.glpi-prog-bar i {
+  display: block;
+  height: 100%;
+  background: #5bd17f;
+  transition: width 0.25s ease;
+}
+
+.glpi-limpar {
+  background: none;
+  border: 1px solid rgba(246, 241, 230, 0.35);
+  border-radius: 5px;
+  padding: 2px 8px;
+  font: 600 11.5px var(--mono);
+  color: #f6f1e6;
+  cursor: pointer;
+}
+
+.glpi-limpar:hover {
+  background: rgba(200, 66, 58, 0.85);
+  border-color: #fff;
+}
+
+/* Filtros */
+.glpi-subbar {
+  padding: 14px 18px;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
 }
 
 .pratica-filtros {
@@ -69,13 +132,13 @@
 
 .pratica-filtro {
   font: 600 13.5px var(--texto);
-  padding: 7px 14px;
+  padding: 6px 13px;
   border: 1.5px solid var(--tinta);
   border-radius: 999px;
   background: var(--branco);
   color: var(--tinta);
   cursor: pointer;
-  transition: transform 0.1s, background 0.12s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .pratica-filtro:hover {
@@ -83,169 +146,289 @@
 }
 
 .pratica-filtro[aria-pressed="true"] {
-  background: var(--tinta);
+  background: #1a3540;
   color: #fff;
 }
 
-/* Grade de cartões dos casos */
-.pratica-grade {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 18px;
+/* Tabela / lista de chamados GLPI */
+.glpi-tabela-wrap {
+  background: var(--branco);
 }
 
-.pratica-card {
+.glpi-thead,
+.glpi-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 136px 96px 112px;
+  gap: 12px;
+  align-items: center;
+}
+
+.glpi-thead {
+  padding: 10px 18px;
+  background: #f2ece0;
+  border-bottom: 1.5px solid var(--linha);
+  font: 700 11.5px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--tinta-2);
+}
+
+.glpi-lista {
+  display: grid;
+}
+
+.glpi-row {
   appearance: none;
+  width: 100%;
   text-align: left;
   font: inherit;
   color: var(--tinta);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px 20px;
   background: var(--branco);
-  border: 1.5px solid var(--tinta);
-  border-radius: 12px;
-  box-shadow: 6px 6px 0 var(--roxo);
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  padding: 14px 18px;
   cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition: background 0.12s;
 }
 
-.pratica-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 var(--roxo);
+.glpi-row:last-child {
+  border-bottom: 0;
 }
 
-.pratica-card.resolvido {
-  background: #fbfdf8;
+.glpi-row:hover {
+  background: #fff8e2;
 }
 
-.pratica-card-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+.glpi-row.solucionado {
+  background: #f6fbf7;
 }
 
-.pratica-num {
-  font: 600 12px var(--mono);
+.glpi-row.solucionado:hover {
+  background: #eaf7ec;
+}
+
+.glpi-col-id {
+  font: 700 13.5px var(--mono);
   color: var(--roxo);
-  text-transform: uppercase;
 }
 
-.pratica-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
+.glpi-col-tit {
+  display: grid;
+  gap: 3px;
 }
 
-.pratica-pill {
-  font: 600 11px var(--mono);
-  text-transform: uppercase;
-  padding: 2px 9px;
-  border: 1.2px solid var(--tinta);
-  border-radius: 999px;
-  background: var(--papel);
+.glpi-col-tit strong {
+  font-size: 16px;
+  line-height: 1.25;
   color: var(--tinta);
+}
+
+.glpi-col-tit small {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+/* Badges de status, urgência e acesso */
+.glpi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 11px var(--mono);
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.2px solid var(--tinta);
   white-space: nowrap;
 }
 
-.pratica-pill.area {
-  background: #efedfb;
-  color: var(--roxo);
-  border-color: var(--roxo);
+.glpi-pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
-.pratica-pill.dif {
-  background: var(--branco);
-  color: var(--tinta-2);
-  border-color: var(--borda);
-}
-
-.pratica-pill.status-ok {
-  background: #bfe3c6;
-  color: var(--tinta);
-}
-
-.pratica-pill.status-pend {
+.glpi-pill.st-novo {
   background: var(--amarelo);
   color: var(--tinta);
 }
 
-.pratica-card h3 {
-  font-size: 20px;
-  line-height: 1.2;
-  margin: 2px 0 0;
-  letter-spacing: -0.02em;
+.glpi-pill.st-atend {
+  background: #d8e9ff;
+  color: #18447a;
+  border-color: #18447a;
 }
 
-.pratica-card p {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--tinta-2);
-  flex: 1;
+.glpi-pill.st-ok {
+  background: #bfe3c6;
+  color: #184d27;
+  border-color: #184d27;
 }
 
-.pratica-card-rod {
-  display: flex;
+.glpi-urg {
+  display: inline-block;
+  font: 700 11px var(--mono);
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1.2px solid var(--borda);
+  white-space: nowrap;
+}
+
+.glpi-urg.urg-alta {
+  background: #fbe3e0;
+  color: #8f231d;
+  border-color: #c8423a;
+}
+
+.glpi-urg.urg-media {
+  background: #fff1cc;
+  color: #7c5200;
+  border-color: #c99418;
+}
+
+.glpi-urg.urg-baixa {
+  background: #eef4ec;
+  color: #2b5c39;
+  border-color: #6b9e79;
+}
+
+.glpi-acesso {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 10px;
-  margin-top: 4px;
-  border-top: 1px solid var(--linha);
-  font: 600 13px var(--mono);
-  color: var(--roxo);
+  gap: 5px;
+  font: 700 11px var(--mono);
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
-/* Tela de investigação do caso aberto */
-.pratica-caso {
-  display: grid;
-  gap: 22px;
+.glpi-acesso.remoto {
+  background: #ddf3e4;
+  color: #16592d;
+  border: 1.2px solid #2d8a4e;
 }
 
-.pratica-caso-nav {
+.glpi-acesso.remoto::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #239b4f;
+}
+
+.glpi-acesso.presencial {
+  background: #ece8de;
+  color: var(--tinta-2);
+  border: 1.2px solid var(--borda);
+}
+
+/* Barra superior do chamado aberto */
+.glpi-ticket-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  padding: 12px 18px;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
 }
 
-.pratica-bloco {
+.glpi-ticket-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.glpi-ticket-num {
+  font: 700 14px var(--mono);
+  color: var(--roxo);
+}
+
+/* Layout de 2 colunas do chamado GLPI */
+.glpi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 20px;
+  padding: 20px 18px 24px;
+  background: #f9f5ec;
+  align-items: start;
+}
+
+.glpi-main {
+  display: grid;
+  gap: 18px;
+}
+
+.glpi-side {
+  display: grid;
+  gap: 16px;
+}
+
+.glpi-bloco {
   background: var(--branco);
   border: 1.5px solid var(--tinta);
-  border-radius: 12px;
-  box-shadow: 6px 6px 0 var(--roxo);
-  padding: 20px 22px;
+  border-radius: 10px;
+  padding: 18px 20px;
 }
 
-.pratica-caso-cab {
+/* Balão de abertura do requerente */
+.glpi-abertura-head {
   display: grid;
-  gap: 10px;
+  grid-template-columns: 42px 1fr;
+  gap: 12px;
+  align-items: start;
 }
 
-.pratica-caso-cab h2 {
-  font-size: clamp(24px, 3.2vw, 32px);
+.glpi-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #1a3540;
+  color: #fffdf8;
+  border: 1.5px solid var(--tinta);
+  display: grid;
+  place-items: center;
+  font: 700 14px var(--mono);
+}
+
+.glpi-req-linha {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.glpi-req-hora {
+  font: 500 12px var(--mono);
+  color: var(--tinta-2);
+}
+
+.glpi-abertura h2 {
+  font-size: clamp(20px, 2.5vw, 25px);
+  line-height: 1.2;
   margin: 0;
-  line-height: 1.15;
 }
 
-.pratica-cenario {
-  margin: 4px 0 0;
-  padding: 14px 16px;
+.glpi-relato {
+  margin: 14px 0 0;
+  padding: 13px 15px;
   background: var(--papel);
-  border: 1.3px solid var(--tinta);
-  border-left: 5px solid var(--roxo);
+  border: 1.3px solid var(--linha);
+  border-left: 5px solid #1a3540;
   border-radius: 8px;
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 1.55;
   color: var(--tinta);
 }
 
+/* Seções da coluna principal */
 .pratica-sec-tit {
   display: flex;
   align-items: baseline;
@@ -256,32 +439,31 @@
 }
 
 .pratica-sec-tit h3 {
-  font-size: 20px;
+  font-size: 18px;
   margin: 0;
 }
 
 .pratica-sec-tit span {
-  font: 600 12.5px var(--mono);
+  font: 600 12px var(--mono);
   color: var(--tinta-2);
 }
 
-/* Botões de investigação de pistas */
 .pratica-pistas-acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 9px;
 }
 
 .pratica-pista-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
-  font: 600 14.5px var(--texto);
+  padding: 9px 13px;
+  font: 600 14px var(--texto);
   color: var(--tinta);
   background: var(--branco);
   border: 1.5px solid var(--tinta);
-  border-radius: 9px;
+  border-radius: 8px;
   box-shadow: 3px 3px 0 var(--tinta);
   cursor: pointer;
   transition: transform 0.1s, box-shadow 0.1s, background 0.12s;
@@ -309,6 +491,7 @@
   border: 1.2px solid var(--tinta);
   background: var(--amarelo);
   color: var(--tinta);
+  white-space: nowrap;
 }
 
 .pratica-tipo-tag.cmd {
@@ -320,13 +503,24 @@
   background: #d6efd9;
 }
 
+.pratica-tipo-tag.painel {
+  background: #d8eef2;
+  color: #143b47;
+  border-color: #143b47;
+}
+
 .pratica-pista-btn:disabled .pratica-tipo-tag {
   opacity: 0.7;
 }
 
-/* Diário de investigação */
-.pratica-diario {
-  margin-top: 18px;
+/* Timeline de acompanhamentos */
+.glpi-tl-sec {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linha);
+}
+
+.glpi-timeline {
   display: grid;
   gap: 12px;
 }
@@ -341,23 +535,55 @@
   background: #fbf8f1;
 }
 
-.pratica-nota {
+.glpi-tl-item {
   border: 1.3px solid var(--tinta);
+  border-left: 5px solid var(--roxo);
   border-radius: 9px;
   background: #fbf8f1;
   overflow: hidden;
 }
 
-.pratica-nota-topo {
+.glpi-tl-item.is-remoto {
+  border-left-color: #1e7a52;
+  background: #f5fbf7;
+}
+
+.glpi-tl-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 12px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
   background: var(--papel);
   border-bottom: 1px solid var(--linha);
-  font-weight: 650;
+}
+
+.glpi-tl-item.is-remoto .glpi-tl-head {
+  background: #e7f5ec;
+}
+
+.glpi-tl-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
   font-size: 14.5px;
+}
+
+.glpi-tl-badge {
+  font: 700 10px var(--mono);
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--tinta);
+  background: var(--branco);
+}
+
+.glpi-tl-badge.remoto {
+  background: #1a3540;
+  color: #fff;
+  border-color: #1a3540;
 }
 
 .pratica-nota-corpo {
@@ -371,9 +597,20 @@
 .pratica-nota-cmd {
   margin: 0;
   padding: 13px 15px;
-  background: #0c0c0c;
-  color: #e6e6e6;
+  background: #0d1117;
+  color: #e6edf3;
   font: 500 13px/1.48 var(--mono);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pratica-nota-painel {
+  margin: 0;
+  padding: 13px 15px;
+  background: #f4f8fa;
+  color: #182b33;
+  font: 500 13px/1.52 var(--mono);
   overflow-x: auto;
   white-space: pre-wrap;
   word-break: break-word;
@@ -387,11 +624,17 @@
   font: 600 14.5px/1.5 var(--mono);
 }
 
-/* Opções de diagnóstico */
+/* Bloco Solução do chamado */
+.glpi-pergunta {
+  margin: 0 0 12px;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--tinta);
+}
+
 .pratica-opcoes {
   display: grid;
   gap: 10px;
-  margin-top: 12px;
 }
 
 .pratica-op {
@@ -402,14 +645,14 @@
   grid-template-columns: 30px 1fr;
   gap: 12px;
   align-items: start;
-  padding: 13px 15px;
-  font: 500 15.5px/1.45 var(--texto);
+  padding: 12px 14px;
+  font: 500 15px/1.45 var(--texto);
   color: var(--tinta);
   background: var(--branco);
   border: 1.5px solid var(--tinta);
   border-radius: 10px;
   cursor: pointer;
-  transition: background 0.12s, transform 0.1s;
+  transition: background 0.12s;
 }
 
 .pratica-op:hover {
@@ -452,14 +695,13 @@
   border-color: var(--tinta);
 }
 
-/* Feedback imediato */
 .pratica-feedback {
   margin-top: 16px;
   padding: 14px 16px;
   border-radius: 10px;
   border: 1.5px solid var(--tinta);
   border-left-width: 6px;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.55;
 }
 
@@ -475,7 +717,7 @@
 
 .pratica-feedback strong {
   display: block;
-  font-size: 16px;
+  font-size: 15.5px;
   margin-bottom: 4px;
 }
 
@@ -483,7 +725,6 @@
   margin: 0;
 }
 
-/* Aulas relacionadas e rodapé do caso */
 .pratica-aulas {
   margin-top: 18px;
   padding-top: 16px;
@@ -492,7 +733,7 @@
 
 .pratica-aulas-tit {
   margin: 0 0 10px;
-  font: 600 12.5px var(--mono);
+  font: 600 12px var(--mono);
   text-transform: uppercase;
   color: var(--tinta-2);
 }
@@ -511,7 +752,7 @@
   background: var(--papel);
   border: 1.3px solid var(--tinta);
   border-radius: 999px;
-  font: 600 14px var(--texto);
+  font: 600 13.5px var(--texto);
   color: var(--tinta);
   text-decoration: none;
 }
@@ -521,6 +762,9 @@
 }
 
 .pratica-rodape {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linha);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -528,12 +772,411 @@
   flex-wrap: wrap;
 }
 
-@media (max-width: 640px) {
-  .pratica-bloco {
-    padding: 16px;
+/* Sidebar direita: Propriedades e Acesso Remoto */
+.glpi-side-card {
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.glpi-side-tit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.glpi-side-tit h3 {
+  font-size: 15.5px;
+  margin: 0;
+}
+
+.glpi-props {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.glpi-props dt {
+  font: 700 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--tinta-2);
+}
+
+.glpi-props dd {
+  margin: -4px 0 4px;
+  font-size: 14px;
+  color: var(--tinta);
+  word-break: break-word;
+}
+
+.glpi-props dd.glpi-mono {
+  font: 600 12.5px var(--mono);
+  background: var(--papel);
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--linha);
+}
+
+.glpi-remoto-card.disponivel {
+  background: #f3fbf6;
+  border-color: #1f6b43;
+  box-shadow: 4px 4px 0 #1f6b43;
+}
+
+.glpi-remoto-card.indisponivel {
+  background: #f8f5ee;
+}
+
+.glpi-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.glpi-btn-remoto {
+  width: 100%;
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  font: 700 14.5px var(--texto);
+  color: #fff;
+  background: #1a6b44;
+  border: 1.5px solid var(--tinta);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--tinta);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.12s;
+}
+
+.glpi-btn-remoto:hover {
+  background: #145536;
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+.glpi-remoto-dica {
+  margin: 10px 0 0;
+  font: 600 12px var(--mono);
+  color: #1d5b3a;
+  text-align: center;
+}
+
+.glpi-btn-remoto-off {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font: 600 13.5px var(--texto);
+  color: var(--tinta-2);
+  background: #ebe6db;
+  border: 1.3px dashed var(--borda);
+  border-radius: 8px;
+  cursor: not-allowed;
+}
+
+.glpi-remoto-motivo {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  background: #fffdf8;
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--vermelho);
+  border-radius: 6px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--tinta);
+}
+
+/* Modal de Sessão Remota */
+.glpi-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(16, 23, 32, 0.72);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.glpi-modal {
+  width: min(860px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: #17232b;
+  border: 2px solid #0c1318;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  color: #edf2f4;
+}
+
+.glpi-modal-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  background: #0f1920;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.glpi-modal-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.glpi-led-pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3be374;
+  box-shadow: 0 0 0 0 rgba(59, 227, 116, 0.7);
+  animation: glpiPulse 1.8s infinite;
+  flex: none;
+}
+
+@keyframes glpiPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(59, 227, 116, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(59, 227, 116, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(59, 227, 116, 0);
+  }
+}
+
+.glpi-modal-tit {
+  font: 600 13.5px var(--mono);
+  color: #f4f7f9;
+}
+
+.glpi-modal-tag {
+  font: 600 11px var(--mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(91, 209, 127, 0.18);
+  border: 1px solid rgba(91, 209, 127, 0.45);
+  color: #8df0ab;
+}
+
+.glpi-btn-desconectar {
+  padding: 6px 13px;
+  font: 700 13px var(--texto);
+  color: #fff;
+  background: #c8423a;
+  border: 1px solid #ff8b84;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.glpi-btn-desconectar:hover {
+  background: #a8332c;
+}
+
+.glpi-rem-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #1f303a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glpi-rem-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font: 600 13.5px var(--texto);
+  color: #edf2f4;
+  background: #293f4c;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.glpi-rem-tool:hover {
+  background: #355061;
+}
+
+.glpi-rem-tool.ativa {
+  background: #f5c84b;
+  color: #1b222c;
+  border-color: #fff;
+}
+
+.glpi-rem-check {
+  font: 700 10px var(--mono);
+  text-transform: uppercase;
+  font-style: normal;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #239b4f;
+  color: #fff;
+}
+
+.glpi-rem-monitor {
+  padding: 18px;
+  overflow-y: auto;
+  min-height: 290px;
+  background: radial-gradient(circle at top right, #233b49 0%, #13212a 65%);
+  display: grid;
+  align-items: stretch;
+}
+
+.glpi-rem-vazio {
+  margin: auto;
+  max-width: 480px;
+  text-align: center;
+  padding: 24px 16px;
+  color: rgba(237, 242, 244, 0.88);
+}
+
+.glpi-rem-vazio .glpi-ico {
+  width: 40px;
+  height: 40px;
+  color: #5bd17f;
+  margin-bottom: 10px;
+}
+
+.glpi-rem-vazio h4 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #fff;
+}
+
+.glpi-rem-vazio p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.glpi-rem-janela {
+  background: #fffdf8;
+  color: var(--tinta);
+  border: 1.5px solid #0c1318;
+  border-radius: 9px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.glpi-rem-janela-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #23323d;
+  color: #f4f7f9;
+  font: 600 12.5px var(--mono);
+}
+
+.glpi-rem-tipo {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.glpi-rem-janela-corpo {
+  flex: 1;
+}
+
+.glpi-rem-cmd {
+  margin: 0;
+  padding: 16px;
+  min-height: 200px;
+  background: #0b0e14;
+  color: #d6f5df;
+  font: 500 13.5px/1.55 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.glpi-rem-painel {
+  margin: 0;
+  padding: 16px;
+  min-height: 200px;
+  background: #f6f9fb;
+  color: #16262e;
+  font: 500 13.5px/1.6 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.glpi-rem-janela-rod {
+  padding: 9px 14px;
+  background: #eaf7ec;
+  border-top: 1px solid #c3e4ca;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.glpi-rem-selo {
+  font: 700 12px var(--mono);
+  color: #175c2f;
+}
+
+@media (max-width: 900px) {
+  .glpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .glpi-side {
+    order: -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .glpi-thead {
+    display: none;
+  }
+  .glpi-row {
+    grid-template-columns: 1fr auto;
+    gap: 8px 10px;
+    padding: 14px;
+  }
+  .glpi-col-id {
+    grid-column: 1;
+  }
+  .glpi-col-status {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .glpi-col-tit {
+    grid-column: 1 / -1;
+  }
+  .glpi-col-urg {
+    grid-column: 1;
+  }
+  .glpi-col-acesso {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .glpi-shell {
     box-shadow: 4px 4px 0 var(--roxo);
   }
-  .pratica-card {
-    box-shadow: 4px 4px 0 var(--roxo);
+  .glpi-bloco {
+    padding: 15px;
   }
 }

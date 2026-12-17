@@ -3,11 +3,52 @@ export const AREAS = ['Rede', 'Hardware', 'Notebook', 'Sistema', 'Comandos'];
 export const CASOS = [
   {
     id: 'pc-sem-internet',
+    numero: '#1041',
+    urgencia: 'Alta',
+    requerente: 'Carla Mendes (Financeiro)',
+    equipamento: 'PAT-0118 · FIN-PC07 · 169.254.42.11',
+    categoria: 'Rede > Sem acesso',
+    abertura: 'Hoje, 08:42',
     titulo: 'Um PC sem internet, mas o Wi-Fi do celular funciona',
     area: 'Rede',
     dificuldade: 'Iniciante',
     cenario:
       'O computador do financeiro amanheceu sem acesso à internet. Os outros PCs da sala e o Wi-Fi nos celulares continuam funcionando normalmente, mas nessa máquina o Windows mostra um globo no canto da tela com o aviso "Sem internet".',
+    remoto: {
+      disponivel: true,
+      ferramenta: 'SSH / Web',
+      alvo: 'Roteador e Switch (192.168.0.1)',
+      sistema: 'Painel do Roteador',
+      acoes: [
+        {
+          id: 'r1',
+          rotulo: 'Status das portas do switch',
+          icone: 'painel',
+          telaTitulo: 'SW-FIN-01 · Status das Portas Ethernet',
+          tipo: 'painel',
+          conteudo:
+            'Porta 05 (FIN-PC05): ATIVA · 1000 Mbps Full Duplex\nPorta 06 (FIN-PC06): ATIVA · 1000 Mbps Full Duplex\nPorta 07 (FIN-PC07): SEM SINAL (Link Down) · Cabo desconectado\nPorta 08 (FIN-PC08): ATIVA · 1000 Mbps Full Duplex'
+        },
+        {
+          id: 'r2',
+          rotulo: 'Tabela DHCP do roteador',
+          icone: 'rede',
+          telaTitulo: 'Roteador 192.168.0.1 · Concessões DHCP Ativas',
+          tipo: 'painel',
+          conteudo:
+            '192.168.0.21  FIN-PC05  Ativo  (expira em 21h)\n192.168.0.24  FIN-PC06  Ativo  (expira em 19h)\n192.168.0.29  FIN-PC08  Ativo  (expira em 22h)\n\nObservação: o hostname FIN-PC07 não aparece em nenhuma concessão DHCP ativa hoje.'
+        },
+        {
+          id: 'r3',
+          rotulo: 'Testar ping para FIN-PC07',
+          icone: 'cmd',
+          telaTitulo: 'Diagnóstico SSH · root@roteador-escritorio:~#',
+          tipo: 'cmd',
+          conteudo:
+            'root@roteador:~# ping -c 3 192.168.0.27\nPING 192.168.0.27 (192.168.0.27): 56 data bytes\n--- 192.168.0.27 ping statistics ---\n3 packets transmitted, 0 packets received, 100% packet loss\n\nConclusão: o PC não responde pela rede. O acesso remoto direto ao PC não conecta porque falta enlace físico na porta 07.'
+        }
+      ]
+    },
     pistas: [
       {
         id: 'p1',
@@ -77,11 +118,22 @@ export const CASOS = [
   },
   {
     id: 'loop-switch',
+    numero: '#1042',
+    urgencia: 'Alta',
+    requerente: 'Lucas Rocha (Operação)',
+    equipamento: 'PAT-0004 · SW-CORP-01 · Rack Sala 02',
+    categoria: 'Rede > Switch e Rack',
+    abertura: 'Hoje, 13:18',
     titulo: 'A rede inteira caiu logo depois que "arrumaram os cabos" no rack',
     area: 'Rede',
     dificuldade: 'Intermediário',
     cenario:
       'Alguém resolveu organizar os cabos do rack do escritório na hora do almoço. Dois minutos depois, nenhum computador abre sites, o sistema interno parou e até o Wi-Fi corporativo ficou travado.',
+    remoto: {
+      disponivel: false,
+      motivo:
+        'A tempestade de broadcast derrubou o switch inteiro e deixou toda a rede local sem resposta. Não há comunicação para acesso remoto: precisa ir presencialmente até o rack.'
+    },
     pistas: [
       {
         id: 'p1',
@@ -151,11 +203,52 @@ export const CASOS = [
   },
   {
     id: 'impressora-dhcp',
+    numero: '#1043',
+    urgencia: 'Média',
+    requerente: 'Marcos Lima (Recepção)',
+    equipamento: 'PAT-0205 · REC-PC02 · 192.168.0.34',
+    categoria: 'Rede > Impressoras',
+    abertura: 'Hoje, 09:05',
     titulo: 'Impressora da recepção some toda segunda-feira',
     area: 'Rede',
     dificuldade: 'Iniciante',
     cenario:
       'A impressora de rede da recepção funciona bem durante a semana, mas quase toda segunda-feira ninguém consegue imprimir. No Windows ela aparece como "Offline", mesmo ligada e com o cabo de rede firme.',
+    remoto: {
+      disponivel: true,
+      ferramenta: 'AnyDesk / RDP',
+      alvo: 'REC-PC02 (192.168.0.34)',
+      sistema: 'Windows 11',
+      acoes: [
+        {
+          id: 'r1',
+          rotulo: 'Impressoras e Dispositivos',
+          icone: 'impressora',
+          telaTitulo: 'Propriedades de HP LaserJet Recepção > Aba Portas',
+          tipo: 'painel',
+          conteudo:
+            'Impressora: HP LaserJet Pro M404dn (Recepção)\nStatus na fila: Offline (3 documentos aguardando)\nPorta marcada: Standard TCP/IP Port -> 192.168.0.41\n\nAtenção: o Windows continua apontando para o IP 192.168.0.41.'
+        },
+        {
+          id: 'r2',
+          rotulo: 'Prompt de Comando (ping)',
+          icone: 'cmd',
+          telaTitulo: 'Prompt de Comando · REC-PC02',
+          tipo: 'cmd',
+          conteudo:
+            'C:\\Users\\marcos>ping -n 2 192.168.0.41\nDisparando 192.168.0.41 com 32 bytes de dados:\nEsgotado o tempo limite do pedido.\nEsgotado o tempo limite do pedido.\n\nC:\\Users\\marcos>ping -n 2 192.168.0.58\nResposta de 192.168.0.58: bytes=32 tempo=2ms TTL=64\nResposta de 192.168.0.58: bytes=32 tempo=2ms TTL=64'
+        },
+        {
+          id: 'r3',
+          rotulo: 'Painel do Roteador (DHCP)',
+          icone: 'painel',
+          telaTitulo: 'Navegador · http://192.168.0.1/dhcp',
+          tipo: 'painel',
+          conteudo:
+            'Faixa DHCP ativa: 192.168.0.20 até 192.168.0.150\nTempo de empréstimo (Lease Time): 24 horas\n\nDispositivo encontrado:\n  Nome: HP-M404-RECEPCAO\n  MAC: 3C-2A-F4-18-9B-02\n  IP atual: 192.168.0.58 (Dinâmico)\n  Reserva de IP fixo: Nenhuma cadastrada'
+        }
+      ]
+    },
     pistas: [
       {
         id: 'p1',
@@ -225,11 +318,52 @@ export const CASOS = [
   },
   {
     id: 'pc-sem-video',
+    numero: '#1044',
+    urgencia: 'Média',
+    requerente: 'Ana Paula (Comercial)',
+    equipamento: 'PAT-0142 · COM-PC11 · 192.168.0.48',
+    categoria: 'Hardware > Vídeo',
+    abertura: 'Hoje, 09:47',
     titulo: 'PC liga as ventoinhas, mas a tela fica preta',
     area: 'Hardware',
     dificuldade: 'Iniciante',
     cenario:
       'Um computador de mesa foi mudado de mesa agora há pouco. Ao apertar o botão power, as ventoinhas giram e os LEDs do gabinete acendem, mas o monitor mostra "Sem sinal" e entra em espera.',
+    remoto: {
+      disponivel: true,
+      ferramenta: 'AnyDesk / RDP',
+      alvo: 'COM-PC11 (192.168.0.48)',
+      sistema: 'Windows 11',
+      acoes: [
+        {
+          id: 'r1',
+          rotulo: 'Gerenciador de Dispositivos',
+          icone: 'painel',
+          telaTitulo: 'Gerenciador de Dispositivos · Adaptadores de Vídeo',
+          tipo: 'painel',
+          conteudo:
+            'Adaptadores de vídeo:\n  [OK] NVIDIA GeForce GTX 1650 (Placa dedicada ativa)\n\nNota técnica: o Windows subiu normalmente e a placa de vídeo dedicada está funcionando sem erro. A saída de vídeo da placa-mãe fica desativada quando há GPU dedicada instalada.'
+        },
+        {
+          id: 'r2',
+          rotulo: 'Configurações de Vídeo',
+          icone: 'rede',
+          telaTitulo: 'Configurações do Windows > Sistema > Tela',
+          tipo: 'painel',
+          conteudo:
+            'Monitores físicos detectados na placa de vídeo: Nenhum monitor conectado na saída da GPU.\nSessão atual exibida via driver virtual de Acesso Remoto.\n\nDica: o computador ligou e carregou o Windows certinho, só não tem cabo de monitor plugado na placa de vídeo!'
+        },
+        {
+          id: 'r3',
+          rotulo: 'Prompt de Comando (tempo ligado)',
+          icone: 'cmd',
+          telaTitulo: 'Prompt de Comando · COM-PC11',
+          tipo: 'cmd',
+          conteudo:
+            'C:\\Users\\anapaula>systeminfo | findstr /B /C:"Nome do host" /C:"Tempo de Inicialização"\nNome do host:                      COM-PC11\nTempo de Inicialização do Sistema: Hoje, 09:41:12\n\nConclusão: o PC completou o POST e iniciou o Windows normalmente. O problema não é fonte, RAM nem sistema.'
+        }
+      ]
+    },
     pistas: [
       {
         id: 'p1',
@@ -267,7 +401,7 @@ export const CASOS = [
         texto: 'O cabo HDMI foi ligado na placa-mãe em vez da placa de vídeo dedicada. Mude o cabo para a saída da placa de vídeo.',
         correta: true,
         feedback:
-          'Acertou em cheio! Esse é um clássico depois de mudar o PC de lugar. Quando há placa de vídeo dedicada (ou processador sem vídeo integrado), a saída da placa-mãe fica desativada. O teclado respondendo ao Num Lock já entregou que o PC subiu normalmente.'
+          'Acertou em cheio! Esse é um clássico depois de mudar o PC de lugar. Quando há placa de vídeo dedicada (ou processador sem vídeo integrado), a saída da placa-mãe fica desativada. O teclado respondendo ao Num Lock e o acesso remoto funcionando já entregaram que o PC subiu normalmente.'
       },
       {
         id: 'b',
@@ -298,11 +432,22 @@ export const CASOS = [
   },
   {
     id: 'notebook-tela-apagada',
+    numero: '#1045',
+    urgencia: 'Média',
+    requerente: 'Fernanda Silva (RH)',
+    equipamento: 'PAT-0319 · RH-NB03 · Sem rede na bancada',
+    categoria: 'Notebook > Tela',
+    abertura: 'Hoje, 10:22',
     titulo: 'Notebook liga o LED, mas a tela fica apagada',
     area: 'Notebook',
     dificuldade: 'Iniciante',
     cenario:
       'Um notebook chegou na mesa com o relato de que "não dá tela". Quando você aperta o botão power, o LED de energia acende, a ventoinha gira normalmente e o LED do disco pisca, mas o visor continua escuro.',
+    remoto: {
+      disponivel: false,
+      motivo:
+        'Notebook está fisicamente na bancada fora da rede corporativa e sem sessão aberta. Como a suspeita envolve tela, cabo flat ou backlight, o diagnóstico precisa ser presencial.'
+    },
     pistas: [
       {
         id: 'p1',
@@ -372,11 +517,22 @@ export const CASOS = [
   },
   {
     id: 'pilha-cmos-boot',
+    numero: '#1046',
+    urgencia: 'Alta',
+    requerente: 'Roberto Alves (Diretoria)',
+    equipamento: 'PAT-0087 · DIR-PC01 · Offline (Tela de BIOS)',
+    categoria: 'Sistema > Inicialização',
+    abertura: 'Hoje, 11:10',
     titulo: 'PC parou de entrar no Windows depois que trocaram a pilha da placa-mãe',
     area: 'Sistema',
     dificuldade: 'Intermediário',
     cenario:
       'O relógio do PC atrasava todo dia, então trocaram a pilha CR2032 da placa-mãe. Agora o computador liga, passa pelo logo da fabricante, mas para numa tela preta com a mensagem "Reboot and Select proper Boot device".',
+    remoto: {
+      disponivel: false,
+      motivo:
+        'A máquina trava antes de carregar o Windows (sem sistema operacional e sem rede ativa). Acesso remoto só funciona depois que o sistema sobe, então o ajuste na BIOS precisa ser presencial.'
+    },
     pistas: [
       {
         id: 'p1',
@@ -446,11 +602,52 @@ export const CASOS = [
   },
   {
     id: 'falha-dns',
+    numero: '#1047',
+    urgencia: 'Baixa',
+    requerente: 'Juliana Costa (Expedição)',
+    equipamento: 'PAT-0264 · EXP-PC04 · 192.168.0.41',
+    categoria: 'Rede > DNS',
+    abertura: 'Hoje, 14:05',
     titulo: 'Site não abre pelo nome, mas o ping para 8.8.8.8 responde',
     area: 'Comandos',
     dificuldade: 'Iniciante',
     cenario:
       'Um computador abre o sistema interno digitando o IP no navegador, mas qualquer site comum falha com erro de "Não é possível acessar esse site" (DNS_PROBE_FINISHED_BAD_CONFIG). O usuário acha que a internet caiu.',
+    remoto: {
+      disponivel: true,
+      ferramenta: 'AnyDesk / RDP',
+      alvo: 'EXP-PC04 (192.168.0.41)',
+      sistema: 'Windows 11',
+      acoes: [
+        {
+          id: 'r1',
+          rotulo: 'Prompt de Comando (ping e nslookup)',
+          icone: 'cmd',
+          telaTitulo: 'Prompt de Comando · EXP-PC04',
+          tipo: 'cmd',
+          conteudo:
+            'C:\\Users\\juliana>ping -n 2 8.8.8.8\nResposta de 8.8.8.8: bytes=32 tempo=14ms TTL=117\nResposta de 8.8.8.8: bytes=32 tempo=15ms TTL=117\n\nC:\\Users\\juliana>nslookup google.com\nServidor:  UnKnown\nAddress:  192.168.0.99\n*** Tempo limite esgotado para a solicitação a UnKnown.'
+        },
+        {
+          id: 'r2',
+          rotulo: 'Configurações de Rede (IPv4)',
+          icone: 'rede',
+          telaTitulo: 'Propriedades de Protocolo IP Versão 4 (TCP/IPv4)',
+          tipo: 'painel',
+          conteudo:
+            '(x) Obter um endereço IP automaticamente (192.168.0.41)\n\n(x) Usar os seguintes endereços de servidor DNS:\n    Servidor DNS preferencial: 192.168.0.99\n    Servidor DNS alternativo:  (vazio)\n\nAtenção: o IP 192.168.0.99 era um servidor antigo que foi desligado na semana passada!'
+        },
+        {
+          id: 'r3',
+          rotulo: 'Testar DNS alternativo (1.1.1.1)',
+          icone: 'cmd',
+          telaTitulo: 'Prompt de Comando · Teste com nslookup',
+          tipo: 'cmd',
+          conteudo:
+            'C:\\Users\\juliana>nslookup google.com 1.1.1.1\nServidor:  one.one.one.one\nAddress:  1.1.1.1\n\nNão é resposta autoritativa:\nNome:    google.com\nAddress:  142.250.79.46\n\nConclusão: a internet funciona perfeitamente, só o DNS manual 192.168.0.99 está fora do ar.'
+        }
+      ]
+    },
     pistas: [
       {
         id: 'p1',

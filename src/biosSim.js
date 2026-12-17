@@ -6,6 +6,7 @@ import {
   MISSOES_BIOS,
   MODOS_BOOT,
   MODOS_SATA,
+  OPCOES_AC_RECOVERY,
 } from './biosCore.js';
 
 const ABAS = [
@@ -19,6 +20,99 @@ const ABAS = [
 const esc = (t) =>
   String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+function clonarParaTeste(estado) {
+  return {
+    ...estado,
+    ordemBoot: [...estado.ordemBoot],
+    hardware: {
+      ...estado.hardware,
+      slotsRam: [...(estado.hardware?.slotsRam || [])],
+    },
+  };
+}
+
+function horaFormatada() {
+  try {
+    return new Date().toLocaleTimeString('pt-BR', { hour12: false });
+  } catch {
+    return '14:32:08';
+  }
+}
+
+function renderMonitorBoot(bootRes, estadoTestado) {
+  if (bootRes.telaTipo === 'erro-preto') {
+    const linhas =
+      bootRes.tipo === 'rede'
+        ? [
+            'Intel(R) Boot Agent GE v1.5.72',
+            'CLIENT MAC ADDR: 4C CC 6A 28 B1 09',
+            'PXE-E61: Media test failure, check cable',
+            'PXE-M0F: Exiting PXE ROM.',
+          ]
+        : [
+            'Bancada BIOS POST v2.40 (Legacy CSM)',
+            'NVMe0: Kingston 480 GB [GPT]',
+            'No bootable device -- insert boot disk',
+            'and press any key to retry',
+          ];
+
+    return `
+      <div class="bios-post-preto">
+        ${linhas.map((l) => `<div>${esc(l)}</div>`).join('')}
+        <span class="bios-cursor" aria-hidden="true">_</span>
+      </div>
+    `;
+  }
+
+  if (bootRes.telaTipo === 'tela-azul') {
+    return `
+      <div class="bios-post-bsod">
+        <div class="bios-bsod-rosto" aria-hidden="true">:(</div>
+        <div class="bios-bsod-txt">Ocorreu um problema no seu PC e ele precisa ser reiniciado.</div>
+        <div class="bios-bsod-cod">Código de parada: INACCESSIBLE_BOOT_DEVICE</div>
+      </div>
+    `;
+  }
+
+  if (bootRes.telaTipo === 'ventoy' || bootRes.telaTipo === 'vmd-aviso') {
+    const modo = estadoTestado.bootMode === 'UEFI' ? 'UEFI' : 'Legacy';
+    const avisoVmd =
+      bootRes.telaTipo === 'vmd-aviso'
+        ? `<div class="bios-ventoy-alerta">Intel VMD ativo: o SSD NVMe não aparecerá no instalador do Windows até carregar o driver IRST ou desligar o VMD.</div>`
+        : '';
+
+    return `
+      <div class="bios-post-ventoy">
+        <div class="bios-ventoy-topo">
+          <span>Ventoy 1.0.99</span>
+          <span>${esc(modo)}</span>
+        </div>
+        <ul class="bios-ventoy-lista">
+          <li class="ativo">&gt; Windows_11_PT-BR.iso</li>
+          <li>&nbsp;&nbsp;linuxmint-22-cinnamon.iso</li>
+          <li>&nbsp;&nbsp;memtest86-diagnostico.iso</li>
+        </ul>
+        <div class="bios-ventoy-rodape">Enter: Boot &middot; F2: Browse &middot; F4: Local</div>
+        ${avisoVmd}
+      </div>
+    `;
+  }
+
+  // telaTipo === 'windows'
+  return `
+    <div class="bios-post-win">
+      <div class="bios-win-logo" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="bios-win-load">
+        <span class="bios-spinner" aria-hidden="true"></span>
+        <span>Iniciando Windows 11...</span>
+      </div>
+      <div class="bios-win-ok">Sistema iniciado com sucesso!</div>
+    </div>
+  `;
+}
+
 export function montarBiosSim(raiz = document) {
   const host = raiz.querySelector('#sim-bios');
   if (!host || host.dataset.biosMontado === '1') return;
@@ -28,7 +122,18 @@ export function montarBiosSim(raiz = document) {
   let abaAtiva = 'principal';
   let avisoAtual = '';
   let infoAtual = '';
-  let estadoTestado = novoEstadoBios();
+  let estadoTestado = clonarParaTeste(estado);
+  let menuF12Aberto = false;
+  let animarBoot = false;
+
+  const timerRelogio = window.setInterval(() => {
+    if (!host.isConnected) {
+      window.clearInterval(timerRelogio);
+      return;
+    }
+    const el = host.querySelector('[data-bios-relogio]');
+    if (el) el.textContent = horaFormatada();
+  }, 1000);
 
   function despachar(acao, valor) {
     const res = aplicarAcaoBios(estado, acao, valor);
@@ -36,35 +141,85 @@ export function montarBiosSim(raiz = document) {
     avisoAtual = res.aviso || '';
     infoAtual = res.ok ? res.mensagem || '' : '';
 
-    if (acao === 'salvar' || acao === 'resetar') {
-      estadoTestado = {
-        ...estado,
-        ordemBoot: [...estado.ordemBoot],
-        hardware: { ...estado.hardware },
-      };
+    if (acao === 'salvar' || acao === 'resetar' || acao === 'bootUnico') {
+      estadoTestado = clonarParaTeste(estado);
+      animarBoot = true;
+    } else {
+      animarBoot = false;
+    }
+
+    if (acao === 'bootUnico') {
+      menuF12Aberto = false;
     }
 
     render();
   }
 
+  function trocarAba(novaAba, focarAba = false) {
+    abaAtiva = novaAba;
+    avisoAtual = '';
+    infoAtual = '';
+    animarBoot = false;
+    render();
+    if (focarAba) {
+      const btn = host.querySelector(`[data-bios-aba="${novaAba}"]`);
+      if (btn) btn.focus();
+    }
+  }
+
   function conteudoAba() {
+    const hw = estado.hardware;
+
     if (abaAtiva === 'principal') {
-      const hw = estado.hardware;
+      const slotsHtml = hw.slotsRam
+        .map((s) => `<span class="bios-slot-ram">${esc(s)}</span>`)
+        .join('');
+
+      const bootEfetivo = estado.bootUnico
+        ? `${estado.bootUnico} (Menu F12)`
+        : estado.ordemBoot[0];
+
       return `
-        <p class="bios-sec-tit">Informações do sistema</p>
+        <p class="bios-sec-tit">Inventário de hardware detectado</p>
+        <div class="bios-hw-grid">
+          <div class="bios-hw-item">
+            <span class="bios-hw-rot">Placa-mãe</span>
+            <strong>${esc(hw.placa)}</strong>
+            <small>Firmware UEFI v2.40</small>
+          </div>
+          <div class="bios-hw-item">
+            <span class="bios-hw-rot">Processador</span>
+            <strong>${esc(hw.cpu)}</strong>
+            <small>Temperatura: ${esc(hw.tempCpu)} &middot; +12V: ${esc(hw.tensao12v)}</small>
+          </div>
+          <div class="bios-hw-item">
+            <span class="bios-hw-rot">Memória RAM (${esc(hw.ram)})</span>
+            <div class="bios-slots">${slotsHtml}</div>
+          </div>
+          <div class="bios-hw-item">
+            <span class="bios-hw-rot">Armazenamento NVMe</span>
+            <strong>${esc(hw.ssd)}</strong>
+            <small>SMART: <span class="bios-smart-ok">${esc(hw.smartSsd)}</span></small>
+          </div>
+          <div class="bios-hw-item bios-hw-largo">
+            <span class="bios-hw-rot">Dispositivo USB conectado</span>
+            <strong>${esc(hw.usb)}</strong>
+            <small>Mídia inicializável detectada na porta USB 3.0 traseira</small>
+          </div>
+        </div>
+
+        <p class="bios-sec-tit">Resumo das configurações críticas</p>
         <dl class="bios-dl">
-          <dt>Firmware</dt><dd>Bancada UEFI Setup v2.40</dd>
-          <dt>Processador</dt><dd>${esc(hw.cpu)}</dd>
-          <dt>Memória RAM</dt><dd>${esc(hw.ram)}</dd>
-          <dt>Armazenamento</dt><dd>${esc(hw.ssd)}</dd>
-          <dt>Dispositivo USB</dt><dd>${esc(hw.usb)}</dd>
-        </dl>
-        <p class="bios-sec-tit">Resumo atual da configuração</p>
-        <dl class="bios-dl">
-          <dt>Modo de Boot</dt><dd>${esc(estado.bootMode)}</dd>
-          <dt>Modo SATA</dt><dd>${esc(estado.sataMode)}</dd>
-          <dt>Secure Boot</dt><dd>${estado.secureBoot ? 'Ativado' : 'Desativado'}</dd>
-          <dt>1º na ordem de boot</dt><dd>${esc(estado.ordemBoot[0])}</dd>
+          <dt>Modo de Boot / CSM</dt>
+          <dd>${esc(estado.bootMode)} (${estado.csm ? 'CSM Ativado' : 'CSM Desativado'})</dd>
+          <dt>Modo SATA / VMD</dt>
+          <dd>${esc(estado.sataMode)} &middot; Intel VMD ${estado.vmd ? 'Ativado' : 'Desativado'}</dd>
+          <dt>Segurança Win 11</dt>
+          <dd>Secure Boot: ${estado.secureBoot ? 'Ativado' : 'Desativado'} &middot; TPM 2.0: ${estado.tpm ? 'Ativado' : 'Desativado'}</dd>
+          <dt>Virtualização</dt>
+          <dd>${estado.virtualizacao ? 'Intel VT-x Ativado' : 'Desativado'}</dd>
+          <dt>Próximo boot</dt>
+          <dd>${esc(bootEfetivo)}</dd>
         </dl>
       `;
     }
@@ -73,8 +228,13 @@ export function montarBiosSim(raiz = document) {
       const opcoesSata = MODOS_SATA.map(
         (m) => `<option value="${m}"${estado.sataMode === m ? ' selected' : ''}>${m}</option>`
       ).join('');
+
+      const opcoesAc = OPCOES_AC_RECOVERY.map(
+        (op) => `<option value="${op}"${estado.acRecovery === op ? ' selected' : ''}>${op}</option>`
+      ).join('');
+
       return `
-        <p class="bios-sec-tit">Armazenamento e processador</p>
+        <p class="bios-sec-tit">Armazenamento, CPU e energia</p>
         <div class="bios-opcao">
           <div class="bios-opcao-txt">
             <strong>Modo SATA</strong>
@@ -84,14 +244,45 @@ export function montarBiosSim(raiz = document) {
             ${opcoesSata}
           </select>
         </div>
+
+        <div class="bios-opcao">
+          <div class="bios-opcao-txt">
+            <strong>Intel VMD / RST Controller</strong>
+            <small>Quando fica ativado sem o driver IRST no pendrive, o instalador do Windows mostra a lista de discos vazia e não enxerga o SSD NVMe.</small>
+          </div>
+          <button type="button" class="bios-toggle${estado.vmd ? ' alerta' : ''}" data-bios-toggle="vmd" aria-pressed="${estado.vmd}">
+            ${estado.vmd ? 'Ativado' : 'Desativado'}
+          </button>
+        </div>
+
         <div class="bios-opcao">
           <div class="bios-opcao-txt">
             <strong>Virtualização (Intel VT-x / AMD-V)</strong>
-            <small>Necessária para rodar máquinas virtuais (VirtualBox, VMware), Docker e WSL2 no Windows.</small>
+            <small>Necessária para rodar máquinas virtuais (VirtualBox, VMware), Docker Desktop e WSL2 no Windows.</small>
           </div>
           <button type="button" class="bios-toggle" data-bios-toggle="virtualizacao" aria-pressed="${estado.virtualizacao}">
             ${estado.virtualizacao ? 'Ativado' : 'Desativado'}
           </button>
+        </div>
+
+        <div class="bios-opcao">
+          <div class="bios-opcao-txt">
+            <strong>Fast Boot</strong>
+            <small>Pula testes rápidos do POST para ligar mais depressa. Desative se estiver difícil conseguir entrar na BIOS pelo teclado.</small>
+          </div>
+          <button type="button" class="bios-toggle" data-bios-toggle="fastBoot" aria-pressed="${estado.fastBoot}">
+            ${estado.fastBoot ? 'Ativado' : 'Desativado'}
+          </button>
+        </div>
+
+        <div class="bios-opcao">
+          <div class="bios-opcao-txt">
+            <strong>Energia após queda (AC Recovery)</strong>
+            <small>Define se o computador continua desligado ou liga sozinho quando a energia elétrica volta (muito usado em servidores e caixas).</small>
+          </div>
+          <select data-bios-select="acRecovery" aria-label="Energia após queda">
+            ${opcoesAc}
+          </select>
         </div>
       `;
     }
@@ -107,36 +298,52 @@ export function montarBiosSim(raiz = document) {
           <li class="${i === 0 ? 'primeiro' : ''}">
             <span class="bios-pos">${i + 1}º</span>
             <span class="bios-dev">${esc(item)}</span>
+            ${i === 0 ? '<span class="bios-tag-prim">Prioridade 1</span>' : ''}
             <div class="bios-ord-btns">
-              <button type="button" class="bios-ord-btn" data-bios-mover="${i}" data-dir="-1" aria-label="Subir ${esc(item)} na ordem de boot"${i === 0 ? ' disabled' : ''}>+</button>
-              <button type="button" class="bios-ord-btn" data-bios-mover="${i}" data-dir="1" aria-label="Descer ${esc(item)} na ordem de boot"${i === estado.ordemBoot.length - 1 ? ' disabled' : ''}>-</button>
+              <button type="button" class="bios-ord-btn" data-bios-mover="${i}" data-dir="-1" aria-label="Subir ${esc(item)} na ordem de boot"${i === 0 ? ' disabled' : ''}>↑</button>
+              <button type="button" class="bios-ord-btn" data-bios-mover="${i}" data-dir="1" aria-label="Descer ${esc(item)} na ordem de boot"${i === estado.ordemBoot.length - 1 ? ' disabled' : ''}>↓</button>
             </div>
           </li>
         `
         )
         .join('');
 
+      const bannerF12 = estado.bootUnico
+        ? `
+          <div class="bios-f12-ativo">
+            <span><strong>Menu F12 ativo:</strong> próximo boot em <code>${esc(estado.bootUnico)}</code> (ordem fixa preservada).</span>
+            <button type="button" class="bios-btn peq" data-bios-limpar-f12>Usar ordem fixa</button>
+          </div>
+        `
+        : '';
+
       return `
-        <p class="bios-sec-tit">Opções de inicialização</p>
+        <p class="bios-sec-tit">Modo de inicialização</p>
         <div class="bios-opcao">
           <div class="bios-opcao-txt">
             <strong>Modo de Boot</strong>
-            <small>UEFI lê discos GPT e permite Secure Boot. Legacy (CSM) serve só para sistemas antigos em MBR.</small>
+            <small>UEFI lê discos GPT e permite Secure Boot. Legacy (CSM) serve apenas para sistemas antigos em MBR.</small>
           </div>
           <select data-bios-select="bootMode" aria-label="Modo de Boot">
             ${opcoesBoot}
           </select>
         </div>
+
         <div class="bios-opcao">
           <div class="bios-opcao-txt">
-            <strong>Fast Boot</strong>
-            <small>Pula alguns testes na inicialização para ligar mais rápido. Desative se estiver difícil entrar na BIOS.</small>
+            <strong>CSM (Compatibility Support Module)</strong>
+            <small>Camada de compatibilidade para modo Legacy. Deve ficar desativada em modo UEFI puro para usar Windows 11 e Secure Boot.</small>
           </div>
-          <button type="button" class="bios-toggle" data-bios-toggle="fastBoot" aria-pressed="${estado.fastBoot}">
-            ${estado.fastBoot ? 'Ativado' : 'Desativado'}
+          <button type="button" class="bios-toggle" data-bios-toggle="csm" aria-pressed="${estado.csm}">
+            ${estado.csm ? 'Ativado' : 'Desativado'}
           </button>
         </div>
-        <p class="bios-sec-tit">Ordem de Boot (use + e - para mudar prioridade)</p>
+
+        <div class="bios-sec-row">
+          <p class="bios-sec-tit">Ordem de Boot fixa (use ↑ e ↓)</p>
+          <button type="button" class="bios-btn primario peq" data-bios-abrir-f12>Abrir Menu de Boot (F12)</button>
+        </div>
+        ${bannerF12}
         <ol class="bios-ordem">
           ${listaOrdem}
         </ol>
@@ -144,40 +351,103 @@ export function montarBiosSim(raiz = document) {
     }
 
     if (abaAtiva === 'seguranca') {
+      const prontoWin11 = estado.bootMode === 'UEFI' && estado.secureBoot && estado.tpm;
+      const notaLegacy =
+        estado.bootMode === 'Legacy'
+          ? '<span class="bios-nota-inline">Bloqueado em modo Legacy: mude para UEFI na aba Boot primeiro.</span>'
+          : '';
+
       return `
-        <p class="bios-sec-tit">Proteção de inicialização</p>
+        <p class="bios-sec-tit">Proteção de firmware e Windows 11</p>
         <div class="bios-opcao">
           <div class="bios-opcao-txt">
             <strong>Secure Boot</strong>
-            <small>Confere a assinatura digital do sistema antes de carregar. Exige Modo de Boot em UEFI e é requisito do Windows 11.</small>
+            <small>Confere a assinatura digital do sistema antes de carregar para bloquear rootkits. Exige Modo de Boot em UEFI.${notaLegacy}</small>
           </div>
           <button type="button" class="bios-toggle" data-bios-toggle="secureBoot" aria-pressed="${estado.secureBoot}">
             ${estado.secureBoot ? 'Ativado' : 'Desativado'}
           </button>
         </div>
+
+        <div class="bios-opcao">
+          <div class="bios-opcao-txt">
+            <strong>TPM 2.0 (Intel PTT / AMD fTPM)</strong>
+            <small>Módulo de segurança por hardware obrigatório para instalar o Windows 11 e para usar criptografia BitLocker.</small>
+          </div>
+          <button type="button" class="bios-toggle" data-bios-toggle="tpm" aria-pressed="${estado.tpm}">
+            ${estado.tpm ? 'Ativado' : 'Desativado'}
+          </button>
+        </div>
+
+        <p class="bios-sec-tit">Status de segurança</p>
         <dl class="bios-dl">
-          <dt>TPM 2.0 (fTPM / PTT)</dt><dd>Ativado (pronto para Windows 11)</dd>
-          <dt>Senha de Administrador</dt><dd>Não definida</dd>
+          <dt>Senha de Supervisor</dt><dd>Não definida (recomendado manter assim na bancada)</dd>
+          <dt>Requisitos Windows 11</dt>
+          <dd class="${prontoWin11 ? 'bios-val-ok' : 'bios-val-pend'}">
+            ${prontoWin11 ? 'Atendidos (UEFI + Secure Boot + TPM 2.0)' : 'Pendentes (ative UEFI, Secure Boot e TPM 2.0)'}
+          </dd>
         </dl>
       `;
     }
 
     // aba sair
     return `
-      <p class="bios-sec-tit">Salvar alterações ou restaurar</p>
+      <p class="bios-sec-tit">Gravar configurações ou restaurar</p>
       <div class="bios-opcao">
         <div class="bios-opcao-txt">
-          <strong>Salvar alterações e reiniciar (F10)</strong>
-          <small>Grava tudo na placa-mãe e reinicia a máquina simulada para ver o resultado do boot.</small>
+          <strong>Salvar e Reiniciar (F10)</strong>
+          <small>Grava todas as alterações na placa-mãe e reinicia o computador simulado para testar o boot.</small>
         </div>
-        <button type="button" class="bios-btn primario" data-bios-acao="salvar">Salvar e testar</button>
+        <button type="button" class="bios-btn primario" data-bios-acao="salvar">Salvar e reiniciar</button>
       </div>
+
       <div class="bios-opcao">
         <div class="bios-opcao-txt">
-          <strong>Restaurar cenário inicial</strong>
-          <small>Volta todas as opções para o estado de problema original (Legacy, IDE, HD Interno em 1º).</small>
+          <strong>Carregar Padrões de Fábrica (F9)</strong>
+          <small>Load Optimized Defaults: aplica UEFI, AHCI, TPM 2.0, Secure Boot e VMD desativado de uma vez só.</small>
         </div>
-        <button type="button" class="bios-btn" data-bios-acao="resetar">Resetar</button>
+        <button type="button" class="bios-btn" data-bios-acao="padraoFabrica">Carregar padrões (F9)</button>
+      </div>
+
+      <div class="bios-opcao">
+        <div class="bios-opcao-txt">
+          <strong>Descartar Alterações / Resetar Exercício</strong>
+          <small>Volta todas as opções para o cenário inicial com problema (Legacy, IDE, TPM desligado, VMD ligado).</small>
+        </div>
+        <button type="button" class="bios-btn" data-bios-acao="resetar">Descartar e resetar</button>
+      </div>
+    `;
+  }
+
+  function renderPopupF12() {
+    if (!menuF12Aberto) return '';
+    const opcoes = estado.ordemBoot
+      .map((dev, i) => {
+        const ativo = estado.bootUnico === dev;
+        return `
+          <li>
+            <button type="button" class="bios-f12-item${ativo ? ' ativo' : ''}" data-bios-f12-dev="${esc(dev)}">
+              <span>${i + 1}. ${esc(dev)}</span>
+              <small>${dev.includes('USB') ? 'Mídia removível' : dev.includes('HD') ? 'SSD NVMe GPT' : 'Boot de rede'}</small>
+            </button>
+          </li>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="bios-f12-overlay" role="dialog" aria-modal="true" aria-label="Menu rápido de Boot F12">
+        <div class="bios-f12-box">
+          <div class="bios-f12-topo">
+            <span>Please select boot device (F12)</span>
+            <button type="button" class="bios-f12-fechar" data-bios-fechar-f12 aria-label="Fechar Menu F12">Esc</button>
+          </div>
+          <p class="bios-f12-sub">Inicia uma única vez pelo dispositivo escolhido sem mexer na ordem de boot fixa.</p>
+          <ul class="bios-f12-lista">
+            ${opcoes}
+          </ul>
+          <div class="bios-f12-rodape">Clique em um dispositivo para dar boot imediato</div>
+        </div>
       </div>
     `;
   }
@@ -186,8 +456,7 @@ export function montarBiosSim(raiz = document) {
     const bootRes = avaliarBoot(estadoTestado);
     const concluidas = MISSOES_BIOS.filter((m) => m.verificar(estado)).length;
     const pct = Math.round((concluidas / MISSOES_BIOS.length) * 100);
-
-    const classeTela = bootRes.ok ? 'ok' : bootRes.telaAzul ? 'bsod' : 'erro';
+    const hw = estado.hardware;
 
     const abasHtml = ABAS.map(
       (a) =>
@@ -216,45 +485,71 @@ export function montarBiosSim(raiz = document) {
       ? `<div class="bios-aviso info" role="status">${esc(infoAtual)}</div>`
       : '';
 
+    const statusBadge =
+      bootRes.telaTipo === 'vmd-aviso'
+        ? { texto: 'Aviso VMD', cls: ' aviso' }
+        : bootRes.ok
+        ? { texto: 'OK', cls: ' ok' }
+        : { texto: 'Falha', cls: ' erro' };
+
+    const ledCls =
+      bootRes.telaTipo === 'vmd-aviso' ? 'aviso' : bootRes.ok ? 'ok' : 'erro';
+
     host.innerHTML = `
       <div class="bios-wrap">
-        <div class="bios-jan" tabindex="-1">
+        <div class="bios-jan" tabindex="0" aria-label="Simulador de UEFI Setup Utility">
           <div class="bios-topo">
-            <span class="bios-marca">BANCADA UEFI / BIOS SETUP</span>
-            <span class="bios-pendente${estado.salvo ? ' ok' : ''}">
-              ${estado.salvo ? 'Salvo' : 'Alterações não salvas'}
-            </span>
+            <span class="bios-marca">Bancada UEFI Setup Utility &middot; v2.40</span>
+            <div class="bios-telemetria">
+              <span class="bios-tel-item" data-bios-relogio>${horaFormatada()}</span>
+              <span class="bios-tel-item">CPU ${esc(hw.tempCpu)}</span>
+              <span class="bios-tel-item">${esc(hw.tensao12v)}</span>
+              <span class="bios-pendente${estado.salvo ? ' ok' : ''}">
+                ${estado.salvo ? 'Salvo' : 'Alterações pendentes'}
+              </span>
+            </div>
           </div>
+
           <div class="bios-abas" role="tablist" aria-label="Abas da BIOS">
             ${abasHtml}
           </div>
+
           <div class="bios-corpo" role="tabpanel">
             ${alertaHtml}
             ${conteudoAba()}
           </div>
+
           <div class="bios-rodape">
             <div class="bios-acoes">
-              <button type="button" class="bios-btn primario" data-bios-acao="salvar">F10: Salvar e testar boot</button>
-              <button type="button" class="bios-btn" data-bios-acao="resetar">Resetar</button>
+              <button type="button" class="bios-btn primario" data-bios-acao="salvar">F10: Salvar e testar</button>
+              <button type="button" class="bios-btn" data-bios-abrir-f12>F12: Menu de boot</button>
+              <button type="button" class="bios-btn" data-bios-acao="padraoFabrica">F9: Padrões</button>
             </div>
-            <span class="bios-dica-tecla">Clique nas abas ou aperte F10</span>
+            <span class="bios-dica-tecla">←→ Abas &middot; F9 Padrões &middot; F10 Salvar e testar &middot; F12 Menu de boot</span>
           </div>
+
+          ${renderPopupF12()}
         </div>
 
         <aside class="bios-lado">
           <section class="bios-card" aria-live="polite">
             <h3>
-              <span>Resultado do boot</span>
-              <span class="bios-badge${bootRes.ok ? ' ok' : ''}">${bootRes.ok ? 'OK' : 'Falha'}</span>
+              <span>Tela de inicialização (POST)</span>
+              <span class="bios-badge${statusBadge.cls}">${statusBadge.texto}</span>
             </h3>
-            <div class="bios-tela-boot ${classeTela}">
-              <strong>${esc(bootRes.titulo)}</strong>
-              <div>${esc(bootRes.mensagem)}</div>
+            <div class="bios-monitor">
+              <div class="bios-monitor-tela${animarBoot ? ' flash' : ''}">
+                ${renderMonitorBoot(bootRes, estadoTestado)}
+              </div>
+              <div class="bios-monitor-base">
+                <span class="bios-monitor-titulo">${esc(bootRes.titulo)}</span>
+                <span class="bios-led ${ledCls}" aria-hidden="true"></span>
+              </div>
             </div>
             <p class="bios-tela-det">${esc(bootRes.detalhe)}</p>
             ${
               !estado.salvo
-                ? '<p class="bios-aviso-salvar">Você mexeu em opções da BIOS. Clique em "F10: Salvar e testar boot" para aplicar na inicialização.</p>'
+                ? '<p class="bios-aviso-salvar">Há alterações pendentes. Aperte F10 ou clique em "F10: Salvar e testar" para aplicar.</p>'
                 : ''
             }
           </section>
@@ -277,10 +572,7 @@ export function montarBiosSim(raiz = document) {
   host.addEventListener('click', (ev) => {
     const abaBtn = ev.target.closest('[data-bios-aba]');
     if (abaBtn) {
-      abaAtiva = abaBtn.dataset.biosAba;
-      avisoAtual = '';
-      infoAtual = '';
-      render();
+      trocarAba(abaBtn.dataset.biosAba);
       return;
     }
 
@@ -300,6 +592,31 @@ export function montarBiosSim(raiz = document) {
       return;
     }
 
+    if (ev.target.closest('[data-bios-abrir-f12]')) {
+      menuF12Aberto = true;
+      animarBoot = false;
+      render();
+      return;
+    }
+
+    if (ev.target.closest('[data-bios-fechar-f12]')) {
+      menuF12Aberto = false;
+      animarBoot = false;
+      render();
+      return;
+    }
+
+    const f12DevBtn = ev.target.closest('[data-bios-f12-dev]');
+    if (f12DevBtn) {
+      despachar('bootUnico', f12DevBtn.dataset.biosF12Dev);
+      return;
+    }
+
+    if (ev.target.closest('[data-bios-limpar-f12]')) {
+      despachar('bootUnico', null);
+      return;
+    }
+
     const acaoBtn = ev.target.closest('[data-bios-acao]');
     if (acaoBtn) {
       despachar(acaoBtn.dataset.biosAcao);
@@ -314,9 +631,41 @@ export function montarBiosSim(raiz = document) {
   });
 
   host.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && menuF12Aberto) {
+      ev.preventDefault();
+      menuF12Aberto = false;
+      animarBoot = false;
+      render();
+      return;
+    }
+
     if (ev.key === 'F10') {
       ev.preventDefault();
       despachar('salvar');
+      return;
+    }
+
+    if (ev.key === 'F9') {
+      ev.preventDefault();
+      despachar('padraoFabrica');
+      return;
+    }
+
+    if (ev.key === 'F12') {
+      ev.preventDefault();
+      menuF12Aberto = !menuF12Aberto;
+      animarBoot = false;
+      render();
+      return;
+    }
+
+    const tag = ev.target?.tagName;
+    if (!menuF12Aberto && tag !== 'SELECT' && tag !== 'INPUT' && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')) {
+      ev.preventDefault();
+      const idx = ABAS.findIndex((a) => a.id === abaAtiva);
+      const dir = ev.key === 'ArrowRight' ? 1 : -1;
+      const proxIdx = (idx + dir + ABAS.length) % ABAS.length;
+      trocarAba(ABAS[proxIdx].id, true);
     }
   });
 

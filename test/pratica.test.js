@@ -29,7 +29,10 @@ const ROTAS_VALIDAS = new Set([
 ]);
 
 const DIFICULDADES_VALIDAS = new Set(['Iniciante', 'Intermediário']);
+const URGENCIAS_VALIDAS = new Set(['Alta', 'Média', 'Baixa']);
 const TIPOS_PISTA_VALIDOS = new Set(['cmd', 'olho', 'medida']);
+const ICONES_REMOTO_VALIDOS = new Set(['cmd', 'rede', 'impressora', 'painel']);
+const TIPOS_REMOTO_VALIDOS = new Set(['cmd', 'painel']);
 const AREAS_VALIDAS = new Set(AREAS);
 const TRAVESSAO = /[—–]/;
 
@@ -37,11 +40,56 @@ assert.ok(Array.isArray(CASOS), 'CASOS deve ser um array');
 assert.strictEqual(CASOS.length, 7, 'CASOS deve conter 7 casos');
 
 const idsCasos = new Set();
+const numerosCasos = new Set();
+let qtdRemotos = 0;
+let qtdPresenciais = 0;
 
 for (const caso of CASOS) {
   assert.ok(typeof caso.id === 'string' && caso.id.trim().length > 0, 'Caso precisa de id');
   assert.ok(!idsCasos.has(caso.id), `ID de caso duplicado: ${caso.id}`);
   idsCasos.add(caso.id);
+
+  // Campos GLPI
+  assert.ok(typeof caso.numero === 'string' && /^#\d{4}$/.test(caso.numero), `${caso.id}: numero GLPI invalido (${caso.numero})`);
+  assert.ok(!numerosCasos.has(caso.numero), `Numero GLPI duplicado: ${caso.numero}`);
+  numerosCasos.add(caso.numero);
+
+  assert.ok(URGENCIAS_VALIDAS.has(caso.urgencia), `${caso.id}: urgencia invalida (${caso.urgencia})`);
+  assert.ok(typeof caso.requerente === 'string' && caso.requerente.trim().length > 0, `${caso.id}: requerente vazio`);
+  assert.ok(typeof caso.equipamento === 'string' && caso.equipamento.trim().length > 0, `${caso.id}: equipamento vazio`);
+  assert.ok(typeof caso.categoria === 'string' && caso.categoria.trim().length > 0, `${caso.id}: categoria vazia`);
+  assert.ok(typeof caso.abertura === 'string' && caso.abertura.trim().length > 0, `${caso.id}: abertura vazia`);
+
+  // Acesso remoto
+  assert.ok(caso.remoto && typeof caso.remoto === 'object', `${caso.id}: campo remoto obrigatorio`);
+  assert.strictEqual(typeof caso.remoto.disponivel, 'boolean', `${caso.id}: remoto.disponivel deve ser boolean`);
+
+  const textosRemoto = [];
+  if (caso.remoto.disponivel) {
+    qtdRemotos += 1;
+    assert.ok(typeof caso.remoto.ferramenta === 'string' && caso.remoto.ferramenta.trim().length > 0, `${caso.id}: remoto.ferramenta vazio`);
+    assert.ok(typeof caso.remoto.alvo === 'string' && caso.remoto.alvo.trim().length > 0, `${caso.id}: remoto.alvo vazio`);
+    assert.ok(typeof caso.remoto.sistema === 'string' && caso.remoto.sistema.trim().length > 0, `${caso.id}: remoto.sistema vazio`);
+    assert.ok(Array.isArray(caso.remoto.acoes) && caso.remoto.acoes.length >= 3, `${caso.id}: remoto.acoes precisa ter pelo menos 3 acoes`);
+    textosRemoto.push(caso.remoto.ferramenta, caso.remoto.alvo, caso.remoto.sistema);
+
+    const idsAcoes = new Set();
+    for (const acao of caso.remoto.acoes) {
+      assert.ok(typeof acao.id === 'string' && acao.id.trim().length > 0, `${caso.id}: acao remota sem id`);
+      assert.ok(!idsAcoes.has(acao.id), `${caso.id}: id de acao remota duplicado (${acao.id})`);
+      idsAcoes.add(acao.id);
+      assert.ok(typeof acao.rotulo === 'string' && acao.rotulo.trim().length > 0, `${caso.id}/${acao.id}: rotulo vazio`);
+      assert.ok(ICONES_REMOTO_VALIDOS.has(acao.icone), `${caso.id}/${acao.id}: icone remoto invalido (${acao.icone})`);
+      assert.ok(typeof acao.telaTitulo === 'string' && acao.telaTitulo.trim().length > 0, `${caso.id}/${acao.id}: telaTitulo vazio`);
+      assert.ok(typeof acao.conteudo === 'string' && acao.conteudo.trim().length > 0, `${caso.id}/${acao.id}: conteudo vazio`);
+      assert.ok(TIPOS_REMOTO_VALIDOS.has(acao.tipo), `${caso.id}/${acao.id}: tipo remoto invalido (${acao.tipo})`);
+      textosRemoto.push(acao.rotulo, acao.telaTitulo, acao.conteudo);
+    }
+  } else {
+    qtdPresenciais += 1;
+    assert.ok(typeof caso.remoto.motivo === 'string' && caso.remoto.motivo.trim().length > 0, `${caso.id}: remoto.motivo obrigatorio quando disponivel=false`);
+    textosRemoto.push(caso.remoto.motivo);
+  }
 
   assert.ok(typeof caso.titulo === 'string' && caso.titulo.trim().length > 0, `${caso.id}: titulo vazio`);
   assert.ok(AREAS_VALIDAS.has(caso.area), `${caso.id}: area invalida (${caso.area})`);
@@ -88,9 +136,16 @@ for (const caso of CASOS) {
 
   // Zero travessoes em qualquer texto do caso
   const textos = [
+    caso.numero,
+    caso.urgencia,
+    caso.requerente,
+    caso.equipamento,
+    caso.categoria,
+    caso.abertura,
     caso.titulo,
     caso.cenario,
     caso.pergunta,
+    ...textosRemoto,
     ...caso.pistas.flatMap((p) => [p.acao, p.resultado]),
     ...caso.opcoes.flatMap((o) => [o.texto, o.feedback]),
     ...caso.aulas.map(([, t]) => t)
@@ -100,10 +155,15 @@ for (const caso of CASOS) {
   }
 }
 
+assert.ok(qtdRemotos >= 3, `Esperado pelo menos 3 casos com acesso remoto disponivel (encontrados: ${qtdRemotos})`);
+assert.ok(qtdPresenciais >= 3, `Esperado pelo menos 3 casos presenciais (encontrados: ${qtdPresenciais})`);
+
 // Garantir zero travessoes tambem nos arquivos de UI, CSS e HTML
 for (const rel of ['src/praticaData.js', 'src/praticaUI.js', 'src/pratica.css', 'src/paginas/pratica.html']) {
   const conteudo = fs.readFileSync(path.join(raiz, rel), 'utf8');
   assert.ok(!TRAVESSAO.test(conteudo), `Travessao encontrado no arquivo ${rel}`);
 }
 
-console.log(`OK: ${CASOS.length} casos reais validados com sucesso.`);
+console.log(
+  `OK: ${CASOS.length} chamados GLPI validados com sucesso (${qtdRemotos} remotos, ${qtdPresenciais} presenciais).`
+);

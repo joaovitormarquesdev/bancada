@@ -32,11 +32,11 @@ const MESA = { naMesa: true };
 const PRONTO = { ...MESA, preta: 'com', vermelha: 'v', chave: 'v20', pretaEm: 24 };
 const LIGADA = { ...PRONTO, tomada: true, jumper: true };
 export const PASSOS = [
-  { titulo: 'Conheça o computador por dentro', foco: [V(0, 230, 0), 0.95, V(0.35, 0.5, 1)], rotulos: ['fonte', 'cooler', 'ram', 'gpu', 'soquete', 'cmos', 'ssd'], estado: { tomada: true },
+  { titulo: 'Conheça o computador por dentro', fig: 'fonte', foco: [V(0, 230, 0), 0.95, V(0.35, 0.5, 1)], rotulos: ['fonte', 'cooler', 'ram', 'gpu', 'soquete', 'cmos', 'ssd'], estado: { tomada: true },
     texto: 'Gabinete com a lateral aberta. A fonte fica embaixo, atrás, e manda energia para a placa-mãe por um conector grande de 24 pinos. Quando o PC não dá nenhum sinal de vida, a fonte é a primeira suspeita.' },
-  { titulo: 'Tire da tomada e solte o conector', foco: [V(50, 160, 100), 0.85, V(0.35, 0.5, 1)], rotulos: ['soquete'], estado: { ...MESA },
+  { titulo: 'Tire da tomada e solte o conector', fig: 'con24', foco: [V(50, 160, 100), 0.85, V(0.35, 0.5, 1)], rotulos: ['soquete'], estado: { ...MESA },
     texto: 'Desligue o cabo de força. Aperte a trava do conector de 24 pinos e puxe reto, sem balançar. Deixe ele apoiado na mesa com os fios para cima, longe de qualquer metal.' },
-  { titulo: 'Os pinos que vamos medir', foco: [CON_MESA, 4.5], rotulos: ['p9', 'p16', 'p10', 'p6', 'p2', 'p8', 'p24'], estado: { ...MESA },
+  { titulo: 'Os pinos que vamos medir', fig: 'pinagem', foco: [CON_MESA, 4.5], rotulos: ['p9', 'p16', 'p10', 'p6', 'p2', 'p8', 'p24'], estado: { ...MESA },
     texto: 'Cada cor tem uma função. Roxo são os 5 V de espera, que existem mesmo com o PC desligado. Verde liga a fonte. Amarelo é 12 V, vermelho 5 V, laranja 3,3 V, cinza é o sinal de que a fonte está pronta e preto é terra.' },
   { titulo: 'Pontas e chave em V⎓ 20', foco: [MM.clone().add(V(0, 0, 20)), 2.4], estado: { ...MESA, preta: 'com', vermelha: 'v', chave: 'v20' },
     texto: 'Preta no COM, vermelha no VΩmA. A maior tensão do conector é 12 V, então a escala de 20 serve para todos os pinos e mostra duas casas.' },
@@ -44,7 +44,7 @@ export const PASSOS = [
     texto: 'Enfie a ponta preta por trás do conector, ao lado do fio preto do pino 24, até tocar o metal. Ela fica ali até o fim do teste.' },
   { titulo: 'Ligue na tomada e meça o roxo', foco: [CON_MESA, 4.5], rotulos: ['p9'], medida: 9, estado: { ...PRONTO, tomada: true, vermelhaEm: 9 },
     texto: 'Ligue o cabo de força e a chave atrás da fonte. Com a fonte ainda desligada, o roxo do pino 9 já precisa ter perto de 5 V. É dele que a placa-mãe tira energia para perceber o botão power.' },
-  { titulo: 'Faça o jumper verde e preto', foco: [CON_MESA, 4.5], rotulos: ['p16'], partida: true, estado: { ...PRONTO, tomada: true, jumper: true },
+  { titulo: 'Faça o jumper verde e preto', fig: 'pinagem', foco: [CON_MESA, 4.5], rotulos: ['p16'], partida: true, estado: { ...PRONTO, tomada: true, jumper: true },
     texto: 'Com um clipe, ligue o verde do pino 16 ao preto do pino 15. É isso que o botão power faz através da placa. A ventoinha da fonte começa a girar. Se não girar, a fonte não partiu.' },
   { titulo: 'Meça o amarelo, 12 V', foco: [CON_MESA, 4.5], rotulos: ['p10'], medida: 10, estado: { ...LIGADA, vermelhaEm: 10 },
     texto: 'Ponta vermelha no amarelo do pino 10. A norma ATX aceita 5% para mais ou para menos, ou seja, de 11,40 V a 12,60 V. Os 12 V alimentam o processador e a placa de vídeo.' },

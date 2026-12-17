@@ -21,7 +21,7 @@ export const CENARIOS = {
 const BASE = { semBatTras: true, semBatInt: true, preta: 'com', vermelha: 'v' };
 const MEDINDO = { ...BASE, chave: 'v20', pretaEm: 'terra', carregador: true };
 export const PASSOS = [
-  { titulo: 'Conheça o notebook por baixo', foco: [V(-20, 0, 0), 1.35], rotulos: ['dcjack', 'batTras', 'batInt', 'ram', 'm2', 'fan', 'cmos'], estado: {},
+  { titulo: 'Conheça o notebook por baixo', fig: 'dcjack', foco: [V(-20, 0, 0), 1.35], rotulos: ['dcjack', 'batTras', 'batInt', 'ram', 'm2', 'fan', 'cmos'], estado: {},
     texto: 'O notebook está virado e sem a tampa de baixo. O carregador entra pelo DC jack, na lateral esquerda, e um cabinho leva a energia até um conector na placa. Dali ela passa pela proteção de entrada antes de seguir para o resto.' },
   { titulo: 'Tire a bateria externa', foco: [V(-10, 0, -86), 1.5], rotulos: ['batTras'], estado: { semBatTras: true },
     texto: 'Alguns modelos têm uma bateria que sai por fora, presa por travas. Com ela no lugar, a leitura mistura a tensão da bateria com a do carregador e você não sabe de onde veio.' },
@@ -33,7 +33,7 @@ export const PASSOS = [
     texto: 'A etiqueta do carregador diz 19,5 V. A escala de 20 vai até 19,99 V com duas casas, então serve. Para um carregador de 20 V ou mais, use a de 200.' },
   { titulo: 'Ponta preta no terra', foco: [V(-130, 0, -56), 2.4], rotulos: ['terra'], estado: { ...BASE, chave: 'v20', pretaEm: 'terra' },
     texto: 'Terra é qualquer metal ligado ao negativo, como este parafuso da carcaça. A ponta preta fica aqui nas duas medidas.' },
-  { titulo: 'Ligue o carregador', foco: [V(-180, 0, -100), 2.2], rotulos: ['dcjack'], estado: { ...BASE, chave: 'v20', pretaEm: 'terra', carregador: true },
+  { titulo: 'Ligue o carregador', fig: 'carregador', foco: [V(-180, 0, -100), 2.2], rotulos: ['dcjack'], estado: { ...BASE, chave: 'v20', pretaEm: 'terra', carregador: true },
     texto: 'Ligue o carregador na tomada e encaixe o plugue no DC jack. A luz dele acende. A partir daqui, só as pontas encostam na placa.' },
   { titulo: 'Meça no conector do cabinho', foco: [V(-128, 0, -82), 2.8], rotulos: ['conector'], medida: true, estado: { ...MEDINDO, vermelhaEm: 'conector' },
     texto: 'Encoste a ponta vermelha no pino do fio vermelho, onde o cabinho chega na placa. Perto de 19,5 V quer dizer que carregador, DC jack e cabinho estão entregando energia.' },

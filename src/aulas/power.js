@@ -22,11 +22,11 @@ export const CENARIOS = {
 const NA_MESA = { zifAberto: true, naMesa: true };
 const PRONTO = { ...NA_MESA, preta: 'com', vermelha: 'v', chave: 'diodo' };
 export const PASSOS = [
-  { titulo: 'Ache a plaquinha do botão', foco: [V(135, 0, 34), 2.6], rotulos: ['power', 'zif'], estado: {},
+  { titulo: 'Ache a plaquinha do botão', fig: 'flat', foco: [V(135, 0, 34), 2.6], rotulos: ['power', 'zif'], estado: {},
     texto: 'Em muitos notebooks o botão power não fica na placa-mãe. Ele vem numa plaquinha separada, ligada por um cabo flat a um conector com trava, o ZIF. Desligue o carregador e a bateria antes de mexer.' },
   { titulo: 'Por que apertar o botão liga', foco: [V(120, 0, 34), 3.2], rotulos: ['power', 'zif'], esquema: true, estado: {},
     texto: 'O botão não leva energia para lugar nenhum. Um dos fios fica em 3,3 V, puxado por um resistor na placa, e o outro é terra. Apertar junta os dois e o sinal cai para 0 V por um instante. Um chip que continua ligado mesmo com o notebook desligado, o controlador (EC), percebe essa queda e liga as outras tensões, uma de cada vez. Por isso encostar uma chave de fenda nos dois pinos liga o aparelho: é o mesmo curto que o botão faz.' },
-  { titulo: 'Abra a trava do conector ZIF', foco: [V(110, 0, 34), 4], rotulos: ['zif'], estado: { zifAberto: true },
+  { titulo: 'Abra a trava do conector ZIF', fig: 'flat', foco: [V(110, 0, 34), 4], rotulos: ['zif'], estado: { zifAberto: true },
     texto: 'Levante a tampinha preta do conector com a unha ou uma espátula de plástico. Ela gira para cima e solta o cabo. Puxar o flat com a trava fechada rasga as trilhas.' },
   { titulo: 'Leve a plaquinha para a mesa', foco: [MESA, 3], estado: { ...NA_MESA },
     texto: 'Solte o parafuso que prende a plaquinha e tire ela junto com o cabo flat. Fora do notebook, o teste não corre risco de encostar em mais nada.' },

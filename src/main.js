@@ -3,7 +3,8 @@ import { criarMultimetro, nomePosicao } from './multimetro.js';
 import { PASSOS as DG, FINS as DG_FIM, INICIO as DG_INICIO } from './diagnostico.js';
 import { desenharFluxo } from './fluxograma.js';
 
-import { montarIlustracoes, montarDetalhe } from './ilustra.js';
+import { montarIlustracoes, montarDetalhe, FIG, PECAS } from './ilustra.js';
+import { montarCmd, cmdHTML } from './cmd.js';
 import { DETALHE } from './pecasDetalhe.js';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -37,10 +38,11 @@ const MODULOS = {
   ],
   'lista-infra': [
     ['infra-1', 'Do rack até a mesa', 'Um escritório em 3D com o caminho do cabo: switch, patch panel, eletrocalha, tomada e patch cord.', true],
-    ['', 'Nobreak por dentro', 'Bateria, inversor e por que existem o offline, o interativo e o online.', false, true],
-    ['', 'Switch, hub e roteador', 'Quem entrega o pacote para quem, e por que o hub saiu de cena.', false, true],
-    ['', 'O rack e a sala técnica', 'Unidades de altura, organização dos cabos e etiquetas que salvam o dia.', false, true],
-    ['', 'Crimpar e testar cabo de rede', 'A ordem das cores, o alicate e o testador.', false, true],
+    ['infra-2', 'Nobreak por dentro', 'Bateria, carregador e inversor, os três tipos, a forma da onda e a troca da bateria.'],
+    ['infra-3', 'Switch, hub e roteador', 'Quem entrega o pacote para quem, as luzes do switch e o loop que derruba a rede.'],
+    ['infra-4', 'Testes de rede no prompt de comando', 'ipconfig, ping, tracert e nslookup, com a saída de verdade e o que olhar.'],
+    ['infra-5', 'O rack e a sala técnica', 'Unidades de altura, ordem dos equipamentos, etiquetas e ventilação.'],
+    ['infra-6', 'Crimpar e testar cabo de rede', 'A ordem das cores, o alicate, o testador e os erros comuns.'],
   ],
   'lista-note': [
     ['note-1', 'Diagnóstico guiado', 'Uma pergunta por vez, do teste mais barato ao mais caro.'],
@@ -490,6 +492,7 @@ for (const host of $$('[data-animada]')) {
     <div class="lab-cena alta"><div class="cena-host" data-cena="${cid}" tabindex="0" role="img"></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
     <div class="passo">
       <div class="passo-txt" aria-live="polite"><p class="passo-n"></p><h2></h2><p class="passo-x"></p></div>
+      <figure class="passo-fig" hidden></figure>
       <div class="passo-ctl">
         <button type="button" class="bt claro" data-a="ant">Anterior</button>
         <button type="button" class="bt claro" data-a="rep">Repetir a animação</button>
@@ -504,14 +507,26 @@ for (const host of $$('[data-animada]')) {
     </fieldset>
     <div class="bays"></div>`;
   const q = sel => $(sel, host);
-  let ctrl = null, mod = null, i = 0, cenario = 'normal', vistos = new Set([0]);
+  let ctrl = null, mod = null, i = 0, cenario = 'normal', vistos = new Set([0]); const ligados = {};
   const b = registrar(cid, async cena => {
     mod = await ANIMADAS[id]();
     if (!mod.CENARIOS[cenario]) cenario = Object.keys(mod.CENARIOS)[0];
+    if (mod.META.defeitoAjuda) q('.def-ajuda').textContent = mod.META.defeitoAjuda;
     q('.lab-topo .n').textContent = mod.META.rotulo; q('.lab-topo .t').textContent = mod.META.titulo;
     q('.cena-host').setAttribute('aria-label', mod.META.aria + '. Arraste ou use as setas para girar.');
     q('.opcoes').innerHTML = Object.entries(mod.CENARIOS).map(([k, c], n) => `<label class="op${n ? ' defeito' : ''}"><input type="radio" name="def-${id}" value="${k}"${k === cenario ? ' checked' : ''}><span class="led" aria-hidden="true"></span><span class="op-nome">${esc(c.nome)}</span><span class="op-desc">${esc(c.desc || '')}</span></label>`).join('');
     ctrl = mod.montarAula(cena);
+    // controles extras da aula, como "ver por dentro da parede"
+    const ctl = q('.lab-topo .ctl');
+    ctl.querySelectorAll('[data-ctl]').forEach(b => b.remove());
+    for (const [cid2, rot] of mod.CONTROLES || []) {
+      const b2 = document.createElement('button');
+      b2.type = 'button'; b2.className = 'bt claro peq'; b2.dataset.ctl = cid2; b2.textContent = rot;
+      b2.setAttribute('aria-pressed', String(!!ligados[cid2]));
+      b2.addEventListener('click', () => { ligados[cid2] = !ligados[cid2]; b2.setAttribute('aria-pressed', String(ligados[cid2])); ctrl?.alternar?.(cid2, ligados[cid2]); });
+      ctl.prepend(b2);
+      if (ligados[cid2]) ctrl.alternar?.(cid2, true);
+    }
     ir(i, false);
   });
   b.aoDesligar = () => { ctrl = null; };
@@ -522,6 +537,12 @@ for (const host of $$('[data-animada]')) {
     const p = mod.PASSOS[i];
     q('.passo-n').textContent = `Passo ${i + 1} de ${total()}`;
     q('.passo-txt h2').textContent = p.titulo;
+    // exemplo visual do passo: um desenho do guia (fig) ou uma janela do prompt de comando (cmd)
+    const fig = q('.passo-fig');
+    fig.hidden = !(p.fig || p.cmd);
+    const cmdId = p.cmd && typeof p.cmd === 'object' ? p.cmd[cenario] : p.cmd;
+    fig.hidden = !(p.fig || cmdId);
+    fig.innerHTML = p.fig ? `<figure class="il">${(FIG[p.fig] || PECAS.find(x => x.id === p.fig) || { svg: () => '' }).svg()}</figure>` : cmdId ? `<figure class="cmd">${cmdHTML(cmdId)}</figure>` : '';
     q('.passo-x').textContent = mod.textoDe(p, cenario);
     q('[data-a="ant"]').disabled = i === 0;
     q('[data-a="prox"]').textContent = i === total() - 1 ? 'Recomeçar' : 'Próximo passo';
@@ -547,6 +568,7 @@ for (const host of $$('[data-animada]')) {
 }
 
 montarIlustracoes();
+montarCmd();
 
 // cabeçalho "Módulo X, aula N de M" de cada aula, a partir da ordem da trilha
 const ORDEM_MOD = ['lista-base', 'lista-aulas', 'lista-desk', 'lista-note', 'lista-infra'];

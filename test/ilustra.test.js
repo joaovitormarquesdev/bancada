@@ -21,3 +21,10 @@ for (const x of PECAS.filter(z => z.variacoes)) {
 }
 assert.ok(PECAS.every(x => x.secao), 'peça sem seção');
 console.log('OK variações', PECAS.filter(z => z.variacoes).length);
+import { CMD, cmdHTML } from '../src/cmd.js';
+for (const [id, c] of Object.entries(CMD)) {
+  const h = cmdHTML(id);
+  assert.ok(h.includes('cmd-tela') && !/undefined/.test(h), 'cmd ' + id);
+  for (const t of [c.titulo, ...c.notas]) assert.ok(!/[—–]/.test(t), 'travessão no cmd ' + id);
+}
+console.log('OK cmd', Object.keys(CMD).length);

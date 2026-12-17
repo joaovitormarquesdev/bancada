@@ -591,6 +591,7 @@
     <h2>Como descobrir o que você tem</h2>
     <p>Com o Windows funcionando, aperte Windows + R, digite <code>msinfo32</code> e procure a linha "Modo da BIOS" no resumo do sistema. Ela mostra UEFI ou Herdado, que é o Legacy.</p>
     <p>Para ver o formato do disco, abra o Gerenciamento de disco, clique com o botão direito no "Disco 0", vá em Propriedades, aba Volumes, e leia o "Estilo de partição". No prompt, o <code>diskpart</code> com o comando <code>list disk</code> mostra um asterisco na coluna Gpt dos discos GPT.</p>
+    <figure data-cmd="listDisk"></figure>
     <p>Com o PC sem sistema, entre no firmware e procure as opções Boot Mode, CSM ou Legacy. A lista de boot também dá uma pista: quando aparece "Windows Boot Manager", aquele disco está instalado em UEFI.</p>
 
     <h2>Na bancada: casos reais</h2>
@@ -717,7 +718,144 @@
       <li>Se nada disso resolver, teste o cabo fixo com um testador, uma ponta no patch panel e a outra na tomada.</li>
     </ol>
     <p>As peças desta aula têm página própria no <a href="#pecas">guia de peças</a>, na seção Rede: switch, roteador, patch panel, cabo de rede, tomada e rack.</p>
-    <div class="rodape-aula"><a href="#note-5">Anterior: módulo de notebooks</a><a class="bt" href="#aulas">Voltar para a trilha</a></div>
+    <div class="rodape-aula"><a href="#note-5">Anterior: módulo de notebooks</a><a class="bt" href="#infra-2">Próxima: nobreak por dentro</a></div>
+  </div>
+</article>
+<article data-rota="infra-2" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Nobreak por dentro</h1>
+    <p class="lead">O nobreak parece uma caixa preta com tomadas, mas por dentro tem só três partes: uma bateria, um carregador e um inversor. Entender cada uma ajuda a escolher o modelo certo e a saber quando o problema é só a bateria.</p>
+    <figure data-il="nobreakDentro"></figure>
+    <h2>As três partes</h2>
+    <p>A bateria guarda a energia. Nos nobreaks de escritório ela é selada, de chumbo-ácido, quase sempre de 12 V e 7 Ah, a mesma de alarme e cerca elétrica. Modelos maiores usam duas ou mais ligadas em série.</p>
+    <p>O carregador mantém a bateria cheia enquanto há energia na tomada. O inversor faz o caminho contrário: pega os 12 V contínuos da bateria e transforma em 127 V ou 220 V alternados para as tomadas de saída. É ele que entra em ação quando a luz cai.</p>
+    <h2>Offline, interativo e online</h2>
+    <p>Os três tipos diferem no caminho que a energia faz enquanto a luz está boa.</p>
+    <figure data-il="nobreakTipos"></figure>
+    <p>No offline, a tomada passa direto para a saída, e um relé troca para a bateria quando falta energia. O interativo tem um regulador no caminho que corrige tensão baixa ou alta sem gastar bateria, e é o mais comum em escritório. No online, tudo passa o tempo todo pela bateria e pelo inversor, por isso a saída nunca pisca. É o usado em servidores.</p>
+    <h2>A forma da onda</h2>
+    <figure data-il="onda"></figure>
+    <p>Na etiqueta ou no manual aparece "senoidal pura" ou "senoidal aproximada" (às vezes "PWM" ou "semi-senoidal"). Computador comum funciona com as duas. Algumas fontes de PC com PFC ativo desligam ou fazem barulho quando o nobreak passa para a bateria com onda aproximada. Se isso acontecer, o problema é a combinação, não a fonte.</p>
+    <h2>Quanto ele aguenta</h2>
+    <p>A potência vem em VA e em watts, e a que importa para a conta é a em watts. Some o consumo do que vai ficar ligado e deixe folga de uns 30%. Um PC de escritório com monitor gasta entre 100 e 200 W. Impressora a laser fica fora: o aquecedor dela puxa muito na hora de imprimir e o nobreak desarma.</p>
+    <p>A autonomia de um nobreak pequeno com um PC é de poucos minutos. Ele serve para salvar o trabalho e desligar com calma, ou para atravessar uma piscada de energia, não para trabalhar horas sem luz.</p>
+    <h2>Trocar a bateria</h2>
+    <p>A bateria dura de dois a quatro anos. Os sinais de que acabou: o nobreak apita e desliga assim que a luz cai, o teste da bateria pelo botão falha, ou a luz de bateria fica acesa mesmo depois de horas na tomada. Na maioria dos modelos a troca é simples:</p>
+    <ol data-passos="bateria"></ol>
+    <div class="seguranca"><strong>Cuidado com os terminais</strong>Uma bateria de 12 V não dá choque, mas fecha um curto enorme se a chave de fenda encostar nos dois polos ao mesmo tempo. Solte primeiro o negativo e não deixe ferramenta em cima da bateria. Bateria velha vai para descarte em loja que recebe, nunca no lixo comum.</div>
+    <div class="rodape-aula"><a href="#infra-1">Anterior: do rack até a mesa</a><a class="bt" href="#infra-3">Próxima: switch, hub e roteador</a></div>
+  </div>
+</article>
+<article data-rota="infra-3" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Switch, hub e roteador</h1>
+    <p class="lead">Os três ficam juntos no rack e muita gente chama tudo de "o roteador". Cada um faz uma coisa, e saber qual faz o quê diz por onde começar quando um computador ou todos ficam sem rede.</p>
+    <h2>A rede pequena completa</h2>
+    <figure data-il="redeCasa"></figure>
+    <p>A operadora entrega a internet por fibra até um aparelho chamado ONU, ou por cabo até um modem. O roteador fica logo depois: liga a porta WAN nesse aparelho e cria a rede do escritório do outro lado. Como o roteador tem poucas portas, um switch multiplica as portas para os computadores. Um access point leva a rede para o Wi-Fi.</p>
+    <h2>Hub e switch</h2>
+    <figure data-il="hubSwitch"></figure>
+    <p>O hub repetia tudo o que chegava para todas as portas. Com dez computadores, todos recebiam o tráfego de todos, e a rede ficava lenta. O switch aprende o endereço físico (MAC) de cada aparelho e em qual porta ele está, e entrega os dados só na porta certa. Hub não se fabrica mais. Se você encontrar um, vale trocar.</p>
+    <h2>As luzes do switch</h2>
+    <figure data-il="switch"></figure>
+    <p>Luz acesa fixa: tem um aparelho ligado do outro lado. Piscando: está passando dados. Apagada com o cabo ligado: o cabo, a tomada ou a placa de rede do outro lado está com defeito. Muitos switches usam a cor para mostrar a velocidade, verde para 1 Gb/s e laranja para 100 Mb/s, mas confira na etiqueta da frente, porque cada fabricante usa um código.</p>
+    <h2>O loop</h2>
+    <figure data-il="loop"></figure>
+    <p>Um cabo ligando duas portas do mesmo switch, ou dois switches ligados entre si por dois caminhos, faz os dados darem voltas sem parar. A rede inteira fica lenta ou cai, e todas as luzes piscam juntas. Desconfie de loop quando alguém acabou de "arrumar os cabos" e tudo parou. Switches gerenciáveis detectam e bloqueiam isso. Nos simples, ache o cabo a mais.</p>
+    <h2>O roteador</h2>
+    <figure data-il="roteador"></figure>
+    <p>Além de ligar a rede à internet, o roteador entrega um endereço IP para cada aparelho que se conecta, pelo serviço chamado DHCP. É por isso que um computador que não acha o roteador fica com um endereço estranho, começando com 169.254. A <a href="#infra-4">próxima aula</a> mostra como ver isso no prompt de comando.</p>
+    <p>O botão de reset apaga a configuração inteira, incluindo a senha do Wi-Fi e o usuário que a operadora configurou. Antes de apertar, anote as configurações ou tenha os dados da operadora à mão.</p>
+    <div class="rodape-aula"><a href="#infra-2">Anterior: nobreak por dentro</a><a class="bt" href="#infra-4">Próxima: testes no prompt de comando</a></div>
+  </div>
+</article>
+<article data-rota="infra-4" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Testes de rede no prompt de comando</h1>
+    <p class="lead">Meia dúzia de comandos do Windows respondem quase todas as perguntas de "a internet caiu". Eles vêm instalados e funcionam em qualquer computador. Abra o prompt pelo menu Iniciar digitando cmd.</p>
+    <h2>A ordem dos testes</h2>
+    <p>A ideia é ir de perto para longe: primeiro o próprio computador, depois o roteador, depois a internet e por último os nomes dos sites. O primeiro teste que falhar mostra onde está o problema.</p>
+    <h2>1. ipconfig: o computador tem endereço?</h2>
+    <figure data-cmd="ipconfig"></figure>
+    <p>Esse é o resultado de um computador funcionando. Agora os dois casos que mais aparecem na bancada:</p>
+    <figure data-cmd="ipconfigMidia"></figure>
+    <figure data-cmd="ipconfigApipa"></figure>
+    <p>Quando o problema foi passageiro, como o roteador reiniciando, pedir um endereço novo resolve:</p>
+    <figure data-cmd="ipconfigRenew"></figure>
+    <h2>2. ping no roteador: a rede local funciona?</h2>
+    <figure data-cmd="pingOk"></figure>
+    <h2>3. ping na internet: o roteador está saindo?</h2>
+    <figure data-cmd="pingFalha"></figure>
+    <h2>4. ping por nome: o DNS funciona?</h2>
+    <figure data-cmd="pingNome"></figure>
+    <figure data-cmd="nslookup"></figure>
+    <h2>5. tracert: onde o caminho para</h2>
+    <figure data-cmd="tracert"></figure>
+    <h2>Extras do dia a dia</h2>
+    <p>Para achar o endereço físico (MAC) da placa, que muitos roteadores usam para liberar acesso:</p>
+    <figure data-cmd="getmac"></figure>
+    <p>Para ver quais aparelhos o computador já encontrou na rede, com o MAC de cada um:</p>
+    <figure data-cmd="arp"></figure>
+    <div class="seguranca"><strong>Resumo</strong>Mídia desconectada: cabo. Endereço 169.254: o roteador não respondeu. Ping no roteador falha: rede local. Ping no roteador funciona e no 8.8.8.8 não: operadora. Ping no 8.8.8.8 funciona e pelo nome não: DNS.</div>
+    <div class="rodape-aula"><a href="#infra-3">Anterior: switch, hub e roteador</a><a class="bt" href="#infra-5">Próxima: o rack e a sala técnica</a></div>
+  </div>
+</article>
+<article data-rota="infra-5" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>O rack e a sala técnica</h1>
+    <p class="lead">Um rack organizado se mantém sozinho. Um rack bagunçado transforma uma troca de cabo de cinco minutos numa tarde inteira. Esta aula mostra como ele é medido, a ordem dos equipamentos e o que anotar.</p>
+    <figure data-il="rackU"></figure>
+    <h2>Medidas: 19 polegadas e U</h2>
+    <p>Todo rack tem a mesma largura útil, 19 polegadas, cerca de 48 cm, e por isso qualquer equipamento de rack serve em qualquer rack. A altura é contada em unidades, as U, de 4,45 cm cada. As colunas têm furos em grupos de três por U, e as porcas-gaiola encaixam neles para receber os parafusos.</p>
+    <p>Um rack de parede costuma ter de 6U a 12U, e um de piso de 24U a 44U. A profundidade também conta: confira se o nobreak e o switch cabem antes de comprar.</p>
+    <h2>Uma ordem que funciona</h2>
+    <p>De cima para baixo: ventilação, patch panel, organizador, switch, e de novo patch panel, organizador e switch se houver mais pontos. O roteador vai numa bandeja e o nobreak fica embaixo, por ser o mais pesado. Com cada patch panel logo acima do seu switch, os patch cords ficam curtos e retos.</p>
+    <h2>Etiquetas e uma planilha</h2>
+    <p>Cada porta do patch panel tem o número da tomada da sala. Uma planilha simples evita a caça ao ponto na próxima manutenção:</p>
+    <table class="tabela">
+      <thead><tr><th>Ponto</th><th>Sala</th><th>Porta do switch</th><th>O que está ligado</th></tr></thead>
+      <tbody>
+        <tr><td>07</td><td>Financeiro</td><td>SW1 porta 7</td><td>PC da Ana</td></tr>
+        <tr><td>08</td><td>Financeiro</td><td>SW1 porta 8</td><td>Impressora</td></tr>
+        <tr><td>15</td><td>Recepção</td><td>SW1 porta 15</td><td>Telefone IP</td></tr>
+        <tr><td>16</td><td>Recepção</td><td>livre</td><td></td></tr>
+      </tbody>
+    </table>
+    <h2>Patch cords</h2>
+    <p>Use o comprimento certo: sobra de cabo enrolada vira um ninho na frente do rack. Cores diferentes por tipo de uso, como azul para computadores, amarelo para câmeras e vermelho para os links entre equipamentos, ajudam a achar as coisas de longe.</p>
+    <h2>Ventilação e energia</h2>
+    <p>Switch e roteador esquentam. Rack fechado precisa de ventilador no teto, e a porta não pode ficar encostada na parede. Ligue tudo no nobreak por uma régua de tomadas de rack, e não use benjamim nem extensão doméstica.</p>
+    <div class="rodape-aula"><a href="#infra-4">Anterior: testes no prompt de comando</a><a class="bt" href="#infra-6">Próxima: crimpar e testar cabo</a></div>
+  </div>
+</article>
+<article data-rota="infra-6" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Crimpar e testar cabo de rede</h1>
+    <p class="lead">Fazer um patch cord leva dois minutos com o alicate certo. O que separa um cabo que funciona a 1 Gb/s de um que fica preso em 100 Mb/s é a ordem das cores e o capricho na hora de cortar.</p>
+    <h2>O que você precisa</h2>
+    <p>Cabo de rede de fio flexível para patch cord, conectores RJ45 da categoria do cabo, um alicate de crimpar RJ45 e um testador de cabo. Capas de borracha (boots) protegem a trava do conector.</p>
+    <figure data-il="caboCorte"></figure>
+    <h2>A ordem das cores</h2>
+    <figure data-il="cabo"></figure>
+    <p>Existem dois padrões, T568A e T568B. Tanto faz qual você usa, desde que seja o mesmo nas duas pontas. O cabo com padrões diferentes em cada ponta é o cabo cruzado, que só era necessário para ligar dois computadores direto, antes das placas de rede detectarem isso sozinhas.</p>
+    <h2>Passo a passo</h2>
+    <ol data-passos="crimpar"></ol>
+    <h2>Testar</h2>
+    <figure data-il="testador"></figure>
+    <p>No testador, as luzes de 1 a 8 acendem em sequência nas duas partes. Luz que não acende é fio sem contato: corte o conector e refaça. Luzes acendendo fora de ordem na parte remota são fios trocados. Para testar o cabo fixo de uma sala, ligue a parte principal no patch panel e a remota na tomada.</p>
+    <h2>Erros comuns</h2>
+    <p>Capa do cabo fora do conector: a trava interna não segura nada e o primeiro puxão solta os fios. Fios curtos que não chegam ao fim do conector: o testador às vezes passa e o cabo falha depois. Destrançar demais os pares: a rede funciona, mas perde velocidade e aparecem erros. E conector de cabo sólido usado em cabo flexível, ou o contrário: os contatos não furam o fio direito.</p>
+    <div class="rodape-aula"><a href="#infra-5">Anterior: o rack e a sala técnica</a><a class="bt" href="#aulas">Voltar para a trilha</a></div>
   </div>
 </article>
 <article data-rota="note-1" class="aula" hidden>

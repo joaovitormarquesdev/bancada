@@ -4,6 +4,10 @@
 const INK = '#23263a', ROXO = '#5753c9', B = '#fffdf8', CIN = '#d9d4c7', ESC = '#3a3f4a', PRETO = '#1c1d22';
 const PCB = '#2f6b4a', OURO = '#d9b45a', AM = '#f0c419', VERM = '#c8423a', LAR = '#e8862a', ROX = '#7a4bb0', AZ = '#2a59c9', VERDE = '#3f9b5a';
 
+// ordem das cores do cabo de rede (fios brancos com listra da cor do par)
+const T568B = ['#f3e2cf', LAR, '#dceedd', AZ, '#d7e2f5', VERDE, '#e7d8cc', '#7a4a2a'];
+const T568A = ['#dceedd', VERDE, '#f3e2cf', AZ, '#d7e2f5', LAR, '#e7d8cc', '#7a4a2a'];
+const LISTRA = { '#f3e2cf': LAR, '#dceedd': VERDE, '#d7e2f5': AZ, '#e7d8cc': '#7a4a2a' };
 const r = (x, y, w, h, f = B, rx = 3, sw = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${INK}" stroke-width="${sw}"/>`;
 const l = (x1, y1, x2, y2, c = INK, w = 2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
 const c = (cx, cy, rr, f = B, sw = 2) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${f}" stroke="${INK}" stroke-width="${sw}"/>`;
@@ -256,7 +260,116 @@ function chaveFenda(x, y, ang = -30) {
   return `<g transform="rotate(${ang} ${x} ${y})">` + sombra(x, y - 9, 60, 18, 8) + r(x, y - 9, 60, 18, AM, 8) + l(x + 10, y - 4, x + 50, y - 4, '#ffffff', 1.4).replace('/>', ' opacity=".5"/>') +
     r(x + 60, y - 3, 70, 6, '#b9bdc4', 2, 1.6) + p(`M${x + 130} ${y - 3} l10 3 l-10 3`, '#b9bdc4', INK, 1.6) + `</g>`;
 }
+// ---------- desenhos de rede e infraestrutura ----------
+function rackFrente(x, y, us, itens, numerar = true) {
+  // itens: [uInicial (de cima, 1..us), altura em U, tipo, rótulo]
+  const uh = 15, w = 190;
+  let o = corpo(x, y, w + 40, us * uh + 24, '#2b2f36', 6) + r(x + 12, y + 12, w + 16, us * uh, '#3a3f4a', 2, 1.2);
+  for (let u = 0; u < us; u++) {
+    o += c(x + 16, y + 12 + u * uh + uh / 2, 1.6, '#9aa0aa', .6) + c(x + w + 24, y + 12 + u * uh + uh / 2, 1.6, '#9aa0aa', .6);
+    if (numerar) o += `<text x="${x - 6}" y="${y + 16 + u * uh + uh / 2}" class="mini" text-anchor="end">${u + 1}U</text>`;
+  }
+  for (const [u0, hU, tipo, rot] of itens) {
+    const yy = y + 12 + (u0 - 1) * uh + 1, hh = hU * uh - 2, xx = x + 20;
+    if (tipo === 'pp') { o += r(xx, yy, w, hh, '#d9dbe0', 2, 1.2); for (let i = 0; i < 16; i++) o += r(xx + 18 + i * 10, yy + 4, 7, hh - 8, PRETO, 1, .8); }
+    else if (tipo === 'org') { o += r(xx, yy, w, hh, PRETO, 2, 1.2); for (let i = 0; i < 6; i++) o += r(xx + 14 + i * 30, yy + 3, 18, hh - 6, '#2b2f36', 3, .8); }
+    else if (tipo === 'sw') { o += r(xx, yy, w, hh, '#e9e9ec', 2, 1.2); for (let i = 0; i < 16; i++) o += r(xx + 18 + i * 10, yy + 5, 7, hh - 8, PRETO, 1, .8) + `<rect x="${xx + 19 + i * 10}" y="${yy + 1.5}" width="2" height="2" fill="${i % 4 ? '#6fd16a' : '#444a44'}"/>`; }
+    else if (tipo === 'band') { o += r(xx, yy + hh - 4, w, 4, '#9aa0aa', 1, 1) + r(xx + 20, yy + 2, 70, hh - 6, '#f2efe8', 3, 1.2) + `<circle cx="${xx + 30}" cy="${yy + hh / 2}" r="1.8" fill="#6fd16a"/>`; }
+    else if (tipo === 'nb') { o += r(xx, yy, w, hh, PRETO, 3, 1.2) + r(xx + 14, yy + 6, 40, hh - 12, '#9ed1ff', 2, 1) + c(xx + w - 20, yy + hh / 2, 6, '#3a3f4a', 1); }
+    else if (tipo === 'vent') { o += r(xx, yy, w, hh, '#2b2f36', 2, 1.2); for (let i = 0; i < 2; i++) o += c(xx + 60 + i * 70, yy + hh / 2, hh / 2 - 2, PRETO, 1) + l(xx + 60 + i * 70 - hh / 2 + 4, yy + hh / 2, xx + 60 + i * 70 + hh / 2 - 4, yy + hh / 2, '#5d6070', 1.2); }
+    else if (tipo === 'vazio') { o += r(xx, yy, w, hh, '#3a3f4a', 2, 1).replace(`stroke="${INK}"`, `stroke="#5d6070" stroke-dasharray="4 3"`); }
+    if (rot) o += t(x + w + 52, yy + hh / 2 + 5, rot, 'h');
+  }
+  return o;
+}
+function pc(x, y) { // traseira de um gabinete, com a placa de rede
+  let o = corpo(x, y, 90, 170, '#2b2f36', 4) + r(x + 12, y + 14, 30, 70, '#9aa0aa', 2, 1);
+  for (let i = 0; i < 4; i++) o += r(x + 16, y + 20 + i * 9, 10, 5, '#2a59c9', 1, .8);
+  o += r(x + 17, y + 60, 16, 14, PRETO, 1, 1) + `<rect x="${x + 18}" y="${y + 61}" width="4" height="3" fill="#6fd16a"/><rect x="${x + 28}" y="${y + 61}" width="4" height="3" fill="#f5c84b"/>`;
+  for (let i = 0; i < 4; i++) o += r(x + 52, y + 20 + i * 16, 26, 6, '#5d6070', 1, .8);
+  o += c(x + 45, y + 120, 22, PRETO) + l(x + 23, y + 120, x + 67, y + 120, '#5d6070', 1.2) + r(x + 14, y + 150, 50, 14, PRETO, 2, 1);
+  return o;
+}
+
 export const FIG = {
+  nobreakTipos: { legenda: 'O caminho da energia nos três tipos de nobreak.', svg: () => VAR.nobreak.svg() },
+  rackU: { legenda: 'Um rack de 12U visto de frente. Cada furinho da coluna marca uma posição de parafuso, e cada U tem 4,45 cm de altura. Equipamento de rack comum ocupa 1U ou 2U.',
+    svg: () => svg(440, 230, rackFrente(40, 10, 12, [[1, 1, 'vent', 'ventilação'], [2, 1, 'pp', 'patch panel'], [3, 1, 'org', 'organizador'], [4, 1, 'sw', 'switch'], [5, 1, 'pp', 'patch panel 2'], [6, 1, 'org', ''], [7, 1, 'sw', 'switch 2'], [8, 2, 'band', 'roteador'], [10, 1, 'vazio', 'livre'], [11, 2, 'nb', 'nobreak']].map(z => z[0] === 11 ? [11, 2, 'nb', 'nobreak'] : z).filter(z => z[0] + z[1] - 1 <= 12))) },
+  nobreakDentro: { legenda: 'Por dentro de um nobreak pequeno. A bateria ocupa quase metade do espaço. O carregador mantém ela cheia, e o inversor transforma os 12 V dela em tensão de tomada quando a luz cai.',
+    svg: () => {
+      let o = corpo(20, 20, 400, 190, '#3a3f4a', 8) + r(34, 34, 372, 162, '#2b2f36', 4, 1);
+      o += corpo(46, 92, 150, 94, '#1c1d22', 4) + etiquetaTxt(60, 108, 100, 40, ['BATERIA SELADA', '12V  7Ah', 'chumbo-ácido']) + r(60, 82, 16, 12, VERM, 2, 1.4) + r(168, 82, 16, 12, PRETO, 2, 1.4) + `<text x="68" y="78" class="mini claro" text-anchor="middle">+</text>`;
+      o += fio('M68 82 C68 60 120 56 236 64', VERM, 3) + fio('M176 82 C176 66 200 70 236 74', PRETO, 3);
+      o += placa(230, 46, 160, 90, 21) + chip(250, 60, 30, 18, 'CPU') + chip(300, 60, 26, 14, '') + c(356, 72, 10, '#23263a') + c(356, 104, 10, '#23263a');
+      o += corpo(250, 100, 40, 30, '#7a6040', 3) + `<text x="270" y="118" class="mini claro" text-anchor="middle">TRAFO</text>`;
+      o += corpo(236, 150, 160, 36, '#e9e9ec', 4) + [0, 1, 2, 3].map(i => c(254 + i * 38, 168, 3, PRETO, 1) + c(266 + i * 38, 168, 3, PRETO, 1)).join('');
+      o += t(120, 226, 'bateria', 'm', 'middle') + t(310, 14, 'carregador e inversor', 'm', 'middle') + t(316, 226, 'tomadas de saída', 'm', 'middle');
+      return svg(440, 232, o);
+    } },
+  onda: { legenda: 'A tomada entrega uma onda senoidal, lisa. Nobreaks baratos geram uma onda em degraus, a "senoidal aproximada". A maioria dos computadores aceita, mas algumas fontes com PFC ativo desligam com ela.',
+    svg: () => {
+      let a = 'M20 70', b = 'M260 70';
+      for (let i = 0; i <= 200; i += 4) a += ` L${20 + i} ${70 - 40 * Math.sin(i / 200 * Math.PI * 2)}`;
+      const deg = [[0, 0], [25, -1], [75, 0], [100, 0], [125, 1], [175, 0], [200, 0]];
+      b = 'M260 70'; for (let k = 1; k < deg.length; k++) b += ` L${260 + deg[k - 1][0]} ${70 + deg[k - 1][1] * 40} L${260 + deg[k][0]} ${70 + deg[k - 1][1] * 40}`;
+      return svg(480, 140, l(20, 70, 220, 70, '#9aa0aa', 1) + p(a, 'none', ROXO, 3) + t(120, 132, 'senoidal pura: tomada e nobreak online', 'm', 'middle') + l(260, 70, 460, 70, '#9aa0aa', 1) + p(b, 'none', VERM, 3) + t(360, 132, 'senoidal aproximada: nobreak barato', 'm', 'middle'));
+    } },
+  hubSwitch: { legenda: 'O computador A manda dados para o C. O hub repete para todas as portas, e todo mundo recebe o que não pediu. O switch sabe em qual porta está o C e entrega só lá.',
+    svg: () => {
+      const cena = (x, titulo, todos) => {
+        let o = t(x + 120, 20, titulo, 'b2', 'middle') + corpo(x + 70, 80, 100, 34, titulo === 'Hub' ? '#d9dbe0' : '#e9e9ec', 4);
+        const pcs = [['A', x + 20, 160], ['B', x + 90, 180], ['C', x + 160, 180], ['D', x + 220, 160]];
+        for (const [n, px, py] of pcs) {
+          o += corpo(px - 18, py - 14, 36, 28, ESC, 4) + `<text x="${px}" y="${py + 5}" class="b2 claro" text-anchor="middle" fill="#fff">${n}</text>`;
+          const ativo = n === 'A' || n === 'C' || todos;
+          o += l(px, py - 14, x + 120 + (px - x - 120) * .3, 114, ativo ? ROXO : '#9aa0aa', ativo ? 3 : 1.6);
+        }
+        o += t(x + 120, 102, titulo === 'Hub' ? 'repete para todos' : 'só para a porta do C', 'mini', 'middle');
+        return o;
+      };
+      return svg(560, 210, cena(10, 'Hub', true) + cena(300, 'Switch', false));
+    } },
+  loop: { legenda: 'O erro que derruba uma rede inteira: um cabo ligando duas portas do mesmo switch. Os dados ficam dando voltas, todas as luzes piscam sem parar e ninguém consegue navegar.',
+    svg: () => svg(380, 170, corpo(60, 40, 260, 50, '#e9e9ec', 4) + [...Array(8)].map((_, i) => r(80 + i * 28, 54, 20, 18, PRETO, 1, 1.2) + `<rect x="${82 + i * 28}" y="47" width="4" height="4" fill="#f5c84b"/>`).join('') +
+      fio('M118 72 C118 140 230 140 230 72', '#2a59c9', 4) + xis(174, 128, 12) + t(190, 165, 'as duas pontas no mesmo switch', 'h', 'middle')) },
+  redeCasa: { legenda: 'Uma rede pequena completa. A operadora entrega a internet na ONU, o roteador cria a rede do escritório, o switch multiplica as portas e o access point leva a rede para o Wi-Fi.',
+    svg: () => {
+      const caixa = (x, y, w, txt, cor = '#f2efe8') => corpo(x, y, w, 40, cor, 6) + `<text x="${x + w / 2}" y="${y + 25}" class="b2" text-anchor="middle">${txt}</text>`;
+      let o = caixa(10, 60, 90, 'Operadora', '#d9dbe0') + seta(104, 80, 134, 80, 0) + caixa(138, 60, 70, 'ONU') + seta(212, 80, 244, 80, 0) + caixa(248, 60, 90, 'Roteador', '#f5c84b') + seta(342, 80, 374, 80, 0) + caixa(378, 60, 80, 'Switch');
+      o += seta(418, 104, 380, 150, 6) + seta(418, 104, 450, 150, -6) + seta(418, 104, 520, 150, -10);
+      o += caixa(330, 154, 70, 'PC') + caixa(420, 154, 70, 'PC') + caixa(500, 154, 100, 'Access point', '#d9dbe0');
+      o += t(274, 50, 'WAN', 'mini') + t(320, 50, 'LAN', 'mini') + t(170, 124, 'fibra', 'm', 'middle');
+      return svg(620, 210, o);
+    } },
+  caboCorte: { legenda: 'O cabo de rede aberto: quatro pares trançados, cada par com uma cor e a mesma cor com listra branca. No cabo da parede cada fio é um fio único de cobre (sólido). No patch cord é um feixe de fios finos (flexível).',
+    svg: () => {
+      let o = p('M20 60 h170', 'none', INK, 30) + p('M20 60 h170', 'none', '#5b8fd6', 26) + `<text x="100" y="64" class="mini claro" text-anchor="middle">CAT6 U/UTP 4 PARES</text>`;
+      const pares = [[LAR, 36], [VERDE, 52], [AZ, 68], ['#7a4a2a', 84]];
+      for (const [cor, yy] of pares) {
+        let d1 = `M190 ${60 + (yy - 60) * .2}`, d2 = d1;
+        for (let i = 0; i <= 140; i += 4) { d1 += ` L${190 + i} ${yy + 4 * Math.sin(i / 6)}`; d2 += ` L${190 + i} ${yy - 4 * Math.sin(i / 6)}`; }
+        o += p(d1, 'none', INK, 5) + p(d1, 'none', cor, 3) + p(d2, 'none', INK, 5) + p(d2, 'none', '#f2efe8', 3);
+      }
+      o += c(380, 50, 14, '#f2efe8') + c(380, 50, 6, '#d98c4a', 1) + t(380, 82, 'sólido', 'm', 'middle');
+      o += c(440, 50, 14, '#f2efe8'); for (let i = 0; i < 7; i++) o += c(440 + Math.cos(i) * 5 * (i ? 1 : 0), 50 + Math.sin(i) * 5 * (i ? 1 : 0), 2.4, '#d98c4a', .6);
+      o += t(440, 82, 'flexível', 'm', 'middle');
+      return svg(480, 110, o);
+    } },
+  eletrocalha: { legenda: 'Corte de uma eletrocalha. Os cabos de rede vão de um lado, separados por um septo de metal dos cabos de energia. Correr junto da energia induz ruído e derruba a velocidade.',
+    svg: () => {
+      let o = p('M40 40 V140 H300 V40', 'none', '#9aa0aa', 6) + l(170, 140, 170, 70, '#9aa0aa', 4);
+      for (let i = 0; i < 9; i++) o += c(64 + (i % 5) * 20, 128 - Math.floor(i / 5) * 20, 8, '#5b8fd6', 1.4);
+      for (let i = 0; i < 5; i++) o += c(196 + (i % 4) * 24, 126 - Math.floor(i / 4) * 22, 10, i % 2 ? PRETO : '#2b2f36', 1.4);
+      o += t(105, 30, 'rede', 'h', 'middle') + t(235, 30, 'energia', 'h', 'middle') + t(170, 166, 'septo divisor', 'm', 'middle') + seta(170, 156, 170, 104, 0);
+      return svg(340, 176, o);
+    } },
+  placaRede: { legenda: 'A traseira do gabinete. O conector da placa de rede tem duas luzes: uma acende quando há link, a outra pisca com os dados passando. Apagadas com o cabo ligado: problema no caminho físico.',
+    svg: () => svg(340, 200, pc(30, 14) + fio('M58 81 C58 120 150 150 220 150', '#2a59c9', 4) + t(160, 50, 'luz de link', 'h') + seta(166, 54, 52, 74, 20) + t(230, 190, 'patch cord', 'm', 'middle')) },
+  testador: { legenda: 'O testador de cabo tem duas partes, uma em cada ponta. As luzes acendem em sequência, de 1 a 8, nas duas. Luz faltando é fio aberto. Ordem diferente na segunda parte é fio trocado.',
+    svg: () => {
+      const caixa = (x, ordem, falta) => { let o = corpo(x, 30, 150, 90, '#2b2f36', 8) + r(x + 50, 98, 50, 22, PRETO, 2, 1.2); ordem.forEach((n, i) => { const on = n !== falta; o += c(x + 20 + i * 16, 60, 5, on ? (n === ordem[3] && i === 3 ? '#6fd16a' : '#6fd16a') : '#444a44', 1) + `<text x="${x + 20 + i * 16}" y="${50}" class="mini claro" text-anchor="middle">${i + 1}</text>`; }); return o; };
+      return svg(380, 150, caixa(20, [1, 2, 3, 4, 5, 6, 7, 8], 0) + caixa(210, [1, 2, 3, 4, 5, 6, 7, 8], 7) + t(95, 142, 'principal', 'm', 'middle') + t(285, 142, 'remota: o 7 não acendeu', 'm', 'middle'));
+    } },
   kit: { legenda: 'O kit mínimo: chave Phillips, espátula, multímetro, álcool isopropílico, pasta térmica, borracha e um potinho para os parafusos.',
     svg: () => {
       let o = chaveFenda(20, 70, -12) + chaveFenda(30, 110, -4);
@@ -383,6 +496,20 @@ export const FIG = {
 const P_W = 180, P_H = 120;
 const painel = corpo => svg(P_W, P_H, corpo);
 export const PASSOS = {
+  crimpar: [
+    ['Corte o cabo reto e tire uns 3 cm da capa, sem ferir os fios.', painel(p('M10 60 h90', 'none', INK, 22) + p('M10 60 h90', 'none', '#5b8fd6', 18) + [LAR, VERDE, AZ, '#7a4a2a'].map((c2, i) => p(`M100 ${52 + i * 5} q20 ${(i - 1.5) * 6} 50 ${(i - 1.5) * 10}`, 'none', c2, 3)).join('') + t(130, 108, '3 cm', 'h', 'middle') + l(100, 96, 160, 96, ROXO, 1.6))],
+    ['Destrance os pares e alinhe na ordem do padrão, achatando os fios.', painel(p('M10 60 h70', 'none', INK, 22) + p('M10 60 h70', 'none', '#5b8fd6', 18) + T568B.map((c2, i) => `<rect x="80" y="${38 + i * 6}" width="70" height="4.6" fill="${c2}" stroke="${INK}" stroke-width=".6"/>` + (LISTRA[c2] ? [0, 1, 2, 3].map(j => `<rect x="${86 + j * 16}" y="${38 + i * 6}" width="6" height="4.6" fill="${LISTRA[c2]}"/>`).join('') : '')).join('') + t(116, 100, 'T568B', 'h', 'middle'))],
+    ['Corte as pontas retas, deixando uns 13 mm de fio para fora da capa.', painel(p('M10 60 h90', 'none', INK, 22) + p('M10 60 h90', 'none', '#5b8fd6', 18) + T568B.map((c2, i) => `<rect x="100" y="${38 + i * 6}" width="30" height="4.6" fill="${c2}" stroke="${INK}" stroke-width=".6"/>`).join('') + l(132, 30, 132, 92, VERM, 2) + t(116, 108, '13 mm', 'h', 'middle'))],
+    ['Empurre no RJ45, trava para baixo, até os fios tocarem a ponta e a capa entrar no conector.', painel(rj45(56, 8, T568B, 1).replace(/height="130"/, '') + seta(150, 40, 120, 40, 0))],
+    ['Coloque no alicate e aperte até o fim. Os contatos dourados descem e furam os fios.', painel(p('M20 40 L90 56 L160 40', 'none', INK, 16) + p('M20 80 L90 64 L160 80', 'none', INK, 16) + r(76, 52, 28, 16, '#e8f1f6', 2, 1.4) + seta(150, 20, 110, 50, 10) + seta(150, 100, 110, 70, -10))],
+    ['Teste com o testador: as luzes de 1 a 8 acendem na mesma ordem nas duas pontas.', painel(corpo(20, 30, 140, 60, '#2b2f36', 8) + [...Array(8)].map((_, i) => c(36 + i * 16, 60, 5, '#6fd16a', 1)).join('') + ok(150, 100))],
+  ],
+  bateria: [
+    ['Desligue o nobreak, tire da tomada e desligue os aparelhos dele.', painel(corpo(50, 20, 80, 90, PRETO, 6) + r(62, 32, 40, 16, '#2b2f36', 2, 1) + plugue(130, 40))],
+    ['Abra a tampa da bateria, normalmente embaixo ou na frente.', painel(corpo(40, 30, 100, 70, PRETO, 6) + p('M40 100 l-14 14 h100 l14 -14', '#3a3f4a', INK, 2) + seta(150, 30, 120, 60, 10))],
+    ['Fotografe e solte os terminais: vermelho no positivo, preto no negativo.', painel(corpo(30, 40, 120, 66, '#1c1d22', 4) + r(46, 30, 16, 12, VERM, 2, 1.4) + r(118, 30, 16, 12, PRETO, 2, 1.4) + fio('M54 30 C54 10 30 10 20 6', VERM, 3) + fio('M126 30 C126 10 150 10 166 6', PRETO, 3) + etiquetaTxt(50, 60, 80, 30, ['12V 7Ah']))],
+    ['Coloque uma bateria com a mesma tensão e capacidade, ligue e deixe carregar umas 8 horas antes de testar.', painel(corpo(30, 40, 120, 66, '#1c1d22', 4) + etiquetaTxt(50, 60, 80, 30, ['12V 7Ah', 'NOVA']) + ok(150, 30))],
+  ],
   memoria: [
     ['Abra as duas travas do slot.', painel(slot(30, 80, 120, true) + seta(16, 50, 4, 70, 6) + seta(164, 50, 176, 70, -6))],
     ['Puxe o pente reto para cima.', painel(slot(30, 96, 120, true) + pente(36, 20, 108, 40) + seta(150, 64, 150, 24, -10))],
@@ -560,9 +687,6 @@ const VAR = {
 };
 for (const [id, v] of Object.entries(VAR)) peca(id).variacoes = v;
 // ---------- rede ----------
-const T568B = ['#f3e2cf', LAR, '#dceedd', AZ, '#d7e2f5', VERDE, '#e7d8cc', '#7a4a2a'];
-const T568A = ['#dceedd', VERDE, '#f3e2cf', AZ, '#d7e2f5', LAR, '#e7d8cc', '#7a4a2a'];
-const LISTRA = { '#f3e2cf': LAR, '#dceedd': VERDE, '#d7e2f5': AZ, '#e7d8cc': '#7a4a2a' };
 function rj45(x, y, cores, escala = 1) {
   const k = escala;
   let o = fio(`M${x + 30 * k} ${y + 76 * k} C${x + 30 * k} ${y + 100 * k} ${x + 30 * k} ${y + 110 * k} ${x + 30 * k} ${y + 130 * k}`, '#5b8fd6', 14 * k);

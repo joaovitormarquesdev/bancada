@@ -25,7 +25,7 @@ export function escritorio() {
   g.add(caixa(360, 4, 320, 0xc9a77a, 380, -2, 160, { contorno: false }));
   for (let x = 210; x < 560; x += 30) g.add(caixa(1, 0.2, 320, 0xb8946a, x, 0.1, 160, { contorno: false, sombra: false }));
   // paredes do fundo e da esquerda
-  g.add(caixa(580, H, 10, 0xf2efe8, 280, H / 2, -5));
+  const paredeFundo = caixa(580, H, 10, 0xf2efe8, 280, H / 2, -5); g.add(paredeFundo); pecas.paredeFundo = paredeFundo;
   g.add(caixa(10, H, 330, 0xf2efe8, -5, H / 2, 155));
   // rodapé
   g.add(caixa(570, 8, 1.5, 0xe2ddd2, 285, 4, 0.8, { contorno: false }));
@@ -99,7 +99,18 @@ export function escritorio() {
   g.add(caixa(12, TY - RH, 4, 0xc9ccd3, RX - 18, (TY + RH) / 2, RZ - RD / 2 + 4));
   // canaleta na parede da sala de trabalho até a tomada
   const CX = 430;
-  g.add(caixa(5, TY - 40, 2.6, 0xf5f2ea, CX, 20 + (TY - 40) / 2 + 12, 1.3));
+  const canaleta = caixa(5, TY - 40, 2.6, 0xf5f2ea, CX, 20 + (TY - 40) / 2 + 12, 1.3); g.add(canaleta); pecas.canaleta = canaleta;
+  // modo "por dentro da parede": eletroduto corrugado amarelo embutido até uma caixa 4x2, com o reboco transparente por cima
+  const embutido = new THREE.Group(); embutido.visible = false; embutido.userData.movel = true;
+  const corr = new THREE.CatmullRomCurve3([V(CX, TY - 2, 1.3), V(CX, TY - 30, 1.3), V(CX, 40, 1.3)]);
+  embutido.add(new THREE.Mesh(new THREE.TubeGeometry(corr, 60, 2.4, 10), new THREE.MeshLambertMaterial({ color: 0xf0c419, transparent: true, opacity: 0.7 })));
+  for (let y = 44; y < TY - 4; y += 6) { const anel = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.35, 4, 12), new THREE.MeshLambertMaterial({ color: 0xd9a515 })); anel.rotation.x = Math.PI / 2; anel.position.set(CX, y, 1.3); embutido.add(anel); }
+  embutido.add(caixa(12, 7, 5, 0xe8862a, CX, 30, -0.5, { contorno: true }));
+  const reboco = new THREE.Mesh(new THREE.BoxGeometry(40, TY, 3), new THREE.MeshLambertMaterial({ color: 0xf2efe8, transparent: true, opacity: 0.35, depthWrite: false }));
+  reboco.position.set(CX, TY / 2, 3); embutido.add(reboco);
+  g.add(embutido); pecas.embutido = embutido;
+  rotulos.eletroduto = ['eletroduto dentro da parede', V(CX + 14, 150, 3)];
+  rotulos.caixa42 = ['caixa 4x2 embutida', V(CX + 12, 22, 4)];
   const tomada = caixa(10, 10, 4.5, 0xf5f2ea, CX, 30, 2.3); g.add(tomada);
   g.add(caixa(1.6, 1.4, 0.4, 0x1c1d22, CX, 30, 4.7, { contorno: false, sombra: false }));
   rotulos.calha = ['eletrocalha', V(150, TY + 8, TZ)];

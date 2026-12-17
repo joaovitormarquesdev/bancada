@@ -1,58 +1,44 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Bancada: TI prática para o dia a dia" width="100%">
+  <img src="docs/banner.svg" alt="Bancada" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://bancada-three-ebon.vercel.app"><img alt="Abrir o site" src="https://img.shields.io/badge/abrir%20o%20site-bancada-5753c9?style=for-the-badge"></a>
+  <a href="https://bancada-three-ebon.vercel.app">
+    <img alt="Abrir o site" src="https://img.shields.io/badge/acessar%20a%20bancada-5753c9?style=for-the-badge">
+  </a>
 </p>
 
 <p align="center">
-  <img alt="Idioma" src="https://img.shields.io/badge/idioma-português-f5c84b?style=flat-square">
-  <img alt="Acesso" src="https://img.shields.io/badge/acesso-gratuito-3f9b5a?style=flat-square">
-  <img alt="Open source" src="https://img.shields.io/badge/projeto-open%20source-23263a?style=flat-square">
+  <img src="docs/inicio.png" alt="Tela inicial da Bancada com a mesa em 3D" width="95%">
 </p>
 
-<p align="center">
-  <b>Um projeto aberto para ajudar pessoas no dia a dia da TI — especialmente quem está começando.</b>
-</p>
+## Sobre a Bancada
 
-<p align="center">
-  <img src="docs/inicio.png" alt="Página inicial da Bancada" width="90%">
-</p>
+Criei a Bancada para ajudar pessoas no dia a dia da TI, principalmente quem está começando agora. Quando a gente entra na área, aparecem problemas reais o tempo todo, como um computador que não liga, uma rede que parou ou uma formatação que precisa ser feita sem perder arquivos, e quase sempre falta um lugar que explique com calma o porquê de cada coisa.
 
----
-
-## Sobre o projeto
-
-A **Bancada** é um site gratuito e open source criado para ajudar quem está iniciando na área de TI e precisa entender o que acontece na prática no dia a dia: do computador que não liga à rede que caiu, passando por peças, comandos, sistema e eletrônica básica.
-
-A ideia é explicar de forma simples, direta e sem enrolação — mostrando não só **o que fazer**, mas **o porquê de cada passo**. O site combina explicações passo a passo, ilustrações, cenas em 3D, simuladores interativos e situações reais para treinar.
+A minha ideia aqui é juntar teoria e prática no mesmo lugar, de forma gratuita e aberta. Em vez de ficar só no texto, montei cenas em 3D, simuladores e situações parecidas com o que acontece de verdade no suporte e na bancada, para qualquer pessoa poder testar e aprender no próprio ritmo.
 
 <p align="center">
   <img src="docs/aula-fonte.png" alt="Aula interativa em 3D na Bancada" width="49%">
-  <img src="docs/pecas.png" alt="Guia visual de peças do dia a dia" width="49%">
+  <img src="docs/pratica.png" alt="Central de chamados para treinar casos reais" width="49%">
 </p>
 
 <p align="center">
-  <img src="docs/passos-memoria.png" alt="Ilustração passo a passo de manutenção" width="80%">
+  <img src="docs/terminal.png" alt="Laboratório de terminal Windows e Linux" width="85%">
 </p>
 
-## Como ajudar
+## Quer ajudar no projeto?
 
-**Qualquer pessoa pode ajudar** a melhorar a Bancada — seja iniciante ou já experiente na área:
+A Bancada é um projeto aberto e qualquer pessoa pode ajudar no dia a dia, tanto quem já trabalha na área quanto quem está aprendendo agora. Você pode abrir uma [issue](https://github.com/joaovitormarquesdev/bancada/issues) avisando sobre algum erro, sugerir um assunto novo, melhorar alguma explicação ou mandar um pull request com código. Também deixei a página [Apoie](https://bancada-three-ebon.vercel.app/#apoie) no site com algumas ideias do que ajuda bastante.
 
-- Encontrou um erro ou algo que ficou confuso? Abra uma [issue](https://github.com/joaovitormarquesdev/bancada/issues).
-- Sentiu falta de algum assunto do dia a dia? Sugira uma nova aula ou conteúdo.
-- Quer melhorar código, texto ou visual? Pull requests são sempre bem-vindos.
+Toda pessoa que colaborar com o projeto aparece como colaboradora oficial aqui no repositório.
 
-Você também pode conferir a página [Apoie](https://bancada-three-ebon.vercel.app/#apoie) dentro do próprio site para ver ideias de como contribuir.
-
-## Segurança
-
-Todas as práticas e medições mostradas no site são em baixa tensão. A Bancada não ensina a abrir fontes de alimentação nem a mexer diretamente na rede elétrica.
+<a href="https://github.com/joaovitormarquesdev/bancada/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=joaovitormarquesdev/bancada" alt="Colaboradores do projeto" />
+</a>
 
 ## Créditos
 
-Projeto idealizado e mantido por **[João Vitor Marques](https://github.com/joaovitormarquesdev)**.
+Projeto criado e mantido por [João Vitor Marques](https://github.com/joaovitormarquesdev).
 
-Os vídeos externos recomendados nas aulas pertencem aos seus respectivos canais e criadores no YouTube.
+Os vídeos indicados dentro de algumas aulas são de outros criadores e tocam diretamente pelo player do YouTube, com os devidos créditos no site.

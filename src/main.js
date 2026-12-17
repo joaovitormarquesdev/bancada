@@ -18,14 +18,16 @@ import { TERMOS } from './glossario.js';
 import { montarBusca } from './busca.js';
 import comandosHTML from './paginas/comandos.html?raw';
 import redeEmpresaHTML from './paginas/redeEmpresa.html?raw';
+import redeTeoriaHTML from './paginas/redeTeoria.html?raw';
 import sistemaHTML from './paginas/sistema.html?raw';
 import praticaHTML from './paginas/pratica.html?raw';
+import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + redeEmpresaHTML + sistemaHTML + praticaHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + praticaHTML);
 
 // Trilhas separadas, cada uma com sua própria página
 const TRILHAS = [
@@ -64,12 +66,14 @@ const MODULOS = {
     ['desk-9', 'Some a imagem, mas continua ligado', 'Cabo, driver e placa de vídeo, nessa ordem.'],
   ],
   'lista-infra-eq': [
+    ['infra-enderecos', 'IP, DHCP, Gateway, DNS e Proxy', 'Faixa de IP (range), máscara, APIPA, empréstimo de DHCP, porteira de saída, agenda DNS e proxy no dia a dia.'],
     ['infra-3', 'Switch', 'Tabela de MAC, luzes, loop, gerenciável e PoE, e como fica numa empresa.'],
     ['infra-roteador', 'Roteador', 'WAN, LAN, DHCP, NAT e gateway, a ONU em bridge e o firewall da empresa.'],
+    ['infra-firewall', 'Firewall', 'Regras em ordem, firewall no PC e no rack, VLANs, failover, VPN, NAT e as portas mais comuns da rede.'],
     ['infra-ap', 'Access point', 'Wi-Fi em 3D: cobertura de 2,4 e 5 GHz, canais, PoE, roaming e controladora.'],
     ['infra-patch', 'Patch panel e tomada', 'As duas pontas do cabo fixo, a ferramenta de inserção e a certificação.'],
-    ['infra-2', 'Nobreak', 'Tipos, nobreak de servidor, VA, W, kVA e fator de potência, com calculadora.'],
-    ['infra-5', 'Rack, servidor e sala técnica', 'Unidades de altura, ordem no rack, servidor de rack e o que a sala precisa.'],
+    ['infra-2', 'Nobreak', 'Tipos, nobreak de rack até 10 kVA, placa SNMP, VA, W e fator de potência, com calculadora.'],
+    ['infra-5', 'Rack, servidor e sala técnica', 'Monte seu próprio rack 19" em 3D, unidades em U, etiquetadora, servidor e sala técnica.'],
   ],
   'lista-infra-junta': [
     ['infra-1', 'Do rack até a mesa', 'Um escritório em 3D com o caminho do cabo: switch, patch panel, eletrocalha, tomada e patch cord.', true],
@@ -686,6 +690,41 @@ for (const host of $$('[data-animada]')) {
     $$('[data-andar-vlan]').forEach(x => x.setAttribute('aria-pressed', String(x === bt)));
     andar?.destacarVlan(vlanAtual);
   }));
+}
+
+// rack de piso 19" em 3D interativo ("Monte seu próprio rack")
+{
+  let rack = null;
+  let estadoRack = { equipamentos: RACK_IDEAL, portaAberta: true };
+  const btnPorta = $('#rack-porta');
+  const hostBuilder = $('#rack-builder');
+  const atualizarBotaoPorta = aberta => {
+    if (!btnPorta) return;
+    btnPorta.setAttribute('aria-pressed', String(aberta));
+    btnPorta.textContent = aberta ? 'Fechar porta' : 'Abrir porta';
+  };
+  if (hostBuilder) {
+    montarConstrutorRack(hostBuilder, st => {
+      estadoRack = st;
+      atualizarBotaoPorta(st.portaAberta);
+      if (rack) {
+        rack.atualizar(st.equipamentos);
+        rack.abrirPorta(st.portaAberta, false);
+      }
+    });
+  }
+  btnPorta?.addEventListener('click', () => {
+    estadoRack = { ...estadoRack, portaAberta: !estadoRack.portaAberta };
+    atualizarBotaoPorta(estadoRack.portaAberta);
+    rack?.abrirPorta(estadoRack.portaAberta, false);
+  });
+  const b = registrar('c-rack', async cena => {
+    const { montarRack3D } = await import('./three/rack3d.js');
+    rack = montarRack3D(cena);
+    rack.atualizar(estadoRack.equipamentos);
+    rack.abrirPorta(estadoRack.portaAberta, true);
+  });
+  b.aoDesligar = () => { rack?.destruir(); rack = null; };
 }
 
 montarAbas();

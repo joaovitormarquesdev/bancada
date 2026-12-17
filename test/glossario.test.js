@@ -4,8 +4,8 @@ import { TERMOS, CATEGORIAS } from '../src/glossario.js';
 import { normalizar } from '../src/apoio.js';
 import { FIG, PECAS } from '../src/ilustra.js';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8') +
-  readFileSync(new URL('../src/paginas/comandos.html', import.meta.url), 'utf8');
+const html = ['../index.html', '../src/paginas/comandos.html', '../src/paginas/redeEmpresa.html', '../src/paginas/sistema.html', '../src/paginas/redeTeoria.html']
+  .map(p => readFileSync(new URL(p, import.meta.url), 'utf8')).join('\n');
 const pecasIds = new Set(PECAS.map(p => p.id));
 const nomes = new Set();
 for (const [t, c, d, r, fig] of TERMOS) {

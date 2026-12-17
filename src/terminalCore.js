@@ -1667,9 +1667,32 @@ function executarBash(estado, cmd, args, comSudo = false) {
     };
   }
 
-  if (cmd === 'apt') {
+  if (cmd === 'apt' || cmd === 'apt-get') {
     const r = executarApt(estado, args, comSudo);
-    return { saida: r.saida, comando: cmd, args, ok: r.ok };
+    return { saida: r.saida, comando: 'apt', args, ok: r.ok };
+  }
+
+  if (cmd === 'ifconfig') {
+    const r = estado.rede;
+    return {
+      saida: [
+        `${r.interfaceLinux}: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500`,
+        `        inet ${r.ip}  netmask ${r.mascara}  broadcast 192.168.0.255`,
+        `        ether ${r.macLinux}  txqueuelen 1000  (Ethernet)`,
+        '',
+        'lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536',
+        '        inet 127.0.0.1  netmask 255.0.0.0',
+      ].join('\n'),
+      comando: 'ifconfig', args, ok: true,
+    };
+  }
+
+  if (cmd === 'll') {
+    return executarBash(estado, 'ls', ['-la', ...args], comSudo);
+  }
+
+  if (cmd === 'less' || cmd === 'more') {
+    return executarBash(estado, 'cat', args, comSudo);
   }
 
   if (cmd === 'systemctl') {
@@ -1940,11 +1963,23 @@ export function sugestoes(tipo, prefixo = '', estado = null) {
 
 // ---------- roteiros guiados (missões verificadas automaticamente) ----------
 
+function existePasta(no, alvo) {
+  if (!no || no.tipo !== 'dir') return false;
+  const alvoLow = alvo.toLowerCase();
+  for (const [nome, filho] of Object.entries(no.filhos)) {
+    if (filho.tipo === 'dir') {
+      if (nome.toLowerCase() === alvoLow) return true;
+      if (existePasta(filho, alvoLow)) return true;
+    }
+  }
+  return false;
+}
+
 function existePastaLabComArquivo(no) {
   if (!no || no.tipo !== 'dir') return false;
   for (const [nome, filho] of Object.entries(no.filhos)) {
     if (filho.tipo === 'dir') {
-      if (nome === 'lab' && Object.values(filho.filhos).some(x => x.tipo === 'arq')) return true;
+      if (nome.toLowerCase() === 'lab' && Object.values(filho.filhos).some(x => x.tipo === 'arq')) return true;
       if (existePastaLabComArquivo(filho)) return true;
     }
   }
@@ -1961,42 +1996,42 @@ export const ROTEIROS = {
         titulo: 'Descubra o IP deste computador',
         dica: 'ipconfig',
         explicacao: 'Mostra o endereço IPv4, a máscara e o gateway padrão.',
-        verificar: (comando, args, estado, res) => comando === 'ipconfig' && res.ok,
+        verificar: (comando, args, estado, res) => comando.toLowerCase() === 'ipconfig' && res.ok,
       },
       {
         id: 'cmd-ping',
         titulo: 'Teste a conexão com o roteador (192.168.0.1)',
         dica: 'ping 192.168.0.1',
         explicacao: 'Envia pacotes de teste até o gateway da rede local.',
-        verificar: (comando, args, estado, res) => comando === 'ping' && res.ok && args.some(a => a === '192.168.0.1'),
+        verificar: (comando, args, estado, res) => comando.toLowerCase() === 'ping' && res.ok && args.some(a => a.trim() === '192.168.0.1'),
       },
       {
         id: 'cmd-dns',
         titulo: 'Consulte um domínio no DNS',
         dica: 'nslookup google.com',
         explicacao: 'Confirma se o servidor DNS traduz o nome para um endereço IP.',
-        verificar: (comando, args, estado, res) => comando === 'nslookup' && res.ok && args.length > 0,
+        verificar: (comando, args, estado, res) => comando.toLowerCase() === 'nslookup' && res.ok && args.length > 0,
       },
       {
         id: 'cmd-dir',
         titulo: 'Liste os arquivos da pasta atual',
         dica: 'dir',
         explicacao: 'Mostra todas as pastas e arquivos onde o prompt está aberto.',
-        verificar: (comando, args, estado, res) => comando === 'dir' && res.ok,
+        verificar: (comando, args, estado, res) => comando.toLowerCase() === 'dir' && res.ok,
       },
       {
         id: 'cmd-mkdir',
         titulo: 'Crie uma pasta chamada backup',
         dica: 'mkdir backup',
         explicacao: 'Use mkdir backup (ou md backup) para criar a subpasta.',
-        verificar: (comando, args, estado, res) => (comando === 'mkdir' || comando === 'md') && res.ok && args.some(a => a.toLowerCase() === 'backup'),
+        verificar: (comando, args, estado, res) => res.ok && (existePasta(estado.fs, 'backup') || ((comando.toLowerCase() === 'mkdir' || comando.toLowerCase() === 'md') && args.some(a => a.replace(/[\\/]+$/, '').toLowerCase() === 'backup'))),
       },
       {
         id: 'cmd-tasklist',
         titulo: 'Veja os programas rodando agora',
         dica: 'tasklist',
         explicacao: 'Lista cada processo com o PID e o consumo de memória.',
-        verificar: (comando, args, estado, res) => comando === 'tasklist' && res.ok,
+        verificar: (comando, args, estado, res) => comando.toLowerCase() === 'tasklist' && res.ok,
       },
     ],
   },
@@ -2016,14 +2051,14 @@ export const ROTEIROS = {
         titulo: 'Liste todos os arquivos, inclusive os ocultos',
         dica: 'ls -la',
         explicacao: 'A opção -a revela arquivos que começam com ponto, como .bashrc e .oculto.',
-        verificar: (comando, args, estado, res) => comando === 'ls' && res.ok && args.some(a => /^-[a-zA-Z]*a[a-zA-Z]*$/.test(a) || a === '--all'),
+        verificar: (comando, args, estado, res) => res.ok && (comando === 'll' || (comando === 'ls' && args.some(a => /^-[a-zA-Z]*a[a-zA-Z]*$/.test(a) || a === '--all'))),
       },
       {
         id: 'lnx-cat',
         titulo: 'Entre em Documentos e leia o arquivo relatorio.txt',
         dica: 'cd Documentos  e depois  cat relatorio.txt',
         explicacao: 'Navegue até Documentos com cd e exiba o texto com cat.',
-        verificar: (comando, args, estado, res) => comando === 'cat' && res.ok && args.some(a => a.endsWith('relatorio.txt')),
+        verificar: (comando, args, estado, res) => res.ok && ['cat', 'head', 'tail', 'less', 'more'].includes(comando) && args.some(a => a.toLowerCase().endsWith('relatorio.txt')),
       },
       {
         id: 'lnx-lab',
@@ -2037,7 +2072,7 @@ export const ROTEIROS = {
         titulo: 'Veja o IP da placa de rede',
         dica: 'ip a',
         explicacao: 'Mostra as interfaces, o endereço MAC e o IPv4 da máquina.',
-        verificar: (comando, args, estado, res) => comando === 'ip' && res.ok && args.some(a => a === 'a' || a === 'addr' || a === 'address'),
+        verificar: (comando, args, estado, res) => res.ok && (comando === 'ifconfig' || (comando === 'ip' && args.some(a => ['a', 'addr', 'address'].includes(a))) || (comando === 'hostname' && args.includes('-I'))),
       },
       {
         id: 'lnx-ping',
@@ -2051,7 +2086,7 @@ export const ROTEIROS = {
         titulo: 'Atualize a lista de pacotes com apt',
         dica: 'sudo apt update',
         explicacao: 'Atualizar os repositórios exige permissão de administrador com sudo.',
-        verificar: (comando, args, estado, res) => comando === 'sudo' && res.ok && estado.aptAtualizado === true,
+        verificar: (comando, args, estado, res) => res.ok && estado.aptAtualizado === true,
       },
     ],
   },

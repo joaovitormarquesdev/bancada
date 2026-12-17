@@ -1,0 +1,290 @@
+/* Construtor interativo "Monte seu próprio rack" */
+.rb {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 18px;
+  background: var(--branco);
+  border-top: 1px solid var(--linha);
+  color: var(--tinta);
+  font-family: var(--texto);
+}
+
+.rb-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.rb-ocup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+  flex: 1 1 200px;
+}
+
+.rb-ocup-txt {
+  font: 600 13px var(--mono);
+  color: var(--tinta);
+  white-space: nowrap;
+}
+
+.rb-barra {
+  flex: 1;
+  max-width: 180px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--papel);
+  border: 1.3px solid var(--tinta);
+  overflow: hidden;
+}
+
+.rb-barra i {
+  display: block;
+  height: 100%;
+  background: var(--roxo);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.rb-barra.cheio i {
+  background: var(--verde);
+}
+
+.rb-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rb-acoes .bt {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13.5px;
+}
+
+/* Feedback inteligente ao vivo */
+.rb-feedback {
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1.4px solid var(--tinta);
+  border-left-width: 5px;
+  background: var(--papel);
+  font-size: 14.5px;
+  line-height: 1.48;
+}
+
+.rb-feedback.ok {
+  background: #e6f4ea;
+  border-left-color: var(--verde);
+}
+
+.rb-feedback.aviso {
+  background: #fff6d6;
+  border-left-color: #d99b00;
+}
+
+.rb-feedback.alerta {
+  background: #fbe4e1;
+  border-left-color: var(--vermelho);
+}
+
+.rb-feedback-tit {
+  display: block;
+  font-weight: 700;
+  font-size: 14.5px;
+  margin-bottom: 4px;
+}
+
+.rb-feedback ul {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+}
+
+.rb-feedback li {
+  margin: 3px 0;
+}
+
+.rb-feedback p {
+  margin: 0;
+}
+
+/* Grade principal: lista do rack + paleta de equipamentos */
+.rb-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .rb-grade {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rb-sec-tit {
+  margin: 0 0 8px;
+  font: 600 11.5px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tinta-2);
+}
+
+/* Lista visual dos equipamentos no rack (de cima para baixo) */
+.rb-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.rb-vazio {
+  padding: 18px 14px;
+  border: 1.4px dashed var(--borda);
+  border-radius: 9px;
+  background: var(--papel);
+  color: var(--tinta-2);
+  font-size: 14px;
+  text-align: center;
+}
+
+.rb-item {
+  display: grid;
+  grid-template-columns: 62px 6px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 7px 9px;
+  border: 1.3px solid var(--borda);
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.rb-item:hover {
+  border-color: var(--tinta);
+}
+
+.rb-u {
+  font: 600 12px var(--mono);
+  color: var(--roxo);
+  white-space: nowrap;
+}
+
+.rb-cor {
+  width: 6px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--tinta);
+}
+
+.rb-cor[data-cat="rede"] { background: #2563c9; }
+.rb-cor[data-cat="org"] { background: #5d6070; }
+.rb-cor[data-cat="seg"] { background: var(--roxo); }
+.rb-cor[data-cat="srv"] { background: var(--verde); }
+.rb-cor[data-cat="energia"] { background: #d97724; }
+
+.rb-nome {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rb-badge {
+  font: 600 11px var(--mono);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1.2px solid var(--tinta);
+  background: var(--papel);
+  color: var(--tinta);
+  white-space: nowrap;
+}
+
+.rb-badge.u2 { background: #d6efd9; }
+.rb-badge.u3 { background: var(--amarelo); }
+
+.rb-ctl {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.rb-btn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1.2px solid var(--borda);
+  border-radius: 6px;
+  background: var(--branco);
+  color: var(--tinta);
+  font: 700 14px/1 var(--mono);
+  cursor: pointer;
+  padding: 0;
+}
+
+.rb-btn:hover:not(:disabled) {
+  border-color: var(--tinta);
+  background: var(--papel);
+}
+
+.rb-btn.rem:hover:not(:disabled) {
+  background: #fbe4e1;
+  border-color: var(--vermelho);
+  color: var(--vermelho);
+}
+
+.rb-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Paleta compacta de equipamentos */
+.rb-paleta {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 7px;
+}
+
+.rb-add {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1.3px solid var(--borda);
+  border-radius: 8px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 600 13.5px/1.25 var(--texto);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+
+.rb-add:hover:not(:disabled) {
+  border-color: var(--tinta);
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.rb-add:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.rb-add small {
+  font: 600 11px var(--mono);
+  color: var(--roxo);
+  flex: none;
+}
+
+.rb-dica-espaco {
+  margin: 8px 0 0;
+  font: 500 12.5px var(--mono);
+  color: var(--tinta-2);
+}

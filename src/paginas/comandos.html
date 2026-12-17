@@ -5,7 +5,7 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Comandos essenciais do Windows</h1>
-    <p class="lead">No suporte do dia a dia, abrir o Prompt de Comando resolve em segundos o que levaria vários cliques escondidos no Painel de Controle. Esta aula mostra como abrir, navegar pelas pastas, testar a rede e usar os comandos de reparo, com um terminal interativo logo abaixo para você praticar.</p>
+    <p class="lead">No dia a dia da TI, abrir o Prompt de Comando resolve em segundos o que levaria vários cliques escondidos no Painel de Controle. Esta aula mostra como abrir, navegar pelas pastas, testar a rede e usar os comandos de reparo, com um terminal interativo logo abaixo para você praticar.</p>
 
     <h2>Como abrir o Prompt de Comando</h2>
     <p>O atalho mais rápido é apertar <code>Win + R</code>, digitar <code>cmd</code> e apertar Enter. Também funciona pelo menu Iniciar: digite <code>cmd</code> ou "Prompt de Comando".</p>
@@ -33,7 +33,7 @@
     </ul>
 
     <h2>Sistema e reparo do Windows</h2>
-    <p>Além da rede, quatro comandos salvam muitos atendimentos de suporte:</p>
+    <p>Além da rede, quatro comandos salvam muitas situações no dia a dia:</p>
     <dl class="variacoes">
       <dt><code>tasklist</code> e <code>taskkill</code></dt><dd>Mostram os processos abertos com o PID (número de identificação) e permitem encerrar um programa travado com <code>taskkill /im notepad.exe /f</code>.</dd>
       <dt><code>sfc /scannow</code></dt><dd>Verifica arquivos protegidos do Windows e troca os que estiverem corrompidos. Exige Prompt como Administrador.</dd>
@@ -65,9 +65,9 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Primeiros passos no Linux</h1>
-    <p class="lead">Mesmo quando todos os computadores do escritório usam Windows, o Linux aparece cedo no suporte. Aprender meia dúzia de comandos no terminal tira o susto e abre um conjunto de ferramentas muito rápido para resolver problemas.</p>
+    <p class="lead">Mesmo quando todos os computadores do escritório usam Windows, o Linux aparece cedo na vida de quem estuda ou trabalha com TI. Aprender meia dúzia de comandos no terminal tira o susto e abre um conjunto de ferramentas muito rápido para resolver problemas.</p>
 
-    <h2>Por que quem trabalha com suporte usa Linux</h2>
+    <h2>Por que quem mexe com TI usa Linux</h2>
     <p>Três situações comuns na bancada e na empresa:</p>
     <ul>
       <li><strong>Recuperar arquivos de um PC que não sobe o Windows:</strong> quando <a href="#note-5">o Windows não carrega</a> ou dá tela azul sem parar, um pendrive com Linux Mint em modo live liga o computador sem instalar nada, lê o disco e permite copiar os arquivos do cliente antes de formatar.</li>
@@ -131,7 +131,7 @@
     <details><summary>Por que <code>ls</code> sozinho não mostrou o arquivo <code>.oculto</code>?</summary><p>No Linux, qualquer arquivo ou pasta cujo nome começa com ponto (<code>.</code>) fica oculto por padrão. Para vê-los, use <code>ls -a</code> ou <code>ls -la</code>.</p></details>
     <details><summary>Por que <code>apt update</code> sem <code>sudo</code> dá "Permissão negada"?</summary><p>Porque atualizar os índices de pacotes modifica arquivos do sistema em <code>/var/lib/apt</code>. Um usuário comum não pode alterar essas pastas sem usar <code>sudo</code>.</p></details>
     <details><summary>No Linux real, o que acontece se você rodar <code>ping 192.168.0.1</code> sem <code>-c</code>?</summary><p>Diferente do Windows, que envia só 4 pacotes, o ping no Linux continua disparando sem parar até você interromper com <code>Ctrl + C</code>.</p></details>
-    <details><summary>Para que serve a pasta <code>/var/log</code> no dia a dia de suporte?</summary><p>Guarda os arquivos de registro do sistema e dos serviços, como <code>/var/log/syslog</code>. Ler o final do log com <code>tail</code> ou filtrar com <code>grep</code> ajuda a descobrir por que a rede ou um serviço falhou.</p></details>
+    <details><summary>Para que serve a pasta <code>/var/log</code> no dia a dia?</summary><p>Guarda os arquivos de registro do sistema e dos serviços, como <code>/var/log/syslog</code>. Ler o final do log com <code>tail</code> ou filtrar com <code>grep</code> ajuda a descobrir por que a rede ou um serviço falhou.</p></details>
 
     <div class="rodape-aula" data-auto></div>
   </div>

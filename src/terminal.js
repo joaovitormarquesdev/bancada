@@ -117,35 +117,66 @@ function criarJanelaTerminal(tipo, aoExecutar) {
     rolarAoFim();
   }
 
-  function rodarLinha(linha) {
-    const promptAntes = promptHTML(tipo, estado);
-    const texto = String(linha || '');
-    const res = executar(tipo, estado, texto);
-
-    if (res.limpar) {
-      limparTela();
-    } else {
-      const bloco = document.createElement('div');
-      bloco.className = 'term-bloco';
-
-      const linhaCmd = document.createElement('div');
-      linhaCmd.className = 'term-linha-cmd';
-      linhaCmd.innerHTML = `<span class="term-pr">${promptAntes}</span> <span class="term-in-cmd">${esc(texto)}</span>`;
-      bloco.appendChild(linhaCmd);
-
-      if (res.saida) {
-        const pre = document.createElement('pre');
-        pre.className = 'term-res' + (res.ok ? '' : ' erro');
-        pre.textContent = res.saida;
-        bloco.appendChild(pre);
+  function dividirEncadeados(texto) {
+    const partes = [];
+    let atual = '';
+    let aspa = '';
+    for (let i = 0; i < texto.length; i++) {
+      const ch = texto[i];
+      if (aspa) {
+        if (ch === aspa) aspa = '';
+        atual += ch;
+        continue;
       }
-      saida.appendChild(bloco);
+      if (ch === '"' || ch === "'") { aspa = ch; atual += ch; continue; }
+      if (ch === ';' || (ch === '&' && texto[i + 1] === '&')) {
+        partes.push({ cmd: atual.trim(), exigirOk: ch === '&' });
+        atual = '';
+        if (ch === '&') i++;
+        continue;
+      }
+      atual += ch;
+    }
+    if (atual.trim() || !partes.length) partes.push({ cmd: atual.trim(), exigirOk: false });
+    return partes;
+  }
+
+  function rodarLinha(linha) {
+    const textoBruto = String(linha || '').trim();
+    const passos = dividirEncadeados(textoBruto);
+
+    for (let idx = 0; idx < passos.length; idx++) {
+      const { cmd: texto, exigirOk } = passos[idx];
+      const promptAntes = promptHTML(tipo, estado);
+      const res = executar(tipo, estado, texto);
+
+      if (res.limpar) {
+        limparTela();
+      } else {
+        const bloco = document.createElement('div');
+        bloco.className = 'term-bloco';
+
+        const linhaCmd = document.createElement('div');
+        linhaCmd.className = 'term-linha-cmd';
+        linhaCmd.innerHTML = `<span class="term-pr">${promptAntes}</span> <span class="term-in-cmd">${esc(texto)}</span>`;
+        bloco.appendChild(linhaCmd);
+
+        if (res.saida) {
+          const pre = document.createElement('pre');
+          pre.className = 'term-res' + (res.ok ? '' : ' erro');
+          pre.textContent = res.saida;
+          bloco.appendChild(pre);
+        }
+        saida.appendChild(bloco);
+      }
+
+      atualizarPrompt();
+      aoExecutar?.({ comando: res.comando, args: res.args, estado, res, reset: false });
+      if (exigirOk && !res.ok) break;
     }
 
     histIdx = -1;
     rascunho = '';
-    atualizarPrompt();
-    aoExecutar?.({ comando: res.comando, args: res.args, estado, res, reset: false });
     rolarAoFim();
   }
 

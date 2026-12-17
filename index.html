@@ -1061,10 +1061,10 @@
   <div class="abas-host" data-abas>
     <section data-aba="Como funciona"><div class="txt">
       <figure data-il="patchpanel"></figure>
-      <p>O cabo fixo sai da tomada da sala, passa pela eletrocalha e chega atrás do patch panel. Ali cada um dos oito fios é empurrado numa fenda com a ferramenta de inserção (punch down), que corta a sobra e faz o contato sem descascar. Na frente fica uma porta RJ45 para cada cabo.</p>
-      <p>Do patch panel até o <a href="#infra-3">switch</a> vai um patch cord curto (como você monta na <a href="#infra-6">aula de crimpagem</a>). Assim, trocar um computador de porta é só mudar um patch cord, sem mexer no cabo da parede.</p>
+      <p>Pense no patch panel como o quadro de disjuntores de uma casa: todos os fios que correm escondidos dentro das paredes chegam ali, cada um no seu número. O cabo fixo sai da tomada da sala, passa pela eletrocalha e chega atrás do patch panel. Ali cada um dos oito fios rígidos é empurrado numa fenda metálica (bloco 110 IDC) com a ferramenta de inserção (punch down), que corta a sobra e faz o contato sem precisar descascar o cobre. Na frente fica uma porta RJ45 numerada para cada cabo.</p>
+      <p>Do patch panel até o <a href="#infra-3">switch</a> vai um patch cord curto (como você monta na <a href="#infra-6">aula de crimpagem</a>). Assim, trocar um computador de porta ou mudar uma VLAN é só mudar um patch cord flexível na frente do rack, sem nunca dobrar nem desgastar o cabo sólido que está dentro da parede.</p>
       <figure data-il="tomada"></figure>
-      <p>Na sala, o cabo termina num keystone, o conector fêmea, encaixado num espelho igual ao de tomada de energia. Siga a mesma norma de cores (T568A, como na <a href="#infra-6">aula de crimpagem</a>) nas duas pontas. O número da tomada é o mesmo da porta do patch panel.</p>
+      <p>Na sala, o cabo termina num keystone, o conector fêmea, encaixado num espelho igual ao de tomada de energia. Atrás do keystone também existe o bloco colorido com as lâminas 110 IDC: siga a mesma norma de cores (T568A, como na <a href="#infra-6">aula de crimpagem</a>) nas duas pontas. O número da tomada é sempre o mesmo da porta do patch panel.</p>
       <figure data-il="caminho"></figure>
     </div></section>
     <section data-aba="Tipos e diferenças"><div class="txt">
@@ -1124,9 +1124,11 @@
           <tr><td>Onde usar</td><td>PC de casa</td><td>Escritório</td><td>Servidor, rack, equipamento sensível</td></tr>
         </tbody>
       </table>
-      <h2>Nobreak de servidor</h2>
+      <h2>Nobreak de rack e de servidor (3 kVA a 10 kVA)</h2>
       <figure data-il="nobreakServidor"></figure>
-      <p>O de rack tem formato de gaveta, de 1U a 3U, e quase sempre é online com onda pura. Aceita módulos de bateria externos para aumentar a autonomia. Ele tem porta USB ou placa de rede (SNMP) para avisar o servidor quando a bateria está acabando. Um programa no servidor recebe o aviso e desliga tudo com segurança antes de a bateria zerar.</p>
+      <p>No rack da empresa, o nobreak tem formato de gaveta (de 2U a 6U, sempre instalado na base do rack por causa do peso das baterias) e quase sempre é <strong>online de dupla conversão com onda senoidal pura</strong>. Em salas técnicas maiores entram os modelos de <strong>3 kVA, 6 kVA e 10 kVA</strong>, geralmente ligados em 220 V com disjuntor exclusivo e módulos externos de bateria (bancos adicionais) para segurar servidores, switches PoE e firewall por mais tempo.</p>
+      <h2>Placa SNMP: controle e alertas pela rede</h2>
+      <p>Os nobreaks de rack trazem um slot traseiro onde encaixa a <strong>placa SNMP</strong> (uma plaquinha de rede dedicada do próprio nobreak). Com ela ligada num cabo de rede, o nobreak ganha um endereço IP na rede de gerenciamento. Isso permite abrir uma página web para acompanhar carga em tempo real, tensão da entrada, temperatura e saúde das baterias de longe, receber alertas automáticos por e-mail ou no Zabbix assim que a energia cai, e avisar os servidores pela rede para desligarem com segurança antes de a bateria zerar.</p>
     </div></section>
     <section data-aba="Qual comprar"><div class="txt">
       <h2>VA, W e fator de potência</h2>
@@ -1178,12 +1180,25 @@
   </div>
   <div class="abas-host" data-abas>
     <section data-aba="Como funciona"><div class="txt">
+      <h2>Monte seu próprio rack em 3D</h2>
+      <p>Um rack de piso 19" real com porta perfurada, rodinhas e cabos azuis descendo organizados pelas guias laterais. Adicione, remova ou mude a ordem dos equipamentos abaixo e veja na hora o que funciona bem e o que vira dor de cabeça.</p>
+    </div>
+      <div class="lab" id="lab-rack">
+        <div class="lab-topo"><span class="n">Rede · rack 19"</span><span class="t">Rack de piso em 3D interativo</span>
+          <div class="ctl"><button type="button" class="bt claro peq" data-vista="c-rack">Vista inicial</button></div></div>
+        <div class="rack-palco">
+          <div class="lab-cena"><div class="cena-host" data-cena="c-rack" tabindex="0" role="img" aria-label="Rack de piso 19 polegadas em 3D com equipamentos encaixáveis e cabos azuis organizados. Arraste ou use as setas para girar."></div><span class="girar">Arraste para girar</span></div>
+          <div id="rack-builder"></div>
+        </div>
+      </div>
+      <div class="txt">
       <figure data-il="rackU"></figure>
       <h2>Medidas: 19 polegadas e U</h2>
-      <p>Todo rack tem a mesma largura útil, 19 polegadas, cerca de 48 cm, e por isso qualquer equipamento de rack serve em qualquer rack. A altura é contada em U, de 4,45 cm cada. As colunas têm furos em grupos de três por U, e as porcas-gaiola encaixam neles para receber os parafusos.</p>
+      <p>Todo rack padrão tem a mesma largura útil, 19 polegadas, cerca de 48 cm, e por isso qualquer equipamento de rack serve em qualquer rack. A altura é contada em U, de 4,45 cm cada. As colunas têm furos em grupos de três por U, e as porcas-gaiola encaixam neles para receber os parafusos.</p>
       <h2>Uma ordem que funciona</h2>
-      <p>De cima para baixo: ventilação, <a href="#infra-patch">patch panel</a>, organizador, <a href="#infra-3">switch</a>, e de novo patch panel, organizador e switch se houver mais pontos. O <a href="#infra-roteador">roteador</a> vai numa bandeja, o servidor no meio, e o <a href="#infra-2">nobreak</a> embaixo, por ser o mais pesado. Com cada patch panel logo acima do seu switch, os patch cords ficam curtos e retos.</p>
-      <h2>Etiquetas e uma planilha</h2>
+      <p>De cima para baixo: ventilação, <a href="#infra-patch">patch panel</a>, organizador, <a href="#infra-3">switch</a>, e de novo patch panel, organizador e switch se houver mais pontos. O <a href="#infra-firewall">firewall</a> ou <a href="#infra-roteador">roteador</a> vai logo abaixo, o servidor no meio, e o <a href="#infra-2">nobreak</a> sempre embaixo, na base, por ser o mais pesado. Com cada patch panel logo acima do seu switch, os patch cords azuis descem curtos e organizados pelas calhas laterais.</p>
+      <h2>Etiquetadora e planilha</h2>
+      <p>A melhor amiga de quem monta ou mantém um rack é a <strong>etiquetadora portátil</strong> (tipo Brother P-Touch ou Dymo, com fita laminada resistente). Antes de fechar o rack, etiquete as <strong>duas pontas de cada cabo</strong> (no estilo bandeirinha ou envolto no cabo), cada porta do patch panel, o espelho da tomada na sala e a frente dos equipamentos (SW-01, FW-01, NOBREAK-01). No dia em que um ponto parar, você resolve em dois minutos em vez de sair puxando fio para descobrir onde ele vai.</p>
       <table class="tabela">
         <thead><tr><th>Ponto</th><th>Sala</th><th>Porta do switch</th><th>O que está ligado</th></tr></thead>
         <tbody>
@@ -1537,7 +1552,7 @@
     <h2>Ideias que ajudariam</h2>
     <dl class="variacoes">
       <dt>Revisar o conteúdo</dt><dd>Trabalha com manutenção ou rede? Leia uma aula e aponte o que está errado, incompleto ou diferente do que você vê no dia a dia.</dd>
-      <dt>Sugerir aulas</dt><dd>Já estão na fila: um andar de empresa em 3D, a controladora de access points, solda, montar e desmontar um PC e impressoras. Diga o que faltou quando você começou.</dd>
+      <dt>Sugerir aulas</dt><dd>Já estão na fila: solda básica, montar e desmontar um PC do zero e manutenção de impressoras. Diga o que faltou quando você começou na TI.</dd>
       <dt>Fotos de equipamentos</dt><dd>Fotos suas de rack, patch panel, nobreak aberto ou placa com defeito ajudam a deixar os desenhos e os modelos 3D mais fiéis.</dd>
       <dt>Testar no celular</dt><dd>As aulas em 3D precisam rodar em aparelho simples. Conte o modelo do celular e se alguma aula travou.</dd>
       <dt>Acessibilidade</dt><dd>Usa leitor de tela ou navega só pelo teclado? Qualquer ponto em que você ficou preso vale uma issue.</dd>
@@ -1565,8 +1580,8 @@
 
 <footer>
   <div class="wrap">
-    <p>Bancada é uma introdução gratuita à TI prática para quem está começando. O código é aberto no <a href="https://github.com/joaovitormarquesdev/bancada" target="_blank" rel="noopener">GitHub</a>, e você pode <a href="#apoie">apoiar o projeto</a>. Os valores das medidas são típicos: confira a etiqueta e o manual do aparelho que estiver na sua mesa. Os vídeos indicados são de outros canais e os direitos são dos autores.</p>
-    <p>Feito em Palmas, TO.</p>
+    <p>Bancada é uma introdução gratuita à TI prática para o dia a dia. O código é aberto no <a href="https://github.com/joaovitormarquesdev/bancada" target="_blank" rel="noopener">GitHub</a>, e você pode <a href="#apoie">apoiar o projeto</a>. Os valores das medidas são típicos: confira a etiqueta e o manual do aparelho que estiver na sua mesa. Os vídeos indicados são de outros canais e os direitos são dos autores.</p>
+    <p>Feito por <a href="https://github.com/joaovitormarquesdev" target="_blank" rel="noopener">João Vitor Marques</a> · <a href="https://github.com/joaovitormarquesdev/bancada" target="_blank" rel="noopener">GitHub</a></p>
   </div>
 </footer>
 

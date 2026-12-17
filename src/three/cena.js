@@ -130,10 +130,12 @@ export class Cena {
     this.anim = requestAnimationFrame(t => this.quadro(t));
   }
 
-  // Animação curta de um passo: `aplicar(k)` recebe 0..1 já suavizado. Com movimento reduzido, pula para o fim.
+// Animação curta de um passo: `aplicar(k)` recebe 0..1 já suavizado.
+  // No visualizador 3D educativo, a animação do passo sempre roda (mesmo com animações leves no sistema),
+  // porque ver o movimento faz parte da explicação.
   tween(dur, aplicar) {
     return new Promise(fim => {
-      if (reduzido || dur <= 0) { aplicar(1); this.renderer.shadowMap.needsUpdate = true; this.pedir(); fim(); return; }
+      if (dur <= 0) { aplicar(1); this.renderer.shadowMap.needsUpdate = true; this.pedir(); fim(); return; }
       this.tweens.push({ ini: performance.now(), dur: dur * 1000, aplicar, fim });
       this.pedir();
     });
@@ -160,7 +162,7 @@ export class Cena {
     this.anim = 0;
     const dt = this.ultimo ? Math.min(0.1, (t - this.ultimo) / 1000) : 0;
     const temTween = this.tweens.length > 0;
-    const animando = temTween || (!reduzido && !this.pausado && this.visivel && this.fluxos.some(f => f.vel > 0));
+    const animando = temTween || (!this.pausado && this.visivel && this.fluxos.some(f => f.vel > 0));
     // até 60 quadros/s nas transições e 30 na animação da corrente, mesmo em monitores de 144 Hz
     if (animando && this.ultimo && t - this.ultimo < (temTween ? 15 : 32)) { this.anim = requestAnimationFrame(x => this.quadro(x)); return; }
     if (temTween && this.ultimo) this.medirDesempenho(t - this.ultimo);

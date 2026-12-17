@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2b2f4a"/>
+      <stop offset="100%" stop-color="#141624"/>
+    </linearGradient>
+    <linearGradient id="body" x1="34" y1="18" x2="90" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffd55a"/>
+      <stop offset="100%" stop-color="#e8b21f"/>
+    </linearGradient>
+    <linearGradient id="lcd" x1="43" y1="27" x2="43" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d4e2bc"/>
+      <stop offset="100%" stop-color="#b8c99d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fundo arredondado padrão dos ícones do perfil -->
+  <rect width="128" height="128" rx="32" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="125" height="125" rx="30.5" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="2"/>
+
+  <!-- Trilhas sutis de placa de circuito -->
+  <g fill="none" stroke="#4f9e6b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.45">
+    <path d="M14 44 H25 L32 51"/>
+    <path d="M14 82 H24 L30 76"/>
+    <path d="M114 38 H103 L96 45"/>
+    <path d="M114 86 H102 L96 80"/>
+  </g>
+  <g fill="#4f9e6b" opacity="0.65">
+    <circle cx="14" cy="44" r="3.5"/>
+    <circle cx="14" cy="82" r="3.5"/>
+    <circle cx="114" cy="38" r="3.5"/>
+    <circle cx="114" cy="86" r="3.5"/>
+  </g>
+
+  <!-- Sombra roxa deslocada (identidade da Bancada) -->
+  <rect x="40" y="24" width="56" height="88" rx="12" fill="#5753c9"/>
+
+  <!-- Corpo do multímetro amarelo -->
+  <rect x="34" y="18" width="56" height="88" rx="12" fill="url(#body)" stroke="#181a28" stroke-width="3.5"/>
+
+  <!-- Visor LCD -->
+  <rect x="43" y="27" width="38" height="20" rx="4.5" fill="url(#lcd)" stroke="#181a28" stroke-width="2.5"/>
+  <!-- Traço de leitura no LCD (onda + barras limpas, legíveis em 56px) -->
+  <path d="M49 39 H55 L58.5 32 L62.5 42 L66 36 H75" fill="none" stroke="#23263a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Marcações ao redor do seletor -->
+  <g stroke="#23263a" stroke-width="2.2" stroke-linecap="round" opacity="0.75">
+    <line x1="62" y1="51.5" x2="62" y2="54"/>
+    <line x1="47.5" y1="59.5" x2="49.5" y2="61"/>
+    <line x1="76.5" y1="59.5" x2="74.5" y2="61"/>
+    <line x1="45.5" y1="71" x2="48" y2="71"/>
+    <line x1="78.5" y1="71" x2="76" y2="71"/>
+  </g>
+
+  <!-- Seletor rotativo -->
+  <circle cx="62" cy="70" r="13.5" fill="#23263a" stroke="#181a28" stroke-width="2.5"/>
+  <circle cx="62" cy="70" r="9.5" fill="#323752"/>
+  <line x1="62" y1="70" x2="69" y2="62.5" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Bornes das pontas de prova -->
+  <g stroke="#181a28" stroke-width="2.2">
+    <circle cx="46" cy="94" r="4.8" fill="#d94236"/>
+    <circle cx="62" cy="94" r="4.8" fill="#d94236"/>
+    <circle cx="78" cy="94" r="4.8" fill="#23263a"/>
+  </g>
+  <circle cx="46" cy="94" r="1.6" fill="#181a28"/>
+  <circle cx="62" cy="94" r="1.6" fill="#181a28"/>
+  <circle cx="78" cy="94" r="1.6" fill="#5e6480"/>
+</svg>

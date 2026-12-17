@@ -54,7 +54,7 @@ export class Cena {
     this.scene.add(this.grupo);
 
     this.controles = new OrbitControls(this.camera, this.renderer.domElement);
-    Object.assign(this.controles, { enablePan: false, enableDamping: false, minZoom: 0.7, maxZoom: 6, minPolarAngle: 0.35, maxPolarAngle: 1.3 });
+    Object.assign(this.controles, { enablePan: false, enableDamping: false, minZoom: 0.7, maxZoom: 10, minPolarAngle: 0.35, maxPolarAngle: 1.3 });
     this.controles.addEventListener('change', () => this.pedir());
     this.controles.listenToKeyEvents(host);
 

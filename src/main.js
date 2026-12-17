@@ -42,7 +42,7 @@ const MODULOS = {
     ['infra-3', 'Switch, hub e roteador', 'Quem entrega o pacote para quem, as luzes do switch e o loop que derruba a rede.'],
     ['infra-4', 'Testes de rede no prompt de comando', 'ipconfig, ping, tracert e nslookup, com a saída de verdade e o que olhar.'],
     ['infra-5', 'O rack e a sala técnica', 'Unidades de altura, ordem dos equipamentos, etiquetas e ventilação.'],
-    ['infra-6', 'Crimpar e testar cabo de rede', 'A ordem das cores, o alicate, o testador e os erros comuns.'],
+    ['infra-6', 'Crimpar e testar cabo de rede', 'Em 3D, do corte da capa à crimpagem e ao teste, com os erros comuns.', true],
   ],
   'lista-note': [
     ['note-1', 'Diagnóstico guiado', 'Uma pergunta por vez, do teste mais barato ao mais caro.'],
@@ -482,6 +482,7 @@ const ANIMADAS = {
   power: () => import('./aulas/power.js'),
   fonteatx: () => import('./aulas/fonteatx.js'),
   rede: () => import('./aulas/rede.js'),
+  crimpar: () => import('./aulas/crimpar.js'),
 };
 const H = { bay, grande, dl };
 for (const host of $$('[data-animada]')) {

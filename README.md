@@ -38,7 +38,7 @@ A Bancada é um site gratuito que ensina o caminho. Cada teste vira um passo, co
 | 2 | **Eletrônica para o diagnóstico** | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo, com escalas e bornes |
 | 3 | **Computadores de mesa** | Testar a fonte pelo conector de 24 pinos, tela preta, bipes, UEFI e Legacy, discos MBR e GPT, tela azul e PC que desliga sozinho |
 | 4 | **Notebooks** | Roteiro de diagnóstico, carregador, entrada de energia e botão power, medindo na placa |
-| 5 | **Rede e infraestrutura** | Um escritório em 3D com o caminho do cabo do rack até a mesa, nobreak por dentro, switch e roteador, testes no prompt de comando (ipconfig, ping, tracert), o rack e como crimpar cabo |
+| 5 | **Rede e infraestrutura** | Um escritório em 3D com o caminho do cabo do rack até a mesa, nobreak por dentro, switch e roteador, testes no prompt de comando (ipconfig, ping, tracert), o rack e a crimpagem de cabo em 3D |
 
 <p align="center">
   <img src="docs/aula-fonte.png" alt="Aula animada medindo os 12 V da fonte ATX" width="49%">

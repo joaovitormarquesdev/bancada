@@ -1,593 +1,477 @@
-/* Simulador interativo de BIOS / UEFI e Checklist de pós-formatação */
+/* Simulador interativo de BIOS (estilo clássico American Megatrends v02.61) e Checklist pós-formatação */
 
 .bios-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 360px);
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 355px);
   gap: 18px;
   align-items: start;
   margin: 26px 0 34px;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1020px) {
   .bios-wrap {
     grid-template-columns: 1fr;
   }
 }
 
-/* Janela principal da BIOS / UEFI */
-.bios-jan {
+/* =========================================================
+   Tela clássica AMI BIOS / Aptio (azul #0000aa + cinza #c0c0c0)
+   ========================================================= */
+.ami-screen {
   position: relative;
-  border: 1.5px solid var(--tinta);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 6px 6px 0 var(--roxo);
-  background: #122038;
-  color: #e8eef8;
+  background: #c0c0c0;
+  color: #0000aa;
+  border: 3px solid #141414;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 var(--tinta);
+  font-family: 'Consolas', 'Lucida Console', 'Courier New', var(--mono), monospace;
+  font-size: 13.5px;
+  line-height: 1.4;
   display: flex;
   flex-direction: column;
+  user-select: none;
 }
 
-.bios-jan:focus-visible {
-  outline: 2px solid var(--amarelo);
+.ami-screen:focus-visible {
+  outline: 2px solid #0000aa;
   outline-offset: 2px;
 }
 
-.bios-topo {
+/* Barra de título superior azul sólido */
+.ami-titlebar {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding: 10px 16px;
-  background: #0b1424;
-  border-bottom: 1.5px solid #2b4269;
-  font: 600 12.5px var(--mono);
-  color: #cbd8ee;
+  justify-content: center;
+  padding: 6px 12px;
+  background: #0000aa;
+  color: #ffffff;
+  border-bottom: 1px solid #4040cc;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
-.bios-topo .bios-marca {
-  color: var(--amarelo);
-  letter-spacing: 0.02em;
+.ami-title-txt {
+  font-size: 14px;
 }
 
-.bios-telemetria {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.bios-tel-item {
-  font: 500 11.5px var(--mono);
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: #14243f;
-  border: 1px solid #2a436e;
-  color: #c2d6f5;
-}
-
-.bios-topo .bios-pendente {
+.ami-save-flag {
+  position: absolute;
+  right: 10px;
   font-size: 11.5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(245, 200, 75, 0.16);
-  border: 1px solid var(--amarelo);
-  color: var(--amarelo);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffff55;
 }
 
-.bios-topo .bios-pendente.ok {
-  background: rgba(63, 155, 90, 0.2);
-  border-color: #6fd18b;
-  color: #9ae6b4;
+.ami-save-flag.salvo {
+  color: #aaffaa;
 }
 
-/* Abas da BIOS */
-.bios-abas {
+@media (max-width: 520px) {
+  .ami-titlebar {
+    justify-content: space-between;
+  }
+  .ami-save-flag {
+    position: static;
+  }
+}
+
+/* Barra de abas clássica */
+.ami-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
-  padding: 8px 12px 0;
-  background: #0e192e;
-  border-bottom: 2px solid #2b4269;
+  padding: 4px 10px 0;
+  background: #0000aa;
 }
 
-.bios-aba {
-  font: 600 13.5px var(--mono);
-  padding: 8px 14px;
+.ami-aba {
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 4px 14px 5px;
   border: 0;
-  border-radius: 6px 6px 0 0;
+  border-radius: 0;
   background: transparent;
-  color: #a9bede;
+  color: #dcdcdc;
   cursor: pointer;
+  letter-spacing: 0.03em;
 }
 
-.bios-aba:hover {
+.ami-aba:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.14);
 }
 
-.bios-aba[aria-selected="true"] {
-  background: var(--amarelo);
-  color: var(--tinta);
+.ami-aba[aria-selected="true"] {
+  background: #c0c0c0;
+  color: #0000aa;
 }
 
-/* Área de conteúdo da aba */
-.bios-corpo {
-  padding: 18px 18px 16px;
-  min-height: 390px;
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-}
-
-.bios-aviso {
-  padding: 10px 12px;
-  border-radius: 6px;
-  font: 500 13.5px/1.45 var(--texto);
-  background: rgba(200, 66, 58, 0.22);
-  border: 1px solid #f07d75;
-  color: #ffd6d2;
-}
-
-.bios-aviso.info {
-  background: rgba(93, 169, 233, 0.16);
-  border-color: #68b0eb;
-  color: #d6ecff;
-}
-
-.bios-sec-tit {
-  margin: 0;
-  font: 600 12px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #8fb1df;
-  border-bottom: 1px solid #263b5e;
-  padding-bottom: 6px;
-}
-
-.bios-sec-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border-bottom: 1px solid #263b5e;
-  padding-bottom: 6px;
-}
-
-.bios-sec-row .bios-sec-tit {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-/* Grade de hardware da aba Principal */
-.bios-hw-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-@media (max-width: 600px) {
-  .bios-hw-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.bios-hw-item {
-  padding: 10px 12px;
-  background: #182947;
-  border: 1px solid #2a436d;
-  border-radius: 7px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.bios-hw-largo {
-  grid-column: 1 / -1;
-}
-
-.bios-hw-rot {
-  font: 600 11px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #88a9d9;
-}
-
-.bios-hw-item strong {
-  font: 600 13.5px var(--mono);
-  color: #ffffff;
-}
-
-.bios-hw-item small {
-  font: 400 12px var(--texto);
-  color: #b5c8e6;
-}
-
-.bios-slots {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  margin-top: 2px;
-}
-
-.bios-slot-ram {
-  font: 500 12px var(--mono);
-  color: #e4eefc;
-  background: #101e36;
-  border: 1px solid #243b63;
-  border-radius: 4px;
-  padding: 2px 6px;
-}
-
-.bios-smart-ok {
-  color: #8ce5a6;
-  font-weight: 600;
-}
-
-/* Lista de definição */
-.bios-dl {
-  display: grid;
-  grid-template-columns: minmax(140px, 185px) 1fr;
-  gap: 7px 14px;
-  margin: 0;
-  font: 500 13px var(--mono);
-}
-
-.bios-dl dt {
-  color: #93add4;
-}
-
-.bios-dl dd {
-  margin: 0;
-  color: #f3f7fd;
-}
-
-.bios-val-ok {
-  color: #8ce5a6 !important;
-  font-weight: 600;
-}
-
-.bios-val-pend {
-  color: #f7d16b !important;
-}
-
-@media (max-width: 560px) {
-  .bios-dl {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-  .bios-dl dd {
-    margin-bottom: 8px;
-  }
-}
-
-/* Linhas de opção configurável */
-.bios-opcao {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 16px;
-  align-items: center;
-  padding: 11px 14px;
-  background: #192b4a;
-  border: 1px solid #2d4670;
-  border-radius: 8px;
-}
-
-.bios-opcao-txt strong {
-  display: block;
-  font: 600 14px var(--mono);
-  color: #ffffff;
-}
-
-.bios-opcao-txt small {
-  display: block;
-  margin-top: 3px;
-  font: 400 12.8px/1.4 var(--texto);
-  color: #b4c7e4;
-}
-
-.bios-nota-inline {
-  display: block;
-  margin-top: 4px;
-  color: #f7d16b;
-  font: 600 12px var(--mono);
-}
-
-.bios-opcao select {
-  width: auto;
-  min-width: 138px;
-  min-height: 36px;
-  margin: 0;
-  padding: 6px 10px;
-  font: 600 13px var(--mono);
-  background: #0d182b;
-  color: var(--amarelo);
-  border: 1.5px solid #48679c;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.bios-toggle {
-  font: 600 13px var(--mono);
-  min-width: 118px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1.5px solid #48679c;
-  background: #0d182b;
-  color: #cbd8ee;
-  cursor: pointer;
-}
-
-.bios-toggle[aria-pressed="true"] {
-  background: #2b7a4b;
-  border-color: #6fd18b;
-  color: #ffffff;
-}
-
-.bios-toggle.alerta[aria-pressed="true"] {
-  background: #7a571c;
-  border-color: var(--amarelo);
-  color: #fff6d6;
-}
-
-.bios-toggle:hover {
-  border-color: var(--amarelo);
-}
-
-@media (max-width: 560px) {
-  .bios-opcao {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Banner de boot único F12 ativo */
-.bios-f12-ativo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 12px;
-  border-radius: 7px;
-  background: rgba(245, 200, 75, 0.14);
-  border: 1px solid var(--amarelo);
-  font: 500 12.8px/1.4 var(--texto);
-  color: #fff2c4;
-}
-
-.bios-f12-ativo code {
-  font: 600 12.5px var(--mono);
-  color: var(--amarelo);
-}
-
-/* Lista de ordem de boot */
-.bios-ordem {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-
-.bios-ordem li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  background: #192b4a;
-  border: 1px solid #2d4670;
-  border-radius: 8px;
-  font: 600 13.5px var(--mono);
-}
-
-.bios-ordem li.primeiro {
-  border-color: var(--amarelo);
-  background: #21375e;
-}
-
-.bios-pos {
-  width: 30px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border-radius: 5px;
-  background: #0b1424;
-  color: var(--amarelo);
-  font-size: 12.5px;
-  flex: none;
-}
-
-.bios-dev {
+/* Corpo principal cinza clássico com moldura dupla azul */
+.ami-body-outer {
+  background: #c0c0c0;
+  padding: 8px;
   flex: 1;
-  color: #f3f7fd;
-}
-
-.bios-tag-prim {
-  font: 600 11px var(--mono);
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--amarelo);
-  color: var(--tinta);
-}
-
-.bios-ord-btns {
   display: flex;
-  gap: 6px;
-  flex: none;
 }
 
-.bios-ord-btn {
-  width: 32px;
-  height: 30px;
+.ami-body-frame {
+  flex: 1;
   display: grid;
-  place-items: center;
-  font: 700 15px var(--mono);
-  border-radius: 5px;
-  border: 1.3px solid #4d6fa6;
-  background: #0d182b;
+  grid-template-columns: minmax(0, 65%) minmax(0, 35%);
+  border: 4px double #0000aa;
+  background: #c0c0c0;
+  min-height: 390px;
+}
+
+@media (max-width: 680px) {
+  .ami-body-frame {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Coluna esquerda (~65%) */
+.ami-col-left {
+  padding: 10px 10px 12px;
+  border-right: 2px solid #0000aa;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 680px) {
+  .ami-col-left {
+    border-right: 0;
+    border-bottom: 2px solid #0000aa;
+  }
+}
+
+.ami-msg {
+  padding: 5px 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1px solid #0000aa;
+}
+
+.ami-msg.erro {
+  background: #aa0000;
+  border-color: #660000;
   color: #ffffff;
+}
+
+.ami-msg.info {
+  background: #0000aa;
+  border-color: #000066;
+  color: #ffff55;
+}
+
+.ami-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ami-sep {
+  height: 0;
+  border-top: 1px solid #0000aa;
+  margin: 7px 4px;
+}
+
+.ami-subtit {
+  padding: 6px 6px 3px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #000000;
+  letter-spacing: 0.02em;
+}
+
+.ami-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  color: #0000aa;
+  font-weight: 700;
+  cursor: default;
+  border-radius: 0;
+}
+
+.ami-item.editavel,
+.ami-item[data-ami-idx] {
   cursor: pointer;
 }
 
-.bios-ord-btn:hover:not(:disabled) {
-  background: var(--amarelo);
-  border-color: var(--amarelo);
-  color: var(--tinta);
+.ami-item.ativo {
+  background: #0000aa;
+  color: #ffffff;
 }
 
-.bios-ord-btn:disabled {
+.ami-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ami-tri {
+  display: inline-block;
+  width: 11px;
+  flex: none;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.ami-tri.vazio {
+  visibility: hidden;
+}
+
+.ami-val-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.ami-val {
+  text-align: right;
+  word-break: break-word;
+}
+
+.ami-ord-btns {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.ami-ord-btn {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #0000aa;
+  cursor: pointer;
+}
+
+.ami-item.ativo .ami-ord-btn {
+  color: #ffff55;
+}
+
+.ami-ord-btn:hover:not(:disabled) {
+  background: #ffffff;
+  color: #0000aa;
+}
+
+.ami-ord-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
-/* Popup Menu de Boot F12 */
-.bios-f12-overlay {
+@media (max-width: 520px) {
+  .ami-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .ami-val-wrap {
+    padding-left: 16px;
+  }
+  .ami-val {
+    padding-left: 16px;
+    text-align: left;
+  }
+  .ami-val-wrap .ami-val {
+    padding-left: 0;
+  }
+}
+
+/* Coluna direita (~35%): ajuda contextual + legenda de teclas */
+.ami-col-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #c0c0c0;
+  color: #0000aa;
+}
+
+.ami-help-box {
+  padding: 10px 10px 12px;
+  flex: 1;
+}
+
+.ami-help-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #000000;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #0000aa;
+}
+
+.ami-help-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #0000aa;
+  font-weight: 600;
+}
+
+.ami-keys-box {
+  border-top: 2px solid #0000aa;
+  padding: 9px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ami-key-row,
+.ami-key-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  color: #0000aa;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.ami-key-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ami-key-btn:hover {
+  background: #0000aa;
+  color: #ffffff;
+}
+
+.ami-k {
+  display: inline-block;
+  min-width: 44px;
+  color: #000000;
+}
+
+.ami-key-btn:hover .ami-k {
+  color: #ffff55;
+}
+
+/* Barra inferior azul sólido */
+.ami-footer {
+  padding: 6px 12px;
+  background: #0000aa;
+  color: #ffffff;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-top: 1px solid #4040cc;
+}
+
+/* Popup clássico do Menu de Boot F12 */
+.ami-f12-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(6, 12, 24, 0.78);
+  background: rgba(0, 0, 40, 0.55);
   display: grid;
   place-items: center;
-  padding: 18px;
+  padding: 16px;
   z-index: 10;
 }
 
-.bios-f12-box {
+.ami-f12-box {
   width: 100%;
-  max-width: 420px;
-  background: #10254a;
-  border: 2px solid var(--amarelo);
-  border-radius: 8px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-  overflow: hidden;
-  font-family: var(--mono);
+  max-width: 390px;
+  background: #0000aa;
+  color: #ffffff;
+  border: 4px double #c0c0c0;
+  border-radius: 0;
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.72);
+  font-family: inherit;
 }
 
-.bios-f12-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 14px;
-  background: var(--amarelo);
-  color: var(--tinta);
-  font: 700 13px var(--mono);
+.ami-f12-topo {
+  padding: 7px 12px;
+  background: #c0c0c0;
+  color: #0000aa;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 2px solid #0000aa;
 }
 
-.bios-f12-fechar {
-  border: 1.5px solid var(--tinta);
-  background: transparent;
-  color: var(--tinta);
-  border-radius: 4px;
-  padding: 2px 7px;
-  font: 700 11.5px var(--mono);
-  cursor: pointer;
-}
-
-.bios-f12-sub {
-  margin: 0;
-  padding: 10px 14px 6px;
-  font: 400 12.5px/1.4 var(--texto);
-  color: #c5d7f2;
-}
-
-.bios-f12-lista {
+.ami-f12-lista {
   list-style: none;
   margin: 0;
-  padding: 6px 14px 12px;
-  display: grid;
-  gap: 7px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.bios-f12-item {
+.ami-f12-item {
   width: 100%;
+  padding: 6px 10px;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ami-f12-item:hover,
+.ami-f12-item.selecionado {
+  background: #c0c0c0;
+  color: #0000aa;
+}
+
+.ami-f12-rodape {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  text-align: left;
-  background: #0a1730;
-  border: 1.5px solid #3c5d91;
-  border-radius: 6px;
-  color: #f3f7fd;
-  font: 600 13px var(--mono);
-  cursor: pointer;
-}
-
-.bios-f12-item small {
-  font: 500 11px var(--mono);
-  color: #8fb1df;
-}
-
-.bios-f12-item:hover,
-.bios-f12-item.ativo {
-  background: #1f3c6e;
-  border-color: var(--amarelo);
-  color: var(--amarelo);
-}
-
-.bios-f12-rodape {
-  padding: 8px 14px;
-  background: #0a162b;
-  border-top: 1px solid #2b4470;
-  font: 500 11.5px var(--mono);
-  color: #8fb1df;
-  text-align: center;
-}
-
-/* Rodapé de teclas da BIOS */
-.bios-rodape {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
-  padding: 11px 16px;
-  background: #0b1424;
-  border-top: 1.5px solid #2b4269;
-}
-
-.bios-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.bios-btn {
-  font: 600 12.5px var(--mono);
-  padding: 7px 12px;
-  border-radius: 6px;
-  border: 1.5px solid #48679c;
-  background: #192b4a;
-  color: #eef4fc;
-  cursor: pointer;
-}
-
-.bios-btn.peq {
-  padding: 5px 10px;
+  padding: 6px 12px;
+  border-top: 1px solid #c0c0c0;
   font-size: 12px;
+  color: #dcdcdc;
 }
 
-.bios-btn:hover {
-  border-color: var(--amarelo);
+.ami-f12-fechar {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border: 1px solid #c0c0c0;
+  border-radius: 0;
+  background: #0000aa;
+  color: #ffffff;
+  cursor: pointer;
 }
 
-.bios-btn.primario {
-  background: var(--amarelo);
-  border-color: var(--amarelo);
-  color: var(--tinta);
+.ami-f12-fechar:hover {
+  background: #c0c0c0;
+  color: #0000aa;
 }
 
-.bios-btn.primario:hover {
-  background: #fad66a;
-}
-
-.bios-dica-tecla {
-  font: 500 11.5px var(--mono);
-  color: #8fb1df;
-}
-
-/* Painel lateral: monitor POST + missões */
+/* =========================================================
+   Painel lateral: monitor POST + missões práticas
+   ========================================================= */
 .bios-lado {
   display: grid;
   gap: 16px;
@@ -952,7 +836,9 @@
   color: var(--tinta-2);
 }
 
-/* Checklist interativo de pós-formatação */
+/* =========================================================
+   Checklist interativo de pós-formatação
+   ========================================================= */
 .chk-card {
   max-width: 720px;
   margin: 22px 0 30px;

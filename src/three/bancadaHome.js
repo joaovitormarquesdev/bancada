@@ -144,6 +144,7 @@ function montarMesa() {
   );
   sombraChao.rotation.x = -Math.PI / 2;
   sombraChao.position.set(0, 0.3, 0);
+  sombraChao.userData.ignorarRay = true;
   g.add(sombraChao);
 
   // Manta antiestática (ESD) azul-acinzentada no lado direito da bancada
@@ -870,86 +871,158 @@ function montarThinkPadT490() {
 
     // Área útil da tela Linux Mint 22 (Cinnamon)
     const sx = 24, sy = 26, sw = w - 48, sh = h - 60;
+    const barH = 34;
+    const barY = sy + sh - barH;
+    const dh = sh - barH;
     ctx.save();
     ctx.beginPath();
     ctx.rect(sx, sy, sw, sh);
     ctx.clip();
 
-    // Wallpaper escuro verde-menta elegante
+    // Wallpaper padrão clássico do Linux Mint: cinza-grafite/ardósia escuro com ondas suaves
     const gr = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
-    gr.addColorStop(0, '#0f231e');
-    gr.addColorStop(0.55, '#193b2f');
-    gr.addColorStop(1, '#0c1816');
+    gr.addColorStop(0, '#1e2329');
+    gr.addColorStop(0.5, '#2b3139');
+    gr.addColorStop(1, '#181c21');
     ctx.fillStyle = gr;
     ctx.fillRect(sx, sy, sw, sh);
 
-    // Formas suaves estilo wallpaper Linux Mint
-    ctx.fillStyle = 'rgba(135, 207, 62, 0.10)';
+    // Formas geométricas e ondas suaves escuras (sem verde neon espalhado)
+    ctx.fillStyle = 'rgba(58, 66, 77, 0.24)';
     ctx.beginPath();
-    ctx.arc(sx + sw * 0.78, sy + sh * 0.42, 210, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(105, 181, 63, 0.08)';
-    ctx.beginPath();
-    ctx.arc(sx + sw * 0.22, sy + sh * 0.78, 180, 0, Math.PI * 2);
+    ctx.moveTo(sx, sy + dh * 0.62);
+    ctx.bezierCurveTo(sx + sw * 0.28, sy + dh * 0.34, sx + sw * 0.66, sy + dh * 0.78, sx + sw, sy + dh * 0.42);
+    ctx.lineTo(sx + sw, sy + dh);
+    ctx.lineTo(sx, sy + dh);
+    ctx.closePath();
     ctx.fill();
 
-    // Emblema estilizado do Linux Mint no fundo à direita
-    const lx = sx + sw * 0.79, ly = sy + sh * 0.44;
-    ctx.strokeStyle = 'rgba(135, 207, 62, 0.34)';
-    ctx.lineWidth = 10;
+    ctx.fillStyle = 'rgba(18, 22, 27, 0.42)';
     ctx.beginPath();
-    ctx.roundRect(lx - 58, ly - 58, 116, 116, [8, 52, 52, 52]);
+    ctx.moveTo(sx, sy + dh * 0.18);
+    ctx.bezierCurveTo(sx + sw * 0.34, sy + dh * 0.04, sx + sw * 0.64, sy + dh * 0.36, sx + sw, sy + dh * 0.14);
+    ctx.lineTo(sx + sw, sy);
+    ctx.lineTo(sx, sy);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+    ctx.beginPath();
+    ctx.moveTo(sx + sw * 0.56, sy);
+    ctx.lineTo(sx + sw, sy);
+    ctx.lineTo(sx + sw, sy + dh * 0.68);
+    ctx.lineTo(sx + sw * 0.26, sy + dh);
+    ctx.closePath();
+    ctx.fill();
+
+    // Emblema minimalista do Linux Mint centralizado no papel de parede
+    const lx = sx + sw * 0.5, ly = sy + dh * 0.48;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+    ctx.beginPath();
+    ctx.arc(lx, ly, 76, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(224, 230, 238, 0.22)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 76, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(135, 207, 62, 0.28)';
-    ctx.font = '700 62px Geist, sans-serif';
+    ctx.strokeStyle = 'rgba(105, 181, 120, 0.38)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(lx - 38, ly - 34, 76, 68, [6, 30, 30, 30]);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(232, 238, 245, 0.28)';
+    ctx.font = '700 44px Geist, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('lm', lx, ly + 4);
+    ctx.fillText('lm', lx, ly + 2);
+    ctx.fillStyle = 'rgba(105, 181, 120, 0.58)';
+    ctx.fillRect(lx - 21, ly - 17, 5, 32);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
 
-    // Ícone de pasta na área de trabalho (canto superior direito)
-    ctx.fillStyle = '#87cf3e';
-    ctx.beginPath(); ctx.roundRect(sx + sw - 86, sy + 24, 48, 34, 5); ctx.fill();
-    ctx.fillStyle = '#a4df64';
-    ctx.beginPath(); ctx.roundRect(sx + sw - 86, sy + 18, 22, 10, 3); ctx.fill();
-    ctx.fillStyle = '#e7f2ea';
-    ctx.font = '600 13px Geist, sans-serif';
+    // Desktop recém-instalado: 2 ícones discretos no canto superior esquerdo (Computador e Pasta pessoal)
+    const ix = sx + 54;
+    // Ícone 1: Computador
+    ctx.fillStyle = '#333a44';
+    ctx.strokeStyle = '#aeb7c4';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(ix - 20, sy + 22, 40, 28, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1b2026';
+    ctx.fillRect(ix - 15, sy + 27, 30, 18);
+    ctx.fillStyle = '#aeb7c4';
+    ctx.fillRect(ix - 4, sy + 50, 8, 5);
+    ctx.fillRect(ix - 12, sy + 55, 24, 3);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '500 12px Geist, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('bancada', sx + sw - 62, sy + 76);
+    ctx.fillText('Computador', ix, sy + 74);
+
+    // Ícone 2: Pasta pessoal
+    ctx.fillStyle = '#5b9b6a';
+    ctx.beginPath(); ctx.roundRect(ix - 20, sy + 96, 18, 8, [3, 3, 0, 0]); ctx.fill();
+    ctx.fillStyle = '#69b578';
+    ctx.beginPath(); ctx.roundRect(ix - 20, sy + 101, 40, 27, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillRect(ix - 18, sy + 104, 36, 3);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText('Pasta pessoal', ix, sy + 144);
     ctx.textAlign = 'left';
 
-    // Janela de Terminal Mint-Y-Dark com fastfetch / neofetch
-    const wx = sx + 38, wy = sy + 36, ww = 660, wh = 374;
-    ctx.fillStyle = 'rgba(10, 14, 16, 0.45)';
-    ctx.beginPath(); ctx.roundRect(wx + 8, wy + 10, ww, wh, 10); ctx.fill();
+    // Janela do GNOME Terminal do Linux Mint com neofetch
+    const wx = sx + 178, wy = sy + 42, ww = 684, wh = 382;
+    ctx.fillStyle = 'rgba(8, 10, 14, 0.52)';
+    ctx.beginPath(); ctx.roundRect(wx + 6, wy + 9, ww, wh, 8); ctx.fill();
 
-    ctx.fillStyle = '#181c22';
-    ctx.strokeStyle = '#36404a';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#171b20';
+    ctx.strokeStyle = '#343b45';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 8); ctx.fill(); ctx.stroke();
 
-    // Barra de título da janela
-    ctx.fillStyle = '#252a32';
-    ctx.beginPath(); ctx.roundRect(wx, wy, ww, 36, [10, 10, 0, 0]); ctx.fill();
-    ctx.fillStyle = '#dce4ec';
-    ctx.font = '600 16px Geist, sans-serif';
-    ctx.fillText('aluno@thinkpad-t490: ~', wx + 18, wy + 24);
-    // Botões minimizar, maximizar e fechar (verde-menta Mint-Y)
-    ctx.fillStyle = '#606975';
-    ctx.beginPath(); ctx.arc(wx + ww - 72, wy + 18, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(wx + ww - 48, wy + 18, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#87cf3e';
-    ctx.beginPath(); ctx.arc(wx + ww - 24, wy + 18, 7, 0, Math.PI * 2); ctx.fill();
+    // Barra superior cinza-escuro do GNOME Terminal
+    ctx.fillStyle = '#252a31';
+    ctx.beginPath(); ctx.roundRect(wx, wy, ww, 34, [8, 8, 0, 0]); ctx.fill();
+    ctx.fillStyle = '#323943';
+    ctx.fillRect(wx, wy + 33, ww, 1);
 
-    // Prompt + fastfetch
+    ctx.fillStyle = '#dce3ec';
+    ctx.font = '600 15px Geist, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('aluno@thinkpad-t490: ~', wx + ww / 2, wy + 22);
+    ctx.textAlign = 'left';
+
+    // Botões minimizar, maximizar e fechar à direita
+    ctx.strokeStyle = '#9aa4b2';
+    ctx.lineWidth = 1.8;
+    // minimizar
+    ctx.beginPath(); ctx.moveTo(wx + ww - 82, wy + 19); ctx.lineTo(wx + ww - 72, wy + 19); ctx.stroke();
+    // maximizar
+    ctx.strokeRect(wx + ww - 56, wy + 12, 10, 10);
+    // fechar (círculo cinza-ardósia discreto com X)
+    ctx.fillStyle = '#3b434e';
+    ctx.beginPath(); ctx.arc(wx + ww - 22, wy + 17, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#dde4ec';
+    ctx.beginPath();
+    ctx.moveTo(wx + ww - 25.5, wy + 13.5); ctx.lineTo(wx + ww - 18.5, wy + 20.5);
+    ctx.moveTo(wx + ww - 18.5, wy + 13.5); ctx.lineTo(wx + ww - 25.5, wy + 20.5);
+    ctx.stroke();
+
+    // Prompt + neofetch
     ctx.font = '600 18px "Geist Mono", monospace';
-    ctx.fillStyle = '#87cf3e';
-    ctx.fillText('aluno@t490', wx + 18, wy + 68);
-    ctx.fillStyle = '#cfd8e3';
-    ctx.fillText(':~$ neofetch', wx + 130, wy + 68);
+    let px = wx + 22;
+    const py = wy + 66;
+    const escrever = (txt, cor) => {
+      ctx.fillStyle = cor;
+      ctx.fillText(txt, px, py);
+      px += ctx.measureText(txt).width;
+    };
+    escrever('aluno@thinkpad-t490', '#69b578');
+    escrever(':', '#aeb7c2');
+    escrever('~', '#6ea8e5');
+    escrever('$ ', '#aeb7c2');
+    escrever('neofetch', '#eef2f6');
 
-    // Logo ASCII do Linux Mint à esquerda dentro do terminal
+    // Logo ASCII verde-menta suave do Linux Mint à esquerda
     const ascii = [
       '  MMMMMMMMMMMMM  ',
       ' MM:::::::::::MM ',
@@ -960,86 +1033,93 @@ function montarThinkPadT490() {
       ' MM::MMMMMMMM:MM ',
       '  MMMMMMMMMMMMM  ',
     ];
-    ctx.fillStyle = '#87cf3e';
+    ctx.fillStyle = '#69b578';
     ctx.font = '700 17px "Geist Mono", monospace';
-    ascii.forEach((l, i) => ctx.fillText(l, wx + 20, wy + 112 + i * 24));
+    ascii.forEach((l, i) => ctx.fillText(l, wx + 22, wy + 112 + i * 25));
 
-    // Info do sistema à direita do logo ASCII
+    // Dados reais do sistema à direita
     const info = [
-      ['aluno@thinkpad-t490', '', '#87cf3e'],
-      ['-------------------', '', '#55606e'],
-      ['OS: ', 'Linux Mint 22', '#87cf3e'],
-      ['Host: ', 'ThinkPad T490', '#87cf3e'],
-      ['DE: ', 'Cinnamon 6.2', '#87cf3e'],
-      ['Kernel: ', '6.8.0-generic', '#87cf3e'],
-      ['Shell: ', 'bash 5.2', '#87cf3e'],
-      ['IP: ', '192.168.10.24', '#87cf3e'],
+      ['aluno@thinkpad-t490', '', '#69b578'],
+      ['-------------------', '', '#525b66'],
+      ['OS: ', 'Linux Mint 22', '#69b578'],
+      ['Host: ', 'ThinkPad T490', '#69b578'],
+      ['Kernel: ', '6.8.0-generic', '#69b578'],
+      ['DE: ', 'Cinnamon 6.2', '#69b578'],
+      ['Shell: ', 'bash 5.2', '#69b578'],
     ];
     info.forEach(([k, v, cor], i) => {
-      const iy = wy + 112 + i * 26;
+      const iy = wy + 112 + i * 28;
       ctx.font = '700 19px "Geist Mono", monospace';
       ctx.fillStyle = cor;
       ctx.fillText(k, wx + 236, iy);
       if (v) {
         ctx.font = '500 19px "Geist Mono", monospace';
-        ctx.fillStyle = '#eef3f8';
+        ctx.fillStyle = '#eef2f6';
         ctx.fillText(v, wx + 236 + ctx.measureText(k).width, iy);
       }
     });
 
-    // Barrinha de paleta de cores do neofetch
-    ['#2b303b', '#e05a4e', '#87cf3e', '#f5c84b', '#4da6ff', '#a87ffb', '#4ad4d4', '#e8ecf2'].forEach((cor, i) => {
+    // Barrinha de paleta de cores do neofetch embaixo
+    ['#2b313a', '#d9655b', '#69b578', '#e5c06b', '#5d9cec', '#a682e8', '#56c2c2', '#dfe5ec'].forEach((cor, i) => {
       ctx.fillStyle = cor;
-      ctx.fillRect(wx + 236 + i * 32, wy + 330, 26, 18);
+      ctx.fillRect(wx + 236 + i * 32, wy + 324, 28, 18);
     });
 
-    // Barra de tarefas Cinnamon na parte inferior
-    const barH = 44;
-    const barY = sy + sh - barH;
-    ctx.fillStyle = '#1b1f24';
+    // Barra inferior Cinnamon escura (#1f2328) bem fina e limpa
+    ctx.fillStyle = '#1f2328';
     ctx.fillRect(sx, barY, sw, barH);
-    ctx.fillStyle = '#2d343d';
-    ctx.fillRect(sx, barY, sw, 2);
+    ctx.fillStyle = '#2d333b';
+    ctx.fillRect(sx, barY, sw, 1);
 
-    // Botão Menu Linux Mint (círculo verde-menta à esquerda)
-    ctx.fillStyle = '#87cf3e';
-    ctx.beginPath(); ctx.arc(sx + 28, barY + barH / 2, 15, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#142416';
-    ctx.font = '700 15px Geist, sans-serif';
+    // Ícone redondo do Menu Mint no canto esquerdo
+    ctx.fillStyle = '#2c333b';
+    ctx.beginPath(); ctx.arc(sx + 22, barY + barH / 2, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#cfd6de';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = '#69b578';
+    ctx.font = '700 11px Geist, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('lm', sx + 28, barY + barH / 2 + 1);
+    ctx.fillText('lm', sx + 22, barY + barH / 2 + 0.5);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
 
-    // Ícones fixados na barra (Arquivos, Terminal, Navegador)
-    ctx.fillStyle = '#87cf3e';
-    ctx.beginPath(); ctx.roundRect(sx + 62, barY + 11, 24, 22, 4); ctx.fill();
-    ctx.fillStyle = '#2f3742';
-    ctx.beginPath(); ctx.roundRect(sx + 98, barY + 11, 24, 22, 4); ctx.fill();
-    ctx.fillStyle = '#87cf3e';
-    ctx.font = '700 12px "Geist Mono", monospace';
-    ctx.fillText('>_', sx + 102, barY + 26);
-    ctx.fillStyle = '#4da6ff';
-    ctx.beginPath(); ctx.arc(sx + 144, barY + 22, 11, 0, Math.PI * 2); ctx.fill();
+    // Ícone do terminal aberto (com indicador discreto verde-menta embaixo)
+    ctx.fillStyle = '#2a3038';
+    ctx.beginPath(); ctx.roundRect(sx + 48, barY + 5, 28, 22, 4); ctx.fill();
+    ctx.fillStyle = '#dce3ec';
+    ctx.font = '700 11px "Geist Mono", monospace';
+    ctx.fillText('>_', sx + 54, barY + 20);
+    ctx.fillStyle = '#69b578';
+    ctx.fillRect(sx + 52, barY + barH - 2, 20, 2);
 
-    // Aba ativa do terminal na barra de tarefas
-    ctx.fillStyle = '#2b323b';
-    ctx.fillRect(sx + 172, barY + 2, 170, barH - 2);
-    ctx.fillStyle = '#87cf3e';
-    ctx.fillRect(sx + 172, barY, 170, 3);
-    ctx.fillStyle = '#e5edf5';
-    ctx.font = '600 14px Geist, sans-serif';
-    ctx.fillText('Terminal', sx + 188, barY + 27);
-
-    // Bandeja do sistema e relógio à direita
-    ctx.fillStyle = '#9aa8b8';
-    ctx.beginPath(); ctx.arc(sx + sw - 122, barY + 22, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(sx + sw - 104, barY + 16, 16, 12);
-    ctx.fillStyle = '#e8eff7';
-    ctx.font = '600 16px "Geist Mono", monospace';
+    // Canto direito: ícones discretos de rede, som e relógio
+    // Rede (3 barrinhas)
+    ctx.fillStyle = '#aeb7c2';
+    ctx.fillRect(sx + sw - 116, barY + 20, 3, 5);
+    ctx.fillRect(sx + sw - 111, barY + 16, 3, 9);
+    ctx.fillRect(sx + sw - 106, barY + 12, 3, 13);
+    // Som (alto-falante + onda)
+    ctx.beginPath();
+    ctx.moveTo(sx + sw - 92, barY + 15);
+    ctx.lineTo(sx + sw - 87, barY + 15);
+    ctx.lineTo(sx + sw - 82, barY + 11);
+    ctx.lineTo(sx + sw - 82, barY + 24);
+    ctx.lineTo(sx + sw - 87, barY + 20);
+    ctx.lineTo(sx + sw - 92, barY + 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#aeb7c2';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(sx + sw - 81, barY + 17.5, 4.5, -0.7, 0.7);
+    ctx.stroke();
+    // Relógio
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 14px "Geist Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText('14:32', sx + sw - 18, barY + 28);
+    ctx.fillText('14:32', sx + sw - 16, barY + 22);
     ctx.restore();
   }, 1024, 576);
 
@@ -1288,9 +1368,122 @@ export function montarBancadaHome(cena) {
   caneca.rotation.y = -0.35;
   raiz.add(caneca);
 
+  // Hotspots clicáveis nos equipamentos principais da bancada
+  const marcarHotspot = (obj, rota, rotulo) => {
+    const hotspot = { rota, rotulo };
+    obj.userData.hotspot = hotspot;
+    obj.traverse(o => { o.userData.hotspot = hotspot; });
+  };
+  marcarHotspot(rack.objeto, 'trilha-rede', 'Mini rack 10" · Abrir Rede e infraestrutura');
+  marcarHotspot(thinkpad, 'linux-1', 'ThinkPad T490 · Abrir Primeiros passos no Linux');
+  marcarHotspot(monitor, 'lab-terminal', 'Monitor SSH · Abrir Laboratório de terminal');
+  marcarHotspot(alicateWrap, 'infra-6', 'Alicate de passagem · Abrir aula de Crimpagem');
+  marcarHotspot(kitCabo, 'infra-6', 'Alicate de passagem · Abrir aula de Crimpagem');
+  marcarHotspot(mm.objeto, 'aula-5', 'Multímetro · Abrir aula do Multímetro');
+
   // Enquadramento 3/4 isométrico favorável para a mesa larga 16:9
   cena.dir.set(0.46, 1.08, 1.72).normalize();
   cena.definir({ objeto: raiz, congelar: true, sombra: 680 });
+
+  // Interação de hover/clique via Raycaster (sem interferir no giro do OrbitControls)
+  const malhasRay = [];
+  raiz.traverse(o => {
+    if (o.isMesh && !o.userData.ignorarRay) malhasRay.push(o);
+  });
+
+  const dom = cena.renderer.domElement;
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+
+  const tip = document.createElement('div');
+  tip.className = 'hero-tip';
+  Object.assign(tip.style, {
+    position: 'absolute',
+    left: '0px',
+    top: '0px',
+    zIndex: '5',
+    pointerEvents: 'none',
+    padding: '6px 10px',
+    borderRadius: '7px',
+    background: 'rgba(24, 27, 36, 0.92)',
+    color: '#f5f2ea',
+    font: '600 12px/1.25 Geist, system-ui, sans-serif',
+    border: '1px solid rgba(255, 255, 255, 0.14)',
+    boxShadow: '0 6px 18px rgba(15, 18, 28, 0.24)',
+    whiteSpace: 'nowrap',
+    opacity: '0',
+    transition: 'opacity 120ms ease',
+  });
+  cena.host?.appendChild(tip);
+
+  const esconderTip = () => {
+    tip.style.opacity = '0';
+    dom.style.cursor = '';
+  };
+
+  const buscarHotspot = ev => {
+    const rect = dom.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    ndc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, cena.camera);
+    const hits = raycaster.intersectObjects(malhasRay, false);
+    return hits.length ? (hits[0].object.userData.hotspot || null) : null;
+  };
+
+  let downX = 0;
+  let downY = 0;
+  let downAtivo = false;
+
+  const aoMover = ev => {
+    if (downAtivo && Math.hypot(ev.clientX - downX, ev.clientY - downY) >= 6) {
+      esconderTip();
+      return;
+    }
+    const hs = buscarHotspot(ev);
+    if (!hs) {
+      esconderTip();
+      return;
+    }
+    dom.style.cursor = 'pointer';
+    if (tip.textContent !== hs.rotulo) tip.textContent = hs.rotulo;
+    const hostRect = cena.host?.getBoundingClientRect();
+    if (hostRect) {
+      const tipW = tip.offsetWidth || 180;
+      const tipH = tip.offsetHeight || 28;
+      const x = Math.max(8, Math.min(hostRect.width - tipW - 8, ev.clientX - hostRect.left + 12));
+      const y = Math.max(8, Math.min(hostRect.height - tipH - 8, ev.clientY - hostRect.top - tipH - 12));
+      tip.style.left = `${x}px`;
+      tip.style.top = `${y}px`;
+    }
+    tip.style.opacity = '1';
+  };
+
+  const aoPressionar = ev => {
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    downX = ev.clientX;
+    downY = ev.clientY;
+    downAtivo = true;
+  };
+
+  const aoSoltar = ev => {
+    if (!downAtivo) return;
+    downAtivo = false;
+    if (Math.hypot(ev.clientX - downX, ev.clientY - downY) >= 6) return;
+    const hs = buscarHotspot(ev);
+    if (hs) location.hash = '#' + hs.rota;
+  };
+
+  const aoSair = () => {
+    downAtivo = false;
+    esconderTip();
+  };
+
+  dom.addEventListener('pointermove', aoMover);
+  dom.addEventListener('pointerdown', aoPressionar);
+  dom.addEventListener('pointerup', aoSoltar);
+  dom.addEventListener('pointerleave', aoSair);
+  dom.addEventListener('pointercancel', aoSair);
 
   // Ajusta o zoom de acordo com a proporção da caixa para preencher bem o hero sem cortar
   const ajustarZoom = () => {
@@ -1332,6 +1525,13 @@ export function montarBancadaHome(cena) {
 
   return {
     destruir() {
+      dom.removeEventListener('pointermove', aoMover);
+      dom.removeEventListener('pointerdown', aoPressionar);
+      dom.removeEventListener('pointerup', aoSoltar);
+      dom.removeEventListener('pointerleave', aoSair);
+      dom.removeEventListener('pointercancel', aoSair);
+      dom.style.cursor = '';
+      tip.remove();
       if (timer) {
         clearInterval(timer);
         timer = 0;

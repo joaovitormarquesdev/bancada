@@ -10,19 +10,29 @@ import { montarAbas, montarNobreak, montarVlan, montarPlanejar } from './redeUI.
 import { montarGlossario, montarApoie, carregarIssues } from './apoio.js';
 import { montarGlossarioInline, anotarElemento } from './glossarioInline.js';
 import { montarTerminais } from './terminal.js';
+import { montarControladora } from './controladoraUI.js';
+import { montarBiosSim, montarChecklistPos } from './biosSim.js';
+import { montarPratica } from './praticaUI.js';
+import { CASOS } from './praticaData.js';
+import { TERMOS } from './glossario.js';
+import { montarBusca } from './busca.js';
 import comandosHTML from './paginas/comandos.html?raw';
+import redeEmpresaHTML from './paginas/redeEmpresa.html?raw';
+import sistemaHTML from './paginas/sistema.html?raw';
+import praticaHTML from './paginas/pratica.html?raw';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// injeta as páginas da trilha Comandos e Linux antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML);
+// injeta as páginas extras antes de montar módulos e rotas
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + redeEmpresaHTML + sistemaHTML + praticaHTML);
 
 // Trilhas separadas, cada uma com sua própria página
 const TRILHAS = [
   { id: 'manutencao', rota: 'trilha-manutencao', tag: 'Na bancada', titulo: 'Manutenção', resumo: 'PC que não liga, tela preta, bipes, notebook sem imagem, carregador, DC jack e botão power na ordem certa.', listas: ['lista-desk', 'lista-note'] },
-  { id: 'rede', rota: 'trilha-rede', tag: 'Infraestrutura', titulo: 'Rede e infraestrutura', resumo: 'Switch, roteador, access point em 3D, patch panel, nobreak, rack, escritório em 3D, crimpagem e VLANs.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
+  { id: 'rede', rota: 'trilha-rede', tag: 'Infraestrutura', titulo: 'Rede e infraestrutura', resumo: 'Switch, roteador, access point em 3D, patch panel, nobreak, rack, crimpagem, VLANs, andar em 3D e controladora Wi-Fi.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
   { id: 'comandos', rota: 'trilha-comandos', tag: 'Terminal ao vivo', titulo: 'Comandos e Linux', resumo: 'Prompt do Windows (cmd) e Linux (bash) com laboratório interativo para digitar comandos e cumprir missões.', listas: ['lista-cmd'] },
+  { id: 'sistema', rota: 'trilha-sistema', tag: 'Formatação e BIOS', titulo: 'Formatação, Sistema e Backup', resumo: 'Pendrive bootável (Rufus e Ventoy), simulador clicável de BIOS/UEFI, backup sem esquecer nada e pós-formatação.', listas: ['lista-sys'] },
   { id: 'bancada', rota: 'trilha-bancada', tag: 'Comece aqui', titulo: 'Começando na bancada', resumo: 'Kit mínimo de ferramentas, cuidados com energia estática e o guia visual de peças do dia a dia.', listas: ['lista-base'] },
   { id: 'eletronica', rota: 'trilha-eletronica', tag: 'Fundamentos', titulo: 'Eletrônica para o diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
 ];
@@ -69,8 +79,8 @@ const MODULOS = {
   'lista-infra-real': [
     ['infra-vlan', 'VLANs', 'Uma rede para cada setor, porta access e trunk, VLAN no AP e uma tela de switch para configurar.'],
     ['infra-planejar', 'Planejar a rede de um escritório', 'Da contagem de aparelhos ao switch, ao rack e ao nobreak.'],
-    [null, 'Um andar de empresa em 3D', 'Setores coloridos por VLAN, APs no teto e o caminho até a sala técnica.', false, true],
-    [null, 'Controladora de access points', 'Tela simulada para criar a rede da empresa e a de visitantes.', false, true],
+    ['infra-andar', 'Um andar de empresa em 3D', 'Setores coloridos por VLAN, APs no teto e o caminho até a sala técnica.'],
+    ['infra-controladora', 'Controladora de access points', 'Tela simulada para criar a rede da empresa e a de visitantes, ajustar canais e testar.'],
   ],
   'lista-note': [
     ['note-1', 'Diagnóstico guiado', 'Uma pergunta por vez, do teste mais barato ao mais caro.'],
@@ -85,6 +95,11 @@ const MODULOS = {
     ['cmd-1', 'Comandos essenciais do Windows', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
     ['linux-1', 'Primeiros passos no Linux', 'Pastas do sistema, comandos de arquivos, permissões, sudo, apt e rede no terminal do Linux Mint.'],
     ['lab-terminal', 'Laboratório livre de terminal', 'Prompt do Windows e bash do Linux lado a lado para praticar e comparar comandos sem medo.'],
+  ],
+  'lista-sys': [
+    ['sys-1', 'Pendrive bootável, formatação e partições', 'O que é ISO, Rufus vs Ventoy, UEFI/GPT, tela de partições sem medo e o erro do SSD invisível (Intel VMD/IRST).'],
+    ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS/UEFI com missões práticas.'],
+    ['sys-3', 'Backup, clonagem e pós-formatação', 'Onde as pessoas escondem arquivos, copiar vs clonar SSD, drivers na ordem certa e checklist interativo.'],
   ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
@@ -656,10 +671,31 @@ for (const host of $$('[data-animada]')) {
   }));
 }
 
+// andar de empresa em 3D separado por VLANs
+{
+  let andar = null;
+  let vlanAtual = 'todas';
+  const b = registrar('c-andar', async cena => {
+    const m = await import('./three/andarEmpresa.js');
+    andar = m.montarAndarEmpresa(cena);
+    andar.destacarVlan(vlanAtual);
+  });
+  b.aoDesligar = () => { andar = null; };
+  $$('[data-andar-vlan]').forEach(bt => bt.addEventListener('click', () => {
+    vlanAtual = bt.dataset.andarVlan;
+    $$('[data-andar-vlan]').forEach(x => x.setAttribute('aria-pressed', String(x === bt)));
+    andar?.destacarVlan(vlanAtual);
+  }));
+}
+
 montarAbas();
 montarNobreak();
 montarVlan();
 montarPlanejar();
+montarControladora();
+montarBiosSim();
+montarChecklistPos();
+montarPratica();
 montarGlossario();
 montarApoie();
 montarIlustracoes();
@@ -677,6 +713,7 @@ const SECAO_MOD = {
   'lista-infra-junta': ['trilha-rede', 'Rede e infraestrutura', 'Juntando tudo'],
   'lista-infra-real': ['trilha-rede', 'Rede e infraestrutura', 'Na empresa'],
   'lista-cmd': ['trilha-comandos', 'Comandos e Linux', 'Terminal na prática'],
+  'lista-sys': ['trilha-sistema', 'Formatação, Sistema e Backup', 'Da ISO ao sistema pronto'],
 };
 // cabeçalho "Trilha, módulo, aula N de M" e os links de volta de cada aula
 for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {
@@ -688,7 +725,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-desk', 'lista-note', 'lista-base', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-aulas'];
+  const ordem = ['lista-desk', 'lista-note', 'lista-base', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-sys', 'lista-aulas'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula[data-auto]`); if (!el) return;
@@ -698,6 +735,22 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
       (mesma(prox) ? `<a class="bt" href="#${prox.r}">Próxima: ${esc(prox.tit)}</a>` : `<a class="bt" href="#${a.trilha}">Voltar para ${esc(a.secao)}</a>`);
   });
 }
+
+// busca global (Ctrl+K) reunindo trilhas, aulas, prática, peças e glossário
+montarBusca([
+  { tipo: 'Prática', titulo: 'Casos reais do dia a dia', sub: 'Investigue pistas e resolva 7 situações reais de TI', rota: 'pratica', prio: 0, destaque: true },
+  ...TRILHAS.map(t => ({ tipo: 'Trilha', titulo: t.titulo, sub: t.resumo, rota: t.rota, prio: 1, destaque: ['manutencao', 'rede', 'comandos', 'sistema'].includes(t.id) })),
+  ...Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r, , , , breve]) => r && !breve).map(([r, tit, txt]) => ({
+    tipo: 'Aula', titulo: tit, sub: txt, tags: SECAO_MOD[lista]?.[1] || '', rota: r, prio: 2,
+    destaque: ['sys-2', 'infra-andar', 'lab-terminal'].includes(r),
+  }))),
+  ...CASOS.map(c => ({ tipo: 'Caso', titulo: c.titulo, sub: `${c.area} · ${c.dificuldade}`, tags: c.cenario, rota: 'pratica', prio: 3 })),
+  ...PECAS.map(p => ({ tipo: 'Peça', titulo: p.nome, sub: p.texto, rota: 'peca-' + p.id, prio: 4 })),
+  ...TERMOS.map(([t, c, d, r, , aliases]) => ({
+    tipo: 'Glossário', titulo: t, sub: d, tags: (aliases || []).join(' ') + ' ' + c,
+    rota: r || 'glossario', buscarGlossario: r ? '' : t, prio: 5,
+  })),
+]);
 
 // ---------- rotas ----------
 const ALIAS_ROTA = { manutencoes: 'trilha-manutencao', guias: 'trilhas', aulas: 'trilhas' };

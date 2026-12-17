@@ -1,0 +1,539 @@
+/* Prática: casos reais do dia a dia */
+
+.pratica-wrap {
+  margin-top: 24px;
+  display: grid;
+  gap: 22px;
+}
+
+/* Barra de progresso geral e filtros */
+.pratica-topo {
+  display: grid;
+  gap: 14px;
+}
+
+.pratica-prog {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--roxo);
+  font: 600 13.5px var(--mono);
+  color: var(--tinta);
+}
+
+.pratica-prog-txt {
+  white-space: nowrap;
+}
+
+.pratica-prog-bar {
+  flex: 1 1 180px;
+  height: 10px;
+  background: var(--papel);
+  border: 1.3px solid var(--tinta);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.pratica-prog-bar i {
+  display: block;
+  height: 100%;
+  background: var(--verde);
+  transition: width 0.25s ease;
+}
+
+.pratica-limpar {
+  background: none;
+  border: 0;
+  padding: 2px 6px;
+  font: 600 12px var(--mono);
+  color: var(--tinta-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pratica-limpar:hover {
+  color: var(--vermelho);
+}
+
+.pratica-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pratica-filtro {
+  font: 600 13.5px var(--texto);
+  padding: 7px 14px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--branco);
+  color: var(--tinta);
+  cursor: pointer;
+  transition: transform 0.1s, background 0.12s;
+}
+
+.pratica-filtro:hover {
+  background: #fff6d6;
+}
+
+.pratica-filtro[aria-pressed="true"] {
+  background: var(--tinta);
+  color: #fff;
+}
+
+/* Grade de cartões dos casos */
+.pratica-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.pratica-card {
+  appearance: none;
+  text-align: left;
+  font: inherit;
+  color: var(--tinta);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 var(--roxo);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.pratica-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--roxo);
+}
+
+.pratica-card.resolvido {
+  background: #fbfdf8;
+}
+
+.pratica-card-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pratica-num {
+  font: 600 12px var(--mono);
+  color: var(--roxo);
+  text-transform: uppercase;
+}
+
+.pratica-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.pratica-pill {
+  font: 600 11px var(--mono);
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border: 1.2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  white-space: nowrap;
+}
+
+.pratica-pill.area {
+  background: #efedfb;
+  color: var(--roxo);
+  border-color: var(--roxo);
+}
+
+.pratica-pill.dif {
+  background: var(--branco);
+  color: var(--tinta-2);
+  border-color: var(--borda);
+}
+
+.pratica-pill.status-ok {
+  background: #bfe3c6;
+  color: var(--tinta);
+}
+
+.pratica-pill.status-pend {
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+.pratica-card h3 {
+  font-size: 20px;
+  line-height: 1.2;
+  margin: 2px 0 0;
+  letter-spacing: -0.02em;
+}
+
+.pratica-card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--tinta-2);
+  flex: 1;
+}
+
+.pratica-card-rod {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 1px solid var(--linha);
+  font: 600 13px var(--mono);
+  color: var(--roxo);
+}
+
+/* Tela de investigação do caso aberto */
+.pratica-caso {
+  display: grid;
+  gap: 22px;
+}
+
+.pratica-caso-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pratica-bloco {
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 var(--roxo);
+  padding: 20px 22px;
+}
+
+.pratica-caso-cab {
+  display: grid;
+  gap: 10px;
+}
+
+.pratica-caso-cab h2 {
+  font-size: clamp(24px, 3.2vw, 32px);
+  margin: 0;
+  line-height: 1.15;
+}
+
+.pratica-cenario {
+  margin: 4px 0 0;
+  padding: 14px 16px;
+  background: var(--papel);
+  border: 1.3px solid var(--tinta);
+  border-left: 5px solid var(--roxo);
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--tinta);
+}
+
+.pratica-sec-tit {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.pratica-sec-tit h3 {
+  font-size: 20px;
+  margin: 0;
+}
+
+.pratica-sec-tit span {
+  font: 600 12.5px var(--mono);
+  color: var(--tinta-2);
+}
+
+/* Botões de investigação de pistas */
+.pratica-pistas-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pratica-pista-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font: 600 14.5px var(--texto);
+  color: var(--tinta);
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 var(--tinta);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.12s;
+}
+
+.pratica-pista-btn:hover:not(:disabled) {
+  background: #fff6d6;
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+.pratica-pista-btn:disabled {
+  background: var(--papel);
+  color: var(--tinta-2);
+  border-color: var(--borda);
+  box-shadow: none;
+  cursor: default;
+}
+
+.pratica-tipo-tag {
+  font: 600 10.5px var(--mono);
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1.2px solid var(--tinta);
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+.pratica-tipo-tag.cmd {
+  background: var(--tinta);
+  color: #f5f1e6;
+}
+
+.pratica-tipo-tag.medida {
+  background: #d6efd9;
+}
+
+.pratica-pista-btn:disabled .pratica-tipo-tag {
+  opacity: 0.7;
+}
+
+/* Diário de investigação */
+.pratica-diario {
+  margin-top: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.pratica-diario-vazio {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--borda);
+  border-radius: 8px;
+  color: var(--tinta-2);
+  font-size: 14.5px;
+  background: #fbf8f1;
+}
+
+.pratica-nota {
+  border: 1.3px solid var(--tinta);
+  border-radius: 9px;
+  background: #fbf8f1;
+  overflow: hidden;
+}
+
+.pratica-nota-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+  font-weight: 650;
+  font-size: 14.5px;
+}
+
+.pratica-nota-corpo {
+  padding: 12px 14px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tinta);
+}
+
+.pratica-nota-cmd {
+  margin: 0;
+  padding: 13px 15px;
+  background: #0c0c0c;
+  color: #e6e6e6;
+  font: 500 13px/1.48 var(--mono);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pratica-nota-medida {
+  margin: 0;
+  padding: 12px 14px;
+  background: #eef4e6;
+  color: var(--tinta);
+  font: 600 14.5px/1.5 var(--mono);
+}
+
+/* Opções de diagnóstico */
+.pratica-opcoes {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pratica-op {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 13px 15px;
+  font: 500 15.5px/1.45 var(--texto);
+  color: var(--tinta);
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.1s;
+}
+
+.pratica-op:hover {
+  background: #fff6d6;
+}
+
+.pratica-op-letra {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1.5px solid var(--tinta);
+  background: var(--papel);
+  display: grid;
+  place-items: center;
+  font: 700 13px var(--mono);
+  text-transform: uppercase;
+  flex: none;
+}
+
+.pratica-op.correta {
+  background: #d6efd9;
+  border-color: var(--verde);
+  box-shadow: 4px 4px 0 var(--verde);
+}
+
+.pratica-op.correta .pratica-op-letra {
+  background: var(--verde);
+  color: #fff;
+  border-color: var(--tinta);
+}
+
+.pratica-op.errada {
+  background: #f6d5cf;
+  border-color: var(--vermelho);
+}
+
+.pratica-op.errada .pratica-op-letra {
+  background: var(--vermelho);
+  color: #fff;
+  border-color: var(--tinta);
+}
+
+/* Feedback imediato */
+.pratica-feedback {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--tinta);
+  border-left-width: 6px;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+.pratica-feedback.ok {
+  background: #eaf7ec;
+  border-left-color: var(--verde);
+}
+
+.pratica-feedback.err {
+  background: #fdf0ed;
+  border-left-color: var(--vermelho);
+}
+
+.pratica-feedback strong {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.pratica-feedback p {
+  margin: 0;
+}
+
+/* Aulas relacionadas e rodapé do caso */
+.pratica-aulas {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linha);
+}
+
+.pratica-aulas-tit {
+  margin: 0 0 10px;
+  font: 600 12.5px var(--mono);
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.pratica-aulas-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pratica-aula-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--papel);
+  border: 1.3px solid var(--tinta);
+  border-radius: 999px;
+  font: 600 14px var(--texto);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.pratica-aula-link:hover {
+  background: var(--amarelo);
+}
+
+.pratica-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .pratica-bloco {
+    padding: 16px;
+    box-shadow: 4px 4px 0 var(--roxo);
+  }
+  .pratica-card {
+    box-shadow: 4px 4px 0 var(--roxo);
+  }
+}

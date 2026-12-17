@@ -1,0 +1,615 @@
+/* Simulador interativo de BIOS / UEFI e Checklist de pós-formatação */
+
+.bios-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 340px);
+  gap: 18px;
+  align-items: start;
+  margin: 26px 0 34px;
+}
+
+@media (max-width: 920px) {
+  .bios-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Janela principal da BIOS / UEFI */
+.bios-jan {
+  border: 1.5px solid var(--tinta);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 6px 6px 0 var(--roxo);
+  background: #14223b;
+  color: #e8eef8;
+  display: flex;
+  flex-direction: column;
+}
+
+.bios-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  background: #0d1729;
+  border-bottom: 1.5px solid #2b4269;
+  font: 600 13px var(--mono);
+  color: #cbd8ee;
+}
+
+.bios-topo .bios-marca {
+  color: var(--amarelo);
+  letter-spacing: 0.02em;
+}
+
+.bios-topo .bios-pendente {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(245, 200, 75, 0.16);
+  border: 1px solid var(--amarelo);
+  color: var(--amarelo);
+}
+
+.bios-topo .bios-pendente.ok {
+  background: rgba(63, 155, 90, 0.2);
+  border-color: #6fd18b;
+  color: #9ae6b4;
+}
+
+/* Abas da BIOS */
+.bios-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 8px 12px 0;
+  background: #101c33;
+  border-bottom: 2px solid #2b4269;
+}
+
+.bios-aba {
+  font: 600 13.5px var(--mono);
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: #a9bede;
+  cursor: pointer;
+}
+
+.bios-aba:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.bios-aba[aria-selected="true"] {
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+/* Área de conteúdo da aba */
+.bios-corpo {
+  padding: 18px 18px 16px;
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bios-aviso {
+  padding: 10px 12px;
+  border-radius: 6px;
+  font: 500 13.5px/1.45 var(--texto);
+  background: rgba(200, 66, 58, 0.22);
+  border: 1px solid #f07d75;
+  color: #ffd6d2;
+}
+
+.bios-aviso.info {
+  background: rgba(93, 169, 233, 0.16);
+  border-color: #68b0eb;
+  color: #d6ecff;
+}
+
+.bios-sec-tit {
+  margin: 0;
+  font: 600 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8fb1df;
+  border-bottom: 1px solid #263b5e;
+  padding-bottom: 6px;
+}
+
+.bios-dl {
+  display: grid;
+  grid-template-columns: minmax(130px, 190px) 1fr;
+  gap: 8px 14px;
+  margin: 0;
+  font: 500 13.5px var(--mono);
+}
+
+.bios-dl dt {
+  color: #93add4;
+}
+
+.bios-dl dd {
+  margin: 0;
+  color: #f3f7fd;
+}
+
+@media (max-width: 560px) {
+  .bios-dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .bios-dl dd {
+    margin-bottom: 8px;
+  }
+}
+
+/* Linhas de opção configurável */
+.bios-opcao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 12px 14px;
+  background: #1b2c4c;
+  border: 1px solid #2d4670;
+  border-radius: 8px;
+}
+
+.bios-opcao-txt strong {
+  display: block;
+  font: 600 14.5px var(--mono);
+  color: #ffffff;
+}
+
+.bios-opcao-txt small {
+  display: block;
+  margin-top: 3px;
+  font: 400 13px/1.4 var(--texto);
+  color: #b4c7e4;
+}
+
+.bios-opcao select {
+  width: auto;
+  min-width: 132px;
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 10px;
+  font: 600 13.5px var(--mono);
+  background: #0e1a2e;
+  color: var(--amarelo);
+  border: 1.5px solid #48679c;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.bios-toggle {
+  font: 600 13px var(--mono);
+  min-width: 118px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1.5px solid #48679c;
+  background: #0e1a2e;
+  color: #cbd8ee;
+  cursor: pointer;
+}
+
+.bios-toggle[aria-pressed="true"] {
+  background: #2b7a4b;
+  border-color: #6fd18b;
+  color: #ffffff;
+}
+
+.bios-toggle:hover {
+  border-color: var(--amarelo);
+}
+
+@media (max-width: 560px) {
+  .bios-opcao {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Lista de ordem de boot */
+.bios-ordem {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.bios-ordem li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #1b2c4c;
+  border: 1px solid #2d4670;
+  border-radius: 8px;
+  font: 600 13.5px var(--mono);
+}
+
+.bios-ordem li.primeiro {
+  border-color: var(--amarelo);
+  background: #21365c;
+}
+
+.bios-pos {
+  width: 30px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  background: #0d1729;
+  color: var(--amarelo);
+  font-size: 12.5px;
+  flex: none;
+}
+
+.bios-dev {
+  flex: 1;
+  color: #f3f7fd;
+}
+
+.bios-ord-btns {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.bios-ord-btn {
+  width: 32px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  font: 700 16px var(--mono);
+  border-radius: 5px;
+  border: 1.3px solid #4d6fa6;
+  background: #0e1a2e;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.bios-ord-btn:hover:not(:disabled) {
+  background: var(--amarelo);
+  border-color: var(--amarelo);
+  color: var(--tinta);
+}
+
+.bios-ord-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Rodapé de teclas da BIOS */
+.bios-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: #0d1729;
+  border-top: 1.5px solid #2b4269;
+}
+
+.bios-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bios-btn {
+  font: 600 13px var(--mono);
+  padding: 8px 13px;
+  border-radius: 6px;
+  border: 1.5px solid #48679c;
+  background: #1b2c4c;
+  color: #eef4fc;
+  cursor: pointer;
+}
+
+.bios-btn:hover {
+  border-color: var(--amarelo);
+}
+
+.bios-btn.primario {
+  background: var(--amarelo);
+  border-color: var(--amarelo);
+  color: var(--tinta);
+}
+
+.bios-btn.primario:hover {
+  background: #fad66a;
+}
+
+.bios-dica-tecla {
+  font: 500 12px var(--mono);
+  color: #8fb1df;
+}
+
+/* Painel lateral: resultado do boot + missões */
+.bios-lado {
+  display: grid;
+  gap: 16px;
+}
+
+.bios-card {
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 10px;
+  box-shadow: 6px 6px 0 var(--roxo);
+  padding: 14px 16px;
+}
+
+.bios-card h3 {
+  font-size: 16px;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bios-badge {
+  font: 600 11.5px var(--mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.2px solid var(--tinta);
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+.bios-badge.ok {
+  background: #bfe3c6;
+}
+
+/* Tela de resultado simulado do boot */
+.bios-tela-boot {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tinta);
+  font: 500 13.5px/1.45 var(--mono);
+  background: #141824;
+  color: #e8eef8;
+}
+
+.bios-tela-boot.ok {
+  background: #12291c;
+  border-color: var(--verde);
+  color: #dff7e6;
+}
+
+.bios-tela-boot.bsod {
+  background: #0d62b8;
+  border-color: #083d75;
+  color: #ffffff;
+}
+
+.bios-tela-boot.erro {
+  background: #2b1416;
+  border-color: var(--vermelho);
+  color: #ffd9d6;
+}
+
+.bios-tela-boot strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.bios-tela-det {
+  margin: 10px 0 0;
+  font: 400 14px/1.45 var(--texto);
+  color: var(--tinta-2);
+}
+
+.bios-aviso-salvar {
+  margin: 8px 0 0;
+  font: 600 12.5px var(--mono);
+  color: var(--roxo);
+}
+
+/* Missões práticas */
+.bios-prog {
+  height: 7px;
+  background: var(--papel);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.bios-prog i {
+  display: block;
+  height: 100%;
+  background: var(--verde);
+  transition: width 0.2s ease;
+}
+
+.bios-missoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.bios-missao {
+  padding: 9px 10px;
+  border: 1.2px solid var(--borda);
+  border-radius: 8px;
+  background: var(--papel);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.bios-missao.feita {
+  background: #e3f4e7;
+  border-color: var(--verde);
+}
+
+.bios-missao-top {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.bios-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 4px;
+  border: 1.5px solid var(--tinta);
+  background: var(--branco);
+  display: grid;
+  place-items: center;
+  font: 700 12px var(--mono);
+  color: #ffffff;
+}
+
+.bios-missao.feita .bios-check {
+  background: var(--verde);
+}
+
+.bios-missao details {
+  border: 0;
+  padding: 6px 0 0 26px;
+}
+
+.bios-missao summary {
+  font: 600 12.5px var(--mono);
+  color: var(--roxo);
+}
+
+.bios-missao details p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--tinta-2);
+}
+
+/* Checklist interativo de pós-formatação */
+.chk-card {
+  max-width: 720px;
+  margin: 22px 0 30px;
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 var(--roxo);
+  padding: 18px 20px;
+}
+
+.chk-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.chk-topo h3 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.chk-cont {
+  font: 600 13px var(--mono);
+  color: var(--roxo);
+}
+
+.chk-barra {
+  height: 9px;
+  background: var(--papel);
+  border: 1.2px solid var(--tinta);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.chk-barra i {
+  display: block;
+  height: 100%;
+  background: var(--verde);
+  transition: width 0.2s ease;
+}
+
+.chk-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.chk-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 12px;
+  border: 1.2px solid var(--borda);
+  border-radius: 8px;
+  background: var(--papel);
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.chk-item label:hover {
+  border-color: var(--tinta);
+}
+
+.chk-item.marcado label {
+  background: #e3f4e7;
+  border-color: var(--verde);
+}
+
+.chk-item.marcado .chk-tit {
+  text-decoration: line-through;
+  color: var(--tinta-2);
+}
+
+.chk-item input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin: 2px 0 0;
+  flex: none;
+  accent-color: var(--verde);
+  cursor: pointer;
+}
+
+.chk-tit {
+  display: block;
+  font-weight: 650;
+  color: var(--tinta);
+}
+
+.chk-desc {
+  display: block;
+  font-size: 13.5px;
+  color: var(--tinta-2);
+  margin-top: 2px;
+}
+
+.chk-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+  font-size: 13.5px;
+  color: var(--tinta-2);
+}

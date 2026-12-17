@@ -8,8 +8,8 @@
 
 <p align="center">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-português-f5c84b?style=flat-square">
-  <img alt="Seções" src="https://img.shields.io/badge/trilhas-5%20trilhas-23263a?style=flat-square">
-  <img alt="Aulas" src="https://img.shields.io/badge/aulas-34-23263a?style=flat-square">
+  <img alt="Seções" src="https://img.shields.io/badge/trilhas-6%20trilhas-23263a?style=flat-square">
+  <img alt="Aulas" src="https://img.shields.io/badge/aulas-39%20%2B%20prática-23263a?style=flat-square">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20construção-3f9b5a?style=flat-square">
 </p>
 
@@ -26,21 +26,23 @@
 
 ## Do que se trata
 
-Quem entra em suporte, assistência técnica ou faz o primeiro estágio de TI acaba ouvindo a mesma frase: "o computador não liga". Os vídeos mostram alguém resolvendo, mas quase nunca explicam por que aquele teste vem antes do outro.
+Quem está iniciando na TI logo esbarra na mesma situação: "o computador não liga", "a rede caiu", "precisa formatar sem perder nada". Os vídeos mostram alguém resolvendo, mas quase nunca explicam o porquê de cada passo.
 
-A Bancada é um site gratuito que ensina o caminho. Cada teste vira um passo, com o computador em 3D, o multímetro na mesa e o visor mostrando o que você leria de verdade. A eletrônica aparece só até onde ajuda a medir e a tirar uma conclusão.
+A Bancada é um site gratuito feito para ensinar na prática, como numa conversa com um amigo. Cada assunto junta teoria bem explicada, cenas em 3D para explorar, simuladores interativos (terminal Windows/Linux, BIOS/UEFI, VLAN, controladora Wi-Fi) e casos reais do dia a dia para treinar.
 
 ## O que tem no site
 
-O conteúdo é organizado em **cinco trilhas independentes**, cada uma na sua própria página, além do guia de peças e do glossário (que também aparece ao passar o mouse sobre termos técnicos nas aulas).
+O conteúdo é organizado em **seis trilhas independentes**, além da seção **Prática** (casos reais para investigar), do **Guia de peças**, do **Glossário** (com cartões estilo Wikipedia ao passar o mouse nas palavras) e da **busca global (`Ctrl+K`)**.
 
 | Trilha | O que você aprende |
 | --- | --- |
 | **Manutenção** | Computadores de mesa (fonte ATX pelo conector de 24 pinos, tela preta, bipes, UEFI/Legacy, MBR/GPT, tela azul) e notebooks (diagnóstico guiado, carregador, DC jack e botão power medindo na placa) |
-| **Rede e infraestrutura** | Equipamentos em página corrida com índice (switch, roteador, access point em 3D, patch panel, nobreak com calculadora de VA/W, rack e servidor), escritório em 3D, crimpagem em T568A com alicate de passagem, VLANs e planejamento |
+| **Rede e infraestrutura** | Equipamentos em página corrida com índice (switch, roteador, access point em 3D, patch panel, nobreak com calculadora de VA/W, rack e servidor), escritório em 3D, crimpagem em T568A com alicate de passagem, VLANs, andar de empresa em 3D, controladora Wi-Fi e planejamento |
 | **Comandos e Linux** | Prompt do Windows (`cmd`) e Linux (`bash`), com laboratório interativo no navegador para digitar comandos e cumprir missões |
+| **Formatação, Sistema e Backup** | Pendrive bootável (Rufus e Ventoy), partições, simulador clicável de BIOS/UEFI, backup sem esquecer nada, clonagem de disco e checklist de pós-formatação |
 | **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e o guia de peças por assunto com variações em escala |
 | **Eletrônica para o diagnóstico** | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo, com escalas e bornes |
+| **Prática** | Casos reais do dia a dia para investigar pistas, rodar diagnósticos e escolher a solução certa |
 
 <p align="center">
   <img src="docs/aula-fonte.png" alt="Aula animada medindo os 12 V da fonte ATX" width="49%">

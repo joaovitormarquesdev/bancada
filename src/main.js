@@ -8,9 +8,24 @@ import { montarCmd, cmdHTML } from './cmd.js';
 import { DETALHE } from './pecasDetalhe.js';
 import { montarAbas, montarNobreak, montarVlan, montarPlanejar } from './redeUI.js';
 import { montarGlossario, montarApoie, carregarIssues } from './apoio.js';
+import { montarGlossarioInline, anotarElemento } from './glossarioInline.js';
+import { montarTerminais } from './terminal.js';
+import comandosHTML from './paginas/comandos.html?raw';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// injeta as páginas da trilha Comandos e Linux antes de montar módulos e rotas
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML);
+
+// Trilhas separadas, cada uma com sua própria página
+const TRILHAS = [
+  { id: 'manutencao', rota: 'trilha-manutencao', tag: 'Na bancada', titulo: 'Manutenção', resumo: 'PC que não liga, tela preta, bipes, notebook sem imagem, carregador, DC jack e botão power na ordem certa.', listas: ['lista-desk', 'lista-note'] },
+  { id: 'rede', rota: 'trilha-rede', tag: 'Infraestrutura', titulo: 'Rede e infraestrutura', resumo: 'Switch, roteador, access point em 3D, patch panel, nobreak, rack, escritório em 3D, crimpagem e VLANs.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
+  { id: 'comandos', rota: 'trilha-comandos', tag: 'Terminal ao vivo', titulo: 'Comandos e Linux', resumo: 'Prompt do Windows (cmd) e Linux (bash) com laboratório interativo para digitar comandos e cumprir missões.', listas: ['lista-cmd'] },
+  { id: 'bancada', rota: 'trilha-bancada', tag: 'Comece aqui', titulo: 'Começando na bancada', resumo: 'Kit mínimo de ferramentas, cuidados com energia estática e o guia visual de peças do dia a dia.', listas: ['lista-base'] },
+  { id: 'eletronica', rota: 'trilha-eletronica', tag: 'Fundamentos', titulo: 'Eletrônica para o diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
+];
 
 // Módulos da página inicial: [rota, rótulo, título, resumo]. As animadas levam o selo de passo a passo.
 const MODULOS = {
@@ -66,6 +81,11 @@ const MODULOS = {
     ['note-4', 'Liga, mas não dá imagem', 'Monitor externo, luz de fundo e memória.'],
     ['note-5', 'O Windows não carrega', 'Disco na BIOS, modo de boot, tela azul e temperatura.'],
   ],
+  'lista-cmd': [
+    ['cmd-1', 'Comandos essenciais do Windows', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
+    ['linux-1', 'Primeiros passos no Linux', 'Pastas do sistema, comandos de arquivos, permissões, sudo, apt e rede no terminal do Linux Mint.'],
+    ['lab-terminal', 'Laboratório livre de terminal', 'Prompt do Windows e bash do Linux lado a lado para praticar e comparar comandos sem medo.'],
+  ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
 // Vídeos de outros canais. Títulos e canais conferidos no YouTube.
@@ -114,12 +134,33 @@ function marcarLida(n) {
   lidas.push(n);
   try { localStorage.setItem('bancada-lidas', JSON.stringify(lidas)); } catch { /* sem armazenamento */ }
 }
+function resumoTrilha(t) {
+  const rotas = t.listas.flatMap(id => (MODULOS[id] || []).filter(([r, , , , breve]) => r && !breve).map(([r]) => r));
+  const feitas = rotas.filter(r => lidas.includes(r)).length;
+  return { total: rotas.length, feitas, pct: rotas.length ? Math.round((feitas / rotas.length) * 100) : 0 };
+}
 function desenharLista() {
   for (const [id, itens] of Object.entries(MODULOS)) {
     const ol = document.getElementById(id); if (!ol) continue;
     ol.innerHTML = itens.map(([r, tit, txt, anim, breve]) => breve
       ? `<li class="breve"><span class="item"><span class="tit">${tit}</span><span class="txt">${txt}</span><span class="tag">em breve</span></span></li>`
       : `<li><a href="#${r}"><span class="tit">${tit}</span><span class="txt">${txt}</span>${anim ? '<span class="tag">animada</span>' : ''}${lidas.includes(r) ? '<span class="tag lida">lida</span>' : ''}</a></li>`).join('');
+  }
+  const cardsHTML = TRILHAS.map((t, idx) => {
+    const r = resumoTrilha(t);
+    return `<a class="trilha-card" href="#${t.rota}">
+      <div class="tc-topo"><span class="tc-num">${idx + 1}</span><span class="tc-tag">${esc(t.tag)}</span></div>
+      <h3>${esc(t.titulo)}</h3>
+      <p>${esc(t.resumo)}</p>
+      <div class="tc-barra" aria-hidden="true"><i style="width:${r.pct}%"></i></div>
+      <div class="tc-rod"><span>${r.total} ${r.total === 1 ? 'aula' : 'aulas'}${r.feitas ? ` · ${r.feitas} ${r.feitas === 1 ? 'lida' : 'lidas'}` : ''}</span><b>Abrir trilha →</b></div>
+    </a>`;
+  }).join('');
+  $$('[data-trilhas]').forEach(el => { el.innerHTML = cardsHTML; });
+  for (const t of TRILHAS) {
+    const prog = $(`[data-prog="${t.id}"]`); if (!prog) continue;
+    const r = resumoTrilha(t);
+    prog.innerHTML = `<span>${r.feitas} de ${r.total} aulas lidas</span><div class="tp-bar" aria-hidden="true"><i style="width:${r.pct}%"></i></div><span>${r.pct}%</span>`;
   }
 }
 
@@ -174,14 +215,18 @@ const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed'
 
 // ---------- destaque da página inicial ----------
 {
-  const b = registrar('c-hero', 'cenaNotebook');
-  b.atualizar({ tampa: 'aberta', tela: 'windows', led: true, carregador: true });
+  let home = null;
+  const b = registrar('c-hero', async cena => {
+    const { montarBancadaHome } = await import('./three/bancadaHome.js');
+    home = montarBancadaHome(cena);
+  });
+  b.aoDesligar = () => { home?.destruir(); home = null; };
   $('[data-bays="hero"]').innerHTML =
-    bay(1, 'Carregador', 'ok', grande('19,6', 'V') + '<div class="sub">etiqueta: 19 V ⎓ 3,42 A</div>') +
-    bay(2, 'Notebook', 'ligado', dl([['LED', 'aceso'], ['Tela', 'imagem ok'], ['Sistema', 'Windows carregou']])) +
-    bay(3, 'Roteiro', '15 perguntas', dl([['Começa', 'sinal de vida?'], ['Termina', 'qual peça testar']])) +
-    bay(4, 'Ordem', '', '<ul class="passos"><li class="feito">Tomada e cabo</li><li class="feito">Carregador</li><li class="feito">Bateria e conector</li><li>Imagem e memória</li><li>Disco e boot</li></ul>');
-  status($('[data-cena="c-hero"]'), 'Ligado');
+    bay(1, 'Mini rack 10"', '5U', dl([['Switch', '8 portas · LEDs ativos'], ['Patch', '12 portas + servidor'], ['Trilha', '<a href="#trilha-rede">Rede e infra →</a>']])) +
+    bay(2, 'ThinkPad T490', 'Linux Mint', dl([['Terminal', 'bash + cmd no site'], ['Tela', 'neofetch e comandos'], ['Trilha', '<a href="#trilha-comandos">Comandos e Linux →</a>']])) +
+    bay(3, 'Monitor', 'SSH · sw-01', dl([['VLANs', '10 ADM · 20 Visitantes'], ['Testes', 'ping, ipconfig, ip a'], ['Lab', '<a href="#lab-terminal">Abrir terminal →</a>']])) +
+    bay(4, 'Na mesa', 'bancada', dl([['Rede', '<a href="#infra-6">Crimpador de passagem</a>'], ['Medidas', '<a href="#aula-5">Multímetro 12,04 V</a>'], ['Hardware', '<a href="#trilha-manutencao">Manutenção →</a>']]));
+  status($('[data-cena="c-hero"]'), 'Rede no ar');
 }
 
 // ---------- Aula 1 ----------
@@ -563,6 +608,7 @@ for (const host of $$('[data-animada]')) {
     fig.hidden = !(p.fig || cmdId);
     fig.innerHTML = p.fig ? `<figure class="il">${(FIG[p.fig] || PECAS.find(x => x.id === p.fig) || { svg: () => '' }).svg()}</figure>` : cmdId ? `<figure class="cmd">${cmdHTML(cmdId)}</figure>` : '';
     q('.passo-x').textContent = mod.textoDe(p, cenario);
+    anotarElemento(q('.passo-x'), new Set());
     const at = q('.atencao'); at.hidden = !p.atencao; at.textContent = p.atencao || '';
     q('.pp-corpo').scrollTop = 0;
     q('[data-a="ant"]').disabled = i === 0;
@@ -618,53 +664,61 @@ montarGlossario();
 montarApoie();
 montarIlustracoes();
 montarCmd();
+montarTerminais();
+montarGlossarioInline();
 
-// cada módulo pertence a uma seção da página inicial: Manutenções ou Guias
+// cada módulo pertence a uma trilha com página própria
 const SECAO_MOD = {
-  'lista-desk': ['manutencoes', 'Manutenções', 'Computadores de mesa'], 'lista-note': ['manutencoes', 'Manutenções', 'Notebooks'],
-  'lista-base': ['guias', 'Guias', 'Começando na bancada'], 'lista-aulas': ['guias', 'Guias', 'Eletrônica'],
-  'lista-infra-eq': ['guias', 'Guias', 'Rede, os equipamentos'], 'lista-infra-junta': ['guias', 'Guias', 'Rede, juntando tudo'], 'lista-infra-real': ['guias', 'Guias', 'Rede na empresa'],
+  'lista-desk': ['trilha-manutencao', 'Manutenção', 'Computadores de mesa'],
+  'lista-note': ['trilha-manutencao', 'Manutenção', 'Notebooks'],
+  'lista-base': ['trilha-bancada', 'Começando na bancada', 'Ferramentas e peças'],
+  'lista-aulas': ['trilha-eletronica', 'Eletrônica', 'Do zero ao multímetro'],
+  'lista-infra-eq': ['trilha-rede', 'Rede e infraestrutura', 'Os equipamentos'],
+  'lista-infra-junta': ['trilha-rede', 'Rede e infraestrutura', 'Juntando tudo'],
+  'lista-infra-real': ['trilha-rede', 'Rede e infraestrutura', 'Na empresa'],
+  'lista-cmd': ['trilha-comandos', 'Comandos e Linux', 'Terminal na prática'],
 };
-// cabeçalho "Seção, módulo, aula N de M" e os links de volta de cada aula
-for (const [id, [ancora, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {
+// cabeçalho "Trilha, módulo, aula N de M" e os links de volta de cada aula
+for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {
   const art = r && $(`[data-rota="${r}"]`);
   if (!art) return;
   const el = $('.onde', art);
   if (el) el.textContent = `${secao}, ${nome}, aula ${n + 1} de ${itens.length}${anim ? ', animada' : ''}`;
-  $$('a[href="#aulas"]', art).forEach(a => { a.href = '#' + ancora; a.textContent = a.textContent.replace('a trilha', secao === 'Guias' ? 'os guias' : 'as manutenções'); });
+  $$('a[href="#aulas"]', art).forEach(a => { a.href = '#' + trilhaRota; a.textContent = `Voltar para ${secao}`; });
 });
-// rodapé com a aula anterior e a próxima, na ordem da página inicial, para as aulas marcadas com data-auto
+// rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-desk', 'lista-note', 'lista-base', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-aulas'];
-  const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, ancora: SECAO_MOD[id][0] })));
+  const ordem = ['lista-desk', 'lista-note', 'lista-base', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-aulas'];
+  const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula[data-auto]`); if (!el) return;
     const ant = aulas[i - 1], prox = aulas[i + 1];
-    const mesma = x => x && x.ancora === a.ancora;
+    const mesma = x => x && x.trilha === a.trilha;
     el.innerHTML = (mesma(ant) ? `<a href="#${ant.r}">Anterior: ${esc(ant.tit)}</a>` : '<span></span>') +
-      (mesma(prox) ? `<a class="bt" href="#${prox.r}">Próxima: ${esc(prox.tit)}</a>` : `<a class="bt" href="#${a.ancora}">Voltar para ${a.ancora === 'guias' ? 'os guias' : 'as manutenções'}</a>`);
+      (mesma(prox) ? `<a class="bt" href="#${prox.r}">Próxima: ${esc(prox.tit)}</a>` : `<a class="bt" href="#${a.trilha}">Voltar para ${esc(a.secao)}</a>`);
   });
 }
 
 // ---------- rotas ----------
+const ALIAS_ROTA = { manutencoes: 'trilha-manutencao', guias: 'trilhas', aulas: 'trilhas' };
 function rota() {
   let h = location.hash.slice(1);
   if (h === '') h = 'inicio';
-  const ancoraHome = ['aulas', 'manutencoes', 'guias'].includes(h);
+  if (ALIAS_ROTA[h]) h = ALIAS_ROTA[h];
   const ehPeca = h.startsWith('peca-') && montarDetalhe($('[data-rota="peca"]'), h.slice(5), DETALHE);
-  const alvo = $(`[data-rota="${ancoraHome ? 'inicio' : ehPeca ? 'peca' : h}"]`);
+  const alvo = $(`[data-rota="${ehPeca ? 'peca' : h}"]`);
   if (!alvo) { if (!document.getElementById(h)) location.hash = '#inicio'; return; }
   const mudou = alvo.hidden || ehPeca;
   $$('[data-rota]').forEach(s => { s.hidden = s !== alvo; });
-  const atual = h === 'pecas' || ehPeca ? 'pecas' : ROTAS_MOD[h] ? (SECAO_MOD[ROTAS_MOD[h]] || ['guias'])[0] : ancoraHome ? (h === 'aulas' ? 'manutencoes' : h) : h;
+  const atual = h === 'pecas' || ehPeca ? 'pecas' : (h === 'trilhas' || h.startsWith('trilha-') || ROTAS_MOD[h]) ? 'trilhas' : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (ROTAS_MOD[h]) marcarLida(h);
   if (h === 'apoie') carregarIssues();
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }
-  if (ancoraHome) $('#' + (h === 'aulas' ? 'manutencoes' : h)).scrollIntoView(); else window.scrollTo(0, 0);
-  if (h !== 'inicio' && !ancoraHome) $('#conteudo').focus({ preventScroll: true });
-  document.title = h === 'inicio' || ancoraHome ? 'Bancada: introdução à TI prática para o dia a dia' : (alvo.querySelector('h1')?.textContent || 'Bancada') + ' | Bancada';
+  window.scrollTo(0, 0);
+  if (h !== 'inicio') $('#conteudo').focus({ preventScroll: true });
+  document.title = h === 'inicio' ? 'Bancada: introdução à TI prática para o dia a dia' : (alvo.querySelector('h1')?.textContent || 'Bancada') + ' | Bancada';
 }
 window.addEventListener('hashchange', rota);
 rota();

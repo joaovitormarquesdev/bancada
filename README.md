@@ -8,8 +8,8 @@
 
 <p align="center">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-português-f5c84b?style=flat-square">
-  <img alt="Seções" src="https://img.shields.io/badge/seções-manutenções%20e%20guias-23263a?style=flat-square">
-  <img alt="Aulas" src="https://img.shields.io/badge/aulas-31-23263a?style=flat-square">
+  <img alt="Seções" src="https://img.shields.io/badge/trilhas-5%20trilhas-23263a?style=flat-square">
+  <img alt="Aulas" src="https://img.shields.io/badge/aulas-34-23263a?style=flat-square">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20construção-3f9b5a?style=flat-square">
 </p>
 
@@ -32,15 +32,15 @@ A Bancada é um site gratuito que ensina o caminho. Cada teste vira um passo, co
 
 ## O que tem no site
 
-O site tem duas seções. Manutenções parte do defeito na sua frente e mostra a ordem dos testes. Guias explica o que você precisa saber para as manutenções darem certo.
+O conteúdo é organizado em **cinco trilhas independentes**, cada uma na sua própria página, além do guia de peças e do glossário (que também aparece ao passar o mouse sobre termos técnicos nas aulas).
 
-| Seção | Assunto | O que você aprende |
-| --- | --- | --- |
-| Manutenções | **Computadores de mesa** | Testar a fonte pelo conector de 24 pinos, tela preta, bipes, UEFI e Legacy, discos MBR e GPT, tela azul e PC que desliga sozinho |
-| Manutenções | **Notebooks** | Roteiro de diagnóstico, carregador, entrada de energia e botão power, medindo na placa |
-| Guias | **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e o guia de peças por assunto (energia, placa-mãe, memória e discos, sistema, vídeo e rede), com as variações de cada peça |
-| Guias | **Rede e infraestrutura** | Em três partes. Os equipamentos, um por página (switch, roteador, access point em 3D, patch panel, nobreak com VA, W e fator de potência, rack e servidor), cada um com como funciona, tipos, dúvidas e uso na empresa. Depois tudo junto no escritório em 3D, a crimpagem em T568A e os testes no prompt. Por fim a empresa: VLANs com uma tela de switch para configurar e o planejamento de uma rede |
-| Guias | **Eletrônica para o diagnóstico** | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo, com escalas e bornes |
+| Trilha | O que você aprende |
+| --- | --- |
+| **Manutenção** | Computadores de mesa (fonte ATX pelo conector de 24 pinos, tela preta, bipes, UEFI/Legacy, MBR/GPT, tela azul) e notebooks (diagnóstico guiado, carregador, DC jack e botão power medindo na placa) |
+| **Rede e infraestrutura** | Equipamentos em página corrida com índice (switch, roteador, access point em 3D, patch panel, nobreak com calculadora de VA/W, rack e servidor), escritório em 3D, crimpagem em T568A com alicate de passagem, VLANs e planejamento |
+| **Comandos e Linux** | Prompt do Windows (`cmd`) e Linux (`bash`), com laboratório interativo no navegador para digitar comandos e cumprir missões |
+| **Começando na bancada** | O kit de ferramentas, os cuidados antes de abrir e o guia de peças por assunto com variações em escala |
+| **Eletrônica para o diagnóstico** | Tensão, corrente, Lei de Ohm, LED e o multímetro amarelo, com escalas e bornes |
 
 <p align="center">
   <img src="docs/aula-fonte.png" alt="Aula animada medindo os 12 V da fonte ATX" width="49%">

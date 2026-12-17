@@ -1,0 +1,506 @@
+/* Laboratório interativo de terminal (Windows cmd e Linux bash) */
+
+.term-modulo {
+  margin: 26px 0 34px;
+}
+
+.term-seletor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.term-seletor .seg {
+  border: 1.5px solid var(--tinta);
+}
+
+.term-seletor .term-nota-sel {
+  font: 500 13px var(--mono);
+  color: var(--tinta-2);
+}
+
+.term-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.term-wrap.com-roteiro {
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 340px);
+}
+
+.term-wrap.lado-a-lado {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .term-wrap.com-roteiro,
+  .term-wrap.lado-a-lado {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Janela do terminal */
+.term-jan {
+  border: 1.5px solid var(--tinta);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 6px 6px 0 var(--roxo);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.term-jan.term-cmd {
+  background: #0c0c0c;
+}
+
+.term-jan.term-bash {
+  background: #191d24;
+}
+
+/* Barra superior */
+.term-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1.5px solid var(--tinta);
+  font: 600 13px var(--texto);
+}
+
+.term-cmd .term-bar {
+  background: #f2efe8;
+  color: var(--tinta);
+}
+
+.term-bash .term-bar {
+  background: #272c35;
+  color: #edf2f7;
+  border-bottom-color: #111419;
+}
+
+.term-tit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.term-ico {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 18px;
+  border-radius: 3px;
+  font: 700 10px var(--mono);
+  letter-spacing: -0.02em;
+}
+
+.term-cmd .term-ico {
+  background: #0c0c0c;
+  color: #f5f1e6;
+  border: 1px solid var(--tinta);
+}
+
+.term-bash .term-ico {
+  background: #5cb860;
+  color: #102013;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  font-size: 0;
+}
+
+.term-acoes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.term-btn {
+  font: 600 12px var(--mono);
+  padding: 4px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+  border: 1.2px solid;
+  line-height: 1.2;
+}
+
+.term-cmd .term-btn {
+  background: var(--branco);
+  color: var(--tinta);
+  border-color: var(--tinta);
+}
+
+.term-cmd .term-btn:hover {
+  background: var(--amarelo);
+}
+
+.term-bash .term-btn {
+  background: #353c48;
+  color: #edf2f7;
+  border-color: #535d6e;
+}
+
+.term-bash .term-btn:hover {
+  background: #475060;
+}
+
+/* Corpo rolável */
+.term-corpo {
+  padding: 14px 16px 16px;
+  height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  cursor: text;
+  font: 500 13.5px/1.5 'Cascadia Mono', Consolas, var(--mono);
+}
+
+.term-cmd .term-corpo {
+  background: #0c0c0c;
+  color: #d8d8d8;
+}
+
+.term-bash .term-corpo {
+  background: #191d24;
+  color: #e6ebf1;
+}
+
+.term-saida {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.term-boas {
+  color: #9ca3af;
+  margin-bottom: 6px;
+  white-space: pre-wrap;
+}
+
+.term-bloco {
+  margin: 0;
+}
+
+.term-linha-cmd {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.term-res {
+  margin: 2px 0 0;
+  padding: 0;
+  background: none !important;
+  color: inherit !important;
+  font: inherit !important;
+  border-radius: 0 !important;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.term-res.erro {
+  color: #f89b94 !important;
+}
+
+.term-res.sug {
+  color: #f5c84b !important;
+}
+
+/* Prompt + input real */
+.term-linha-in {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.term-pr {
+  flex: none;
+  user-select: none;
+  white-space: pre;
+}
+
+.term-cmd .term-pr {
+  color: #d8d8d8;
+}
+
+.term-bash .term-pr {
+  font-weight: 600;
+}
+
+.term-pr-usr {
+  color: #7ee081;
+}
+
+.term-pr-sep {
+  color: #cbd5e1;
+}
+
+.term-pr-dir {
+  color: #7cb7ff;
+}
+
+.term-in-cmd {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.term-in {
+  flex: 1 1 80px;
+  min-width: 60px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  caret-color: #f5c84b;
+  outline: none;
+}
+
+.term-in:focus-visible {
+  outline: none;
+}
+
+.term-jan:focus-within {
+  box-shadow: 6px 6px 0 var(--tinta);
+}
+
+/* Barra de comandos rápidos */
+.term-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.term-cmd .term-atalhos {
+  background: #171717;
+}
+
+.term-bash .term-atalhos {
+  background: #212630;
+}
+
+.term-atalhos-lbl {
+  font: 600 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #9ca3af;
+  margin-right: 4px;
+}
+
+.term-chip {
+  font: 500 12px var(--mono);
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid #4b5563;
+  background: #262b34;
+  color: #f3f4f6;
+  cursor: pointer;
+  line-height: 1.25;
+}
+
+.term-chip:hover {
+  background: var(--roxo);
+  border-color: #8c88eb;
+  color: #ffffff;
+}
+
+.term-dica-teclado {
+  padding: 6px 12px 8px;
+  font: 500 11.5px var(--mono);
+  color: #9ca3af;
+  background: rgba(0, 0, 0, 0.25);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Painel lateral de missões */
+.term-missoes {
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 10px;
+  box-shadow: 6px 6px 0 var(--roxo);
+  padding: 14px 16px 16px;
+}
+
+.term-m-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.term-m-topo h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.term-m-cont {
+  flex: none;
+  font: 600 12px var(--mono);
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.3px solid var(--tinta);
+  background: var(--amarelo);
+  white-space: nowrap;
+}
+
+.term-m-cont.completo {
+  background: #bfe3c6;
+}
+
+.term-m-barra {
+  height: 8px;
+  background: var(--papel);
+  border: 1.3px solid var(--tinta);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.term-m-barra i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--verde);
+  transition: width 0.25s ease;
+}
+
+.term-m-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.term-m-item {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 4px 10px;
+  align-items: start;
+  padding: 9px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--papel);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.term-m-item.feita {
+  background: #e3f4e6;
+  border-color: var(--verde);
+}
+
+.term-m-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tinta);
+  background: var(--branco);
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+  font: 700 12px var(--mono);
+  color: transparent;
+}
+
+.term-m-item.feita .term-m-check {
+  background: var(--verde);
+  color: #ffffff;
+}
+
+.term-m-txt {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.term-m-item.feita .term-m-txt {
+  text-decoration: line-through;
+  color: #2c5b37;
+}
+
+.term-m-dica {
+  grid-column: 2;
+  border: 0 !important;
+  padding: 2px 0 0 !important;
+  margin: 0;
+  font-size: 13px;
+}
+
+.term-m-dica summary {
+  font: 600 12px var(--mono);
+  color: var(--roxo);
+  cursor: pointer;
+}
+
+.term-m-dica-corpo {
+  margin-top: 6px;
+  padding: 7px 9px;
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+}
+
+.term-m-dica-corpo code {
+  display: inline-block;
+  font: 600 12.5px var(--mono);
+  background: #23263a;
+  color: #f5c84b;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.term-m-dica-corpo p {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+
+.term-parabens {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tinta);
+  background: #bfe3c6;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+@media (max-width: 640px) {
+  .term-corpo {
+    height: 310px;
+    padding: 12px;
+    font-size: 12.5px;
+  }
+
+  .term-jan,
+  .term-missoes {
+    box-shadow: 4px 4px 0 var(--roxo);
+  }
+
+  .term-dica-teclado {
+    display: none;
+  }
+}

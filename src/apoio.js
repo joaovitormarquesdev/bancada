@@ -1,37 +1,87 @@
-// Página Apoie (issues do GitHub, compartilhar, Pix) e o glossário com busca.
+// Página Apoie (issues do GitHub, compartilhar, Pix) e o glossário com busca, categorias e ilustrações.
 import { TERMOS, CATEGORIAS } from './glossario.js';
+import { FIG, PECAS } from './ilustra.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const REPO = 'joaovitormarquesdev/bancada';
 // Preencha com a chave Pix para mostrar o bloco de apoio financeiro. Vazio, o bloco fica escondido.
 const PIX = '';
+const PECAS_MAP = new Map(PECAS.map(p => [p.id, p]));
 
 // sem acento e minúsculo, para a busca achar "potencia" em "potência"
 export const normalizar = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+function svgDe(figKey) {
+  if (!figKey) return '';
+  const item = FIG[figKey] || PECAS_MAP.get(figKey);
+  return item?.svg ? item.svg() : '';
+}
+
 export function montarGlossario() {
   const lista = $('#glo-lista'); if (!lista) return;
   const cats = $('.glo-cats'); let cat = '';
-  cats.innerHTML = [['', 'Todos'], ...Object.entries(CATEGORIAS)].map(([k, n]) => `<button type="button" class="bt claro peq" data-cat="${k}" aria-pressed="${k === ''}">${n}</button>`).join('');
+  const campo = $('#glo-q');
+  cats.innerHTML = [['', 'Todos'], ...Object.entries(CATEGORIAS)].map(([k, n]) =>
+    `<button type="button" class="bt claro peq" data-cat="${k}" aria-pressed="${k === ''}">${n}</button>`).join('');
+
   const ordem = [...TERMOS].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+
+  // barra A–Z para pular direto para uma letra
+  let letrasBar = $('#glo-letras');
+  if (!letrasBar) {
+    letrasBar = document.createElement('nav');
+    letrasBar.id = 'glo-letras';
+    letrasBar.className = 'glo-letras';
+    letrasBar.setAttribute('aria-label', 'Ir para a letra');
+    $('#glo-cont')?.after(letrasBar);
+  }
+
   const desenhar = () => {
-    const q = normalizar($('#glo-q').value.trim());
-    const vis = ordem.filter(([t, c, d]) => (!cat || c === cat) && (!q || normalizar(t + ' ' + d).includes(q)));
+    const q = normalizar(campo.value.trim());
+    const vis = ordem.filter(([t, c, d, , , aliases]) => {
+      if (cat && c !== cat) return false;
+      if (!q) return true;
+      const texto = t + ' ' + d + ' ' + (aliases ? aliases.join(' ') : '');
+      return normalizar(texto).includes(q);
+    });
+
+    const letrasDisp = [...new Set(vis.map(([t]) => normalizar(t[0]).toUpperCase()))];
+    letrasBar.innerHTML = letrasDisp.map(l => `<button type="button" data-letra="${l}">${l}</button>`).join('');
+    letrasBar.hidden = letrasDisp.length < 2;
+
     let letra = '';
-    lista.innerHTML = vis.map(([t, c, d, r]) => {
-      const l = normalizar(t[0]).toUpperCase(), cab = l !== letra ? `<div class="glo-letra" aria-hidden="true">${(letra = l)}</div>` : '';
-      return `${cab}<div class="glo-item"><dt>${esc(t)} <span class="glo-cat">${CATEGORIAS[c]}</span></dt><dd>${esc(d)}${r ? ` <a href="#${r}">Ver na aula</a>` : ''}</dd></div>`;
+    lista.innerHTML = vis.map(([t, c, d, r, fig]) => {
+      const l = normalizar(t[0]).toUpperCase();
+      const cab = l !== letra ? `<div class="glo-letra" id="glo-L-${l}" role="presentation">${(letra = l)}</div>` : '';
+      const svg = svgDe(fig);
+      return `${cab}<div class="glo-item${svg ? ' com-fig' : ''}">${svg ? `<div class="glo-fig" aria-hidden="true">${svg}</div>` : ''}<dt>${esc(t)} <span class="glo-cat">${esc(CATEGORIAS[c])}</span></dt><dd>${esc(d)}${r ? ` <a href="#${esc(r)}">Ver na aula →</a>` : ''}</dd></div>`;
     }).join('');
-    $('#glo-cont').textContent = vis.length ? `${vis.length} ${vis.length === 1 ? 'termo' : 'termos'}` : 'Nenhum termo encontrado. Tente outra palavra ou escolha "Todos".';
+    $('#glo-cont').textContent = vis.length
+      ? `${vis.length} ${vis.length === 1 ? 'termo' : 'termos'}${q || cat ? ' encontrados' : ''}`
+      : 'Nenhum termo encontrado. Tente outra palavra ou escolha "Todos".';
   };
+
   cats.addEventListener('click', e => {
     const b = e.target.closest('[data-cat]'); if (!b) return;
     cat = b.dataset.cat;
     cats.querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     desenhar();
   });
-  $('#glo-q').addEventListener('input', desenhar);
+  letrasBar.addEventListener('click', e => {
+    const b = e.target.closest('[data-letra]'); if (!b) return;
+    document.getElementById('glo-L-' + b.dataset.letra)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+  campo.addEventListener('input', desenhar);
+
+  // permite abrir o glossário já filtrado a partir do cartão flutuante no texto
+  window.addEventListener('bancada:glo-buscar', e => {
+    cat = '';
+    cats.querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cat === '')));
+    campo.value = e.detail || '';
+    desenhar();
+  });
+
   desenhar();
 }
 

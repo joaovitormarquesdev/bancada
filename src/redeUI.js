@@ -6,35 +6,58 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const num = (v, casas = 0) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: casas, minimumFractionDigits: casas });
 
-// ---------- abas ----------
-// <div data-abas> com <section data-aba="Nome"> dentro. Monta a lista de abas acessível (setas mudam de aba).
+// ---------- página corrida com índice ----------
+// <div data-abas> com <section data-aba="Nome"> dentro. As partes ficam todas visíveis, uma depois da outra,
+// com um título de seção e um índice fixo ao lado que acompanha a rolagem.
+const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export function montarAbas() {
-  $$('[data-abas]').forEach((host, h) => {
+  $$('[data-abas]').forEach(host => {
+    const art = host.closest('[data-rota]');
+    const base = art ? art.dataset.rota : 'pag';
     const secoes = $$(':scope > section[data-aba]', host);
-    const lista = document.createElement('div');
-    lista.className = 'abas'; lista.setAttribute('role', 'tablist'); lista.setAttribute('aria-label', 'Partes da aula');
+    host.classList.add('corrida');
+    const corpo = document.createElement('div');
+    corpo.className = 'corrida-corpo';
+    const itens = [];
     secoes.forEach((sec, i) => {
-      const id = `aba-${h}-${i}`;
-      sec.id = id + '-p'; sec.setAttribute('role', 'tabpanel'); sec.setAttribute('aria-labelledby', id); sec.tabIndex = 0;
-      const b = document.createElement('button');
-      b.type = 'button'; b.id = id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', sec.id); b.textContent = sec.dataset.aba;
-      lista.append(b);
+      const nome = sec.dataset.aba.replace(/ e 3D$/, '');
+      sec.id = `${base}--${slug(nome)}`;
+      sec.className = 'parte-sec';
+      sec.setAttribute('aria-labelledby', sec.id + '-t');
+      const txt = $('.txt', sec) || sec;
+      // os títulos de dentro descem um nível; o da seção vira o h2
+      const subs = $$(':scope > .txt > h2, :scope > h2', sec).map((h, k) => {
+        const h3 = document.createElement('h3');
+        h3.className = 'sub-tit'; h3.innerHTML = h.innerHTML; h3.id = `${sec.id}-${k}`;
+        h.replaceWith(h3);
+        return h3;
+      });
+      txt.insertAdjacentHTML('afterbegin', `<h2 class="parte-tit" id="${sec.id}-t"><span class="parte-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(nome)}</h2>`);
+      itens.push({ sec, nome, subs });
+      corpo.append(sec);
     });
-    host.prepend(lista);
-    const abrir = (i, foco) => {
-      $$('[role=tab]', lista).forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-      secoes.forEach((s, k) => { s.hidden = k !== i; });
-      if (foco) $$('[role=tab]', lista)[i].focus();
-      host.dispatchEvent(new CustomEvent('aba', { detail: i }));
-    };
-    lista.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) abrir($$('[role=tab]', lista).indexOf(b)); });
-    lista.addEventListener('keydown', e => {
-      const i = $$('[role=tab]', lista).findIndex(b => b.getAttribute('aria-selected') === 'true');
-      const n = secoes.length;
-      const alvo = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
-      if (alvo !== undefined) { e.preventDefault(); abrir(alvo, true); }
+    const indice = document.createElement('nav');
+    indice.className = 'indice';
+    indice.setAttribute('aria-label', 'Nesta página');
+    indice.innerHTML = `<p class="indice-t">Nesta página</p><ol>${itens.map(({ sec, nome, subs }) =>
+      `<li><a href="#${sec.id}" data-sec="${sec.id}">${esc(nome)}</a>${subs.length ? `<ol>${subs.map(s => `<li><a href="#${s.id}" data-sub>${esc(s.textContent)}</a></li>`).join('')}</ol>` : ''}</li>`).join('')}</ol>`;
+    host.replaceChildren(corpo, indice);
+    // os links do índice rolam até a parte sem trocar a rota (o hash é a rota da aula)
+    indice.addEventListener('click', e => {
+      const a = e.target.closest('a'); if (!a) return;
+      e.preventDefault();
+      document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     });
-    abrir(0);
+    // destaca a parte que está na tela
+    const marcar = id => $$('[data-sec]', indice).forEach(a => (a.dataset.sec === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const vis = new Map();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => vis.set(e.target.id, e.isIntersecting));
+      const atual = itens.find(({ sec }) => vis.get(sec.id));
+      if (atual) marcar(atual.sec.id);
+    }, { rootMargin: '-80px 0px -55% 0px' });
+    itens.forEach(({ sec }) => io.observe(sec));
+    marcar(itens[0]?.sec.id);
   });
 }
 

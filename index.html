@@ -22,8 +22,7 @@
       <span>bancada</span><small>TI prática</small>
     </a>
     <nav class="menu" aria-label="Principal">
-      <a href="#manutencoes" data-nav="manutencoes">Manutenções</a>
-      <a href="#guias" data-nav="guias">Guias</a>
+      <a href="#trilhas" data-nav="trilhas">Trilhas</a>
       <a href="#pecas" data-nav="pecas">Peças</a>
       <a href="#glossario" data-nav="glossario">Glossário</a>
     </nav>
@@ -42,50 +41,101 @@
   <div class="wrap">
     <div class="hero">
       <h1><span>Introdução à TI</span> <span>prática, para o</span> <span>dia a dia</span></h1>
-      <p>Para quem está começando no suporte. Computador que não liga, notebook sem imagem, cabo de rede para crimpar, nobreak apitando: cada aula mostra em 3D o que acontece por dentro antes de você mexer num de verdade.</p>
+      <p>Para quem está começando no suporte. Computador que não liga, notebook sem imagem, cabo de rede para crimpar, switch para configurar, terminal do Linux: cada aula mostra em 3D o que acontece antes de você mexer num de verdade.</p>
       <div class="acoes">
-        <a class="bt" href="#manutencoes">Ver as manutenções</a>
-        <a class="bt claro" href="#guias">Ver os guias</a>
+        <a class="bt" href="#trilhas">Escolher uma trilha</a>
+        <a class="bt claro" href="#lab-terminal">Abrir o terminal</a>
       </div>
     </div>
 
-    <div class="mao" aria-hidden="true">ou teste aqui mesmo
+    <div class="mao" aria-hidden="true">a bancada de quem está começando
       <svg width="46" height="34" viewBox="0 0 46 34"><path d="M2 8 C 18 0, 34 4, 38 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M31 19 l7 7 l5 -9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <div class="lab" id="lab-hero">
       <div class="lab-topo">
-        <span class="n">Notebook 01</span><span class="t">Diagnóstico guiado: o notebook não liga</span>
+        <span class="n">Bancada 00</span><span class="t">Rack de 10", switch, notebook com Linux e o alicate em cima da mesa</span>
         <div class="ctl">
-          <button type="button" class="icone" data-pausa="c-hero" aria-label="Pausar a corrente"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg></button>
-          <a class="bt peq" href="#note-1">Começar o diagnóstico</a>
+          <button type="button" class="bt claro peq" data-vista="c-hero">Vista inicial</button>
+          <a class="bt peq" href="#trilhas">Ver as trilhas</a>
         </div>
       </div>
-      <div class="lab-cena"><div class="cena-host" data-cena="c-hero" tabindex="0" role="img" aria-label="Notebook em 3D ligado no carregador. Arraste ou use as setas para girar."></div><span class="status" id="st-hero">Ligado</span><span class="girar">Arraste para girar</span></div>
+      <div class="lab-cena hero-cena"><div class="cena-host" data-cena="c-hero" tabindex="0" role="img" aria-label="Bancada em 3D com um mini rack de 10 polegadas, switch com luzes piscando, monitor com comandos, um ThinkPad T490 com Linux Mint e um alicate de crimpar. Arraste ou use as setas para girar."></div><span class="status ok" id="st-hero">Rede no ar</span><span class="girar">Arraste para girar</span></div>
       <div class="bays" data-bays="hero"></div>
     </div>
   </div>
 
-  <div class="wrap bloco" id="manutencoes">
-    <h2>Manutenções</h2>
-    <p>O defeito na sua frente e a ordem dos testes, do mais barato ao mais caro. Se é a primeira vez abrindo um computador, passe antes pelo guia de ferramentas e segurança.</p>
-    <ol class="rota">
-      <li class="mod"><span class="pad">1</span><div><h3>Computadores de mesa</h3><p>O gabinete aberto é o melhor lugar para aprender: as peças são grandes, separadas e fáceis de trocar.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
-      <li class="mod"><span class="pad">2</span><div><h3>Notebooks</h3><p>O mesmo raciocínio num espaço apertado, com carregador, bateria e peças que vêm soldadas.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
-    </ol>
+  <div class="wrap bloco" id="inicio-trilhas">
+    <h2>Trilhas</h2>
+    <p>Cada trilha é um assunto, com as aulas na ordem certa. Comece pela que resolve o problema na sua frente: ninguém precisa saber Lei de Ohm para crimpar um cabo.</p>
+    <div class="trilhas-grade" data-trilhas></div>
   </div>
+</section>
 
-  <div class="wrap bloco" id="guias">
-    <h2>Guias</h2>
-    <p>O que você precisa saber para as manutenções darem certo: as ferramentas, as peças, a eletrônica que aparece no multímetro e a rede que liga tudo.</p>
-    <ol class="rota">
-      <li class="mod"><span class="pad">1</span><div><h3>Começando na bancada</h3><p>O que ter na mesa, os cuidados com energia e as peças que você vai pegar na mão toda semana.</p><ol class="aulas-mod" id="lista-base"></ol></div></li>
-      <li class="mod"><span class="pad">2</span><div><h3>Rede e infraestrutura</h3><p>O que fica fora do gabinete e mantém o computador funcionando: o nobreak, o rack, o switch e o cabo que sai da sala técnica e chega na tomada de rede da mesa.</p><figure class="il trilha-fig" data-il="caminho"></figure>
-        <h4 class="parte"><span>1</span>Os equipamentos, um por vez</h4><p class="parte-txt">Cada um com como funciona, tipos, dúvidas comuns e como ele é usado numa empresa.</p><ol class="aulas-mod" id="lista-infra-eq"></ol>
-        <h4 class="parte"><span>2</span>Juntando tudo</h4><p class="parte-txt">Os equipamentos trabalhando juntos num escritório pequeno, e as mãos na massa.</p><ol class="aulas-mod" id="lista-infra-junta"></ol>
-        <h4 class="parte"><span>3</span>No mundo real: a empresa</h4><p class="parte-txt">Como uma empresa separa, configura e planeja a rede.</p><ol class="aulas-mod" id="lista-infra-real"></ol></div></li>
-      <li class="mod"><span class="pad">3</span><div><h3>Eletrônica para o diagnóstico</h3><p>Só a eletrônica que você usa ao medir um PC: tensão, corrente, resistência e o multímetro.</p><ol class="aulas-mod" id="lista-aulas"></ol></div></li>
-    </ol>
-  </div>
+<!-- ============ TRILHAS ============ -->
+<section data-rota="trilhas" class="aula" hidden>
+  <p class="onde">Trilhas</p>
+  <h1>Escolha por onde começar</h1>
+  <p class="lead">As trilhas são independentes. Dá para fazer só a de rede, só a de manutenção ou pular direto para o terminal. Quando uma aula depende de outra, o texto avisa e leva até ela.</p>
+  <div class="trilhas-grade grande" data-trilhas></div>
+</section>
+
+<section data-rota="trilha-manutencao" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de manutenção</p>
+  <h1>Manutenção</h1>
+  <p class="lead">O defeito na sua frente e a ordem dos testes, do mais barato ao mais caro. Se é a primeira vez abrindo um computador, passe antes por <a href="#comecando">Ferramentas e segurança</a>.</p>
+  <div class="trilha-prog" data-prog="manutencao"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Computadores de mesa</h3><p>O gabinete aberto é o melhor lugar para aprender: as peças são grandes, separadas e fáceis de trocar.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Notebooks</h3><p>O mesmo raciocínio num espaço apertado, com carregador, bateria e peças que vêm soldadas.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-bancada" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de base</p>
+  <h1>Começando na bancada</h1>
+  <p class="lead">O que ter na mesa, os cuidados com energia e as peças que você vai pegar na mão toda semana.</p>
+  <div class="trilha-prog" data-prog="bancada"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Ferramentas, segurança e peças</h3><p>Antes de abrir qualquer coisa.</p><ol class="aulas-mod" id="lista-base"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-rede" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de rede</p>
+  <h1>Rede e infraestrutura</h1>
+  <p class="lead">O que fica fora do gabinete e mantém o computador funcionando: o nobreak, o rack, o switch e o cabo que sai da sala técnica e chega na tomada de rede da mesa.</p>
+  <div class="trilha-prog" data-prog="rede"></div>
+  <figure class="il trilha-fig" data-il="caminho"></figure>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Os equipamentos, um por vez</h3><p>Cada um numa página: como funciona, tipos, dúvidas comuns e como ele é usado numa empresa.</p><ol class="aulas-mod" id="lista-infra-eq"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Os equipamentos trabalhando juntos num escritório pequeno, e as mãos na massa.</p><ol class="aulas-mod" id="lista-infra-junta"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>No mundo real: a empresa</h3><p>Como uma empresa separa, configura e planeja a rede.</p><ol class="aulas-mod" id="lista-infra-real"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-comandos" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de comandos</p>
+  <h1>Comandos e Linux</h1>
+  <p class="lead">O prompt do Windows e o terminal do Linux sem medo. Cada aula tem um terminal de verdade na página: você digita, ele responde, e as missões vão sendo marcadas.</p>
+  <div class="trilha-prog" data-prog="comandos"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Terminal na prática</h3><p>Do primeiro <code>ipconfig</code> ao <code>sudo apt</code>.</p><ol class="aulas-mod" id="lista-cmd"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-eletronica" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de eletrônica</p>
+  <h1>Eletrônica para o diagnóstico</h1>
+  <p class="lead">Só a eletrônica que você usa ao medir um PC: tensão, corrente, resistência e o multímetro.</p>
+  <div class="trilha-prog" data-prog="eletronica"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Do zero ao multímetro</h3><p>Cinco aulas curtas, cada uma com uma bancada para mexer.</p><ol class="aulas-mod" id="lista-aulas"></ol></div></li>
+  </ol>
 </section>
 
 
@@ -706,9 +756,9 @@
 
     <h2>Na sala técnica: o rack</h2>
     <p>O rack é o armário de metal onde ficam os equipamentos de rede. A largura padrão é 19 polegadas, e a altura é contada em unidades, as U. Uma U tem 44,45 mm. Um switch comum ocupa 1U, um patch panel de 24 portas também.</p>
-    <p>O <strong>patch panel</strong> é um painel de tomadas de rede. Atrás dele chegam os cabos fixos, um por porta, presos num conector de engate. Na frente ficam as portas numeradas. Ele não tem energia nem eletrônica: só organiza.</p>
-    <p>O <strong>switch</strong> é quem faz a rede funcionar. Ele recebe os dados de uma porta e entrega só para a porta do destino, porque aprende qual aparelho está ligado em cada uma. Um patch cord curto liga cada porta usada do patch panel a uma porta do switch.</p>
-    <p>Embaixo costuma ficar o <strong>nobreak</strong>. Ele mantém o switch e o roteador ligados quando a energia cai, por tempo suficiente para a luz voltar ou para desligar tudo com calma.</p>
+    <p>O <strong>patch panel</strong> é um painel de tomadas de rede. Atrás dele chegam os cabos fixos, um por porta, presos num conector de engate (veja os detalhes na <a href="#infra-patch">aula de patch panel e tomada</a>). Na frente ficam as portas numeradas. Ele não tem energia nem eletrônica: só organiza.</p>
+    <p>O <strong>switch</strong> é quem faz a rede funcionar. Como vimos na <a href="#infra-3">aula de switch</a>, ele recebe os dados de uma porta e entrega só para a porta do destino, usando a tabela de MAC. Um patch cord curto liga cada porta usada do patch panel a uma porta do switch.</p>
+    <p>Embaixo costuma ficar o <strong>nobreak</strong> (veja na <a href="#infra-2">aula de nobreak</a> como calcular a carga certa). Ele mantém o switch e o roteador ligados quando a energia cai, por tempo suficiente para a luz voltar ou para desligar tudo com calma.</p>
 
     <h2>No caminho: o cabo fixo</h2>
     <p>Da parte de trás do patch panel sai o cabo fixo. Ele sobe, corre pela eletrocalha no teto e desce dentro da parede até a sala de trabalho. A norma de cabeamento limita esse trecho a 90 metros, e o caminho inteiro, com os dois patch cords, a 100 metros.</p>
@@ -719,7 +769,7 @@
 
     <h2>Onde procurar quando a rede cai</h2>
     <p>Comece pela ponta mais perto do usuário, porque é a mais fácil de trocar. A luz da placa de rede, atrás do PC, acende? Se não, troque o patch cord da mesa. Se continuar apagada, vá ao rack: confira se a porta com o mesmo número está ligada ao switch e se a luz daquela porta do switch acende. Se o switch inteiro está apagado, olhe o nobreak e a tomada dele.</p>
-    <p>Se tudo acende e mesmo assim não há internet, o problema deixa de ser físico e passa a ser de configuração. No prompt do Windows, <code>ipconfig</code> mostra o endereço do computador. Um endereço começando com 169.254 quer dizer que ele não conseguiu falar com o roteador. Depois, <code>ping</code> no endereço do roteador testa a rede local, e <code>ping 8.8.8.8</code> testa a saída para a internet.</p>
+    <p>Se tudo acende e mesmo assim não há internet, o problema deixa de ser físico e passa a ser de configuração. Como mostramos na <a href="#infra-4">aula de testes no prompt</a>, no Windows o comando <code>ipconfig</code> mostra o endereço do computador. Um endereço começando com 169.254 quer dizer que ele não conseguiu falar com o roteador. Depois, <code>ping</code> no endereço do roteador testa a rede local, e <code>ping 8.8.8.8</code> testa a saída para a internet.</p>
 
     <h2>Uma rotina para quando a rede cai</h2>
     <ol class="rotina">
@@ -739,7 +789,7 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Testes de rede no prompt de comando</h1>
-    <p class="lead">Meia dúzia de comandos do Windows respondem quase todas as perguntas de "a internet caiu". Eles vêm instalados e funcionam em qualquer computador. Abra o prompt pelo menu Iniciar digitando cmd.</p>
+    <p class="lead">Meia dúzia de comandos do Windows respondem quase todas as perguntas de "a internet caiu". Eles vêm instalados e funcionam em qualquer computador. Abra o prompt pelo menu Iniciar digitando cmd, ou pratique esses comandos de verdade no <a href="#cmd-1">laboratório de comandos do Windows</a> (e veja os equivalentes no <a href="#linux-1">Linux</a>).</p>
     <h2>A ordem dos testes</h2>
     <p>A ideia é ir de perto para longe: primeiro o próprio computador, depois o roteador, depois a internet e por último os nomes dos sites. O primeiro teste que falhar mostra onde está o problema.</p>
     <h2>1. ipconfig: o computador tem endereço?</h2>
@@ -786,13 +836,13 @@
     <p>O que não pode é misturar. Se a rede da empresa já está toda em T568B, siga o B nela. Um cabo com A numa ponta e B na outra é o cabo cruzado, que só era necessário para ligar dois computadores direto, antes das placas de rede detectarem isso sozinhas.</p>
     <h2>O alicate</h2>
     <figure data-il="alicate"></figure>
-    <p>O modelo com catraca é o que vale a pena ter. Ele não abre no meio do aperto, então todo conector recebe a mesma força. A lâmina entre os braços corta o cabo e tira a capa, e a cavidade 6P, menor, serve para o conector de telefone RJ11. Alguns aceitam conector vazado (passante): os fios saem pela frente do RJ45 e a lâmina da cabeça corta rente na hora de crimpar, o que facilita conferir a ordem.</p>
+    <p>O modelo de passagem com catraca é o que vale a pena ter. Ele não abre no meio do aperto, então todo conector recebe a mesma força. Ele já traz um furo redondo com lâmina para desencapar a capa sem cortar os fios internos, além da lâmina reta entre os braços para acertar a ponta e da cavidade 6P para telefone RJ11. Com conector vazado (passante), os fios saem pela frente do RJ45 e a lâmina da cabeça corta rente na hora de crimpar, facilitando conferir o padrão T568A.</p>
     <h2>Resumo do passo a passo</h2>
     <ol data-passos="crimpar"></ol>
     <h2>Testar</h2>
     <figure data-il="testador"></figure>
     <p>O testador tem duas partes que andam encaixadas. Para usar, separe o remoto, ligue uma ponta do cabo no principal e a outra no remoto, e passe a chave para ON. A posição S faz a mesma varredura mais devagar, boa para conferir luz por luz.</p>
-    <p>As luzes de 1 a 8 acendem em sequência nas duas partes. Luz que não acende é fio sem contato: corte o conector e refaça. Luzes acendendo fora de ordem no remoto são fios trocados. A G é da blindagem e fica apagada em cabo comum (UTP). Para testar o cabo fixo de uma sala, ligue o principal no patch panel e o remoto na tomada da mesa.</p>
+    <p>As luzes de 1 a 8 acendem em sequência nas duas partes. Luz que não acende é fio sem contato: como vimos na <a href="#infra-3">aula de switch</a>, um único par falhando pode derrubar a porta de 1 Gb/s para 100 Mb/s (luz laranja), então corte o conector e refaça. Luzes acendendo fora de ordem no remoto são fios trocados. A G é da blindagem e fica apagada em cabo comum (UTP). Para testar o cabo fixo de uma sala, ligue o principal no <a href="#infra-patch">patch panel</a> e o remoto na tomada da mesa.</p>
     <h2>Erros comuns</h2>
     <p>Capa do cabo fora do conector: a trava interna não segura nada e o primeiro puxão solta os fios. Fios curtos que não chegam ao fim do conector: o testador às vezes passa e o cabo falha depois. Destrançar demais os pares: a rede funciona, mas perde velocidade e aparecem erros. E conector de cabo sólido usado em cabo flexível, ou o contrário: os contatos não furam o fio direito.</p>
     <div class="rodape-aula" data-auto></div>
@@ -959,7 +1009,7 @@
       <h2>As gerações de Wi-Fi</h2>
       <p>Wi-Fi 5 (802.11ac) ainda é muito comum. Wi-Fi 6 (802.11ax) aguenta mais aparelhos ao mesmo tempo, que é o que importa num escritório cheio. Wi-Fi 6E e 7 usam também a faixa de 6 GHz.</p>
       <h2>PoE: quanto cada AP puxa</h2>
-      <p>O padrão 802.3af entrega até 15,4 W por porta, o 802.3at (PoE+) até 30 W e o 802.3bt até 60 ou 90 W. Um AP Wi-Fi 6 de teto costuma pedir PoE+. Confira na etiqueta antes de escolher o switch.</p>
+      <p>O padrão 802.3af entrega até 15,4 W por porta, o 802.3at (PoE+) até 30 W e o 802.3bt até 60 ou 90 W. Um AP Wi-Fi 6 de teto costuma pedir PoE+. Como vimos na <a href="#infra-3">aula de switch</a>, confira o orçamento de PoE na etiqueta antes de escolher o switch.</p>
     </div></section>
     <section data-aba="Dúvidas comuns"><div class="txt">
       <details><summary>Colocar a potência no máximo melhora o Wi-Fi?</summary><p>Quase nunca. O celular ouve o AP de longe, mas o AP não ouve o celular, que tem um rádio fraco. A conexão fica instável. Mais APs com potência média funcionam melhor que um no máximo.</p></details>
@@ -996,9 +1046,9 @@
     <section data-aba="Como funciona"><div class="txt">
       <figure data-il="patchpanel"></figure>
       <p>O cabo fixo sai da tomada da sala, passa pela eletrocalha e chega atrás do patch panel. Ali cada um dos oito fios é empurrado numa fenda com a ferramenta de inserção (punch down), que corta a sobra e faz o contato sem descascar. Na frente fica uma porta RJ45 para cada cabo.</p>
-      <p>Do patch panel até o switch vai um patch cord curto. Assim, trocar um computador de porta é só mudar um patch cord, sem mexer no cabo da parede.</p>
+      <p>Do patch panel até o <a href="#infra-3">switch</a> vai um patch cord curto (como você monta na <a href="#infra-6">aula de crimpagem</a>). Assim, trocar um computador de porta é só mudar um patch cord, sem mexer no cabo da parede.</p>
       <figure data-il="tomada"></figure>
-      <p>Na sala, o cabo termina num keystone, o conector fêmea, encaixado num espelho igual ao de tomada de energia. O número da tomada é o mesmo da porta do patch panel.</p>
+      <p>Na sala, o cabo termina num keystone, o conector fêmea, encaixado num espelho igual ao de tomada de energia. Siga a mesma norma de cores (T568A, como na <a href="#infra-6">aula de crimpagem</a>) nas duas pontas. O número da tomada é o mesmo da porta do patch panel.</p>
       <figure data-il="caminho"></figure>
     </div></section>
     <section data-aba="Tipos e diferenças"><div class="txt">
@@ -1116,7 +1166,7 @@
       <h2>Medidas: 19 polegadas e U</h2>
       <p>Todo rack tem a mesma largura útil, 19 polegadas, cerca de 48 cm, e por isso qualquer equipamento de rack serve em qualquer rack. A altura é contada em U, de 4,45 cm cada. As colunas têm furos em grupos de três por U, e as porcas-gaiola encaixam neles para receber os parafusos.</p>
       <h2>Uma ordem que funciona</h2>
-      <p>De cima para baixo: ventilação, patch panel, organizador, switch, e de novo patch panel, organizador e switch se houver mais pontos. O roteador vai numa bandeja, o servidor no meio, e o nobreak embaixo, por ser o mais pesado. Com cada patch panel logo acima do seu switch, os patch cords ficam curtos e retos.</p>
+      <p>De cima para baixo: ventilação, <a href="#infra-patch">patch panel</a>, organizador, <a href="#infra-3">switch</a>, e de novo patch panel, organizador e switch se houver mais pontos. O <a href="#infra-roteador">roteador</a> vai numa bandeja, o servidor no meio, e o <a href="#infra-2">nobreak</a> embaixo, por ser o mais pesado. Com cada patch panel logo acima do seu switch, os patch cords ficam curtos e retos.</p>
       <h2>Etiquetas e uma planilha</h2>
       <table class="tabela">
         <thead><tr><th>Ponto</th><th>Sala</th><th>Porta do switch</th><th>O que está ligado</th></tr></thead>
@@ -1169,7 +1219,7 @@
     <p class="lead">Numa empresa, o financeiro, o RH, as câmeras e os visitantes do Wi-Fi não deveriam estar na mesma rede. Comprar um switch para cada setor sairia caro. A VLAN divide um switch só em várias redes separadas.</p>
     <h2>A ideia</h2>
     <figure data-il="vlanSwitch"></figure>
-    <p>Cada porta do switch recebe um número de VLAN, de 1 a 4094. Aparelhos em portas da mesma VLAN se falam como se estivessem num switch só deles. Entre VLANs diferentes, nada passa, a não ser que um roteador ou firewall deixe.</p>
+    <p>Cada porta do <a href="#infra-3">switch gerenciável</a> recebe um número de VLAN, de 1 a 4094. Aparelhos em portas da mesma VLAN se falam como se estivessem num switch só deles. Entre VLANs diferentes, nada passa, a não ser que um <a href="#infra-roteador">roteador ou firewall</a> deixe.</p>
     <h2>Porta access e porta trunk</h2>
     <figure data-il="trunk"></figure>
     <p>A porta access pertence a uma VLAN só. É onde ficam computadores, impressoras e câmeras, que nem sabem que VLAN existe. A porta trunk leva várias VLANs no mesmo cabo, e cada pacote vai com uma etiqueta (o padrão 802.1Q) dizendo de qual VLAN ele é. Trunk liga switch com switch, switch com firewall e switch com access point.</p>

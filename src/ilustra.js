@@ -418,8 +418,8 @@ export const FIG = {
       o += t(350, 24, '2U', 'h') + t(60, 152, 'atrás: tomadas, USB e placa de rede (SNMP)', 'm');
       return svg(400, 160, o);
     } },
-  alicate: { legenda: 'Alicate de crimpar com catraca. A cavidade 8P faz o RJ45 e a 6P o conector de telefone. A lâmina serrilhada entre os braços corta e desencapa, a catraca só deixa abrir depois de fechar até o fim, e a etiqueta no braço lembra a ordem das cores.',
-    svg: () => svg(440, 186, alicateSvg(20, 30, 1, 1) + t(16, 16, 'cavidade 8P', 'h') + seta(40, 20, 46, 56, -10) + t(104, 182, 'pivô com catraca', 'm', 'middle') + seta(104, 172, 104, 100, 0) + t(250, 182, 'lâmina de cortar e desencapar', 'm', 'middle') + seta(220, 172, 152, 94, 10) + t(178, 14, 'cores T568A no braço', 'm') + seta(200, 18, 170, 52, 10) + t(380, 96, 'cabos com', 'm', 'middle') + t(380, 108, 'borracha', 'm', 'middle')) },
+  alicate: { legenda: 'Alicate de crimpar de passagem com catraca. A cavidade 8P faz o RJ45 e a 6P o conector de telefone. O furo redondo na peça amarela desencapa o cabo sem outra ferramenta, a lâmina reta corta os fios e a catraca garante a mesma força em todo conector.',
+    svg: () => svg(450, 196, alicateSvg(18, 34, 1, 1) + t(14, 18, 'cavidade 8P', 'h') + seta(42, 22, 45, 58, -8) + t(176, 18, 'furo de desencapar', 'h', 'middle') + seta(172, 24, 130, 88, -14) + t(78, 186, 'peça amarela', 'm', 'middle') + seta(82, 176, 114, 120, 8) + t(198, 186, 'lâmina reta de corte', 'm', 'middle') + seta(194, 176, 168, 112, 8) + t(328, 186, 'catraca e mola', 'm', 'middle') + seta(310, 176, 212, 116, 12) + t(398, 98, 'cabos azuis', 'm', 'middle') + t(398, 111, 'emborrachados', 'm', 'middle')) },
   ordemA: { legenda: 'T568A visto de frente, com a trava para baixo: o pino 1 fica à esquerda. O par laranja fica dividido nos pinos 3 e 6, com o azul no meio.',
     svg: () => svg(300, 210, rj45(100, 20, T568A, 1.3) + ['1', '2', '3', '4', '5', '6', '7', '8'].map((n, i) => `<text x="${100 + (7 + i * 6.6) * 1.3 + 3}" y="${14}" class="mini" text-anchor="middle">${n}</text>`).join('') + t(20, 60, 'pino 1:', 'm') + t(20, 74, 'branco-verde', 'm') + t(200, 60, 'pinos 3 e 6:', 'm') + t(200, 74, 'par laranja', 'm') + t(150, 204, 'trava para baixo', 'm', 'middle')) },
   kit: { legenda: 'O kit mínimo: chave Phillips, espátula, multímetro, álcool isopropílico, pasta térmica, borracha e um potinho para os parafusos.',
@@ -740,27 +740,43 @@ const VAR = {
 for (const [id, v] of Object.entries(VAR)) peca(id).variacoes = v;
 // ---------- rede ----------
 
-// alicate de crimpar com catraca, de lado: cabeça preta com as cavidades e os cabos azuis
+// alicate de crimpar de passagem com catraca, de lado: cabeça preta, peça amarela com furo redondo desencapador, lâmina reta e cabos azuis ergonômicos
 function alicateSvg(x, y, k = 1, aberto = 1) {
   const X = v => x + v * k, Y = v => y + v * k;
   const ang = -10 * aberto; // o braço de cima abre girando no pivô
   let o = sombra(X(4), Y(10), 92 * k, 74 * k, 10 * k);
-  // braço de baixo: aço, guia amarela, lâmina serrilhada, cabo azul com a mola
-  o += p(`M${X(80)} ${Y(70)} L${X(170)} ${Y(86)} L${X(168)} ${Y(98)} L${X(78)} ${Y(84)} Z`, PRETO);
-  o += `<path d="M${X(176)} ${Y(84)} L${X(300)} ${Y(106)} q${8 * k} ${2 * k} ${6 * k} ${10 * k} l${-2 * k} ${4 * k} q${-2 * k} ${6 * k} ${-10 * k} ${5 * k} L${X(170)} ${Y(100)} Z" fill="#2f7fd8" stroke="${INK}" stroke-width="2"/>`;
-  o += p(`M${X(200)} ${Y(96)} ` + [...Array(12)].map((_, i) => `l${4 * k} ${(i % 2 ? 5 : -5) * k}`).join(' '), 'none', '#c9ccd3', 1.6);
-  o += r(X(112), Y(62), 26 * k, 16 * k, '#2b2f36', 2, 1.4) + [...Array(6)].map((_, i) => r(X(114 + i * 4), Y(57), 2.4 * k, 6 * k, '#2b2f36', 0, 1)).join('');
-  o += p(`M${X(86)} ${Y(66)} h${16 * k} v${-12 * k} h${-5 * k} v${6 * k} h${-6 * k} v${-6 * k} h${-5 * k} Z`, '#f2c230');
+  // braço de baixo: aço preto, lâmina reta de corte, catraca/mola e cabo azul ergonômico
+  o += p(`M${X(80)} ${Y(70)} L${X(182)} ${Y(86)} L${X(180)} ${Y(100)} L${X(78)} ${Y(84)} Z`, PRETO);
+  // lâmina reta de corte entre os braços
+  o += r(X(136), Y(66), 26 * k, 12 * k, '#2b2f36', 1.5, 1.4) + r(X(138), Y(62), 22 * k, 6 * k, '#dce0e8', 0.5, 1.2);
+  o += c(X(143), Y(72), 1.8 * k, '#c9ccd3', 0.8) + c(X(155), Y(72), 1.8 * k, '#c9ccd3', 0.8);
+  // arco da catraca serrilhada e mola entre os braços
+  o += p(`M${X(168)} ${Y(50)} Q${X(176)} ${Y(68)} ${X(170)} ${Y(86)}`, 'none', '#5d6070', 4 * k);
+  o += p(`M${X(186)} ${Y(58)} ` + [...Array(8)].map((_, i) => `l${(i % 2 ? 5 : -5) * k} ${3.6 * k}`).join(' '), 'none', '#b9bdc4', 1.5);
+  // cabo azul emborrachado ergonômico inferior (com aba de proteção e ranhuras)
+  o += `<path d="M${X(180)} ${Y(84)} L${X(312)} ${Y(108)} q${9 * k} ${2 * k} ${7 * k} ${11 * k} q${-2 * k} ${7 * k} ${-11 * k} ${6 * k} L${X(194)} ${Y(104)} q${-9 * k} ${-1 * k} ${-13 * k} ${5 * k} q${-6 * k} ${2 * k} ${-6 * k} ${-6 * k} Z" fill="#2f7fd8" stroke="${INK}" stroke-width="2"/>`;
+  for (let i = 0; i < 5; i++) o += l(X(208 + i * 19), Y(93 + i * 3.4), X(205 + i * 19), Y(102 + i * 3.4), '#1d5aa6', 2 * k);
   // braço de cima, girando no pivô
-  o += `<g transform="rotate(${ang} ${X(84)} ${Y(64)})">` + p(`M${X(80)} ${Y(44)} L${X(170)} ${Y(30)} L${X(172)} ${Y(42)} L${X(82)} ${Y(58)} Z`, PRETO) +
-    [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${X(104 + i * 7)}" y="${Y(42 - i * 1.1)}" width="${5 * k}" height="${5 * k}" fill="${T568A[i]}" stroke="${INK}" stroke-width=".6"/>`).join('') +
-    `<path d="M${X(176)} ${Y(28)} L${X(300)} ${Y(8)} q${8 * k} ${-1 * k} ${10 * k} ${6 * k} l${1 * k} ${4 * k} q${0} ${6 * k} ${-8 * k} ${7 * k} L${X(172)} ${Y(44)} Z" fill="#2f7fd8" stroke="${INK}" stroke-width="2"/></g>`;
-  // cabeça
+  o += `<g transform="rotate(${ang} ${X(84)} ${Y(66)})">`;
+  o += p(`M${X(80)} ${Y(42)} L${X(132)} ${Y(38)} L${X(136)} ${Y(50)} L${X(162)} ${Y(50)} L${X(166)} ${Y(36)} L${X(184)} ${Y(30)} L${X(186)} ${Y(43)} L${X(82)} ${Y(56)} Z`, PRETO);
+  o += [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${X(100 + i * 6.5)}" y="${Y(41 - i * 0.4)}" width="${4.6 * k}" height="${4.6 * k}" fill="${T568A[i]}" stroke="${INK}" stroke-width=".6"/>`).join('');
+  // cabo azul emborrachado ergonômico superior (com aba de proteção e ranhuras)
+  o += `<path d="M${X(182)} ${Y(28)} L${X(310)} ${Y(6)} q${9 * k} ${-1 * k} ${10 * k} ${7 * k} q${0} ${7 * k} ${-9 * k} ${8 * k} L${X(196)} ${Y(42)} q${-8 * k} ${1 * k} ${-12 * k} ${-4 * k} L${X(178)} ${Y(34)} q${-2 * k} ${-8 * k} ${4 * k} ${-6 * k} Z" fill="#2f7fd8" stroke="${INK}" stroke-width="2"/>`;
+  for (let i = 0; i < 5; i++) o += l(X(206 + i * 19), Y(26 - i * 3.2), X(208 + i * 19), Y(35 - i * 3.2), '#1d5aa6', 2 * k);
+  o += `</g>`;
+  // peça amarela destacada no corpo com o furo redondo desencapador e lâmina interna
+  o += r(X(90), Y(44), 42 * k, 40 * k, '#f2c230', 6 * k, 1.8);
+  o += r(X(92), Y(76), 14 * k, 10 * k, '#d9a81e', 2 * k, 1.4); // trava amarela
+  o += c(X(111), Y(64), 9.5 * k, '#f6f1e6', 1.8); // furo redondo de desencapar
+  o += r(X(106), Y(55), 10 * k, 3.6 * k, '#e3e6ec', 0.5, 1.1); // lâmina metálica interna
+  o += c(X(97), Y(51), 2 * k, '#3a3f4a', 1) + c(X(125), Y(77), 2 * k, '#3a3f4a', 1);
+  // cabeça preta robusta com cavidades 8P (RJ45) e 6P (RJ11)
   o += r(X(0), Y(4), 92 * k, 74 * k, PRETO, 10 * k, 2);
-  o += r(X(14), Y(26), 26 * k, 20 * k, '#f6f1e6', 2, 1.6) + r(X(16), Y(28), 22 * k, 4 * k, '#c9ccd3', 0, 1) + r(X(50), Y(30), 18 * k, 14 * k, '#f6f1e6', 2, 1.6);
-  o += `<text x="${X(27)}" y="${Y(58)}" class="mini claro" text-anchor="middle">8P</text><text x="${X(59)}" y="${Y(58)}" class="mini claro" text-anchor="middle">6P</text>`;
-  for (const [a, b] of [[8, 12], [82, 12], [8, 70], [70, 70]]) o += c(X(a), Y(b), 2.6 * k, '#3a3f4a', 1);
-  o += c(X(84), Y(64), 6 * k, '#c9ccd3', 1.6) + c(X(84), Y(64), 2.4 * k, '#8a8f9c', 1);
+  o += r(X(14), Y(26), 26 * k, 20 * k, '#f6f1e6', 2, 1.6) + r(X(22), Y(45), 10 * k, 4 * k, '#f6f1e6', 1, 1.2) + r(X(16), Y(28), 22 * k, 4.5 * k, '#c9ccd3', 0, 1);
+  o += r(X(50), Y(30), 18 * k, 14 * k, '#f6f1e6', 2, 1.6) + r(X(52), Y(32), 14 * k, 3.5 * k, '#c9ccd3', 0, 1);
+  o += `<text x="${X(27)}" y="${Y(60)}" class="mini claro" text-anchor="middle">8P</text><text x="${X(59)}" y="${Y(60)}" class="mini claro" text-anchor="middle">6P</text>`;
+  for (const [a, b] of [[8, 12], [82, 12], [8, 70], [66, 70]]) o += c(X(a), Y(b), 2.6 * k, '#3a3f4a', 1);
+  o += c(X(84), Y(66), 6 * k, '#c9ccd3', 1.6) + c(X(84), Y(66), 2.4 * k, '#8a8f9c', 1);
   return o;
 }
 // testador de cabo amarelo, de frente: painel preto, portas no topo e a régua de luzes 1 a 8 e G

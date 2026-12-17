@@ -11,6 +11,7 @@ export const CATEGORIAS = {
 
 export const TERMOS = [
   ['Access point (AP)', 'rede', 'Aparelho que leva a rede cabeada para o Wi-Fi. Em escritório fica no teto, ligado por um cabo que também leva a energia.', 'infra-ap', 'apPartes', ['access point', 'access points', 'AP', 'APs']],
+  ['Active Directory (AD)', 'sistema', 'Serviço do Windows Server que centraliza usuários, senhas, permissões e computadores da empresa num domínio único.', 'sys-ad-pastas', null, ['Active Directory']],
   ['AHCI', 'sistema', 'Modo padrão de comunicação da placa-mãe com discos SATA. Um reset de BIOS pode tirar desse modo e impedir o Windows de iniciar.', 'boot', 'bios', ['AHCI']],
   ['Ampère (A)', 'eletronica', 'Unidade de corrente elétrica. 1 A equivale a 1000 mA.', 'aula-1', null, ['ampère', 'ampères', 'miliampère', 'miliampères']],
   ['Ânodo', 'eletronica', 'Terminal positivo do diodo ou do LED. No LED, é a perna mais comprida.', 'aula-3', null, ['ânodo']],
@@ -47,6 +48,7 @@ export const TERMOS = [
   ['Fonte ATX', 'hardware', 'A fonte do computador de mesa. Entrega 12 V, 5 V e 3,3 V pelo conector de 24 pinos e só liga quando a placa manda.', 'fonteatx', 'fonte', ['fonte ATX']],
   ['Fusível', 'eletronica', 'Peça que queima de propósito quando a corrente passa do limite, para proteger o resto.', 'aula-5', null, ['fusível', 'fusíveis']],
   ['Gateway', 'rede', 'A porteira de saída da rede, quase sempre o roteador ou o firewall. Aparece no ipconfig como gateway padrão.', 'infra-enderecos', 'roteador', ['gateway padrão', 'gateway']],
+  ['GPO', 'sistema', 'Política de Grupo do Active Directory: regras que o servidor aplica automaticamente nos computadores do domínio, como mapear pastas ou bloquear pendrive.', 'sys-ad-pastas', null, ['GPO', 'GPOs']],
   ['GPT', 'sistema', 'Jeito moderno de dividir o disco em partições. Usado junto com o modo UEFI.', 'boot', 'particao', ['GPT']],
   ['Hub', 'rede', 'Antecessor do switch: repete tudo para todas as portas. Não se fabrica mais.', 'infra-3', 'hubSwitch', ['hub']],
   ['Inversor', 'energia', 'Parte do nobreak que transforma os 12 V contínuos da bateria em 127 V ou 220 V alternados.', 'infra-2', 'nobreakDentro', ['inversor']],
@@ -86,8 +88,10 @@ export const TERMOS = [
   ['Série', 'eletronica', 'Componentes ligados um depois do outro, num caminho só. Todos têm a mesma corrente.', 'aula-4', null, []],
   ['SFP', 'rede', 'Porta de switch onde encaixa um módulo de fibra ou de cabo. Liga switches de andares diferentes.', 'infra-3', 'switch', ['SFP']],
   ['SMART', 'sistema', 'Sistema de autodiagnóstico embutido em HDs e SSDs que avisa quando o disco está perdendo saúde ou acumulando setores ruins.', 'desk-6', 'disco', ['SMART']],
+  ['SMB', 'rede', 'Protocolo de compartilhamento de pastas e impressoras na rede Windows (porta TCP 445), usado ao abrir caminhos como \\\\servidor\\pasta.', 'sys-ad-pastas', null, ['SMB']],
   ['SNMP', 'rede', 'Protocolo de monitoramento de rede. A placa SNMP encaixada no nobreak de rack permite vigiar carga, bateria e quedas de luz pelo navegador ou Zabbix.', 'infra-2', 'nobreakServidor', ['SNMP']],
   ['Speaker', 'hardware', 'Alto-falante pequeno ligado na placa-mãe. É por ele que saem os bipes de erro.', 'desk-5', 'speaker', ['speaker']],
+  ['Spooler', 'sistema', 'Serviço do Windows que organiza a fila de impressão. Quando um documento trava na frente, reiniciar o spooler libera toda a fila.', 'sys-impressoras', null, ['spooler', 'Spooler']],
   ['SSD', 'hardware', 'Disco sem partes móveis, muito mais rápido que o HD. Existe em formato SATA e M.2.', 'pecas', 'm2', ['SSD', 'SSDs']],
   ['SSID', 'rede', 'O nome da rede Wi-Fi. Um access point pode transmitir vários, cada um numa VLAN.', 'infra-vlan', 'apPartes', ['SSID']],
   ['STP', 'rede', 'Recurso do switch gerenciável que detecta um loop e desliga uma porta para a rede não cair.', 'infra-3', 'loop', ['STP']],
@@ -106,4 +110,5 @@ export const TERMOS = [
   ['VLAN', 'rede', 'Divisão de um switch em várias redes separadas. Cada setor numa VLAN, e entre elas só passa o que o firewall deixa.', 'infra-vlan', 'vlanSwitch', ['VLAN', 'VLANs']],
   ['Watt (W)', 'energia', 'Unidade de potência real, a que vira trabalho. É o número que importa na conta do nobreak.', 'infra-2', 'vaW', ['watts', 'watt']],
   ['Wi-Fi 6', 'rede', 'Geração do Wi-Fi (802.11ax) que aguenta mais aparelhos conectados ao mesmo tempo.', 'infra-ap', 'apPartes', ['Wi-Fi 6']],
+  ['WSD', 'rede', 'Porta dinâmica de descoberta automática de impressoras no Windows. Costuma deixar a impressora offline quando o IP muda; prefira porta TCP/IP fixa.', 'sys-impressoras', null, ['WSD']],
 ];

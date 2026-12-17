@@ -1,0 +1,365 @@
+<!-- ============ COLA RÁPIDA DE BOLSO ============ -->
+
+<section data-rota="cola" class="aula" hidden>
+  <div class="cola-topo">
+    <p class="onde">Consulta rápida</p>
+    <h1>Cola rápida do dia a dia</h1>
+    <p class="lead">As tabelas e atalhos que você mais consulta na prática, tudo numa página só para achar em cinco segundos.</p>
+  </div>
+
+  <nav class="cola-nav" aria-label="Atalhos dos blocos da cola rápida">
+    <a class="cola-pill" href="#cola-t568a"><span>1</span> T568A (RJ45)</a>
+    <a class="cola-pill" href="#cola-bios"><span>2</span> Teclas de BIOS</a>
+    <a class="cola-pill" href="#cola-rede"><span>3</span> Rede em 5 sinais</a>
+    <a class="cola-pill" href="#cola-portas"><span>4</span> Portas TCP/UDP</a>
+    <a class="cola-pill" href="#cola-cmd"><span>5</span> cmd × bash</a>
+    <a class="cola-pill" href="#cola-ip"><span>6</span> IPs e máscaras</a>
+  </nav>
+
+  <div class="cola-grade">
+    <!-- 1. Ordem de cores T568A (RJ45) -->
+    <article id="cola-t568a" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">1</span>
+        <div>
+          <h2>Ordem de cores T568A (RJ45)</h2>
+          <p class="cola-sub">Trava para baixo, pinos voltados para você, da esquerda para a direita.</p>
+        </div>
+      </header>
+
+      <ol class="cola-pinos">
+        <li>
+          <span class="cola-pino-n">1</span>
+          <span class="cola-fio fio-bv" aria-hidden="true"></span>
+          <span class="cola-fio-nome">Branco-verde</span>
+        </li>
+        <li>
+          <span class="cola-pino-n">2</span>
+          <span class="cola-fio fio-v" aria-hidden="true"></span>
+          <span class="cola-fio-nome">Verde</span>
+        </li>
+        <li>
+          <span class="cola-pino-n">3</span>
+          <span class="cola-fio fio-bl" aria-hidden="true"></span>
+          <span class="cola-fio-nome">Branco-laranja</span>
+        </li>
+        <li>
+          <span class="cola-pino-n">4</span>
+          <span class="cola-fio fio-a" aria-hidden="true"></span>
+          <span class="cola-fio-nome">Azul</span>
+        </li>
+        <li>
+          <span class="cola-pino-n">5</span>
+          <span class="cola-fio fio-ba" aria-hidden="true"></span>
+          <span class="cola-fio-nome">Branco-azul</span>
+        </li>
+        <li>
+          <span class="cola-pino-n">6</span>
+          <span class="cola-fio fio-l" aria-hidden="true"></span>
+          <span class="cola-fio-nome">Laranja</span>
+        </li>
+        <li>
+          <span class="cola-pino-n">7</span>
+          <span class="cola-fio fio-bm" aria-hidden="true"></span>
+          <span class="cola-fio-nome">Branco-marrom</span>
+        </li>
+        <li>
+          <span class="cola-pino-n">8</span>
+          <span class="cola-fio fio-m" aria-hidden="true"></span>
+          <span class="cola-fio-nome">Marrom</span>
+        </li>
+      </ol>
+
+      <footer class="cola-rod">
+        <a href="#infra-6">Ver passo a passo de crimpagem →</a>
+      </footer>
+    </article>
+
+    <!-- 2. Teclas de BIOS e Menu de Boot -->
+    <article id="cola-bios" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">2</span>
+        <div>
+          <h2>Teclas de BIOS e Menu de Boot</h2>
+          <p class="cola-sub">Aperte repetidamente logo ao ligar o computador.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr>
+              <th>Fabricante</th>
+              <th>BIOS / UEFI</th>
+              <th>Menu de Boot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Dell</strong></td>
+              <td><kbd>F2</kbd></td>
+              <td><kbd>F12</kbd></td>
+            </tr>
+            <tr>
+              <td><strong>Lenovo ThinkPad</strong></td>
+              <td><kbd>F1</kbd> ou <kbd>Enter</kbd></td>
+              <td><kbd>F12</kbd></td>
+            </tr>
+            <tr>
+              <td><strong>HP</strong></td>
+              <td><kbd>F10</kbd></td>
+              <td><kbd>F9</kbd></td>
+            </tr>
+            <tr>
+              <td><strong>ASUS</strong></td>
+              <td><kbd>Del</kbd> ou <kbd>F2</kbd></td>
+              <td><kbd>F8</kbd></td>
+            </tr>
+            <tr>
+              <td><strong>Acer</strong></td>
+              <td><kbd>F2</kbd></td>
+              <td><kbd>F12</kbd></td>
+            </tr>
+            <tr>
+              <td><strong>Gigabyte</strong></td>
+              <td><kbd>Del</kbd></td>
+              <td><kbd>F12</kbd></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#sys-2">Abrir simulador de BIOS e UEFI →</a>
+      </footer>
+    </article>
+
+    <!-- 3. Diagnóstico de rede em 5 sinais -->
+    <article id="cola-rede" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">3</span>
+        <div>
+          <h2>Diagnóstico de rede em 5 sinais</h2>
+          <p class="cola-sub">Siga na ordem para descobrir onde a conexão parou.</p>
+        </div>
+      </header>
+
+      <ol class="cola-sinais">
+        <li>
+          <span class="cola-sinal">Mídia desconectada</span>
+          <span class="cola-seta" aria-hidden="true">→</span>
+          <span class="cola-causa">cabo, conector ou porta sem link</span>
+        </li>
+        <li>
+          <span class="cola-sinal">IP <code>169.254.x.x</code></span>
+          <span class="cola-seta" aria-hidden="true">→</span>
+          <span class="cola-causa">DHCP falhou (APIPA)</span>
+        </li>
+        <li>
+          <span class="cola-sinal">Ping gateway falha</span>
+          <span class="cola-seta" aria-hidden="true">→</span>
+          <span class="cola-causa">problema na rede local</span>
+        </li>
+        <li>
+          <span class="cola-sinal">Ping <code>8.8.8.8</code> falha</span>
+          <span class="cola-seta" aria-hidden="true">→</span>
+          <span class="cola-causa">queda na operadora ou rota externa</span>
+        </li>
+        <li>
+          <span class="cola-sinal">Ping nome falha</span>
+          <span class="cola-seta" aria-hidden="true">→</span>
+          <span class="cola-causa">DNS sem responder</span>
+        </li>
+      </ol>
+
+      <footer class="cola-rod">
+        <a href="#infra-4">Ver testes de rede no prompt →</a>
+      </footer>
+    </article>
+
+    <!-- 4. Portas TCP/UDP mais comuns -->
+    <article id="cola-portas" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">4</span>
+        <div>
+          <h2>Portas TCP/UDP mais comuns</h2>
+          <p class="cola-sub">As sete portas que mais aparecem em firewall e chamados.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr>
+              <th>Porta</th>
+              <th>Serviço</th>
+              <th>Uso no dia a dia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>22</code></td>
+              <td><strong>SSH</strong></td>
+              <td>Acesso remoto seguro ao terminal</td>
+            </tr>
+            <tr>
+              <td><code>53</code></td>
+              <td><strong>DNS</strong></td>
+              <td>Tradução de nomes em endereços IP</td>
+            </tr>
+            <tr>
+              <td><code>80</code></td>
+              <td><strong>HTTP</strong></td>
+              <td>Web sem criptografia</td>
+            </tr>
+            <tr>
+              <td><code>161</code></td>
+              <td><strong>SNMP</strong></td>
+              <td>Monitoramento de switch, nobreak e servidor</td>
+            </tr>
+            <tr>
+              <td><code>443</code></td>
+              <td><strong>HTTPS</strong></td>
+              <td>Web com criptografia (TLS)</td>
+            </tr>
+            <tr>
+              <td><code>445</code></td>
+              <td><strong>SMB</strong></td>
+              <td>Compartilhamento de pastas na rede</td>
+            </tr>
+            <tr>
+              <td><code>3389</code></td>
+              <td><strong>RDP</strong></td>
+              <td>Área de trabalho remota do Windows</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#infra-firewall">Ver aula de firewall e portas →</a>
+      </footer>
+    </article>
+
+    <!-- 5. Equivalência Windows cmd × Linux bash -->
+    <article id="cola-cmd" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">5</span>
+        <div>
+          <h2>Equivalência Windows <code>cmd</code> × Linux <code>bash</code></h2>
+          <p class="cola-sub">Mesma tarefa nos dois terminais mais usados na bancada.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr>
+              <th>Windows <code>cmd</code></th>
+              <th>Linux <code>bash</code></th>
+              <th>O que faz</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>ipconfig</code></td>
+              <td><code>ip a</code></td>
+              <td>Ver IPs das interfaces</td>
+            </tr>
+            <tr>
+              <td><code>dir</code></td>
+              <td><code>ls -la</code></td>
+              <td>Listar arquivos da pasta</td>
+            </tr>
+            <tr>
+              <td><code>cls</code></td>
+              <td><code>clear</code></td>
+              <td>Limpar a tela</td>
+            </tr>
+            <tr>
+              <td><code>type</code></td>
+              <td><code>cat</code></td>
+              <td>Mostrar conteúdo de texto</td>
+            </tr>
+            <tr>
+              <td><code>tracert</code></td>
+              <td><code>traceroute</code></td>
+              <td>Rastrear rota até o destino</td>
+            </tr>
+            <tr>
+              <td><code>tasklist</code></td>
+              <td><code>ps aux</code></td>
+              <td>Listar processos ativos</td>
+            </tr>
+            <tr>
+              <td><code>mkdir</code></td>
+              <td><code>mkdir</code></td>
+              <td>Criar pasta nova</td>
+            </tr>
+            <tr>
+              <td><code>del</code></td>
+              <td><code>rm</code></td>
+              <td>Apagar arquivo</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#lab-terminal">Praticar no laboratório de terminal →</a>
+      </footer>
+    </article>
+
+    <!-- 6. Faixas de IP privado e máscaras -->
+    <article id="cola-ip" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">6</span>
+        <div>
+          <h2>Faixas de IP privado e máscaras</h2>
+          <p class="cola-sub">Endereços reservados para redes internas e tamanhos mais usados.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr>
+              <th>Faixa ou máscara</th>
+              <th>Significado prático</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>192.168.0.0/16</code></td>
+              <td>Rede privada (casas e pequenos escritórios)</td>
+            </tr>
+            <tr>
+              <td><code>10.0.0.0/8</code></td>
+              <td>Rede privada grande (empresas e matrizes)</td>
+            </tr>
+            <tr>
+              <td><code>172.16.0.0/12</code></td>
+              <td>Rede privada intermediária (172.16 a 172.31)</td>
+            </tr>
+            <tr>
+              <td><code>/24</code></td>
+              <td>254 IPs úteis (máscara <code>255.255.255.0</code>)</td>
+            </tr>
+            <tr>
+              <td><code>/23</code></td>
+              <td>510 IPs úteis (máscara <code>255.255.254.0</code>)</td>
+            </tr>
+            <tr>
+              <td><code>127.0.0.1</code></td>
+              <td>Loopback (o próprio computador)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#infra-enderecos">Ver aula de IP, DHCP e máscara →</a>
+      </footer>
+    </article>
+  </div>
+</section>

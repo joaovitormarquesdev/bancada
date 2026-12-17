@@ -1,0 +1,220 @@
+<!-- ============ TRILHA: SISTEMAS E DIA A DIA DE TI ============ -->
+
+<article data-rota="sys-impressoras" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Impressoras de rede e Spooler</h1>
+    <p class="lead">Se existe um chamado que aparece em praticamente toda empresa, toda semana, é "a impressora sumiu" ou "mandei imprimir e não saiu nada". Entender como o Windows conversa com a impressora, por que a porta WSD dá tanta dor de cabeça e como destravar o Spooler resolve 90% desses problemas em minutos.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que ela some (WSD vs IP fixo)"><div class="txt">
+      <h2>O pesadelo da impressora "Offline" toda segunda-feira</h2>
+      <p>Você instala a impressora na sexta-feira, imprime a página de teste linda e maravilhosa, e vai embora tranquilo. Na segunda-feira de manhã, o setor inteiro liga dizendo que a impressora está marcando <strong>Offline</strong>. Ninguém mexeu em cabo, ninguém desinstalou nada. O que aconteceu?</p>
+      <p>Quase sempre existem dois culpados trabalhando juntos: o <strong>IP da impressora mudou</strong> (porque ficou no automático depois de uma queda de luz ou reinício do roteador) ou o Windows instalou a impressora usando uma <strong>porta WSD</strong> em vez de uma porta TCP/IP tradicional.</p>
+
+      <h2>Porta WSD vs Standard TCP/IP Port</h2>
+      <p>Quando você clica em "Adicionar impressora" no Windows e escolhe o equipamento que apareceu sozinho na lista, o Windows quase sempre cria uma porta <strong>WSD</strong> (Web Services for Devices). A ideia da Microsoft era facilitar o uso em casa: o Windows tenta descobrir a impressora sozinho na rede e acompanhar o endereço dela automaticamente.</p>
+      <p>O problema é que, em redes de empresa, o WSD vive perdendo o rastro. Basta a impressora entrar em modo de economia de energia, trocar de IP ou ficar em outra sub-rede para o Windows perder o contato e travar o status em "Offline" para sempre.</p>
+      <p>O jeito profissional de instalar impressora em empresa é usar a <strong>Standard TCP/IP Port</strong> apontando direto para um <strong>IP fixo</strong> (ou uma reserva de DHCP pelo endereço MAC, como vimos na aula de <a href="#infra-enderecos">IP, DHCP, Gateway, DNS e Proxy</a>). Você pode inclusive treinar esse diagnóstico na prática no chamado <strong>#1043</strong> da página de <a href="#pratica">Prática</a>.</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>Porta WSD (descoberta automática)</th>
+            <th>Standard TCP/IP Port + IP fixo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Como é criada</td><td>Automaticamente quando o Windows acha a impressora sozinho</td><td>Manualmente, informando o IP fixo (ex.: <code>192.168.0.50</code>)</td></tr>
+          <tr><td>Estabilidade na empresa</td><td>Baixa: costuma ficar "Offline" após queda de luz ou hibernação</td><td>Alta: o Windows sempre sabe exatamente para qual endereço enviar</td></tr>
+          <tr><td>Funciona entre VLANs</td><td>Não (depende de descoberta na mesma rede local)</td><td>Sim, desde que o roteamento e o firewall liberem o IP</td></tr>
+          <tr><td>Indicação de uso</td><td>Apenas em casa, com um roteador simples</td><td>Padrão obrigatório em escritórios e empresas</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Como conferir em qual porta a impressora está</h2>
+      <p>Abra o Painel de Controle clássico (<code>control printers</code> no Executar), clique com o botão direito na impressora, vá em <strong>Propriedades da Impressora</strong> e abra a aba <strong>Portas</strong>. Se a linha marcada começar com <code>WSD-</code>, você já sabe por que ela vive sumindo. Basta clicar em <strong>Adicionar Porta</strong>, escolher <strong>Standard TCP/IP Port</strong>, digitar o IP fixo da impressora e trocar a seleção para essa nova porta.</p>
+    </div></section>
+
+    <section data-aba="O Spooler de impressão"><div class="txt">
+      <h2>A fila de comandas na cozinha do restaurante</h2>
+      <p>Quando você aperta <code>Ctrl + P</code> num PDF de 80 páginas, o Word ou o navegador não fica travado esperando cada folha sair da bandeja. Ele entrega o arquivo para um serviço interno do Windows chamado <strong>Spooler de Impressão</strong>, que guarda o trabalho numa fila e vai enviando aos poucos para a impressora.</p>
+      <p>Pense no Spooler como o <strong>gancho de comandas na cozinha de um restaurante</strong>. Os garçons (os programas e computadores) vão espetando os pedidos na ordem em que chegam, e o cozinheiro (a impressora) prepara um por vez. Agora imagine que a primeira comanda chegou rasgada, molhada ou ilegível (um arquivo corrompido ou um PDF pesado demais). O cozinheiro trava tentando entender aquela folha, e os outros 15 pedidos que chegaram depois ficam parados atrás sem sair um único prato.</p>
+      <p>É exatamente isso que acontece quando você tenta cancelar um documento travado na janela da impressora e ele fica eternamente escrito <strong>"Excluindo..."</strong>. Enquanto o serviço do Spooler estiver segurando aquele arquivo corrompido, nada mais anda.</p>
+
+      <h2>Passo a passo real para destravar a fila</h2>
+      <p>Quando o botão "Cancelar" normal não resolve, o técnico de TI limpa a fila direto na raiz. Faça nessa ordem:</p>
+      <ol class="rotina">
+        <li>Abra o <strong>Prompt de Comando (CMD) como Administrador</strong> (botão direito no menu Iniciar ou busca por <code>cmd</code> e "Executar como administrador").</li>
+        <li>Pare o serviço do Spooler para o Windows soltar os arquivos travados:
+<pre>net stop spooler</pre>
+        </li>
+        <li>Abra o Explorador de Arquivos e cole o caminho abaixo na barra de endereço:
+<pre>C:\Windows\System32\spool\PRINTERS</pre>
+        </li>
+        <li>Selecione <strong>todos os arquivos de dentro</strong> dessa pasta (geralmente arquivos com extensão <code>.SPL</code> e <code>.SHD</code>) e apague todos eles.</li>
+        <li>Volte no Prompt de Comando e ligue o serviço de volta:
+<pre>net start spooler</pre>
+        </li>
+      </ol>
+      <p>Se preferir fazer tudo pelo próprio CMD sem nem abrir janela de pasta, você pode rodar a limpeza direto em três linhas:</p>
+<pre>net stop spooler
+del /Q /F %systemroot%\System32\spool\PRINTERS\*.*
+net start spooler</pre>
+      <p>Em segundos, a fila volta zerada e o pessoal consegue mandar as impressões de novo normalmente.</p>
+
+      <div class="seguranca"><strong>Apague só o conteúdo, nunca a pasta PRINTERS</strong>Dentro de <code>C:\Windows\System32\spool\</code> existem várias subpastas importantes do sistema. Entre na pasta <code>PRINTERS</code> e apague apenas os arquivos que estão lá dentro. Se você apagar a pasta <code>PRINTERS</code> inteira sem querer, o Spooler para de receber trabalhos até você recriar a pasta manualmente.</div>
+    </div></section>
+
+    <section data-aba="Drivers na prática"><div class="txt">
+      <h2>O tradutor entre o Windows e a impressora</h2>
+      <p>O Windows sabe desenhar textos e imagens na tela, mas cada impressora entende uma linguagem própria para transformar isso em tinta ou toner no papel. O <strong>driver</strong> é o tradutor entre os dois. Escolher o driver errado é a causa número um de impressões saindo com caracteres estranhos, páginas cortadas ou recursos faltando.</p>
+      <p>No dia a dia de suporte, você vai cruzar com três tipos de driver:</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Tipo de driver</th>
+            <th>Como funciona na prática</th>
+            <th>Quando usar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Genérico do Windows</strong> (Class Driver / IPP)</td><td>Instala sozinho em segundos assim que você adiciona a impressora. Imprime o básico, mas muitas vezes some com frente e verso, seleção de bandeja ou scanner.</td><td>Quebra-galho rápido para imprimir um documento simples sem baixar nada.</td></tr>
+          <tr><td><strong>Driver completo do fabricante</strong></td><td>Baixado no site oficial da HP, Brother, Epson, Kyocera ou Ricoh para aquele modelo exato. Traz todos os recursos, níveis de toner e aplicativo de scanner.</td><td>Quando o usuário precisa de scanner, acabamento, várias bandejas ou manutenção pelo PC.</td></tr>
+          <tr><td><strong>Driver Universal (PCL6 / PS)</strong></td><td>Um único pacote oficial da marca que conversa com dezenas de modelos corporativos diferentes da mesma fabricante.</td><td>Empresas com vários modelos HP, Brother, Kyocera ou Xerox, e em servidores de impressão.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>PCL6 ou PostScript (PS)?</h2>
+      <p>Quando você baixa um Driver Universal no site do fabricante, quase sempre aparecem duas versões: <strong>PCL6</strong> e <strong>PS (PostScript)</strong>. Qual escolher?</p>
+      <dl class="variacoes">
+        <dt>PCL6 (padrão de escritório)</dt><dd>É o mais rápido e leve para o dia a dia: planilhas do Excel, contratos no Word, notas fiscais e PDFs comuns. Na dúvida, comece sempre pelo PCL6.</dd>
+        <dt>PS / PostScript (gráficas e artes)</dt><dd>Focado em fidelidade de fontes, vetores e cores. Vale testar quando um PDF pesado, um arquivo do CorelDRAW ou um projeto do Illustrator sai com letras trocadas ou demora uma eternidade no PCL6.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>É melhor compartilhar a impressora pela USB de um PC ou colocar direto na rede?</summary>
+        <p>Sempre que a impressora tiver entrada de cabo de rede (RJ45) ou Wi-Fi corporativo, coloque direto na rede com IP fixo. Quando você compartilha pela USB de um computador da recepção, toda vez que aquele PC desliga, reinicia, atualiza o Windows ou trava o Spooler, o escritório inteiro fica sem imprimir. Compartilhamento por USB só vale como último recurso em impressoras antigas que não têm placa de rede.</p>
+      </details>
+      <details>
+        <summary>Mandei cancelar a impressão na fila, mas faz 10 minutos que está em "Excluindo...". O que faço?</summary>
+        <p>Não adianta clicar em cancelar de novo nem desligar só o monitor. O Spooler travou segurando o arquivo corrompido. Abra o CMD como Administrador, rode <code>net stop spooler</code>, apague os arquivos dentro de <code>C:\Windows\System32\spool\PRINTERS</code> e inicie de novo com <code>net start spooler</code>. Também vale desligar e ligar a impressora na tomada para limpar a memória interna dela.</p>
+      </details>
+      <details>
+        <summary>Como saber rapidamente se o problema está na impressora ou no computador do usuário?</summary>
+        <p>Faça dois testes de 30 segundos. Primeiro, imprima uma página de teste ou de configuração direto pelos botões do painel da própria impressora: se sair normal, a parte mecânica e o toner estão ok. Segundo, abra o navegador no PC do usuário e digite o IP da impressora na barra de endereço (por exemplo, <code>http://192.168.0.50</code>). Se a página web interna da impressora abrir, a rede entre o PC e ela está funcionando e o defeito está na porta, no driver ou no Spooler do Windows.</p>
+      </details>
+      <details>
+        <summary>A impressora já está com IP fixo e responde ao ping, mas o Windows ainda insiste em dizer "Offline". Por quê?</summary>
+        <p>Confira duas coisas clássicas. Primeiro, abra a fila de impressão, clique no menu <strong>Impressora</strong> e veja se alguém marcou sem querer a opção <strong>Usar Impressora Offline</strong>. Segundo, vá em <strong>Propriedades da Impressora</strong>, aba <strong>Portas</strong>, clique em <strong>Configurar Porta</strong> e desmarque a caixinha <strong>Status de SNMP ativado</strong>. Em muitos modelos, o Windows consulta o status via SNMP, não recebe resposta no formato esperado e marca a impressora como offline mesmo ela estando funcionando perfeitamente.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="sys-ad-pastas" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Domínio Windows (Active Directory) e Pastas de Rede (SMB)</h1>
+    <p class="lead">Em casa, cada computador tem sua própria senha e seus próprios arquivos. Numa empresa com 30, 100 ou 500 máquinas, fazer isso na mão vira caos rápido. É aí que entram o Active Directory, as GPOs e as pastas compartilhadas em rede.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Conta local vs Domínio"><div class="txt">
+      <h2>O caderno separado vs o crachá único da empresa</h2>
+      <p>Quando você liga um computador pessoal em casa, cria um usuário e uma senha que ficam salvos dentro daquele único PC. Isso é uma <strong>conta local</strong> (o Windows chama esse modo sem servidor de <strong>Grupo de Trabalho</strong> ou <em>Workgroup</em>). Imagine um prédio onde cada sala tem um caderninho próprio na porta: se você entra para trabalhar lá, alguém precisa escrever seu nome em 40 cadernos diferentes. Se você mudar de senha ou sair da empresa, o TI precisa ir de mesa em mesa riscando seu nome.</p>
+      <p>Agora imagine outro cenário: a empresa instala uma portaria central que emite um <strong>crachá único</strong> para cada funcionário. Você encosta o crachá em qualquer computador do escritório e ele pergunta para a portaria: "Essa pessoa trabalha aqui e a senha está certa?". A portaria confirma e libera o acesso na hora. No mundo Windows, essa portaria central é o <strong>Active Directory (AD)</strong>, rodando em um servidor chamado <strong>Controlador de Domínio (DC)</strong>.</p>
+      <p>Quando um funcionário é desligado da empresa, o técnico não precisa correr atrás de 50 máquinas nem trocar senha de pasta compartilhada: basta desativar aquela única conta no Active Directory e, em instantes, o crachá dele deixa de funcionar em toda a empresa.</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>Conta local (Grupo de Trabalho)</th>
+            <th>Domínio (Active Directory)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Onde ficam usuários e senhas</td><td>Salvos separadamente em cada computador</td><td>Centralizados no servidor (Controlador de Domínio)</td></tr>
+          <tr><td>Trocar de mesa</td><td>Precisa criar usuário novo no outro PC</td><td>Basta digitar seu login e senha em qualquer PC do domínio</td></tr>
+          <tr><td>Acesso a pastas de rede</td><td>Exige criar senhas iguais ou compartilhar "para todos"</td><td>O servidor reconhece seu crachá automaticamente, sem pedir senha toda hora</td></tr>
+          <tr><td>Gerenciamento de regras</td><td>Configuração manual em cada máquina</td><td>Automático e centralizado via GPOs</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="OUs e GPOs na prática"><div class="txt">
+      <h2>OUs: as pastinhas que organizam a empresa</h2>
+      <p>Dentro do Active Directory, se você jogar 200 usuários e 200 computadores tudo misturado na mesma lista, ninguém se acha. Para colocar ordem na casa, o AD usa <strong>Unidades Organizacionais (OUs)</strong>. Pense nas OUs como pastas dentro de um arquivo: uma pasta <code>Financeiro</code>, outra <code>RH</code>, outra <code>Comercial</code>, outra <code>Diretoria</code> e assim por diante.</p>
+      <p>Além de deixar o painel limpo, a grande mágica das OUs é que elas servem de alvo para aplicar regras automáticas só naquele setor.</p>
+
+      <h2>GPOs: regras automáticas sem andar de PC em PC</h2>
+      <p><strong>GPO</strong> significa <em>Group Policy Object</em> (Objeto de Política de Grupo). Se a OU é a sala do setor, a GPO é o <strong>quadro de regras</strong> que você pendura na porta daquela sala. Assim que o computador liga ou o usuário faz login, o Windows lê essas regras direto do servidor e aplica tudo sozinho.</p>
+      <p>Veja exemplos clássicos que todo técnico de TI vê no dia a dia sendo controlados por GPO:</p>
+      <ul>
+        <li><strong>Mapear pastas de rede por setor:</strong> quem está na OU do Financeiro ganha automaticamente a unidade <code>Z:\</code> apontando para a pasta do setor, sem precisar abrir chamado.</li>
+        <li><strong>Bloqueio de pendrives e portas USB:</strong> a empresa pode bloquear armazenamento removível no setor Comercial e deixar liberado apenas para o TI e o Marketing.</li>
+        <li><strong>Segurança básica padronizada:</strong> exigir senha forte, bloquear a tela automaticamente depois de 5 minutos sem uso e colocar o papel de parede institucional da empresa.</li>
+        <li><strong>Instalar impressoras e configurar proxy:</strong> todo computador novo que entra na OU já recebe a impressora do andar e as configurações de rede prontas.</li>
+      </ul>
+
+      <h2>Como forçar o PC a puxar uma GPO nova</h2>
+      <p>Por padrão, o Windows atualiza as GPOs em segundo plano a cada 90 minutos (com uma pequena variação). Quando você acabou de criar ou ajustar uma regra no servidor e quer testar na hora na máquina do usuário sem esperar nem reiniciar, abra o CMD na máquina e rode:</p>
+<pre>gpupdate /force</pre>
+      <p>Se quiser conferir quais GPOs realmente foram aplicadas naquele computador e para aquele usuário (excelente para investigar por que uma regra não funcionou), rode <code>gpresult /r</code>.</p>
+    </div></section>
+
+    <section data-aba="Pastas de rede (SMB) e permissões"><div class="txt">
+      <h2>Acessando pastas pela rede (SMB) e mapeando unidades</h2>
+      <p>No Windows, o protocolo que faz os computadores enxergarem pastas e arquivos de um servidor na rede se chama <strong>SMB</strong> (Server Message Block). Para abrir uma pasta compartilhada, você digita o caminho de rede (chamado de caminho <strong>UNC</strong>) na barra do Explorador de Arquivos ou no Executar (<code>Win + R</code>), sempre começando com duas barras invertidas:</p>
+<pre>\\servidor-arquivos\financeiro</pre>
+      <p>Se o DNS interno não estiver respondendo ou você quiser testar direto pelo endereço numérico, também funciona com o IP do servidor, como <code>\\192.168.0.10\financeiro</code>.</p>
+      <p>Como ninguém merece digitar <code>\\servidor-arquivos\financeiro</code> toda vez que precisa abrir uma planilha, o TI costuma <strong>mapear uma unidade de rede</strong>. Mapear nada mais é do que dar uma letra de disco (como <code>Z:\</code>, <code>P:\</code> ou <code>F:\</code>) para aquele caminho de rede. Para o usuário, a pasta passa a aparecer em "Este Computador" como se fosse um HD extra ligado na máquina, embora os arquivos continuem salvos com segurança lá no servidor.</p>
+
+      <h2>A porta TCP 445 e o cuidado no Firewall</h2>
+      <p>Todo o tráfego de pastas compartilhadas SMB passa pela <strong>porta TCP 445</strong>. Se uma VLAN nova não consegue abrir nenhuma pasta do servidor, quase sempre o bloqueio está na porta 445 entre aquela rede e o servidor de arquivos. Como vimos na aula de <a href="#infra-firewall">Firewall</a>, a porta 445 deve ficar liberada <strong>somente na rede interna</strong> (ou por dentro de uma VPN fechada) e nunca aberta para a internet.</p>
+
+      <h2>A pegadinha clássica do "Acesso negado": Compartilhamento vs NTFS</h2>
+      <p>Essa é uma das pegadinhas que mais derruba iniciantes em TI. Você vai nas propriedades da pasta no servidor, olha a aba <strong>Segurança</strong>, vê que o usuário tem permissão de <strong>Controle Total</strong>, mas quando ele tenta salvar um arquivo pela rede, leva um <strong>Acesso negado</strong> na cara. Por quê?</p>
+      <p>Porque uma pasta compartilhada no Windows tem <strong>duas trancas diferentes</strong> trabalhando ao mesmo tempo:</p>
+      <dl class="variacoes">
+        <dt>Permissão de Compartilhamento (aba Compartilhamento)</dt><dd>É a <strong>porta de entrada da sala</strong>. Ela só é conferida quando alguém tenta entrar vindo pela rede (<code>\\servidor\pasta</code>). Se estiver marcada apenas como "Leitura", ninguém que vem pela rede consegue gravar ou apagar nada lá dentro.</dd>
+        <dt>Permissão NTFS (aba Segurança)</dt><dd>É o <strong>cadeado de cada gaveta e pasta lá dentro</strong>. Vale tanto para quem acessa pela rede quanto para quem senta direto no servidor, e permite dar controle fino em subpastas específicas.</dd>
+      </dl>
+      <p>A regra de ouro do Windows quando alguém acessa pela rede é simples: <strong>as duas trancas são conferidas juntas, e sempre vence a mais restritiva</strong>.</p>
+      <p>Veja um exemplo prático: se na porta da sala (Compartilhamento) o grupo Financeiro tem só <strong>Leitura</strong>, e na gaveta (NTFS) tem <strong>Modificar</strong>, o resultado final pela rede é <strong>apenas Leitura</strong>. O contrário também vale: se o Compartilhamento liberar tudo, mas o NTFS der apenas Leitura, vence a Leitura.</p>
+
+      <div class="seguranca"><strong>Boa prática de mercado para nunca se perder</strong>Para não ficar brigando com duas listas diferentes, a prática adotada na maioria das empresas é deixar a <strong>Permissão de Compartilhamento</strong> mais aberta para quem tem crachá válido (por exemplo, <code>Usuários Autenticados</code> com permissão de <strong>Alteração</strong>) e fazer todo o controle fino de quem pode ler, gravar ou ficar de fora exclusivamente na aba <strong>Segurança (NTFS)</strong>, sempre usando <strong>grupos do AD</strong> em vez de colocar usuário por usuário na mão.</div>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Qual a diferença entre digitar empresa\usuario e .\usuario na tela de login?</summary>
+        <p>Quando o computador está no domínio, colocar o nome do domínio antes da barra (como <code>empresa\joao</code> ou <code>joao@empresa.local</code>) avisa o Windows para validar a senha lá no servidor (Active Directory). Já o ponto seguido de barra invertida (<code>.\administrador</code> ou <code>.\suporte</code>) é um atalho que diz: "Esqueça o domínio e procure essa conta no caderno local deste computador". Esse truque salva a vida quando a máquina perdeu rede e você precisa entrar com a conta de administrador local para fazer manutenção.</p>
+      </details>
+      <details>
+        <summary>Se o notebook está no domínio, por que o funcionário ainda consegue fazer login em casa sem internet?</summary>
+        <p>Porque o Windows guarda uma cópia criptografada dos últimos logins bem-sucedidos no próprio computador, chamada de <strong>credencial em cache</strong> (por padrão, os últimos 10 usuários que logaram naquela máquina). Assim, quem já entrou naquele notebook dentro da empresa consegue continuar trabalhando em viagens ou home office mesmo sem alcançar o Controlador de Domínio. Só não dá para logar pela <em>primeira vez</em> numa máquina nova sem estar conectado na rede da empresa ou na VPN.</p>
+      </details>
+      <details>
+        <summary>Apareceu o erro "A relação de confiança entre esta estação de trabalho e o domínio primário falhou". O que é isso?</summary>
+        <p>Além dos usuários, cada computador no domínio também tem uma "senha secreta" interna que ele troca automaticamente com o servidor de tempos em tempos. Se o PC ficar meses desligado no almoxarifado, ou se alguém restaurar um backup antigo do Windows, a senha do computador fica fora de sincronia com o AD e o servidor recusa o login. Para resolver, entre usando a conta local (<code>.\administrador</code>), tire a máquina do domínio colocando num Grupo de Trabalho temporário, reinicie e coloque no domínio de novo (ou, pelo PowerShell como admin, tente reparar direto com <code>Test-ComputerSecureChannel -Repair</code>).</p>
+      </details>
+      <details>
+        <summary>Coloquei o usuário no grupo do Financeiro no AD, mas ele ainda recebe "Acesso negado" na pasta. Por quê?</summary>
+        <p>Porque o "crachá" digital do usuário (chamado de <em>token de acesso</em>) é carimbado com a lista de grupos dele no momento em que ele faz login no Windows. Mudar o grupo no servidor não atualiza automaticamente o crachá que já está aberto na mesa dele. Peça para o usuário salvar o que está fazendo, fazer <strong>logoff e logon novamente</strong> (ou reiniciar o computador) e testar de novo: na hora que ele entrar, o Windows gera um crachá novo já com o grupo do Financeiro e a pasta abre.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

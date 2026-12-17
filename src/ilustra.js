@@ -542,6 +542,42 @@ export const FIG = {
     svg: () => svg(320, 190, r(20, 10, 280, 170, '#1764c0', 4) + `<text x="40" y="60" class="tela g">:(</text>` +
       `<text x="40" y="92" class="tela">Seu PC teve um problema e</text><text x="40" y="108" class="tela">precisa ser reiniciado.</text>` +
       `<text x="40" y="146" class="tela p">Código de parada: MEMORY_MANAGEMENT</text>` + r(36, 134, 252, 18, 'none', 2).replace(`stroke="${INK}"`, `stroke="${AM}"`)) },
+  curralIp: { legenda: 'Metáfora do curral /24 (192.168.0.0/24): o .0 dá nome à rede, o .1 é a porteira de saída (gateway), do .2 ao .254 ficam os aparelhos e o .255 chama todo mundo.',
+    svg: () => {
+      let o = r(14, 22, 412, 146, '#f8f4ea', 10, 2.2);
+      o += r(22, 30, 396, 130, 'none', 6, 1.4).replace(`stroke="${INK}"`, `stroke="${ROXO}" stroke-dasharray="6 4"`);
+      o += t(220, 16, 'CURRAL /24: REDE 192.168.0.0 (LIMITE DE 254 APARELHOS)', 'm', 'middle');
+      o += r(34, 48, 86, 42, '#efedfb', 6) + t(77, 66, '.0', 'b2', 'middle') + t(77, 81, 'nome da rede', 'mini', 'middle');
+      o += r(132, 48, 176, 42, '#e7f5ea', 6) + t(220, 66, '.2 até .254', 'b2', 'middle') + t(220, 81, 'PCs, celulares, impressoras', 'mini', 'middle');
+      o += r(320, 48, 86, 42, '#fff3c9', 6) + t(363, 66, '.255', 'b2', 'middle') + t(363, 81, 'broadcast', 'mini', 'middle');
+      o += r(132, 106, 176, 42, AM, 6) + t(220, 124, '.1  GATEWAY', 'b2', 'middle') + t(220, 139, 'porteira de saída p/ internet', 'mini', 'middle');
+      o += seta(312, 127, 458, 127, 0);
+      o += r(462, 102, 74, 50, '#23263a', 8) + t(499, 124, 'INTERNET', 'mini claro', 'middle') + t(499, 138, 'outra rede', 'mini claro', 'middle');
+      return svg(550, 180, o);
+    } },
+  fluxoProxyFirewall: { legenda: 'Na empresa, o pedido de internet sai do computador, passa pelo proxy (que filtra e registra) e pelo firewall (que decide o que atravessa a porta).',
+    svg: () => {
+      let o = '';
+      o += r(16, 44, 102, 72, '#fffdf8', 8) + t(67, 74, 'PC do setor', 'b2', 'middle') + t(67, 92, '192.168.10.27', 'mini', 'middle');
+      o += seta(120, 80, 162, 80, 0);
+      o += r(166, 36, 122, 88, '#efedfb', 8) + t(227, 62, 'PROXY', 'b2', 'middle') + t(227, 79, 'filtra sites', 'mini', 'middle') + t(227, 92, 'guarda cache', 'mini', 'middle') + t(227, 105, 'registra logs', 'mini', 'middle');
+      o += seta(290, 80, 332, 80, 0);
+      o += r(336, 36, 122, 88, '#fff3c9', 8) + t(397, 62, 'FIREWALL', 'b2', 'middle') + t(397, 79, 'regras por porta', 'mini', 'middle') + t(397, 92, 'separa VLANs', 'mini', 'middle') + t(397, 105, 'faz NAT / VPN', 'mini', 'middle');
+      o += seta(460, 80, 500, 80, 0);
+      o += r(504, 44, 80, 72, '#23263a', 8) + t(544, 76, 'INTERNET', 'mini claro', 'middle') + t(544, 91, '443 HTTPS', 'mini claro', 'middle');
+      o += t(300, 20, 'CAMINHO DE UM PEDIDO NA REDE CORPORATIVA', 'm', 'middle');
+      return svg(600, 146, o);
+    } },
+  particoesGpt: { legenda: 'Mapa de um disco moderno em GPT + UEFI: o Windows cria pequenas partições técnicas antes e depois do disco C: onde ficam seus programas e arquivos.',
+    svg: () => {
+      let o = t(300, 18, 'SSD NVME 480 GB EM GPT (MODO UEFI)', 'm', 'middle');
+      o += r(16, 32, 84, 70, '#efedfb', 6) + t(58, 60, 'EFI', 'b2', 'middle') + t(58, 76, '100 MB', 'mini', 'middle') + t(58, 89, 'boot UEFI', 'mini', 'middle');
+      o += r(104, 32, 68, 70, '#e8e4d8', 6) + t(138, 60, 'MSR', 'b2', 'middle') + t(138, 76, '16 MB', 'mini', 'middle') + t(138, 89, 'reservada', 'mini', 'middle');
+      o += r(176, 32, 304, 70, '#e7f5ea', 6) + t(328, 60, 'WINDOWS (C:)', 'b2', 'middle') + t(328, 76, '446 GB · NTFS', 'mini', 'middle') + t(328, 89, 'sistema, programas e arquivos', 'mini', 'middle');
+      o += r(484, 32, 100, 70, '#fff3c9', 6) + t(534, 60, 'RECUPERAÇÃO', 'mini', 'middle') + t(534, 76, '650 MB', 'mini', 'middle') + t(534, 89, 'reparo WinRE', 'mini', 'middle');
+      o += t(300, 124, 'Na formatação limpa, apague as partições antigas deste disco e clique em Avançar no espaço não alocado.', 'm', 'middle');
+      return svg(600, 138, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

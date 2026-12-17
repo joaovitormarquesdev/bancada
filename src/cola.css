@@ -1,0 +1,356 @@
+/* Cola rápida de bolso: consulta em 5 segundos */
+
+.cola-topo {
+  max-width: 720px;
+}
+
+/* barra de âncoras rápida no topo */
+.cola-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 24px;
+  padding: 10px 0;
+  position: sticky;
+  top: 64px;
+  z-index: 5;
+  background: rgba(246, 241, 230, .94);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--linha);
+}
+
+.cola-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--branco);
+  color: var(--tinta);
+  text-decoration: none;
+  font: 600 13.5px var(--texto);
+  transition: transform .12s, box-shadow .12s, background .12s;
+}
+
+.cola-pill span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--amarelo);
+  border: 1.3px solid var(--tinta);
+  font: 700 11px var(--mono);
+  flex: none;
+}
+
+.cola-pill:hover {
+  background: #fff6d6;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 rgba(87, 83, 201, .35);
+}
+
+/* grade responsiva de cartões */
+.cola-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.cola-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px 16px;
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 rgba(87, 83, 201, .28);
+  scroll-margin-top: 138px;
+  transition: box-shadow .15s, border-color .15s;
+}
+
+.cola-card:target {
+  box-shadow: 7px 7px 0 var(--roxo);
+  background: #fffef9;
+}
+
+/* cabeçalho do cartão */
+.cola-cab {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.cola-num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--amarelo);
+  border: 2px solid var(--tinta);
+  font: 700 14px var(--mono);
+  color: var(--tinta);
+  flex: none;
+  margin-top: 2px;
+}
+
+.cola-cab h2 {
+  font-size: 20px;
+  line-height: 1.18;
+  letter-spacing: -.025em;
+  margin: 0;
+}
+
+.cola-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--tinta-2);
+}
+
+/* bloco 1: 8 pinos T568A coloridos */
+.aula .cola-pinos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 7px;
+  flex: 1;
+}
+
+.aula .cola-pinos li {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 24px 56px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border: 1px solid var(--linha);
+  border-radius: 7px;
+  background: #fbf8f1;
+}
+
+.cola-pino-n {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--tinta);
+  color: #fff;
+  font: 700 12px var(--mono);
+}
+
+.cola-fio {
+  display: block;
+  width: 56px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1.3px solid var(--tinta);
+}
+
+.cola-fio-nome {
+  font: 600 14.5px var(--texto);
+  color: var(--tinta);
+}
+
+/* cores reais dos 8 fios T568A */
+.fio-bv { background: repeating-linear-gradient(135deg, #fffdf8 0 5px, #2f9e52 5px 10px); }
+.fio-v  { background: #2f9e52; }
+.fio-bl { background: repeating-linear-gradient(135deg, #fffdf8 0 5px, #ea7a1c 5px 10px); }
+.fio-a  { background: #2667c9; }
+.fio-ba { background: repeating-linear-gradient(135deg, #fffdf8 0 5px, #2667c9 5px 10px); }
+.fio-l  { background: #ea7a1c; }
+.fio-bm { background: repeating-linear-gradient(135deg, #fffdf8 0 5px, #7b4b2a 5px 10px); }
+.fio-m  { background: #7b4b2a; }
+
+/* tabelas compactas e escaneáveis */
+.cola-tab-wrap {
+  overflow-x: auto;
+  flex: 1;
+}
+
+.cola-tab {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.cola-tab th {
+  font: 600 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--tinta-2);
+  text-align: left;
+  padding: 6px 8px 8px;
+  border-bottom: 1.5px solid var(--tinta);
+  white-space: nowrap;
+}
+
+.cola-tab td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--linha);
+  vertical-align: middle;
+}
+
+.cola-tab tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cola-tab tbody tr:hover td {
+  background: rgba(246, 241, 230, .65);
+}
+
+.cola-tab code {
+  font: 600 13px var(--mono);
+  background: var(--papel);
+  border: 1px solid var(--borda);
+  border-radius: 5px;
+  padding: 1px 6px;
+  color: var(--tinta);
+  white-space: nowrap;
+}
+
+.cola-tab kbd {
+  display: inline-block;
+  font: 700 12px var(--mono);
+  padding: 2px 7px;
+  border: 1.3px solid var(--tinta);
+  border-bottom-width: 2.5px;
+  border-radius: 5px;
+  background: var(--papel);
+  color: var(--tinta);
+  white-space: nowrap;
+}
+
+/* bloco 3: diagnóstico de rede em 5 sinais */
+.aula .cola-sinais {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  counter-reset: sinal;
+  flex: 1;
+}
+
+.aula .cola-sinais li {
+  counter-increment: sinal;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 22px auto 16px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #fbf8f1;
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--roxo);
+  border-radius: 7px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.aula .cola-sinais li::before {
+  content: counter(sinal);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #efedfb;
+  border: 1.2px solid var(--roxo);
+  font: 700 11px var(--mono);
+  color: var(--roxo);
+}
+
+.cola-sinal {
+  font-weight: 650;
+  color: var(--tinta);
+}
+
+.cola-sinal code {
+  font: 600 12.5px var(--mono);
+  background: var(--branco);
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  padding: 0 5px;
+}
+
+.cola-seta {
+  font: 700 14px var(--mono);
+  color: var(--roxo);
+  text-align: center;
+}
+
+.cola-causa {
+  color: var(--tinta-2);
+  font-weight: 500;
+}
+
+/* rodapé do cartão com link para a aula */
+.cola-rod {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--linha);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cola-rod a {
+  font: 600 14px var(--texto);
+  color: var(--roxo);
+  text-decoration: none;
+}
+
+.cola-rod a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* responsivo */
+@media (max-width: 860px) {
+  .cola-grade {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .cola-nav {
+    position: static;
+    padding: 4px 0 12px;
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  .cola-card {
+    padding: 16px;
+    box-shadow: 4px 4px 0 rgba(87, 83, 201, .28);
+    scroll-margin-top: 120px;
+  }
+
+  .aula .cola-sinais li {
+    grid-template-columns: 22px 1fr;
+    gap: 2px 8px;
+  }
+
+  .cola-seta {
+    display: none;
+  }
+
+  .cola-causa {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cola-pill:hover {
+    transform: none;
+  }
+}

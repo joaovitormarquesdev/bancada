@@ -20,14 +20,17 @@ import comandosHTML from './paginas/comandos.html?raw';
 import redeEmpresaHTML from './paginas/redeEmpresa.html?raw';
 import redeTeoriaHTML from './paginas/redeTeoria.html?raw';
 import sistemaHTML from './paginas/sistema.html?raw';
+import diaAdiaHTML from './paginas/diaAdia.html?raw';
+import colaHTML from './paginas/cola.html?raw';
 import praticaHTML from './paginas/pratica.html?raw';
+import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + praticaHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + colaHTML + praticaHTML);
 
 // Trilhas separadas, cada uma com sua própria página
 const TRILHAS = [
@@ -102,8 +105,10 @@ const MODULOS = {
   ],
   'lista-sys': [
     ['sys-1', 'Pendrive bootável, formatação e partições', 'O que é ISO, Rufus vs Ventoy, UEFI/GPT, tela de partições sem medo e o erro do SSD invisível (Intel VMD/IRST).'],
-    ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS/UEFI com missões práticas.'],
+    ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS clássica com tela de POST e missões.'],
     ['sys-3', 'Backup, clonagem e pós-formatação', 'Onde as pessoas escondem arquivos, copiar vs clonar SSD, drivers na ordem certa e checklist interativo.'],
+    ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
+    ['sys-ad-pastas', 'Active Directory e Pastas de Rede (SMB)', 'Conta local vs domínio, OUs, GPOs e a pegadinha das permissões de Compartilhamento vs NTFS.'],
   ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
@@ -777,7 +782,8 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 
 // busca global (Ctrl+K) reunindo trilhas, aulas, prática, peças e glossário
 montarBusca([
-  { tipo: 'Prática', titulo: 'Casos reais do dia a dia', sub: 'Investigue pistas e resolva 7 situações reais de TI', rota: 'pratica', prio: 0, destaque: true },
+  { tipo: 'Prática', titulo: 'Central de Chamados (GLPI)', sub: 'Investigue pistas, acesse máquinas remotamente e resolva 7 casos reais', rota: 'pratica', prio: 0, destaque: true },
+  { tipo: 'Consulta', titulo: 'Cola rápida do dia a dia', sub: 'Cores T568A, teclas de BIOS, portas TCP, cmd × bash e faixas IP', rota: 'cola', prio: 0, destaque: true },
   ...TRILHAS.map(t => ({ tipo: 'Trilha', titulo: t.titulo, sub: t.resumo, rota: t.rota, prio: 1, destaque: ['manutencao', 'rede', 'comandos', 'sistema'].includes(t.id) })),
   ...Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r, , , , breve]) => r && !breve).map(([r, tit, txt]) => ({
     tipo: 'Aula', titulo: tit, sub: txt, tags: SECAO_MOD[lista]?.[1] || '', rota: r, prio: 2,

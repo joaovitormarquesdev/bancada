@@ -193,6 +193,10 @@ net start spooler</pre>
       <p>A regra de ouro do Windows quando alguém acessa pela rede é simples: <strong>as duas trancas são conferidas juntas, e sempre vence a mais restritiva</strong>.</p>
       <p>Veja um exemplo prático: se na porta da sala (Compartilhamento) o grupo Financeiro tem só <strong>Leitura</strong>, e na gaveta (NTFS) tem <strong>Modificar</strong>, o resultado final pela rede é <strong>apenas Leitura</strong>. O contrário também vale: se o Compartilhamento liberar tudo, mas o NTFS der apenas Leitura, vence a Leitura.</p>
 
+      <h2>Simulador de Active Directory e Permissões</h2>
+      <p>Teste na prática abaixo: escolha ou crie um usuário na árvore do domínio, marque os grupos dele e combine as permissões de Compartilhamento (SMB) e NTFS da pasta <code>\\SRV-ARQ01\Financeiro</code> para ver qual acesso realmente vale na hora.</p>
+      <div data-sim-ad></div>
+
       <div class="seguranca"><strong>Boa prática de mercado para nunca se perder</strong>Para não ficar brigando com duas listas diferentes, a prática adotada na maioria das empresas é deixar a <strong>Permissão de Compartilhamento</strong> mais aberta para quem tem crachá válido (por exemplo, <code>Usuários Autenticados</code> com permissão de <strong>Alteração</strong>) e fazer todo o controle fino de quem pode ler, gravar ou ficar de fora exclusivamente na aba <strong>Segurança (NTFS)</strong>, sempre usando <strong>grupos do AD</strong> em vez de colocar usuário por usuário na mão.</div>
     </div></section>
 

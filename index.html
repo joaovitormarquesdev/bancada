@@ -54,12 +54,9 @@
       </div>
     </div>
 
-    <div class="mao" aria-hidden="true">clique num equipamento ou gire a mesa
-      <svg width="46" height="34" viewBox="0 0 46 34"><path d="M2 8 C 18 0, 34 4, 38 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M31 19 l7 7 l5 -9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
     <div class="lab" id="lab-hero">
       <div class="lab-topo">
-        <span class="n">Bancada 00</span><span class="t">Rack de 10", switch, notebook com Linux e o alicate em cima da mesa</span>
+        <span class="n">Bancada 00</span><span class="t">Bancada interativa</span>
         <div class="ctl">
           <button type="button" class="bt claro peq" data-vista="c-hero">Vista inicial</button>
           <a class="bt peq" href="#trilhas">Ver as trilhas</a>
@@ -137,10 +134,21 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de sistema</p>
   <h1>Formatação, Sistema e Backup</h1>
-  <p class="lead">Tudo o que você precisa dominar antes de reinstalar um computador: pendrive bootável, simulador de BIOS/UEFI clicável, backup sem esquecer nada, clonagem e pós-formatação.</p>
+  <p class="lead">Tudo o que você precisa dominar antes de reinstalar um computador: pendrive bootável, simulador de BIOS clássica, backup sem esquecer nada, pós-formatação e impressoras de rede.</p>
   <div class="trilha-prog" data-prog="sistema"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Da ISO ao sistema pronto</h3><p>Sem travar na tela da BIOS nem perder arquivo de ninguém.</p><ol class="aulas-mod" id="lista-sys"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-ad" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de servidores e domínio</p>
+  <h1>Active Directory e Servidores</h1>
+  <p class="lead">Domínio Windows, contas e grupos, GPOs, permissões de pastas de rede (SMB vs NTFS) com simulador interativo, virtualização para laboratório, SSH e e-mail corporativo.</p>
+  <div class="trilha-prog" data-prog="ad"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Domínio, permissões e serviços</h3><p>O que faz a rede de uma empresa funcionar por trás dos panos.</p><ol class="aulas-mod" id="lista-ad"></ol></div></li>
   </ol>
 </section>
 
@@ -994,7 +1002,7 @@
       <p>Um AP de teto numa sala de 12 por 8 metros. A área de 2,4 GHz vai mais longe e atravessa melhor as paredes. A de 5 GHz é menor e mais rápida.</p>
     </div>
       <div class="lab" id="lab-ap">
-        <div class="lab-topo"><span class="n">Rede · access point</span><span class="t">Sala com um AP de teto</span>
+        <div class="lab-topo"><span class="n">Rede · access point</span><span class="t">Cobertura Wi-Fi em 3D</span>
           <div class="ctl"><button type="button" class="bt claro peq" data-ap="24" aria-pressed="true">2,4 GHz</button><button type="button" class="bt claro peq" data-ap="5" aria-pressed="true">5 GHz</button><button type="button" class="bt claro peq" data-vista="c-ap">Vista inicial</button></div></div>
         <div class="lab-cena"><div class="cena-host" data-cena="c-ap" tabindex="0" role="img" aria-label="Sala de escritório em 3D com um access point no teto e as áreas de cobertura de 2,4 e 5 GHz. Arraste ou use as setas para girar."></div><span class="girar">Arraste para girar</span></div>
       </div>
@@ -1185,7 +1193,7 @@
       <p>Um rack de piso 19" real com porta perfurada, rodinhas e cabos azuis descendo organizados pelas guias laterais. Adicione, remova ou mude a ordem dos equipamentos abaixo e veja na hora o que funciona bem e o que vira dor de cabeça.</p>
     </div>
       <div class="lab" id="lab-rack">
-        <div class="lab-topo"><span class="n">Rede · rack 19"</span><span class="t">Rack de piso em 3D interativo</span>
+        <div class="lab-topo"><span class="n">Rede · rack 19"</span><span class="t">Montagem de rack 19"</span>
           <div class="ctl"><button type="button" class="bt claro peq" data-vista="c-rack">Vista inicial</button></div></div>
         <div class="rack-palco">
           <div class="lab-cena"><div class="cena-host" data-cena="c-rack" tabindex="0" role="img" aria-label="Rack de piso 19 polegadas em 3D com equipamentos encaixáveis e cabos azuis organizados. Arraste ou use as setas para girar."></div><span class="girar">Arraste para girar</span></div>

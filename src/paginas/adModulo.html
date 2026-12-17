@@ -1,0 +1,224 @@
+<!-- ============ TRILHA: ACTIVE DIRECTORY E SERVIDORES ============ -->
+
+<article data-rota="ad-gpo" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Usuários, Grupos, OUs e GPOs na prática</h1>
+    <p class="lead">Quando você entra no seu primeiro emprego de suporte em empresa, uma das primeiras janelas que vão te mostrar é o Active Directory. Entender como OUs, grupos de segurança e GPOs trabalham juntos transforma o que parece um labirinto de pastinhas numa ferramenta simples que economiza horas do seu dia.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Árvore do domínio (OUs)"><div class="txt">
+      <h2>O prédio da empresa dentro de um painel</h2>
+      <p>Imagine um prédio comercial com 150 funcionários. Se o síndico jogasse todas as chaves, crachás e contratos dentro de uma única gaveta gigante, achar qualquer coisa seria um sofrimento. No <strong>Active Directory (AD)</strong>, a ferramenta clássica chamada <strong>ADUC</strong> (<em>Active Directory Users and Computers</em>) resolve isso usando uma árvore organizada por <strong>Unidades Organizacionais (OUs)</strong>.</p>
+      <p>No topo da árvore fica o nome do domínio (por exemplo, <code>empresa.local</code>). Logo abaixo, você cria OUs que espelham a estrutura real da empresa: <code>Financeiro</code>, <code>RH</code>, <code>Operação</code>, <code>TI</code>, ou até seções separadas para <code>Usuarios</code> e <code>Computadores</code>. Cada OU funciona como uma pasta de arquivo onde você guarda contas de usuários e contas de máquinas daquele setor.</p>
+
+      <h2>Para que servem as OUs de verdade?</h2>
+      <p>Muita gente acha que OU serve só para deixar a tela bonita, mas ela tem dois poderes práticos gigantescos no dia a dia:</p>
+      <dl class="variacoes">
+        <dt>Alvo de GPOs (regras automáticas)</dt><dd>Você pendura uma regra na OU do Financeiro e todos os computadores ou usuários que moram lá dentro recebem aquela configuração automaticamente. Se alguém muda de setor, você só arrasta a conta dela para a OU do RH e as regras acompanham.</dd>
+        <dt>Delegação de tarefas</dt><dd>Dá para dar permissão para um técnico júnior resetar senhas apenas da OU <code>Operação</code>, sem risco de ele mexer sem querer na conta da Diretoria ou do administrador do servidor.</dd>
+      </dl>
+
+      <h2>Contas de usuário e boas práticas de criação</h2>
+      <p>Quando chega um funcionário novo, o técnico cria a conta dele dentro da OU do setor usando um padrão limpo de login, como <code>nome.sobrenome</code> (ex.: <code>carla.mendes</code>). Evite acentos, espaços ou nomes genéricos tipo <code>financeiro1</code>: se duas pessoas usam o mesmo login, você nunca descobre quem apagou uma planilha importante.</p>
+      <p>Outra regra de ouro: quando um funcionário sai da empresa, <strong>nunca apague a conta de imediato</strong>. Desative a conta e mova para uma OU chamada <code>Desligados</code>. Assim o acesso morre na hora, mas você preserva o histórico de auditoria, e-mails e arquivos daquela pessoa caso o gestor precise resgatar algo na semana seguinte.</p>
+
+      <div class="seguranca"><strong>Cuidado com a pasta padrão "Users" e "Computers"</strong>Logo que você instala o AD, o Windows cria contêineres padrão chamados <code>Users</code> e <code>Computers</code> (eles têm um ícone de pasta comum, sem o símbolo de livrinho das OUs). Esses contêineres padrão <strong>não aceitam GPOs diretamente</strong>. Por isso, sempre mova os PCs novos que entrarem no domínio para as suas OUs organizadas.</div>
+    </div></section>
+
+    <section data-aba="Grupos de segurança (regra de ouro)"><div class="txt">
+      <h2>Nunca dê permissão direto para o nome da pessoa</h2>
+      <p>Essa é a lição que separa o técnico organizado de quem passa sufoco toda sexta-feira. Imagine que a Carla entrou no Financeiro e você foi lá em 12 pastas diferentes do servidor adicionando o nome <code>carla.mendes</code> na mão. Dois meses depois, a Carla muda para o RH e entra o Lucas no lugar dela. Você vai ter que caçar cada uma das 12 pastas para tirar a Carla e colocar o Lucas.</p>
+      <p>O jeito profissional funciona como uma <strong>pulseira VIP de evento</strong>: você cria um <strong>Grupo de Segurança</strong> no AD (por exemplo, <code>GRP_Financeiro</code>), dá permissão nas pastas para o grupo <code>GRP_Financeiro</code> uma única vez e depois só coloca ou tira pessoas de dentro desse grupo.</p>
+      <p>No mundo Windows Server, a regra clássica de acesso pela rede mistura dois cadeados ao mesmo tempo: a permissão de <strong>Compartilhamento (SMB)</strong> e a permissão <strong>NTFS (aba Segurança)</strong>. Lembre das três leis:</p>
+      <ol class="rotina">
+        <li><strong>Sem grupo, sem entrada:</strong> se o usuário não participa do grupo configurado na pasta (ou se uma das trancas estiver como <code>Nenhuma</code>), o acesso é bloqueado.</li>
+        <li><strong>Negar (Deny) sempre vence:</strong> uma regra explícita de <code>Negar</code> passa por cima de qualquer permissão de <code>Liberar</code>, mesmo que o usuário tenha <code>Controle Total</code> por outro grupo.</li>
+        <li><strong>Entre Share e NTFS, vence a mais restritiva:</strong> se o Compartilhamento estiver em <code>Leitura</code> e o NTFS em <code>Controle Total</code>, pela rede a pessoa só consegue ler.</li>
+      </ol>
+      <p>Teste isso agora na prática no simulador abaixo: selecione diferentes usuários nas OUs, marque ou desmarque grupos e brinque com as duas trancas da pasta <code>\\SRV-ARQ01\Financeiro</code>.</p>
+    </div>
+
+    <div id="sim-ad"></div>
+    </section>
+
+    <section data-aba="GPOs do dia a dia"><div class="txt">
+      <h2>Regras automáticas sem levantar da cadeira</h2>
+      <p>Se as OUs são as salas de cada setor, a <strong>GPO</strong> (<em>Group Policy Object</em>) é o mural de regras pendurado na porta da sala. Você cria a política uma vez no console <strong>Gerenciamento de Política de Grupo (GPMC)</strong> no servidor, vincula à OU desejada e todos os computadores daquele setor obedecem sozinhos.</p>
+      <p>No dia a dia de uma empresa, quase tudo o que padroniza os PCs nasce de uma GPO. Veja as mais comuns:</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>O que a empresa precisa</th>
+            <th>Como a GPO resolve na prática</th>
+            <th>Escopo comum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Mapear unidades de rede</strong></td><td>Cria automaticamente <code>F:\</code> (Financeiro) ou <code>P:\</code> (Pública) no login, filtrando pelo grupo do AD.</td><td>Configuração do Usuário</td></tr>
+          <tr><td><strong>Bloquear tela por inatividade</strong></td><td>Trava o Windows com senha depois de 5 ou 10 minutos sem mexer no mouse, evitando curiosos na mesa.</td><td>Configuração do Usuário / Computador</td></tr>
+          <tr><td><strong>Bloquear pendrive USB</strong></td><td>Impede gravação ou leitura em discos removíveis em setores sensíveis para evitar vazamento de dados e vírus.</td><td>Configuração do Computador</td></tr>
+          <tr><td><strong>Política de senha</strong></td><td>Exige tamanho mínimo, complexidade e bloqueio temporário após várias tentativas erradas de senha.</td><td>Raiz do Domínio (Default Domain Policy)</td></tr>
+          <tr><td><strong>Impressoras e papel de parede</strong></td><td>Instala a impressora do andar e aplica o fundo de tela corporativo em todo PC novo.</td><td>Configuração do Usuário / Computador</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Configuração do Computador vs Configuração do Usuário</h2>
+      <p>Toda GPO tem duas metades dentro dela. A <strong>Configuração do Computador</strong> aplica regras para a máquina física assim que o Windows liga (independentemente de quem vai sentar nela, ótimo para travar USB ou configurar firewall). Já a <strong>Configuração do Usuário</strong> segue a pessoa: onde quer que ela digite o login e a senha dela, o papel de parede e as unidades de rede mapeadas aparecem atrás dela.</p>
+    </div></section>
+
+    <section data-aba="Comandos úteis (gpupdate e gpresult)"><div class="txt">
+      <h2>Os dois comandos que salvam qualquer chamado de GPO</h2>
+      <p>Você acabou de criar uma GPO no servidor para mapear a pasta do Financeiro, foi na máquina da Carla e nada mudou. Antes de achar que fez errado, lembre que o Windows só checa novidades de GPO a cada 90 minutos em média. Para testar na hora, abra o Prompt de Comando (CMD) na estação e use dois amigos inseparáveis:</p>
+
+      <h3>1. Forçar a atualização na hora</h3>
+<pre>gpupdate /force</pre>
+      <p>Esse comando obriga o computador a ir até o Controlador de Domínio buscar todas as políticas de novo na hora. Se a GPO mexer em algo que só entra na hora do login (como mapeamento de pastas ou bloqueio de tela), o próprio CMD avisa: <em>"Algumas políticas só podem ser aplicadas durante o logon. Deseja fazer logoff? (S/N)"</em>.</p>
+
+      <h3>2. Descobrir quais GPOs realmente chegaram na máquina</h3>
+<pre>gpresult /r</pre>
+      <p>O <code>gpresult /r</code> imprime um resumo rápido mostrando em qual OU a máquina está, em quais grupos de segurança o usuário pertence e a lista exata de <strong>Objetos de Política de Grupo Aplicados</strong>. Se a sua GPO nova não apareceu na lista, você já sabe que o problema está no vínculo da OU, no filtro de segurança ou na rede com o servidor.</p>
+
+      <h3>3. Gerar um relatório visual completo em HTML</h3>
+<pre>gpresult /h C:\Temp\relatorio-gpo.html</pre>
+      <p>Quando o ambiente tem dezenas de GPOs e você precisa ver exatamente qual regra está ganhando de qual, esse comando gera uma página HTML bem organizada que você abre no navegador para ler cada configuração aplicada e o motivo de alguma GPO ter sido ignorada.</p>
+
+      <div class="seguranca"><strong>Dica rápida de permissão no CMD</strong>Rodar <code>gpresult /r</code> num CMD normal mostra apenas as GPOs do <strong>Usuário</strong>. Para enxergar também as GPOs de <strong>Computador</strong>, abra o Prompt de Comando como <strong>Administrador</strong> antes de rodar o comando.</div>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Qual é a diferença entre OU e Grupo de Segurança? Posso dar permissão de pasta para uma OU?</summary>
+        <p>Não dá para dar permissão de pasta compartilhada para uma OU. Guarde assim: <strong>OU organiza e recebe GPOs</strong> (onde a conta mora na árvore), enquanto <strong>Grupo de Segurança dá acesso a recursos</strong> (pastas, impressoras, sistemas e VPN). Uma pessoa só pode morar em uma OU por vez, mas pode participar de quantos grupos de segurança precisar.</p>
+      </details>
+      <details>
+        <summary>Se eu alterar uma GPO no servidor, todos os PCs da empresa aplicam no mesmo segundo?</summary>
+        <p>Não no mesmo segundo. Por padrão, as estações Windows atualizam as GPOs em segundo plano a cada 90 minutos (com um sorteio aleatório de até 30 minutos para não sobrecarregar o servidor com 200 PCs pedindo tudo junto). Se você precisa aplicar na hora em uma máquina específica, rode <code>gpupdate /force</code> nela.</p>
+      </details>
+      <details>
+        <summary>Coloquei o usuário em um grupo novo no AD, rodei gpupdate /force, mas a pasta ainda dá Acesso Negado. Por quê?</summary>
+        <p>Porque o <code>gpupdate /force</code> atualiza as GPOs, mas não recria o crachá de sessão (<em>token Kerberos</em>) que o Windows gerou quando o usuário fez login. Para o Windows reconhecer que a pessoa entrou num grupo novo do AD, ela precisa fazer <strong>logoff e logon novamente</strong> (ou reiniciar o computador).</p>
+      </details>
+      <details>
+        <summary>O que acontece se duas GPOs diferentes configurarem a mesma opção com valores opostos?</summary>
+        <p>O Windows segue uma ordem fixa chamada <strong>LSDOU</strong>: primeiro aplica a política <strong>L</strong>ocal da máquina, depois a do <strong>S</strong>ite, depois a do <strong>D</strong>omínio e por último a da <strong>OU</strong> mais próxima do usuário ou computador. A última que aplica vence. Ou seja, uma GPO ligada direto na OU do <code>TI</code> ganha de uma GPO geral ligada na raiz do domínio <code>empresa.local</code>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="ad-servicos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Virtualização, SSH e E-mail corporativo</h1>
+    <p class="lead">Sair do básico de bancada para entender o que roda nos servidores de verdade abre muitas portas na TI. Aqui você vai ver como criar máquinas virtuais para estudar sem medo de quebrar nada, como acessar servidores Linux via SSH e por que os registros MX, SPF e DKIM no DNS mandam no e-mail da empresa.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Virtualização e laboratório em casa"><div class="txt">
+      <h2>Um computador físico rodando vários servidores dentro</h2>
+      <p>Antigamente, se uma empresa precisava de um servidor de Active Directory, um servidor de arquivos e um servidor de sistema financeiro, ela comprava três gabinetes físicos enormes, gastando o triplo de energia, espaço no rack e manutenção. Com a <strong>virtualização</strong>, você pega uma única máquina forte (o <strong>host</strong>) e divide a memória RAM, os núcleos de CPU e o disco dela em vários computadores independentes rodando ao mesmo tempo: as <strong>Máquinas Virtuais (VMs)</strong>.</p>
+      <p>Quem faz essa divisão é um software chamado <strong>Hypervisor</strong>. Pense nele como o síndico de um prédio que entrega apartamentos separados dentro do mesmo terreno: cada apartamento (VM) tem seu próprio sistema operacional (Windows Server, Ubuntu, Debian, pfSense) e acha que está rodando sozinho num computador real.</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Ferramenta</th>
+            <th>Tipo</th>
+            <th>Onde você mais vai encontrar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>VirtualBox</strong></td><td>Roda em cima do seu Windows/Linux (Tipo 2)</td><td>Perfeito para montar laboratório gratuito no notebook de casa e treinar Linux ou Windows Server.</td></tr>
+          <tr><td><strong>Hyper-V</strong></td><td>Integrado ao Windows Pro e Windows Server</td><td>Muito comum em empresas pequenas e médias que já usam ambiente Microsoft.</td></tr>
+          <tr><td><strong>Proxmox VE</strong></td><td>Instalado direto no servidor físico (Tipo 1)</td><td>Queridinho de servidores corporativos e homelabs: gratuito, leve, gerenciado pelo navegador.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Snapshots: o botão "voltar no tempo" para testar sem medo</h2>
+      <p>A melhor coisa de estudar em máquina virtual é o recurso de <strong>Snapshot</strong> (instantâneo). Antes de testar uma atualização arriscada, mexer numa regra de firewall ou treinar uma GPO nova no Windows Server, você tira um snapshot em 2 segundos. Se der tudo errado e o sistema nem ligar mais, basta clicar em <strong>Restaurar Snapshot</strong> e a VM volta exatamente ao segundo anterior, como se nada tivesse acontecido.</p>
+      <p>Para que as VMs rodem rápido no seu PC de casa, lembre apenas de ativar a opção de virtualização do processador na BIOS (<strong>Intel VT-x</strong> ou <strong>AMD-V</strong>) e não alocar 100% da sua RAM para a VM (se você tem 16 GB no PC, dê 4 GB ou 6 GB para a VM e deixe o resto para o seu sistema principal respirar).</p>
+
+      <div class="seguranca"><strong>Snapshot não é backup</strong>Em produção, nunca deixe um snapshot aberto por meses achando que ele substitui o backup. O snapshot guarda apenas as diferenças no disco e vai crescendo sem parar até lotar o armazenamento do servidor. Use snapshot para testes curtos e faça backup de verdade em outro disco ou nuvem.</div>
+    </div></section>
+
+    <section data-aba="SSH e cópia segura (scp)"><div class="txt">
+      <h2>Controlando servidores Linux e switches sem tela gráfica</h2>
+      <p>Na maioria das empresas, servidores Linux, firewalls e switches gerenciáveis não têm monitor, teclado nem área de trabalho colorida. Eles ficam trancados no rack e você conversa com eles pela rede usando o <strong>SSH (Secure Shell)</strong>, na <strong>porta TCP 22</strong>.</p>
+      <p>Pense no SSH como abrir um terminal seguro com túnel criptografado direto dentro daquele equipamento remoto. Tudo o que você digita (inclusive sua senha) viaja embaralhado pela rede, diferente do antigo Telnet que mandava tudo em texto aberto.</p>
+
+      <h3>Conectando pelo Windows (CMD ou PowerShell)</h3>
+      <p>No Windows 10 e Windows 11, o cliente SSH já vem instalado de fábrica. Basta abrir o terminal e digitar <code>ssh usuario@ip-do-servidor</code>:</p>
+<pre>ssh suporte@192.168.10.20</pre>
+      <p>Na primeira vez que você conecta num servidor novo, o SSH mostra uma impressão digital (<em>fingerprint</em>) e pergunta se você confia naquela máquina (<code>yes/no</code>). Você digita <code>yes</code>, informa a senha (os caracteres não aparecem enquanto você digita, isso é normal por segurança) e pronto: o terminal já está rodando lá dentro do servidor.</p>
+
+      <h3>Copiando arquivos pela rede com SCP</h3>
+      <p>Precisou mandar um script, um arquivo de backup ou uma configuração do seu PC para o servidor Linux (ou puxar um log de lá para o seu PC)? O comando <strong>scp</strong> (<em>Secure Copy</em>) usa a mesma porta 22 e o mesmo login do SSH:</p>
+<pre># Enviar um arquivo do seu PC para a pasta /tmp do servidor
+scp backup.conf suporte@192.168.10.20:/tmp/
+
+# Baixar um log do servidor para a pasta atual do seu PC
+scp suporte@192.168.10.20:/var/log/syslog .</pre>
+
+      <h2>Chave SSH em vez de senha (e cuidados de segurança)</h2>
+      <p>Quando você acessa servidores todo dia, digitar senha toda hora cansa e deixa a porta 22 vulnerável a robôs tentando adivinhar senhas fracas. Por isso, o padrão profissional é gerar um par de chaves com <code>ssh-keygen</code>: a <strong>chave pública</strong> vai para o servidor (como o cadeado) e a <strong>chave privada</strong> fica guardada só no seu PC (como a única chave que abre aquele cadeado). E nunca deixe a porta 22 aberta para a internet inteira sem necessidade: prefira acessar por dentro de uma VPN.</p>
+    </div></section>
+
+    <section data-aba="E-mail corporativo no DNS (MX, SPF, DKIM)"><div class="txt">
+      <h2>Por que um e-mail some ou cai direto no Spam?</h2>
+      <p>Um dos chamados mais tensos da TI é quando o financeiro ou o comercial liga dizendo: <em>"Nossos clientes não estão recebendo nossos e-mails, ou tudo está caindo no lixo eletrônico!"</em>. Quase sempre a culpa não é do Outlook da pessoa, e sim de três registros cadastrados no <strong>DNS público</strong> do domínio da empresa (<code>suaempresa.com.br</code>).</p>
+      <p>Pense no envio de e-mail como mandar uma carta registrada pelos Correios. Para a carta chegar no endereço certo e o destinatário confiar que não é golpe, o DNS usa três peças fundamentais:</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Registro DNS</th>
+            <th>Analogia prática</th>
+            <th>O que acontece se estiver errado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>MX</strong> (Mail Exchange)</td><td><strong>O endereço da caixa postal</strong> da empresa. Diz para a internet inteira qual servidor recebe os e-mails de <code>@suaempresa.com.br</code> (ex.: Microsoft 365 ou Google Workspace).</td><td>Ninguém consegue <strong>receber</strong> e-mails; quem envia recebe erro de volta dizendo que o domínio não aceita mensagens.</td></tr>
+          <tr><td><strong>SPF</strong> (registro TXT)</td><td><strong>A lista oficial de portadores autorizados</strong>. Diz quais IPs e serviços têm permissão para enviar e-mails usando o nome da sua empresa.</td><td>Os provedores (Gmail, Outlook) desconfiam que é falsificação e jogam sua mensagem direto no <strong>Spam</strong>.</td></tr>
+          <tr><td><strong>DKIM</strong> (registro TXT / CNAME)</td><td><strong>O lacre de cera com assinatura digital</strong> na carta. Prova que o e-mail saiu mesmo do seu servidor e ninguém alterou o texto no caminho.</td><td>Baixa a reputação do domínio e aumenta muito a chance de bloqueio em bancos e grandes empresas.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>O quarto pilar: DMARC</h2>
+      <p>Depois que o <strong>SPF</strong> e o <strong>DKIM</strong> estão certinhos, entra o <strong>DMARC</strong> (também um registro TXT no DNS). Ele é o bilhete de instruções para o destinatário dizendo o que fazer se alguém tentar se passar pela sua empresa sem passar no SPF e no DKIM: apenas monitorar (<code>p=none</code>), mandar para a quarentena/spam (<code>p=quarantine</code>) ou rejeitar na porta (<code>p=reject</code>).</p>
+
+      <h2>Como conferir o DNS de e-mail em 10 segundos</h2>
+      <p>Você não precisa adivinhar o que está configurado no domínio. Pelo próprio CMD do Windows, dá para consultar o registro MX e os registros TXT na hora usando <code>nslookup</code>:</p>
+<pre>nslookup -type=mx suaempresa.com.br
+nslookup -type=txt suaempresa.com.br</pre>
+      <p>No resultado do <code>txt</code>, procure a linha que começa com <code>v=spf1</code>. Se a empresa contratou um sistema novo de envio de boletos ou newsletter e esqueceu de incluir o servidor dele dentro do <code>v=spf1</code>, você acabou de achar o culpado do spam em menos de um minuto.</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Meu notebook tem 8 GB de RAM. Consigo montar um laboratório com VirtualBox mesmo assim?</summary>
+        <p>Consegue sim, só precisa calibrar o tamanho das VMs. Com 8 GB no notebook, você roda tranquilamente uma VM leve de Linux (Ubuntu Server ou Debian sem interface gráfica usando 1 GB de RAM) ou um Windows Server Core com 2 GB a 3 GB de RAM. Se quiser rodar duas máquinas juntas (um servidor AD e uma estação Windows 10), o ideal para trabalhar sem travar é ter 16 GB de RAM e um SSD.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre rede NAT e placa em modo Bridge na Máquina Virtual?</summary>
+        <p>No modo <strong>NAT</strong>, a VM pega carona na internet do seu PC escondida atrás de uma rede interna particular: ela acessa a internet normal, mas outros computadores do seu escritório não conseguem dar ping nela. No modo <strong>Bridge (Placa em modo ponte)</strong>, a VM entra direto no roteador da sua rede e ganha um IP próprio igual a qualquer outro PC físico na sala, ótimo para testar SSH e acesso a pastas pela rede.</p>
+      </details>
+      <details>
+        <summary>Tentei conectar por SSH e apareceu "Connection refused" ou "Connection timed out". Qual a diferença?</summary>
+        <p><strong>Connection refused</strong> significa que você chegou até o servidor, mas ninguém atendeu na porta 22 (o serviço SSH está parado ou configurado em outra porta). Já <strong>Connection timed out</strong> significa que seus pacotes sumiram no caminho sem resposta: normalmente o IP está errado, o servidor está desligado ou um firewall está descartando a porta 22 silenciosamente.</p>
+      </details>
+      <details>
+        <summary>Troquei o registro MX no painel do domínio agora, por que o e-mail ainda está indo para o servidor antigo?</summary>
+        <p>Por causa do cache do DNS, controlado pelo valor de <strong>TTL</strong> (<em>Time to Live</em>). Os servidores DNS pelo mundo guardam a resposta antiga por alguns minutos ou horas antes de consultar de novo. Essa espera é chamada de <strong>propagação de DNS</strong>. Quando for migrar e-mail de empresa, uma dica de ouro é baixar o TTL para 300 segundos (5 minutos) um dia antes da troca.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

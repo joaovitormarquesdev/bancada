@@ -12,6 +12,7 @@ import { montarGlossarioInline, anotarElemento } from './glossarioInline.js';
 import { montarTerminais } from './terminal.js';
 import { montarControladora } from './controladoraUI.js';
 import { montarBiosSim, montarChecklistPos } from './biosSim.js';
+import { montarAdSim } from './adSim.js';
 import { montarPratica } from './praticaUI.js';
 import { CASOS } from './praticaData.js';
 import { TERMOS } from './glossario.js';
@@ -21,6 +22,7 @@ import redeEmpresaHTML from './paginas/redeEmpresa.html?raw';
 import redeTeoriaHTML from './paginas/redeTeoria.html?raw';
 import sistemaHTML from './paginas/sistema.html?raw';
 import diaAdiaHTML from './paginas/diaAdia.html?raw';
+import adModuloHTML from './paginas/adModulo.html?raw';
 import colaHTML from './paginas/cola.html?raw';
 import praticaHTML from './paginas/pratica.html?raw';
 import './cola.css';
@@ -30,14 +32,15 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + colaHTML + praticaHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML);
 
 // Trilhas separadas, cada uma com sua própria página
 const TRILHAS = [
   { id: 'manutencao', rota: 'trilha-manutencao', tag: 'Na bancada', titulo: 'Manutenção', resumo: 'PC que não liga, tela preta, bipes, notebook sem imagem, carregador, DC jack e botão power na ordem certa.', listas: ['lista-desk', 'lista-note'] },
-  { id: 'rede', rota: 'trilha-rede', tag: 'Infraestrutura', titulo: 'Rede e infraestrutura', resumo: 'Switch, roteador, access point em 3D, patch panel, nobreak, rack, crimpagem, VLANs, andar em 3D e controladora Wi-Fi.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
+  { id: 'rede', rota: 'trilha-rede', tag: 'Infraestrutura', titulo: 'Rede e infraestrutura', resumo: 'IP/DHCP/DNS/Proxy, Firewall, switch, roteador, access point em 3D, patch panel, nobreak, rack 3D, crimpagem e VLANs.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
   { id: 'comandos', rota: 'trilha-comandos', tag: 'Terminal ao vivo', titulo: 'Comandos e Linux', resumo: 'Prompt do Windows (cmd) e Linux (bash) com laboratório interativo para digitar comandos e cumprir missões.', listas: ['lista-cmd'] },
-  { id: 'sistema', rota: 'trilha-sistema', tag: 'Formatação e BIOS', titulo: 'Formatação, Sistema e Backup', resumo: 'Pendrive bootável (Rufus e Ventoy), simulador clicável de BIOS/UEFI, backup sem esquecer nada e pós-formatação.', listas: ['lista-sys'] },
+  { id: 'sistema', rota: 'trilha-sistema', tag: 'Formatação e BIOS', titulo: 'Formatação, Sistema e Backup', resumo: 'Pendrive bootável (Rufus e Ventoy), simulador de BIOS clássica, backup, pós-formatação e impressoras de rede.', listas: ['lista-sys'] },
+  { id: 'ad', rota: 'trilha-ad', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP e e-mail corporativo.', listas: ['lista-ad'] },
   { id: 'bancada', rota: 'trilha-bancada', tag: 'Comece aqui', titulo: 'Começando na bancada', resumo: 'Kit mínimo de ferramentas, cuidados com energia estática e o guia visual de peças do dia a dia.', listas: ['lista-base'] },
   { id: 'eletronica', rota: 'trilha-eletronica', tag: 'Fundamentos', titulo: 'Eletrônica para o diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
 ];
@@ -108,7 +111,11 @@ const MODULOS = {
     ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS clássica com tela de POST e missões.'],
     ['sys-3', 'Backup, clonagem e pós-formatação', 'Onde as pessoas escondem arquivos, copiar vs clonar SSD, drivers na ordem certa e checklist interativo.'],
     ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
-    ['sys-ad-pastas', 'Active Directory e Pastas de Rede (SMB)', 'Conta local vs domínio, OUs, GPOs e a pegadinha das permissões de Compartilhamento vs NTFS.'],
+  ],
+  'lista-ad': [
+    ['sys-ad-pastas', 'Active Directory e Pastas de Rede (SMB)', 'Conta local vs domínio, OUs, GPOs e simulador interativo de permissões de Compartilhamento vs NTFS.'],
+    ['ad-gpo', 'Usuários, Grupos, OUs e GPOs na prática', 'Árvore do domínio, regra de ouro dos grupos, GPOs do dia a dia e comandos gpupdate e gpresult.'],
+    ['ad-servicos', 'Virtualização, SSH e E-mail corporativo', 'Laboratório em casa com VirtualBox/Proxmox, acesso remoto por SSH/scp e registros DNS MX, SPF e DKIM.'],
   ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
@@ -739,6 +746,7 @@ montarPlanejar();
 montarControladora();
 montarBiosSim();
 montarChecklistPos();
+montarAdSim();
 montarPratica();
 montarGlossario();
 montarApoie();
@@ -758,6 +766,7 @@ const SECAO_MOD = {
   'lista-infra-real': ['trilha-rede', 'Rede e infraestrutura', 'Na empresa'],
   'lista-cmd': ['trilha-comandos', 'Comandos e Linux', 'Terminal na prática'],
   'lista-sys': ['trilha-sistema', 'Formatação, Sistema e Backup', 'Da ISO ao sistema pronto'],
+  'lista-ad': ['trilha-ad', 'Active Directory e Servidores', 'Domínio, permissões e serviços'],
 };
 // cabeçalho "Trilha, módulo, aula N de M" e os links de volta de cada aula
 for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {
@@ -769,7 +778,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-desk', 'lista-note', 'lista-base', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-sys', 'lista-aulas'];
+  const ordem = ['lista-desk', 'lista-note', 'lista-base', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-sys', 'lista-ad', 'lista-aulas'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula[data-auto]`); if (!el) return;

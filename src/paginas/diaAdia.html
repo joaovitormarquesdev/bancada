@@ -17,7 +17,7 @@
       <h2>Porta WSD vs Standard TCP/IP Port</h2>
       <p>Quando você clica em "Adicionar impressora" no Windows e escolhe o equipamento que apareceu sozinho na lista, o Windows quase sempre cria uma porta <strong>WSD</strong> (Web Services for Devices). A ideia da Microsoft era facilitar o uso em casa: o Windows tenta descobrir a impressora sozinho na rede e acompanhar o endereço dela automaticamente.</p>
       <p>O problema é que, em redes de empresa, o WSD vive perdendo o rastro. Basta a impressora entrar em modo de economia de energia, trocar de IP ou ficar em outra sub-rede para o Windows perder o contato e travar o status em "Offline" para sempre.</p>
-      <p>O jeito profissional de instalar impressora em empresa é usar a <strong>Standard TCP/IP Port</strong> apontando direto para um <strong>IP fixo</strong> (ou uma reserva de DHCP pelo endereço MAC, como vimos na aula de <a href="#infra-enderecos">IP, DHCP, Gateway, DNS e Proxy</a>). Você pode inclusive treinar esse diagnóstico na prática no chamado <strong>#1043</strong> da página de <a href="#pratica">Prática</a>.</p>
+      <p>O jeito profissional de instalar impressora em empresa é usar a <strong>Standard TCP/IP Port</strong> apontando direto para um <strong>IP fixo</strong> (ou uma reserva de DHCP pelo endereço MAC, como vimos na aula de <a href="#infra-dhcp">DHCP e gateway</a>). Você pode inclusive treinar esse diagnóstico na prática no chamado <strong>#1043</strong> da página de <a href="#pratica">Prática</a>.</p>
 
       <div class="destaque"><strong>Regra de ouro em empresa</strong>Impressora de escritório nunca deve ficar em porta WSD nem em IP automático. Sempre fixe o IP no roteador/DHCP e instale via Standard TCP/IP Port.</div>
 

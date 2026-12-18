@@ -15,6 +15,8 @@ import { montarLinuxQuiz } from './linuxQuiz.js';
 import { montarCrimparSim } from './crimparSim.js';
 import { montarControladora } from './controladoraUI.js';
 import { montarNatSim } from './natSim.js';
+import { montarDesafioRede } from './desafioRede.js';
+import './desafioRede.css';
 import { montarBiosSim, montarChecklistPos } from './biosSim.js';
 import { montarAdSim } from './adSim.js';
 import { montarPratica } from './praticaUI.js';
@@ -52,7 +54,7 @@ const TRILHAS = [
   { id: 'sistema', rota: 'trilha-sistema', ordem: '01', grupo: 'base', nivel: 'Comece por aqui', tag: 'Base', titulo: 'Fundamentos: Hardware, BIOS e Formatação', resumo: 'Kit mínimo e segurança, montagem de PC do zero, pendrive bootável (Rufus e Ventoy), simulador de BIOS, backup e pós-formatação.', listas: ['lista-sys'] },
   { id: 'manutencao', rota: 'trilha-manutencao', ordem: '02', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'PC de mesa', titulo: 'Diagnóstico de PCs de Mesa', resumo: 'Ordem de testes no gabinete: tomada e cabos, fonte ATX, sem sinal de vida, tela preta, bipes, boot, tela azul e aquecimento.', listas: ['lista-desk'] },
   { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note'] },
-  { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'IP, DHCP, DNS e Proxy, switch, roteador, patch panel, do rack até a mesa em 3D, crimpagem, testes no prompt e fibra óptica.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
+  { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Endereço IP, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra, uma coisa por aula. No fim, o escritório em 3D e o desafio final.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', ordem: '05', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux'] },
   { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Suporte', titulo: 'Rotina de TI e Impressoras', resumo: 'Dia a dia de chamados (GLPI), prioridade, escalonamento, impressoras de rede e Spooler, acesso remoto e inventário.', listas: ['lista-rotina-seg'] },
   { id: 'seguranca', rota: 'trilha-seguranca', ordem: '07', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seguranca'] },
@@ -85,10 +87,15 @@ const MODULOS = {
     ['desk-9', 'Some a imagem, mas continua ligado', 'Cabo, driver e placa de vídeo, nessa ordem.'],
   ],
   'lista-infra-eq': [
-    ['infra-enderecos', 'IP, DHCP, Gateway, DNS e Proxy', 'Faixa de IP (range), máscara, APIPA, empréstimo de DHCP, porteira de saída, agenda DNS e proxy no dia a dia.'],
+    ['infra-enderecos', 'Endereço IP', 'As duas partes do endereço, a máscara, a faixa de IP (range), as faixas privadas e o 169.254.'],
+    ['infra-dhcp', 'DHCP e gateway', 'Quem entrega o endereço a cada aparelho, IP fixo sem conflito e a porta de saída da rede.'],
+    ['infra-dns', 'DNS', 'A agenda que traduz nomes em números, DNS interno e externo, e como saber se só o DNS falhou.'],
     ['infra-3', 'Switch', 'Tabela de MAC, luzes, loop, gerenciável e PoE, e como fica numa empresa.'],
     ['infra-roteador', 'Roteador', 'WAN, LAN, DHCP, NAT e gateway, a ONU em bridge e o firewall da empresa.'],
     ['infra-patch', 'Patch panel e tomada', 'As duas pontas do cabo fixo, a ferramenta de inserção e a certificação.'],
+    ['infra-6', 'Crimpar e testar cabo de rede', 'Em 3D, no padrão T568A, do corte da capa ao teste nas duas pontas.', true],
+    ['infra-fibra', 'Fibra óptica e módulos SFP', 'Monomodo e multimodo, conectores SC e LC, verde (APC) x azul (UPC), módulos SFP e o roteiro do link que não sobe.'],
+    ['infra-4', 'O que testar quando a rede cair', 'É só você? O ícone de rede, os testes sem comando, depois ipconfig, ping e tracert. E como avisar a TI.'],
   ],
   'lista-infra-corp': [
     ['infra-firewall', 'Firewall', 'Regras em ordem, firewall no PC e no rack, VLANs, failover, VPN, NAT e as portas mais comuns da rede.'],
@@ -98,10 +105,7 @@ const MODULOS = {
     ['infra-5', 'Rack, servidor e sala técnica', 'Monte seu próprio rack 19" em 3D, unidades em U, etiquetadora, servidor e sala técnica.'],
   ],
   'lista-infra-junta': [
-    ['infra-1', 'Do rack até a mesa', 'Um escritório em 3D com o caminho do cabo: switch, patch panel, eletrocalha, tomada e patch cord.', true],
-    ['infra-6', 'Crimpar e testar cabo de rede', 'Em 3D, no padrão T568A, do corte da capa ao teste nas duas pontas.', true],
-    ['infra-fibra', 'Fibra óptica e módulos SFP', 'Monomodo e multimodo, conectores SC e LC, verde (APC) x azul (UPC), módulos SFP e o roteiro do link que não sobe.'],
-    ['infra-4', 'O que testar quando a rede cair', 'É só você? O ícone de rede, os testes sem comando, depois ipconfig, ping e tracert. E como avisar a TI.'],
+    ['infra-1', 'Juntando tudo: do rack até a mesa', 'O escritório em 3D com o caminho do cabo inteiro e o desafio final: ache o defeito usando tudo o que viu na trilha.', true],
   ],
   'lista-infra-real': [
     ['infra-vlan', 'VLANs', 'Uma rede para cada setor, porta access e trunk, VLAN no AP e uma tela de switch para configurar.'],
@@ -188,7 +192,9 @@ const META_AULAS = {
   'note-3': { tempo: '~5 min' },
   'note-4': { tempo: '~5 min' },
   'note-5': { tempo: '~5 min' },
-  'infra-enderecos': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-enderecos': { tempo: '~5 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-dhcp': { tempo: '~5 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-dns': { tempo: '~4 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-3': { tempo: '~6 min' },
   'infra-roteador': { tempo: '~6 min' },
   'infra-firewall': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
@@ -196,7 +202,7 @@ const META_AULAS = {
   'infra-patch': { tempo: '~6 min' },
   'infra-2': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
   'infra-5': { tempo: '~8 min', tipo: '3D', classe: 'sim' },
-  'infra-1': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
+  'infra-1': { tempo: '~10 min', tipo: '3D e desafio', classe: 'sim' },
   'infra-6': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
   'infra-fibra': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-nat': { tempo: '~10 min', tipo: 'Simulador', classe: 'sim' },
@@ -1054,6 +1060,7 @@ montarVlan();
 montarPlanejar();
 montarControladora();
 montarNatSim();
+montarDesafioRede();
 // missões práticas: cada passo vira uma caixinha marcável, salva neste navegador
 {
   const CHAVE = 'bancada-missoes';
@@ -1117,7 +1124,7 @@ const SECAO_MOD = {
   'lista-desk': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Computadores de mesa'],
   'lista-note': ['trilha-notebooks', 'Manutenção de Notebooks', 'Notebooks'],
   'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Do zero ao multímetro'],
-  'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Os equipamentos da rede'],
+  'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Uma coisa de cada vez'],
   'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Os equipamentos da empresa'],
   'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Juntando tudo'],
   'lista-infra-real': ['trilha-infra', 'Infraestrutura Corporativa', 'Na empresa'],

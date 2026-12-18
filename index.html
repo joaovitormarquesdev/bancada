@@ -144,8 +144,8 @@
   <div class="trilha-prog" data-prog="rede"></div>
   <figure class="il trilha-fig" data-il="caminho"></figure>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Os equipamentos da rede, um por vez</h3><p>Endereços, switch, roteador e patch panel, cada um numa página: como funciona, tipos e dúvidas comuns.</p><ol class="aulas-mod" id="lista-infra-eq"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O caminho do cabo num escritório pequeno, mãos na massa com a crimpagem, testes no prompt e fibra óptica.</p><ol class="aulas-mod" id="lista-infra-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Cada aula mostra um assunto só: o endereço, quem entrega o endereço, os nomes, cada equipamento e o cabo. Termina com o que testar quando a rede cai.</p><ol class="aulas-mod" id="lista-infra-eq"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O escritório em 3D com o caminho inteiro, do rack até a mesa, e um desafio final: aparece um defeito e você descobre onde está.</p><ol class="aulas-mod" id="lista-infra-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -862,11 +862,14 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Do rack até a mesa</h1>
-    <p class="lead">Quando alguém diz "a internet do meu computador caiu", o problema pode estar em qualquer ponto de um caminho que começa numa sala técnica e termina atrás da mesa. Na bancada abaixo você percorre esse caminho num escritório em 3D e simula os defeitos mais comuns.</p>
+    <h1>Juntando tudo: do rack até a mesa</h1>
+    <p class="lead">A aula final da trilha junta tudo o que você viu: o endereço, o DHCP, o DNS, o switch, o patch panel e o cabo. Primeiro você percorre o caminho inteiro num escritório em 3D. Depois vem o desafio: sete defeitos de verdade, e você descobre onde está cada um.</p>
   </div>
   <div data-animada="rede"></div>
   <div class="txt">
+    <h2>Desafio final: onde está o problema?</h2>
+    <p>Cada caso começa com o que a pessoa contou. Faça os testes um por vez, na ordem da trilha, e responda quando tiver certeza: quanto menos testes, melhor. Nos defeitos de cabo e de energia, dá para ver o mesmo defeito na cena 3D acima.</p>
+    <div id="desafio-rede"></div>
 
     <h2>Cabeamento estruturado</h2>
     <p>Em empresas, escolas e prédios públicos, os cabos de rede não vão direto do switch ao computador. Eles seguem um padrão chamado cabeamento estruturado: um cabo fixo, que fica dentro da parede ou da eletrocalha e não se mexe, e dois cabos curtos e flexíveis nas pontas, os patch cords, que são os que você troca.</p>

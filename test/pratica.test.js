@@ -17,6 +17,8 @@ const ROTAS_VALIDAS = new Set([
   'infra-vlan',
   'infra-patch',
   'infra-enderecos',
+  'infra-dhcp',
+  'infra-dns',
   'desk-4',
   'desk-6',
   'fonteatx',

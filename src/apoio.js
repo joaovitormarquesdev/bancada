@@ -55,10 +55,12 @@ export function montarGlossario() {
       const l = normalizar(t[0]).toUpperCase();
       const cab = l !== letra ? `<div class="glo-letra" id="glo-L-${l}" role="presentation">${(letra = l)}</div>` : '';
       const svg = svgDe(fig);
-      return `${cab}<div class="glo-item${svg ? ' com-fig' : ''}">${svg ? `<div class="glo-fig" aria-hidden="true">${svg}</div>` : ''}<dt>${esc(t)} <span class="glo-cat">${esc(CATEGORIAS[c])}</span></dt><dd>${esc(d)}${r ? ` <a href="#${esc(r)}">Ver na aula →</a>` : ''}</dd></div>`;
+      // o título vem da própria aula, que já está na página
+      const aula = r ? document.querySelector(`[data-rota="${r}"] h1`)?.textContent.trim() : '';
+      return `${cab}<div class="glo-item${svg ? ' com-fig' : ''}">${svg ? `<button type="button" class="glo-fig" aria-expanded="false" aria-label="Ampliar a figura de ${esc(t)}">${svg}</button>` : ''}<dt>${esc(t)} <span class="glo-cat">${esc(CATEGORIAS[c])}</span></dt><dd>${esc(d)}${r ? `<a class="glo-aula" href="#${esc(r)}">${aula ? 'Na aula: ' + esc(aula) : 'Ver na aula'} →</a>` : ''}</dd></div>`;
     }).join('');
     $('#glo-cont').textContent = vis.length
-      ? `${vis.length} ${vis.length === 1 ? 'termo' : 'termos'}${q || cat ? ' encontrados' : ''}`
+      ? `${vis.length} ${vis.length === 1 ? 'termo' : 'termos'}${q || cat ? (vis.length === 1 ? ' encontrado' : ' encontrados') : ''}`
       : 'Nenhum termo encontrado. Tente outra palavra ou escolha "Todos".';
   };
 
@@ -73,6 +75,13 @@ export function montarGlossario() {
     document.getElementById('glo-L-' + b.dataset.letra)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   });
   campo.addEventListener('input', desenhar);
+  // clicar na figura abre o cartão na largura toda, com a figura grande e legível
+  lista.addEventListener('click', e => {
+    const b = e.target.closest('.glo-fig'); if (!b) return;
+    const aberto = b.closest('.glo-item').classList.toggle('aberto');
+    b.setAttribute('aria-expanded', String(aberto));
+    b.setAttribute('aria-label', (aberto ? 'Reduzir' : 'Ampliar') + b.getAttribute('aria-label').replace(/^(Ampliar|Reduzir)/, ''));
+  });
 
   // permite abrir o glossário já filtrado a partir do cartão flutuante no texto
   window.addEventListener('bancada:glo-buscar', e => {

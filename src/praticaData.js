@@ -1054,7 +1054,7 @@ export const CASOS = [
     ],
     aulas: [
       ['srv-email', 'E-mail corporativo: MX, SPF, DKIM e DMARC'],
-      ['infra-enderecos', 'IP, DHCP, Gateway, DNS e Proxy']
+      ['infra-dns', 'DNS']
     ]
   }
 ];

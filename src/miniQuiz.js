@@ -238,6 +238,60 @@ const QUIZZES = {
       explicacao: 'Endereços 169.254.x.x (APIPA) significam que o DHCP não entregou IP ao PC. Confira o cabo, a porta do switch, a VLAN ou se a faixa do DHCP lotou.',
     },
     {
+      pergunta: "No IP 192.168.0.27 com máscara 255.255.255.0, qual parte identifica o aparelho?",
+      opcoes: [
+        "192.168.0",
+        "27",
+        "255",
+      ],
+      correta: 1,
+      explicacao: "A máscara 255.255.255.0 (/24) diz que os três primeiros números são a rede. O último, 27, é o número do aparelho dentro dela.",
+    },
+    {
+      pergunta: "Qual destes endereços é um IP privado, que só vale dentro da rede da empresa?",
+      opcoes: [
+        "10.0.5.20",
+        "8.8.8.8",
+        "200.147.67.142",
+      ],
+      correta: 0,
+      explicacao: "As faixas privadas são 10.x.x.x, 172.16 a 172.31 e 192.168.x.x. Os outros dois são endereços públicos da internet.",
+    },
+  ],
+  'infra-dhcp': [
+    {
+      pergunta: 'Você precisa colocar IP fixo numa impressora de rede. O DHCP entrega de .100 até .200. Qual escolha evita conflito?',
+      opcoes: [
+        'Fixar 192.168.0.120 direto na impressora, pois está no meio da faixa.',
+        'Deixar sem máscara de sub-rede para o roteador escolher.',
+        'Fixar 192.168.0.50 (fora da faixa do DHCP) ou criar uma reserva de DHCP pelo MAC.',
+      ],
+      correta: 2,
+      explicacao: 'IP fixo manual deve ficar sempre fora da faixa automática do DHCP, ou controlado por reserva de MAC no servidor DHCP, para evitar dois aparelhos brigando pelo mesmo IP.',
+    },
+    {
+      pergunta: "Um PC imprime e abre a pasta do servidor da sala, mas nenhum site abre e o ping 8.8.8.8 falha. O que conferir primeiro?",
+      opcoes: [
+        "O DNS.",
+        "O gateway padrão no ipconfig.",
+        "O cabo de rede.",
+      ],
+      correta: 1,
+      explicacao: "Se ele fala com quem está na mesma rede, o cabo e o IP estão bons. Sair da rede depende do gateway: em branco ou errado, o PC fica preso lá dentro.",
+    },
+    {
+      pergunta: "O que o DHCP entrega para o computador, além do IP?",
+      opcoes: [
+        "Só o IP.",
+        "A máscara, o gateway e o DNS.",
+        "A senha do Wi-Fi.",
+      ],
+      correta: 1,
+      explicacao: "O DHCP entrega o pacote completo: IP, máscara, gateway e DNS. Por isso um PC em automático sai navegando sem ninguém configurar nada.",
+    },
+  ],
+  'infra-dns': [
+    {
       pergunta: 'No prompt, o ping 8.8.8.8 responde normal, mas o ping google.com falha e nenhum site abre. Onde está o problema?',
       opcoes: [
         'No DNS (o PC não está conseguindo traduzir nomes em IP).',
@@ -248,14 +302,24 @@ const QUIZZES = {
       explicacao: 'Se o IP externo responde ao ping, a internet está viva. Falhou apenas a tradução de nomes (DNS): confira o DNS na placa e teste nslookup ou ipconfig /flushdns.',
     },
     {
-      pergunta: 'Você precisa colocar IP fixo numa impressora de rede. O DHCP entrega de .100 até .200. Qual escolha evita conflito?',
+      pergunta: "Para que serve o DNS?",
       opcoes: [
-        'Fixar 192.168.0.120 direto na impressora, pois está no meio da faixa.',
-        'Deixar sem máscara de sub-rede para o roteador escolher.',
-        'Fixar 192.168.0.50 (fora da faixa do DHCP) ou criar uma reserva de DHCP pelo MAC.',
+        "Para entregar IP aos aparelhos.",
+        "Para traduzir nomes como google.com no número IP do site.",
+        "Para bloquear sites.",
       ],
-      correta: 2,
-      explicacao: 'IP fixo manual deve ficar sempre fora da faixa automática do DHCP, ou controlado por reserva de MAC no servidor DHCP, para evitar dois aparelhos brigando pelo mesmo IP.',
+      correta: 1,
+      explicacao: "Os computadores se encontram por número. O DNS é a agenda que diz qual número corresponde a cada nome.",
+    },
+    {
+      pergunta: "Na empresa, o PC acessa a internet, mas não acha o servidor pelo nome (\\\\servidor). O DNS dele aponta para 8.8.8.8. O que está errado?",
+      opcoes: [
+        "Nada, 8.8.8.8 é o melhor DNS.",
+        "Ele deveria usar o DNS interno da empresa, que conhece os nomes da rede.",
+        "O gateway.",
+      ],
+      correta: 1,
+      explicacao: "O DNS do Google só conhece nomes da internet. Nomes internos, como o do servidor, só o DNS da empresa sabe responder.",
     },
   ],
   'infra-firewall': [

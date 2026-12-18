@@ -55,3 +55,15 @@ console.log('OK rede');
   assert.strictEqual(R.acessoExterno({ regras: [{ ...regra, protocolo: 'UDP' }], porta: 8080, dispositivos: disp }).motivo, 'protocolo');
   console.log('OK nat');
 }
+
+// desafio final: cada caso tem que ter solução pela ordem de testes ensinada na trilha
+{
+  const D = await import('../src/desafioRede.js');
+  for (const caso of D.CASOS) {
+    assert.ok(D.OPCOES[caso.resposta], 'resposta sem opção: ' + caso.resposta);
+    assert.strictEqual(D.deduzir(caso.p), caso.resposta, 'caso sem solução pelas pistas: ' + caso.relato);
+    assert.strictEqual(D.pistas(caso.p).length, 8);
+  }
+  assert.strictEqual(new Set(D.CASOS.map(c => c.resposta)).size, D.CASOS.length, 'dois casos com a mesma resposta');
+  console.log('OK desafio', D.CASOS.length);
+}

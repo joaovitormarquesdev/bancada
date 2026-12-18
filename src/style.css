@@ -535,7 +535,12 @@ dl.glo{max-width:none; display:grid; grid-template-columns:repeat(auto-fill,minm
 .glo-fig svg{display:block; width:100%; height:auto; max-height:110px}
 dl.glo .glo-item dt{font-weight:700; font-size:17px; margin:0; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline}
 dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:var(--tinta-2)}
-.glo-item dd a{font-weight:600; white-space:nowrap}
+.glo-item dd a.glo-aula{display:block; margin-top:8px; font-weight:600}
+.glo-fig{display:block; width:auto; font:inherit; cursor:zoom-in; text-align:inherit}
+.glo-fig:hover{border-color:var(--tinta)}
+.glo-item.aberto{grid-column:1 / -1}
+.glo-item.aberto .glo-fig{cursor:zoom-out}
+.glo-item.aberto .glo-fig svg{max-height:none; max-width:760px; margin:0 auto}
 .glo-cat{font:600 10.5px var(--mono); text-transform:uppercase; color:var(--roxo)}
 @media (max-width:760px){ .glo-ctl{top:104px} }
 

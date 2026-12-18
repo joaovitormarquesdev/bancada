@@ -1169,6 +1169,148 @@ export const FIG = {
       o += r(14, 182, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 198, 'Diferentes? Há NAT da operadora no caminho e a porta não abre de fora', 'm', 'middle');
       return svg(600, 216, o);
     } },
+  ledPernas: { legenda: 'O LED só acende num sentido: a perna comprida (ânodo) vai no positivo, a curta (cátodo, do lado reto) no negativo. O resistor em série limita a corrente para ele não queimar.',
+    svg: () => {
+      let o = t(300, 18, 'LED, DIODO E O RESISTOR QUE PROTEGE', 'm', 'middle');
+      // LED desenhado
+      o += p('M70 50 a26 26 0 0 1 52 0 v34 h-52 z', '#fde3e0') + l(118, 50, 118, 84, INK, 3) + r(64, 84, 64, 8, '#fbd0cb', 2, 1.6);
+      o += l(82, 92, 82, 160, '#9aa0ab', 3) + l(110, 92, 110, 140, '#9aa0ab', 3);
+      o += t(64, 176, 'ânodo (+)', 'mini', 'middle') + t(64, 188, 'perna comprida', 'mini', 'middle');
+      o += t(128, 156, 'cátodo (-)', 'mini', 'middle') + t(128, 168, 'perna curta e', 'mini', 'middle') + t(128, 180, 'lado reto', 'mini', 'middle');
+      // símbolo do diodo
+      o += corpo(190, 40, 150, 90, B, 8) + t(265, 58, 'Símbolo do diodo', 'b2', 'middle');
+      o += l(210, 92, 245, 92) + p('M245 76 L245 108 L275 92 Z', '#e8f0fb') + l(275, 76, 275, 108, INK, 2.5) + l(275, 92, 318, 92);
+      o += t(222, 122, 'ânodo', 'mini', 'middle') + t(300, 122, 'cátodo', 'mini', 'middle') + seta(250, 68, 280, 68, 0);
+      o += t(265, 150, 'a corrente só passa na', 'mini', 'middle') + t(265, 162, 'direção da seta', 'mini', 'middle');
+      // circuito com resistor
+      o += corpo(370, 40, 216, 150, B, 8) + t(478, 58, 'Ligação certa', 'b2', 'middle');
+      o += r(390, 90, 24, 50, '#efedfb', 3) + t(402, 120, '5V', 'mini', 'middle') + t(396, 86, '+', 'b2');
+      o += l(402, 90, 402, 74) + l(402, 74, 450, 74) + r(450, 66, 44, 16, '#f3e2cf', 4) + l(494, 74, 540, 74);
+      for (const x of [460, 470, 480]) o += l(x, 66, x, 82, [VERM, AZ, OURO][(x - 460) / 10], 2);
+      o += t(472, 100, 'resistor 150 Ω', 'mini', 'middle');
+      o += l(540, 74, 540, 96) + p('M530 96 L550 96 L540 112 Z', '#fde3e0') + l(530, 112, 550, 112, INK, 2.5) + l(540, 112, 540, 156) + l(540, 156, 402, 156) + l(402, 156, 402, 140);
+      o += t(556, 108, 'LED', 'mini') + t(478, 176, 'Vf do LED vermelho: cerca de 2 V', 'mini', 'middle');
+      return svg(600, 204, o);
+    } },
+  serieParalelo: { legenda: 'Em série, a mesma corrente passa por tudo e as tensões se somam. Em paralelo, todos recebem a mesma tensão e as correntes se somam.',
+    svg: () => {
+      let o = t(300, 18, 'SÉRIE E PARALELO', 'm', 'middle');
+      const res = (x, y, vert = false) => vert ? r(x - 8, y, 16, 40, '#f3e2cf', 4) : r(x, y - 8, 40, 16, '#f3e2cf', 4);
+      o += corpo(14, 32, 278, 170, B, 8) + t(153, 52, 'Série: um atrás do outro', 'b2', 'middle');
+      o += r(32, 96, 22, 50, '#efedfb', 3) + t(43, 126, '9V', 'mini', 'middle');
+      o += l(43, 96, 43, 76) + l(43, 76, 90, 76) + res(90, 76) + l(130, 76, 170, 76) + res(170, 76) + l(210, 76, 260, 76) + l(260, 76, 260, 166) + l(260, 166, 43, 166) + l(43, 166, 43, 146);
+      o += seta(140, 90, 160, 90, 0) + t(150, 108, 'a mesma corrente', 'mini', 'middle') + t(150, 120, 'passa pelos dois', 'mini', 'middle');
+      o += t(153, 186, 'tensões somam: 4,5 V + 4,5 V = 9 V', 'mini', 'middle');
+      o += corpo(308, 32, 278, 170, B, 8) + t(447, 52, 'Paralelo: lado a lado', 'b2', 'middle');
+      o += r(326, 96, 22, 50, '#efedfb', 3) + t(337, 126, '9V', 'mini', 'middle');
+      o += l(337, 96, 337, 76) + l(337, 76, 540, 76) + l(337, 146, 337, 166) + l(337, 166, 540, 166);
+      for (const x of [420, 500]) o += l(x, 76, x, 100) + res(x, 100, true) + l(x, 140, x, 166) + t(x + 14, 124, '9 V', 'mini');
+      o += t(447, 186, 'cada um recebe 9 V, correntes somam', 'mini', 'middle');
+      return svg(600, 212, o);
+    } },
+  curtoFusivel: { legenda: 'No curto-circuito a corrente acha um caminho quase sem resistência, dispara e esquenta tudo. O fusível é o elo fraco de propósito: queima antes e protege o resto.',
+    svg: () => {
+      let o = t(300, 18, 'CURTO-CIRCUITO E FUSÍVEL', 'm', 'middle');
+      const circ = (x0, titulo, curto) => {
+        let g = corpo(x0, 32, 278, 170, B, 8) + t(x0 + 139, 52, titulo, 'b2', 'middle');
+        g += r(x0 + 18, 96, 22, 50, '#efedfb', 3) + t(x0 + 29, 126, '12V', 'mini', 'middle');
+        g += l(x0 + 29, 96, x0 + 29, 76) + l(x0 + 29, 76, x0 + 80, 76) + r(x0 + 80, 68, 50, 16, curto ? '#fdecea' : '#fff3c9', 8) + l(x0 + 130, 76, x0 + 240, 76);
+        g += t(x0 + 105, 100, curto ? 'fusível queimado' : 'fusível', 'mini', 'middle');
+        if (curto) g += xis(x0 + 105, 76, 7);
+        g += l(x0 + 240, 76, x0 + 240, 106) + r(x0 + 220, 106, 40, 34, '#e7f5ea', 5) + t(x0 + 240, 127, 'placa', 'mini', 'middle') + l(x0 + 240, 140, x0 + 240, 166) + l(x0 + 240, 166, x0 + 29, 166) + l(x0 + 29, 166, x0 + 29, 146);
+        if (curto) g += p(`M${x0 + 180} 76 L${x0 + 186} 110 L${x0 + 176} 122 L${x0 + 184} 166`, 'none', VERM, 3) + t(x0 + 160, 140, 'curto', 'b2', 'end');
+        g += t(x0 + 139, 188, curto ? 'corrente dispara e o fusível abre' : 'corrente normal passa pela placa', 'mini', 'middle');
+        return g;
+      };
+      o += circ(14, 'Funcionando', false) + circ(308, 'Com curto', true);
+      return svg(600, 212, o);
+    } },
+  capacitor: { legenda: 'Capacitor bom tem o topo reto. Estufado (topo abaulado) ou vazando um líquido marrom é defeito certo, muito comum em fontes e placas-mãe antigas.',
+    svg: () => {
+      let o = t(300, 18, 'CAPACITOR BOM E ESTUFADO', 'm', 'middle');
+      const cap = (cx, ruim) => {
+        let g = r(cx - 30, 50, 60, 96, '#2a59c9', 6) + r(cx - 30, 50, 12, 96, '#e8ecf6', 6, 0);
+        g += ruim ? p(`M${cx - 30} 52 Q${cx} 22 ${cx + 30} 52`, '#9fb6e8') : l(cx - 30, 50, cx + 30, 50, INK, 2);
+        g += p(`M${cx - 18} 50 l12 ${ruim ? -14 : 0} M${cx + 18} 50 l-12 ${ruim ? -14 : 0}`, 'none', '#c9ccd3', 2);
+        if (ruim) g += p(`M${cx + 10} 146 q6 10 -2 16 q-10 4 -16 -4`, '#8a5a2b');
+        g += l(cx - 12, 146, cx - 12, 172, '#9aa0ab', 3) + l(cx + 12, 146, cx + 12, 172, '#9aa0ab', 3);
+        return g;
+      };
+      o += cap(170, false) + t(170, 192, 'bom: topo reto', 'b2', 'middle') + ok(210, 60);
+      o += cap(430, true) + t(430, 192, 'estufado e vazando', 'b2', 'middle') + xis(478, 60, 8);
+      return svg(600, 204, o);
+    } },
+  terminalAnatomia: { legenda: 'Um comando no terminal tem partes: quem executa (sudo), o programa (apt), a ação (install) e o alvo. Na dúvida, o --help e o man explicam cada opção.',
+    svg: () => {
+      let o = t(300, 18, 'AS PARTES DE UM COMANDO NO TERMINAL', 'm', 'middle');
+      o += r(14, 32, 572, 46, '#1c1d22', 8, 1.6) + `<text x="34" y="62" class="tela">$ sudo apt install htop</text>`;
+      const partes = [[52, 'sudo', 'como administrador', 'pede a sua senha'], [112, 'apt', 'o programa:', 'instalador de pacotes'], [178, 'install', 'a ação', ''], [244, 'htop', 'o alvo:', 'o que instalar']];
+      partes.forEach(([x, nome, a, b], i) => {
+        const y = 100 + (i % 2) * 44;
+        o += l(x + 10, 80, x + 10, y - 10, '#9aa0ab', 1.2) + t(x, y, nome, 'b2') + t(x, y + 13, a, 'mini') + (b ? t(x, y + 25, b, 'mini') : '');
+      });
+      o += corpo(360, 92, 226, 94, B, 8) + t(473, 112, 'Não sabe o que faz?', 'b2', 'middle');
+      o += r(376, 122, 194, 22, '#1c1d22', 4, 1) + `<text x="388" y="137" class="tela">$ ls --help</text>` + r(376, 150, 194, 22, '#1c1d22', 4, 1) + `<text x="388" y="165" class="tela">$ man ls</text>`;
+      o += t(473, 182, 'resumo rápido · manual completo', 'mini', 'middle');
+      return svg(600, 200, o);
+    } },
+  ipPartes: { legenda: 'Um endereço IP tem duas partes. A máscara diz onde termina a parte da rede (a rua) e começa a parte do aparelho (o número da casa).',
+    svg: () => {
+      let o = t(300, 18, 'AS DUAS PARTES DE UM ENDEREÇO IP', 'm', 'middle');
+      const oct = ['192', '168', '0', '27'];
+      oct.forEach((v, i) => {
+        const x = 96 + i * 104, rede = i < 3;
+        o += corpo(x, 34, 88, 46, rede ? '#e8f0fb' : '#fff3c9', 6) + t(x + 44, 63, v, 'b2', 'middle');
+        if (i < 3) o += t(x + 96, 66, '.', 'b2', 'middle');
+        o += r(x, 90, 88, 24, '#f3f1ea', 4, 1.2) + t(x + 44, 106, rede ? '255' : '0', 'mini', 'middle');
+      });
+      o += t(86, 63, 'IP', 'b2', 'end') + t(86, 106, 'máscara', 'mini', 'end');
+      o += p('M96 124 L96 132 L392 132 L392 124', 'none', AZ, 2) + t(244, 150, 'REDE: a rua, igual em todos', 'mini', 'middle') + t(244, 164, 'os aparelhos da mesma rede', 'mini', 'middle');
+      o += p('M408 124 L408 132 L496 132 L496 124', 'none', LAR, 2) + t(452, 150, 'APARELHO: o número', 'mini', 'middle') + t(452, 164, 'da casa (1 a 254)', 'mini', 'middle');
+      o += r(14, 178, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 194, 'Máscara 255.255.255.0 = /24: os três primeiros números são a rede', 'm', 'middle');
+      return svg(600, 212, o);
+    } },
+  faixaDhcp: { legenda: 'Uma rede /24 bem organizada: o roteador no .1, os aparelhos com IP fixo numa faixa reservada e o DHCP entregando o resto. Assim um IP fixo nunca bate com um automático.',
+    svg: () => {
+      let o = t(300, 18, 'QUEM FICA COM CADA NÚMERO DA REDE 192.168.0.X', 'm', 'middle');
+      const fx = [[1, 1, '#23263a', '.1', 'roteador'], [2, 99, '#e8f0fb', '.2 a .99', 'IP fixo: impressora, servidor, câmeras'], [100, 220, '#e7f5ea', '.100 a .220', 'DHCP: notebooks e celulares'], [221, 254, '#f3f1ea', '.221 a .254', 'livre']];
+      const X = v => 20 + (v - 1) * 560 / 254;
+      fx.forEach(([a, b, cor, rot, desc], i) => {
+        const x = X(a), w = Math.max(14, X(b + 1) - X(a));
+        o += r(x, 40, w, 40, cor, 3, 1.6);
+        const cx = x + w / 2;
+        o += l(cx, 82, cx, 96 + (i % 2) * 34, '#9aa0ab', 1.2) + t(i ? cx : x, 110 + (i % 2) * 34, rot, 'b2', i ? 'middle' : 'start') + t(i ? cx : x, 124 + (i % 2) * 34, desc, 'mini', i ? 'middle' : 'start');
+      });
+      o += t(X(10), 64, 'servidor .10', 'mini') + t(X(50), 64, 'impressora .50', 'mini');
+      o += r(14, 172, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 188, 'IP fixo sempre fora da faixa do DHCP, ou reserva pelo MAC', 'm', 'middle');
+      return svg(600, 206, o);
+    } },
+  gatewaySaida: { legenda: 'Para falar com alguém da mesma rede, o computador vai direto. Para qualquer outro endereço, como um site, ele entrega o pacote ao gateway, que normalmente é o roteador.',
+    svg: () => {
+      let o = t(300, 18, 'DIRETO OU PELO GATEWAY?', 'm', 'middle');
+      o += r(14, 30, 380, 176, '#eef3fb', 10, 1.4) + t(24, 48, 'REDE 192.168.0.0/24', 'mini');
+      o += corpo(30, 70, 120, 44, B, 6) + t(90, 90, 'Seu PC', 'b2', 'middle') + t(90, 105, '192.168.0.27', 'mini', 'middle');
+      o += corpo(250, 64, 130, 44, B, 6) + t(315, 84, 'Impressora', 'b2', 'middle') + t(315, 99, '192.168.0.50', 'mini', 'middle');
+      o += seta(152, 88, 248, 86, -10) + t(200, 64, 'mesma rede: direto', 'mini', 'middle');
+      o += corpo(250, 146, 130, 44, '#23263a', 6) + t(315, 166, 'Gateway', 'b2 claro', 'middle') + t(315, 181, '192.168.0.1', 'mini claro', 'middle');
+      o += seta(90, 116, 248, 168, 20) + t(140, 170, 'outra rede: pelo gateway', 'mini', 'middle');
+      o += c(500, 168, 34, '#e7f5ea') + t(500, 165, 'Internet', 'b2', 'middle') + t(500, 180, 'sites e apps', 'mini', 'middle');
+      o += seta(382, 168, 464, 168, 0);
+      o += t(500, 64, 'Gateway errado ou vazio:', 'mini', 'middle') + t(500, 78, 'imprime e abre a pasta', 'mini', 'middle') + t(500, 92, 'da rede, mas nenhum', 'mini', 'middle') + t(500, 106, 'site abre', 'mini', 'middle');
+      return svg(600, 216, o);
+    } },
+  dnsAgenda: { legenda: 'Antes de abrir um site, o computador pergunta ao servidor DNS qual é o número (IP) daquele nome. Só depois ele vai até o site, usando o número.',
+    svg: () => {
+      let o = t(300, 18, 'A AGENDA DA INTERNET', 'm', 'middle');
+      o += corpo(20, 70, 130, 56, B, 6) + t(85, 94, 'Seu PC', 'b2', 'middle') + t(85, 111, 'digitou google.com', 'mini', 'middle');
+      o += corpo(250, 34, 140, 56, '#efedfb', 6) + t(320, 58, 'Servidor DNS', 'b2', 'middle') + t(320, 75, 'ex.: 8.8.8.8 ou 1.1.1.1', 'mini', 'middle');
+      o += corpo(440, 116, 140, 56, '#e7f5ea', 6) + t(510, 140, 'Site', 'b2', 'middle') + t(510, 157, '142.250.78.14', 'mini', 'middle');
+      o += seta(152, 80, 248, 52, -10) + t(20, 50, '1. qual o IP de google.com?', 'mini');
+      o += seta(248, 76, 152, 98, -10) + t(398, 58, '2. responde:', 'mini') + t(398, 72, '142.250.78.14', 'mini');
+      o += seta(152, 116, 438, 142, 12) + t(290, 170, '3. agora sim, vai até o site pelo número', 'mini', 'middle');
+      o += r(14, 180, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 196, 'DNS fora: ping 8.8.8.8 responde, mas nenhum nome abre', 'm', 'middle');
+      return svg(600, 214, o);
+    } },
   soVoce: { legenda: 'A primeira pergunta quando a rede cai: é só comigo, com todo mundo ou só com um site? A resposta já diz onde procurar, antes de qualquer comando.',
     svg: () => {
       let o = t(300, 18, 'É SÓ VOCÊ?', 'm', 'middle');

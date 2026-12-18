@@ -1,0 +1,28 @@
+/* Desafio final da trilha de redes */
+.dr{margin:18px 0 28px; border:2px solid var(--tinta); border-radius:12px; overflow:hidden; background:var(--branco); box-shadow:6px 6px 0 var(--roxo)}
+.dr-topo{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 16px; background:var(--tinta); color:#fff; font-family:var(--mono, monospace); font-size:13px; letter-spacing:.03em}
+.dr-topo b{color:#f4c44e; font-weight:600}
+.dr-corpo{padding:16px 18px 18px}
+.dr-relato{margin:0 0 14px; padding:12px 14px; border-left:4px solid var(--roxo); background:#f4f2fd; border-radius:0 8px 8px 0; font-size:1.02rem}
+.dr-relato:focus{outline:none}
+.dr-pistas{width:100%; border-collapse:collapse; margin:0 0 10px; font-size:.95rem}
+.dr-pistas caption{text-align:left; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--cinza, #6b6f7a); padding-bottom:6px}
+.dr-pistas th, .dr-pistas td{padding:8px 10px; border-bottom:1px solid var(--borda, #e1ddd2); text-align:left; vertical-align:top}
+.dr-pistas th{width:38%; font-weight:600}
+.dr-pistas tr:last-child th, .dr-pistas tr:last-child td{animation:dr-entra .35s ease}
+@keyframes dr-entra{from{background:#fff3c9}to{background:transparent}}
+.dr-pergunta{margin:16px 0 8px; font-weight:700}
+.dr-ops{display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px}
+.dr-op{font:inherit; text-align:left; padding:10px 12px; border:1.5px solid var(--tinta); border-radius:8px; background:var(--branco); cursor:pointer}
+.dr-op:hover:not([disabled]){background:#f4f2fd}
+.dr-op[disabled]{cursor:default; color:var(--tinta)}
+.dr-op[disabled]:not(.certo):not(.errado){opacity:.5}
+.dr-op.errado{border-color:#c8423a; color:#9b2f28; background:#fdecea; text-decoration:line-through}
+.dr-op.certo{border-color:#3f9b5a; background:#e7f5ea; font-weight:700}
+.dr-retorno > div{margin-top:12px; padding:12px 14px; border-radius:8px}
+.dr-ok{background:#e7f5ea; border:1.5px solid #3f9b5a}
+.dr-nao{background:#fdecea; border:1.5px solid #c8423a}
+.dr-acoes{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:10px 0 0}
+.dr-acoes .bt:last-child{margin-left:auto}
+@media (prefers-reduced-motion:reduce){ .dr-pistas tr:last-child th, .dr-pistas tr:last-child td{animation:none} }
+@media (max-width:600px){ .dr-pistas th{width:44%} .dr-acoes .bt:last-child{margin-left:0} }

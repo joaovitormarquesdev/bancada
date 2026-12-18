@@ -1,6 +1,42 @@
 // Casos do desafio final de cada trilha (a de redes fica em desafioRede.js, com teste próprio).
 // caso: { relato, pistas: [[nome, valor], ...], resposta, explica } · opcoes: { id: { nome, aula: [rota, título] } }
 export const DESAFIOS = {
+  ele: {
+    tituloPistas: 'Pistas da bancada',
+    pergunta: 'Qual aula explica o que aconteceu?',
+    fim: 'Nos casos que errou, volte na aula indicada. Quase todo erro de bancada é escala errada, ponta no borne errado ou medir com o circuito ligado quando não podia.',
+    cena: { animada: 'fonteatx', respostas: [] },
+    opcoes: {
+      grandezas: { nome: 'Tensão, corrente e resistência', aula: ['aula-1', 'Tensão, corrente e resistência'] },
+      ohm: { nome: 'Lei de Ohm e potência', aula: ['aula-2', 'Lei de Ohm'] },
+      led: { nome: 'LED e resistor', aula: ['aula-3', 'LED e resistor'] },
+      serie: { nome: 'Série e paralelo', aula: ['aula-4', 'Série e paralelo'] },
+      multimetro: { nome: 'Uso do multímetro', aula: ['aula-5', 'Multímetro na prática'] },
+    },
+    casos: [
+      { relato: 'O estagiário ligou um LED direto na bateria de 9 V. Ele acendeu forte por um instante e apagou para sempre.',
+        pistas: [['Circuito', 'Bateria e LED, mais nada'], ['LED depois', 'Não acende nem na posição certa'], ['O que faltou', 'Um componente em série com o LED']],
+        resposta: 'led', explica: 'Sem o resistor em série, nada limita a corrente e o LED queima. Com 9 V, um resistor de 470 Ω deixa a corrente em uns 15 mA.' },
+      { relato: 'Medindo os 12 V da fonte, o visor do multímetro só mostra "1." no canto.',
+        pistas: [['Chave do multímetro', 'Em 2 V'], ['Pontas', 'Vermelha no VΩmA, preta no COM'], ['Na escala de 20 V', 'Mostra 12,08']],
+        resposta: 'multimetro', cena: 'boa', explica: '"1." quer dizer que o valor não cabe na escala. 12 V não cabem em 2 V. Na escala de 20 V, a leitura aparece.' },
+      { relato: 'A fonte de um PC que desliga sozinho mostra 11,21 V no fio amarelo. O técnico diz que "está quase 12, está bom".',
+        pistas: [['Valor medido', '11,21 V'], ['Tolerância da norma ATX', '5%, de 11,40 V a 12,60 V'], ['Com o PC em uso', 'O PC apaga']],
+        resposta: 'grandezas', cena: 'baixa12', explica: 'Cada tensão tem uma faixa. 11,21 V está abaixo dos 11,40 V que a norma aceita: a fonte não está boa, mesmo parecendo "quase 12".' },
+      { relato: 'Ao medir a tensão de uma tomada de parede, o multímetro estalou e parou de medir corrente.',
+        pistas: [['Onde estava a ponta vermelha', 'No borne 10A'], ['O que aconteceu', 'O fusível interno queimou'], ['Na medida de tensão', 'O multímetro funciona']],
+        resposta: 'multimetro', explica: 'No borne 10A o multímetro vira um fio quase sem resistência: medir tensão assim é um curto. O fusível salvou o aparelho. Para tensão, use o VΩmA.' },
+      { relato: 'Três LEDs ligados um atrás do outro numa fonte de 5 V não acendem. Cada um sozinho acende.',
+        pistas: [['Ligação', 'Em série'], ['Cada LED vermelho pede', 'Cerca de 2 V'], ['Soma pedida', 'Uns 6 V, mais que os 5 V da fonte']],
+        resposta: 'serie', explica: 'Em série as tensões se somam. Três LEDs pedem uns 6 V e a fonte só dá 5. Em paralelo, cada um com o seu resistor, todos acendem.' },
+      { relato: 'Um resistor de 10 Ω ligado em 12 V esquentou a ponto de queimar a protoboard.',
+        pistas: [['Corrente pela Lei de Ohm', '12 ÷ 10 = 1,2 A'], ['Potência', '12 × 1,2 = 14,4 W'], ['O resistor aguenta', '0,25 W']],
+        resposta: 'ohm', explica: 'A potência foi quase 60 vezes o que o resistor aguenta, por isso esquentou. A conta da potência (V × I) diz se o componente vai sobreviver.' },
+      { relato: 'Medindo um resistor ainda soldado na placa ligada, o visor mostra um valor que muda sem parar.',
+        pistas: [['Placa', 'Ligada na tomada'], ['Escala', 'Ω (resistência)'], ['Com a placa desligada e o resistor solto', 'Mostra 220 Ω certinho']],
+        resposta: 'multimetro', explica: 'Resistência se mede sempre sem energia. O multímetro manda uma corrente pequena para medir, e a tensão da placa ligada atrapalha a leitura e pode danificar o aparelho.' },
+    ],
+  },
   sys: {
     tituloPistas: 'Pistas, na ordem da bancada',
     fim: 'Nos casos que errou, refaça a ordem da trilha: montagem, BIOS, backup, pendrive, partições e drivers. Cada etapa só começa quando a anterior está certa.',

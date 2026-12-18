@@ -240,7 +240,8 @@
   <p class="lead">Só a eletrônica que você usa ao medir um PC: tensão, corrente, resistência e o multímetro.</p>
   <div class="trilha-prog" data-prog="eletronica"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Do zero ao multímetro</h3><p>Cinco aulas curtas, cada uma com uma bancada para mexer.</p><ol class="aulas-mod" id="lista-aulas"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Tensão, Lei de Ohm, LED, série e paralelo e o multímetro, cada um com a sua bancada em 3D.</p><ol class="aulas-mod" id="lista-aulas"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O multímetro numa fonte de PC em 3D e um desafio com sete erros clássicos de bancada.</p><ol class="aulas-mod" id="lista-aulas-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -257,6 +258,7 @@
     <p>Imagine uma caixa d'água ligada a um cano. Quanto mais alta a caixa, mais força a água tem para descer: isso é a tensão. A quantidade de água que passa pelo cano em um segundo é a corrente. Se um trecho do cano for estreito, passa menos água. Esse aperto é a resistência.</p>
     <p>A comparação não é perfeita, mas serve para guardar a regra: mais tensão empurra mais corrente, e mais resistência segura a corrente.</p>
 
+    <figure data-il="caixaAgua"></figure>
     <h2>As unidades</h2>
     <p>Tensão se mede em volts (V) e sempre entre dois pontos. Uma pilha AA tem 1,5 V, a bateria quadrada tem 9 V e a porta USB entrega 5 V.</p>
     <p>Corrente se mede em ampères (A). Em circuitos pequenos você vai ver muito o miliampère: 1 A são 1000 mA. Um LED comum trabalha com 10 a 20 mA.</p>
@@ -386,6 +388,7 @@
       <figcaption>A corrente sai do + da fonte, passa pelo resistor, entra no LED pelo ânodo e volta para o −.</figcaption>
     </figure>
 
+    <figure data-il="ledPernas"></figure>
     <h2>Qual resistor usar</h2>
     <p>Aceso, o LED fica com uma tensão quase fixa, a tensão direta (Vf). O resto da tensão da fonte sobra para o resistor:</p>
     <div class="formula">R = (Vfonte − Vf) ÷ I</div>
@@ -454,6 +457,7 @@
     <div class="formula">Req = R1 + R2</div>
     <p>A tensão da fonte se divide entre eles. O resistor maior fica com a parte maior.</p>
 
+    <figure data-il="serieParalelo"></figure>
     <h2>Em paralelo</h2>
     <p>Lado a lado, cada um ligado nos mesmos dois pontos. Todos recebem a tensão inteira e a corrente se divide entre os caminhos. O total fica menor que o menor resistor:</p>
     <div class="formula">Req = (R1 × R2) ÷ (R1 + R2)</div>
@@ -556,6 +560,7 @@
   <p class="legenda"><b>Bancada 05.</b> Clique nas posições da chave. O visor responde como um multímetro de 3½ dígitos.</p>
 
   <div class="txt">
+    <figure data-il="visorEscala"></figure>
     <h2>Quatro regras</h2>
     <ol>
       <li>Tensão se mede em paralelo, com as pontas nos dois pontos e o circuito ligado.</li>
@@ -565,6 +570,7 @@
     </ol>
     <div class="seguranca"><strong>Segurança</strong>Na escala de corrente o multímetro é quase um fio. Encostar as pontas nos polos da bateria nessa posição é um curto: na escala de mA o fusível interno queima, e na de 10 A a bateria esquenta. Multímetro barato, sem categoria CAT impressa, não deve ser usado na tomada.</div>
 
+    <figure data-il="curtoFusivel"></figure>
     <h2>Confira</h2>
     <details><summary>Qual escala usar para ver se uma bateria de 9 V está boa?</summary><p>V⎓ 20. A de 2000m mostra "1" porque 9 V passa do limite, e a de 200 mostra só uma casa decimal.</p></details>
     <details><summary>O visor mostra 0.22 com a chave em 20k. Quanto é?</summary><p>0,22 kΩ, ou seja, 220 Ω. Na escala de 2000 o mesmo resistor aparece como 219.</p></details>

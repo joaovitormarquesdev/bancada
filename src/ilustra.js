@@ -292,6 +292,28 @@ function pc(x, y) { // traseira de um gabinete, com a placa de rede
 }
 
 export const FIG = {
+  caixaAgua: { legenda: 'Tensão é a pressão que empurra, como a altura da caixa d’água. Corrente é quanto passa por segundo, como a água no cano. Resistência é o cano fino que segura o fluxo.',
+    svg: () => {
+      const marca = (x, y, s, cor) => c(x, y, 14, cor, 1.6) + t(x, y + 5, s, 'b2', 'middle');
+      let o = t(320, 18, 'A CAIXA D’ÁGUA E O CANO', 'm', 'middle');
+      o += r(40, 40, 90, 70, B, 4) + r(44, 52, 82, 54, '#bcd6f5', 2, 0) + t(140, 60, 'caixa alta', 'mini');
+      o += p('M85 110 L85 170 L300 170', 'none', AZ, 14) + r(300, 158, 80, 24, B, 4, 1.6) + p('M302 170 L378 170', 'none', AZ, 5);
+      o += p('M380 170 L460 170 L460 196', 'none', AZ, 14) + p('M452 206 q8 14 16 0', 'none', AZ, 3) + t(500, 214, 'sai água', 'mini', 'middle');
+      o += marca(85, 80, 'V', '#fff3c9') + marca(200, 170, 'A', '#e7f5ea') + marca(340, 140, 'Ω', '#fdecea');
+      o += seta(214, 170, 280, 170, 0).replace(/stroke="[^"]*"/, 'stroke="#ffffff"');
+      const leg = (y, s, cor, nome, sub) => r(510, y, 122, 46, cor, 8, 1.4) + marca(530, y + 23, s, cor) + t(550, y + 20, nome, 'b2') + t(550, y + 36, sub, 'mini');
+      o += leg(34, 'V', '#fff3c9', 'Tensão', 'altura, pressão') + leg(90, 'A', '#e7f5ea', 'Corrente', 'água por segundo') + leg(146, 'Ω', '#fdecea', 'Resistência', 'o cano fino');
+      return svg(640, 224, o);
+    } },
+  visorEscala: { legenda: 'Na escala pequena demais, o visor mostra 1 ou OL: o valor não cabe. Suba a escala até aparecer o número. Para medir 12 V, a escala de 20 V é a certa.',
+    svg: () => {
+      const visor = (x, txt, esc, cor) => corpo(x, 40, 150, 120, ESC, 10) + r(x + 14, 54, 122, 44, '#c9d8b6', 4, 1.4) + t(x + 128, 86, txt, 'b', 'end').replace('class="b"', 'class="b2" style="font-size:26px"') + t(x + 75, 124, 'escala ' + esc, 'mini claro', 'middle') + c(x + 75, 146, 6, cor, 1.2);
+      let o = t(320, 18, 'MEDINDO 12 V DA FONTE', 'm', 'middle');
+      o += visor(20, '1.', '2 V', VERM) + t(95, 184, 'pequena demais', 'mini', 'middle') + xis(95, 204);
+      o += visor(245, '12.08', '20 V', VERDE) + t(320, 184, 'a certa', 'mini', 'middle') + ok(320, 204);
+      o += visor(470, '12', '200 V', AM) + t(545, 184, 'funciona, perde casas', 'mini', 'middle');
+      return svg(640, 222, o);
+    } },
   caminhoFormatar: { legenda: 'Na bancada, cada etapa depende da anterior: não adianta instalar sem backup, nem gravar o pendrive sem saber se a placa está em UEFI.',
     svg: () => {
       const et = [['Montar', 'peças e cabos', '#e8e6e1'], ['BIOS', 'UEFI e boot', '#efedfb'], ['Backup', 'antes de apagar', '#fff3c9'], ['Pendrive', 'GPT + UEFI', '#efedfb'], ['Instalar', 'disco certo', '#e7f5ea'], ['Entregar', 'drivers e checklist', '#e7f5ea']];

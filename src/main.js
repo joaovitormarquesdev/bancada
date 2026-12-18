@@ -62,7 +62,7 @@ const TRILHAS = [
   { id: 'git', rota: 'trilha-git', ordem: '08', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e rotina em projetos reais.', listas: ['lista-git'] },
   { id: 'infra', rota: 'trilha-infra', ordem: '09', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e o planejamento da rede de um escritório.', listas: ['lista-infra-corp', 'lista-infra-real'] },
   { id: 'ad', rota: 'trilha-ad', ordem: '10', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
-  { id: 'eletronica', rota: 'trilha-eletronica', ordem: '11', grupo: 'empresa', nivel: 'Nível 3 · Aprofundar', tag: 'Fundamentos', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
+  { id: 'eletronica', rota: 'trilha-eletronica', ordem: '11', grupo: 'empresa', nivel: 'Nível 3 · Aprofundar', tag: 'Fundamentos', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas', 'lista-aulas-junta'] },
 ];
 
 // Módulos da página inicial: [rota, rótulo, título, resumo]. As animadas levam o selo de passo a passo.
@@ -73,6 +73,9 @@ const MODULOS = {
     ['aula-3', 'LED e resistor', 'Por que o LED precisa de um resistor e como escolher o valor.'],
     ['aula-4', 'Série e paralelo', 'Dois jeitos de ligar e para onde vai a corrente em cada um.'],
     ['aula-5', 'Multímetro na prática', 'Chave, escalas, bornes e o que o "1" no visor quer dizer.'],
+  ],
+  'lista-aulas-junta': [
+    ['ele-junta', 'Juntando tudo: o multímetro no PC de verdade', 'O multímetro numa fonte de PC em 3D e o desafio final com sete erros clássicos de bancada.', true],
   ],
   'lista-desk': [
     ['desk-1', 'Por onde começar', 'Em qual dos cinco casos o PC está e a ordem de testes de cada um.'],
@@ -180,6 +183,7 @@ const MODULOS = {
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
 const META_AULAS = {
+  'ele-junta': { tempo: '~10 min', tipo: '3D e desafio', classe: 'sim' },
   'sys-junta': { tempo: '~12 min', tipo: 'Simulador e desafio', classe: 'sim' },
   'note-1': { tempo: '~12 min', tipo: '3D e desafio', classe: 'sim' },
   'desk-junta': { tempo: '~12 min', tipo: '3D e desafio', classe: 'sim' },
@@ -1125,7 +1129,8 @@ const SECAO_MOD = {
   'lista-desk-junta': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Juntando tudo'],
   'lista-note': ['trilha-notebooks', 'Manutenção de Notebooks', 'Uma coisa de cada vez'],
   'lista-note-junta': ['trilha-notebooks', 'Manutenção de Notebooks', 'Juntando tudo'],
-  'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Do zero ao multímetro'],
+  'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Uma coisa de cada vez'],
+  'lista-aulas-junta': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Juntando tudo'],
   'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Uma coisa de cada vez'],
   'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Uma coisa de cada vez'],
   'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Juntando tudo'],
@@ -1148,7 +1153,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
+  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;

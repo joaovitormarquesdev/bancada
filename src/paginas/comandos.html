@@ -12,7 +12,8 @@
     <p>Alguns comandos mexem em arquivos do sistema ou no cache da rede, como <code>sfc /scannow</code>, <code>chkdsk</code> e <code>ipconfig /flushdns</code>. Para eles, clique com o botão direito em "Prompt de Comando" no menu Iniciar e escolha <strong>Executar como administrador</strong>. No título da janela aparece a palavra "Administrador".</p>
     <p><strong>E o PowerShell?</strong> No Windows 10 e 11, o Terminal do Windows costuma abrir direto no <strong>PowerShell</strong> (com prompt <code>PS C:\&gt;</code>). Todos os comandos clássicos de diagnóstico desta aula (<code>ipconfig</code>, <code>ping</code>, <code>tracert</code>, <code>nslookup</code>, <code>sfc</code>, <code>dir</code>, <code>cd</code>) funcionam lá do mesmo jeito.</p>
 
-    <h2>Navegar pelas pastas</h2>
+    <figure data-il="promptPartes"></figure>
+      <h2>Navegar pelas pastas</h2>
     <p>O Prompt sempre está dentro de uma pasta, mostrada antes do sinal <code>&gt;</code>, como <code>C:\Users\Aluno&gt;</code>. No Windows, os comandos não diferenciam maiúsculas de minúsculas: <code>DIR</code> e <code>dir</code> fazem a mesma coisa.</p>
     <dl class="variacoes">
       <dt><code>dir</code></dt><dd>Lista os arquivos e subpastas do lugar onde você está.</dd>
@@ -144,8 +145,21 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Laboratório livre de terminal</h1>
-    <p class="lead">Um espaço aberto para testar comandos do Windows e do Linux sem medo de quebrar nada. Alterne entre o Prompt de Comando e o bash, ou abra os dois lado a lado para comparar as saídas na hora.</p>
+    <h1>Juntando tudo: laboratório de terminal</h1>
+    <p class="lead">A aula final junta o Prompt do Windows e o terminal do Linux. Primeiro, duas missões de verdade: um PC lento e sem internet, e um site que caiu. Depois, o desafio: para cada problema, qual comando você usa primeiro? No fim, o laboratório livre, com os dois terminais lado a lado.</p>
+    <h2>Missão 1: o PC lento e sem internet</h2>
+  </div>
+  <div data-terminal="cmd" data-roteiro="final-cmd"></div>
+  <div class="txt">
+    <h2>Missão 2: o site do servidor caiu</h2>
+  </div>
+  <div data-terminal="bash" data-roteiro="final-linux"></div>
+  <div class="txt">
+    <h2>Desafio final: qual comando primeiro?</h2>
+    <p>Veja o problema e as pistas e escolha o comando que você digitaria primeiro.</p>
+    <div data-desafio="term"></div>
+    <h2>Laboratório livre</h2>
+    <p>Teste o que quiser, sem medo de quebrar nada. Alterne entre o Prompt e o bash, ou abra os dois lado a lado para comparar as saídas.</p>
   </div>
 
   <div data-terminal="ambos"></div>

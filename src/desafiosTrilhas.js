@@ -1,6 +1,31 @@
 // Casos do desafio final de cada trilha (a de redes fica em desafioRede.js, com teste próprio).
 // caso: { relato, pistas: [[nome, valor], ...], resposta, explica } · opcoes: { id: { nome, aula: [rota, título] } }
 export const DESAFIOS = {
+  term: {
+    tituloPistas: 'O que você sabe',
+    pergunta: 'Qual comando você usa primeiro?',
+    fim: 'Nos casos que errou, volte na aula do comando. Na dúvida sobre as opções, o --help e o /? mostram tudo.',
+    opcoes: {
+      ipconfig: { nome: 'ipconfig', aula: ['cmd-1', 'Comandos essenciais do Windows'] },
+      taskkill: { nome: 'tasklist e taskkill', aula: ['cmd-1', 'Comandos essenciais do Windows'] },
+      sfc: { nome: 'sfc /scannow', aula: ['cmd-1', 'Comandos essenciais do Windows'] },
+      apt: { nome: 'sudo apt install', aula: ['linux-1', 'Primeiros passos no Linux'] },
+      chmod: { nome: 'chmod', aula: ['linux-1', 'Primeiros passos no Linux'] },
+      help: { nome: '--help ou man', aula: ['linux-help', 'Como decifrar o --help'] },
+      systemctl: { nome: 'systemctl', aula: ['linux-servicos', 'Processos, serviços e logs'] },
+      logs: { nome: 'tail ou grep no log', aula: ['linux-servicos', 'Processos, serviços e logs'] },
+    },
+    casos: [
+      { relato: 'O sistema de vendas travou no Windows e não fecha nem pelo X.', pistas: [['Sistema', 'Windows'], ['O que falta', 'Encerrar só aquele programa, sem reiniciar o PC']], resposta: 'taskkill', explica: 'tasklist mostra o nome do processo e taskkill /im nome.exe /f encerra só ele, sem perder o resto do trabalho.' },
+      { relato: 'Depois de uma queda de luz, o Windows mostra erros estranhos ao abrir programas do próprio sistema.', pistas: [['Sistema', 'Windows'], ['Suspeita', 'Arquivos do Windows corrompidos']], resposta: 'sfc', explica: 'O sfc /scannow compara os arquivos do Windows com as cópias boas e conserta os corrompidos.' },
+      { relato: 'O notebook diz "Sem internet" e você quer saber se ele recebeu endereço da rede.', pistas: [['Sistema', 'Windows'], ['Pergunta', 'Tem IP e gateway?']], resposta: 'ipconfig', explica: 'O ipconfig mostra o IPv4, a máscara e o gateway. 169.254 ou nada indica que o DHCP não respondeu.' },
+      { relato: 'O site da empresa, num servidor Ubuntu, saiu do ar de manhã.', pistas: [['Sistema', 'Linux, servidor web nginx'], ['Primeira pergunta', 'O serviço está rodando?']], resposta: 'systemctl', explica: 'systemctl status nginx diz se o serviço está ativo, parado ou com falha. Depois, sudo systemctl start ou restart.' },
+      { relato: 'O nginx sobe e cai de novo em poucos segundos. Você precisa saber o motivo.', pistas: [['Sistema', 'Linux'], ['O que procura', 'A mensagem de erro do serviço']], resposta: 'logs', explica: 'O log conta o que aconteceu. tail mostra as últimas linhas e grep filtra pela palavra que interessa, como erro ou nginx.' },
+      { relato: 'Ao rodar ./backup.sh, o Linux responde "Permissão negada".', pistas: [['Arquivo', '-rw-r--r-- backup.sh'], ['Falta', 'O x de execução']], resposta: 'chmod', explica: 'Sem o x, o arquivo não executa. chmod +x backup.sh dá permissão de execução.' },
+      { relato: 'Você quer o programa htop para ver o consumo do servidor Ubuntu, e ele não está instalado.', pistas: [['Sistema', 'Ubuntu'], ['Comando htop', 'comando não encontrado']], resposta: 'apt', explica: 'No Ubuntu, Debian e Mint, sudo apt install htop baixa e instala o programa do repositório oficial.' },
+      { relato: 'Você precisa descompactar um arquivo .tar.gz e não lembra as letras do tar.', pistas: [['Sistema', 'Linux'], ['O que falta', 'Lembrar as opções do comando']], resposta: 'help', explica: 'tar --help ou man tar mostra as opções. Ninguém decora: quem parece saber tudo só lê o --help rápido.' },
+    ],
+  },
   ele: {
     tituloPistas: 'Pistas da bancada',
     pergunta: 'Qual aula explica o que aconteceu?',

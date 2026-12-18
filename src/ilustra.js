@@ -292,6 +292,39 @@ function pc(x, y) { // traseira de um gabinete, com a placa de rede
 }
 
 export const FIG = {
+  linuxCamadas: { legenda: 'Qualquer Linux tem três camadas. O kernel conversa com o hardware, o shell traduz o que você digita, e a distribuição junta tudo com programas e visual.',
+    svg: () => {
+      let o = t(320, 18, 'MOTOR, TRADUTOR E CARROCERIA', 'm', 'middle');
+      const cam = (y, w, cor, nome, sub, ex) => corpo(320 - w / 2, y, w, 44, cor, 8) + t(320, y + 20, nome, 'b2', 'middle') + t(320, y + 36, sub, 'mini', 'middle') + t(320 + w / 2 + 14, y + 27, ex, 'mini');
+      o += cam(34, 340, '#e7f5ea', 'Distribuição (a carroceria)', 'programas, instalador e visual', 'Mint, Ubuntu, Fedora');
+      o += cam(88, 260, '#efedfb', 'Shell / bash (o tradutor)', 'lê o que você digita', 'ls, cd, sudo');
+      o += cam(142, 180, '#fff3c9', 'Kernel (o motor)', 'fala com o hardware', 'o mesmo em todas');
+      o += r(160, 196, 320, 30, ESC, 6) + t(320, 216, 'Hardware: processador, memória, disco, rede', 'mini claro', 'middle');
+      return svg(640, 236, o);
+    } },
+  promptPartes: { legenda: 'Todo comando do Prompt tem o mesmo molde: onde você está, o comando, as opções e o alvo. Lendo assim, qualquer comando novo fica fácil de entender.',
+    svg: () => {
+      let o = t(320, 18, 'AS PARTES DE UM COMANDO', 'm', 'middle');
+      o += corpo(20, 38, 600, 56, PRETO, 8);
+      o += `<text x="40" y="72" class="tela" style="font-size:20px"><tspan fill="#c9ccd4">C:\\Users\\Aluno&gt;</tspan> <tspan fill="#ffffff" font-weight="700">ping</tspan> <tspan fill="${AM}">-n 4</tspan> <tspan fill="#9fe3b0">8.8.8.8</tspan></text>`;
+      const rot = (x, y, nome, sub) => l(x, 98, x, y - 18, ROXO, 1.6) + t(x, y, nome, 'b2', 'middle') + t(x, y + 16, sub, 'mini', 'middle');
+      o += rot(141, 132, 'Onde você está', 'a pasta atual') + rot(263, 172, 'Comando', 'o programa') + rot(321, 132, 'Opção', '-n 4: quatro vezes') + rot(396, 172, 'Alvo', 'em quem o comando age');
+      o += t(540, 132, 'Na dúvida:', 'b2', 'middle') + t(540, 148, 'ping /?', 'mini', 'middle') + t(540, 162, 'mostra as opções', 'mini', 'middle');
+      return svg(640, 200, o);
+    } },
+  interfacesLinux: { legenda: 'A mesma distribuição pode vir com interfaces diferentes. Cinnamon e KDE lembram o Windows; GNOME é diferente e limpo; XFCE é o mais leve, bom para PC antigo.',
+    svg: () => {
+      const tela = (x, nome, sub, barra) => {
+        let s = corpo(x, 36, 144, 96, '#dbe8ff', 6) + barra(x) + t(x + 72, 152, nome, 'b2', 'middle') + t(x + 72, 168, sub, 'mini', 'middle');
+        return s;
+      };
+      let o = t(320, 18, 'AS 4 INTERFACES MAIS COMUNS', 'm', 'middle');
+      o += tela(10, 'Cinnamon', 'parece o Windows', x => r(x, 116, 144, 16, ESC, 0, 1.4) + r(x + 4, 119, 18, 10, VERDE, 2, 1) + r(x + 116, 119, 24, 10, '#c9ccd4', 2, 1));
+      o += tela(168, 'KDE Plasma', 'muito ajustável', x => r(x, 116, 144, 16, '#2a3550', 0, 1.4) + c(x + 12, 124, 5, AZ, 1) + r(x + 116, 119, 24, 10, '#c9ccd4', 2, 1));
+      o += tela(326, 'GNOME', 'limpo, diferente', x => r(x, 36, 144, 12, PRETO, 0, 1.4) + r(x + 56, 108, 32, 18, ESC, 6, 1.2));
+      o += tela(484, 'XFCE', 'o mais leve', x => r(x, 36, 144, 14, '#cfd3da', 0, 1.4) + r(x + 4, 39, 16, 8, AZ, 2, 1));
+      return svg(640, 180, o);
+    } },
   caixaAgua: { legenda: 'Tensão é a pressão que empurra, como a altura da caixa d’água. Corrente é quanto passa por segundo, como a água no cano. Resistência é o cano fino que segura o fluxo.',
     svg: () => {
       const marca = (x, y, s, cor) => c(x, y, 14, cor, 1.6) + t(x, y + 5, s, 'b2', 'middle');

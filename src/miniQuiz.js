@@ -2,6 +2,60 @@ import './miniQuiz.css';
 import { evento } from './analytics.js';
 
 const QUIZZES = {
+  'linux-funciona': [
+    {
+      "pergunta": "No Linux, qual peça conversa direto com o hardware?",
+      "opcoes": [
+        "O bash.",
+        "O kernel.",
+        "A interface gráfica."
+      ],
+      "correta": 1,
+      "explicacao": "O kernel é o motor: controla processador, memória e dispositivos. O bash só traduz o que você digita."
+    },
+    {
+      "pergunta": "Onde procurar primeiro quando um serviço para de funcionar no Linux?",
+      "opcoes": [
+        "Em /var/log, onde ficam os registros.",
+        "Em /home.",
+        "Em /dev."
+      ],
+      "correta": 0,
+      "explicacao": "/var/log guarda o diário de bordo do sistema: erros, logins e serviços que reiniciaram."
+    },
+    {
+      "pergunta": "Ubuntu, Linux Mint e Fedora são o quê?",
+      "opcoes": [
+        "Kernels diferentes.",
+        "Distribuições: o mesmo kernel com programas e visual diferentes.",
+        "Versões do bash."
+      ],
+      "correta": 1,
+      "explicacao": "Todas usam o kernel Linux. Muda o conjunto de programas, o instalador e a interface: a carroceria."
+    }
+  ],
+  'linux-help': [
+    {
+      "pergunta": "No --help, o que significam os colchetes em [OPÇÃO]?",
+      "opcoes": [
+        "Que é obrigatório.",
+        "Que é opcional: pode ou não usar.",
+        "Que precisa digitar os colchetes."
+      ],
+      "correta": 1,
+      "explicacao": "Colchetes marcam o que é opcional. Você não digita os colchetes, só o que está dentro, se quiser."
+    },
+    {
+      "pergunta": "Como achar rápido a opção certa no man de um comando?",
+      "opcoes": [
+        "Ler a página inteira do começo.",
+        "Apertar / e digitar a palavra que procura.",
+        "Reinstalar o comando."
+      ],
+      "correta": 1,
+      "explicacao": "Dentro do man, / abre a busca. n vai para o próximo resultado e q sai."
+    }
+  ],
   'infra-nat': [
     {
       pergunta: 'O DVR foi instalado na loja e as câmeras abrem no Wi-Fi de lá, mas não no celular do dono, no 4G. Qual é a causa mais provável?',

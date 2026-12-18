@@ -457,6 +457,8 @@ footer p{margin:0; max-width:46em}
 /* páginas de equipamento: página corrida com índice fixo ao lado */
 .corrida{display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:48px; margin-top:8px; align-items:start}
 .corrida-corpo{min-width:0}
+/* com o índice ao lado não sobra espaço: figura, tabela e desafio ficam na largura do texto */
+.aula .corrida-corpo .txt > figure.il, .aula .corrida-corpo .txt > table.tabela, .aula .corrida-corpo .txt > [data-desafio]{width:auto; max-width:100%}
 .parte-sec{scroll-margin-top:84px}
 .parte-sec + .parte-sec{margin-top:56px}
 .aula h2.parte-tit{display:flex; align-items:baseline; gap:14px; font-size:clamp(28px,3.4vw,36px); margin-top:40px; padding-top:22px; border-top:2px solid var(--tinta)}

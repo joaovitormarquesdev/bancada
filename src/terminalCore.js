@@ -1990,6 +1990,28 @@ function existePastaLabComArquivo(no) {
 const comandoCom = (cmd, arg) => (comando, args, estado, res) => res.ok && comando.toLowerCase() === cmd && (!arg || args.some(x => x.toLowerCase() === arg));
 
 export const ROTEIROS = {
+  'final-cmd': {
+    titulo: "Missão no Windows: o PC lento e sem internet",
+    tipo: 'cmd',
+    missoes: [
+      { id: 'fc-lista', titulo: "Veja o que está rodando", dica: "tasklist", explicacao: "Procure o programa travado na lista e o quanto de memória ele usa.", verificar: comandoCom('tasklist', '') },
+      { id: 'fc-mata', titulo: "Feche o Bloco de Notas travado à força", dica: "taskkill /im notepad.exe /f", explicacao: "O /f encerra mesmo travado. Antes, tente fechar pelo X e salvar o que der.", verificar: comandoCom('taskkill', '/f') },
+      { id: 'fc-ip', titulo: "Confira se o PC pegou endereço", dica: "ipconfig", explicacao: "Endereço 192.168 com gateway: o PC está na rede.", verificar: comandoCom('ipconfig', '') },
+      { id: 'fc-net', titulo: "Teste se a internet responde", dica: "ping 8.8.8.8", explicacao: "Respondeu: a saída para a internet funciona.", verificar: comandoCom('ping', '8.8.8.8') },
+      { id: 'fc-sfc', titulo: "Verifique os arquivos do Windows", dica: "sfc /scannow", explicacao: "Depois de uma queda de luz, o sfc acha e conserta arquivos do sistema corrompidos.", verificar: comandoCom('sfc', '/scannow') },
+    ],
+  },
+  'final-linux': {
+    titulo: "Missão no Linux: o site do servidor caiu",
+    tipo: 'bash',
+    missoes: [
+      { id: 'fl-status', titulo: "Veja o estado do servidor web", dica: "systemctl status nginx", explicacao: "Active: inactive (dead) diz que o serviço está parado.", verificar: comandoCom('systemctl', 'status') },
+      { id: 'fl-log', titulo: "Leia o fim do log do sistema", dica: "tail -n 4 /var/log/syslog", explicacao: "As últimas linhas costumam dizer por que o serviço parou.", verificar: comandoCom('tail', '') },
+      { id: 'fl-disco', titulo: "Confira se o disco não encheu", dica: "df -h", explicacao: "Disco com 100% de uso derruba serviços. Aqui ainda há espaço.", verificar: comandoCom('df', '') },
+      { id: 'fl-start', titulo: "Ligue o servidor web de novo", dica: "sudo systemctl start nginx", explicacao: "O sudo dá permissão de administrador para mexer no serviço.", verificar: comandoCom('sudo', 'start') },
+      { id: 'fl-porta', titulo: "Confirme que a porta 80 está escutando", dica: "ss -tuln", explicacao: "Apareceu :80 em LISTEN: o site voltou a atender.", verificar: comandoCom('ss', '') },
+    ],
+  },
   'rede-ip': {
     titulo: "Pratique no Prompt: o seu endereço",
     tipo: 'cmd',

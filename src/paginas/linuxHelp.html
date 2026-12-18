@@ -1,37 +1,47 @@
 <!-- ============ TRILHA: COMANDOS E LINUX (APRENDER SOZINHO) ============ -->
 
+<article data-rota="linux-funciona" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como o Linux funciona</h1>
+    <p class="lead">Antes do primeiro comando, vale entender as três peças que formam qualquer Linux e a regra que deixa tudo mais simples: no Linux, tudo é arquivo.</p>
+    <h2>Motor, tradutor e carroceria</h2>
+    <figure data-il="linuxCamadas"></figure>
+    <p>Quando você ouve alguém falar "estou usando Linux", na prática existem três peças trabalhando juntas. Pensar em um carro deixa tudo cristalino na primeira leitura:</p>
+    <dl class="variacoes">
+      <dt>Kernel (o motor)</dt><dd>É o coração do sistema operacional, criado por Linus Torvalds em 1991. O kernel conversa direto com o hardware: controla o processador, divide a memória RAM entre os programas, lê e grava no SSD e envia pacotes pela placa de rede. Você nunca conversa com o kernel diretamente, mas nada funciona sem ele.</dd>
+      <dt>Shell / bash (o tradutor)</dt><dd>É o programa que roda dentro da janela do terminal esperando você digitar. Quando você escreve <code>ls -la</code> e aperta Enter, o <strong>bash</strong> (Bourne Again Shell, o shell mais comum no Linux) lê a sua frase, entende o que você pediu e repassa a ordem para o kernel executar. É o painel de comando que traduz a sua intenção para o motor.</dd>
+      <dt>Distribuição (o carro montado)</dt><dd>Sozinho, o motor não tem banco, volante nem vidro elétrico. Uma <strong>distribuição</strong> (ou <em>distro</em>, como <strong>Linux Mint</strong>, <strong>Ubuntu</strong>, <strong>Debian</strong> ou <strong>Fedora</strong>) pega o mesmo kernel Linux e monta um sistema completo em volta dele: ambiente gráfico, navegador, loja de programas e gerenciador de pacotes (como o <code>apt</code>). Por isso, os comandos de terminal que você aprende no Linux Mint funcionam praticamente iguais num servidor Ubuntu ou Debian.</dd>
+    </dl>
+    <p>Ainda escolhendo qual Linux instalar? Veja o guia <a href="#linux-escolher">Qual Linux escolher para começar</a>.</p>
+
+    <h2>A regra de ouro: no Linux tudo é arquivo</h2>
+    <p>No Windows, muitas configurações ficam escondidas dentro do Registro do Windows ou espalhadas por várias telas do Painel de Controle. O Linux segue uma filosofia muito mais direta: <strong>quase tudo no sistema aparece como um arquivo dentro de uma pasta</strong>.</p>
+    <p>Isso parece detalhe técnico no começo, mas na prática facilita muito a sua vida porque as mesmas ferramentas simples de texto (<code>ls</code>, <code>cat</code>, <code>tail</code>, <code>grep</code>) servem para inspecionar o sistema inteiro:</p>
+    <dl class="variacoes">
+      <dt><code>/etc</code> (configurações)</dt><dd>Guarda os arquivos de configuração dos programas e do sistema, quase todos em texto puro. Quer ver o nome da máquina? Leia <code>/etc/hostname</code>. Quer ver a tabela de apelidos de IP? Abra <code>/etc/hosts</code>. Quer ajustar o servidor web? Está lá em <code>/etc/nginx</code>.</dd>
+      <dt><code>/var/log</code> (diário de bordo)</dt><dd>Guarda os registros (logs) de tudo que aconteceu: logins, erros de rede, serviços que reiniciaram. Quando algo para de funcionar, <code>/var/log/syslog</code> é o primeiro arquivo que quem trabalha com TI abre para investigar.</dd>
+      <dt><code>/dev</code> (dispositivos físicos)</dt><dd>Até o hardware aparece como arquivo aqui. O seu primeiro disco SATA vira <code>/dev/sda</code>, um SSD NVMe aparece como <code>/dev/nvme0n1</code>, e até um buraco negro útil chamado <code>/dev/null</code> mora aqui (tudo que você joga nele desaparece sem ocupar espaço).</dd>
+      <dt><code>/home</code> (pasta pessoal)</dt><dd>É onde moram os arquivos e preferências de cada usuário (por exemplo, <code>/home/ana</code>, abreviado pelo atalho <code>~</code>). Seus documentos, scripts, chaves SSH (<code>~/.ssh</code>) e configurações pessoais do terminal (<code>~/.bashrc</code>) ficam todos aqui.</dd>
+    </dl>
+    <p>A próxima aula, <a href="#linux-1">primeiros passos no Linux</a>, mostra essa árvore de pastas e os comandos para andar por ela.</p>
+    <div data-quiz="linux-funciona"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
 <article data-rota="linux-help" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Como o Linux funciona e como decifrar o <code>--help</code></h1>
+    <h1>Como decifrar o <code>--help</code></h1>
     <p class="lead">Ninguém que trabalha com TI decora todas as opções de todos os comandos do Linux. O segredo de quem parece saber tudo de cabeça é bem mais simples: entender como o sistema está organizado por dentro e saber ler a ajuda embutida no próprio terminal em poucos segundos.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Como o Linux funciona"><div class="txt">
-      <h2>Motor, tradutor e carroceria</h2>
-      <p>Quando você ouve alguém falar "estou usando Linux", na prática existem três peças trabalhando juntas. Pensar em um carro deixa tudo cristalino na primeira leitura:</p>
-      <dl class="variacoes">
-        <dt>Kernel (o motor)</dt><dd>É o coração do sistema operacional, criado por Linus Torvalds em 1991. O kernel conversa direto com o hardware: controla o processador, divide a memória RAM entre os programas, lê e grava no SSD e envia pacotes pela placa de rede. Você nunca conversa com o kernel diretamente, mas nada funciona sem ele.</dd>
-        <dt>Shell / bash (o tradutor)</dt><dd>É o programa que roda dentro da janela do terminal esperando você digitar. Quando você escreve <code>ls -la</code> e aperta Enter, o <strong>bash</strong> (Bourne Again Shell, o shell mais comum no Linux) lê a sua frase, entende o que você pediu e repassa a ordem para o kernel executar. É o painel de comando que traduz a sua intenção para o motor.</dd>
-        <dt>Distribuição (o carro montado)</dt><dd>Sozinho, o motor não tem banco, volante nem vidro elétrico. Uma <strong>distribuição</strong> (ou <em>distro</em>, como <strong>Linux Mint</strong>, <strong>Ubuntu</strong>, <strong>Debian</strong> ou <strong>Fedora</strong>) pega o mesmo kernel Linux e monta um sistema completo em volta dele: ambiente gráfico, navegador, loja de programas e gerenciador de pacotes (como o <code>apt</code>). Por isso, os comandos de terminal que você aprende no Linux Mint funcionam praticamente iguais num servidor Ubuntu ou Debian.</dd>
-      </dl>
-      <p>Ainda escolhendo qual Linux instalar? Veja o guia <a href="#linux-escolher">Qual Linux escolher para começar</a>.</p>
-
-      <h2>A regra de ouro: no Linux tudo é arquivo</h2>
-      <p>No Windows, muitas configurações ficam escondidas dentro do Registro do Windows ou espalhadas por várias telas do Painel de Controle. O Linux segue uma filosofia muito mais direta: <strong>quase tudo no sistema aparece como um arquivo dentro de uma pasta</strong>.</p>
-      <p>Isso parece detalhe técnico no começo, mas na prática facilita muito a sua vida porque as mesmas ferramentas simples de texto (<code>ls</code>, <code>cat</code>, <code>tail</code>, <code>grep</code>) servem para inspecionar o sistema inteiro:</p>
-      <dl class="variacoes">
-        <dt><code>/etc</code> (configurações)</dt><dd>Guarda os arquivos de configuração dos programas e do sistema, quase todos em texto puro. Quer ver o nome da máquina? Leia <code>/etc/hostname</code>. Quer ver a tabela de apelidos de IP? Abra <code>/etc/hosts</code>. Quer ajustar o servidor web? Está lá em <code>/etc/nginx</code>.</dd>
-        <dt><code>/var/log</code> (diário de bordo)</dt><dd>Guarda os registros (logs) de tudo que aconteceu: logins, erros de rede, serviços que reiniciaram. Quando algo para de funcionar, <code>/var/log/syslog</code> é o primeiro arquivo que quem trabalha com TI abre para investigar.</dd>
-        <dt><code>/dev</code> (dispositivos físicos)</dt><dd>Até o hardware aparece como arquivo aqui. O seu primeiro disco SATA vira <code>/dev/sda</code>, um SSD NVMe aparece como <code>/dev/nvme0n1</code>, e até um buraco negro útil chamado <code>/dev/null</code> mora aqui (tudo que você joga nele desaparece sem ocupar espaço).</dd>
-        <dt><code>/home</code> (pasta pessoal)</dt><dd>É onde moram os arquivos e preferências de cada usuário (por exemplo, <code>/home/ana</code>, abreviado pelo atalho <code>~</code>). Seus documentos, scripts, chaves SSH (<code>~/.ssh</code>) e configurações pessoais do terminal (<code>~/.bashrc</code>) ficam todos aqui.</dd>
-      </dl>
-      <p>Se quiser revisar a árvore de pastas e os comandos básicos de navegação antes de seguir, passe pela aula de <a href="#linux-1">primeiros passos no Linux</a>.</p>
-    </div></section>
-
     <section data-aba="Anatomia de um comando"><div class="txt">
+      <figure data-il="terminalAnatomia"></figure>
       <h2>Todo comando segue o mesmo molde</h2>
       <p>Por mais assustador que um comando de Linux pareça na tela de alguém experiente, ele quase sempre se encaixa nesta estrutura simples de três pedaços:</p>
       <div class="formula">comando [OPÇÕES] &lt;ARGUMENTOS&gt;</div>
@@ -246,5 +256,5 @@ tar --help | grep -i extract</pre>
     </div></section>
   </div>
 
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+  <div class="txt"><div data-quiz="linux-help"></div><div class="rodape-aula"></div></div>
 </article>

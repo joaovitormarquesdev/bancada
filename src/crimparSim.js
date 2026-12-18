@@ -108,6 +108,8 @@ export function montarCrimparSim(raiz = document) {
         <span class="cs-sub">8 fios UTP · Trava para baixo · Pinos 1 a 8</span>
       </div>
 
+      <div class="lab-cena cs-cena"><div class="cena-host" data-cena="c-crimpar-mv" tabindex="0" role="img" aria-label="Ponta do cabo em 3D com os oito fios na ordem que você montou, o conector RJ45, o alicate e o testador. Arraste ou use as setas para girar."></div><span class="girar">Arraste para girar</span></div>
+
       <div class="cs-corpo">
         <div class="cs-esq">
           <p class="cs-dica-topo">
@@ -167,7 +169,7 @@ export function montarCrimparSim(raiz = document) {
               <ol class="cs-leds" data-cs-leds-p>
                 ${T568A.map((_, i) => `
                   <li data-p="${i}">
-                    <span>Pino ${i + 1}</span>
+                    <span>${i + 1}</span>
                     <span class="cs-led-bol" data-led-p="${i}"></span>
                     <span class="cs-led-nota" data-nota-p="${i}"></span>
                   </li>
@@ -179,7 +181,7 @@ export function montarCrimparSim(raiz = document) {
               <ol class="cs-leds" data-cs-leds-r>
                 ${T568A.map((_, i) => `
                   <li data-r="${i}">
-                    <span>Pino ${i + 1}</span>
+                    <span>${i + 1}</span>
                     <span class="cs-led-bol" data-led-r="${i}"></span>
                     <span class="cs-led-nota" data-nota-r="${i}"></span>
                   </li>
@@ -269,7 +271,12 @@ export function montarCrimparSim(raiz = document) {
     }
   }
 
+  // a cena 3D (registrada no main.js) lê a ordem por aqui: fio na ordem T568A -> pino onde ele está
+  host.slots3d = () => T568A.map(f => ordem.findIndex(o => o.id === f.id));
+  const avisar3d = () => host.dispatchEvent(new CustomEvent('crimpar:ordem'));
+
   function trocar(a, b) {
+    if (btnTestar.disabled) return; // crimpando: a ordem fica travada até o teste acabar
     if (a === b || a < 0 || b < 0 || a > 7 || b > 7) return;
     const tmp = ordem[a];
     ordem[a] = ordem[b];
@@ -277,6 +284,7 @@ export function montarCrimparSim(raiz = document) {
     selecionado = null;
     resetarTestador();
     desenharCanais();
+    avisar3d();
   }
 
   elCanais.addEventListener('click', ev => {
@@ -308,6 +316,7 @@ export function montarCrimparSim(raiz = document) {
     selecionado = null;
     resetarTestador();
     desenharCanais();
+    avisar3d();
   });
 
   btnCola.addEventListener('click', () => {
@@ -317,10 +326,16 @@ export function montarCrimparSim(raiz = document) {
     btnCola.textContent = aberta ? 'Mostrar cola T568A' : 'Esconder cola T568A';
   });
 
-  btnTestar.addEventListener('click', () => {
+  btnTestar.addEventListener('click', async () => {
+    if (testando) return;
     selecionado = null;
     resetarTestador();
     desenharCanais();
+    // primeiro a cena 3D encaixa, crimpa e liga o testador; depois as luzes do painel contam o resultado
+    testando = true; btnTestar.disabled = true; btnEmbaralhar.disabled = true;
+    elEstado.textContent = 'Crimpando...';
+    elDiag.innerHTML = '<p>Empurrando os fios no conector e apertando o alicate...</p>';
+    try { await host.animar3d?.(); } finally { btnTestar.disabled = false; btnEmbaralhar.disabled = false; }
 
     // Para cada pino i da ponta Principal (T568A), descobre em qual pino o sinal chegou no Remoto
     const mapaRemoto = T568A.map(fioCerto => ordem.findIndex(f => f.id === fioCerto.id));

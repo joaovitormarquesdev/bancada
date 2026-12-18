@@ -1087,6 +1087,26 @@ montarTerminais();
 montarHelpDecoder();
 montarLinuxQuiz();
 montarCrimparSim();
+// desafio "Monte você mesmo" em 3D: a mesma bancada da aula animada, com os fios na ordem que o aluno montou
+{
+  const host = $('#sim-crimpar');
+  if (host) {
+    let ctrl = null, PASSOS = null;
+    // fios alinhados e cortados, prontos para entrar no conector, com a câmera do passo "alinhe na ordem"
+    const alinhado = () => ({ foco: [PASSOS[5].foco[0], 10, PASSOS[5].foco[2]], rotulos: ['p1', 'p8'], estado: { ...PASSOS[6].estado, cortador: 0 } });
+    const b = registrar('c-crimpar-mv', async cena => {
+      const mod = await import('./aulas/crimpar.js');
+      PASSOS = mod.PASSOS;
+      ctrl = mod.montarAula(cena);
+      ctrl.definirOrdem(host.slots3d());
+      await ctrl.irPara(alinhado(), 'normal', false);
+    });
+    b.aoDesligar = () => { ctrl = null; };
+    host.addEventListener('crimpar:ordem', () => { if (ctrl) { ctrl.definirOrdem(host.slots3d()); ctrl.irPara(alinhado(), 'normal'); } });
+    // encaixar, crimpar e testar, os mesmos passos da aula animada
+    host.animar3d = async () => { for (const n of [7, 8, 9]) { if (!ctrl) return; await ctrl.irPara(PASSOS[n], 'normal'); } };
+  }
+}
 montarGlossarioInline();
 montarPopupCelular();
 montarPerfilAluno();

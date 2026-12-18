@@ -135,11 +135,17 @@ export function montarAula(cena) {
     testador: etiqueta('testador principal', V(30, 34, 55)),
     guardado: etiqueta('testador: principal e remoto encaixados', V(95, 34, -60)),
     remoto: etiqueta('remoto: a outra ponta do cabo', V(0, 34, 95)),
+    // pontas da fileira de fios, para o desafio ligar a cena aos botões numerados
+    p1: etiqueta('pino 1', V(-14, Y + 2, -11)),
+    p8: etiqueta('pino 8', V(-14, Y + 2, 11)),
     ordem: etiqueta('T568A, 1 a 8: br-verde, verde, br-laranja, azul, br-azul, laranja, br-marrom, marrom', V(-10, Y + 12, 0)),
   };
   for (const e of Object.values(rotulos)) { e.visible = false; raiz.add(e); }
 
   let cenario = 'normal';
+  // ordem livre dos fios (fio na ordem T568A -> pino), usada pelo desafio "Monte você mesmo"
+  let ordemSlots = null;
+  const slot = i => (ordemSlots ? ordemSlots[i] : slotDe(i, cenario));
   const tmp = new THREE.Vector3(), mtx = new THREE.Matrix4(), esc0 = new THREE.Vector3(1, 0.001, 1);
   const eul = new THREE.Euler(0, 0, 0, 'XYZ');
   const qMesa = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
@@ -157,8 +163,7 @@ export function montarAula(cena) {
     let y = py * leque * (0.6 + 0.4 * u) + Math.sin(ang) * rt;
     let z = pz * leque * (0.6 + 0.4 * u) + Math.cos(ang) * rt + (primeiro ? -0.55 : 0.55) * (1 - e.tranca) * (0.4 + e.abre * u);
     const k = e.alinha * Math.min(1, u * 4 + 0.05);
-    const slot = slotDe(i, cenario);
-    y = y * (1 - k); z = z * (1 - k) + (slot - 3.5) * PASSO_PINO * k;
+    y = y * (1 - k); z = z * (1 - k) + (slot(i) - 3.5) * PASSO_PINO * k;
     return tmp.set(x, yBase + y, z).clone();
   }
   // comprimento dos fios: 30 mm até cortar; depois 13 mm (ou 26 mm no erro da capa)
@@ -252,13 +257,13 @@ export function montarAula(cena) {
       else { TF.position.set(95, 13.5, -66); RF.position.set(95, 13.5, -112); }
       // luzes: acendem uma a uma conforme o teste avança
       const acesas = Math.floor(e.teste * 8.99);
-      const ordemRemota = cenario === 'ordem' ? [0, 1, 5, 3, 4, 2, 6, 7] : [0, 1, 2, 3, 4, 5, 6, 7];
+      const ordemRemota = FIOS.map((_, i) => slot(i));
       T.leds.forEach((l, i) => l.material.color.set(i < 8 && i < acesas ? 0x6fd16a : 0x3a3d36));
       remoto.leds.forEach((l, i) => {
         if (i === 8) return;
         const fio = ordemRemota.indexOf(i);
         const on = fio < acesas && !(cenario === 'curto' && i === 6);
-        l.material.color.set(on ? (cenario === 'ordem' && (i === 2 || i === 5) ? 0xf5c84b : 0x6fd16a) : 0x3a3d36);
+        l.material.color.set(on ? (fio !== i ? 0xf5c84b : 0x6fd16a) : 0x3a3d36);
       });
     },
     aoPasso: (passo, cen) => {
@@ -268,6 +273,7 @@ export function montarAula(cena) {
     },
   });
   cena.definir({ objeto: raiz, congelar: true, sombra: 220 });
+  ctrl.definirOrdem = s => { ordemSlots = s; };
   return ctrl;
 }
 

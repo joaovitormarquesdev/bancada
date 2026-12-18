@@ -372,6 +372,17 @@ footer p{margin:0; max-width:46em}
 .aula h3{font-size:19px; margin:22px 0 4px}
 .peca-links{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-top:14px}
 .il.grande svg{max-height:420px}
+/* no computador, as figuras explicativas saem da coluna de texto e usam o espaço vazio à direita */
+@media (min-width:1000px){
+  .aula .txt > figure.il{width:min(960px, calc(100vw - 230px)); max-width:none}
+  .aula .txt > figure.il svg{max-height:470px}
+  .aula .txt > figure.il figcaption{max-width:680px}
+}
+/* no celular, a figura não encolhe até ficar ilegível: mantém uma largura mínima e rola para o lado */
+@media (max-width:600px){
+  .aula .txt > figure.il{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  .aula .txt > figure.il > svg{min-width:520px}
+}
 .aulas-mod li.breve .item{display:grid; grid-template-columns:34px minmax(0,15em) 1fr auto; gap:6px 14px; align-items:baseline; padding:12px 4px; color:var(--tinta-2)}
 .aulas-mod li.breve .item::before{content:counter(a); font:600 14px var(--mono); color:var(--tinta-2)}
 .aulas-mod li.breve .tit{font-weight:600}
@@ -706,19 +717,11 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .nat-cgnat .bt{text-align:left; white-space:normal}
 .nat-cgnat .bt[aria-pressed="true"]{border-color:var(--roxo); box-shadow:inset 0 0 0 1.5px var(--roxo)}
 
-/* caixas "Na vida real" (ferramentas do dia a dia) e "Missão prática" */
-.vida-real, .missao{max-width:46em; border:1.5px solid var(--tinta); border-radius:10px; padding:14px 18px; margin:26px 0; box-shadow:3px 3px 0 var(--linha)}
+/* caixas "Na vida real" (ferramentas do dia a dia) */
+.vida-real{max-width:46em; border:1.5px solid var(--tinta); border-radius:10px; padding:14px 18px; margin:26px 0; box-shadow:3px 3px 0 var(--linha)}
 .vida-real{background:#eef7f0; border-left:5px solid var(--verde)}
-.missao{background:#f3f2fd; border-left:5px solid var(--roxo)}
-.vida-real > strong, .missao > strong{display:block; font-size:15.5px; margin-bottom:6px}
+.vida-real > strong{display:block; font-size:15.5px; margin-bottom:6px}
 .vida-real > strong::before{content:"🏢 "}
-.missao > strong::before{content:"🛠️ "}
 .vida-real p{margin:0 0 10px}
 .ferramentas{margin:0; padding-left:20px}
 .ferramentas li{margin-bottom:6px}
-.missao-lista{list-style:none; margin:0; padding:0}
-.missao-lista li{margin:0 0 8px}
-.missao-lista label{display:flex; gap:10px; align-items:flex-start; cursor:pointer; font-weight:400; font-size:inherit}
-.missao-lista input{width:18px; height:18px; margin-top:3px; flex:none; accent-color:var(--roxo)}
-.missao-lista input:checked + span{color:var(--tinta-2); text-decoration:line-through; text-decoration-color:rgba(35,38,58,.35)}
-.missao p{margin:8px 0 0}

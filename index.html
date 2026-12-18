@@ -871,38 +871,34 @@
     <p>Cada caso começa com o que a pessoa contou. Faça os testes um por vez, na ordem da trilha, e responda quando tiver certeza: quanto menos testes, melhor. Nos defeitos de cabo e de energia, dá para ver o mesmo defeito na cena 3D acima.</p>
     <div id="desafio-rede"></div>
 
-    <h2>Cabeamento estruturado</h2>
-    <p>Em empresas, escolas e prédios públicos, os cabos de rede não vão direto do switch ao computador. Eles seguem um padrão chamado cabeamento estruturado: um cabo fixo, que fica dentro da parede ou da eletrocalha e não se mexe, e dois cabos curtos e flexíveis nas pontas, os patch cords, que são os que você troca.</p>
-    <p>A vantagem é que mudar um computador de lugar, ou trocar um switch, não exige passar cabo novo. Basta mudar um patch cord de porta.</p>
-
-    <h2>Na sala técnica: o rack</h2>
-    <p>O rack é o armário de metal onde ficam os equipamentos de rede. A largura padrão é 19 polegadas, e a altura é contada em unidades, as U. Uma U tem 44,45 mm. Um switch comum ocupa 1U, um patch panel de 24 portas também.</p>
-    <p>O <strong>patch panel</strong> é um painel de tomadas de rede. Atrás dele chegam os cabos fixos, um por porta, presos num conector de engate (veja os detalhes na <a href="#infra-patch">aula de patch panel e tomada</a>). Na frente ficam as portas numeradas. Ele não tem energia nem eletrônica: só organiza.</p>
-    <p>O <strong>switch</strong> é quem faz a rede funcionar. Como vimos na <a href="#infra-3">aula de switch</a>, ele recebe os dados de uma porta e entrega só para a porta do destino, usando a tabela de MAC. Um patch cord curto liga cada porta usada do patch panel a uma porta do switch.</p>
-    <p>Embaixo costuma ficar o <strong>nobreak</strong> (veja na <a href="#infra-2">aula de nobreak</a> como calcular a carga certa). Ele mantém o switch e o roteador ligados quando a energia cai, por tempo suficiente para a luz voltar ou para desligar tudo com calma.</p>
-
-    <h2>No caminho: o cabo fixo</h2>
-    <p>Da parte de trás do patch panel sai o cabo fixo. Ele sobe, corre pela eletrocalha no teto e desce dentro da parede até a sala de trabalho. A norma de cabeamento limita esse trecho a 90 metros, e o caminho inteiro, com os dois patch cords, a 100 metros.</p>
-
-    <h2>Na sala: a tomada e o patch cord</h2>
-    <p>O cabo fixo termina numa tomada de rede na parede, com um número. Esse número é o mesmo da porta no patch panel. Por isso, quando o ponto 07 da sala não funciona, você sabe que precisa olhar a porta 07 lá no rack.</p>
-    <p>Da tomada até o computador vai outro patch cord. É o cabo que mais estraga: alguém prende na cadeira, a travinha quebra, o conector solta.</p>
-
+    <h2>Cada aula da trilha, no caminho</h2>
+    <p>Quando alguém abre um site nesta mesa, tudo o que você estudou acontece em sequência, em menos de um segundo:</p>
+    <table class="tabela">
+      <thead><tr><th>Onde</th><th>O que acontece</th><th>Aula</th></tr></thead>
+      <tbody>
+        <tr><td>Mesa</td><td>O patch cord liga a placa de rede à tomada 07, e a luz da placa acende.</td><td><a href="#infra-6">Crimpar e testar cabo</a></td></tr>
+        <tr><td>Parede e sala técnica</td><td>O cabo fixo leva a tomada 07 até a porta 07 do patch panel.</td><td><a href="#infra-patch">Patch panel e tomada</a></td></tr>
+        <tr><td>Switch</td><td>A porta 07 acende e o switch aprende o MAC do PC.</td><td><a href="#infra-3">Switch</a></td></tr>
+        <tr><td>Roteador (DHCP)</td><td>O PC recebe IP, máscara, gateway e DNS emprestados.</td><td><a href="#infra-dhcp">DHCP e gateway</a></td></tr>
+        <tr><td>Endereço</td><td>192.168.0.27: a rede é 192.168.0, o aparelho é o 27.</td><td><a href="#infra-enderecos">Endereço IP</a></td></tr>
+        <tr><td>DNS</td><td>google.com vira um número antes de o PC sair da rede.</td><td><a href="#infra-dns">DNS</a></td></tr>
+        <tr><td>Roteador (saída)</td><td>O pacote sai pelo gateway, com o IP público da operadora.</td><td><a href="#infra-roteador">Roteador</a></td></tr>
+      </tbody>
+    </table>
     <h2>Onde procurar quando a rede cai</h2>
     <p>Comece pela ponta mais perto do usuário, porque é a mais fácil de trocar. A luz da placa de rede, atrás do PC, acende? Se não, troque o patch cord da mesa. Se continuar apagada, vá ao rack: confira se a porta com o mesmo número está ligada ao switch e se a luz daquela porta do switch acende. Se o switch inteiro está apagado, olhe o nobreak e a tomada dele.</p>
     <p>Se tudo acende e mesmo assim não há internet, o problema deixa de ser físico e passa a ser de configuração. Como mostramos na <a href="#infra-4">aula de testes no prompt</a>, no Windows o comando <code>ipconfig</code> mostra o endereço do computador. Um endereço começando com 169.254 quer dizer que ele não conseguiu falar com o roteador. Depois, <code>ping</code> no endereço do roteador testa a rede local, e <code>ping 8.8.8.8</code> testa a saída para a internet.</p>
 
     <h2>Uma rotina para quando a rede cai</h2>
     <ol class="rotina">
-      <li>Pergunte se é só um computador ou vários. Vários ao mesmo tempo apontam para o rack: switch, roteador ou nobreak.</li>
+      <li>Pergunte se é só um computador ou vários. Vários ao mesmo tempo apontam para a sala técnica: o switch ou o roteador.</li>
       <li>Olhe a luz da placa de rede atrás do PC. Apagada é problema físico. Acesa, siga para o <code>ipconfig</code>.</li>
       <li>Troque o patch cord da mesa por um que você sabe que funciona.</li>
       <li>Ligue um notebook na mesma tomada. Se ele também não pega, o problema não é o computador.</li>
       <li>No rack, ache a porta com o número da tomada e confira se o patch cord está nela e no switch, e se a luz acende.</li>
       <li>Se nada disso resolver, teste o cabo fixo com um testador, uma ponta no patch panel e a outra na tomada.</li>
     </ol>
-    <p>As peças desta aula têm página própria no <a href="#pecas">guia de peças</a>, na seção Rede: switch, roteador, patch panel, cabo de rede, tomada e rack.</p>
-    <aside class="vida-real"><strong>Na vida real</strong>
+        <aside class="vida-real"><strong>Na vida real</strong>
       <p>"A internet caiu" e o cabo estava solto embaixo da mesa, esmagado pela cadeira. Acontece em todo escritório, toda semana.</p>
       <ul class="ferramentas">
         <li><b>Seus olhos e uma lanterna</b>: siga o cabo da mesa até a tomada antes de qualquer outra coisa.</li>
@@ -975,15 +971,11 @@
         <li><b>Downdetector</b>: confirma se o problema é geral, de um site ou da operadora.</li>
       </ul>
     </aside>
-    <aside class="missao"><strong>Missão prática: rode a sequência completa</strong>
-      <ol class="missao-lista" data-missao="infra-4">
-        <li>Rode <code>ipconfig</code> e anote o gateway.</li>
-        <li>Rode <code>ping</code> no gateway e depois <code>ping 8.8.8.8</code>.</li>
-        <li>Rode <code>ping google.com</code> e repare no IP que aparece entre colchetes.</li>
-        <li>Rode <code>tracert 8.8.8.8</code> e conte quantos saltos existem até lá.</li>
-      </ol>
-      <p><b>O que você deve ver:</b> tempos baixos no gateway (poucos ms), maiores na internet, e o primeiro salto do tracert igual ao seu gateway.</p>
-    </aside>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-testes"></div>
+  <div class="txt">
     <div data-quiz="infra-4"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
@@ -1104,15 +1096,11 @@
         <li><b>TP-Link, Intelbras e D-Link</b>: as marcas que você mais vai ver em escritórios no Brasil.</li>
       </ul>
     </aside>
-    <aside class="missao"><strong>Missão prática: leia as luzes</strong>
-      <ol class="missao-lista" data-missao="infra-3">
-        <li>Olhe o roteador ou switch da sua casa ou do trabalho com um cabo ligado.</li>
-        <li>Ache a luz da porta em uso: acesa fixa é link, piscando é tráfego.</li>
-        <li>Desligue o cabo do computador e veja a luz apagar na hora.</li>
-        <li>Se o aparelho tiver luzes de duas cores, procure no manual qual cor indica 100 Mbps e qual indica 1 Gbps.</li>
-      </ol>
-      <p><b>O que você deve ver:</b> a luz acompanhando o cabo. Porta que não acende com cabo bom é a primeira pista de porta queimada.</p>
-    </aside>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-switch"></div>
+  <div class="txt">
     <div data-quiz="infra-3"></div>
   </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
@@ -1173,15 +1161,11 @@
         <li><b>Painel do roteador</b>: pelo navegador, no endereço do gateway (192.168.0.1 ou 192.168.1.1).</li>
       </ul>
     </aside>
-    <aside class="missao"><strong>Missão prática: explore o painel do seu roteador</strong>
-      <ol class="missao-lista" data-missao="infra-roteador">
-        <li>Rode <code>ipconfig</code> e anote o gateway padrão.</li>
-        <li>Digite esse endereço no navegador e entre com a senha (muitas vezes está na etiqueta embaixo do aparelho).</li>
-        <li>Ache a lista de aparelhos conectados (DHCP clients) e reconheça o seu celular pelo nome ou MAC.</li>
-        <li>Ache onde se cria uma reserva de DHCP. Não precisa salvar nada.</li>
-      </ol>
-      <p><b>O que você deve ver:</b> a lista com IP, MAC e nome de cada aparelho. É assim que se descobre o IP de uma impressora ou câmera.</p>
-    </aside>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-roteador"></div>
+  <div class="txt">
     <div data-quiz="infra-roteador"></div>
   </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
@@ -1263,15 +1247,6 @@
         <li><b>WiFi Analyzer (Android)</b>: aplicativo gratuito que mostra as redes por perto e os canais de cada uma.</li>
         <li><b>Omada e UniFi</b>: as controladoras mais comuns para cuidar de vários access points juntos.</li>
       </ul>
-    </aside>
-    <aside class="missao"><strong>Missão prática: mapeie o Wi-Fi da sua casa</strong>
-      <ol class="missao-lista" data-missao="infra-ap">
-        <li>Instale um analisador de Wi-Fi no celular (WiFi Analyzer no Android) ou use o <code>netsh wlan show networks mode=bssid</code> no Windows.</li>
-        <li>Ache a sua rede e anote o canal de 2,4 GHz.</li>
-        <li>Conte quantas redes vizinhas usam o mesmo canal.</li>
-        <li>Ande até o cômodo mais longe e compare a força do sinal.</li>
-      </ol>
-      <p><b>O que você deve ver:</b> redes vizinhas espalhadas pelos canais 1, 6 e 11, e o sinal caindo a cada parede.</p>
     </aside>
     <div data-quiz="infra-ap"></div>
   </div>

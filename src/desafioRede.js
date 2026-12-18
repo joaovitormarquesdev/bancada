@@ -24,7 +24,7 @@ export const CASOS = [
     explica: 'O PC fala com quem está na mesma rede (impressora, servidor e até o roteador), mas não sai dela: o IP fixo foi colocado sem o gateway. Preencha 192.168.0.1 no gateway, ou volte para o automático.' },
   { resposta: 'energia', relato: 'Gerente: "Caiu a luz na hora do almoço. Voltou, mas ninguém tem rede, nem no cabo."',
     p: { quem: 'todos', ip: 'sem-midia', cabo: 'switch-apagado' },
-    explica: 'Todo mundo sem link ao mesmo tempo aponta para o rack. As luzes do switch apagadas mostram que ele está sem energia: a bateria do nobreak acabou durante a queda. Confira o nobreak e o disjuntor do rack.' },
+    explica: 'Todo mundo sem link ao mesmo tempo aponta para o rack. As luzes do switch apagadas mostram que ele está sem energia: depois da queda, ele não voltou a ligar. Confira a tomada, a fonte e o botão do switch.' },
   { resposta: 'dhcp', relato: 'RH: "Liguei o notebook novo no cabo e ele diz Sem internet."',
     p: { quem: 'so-voce', ip: 'apipa' },
     explica: 'O 169.254 quer dizer que o notebook pediu endereço e ninguém respondeu. A luz acesa mostra que o cabo está bom. Confira se a porta do switch está na VLAN certa e se a faixa do DHCP não lotou.' },

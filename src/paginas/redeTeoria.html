@@ -64,14 +64,11 @@
     <summary>Quando a empresa passa de 254 aparelhos, qual é a melhor solução: abrir a máscara ou criar VLANs?</summary>
     <p>Depende do cenário. Se for uma rede simples de Wi-Fi de visitantes num auditório, abrir a máscara para <code>/23</code> (510 endereços) ou <code>/22</code> (1.022 endereços) é rápido e direto. Para separar setores da empresa (Financeiro, Operação, Câmeras, Visitantes), criar sub-redes em <a href="#infra-vlan">VLANs</a> separadas é muito melhor porque organiza o tráfego e impede que um setor enxergue o outro.</p>
     </details>
-    <aside class="missao"><strong>Missão prática: ache o seu endereço</strong>
-    <ol class="missao-lista" data-missao="infra-enderecos">
-    <li>Abra o prompt (cmd) e rode <code>ipconfig</code>.</li>
-    <li>Ache o seu Endereço IPv4 e a Máscara de Sub-rede.</li>
-    <li>Descubra em qual das três faixas privadas ele está.</li>
-    </ol>
-    <p><b>O que você deve ver:</b> um IP começando com 192.168, 10 ou 172.16 a 172.31, e quase sempre a máscara 255.255.255.0.</p>
-    </aside>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-ip"></div>
+  <div class="txt">
     <div data-quiz="infra-enderecos"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
@@ -119,14 +116,11 @@
     <summary>O computador pegou IP 169.254.12.40. Colocar um IP fixo na mão resolve o problema?</summary>
     <p>Às vezes parece que resolve temporariamente, mas na maioria das vezes só esconde o defeito real. O <code>169.254.x.x</code> indica que o PC não conseguiu alcançar o servidor DHCP. Antes de sair fixando IP, vale checar o cabo, a luz da porta no switch, se o pool do DHCP lotou ou se o serviço de DHCP travou.</p>
     </details>
-    <aside class="missao"><strong>Missão prática: o empréstimo e a porteira</strong>
-    <ol class="missao-lista" data-missao="infra-dhcp">
-    <li>Rode <code>ipconfig /all</code> e ache o "Servidor DHCP".</li>
-    <li>Ache as linhas "Concessão obtida" e "Concessão expira".</li>
-    <li>Ache o "Gateway Padrão" e rode <code>ping</code> nele.</li>
-    </ol>
-    <p><b>O que você deve ver:</b> em casa, o servidor DHCP e o gateway costumam ser o mesmo endereço, o do roteador, e o empréstimo dura algumas horas ou dias.</p>
-    </aside>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-dhcp"></div>
+  <div class="txt">
     <div data-quiz="infra-dhcp"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
@@ -164,14 +158,11 @@
     <summary>Por que o ping para 8.8.8.8 funciona, mas nenhum site abre no navegador?</summary>
     <p>Isso aponta direto para falha de DNS. A conexão até a internet está funcionando (o IP responde), mas o computador não está conseguindo traduzir nomes como <code>google.com</code> em endereços IP. Teste com <code>nslookup</code>, confira os endereços de DNS na placa de rede e limpe o cache com <code>ipconfig /flushdns</code>.</p>
     </details>
-    <aside class="missao"><strong>Missão prática: consulte a agenda</strong>
-    <ol class="missao-lista" data-missao="infra-dns">
-    <li>Rode <code>nslookup google.com</code> e veja qual servidor respondeu.</li>
-    <li>Rode <code>ping google.com</code> e repare no IP entre colchetes.</li>
-    <li>Rode <code>ipconfig /flushdns</code> (como administrador) e repita o ping.</li>
-    </ol>
-    <p><b>O que você deve ver:</b> o nslookup mostra o servidor DNS e um ou mais IPs para o nome, e o ping usa um desses IPs.</p>
-    </aside>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-dns"></div>
+  <div class="txt">
     <div data-quiz="infra-dns"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
@@ -335,15 +326,6 @@
         <li><b>FortiGate</b>: um dos firewalls mais comuns em empresas no Brasil.</li>
         <li><b>Antivírus da empresa</b>: muitos também bloqueiam sites e programas.</li>
       </ul>
-    </aside>
-    <aside class="missao"><strong>Missão prática: veja as regras do seu Windows</strong>
-      <ol class="missao-lista" data-missao="infra-firewall">
-        <li>Aperte Windows + R, digite <code>wf.msc</code> e Enter.</li>
-        <li>Abra "Regras de Entrada" e ache uma regra de um programa que você conhece.</li>
-        <li>Veja em que perfil ela vale: Domínio, Particular ou Público.</li>
-        <li>Repare que a maioria das regras de entrada está desativada ou limitada a redes particulares.</li>
-      </ol>
-      <p><b>O que você deve ver:</b> dezenas de regras, uma por programa ou serviço. É a mesma ideia do firewall do rack, só que em um computador.</p>
     </aside>
   </div>
   <div class="txt"><div data-quiz="infra-firewall"></div></div>

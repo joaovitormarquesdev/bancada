@@ -42,7 +42,7 @@ function tituloBarra(tipo, estado) {
   return `${estado.usuario}@bancada: ${c}`;
 }
 
-function criarJanelaTerminal(tipo, aoExecutar) {
+function criarJanelaTerminal(tipo, aoExecutar, atalhosAula = null) {
   let estado = novoEstado(tipo);
   let histIdx = -1;
   let rascunho = '';
@@ -50,7 +50,7 @@ function criarJanelaTerminal(tipo, aoExecutar) {
   const jan = document.createElement('div');
   jan.className = `term-jan term-${tipo}`;
 
-  const atalhos = ATALHOS[tipo] || ATALHOS.cmd;
+  const atalhos = atalhosAula || ATALHOS[tipo] || ATALHOS.cmd;
   const labelEntrada = tipo === 'cmd' ? 'Digite um comando do Prompt do Windows' : 'Digite um comando do terminal Linux';
 
   jan.innerHTML = `
@@ -394,7 +394,9 @@ export function montarTerminais(raiz = document) {
     wrap.className = 'term-wrap' + (roteiro ? ' com-roteiro' : '');
 
     const painel = roteiro ? criarPainelMissoes(roteiro) : null;
-    const jan = criarJanelaTerminal(tipo, ev => painel?.avaliar(ev));
+    // com roteiro, os atalhos são os comandos daquela aula (só as dicas que são um comando único)
+    const atalhosAula = roteiro ? roteiro.missoes.map(m => m.dica).filter(d => !/\s{2}|e depois/.test(d)) : null;
+    const jan = criarJanelaTerminal(tipo, ev => painel?.avaliar(ev), atalhosAula);
 
     wrap.appendChild(jan.el);
     if (painel) wrap.appendChild(painel.el);

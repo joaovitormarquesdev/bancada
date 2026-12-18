@@ -1061,25 +1061,6 @@ montarPlanejar();
 montarControladora();
 montarNatSim();
 montarDesafioRede();
-// missões práticas: cada passo vira uma caixinha marcável, salva neste navegador
-{
-  const CHAVE = 'bancada-missoes';
-  let feitas = {};
-  try { feitas = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { /* sem armazenamento: só não salva */ }
-  $$('.missao-lista').forEach((ol) => {
-    const id = ol.dataset.missao;
-    [...ol.children].forEach((li, i) => {
-      li.innerHTML = `<label><input type="checkbox"${(feitas[id] || []).includes(i) ? ' checked' : ''}><span>${li.innerHTML}</span></label>`;
-      li.querySelector('input').addEventListener('change', (e) => {
-        const s = new Set(feitas[id] || []);
-        if (e.target.checked) s.add(i); else s.delete(i);
-        feitas[id] = [...s];
-        try { localStorage.setItem(CHAVE, JSON.stringify(feitas)); } catch { /* idem */ }
-        if (s.size === ol.children.length) evento('Missão', { aula: id });
-      });
-    });
-  });
-}
 montarBiosSim();
 montarChecklistPos();
 montarAdSim();

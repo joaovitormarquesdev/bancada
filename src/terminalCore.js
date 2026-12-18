@@ -1986,7 +1986,66 @@ function existePastaLabComArquivo(no) {
   return false;
 }
 
+// missão que se completa quando o comando (e o argumento, se houver) roda sem erro
+const comandoCom = (cmd, arg) => (comando, args, estado, res) => res.ok && comando.toLowerCase() === cmd && (!arg || args.some(x => x.toLowerCase() === arg));
+
 export const ROTEIROS = {
+  'rede-ip': {
+    titulo: "Pratique no Prompt: o seu endereço",
+    tipo: 'cmd',
+    missoes: [
+      { id: 'ip-ver', titulo: "Descubra o seu IPv4 e a máscara", dica: "ipconfig", explicacao: "Procure \"Endereço IPv4\" e \"Máscara de Sub-rede\": os três primeiros números são a rede.", verificar: comandoCom('ipconfig', '') },
+      { id: 'ip-local', titulo: "Teste a sua própria placa de rede", dica: "ping 127.0.0.1", explicacao: "O 127.0.0.1 é o próprio computador. Se nem ele responde, o problema é no Windows ou na placa.", verificar: comandoCom('ping', '127.0.0.1') },
+      { id: 'ip-vizinhos', titulo: "Veja os aparelhos da mesma rede que você", dica: "arp -a", explicacao: "Todos começam com 192.168.0: é a mesma \"rua\". Só o último número muda.", verificar: comandoCom('arp', '-a') },
+    ],
+  },
+  'rede-dhcp': {
+    titulo: "Pratique no Prompt: o empréstimo do DHCP",
+    tipo: 'cmd',
+    missoes: [
+      { id: 'dhcp-all', titulo: "Ache quem é o servidor DHCP e o gateway", dica: "ipconfig /all", explicacao: "Procure \"Servidor DHCP\" e \"Gateway Padrão\". Em escritório pequeno, os dois são o roteador.", verificar: comandoCom('ipconfig', '/all') },
+      { id: 'dhcp-release', titulo: "Devolva o endereço emprestado", dica: "ipconfig /release", explicacao: "O PC fica sem IP por um instante, como se tivesse saído da rede.", verificar: comandoCom('ipconfig', '/release') },
+      { id: 'dhcp-renew', titulo: "Peça um endereço novo ao DHCP", dica: "ipconfig /renew", explicacao: "Resolve muito \"Sem internet\" depois que o roteador reiniciou.", verificar: comandoCom('ipconfig', '/renew') },
+      { id: 'dhcp-gw', titulo: "Teste se o gateway responde", dica: "ping 192.168.0.1", explicacao: "Se o gateway responde, a saída da rede está ao alcance.", verificar: comandoCom('ping', '192.168.0.1') },
+    ],
+  },
+  'rede-dns': {
+    titulo: "Pratique no Prompt: a agenda do DNS",
+    tipo: 'cmd',
+    missoes: [
+      { id: 'dns-ns', titulo: "Pergunte ao DNS o número de google.com", dica: "nslookup google.com", explicacao: "Mostra qual servidor respondeu e o IP do nome.", verificar: comandoCom('nslookup', '') },
+      { id: 'dns-ping', titulo: "Faça um ping pelo nome", dica: "ping google.com", explicacao: "Repare no número entre colchetes: foi o DNS que traduziu.", verificar: comandoCom('ping', 'google.com') },
+      { id: 'dns-flush', titulo: "Limpe a agenda guardada no computador", dica: "ipconfig /flushdns", explicacao: "Apaga respostas antigas do DNS que ficaram guardadas no Windows.", verificar: comandoCom('ipconfig', '/flushdns') },
+    ],
+  },
+  'rede-testes': {
+    titulo: "Pratique a ordem dos testes",
+    tipo: 'cmd',
+    missoes: [
+      { id: 't-ip', titulo: "1. O computador tem endereço?", dica: "ipconfig", explicacao: "Endereço 192.168 com gateway: siga. 169.254 ou mídia desconectada: pare aqui.", verificar: comandoCom('ipconfig', '') },
+      { id: 't-rot', titulo: "2. O roteador responde?", dica: "ping 192.168.0.1", explicacao: "Responde: a rede local está boa.", verificar: comandoCom('ping', '192.168.0.1') },
+      { id: 't-net', titulo: "3. A internet responde?", dica: "ping 8.8.8.8", explicacao: "Responde: o roteador está saindo para a internet.", verificar: comandoCom('ping', '8.8.8.8') },
+      { id: 't-dns', titulo: "4. O DNS traduz nomes?", dica: "ping google.com", explicacao: "Responde pelo nome: o DNS está funcionando.", verificar: comandoCom('ping', 'google.com') },
+      { id: 't-rota', titulo: "5. Por onde o caminho passa?", dica: "tracert 8.8.8.8", explicacao: "O primeiro salto é o seu roteador. Se algum dia parar, a última linha que respondeu mostra onde.", verificar: comandoCom('tracert', '8.8.8.8') },
+    ],
+  },
+  'rede-switch': {
+    titulo: "Pratique no Prompt: endereços físicos (MAC)",
+    tipo: 'cmd',
+    missoes: [
+      { id: 'sw-mac', titulo: "Descubra o MAC da sua placa de rede", dica: "getmac", explicacao: "É esse endereço físico que o switch anota na tabela, junto com a porta.", verificar: comandoCom('getmac', '') },
+      { id: 'sw-arp', titulo: "Veja o MAC dos outros aparelhos da rede", dica: "arp -a", explicacao: "Cada IP da rede local aparece com o seu endereço físico.", verificar: comandoCom('arp', '-a') },
+    ],
+  },
+  'rede-roteador': {
+    titulo: "Pratique no Prompt: encontre o roteador",
+    tipo: 'cmd',
+    missoes: [
+      { id: 'rot-gw', titulo: "Descubra o endereço do roteador", dica: "ipconfig", explicacao: "O \"Gateway Padrão\" é o roteador. É esse endereço que se digita no navegador para abrir o painel dele.", verificar: comandoCom('ipconfig', '') },
+      { id: 'rot-ping', titulo: "Veja se ele responde", dica: "ping 192.168.0.1", explicacao: "Tempo de 1 ms ou menos: o roteador está logo ali, na mesma rede.", verificar: comandoCom('ping', '192.168.0.1') },
+      { id: 'rot-rota', titulo: "Veja o roteador como primeiro salto até a internet", dica: "tracert 8.8.8.8", explicacao: "A linha 1 é o seu roteador. A linha 2 já costuma ser a ONU ou a operadora.", verificar: comandoCom('tracert', '8.8.8.8') },
+    ],
+  },
   'cmd-essencial': {
     titulo: 'Missões no Prompt do Windows',
     tipo: 'cmd',

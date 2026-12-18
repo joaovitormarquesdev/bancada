@@ -280,36 +280,56 @@ const QUIZZES = {
       explicacao: 'São 90 metros de cabo fixo, mais os patch cords das duas pontas, até 100 metros no total. Acima disso, use fibra ou outro switch.',
     },
   ],
+  'infra-osi-tcp': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Um usuário reclama que nenhum site abre. Você testou de baixo para cima no Modelo OSI. Clique na linha onde está a falha:',
+      tela: 'painel',
+      tituloTela: 'Testes feitos de baixo para cima',
+      linhas: [
+        { rotulo: 'Camada 1 (Física)', texto: 'Cabo conectado, LED da porta aceso' },
+        { rotulo: 'Camada 3 (Rede)', texto: 'IP 192.168.0.25 e ping 8.8.8.8 OK' },
+        { rotulo: 'Camada 7 (Aplicação)', texto: 'nslookup google.com -> DNS request timed out', correto: true },
+        { rotulo: 'Navegador', texto: 'Sem abrir nenhuma página' },
+      ],
+      explicacao: 'Cabo (Camada 1) e IP com ping externo (Camada 3) funcionaram. A falha está na tradução de nomes (DNS, Camada 7), que impede o navegador de achar o IP do site.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'O ping responde, mas o site não carrega. Monte o comando para testar se a porta 443 está aberta:',
+      prompt: 'PS C:\\>',
+      sequencia: ['Test-NetConnection', 'google.com', '-Port 443'],
+      extras: ['ipconfig', '-Port 22'],
+      saida: 'TcpTestSucceeded : True',
+      explicacao: 'Test-NetConnection testa o handshake TCP numa porta específica (Camada 4). Quando volta True, a porta está aberta e o serviço está respondendo.',
+    },
+  ],
   'infra-enderecos': [
     {
-      pergunta: 'Um PC ficou sem internet e no ipconfig apareceu o IP 169.254.42.18. O que isso indica na hora?',
-      opcoes: [
-        'Que o servidor DNS está fora do ar.',
-        'Que o computador pediu um IP automático e ninguém (DHCP) respondeu.',
-        'Que o cabo de internet da operadora rompeu na rua.',
+      tipo: 'ache-erro',
+      pergunta: 'Um PC ficou sem internet. Você rodou ipconfig. Clique na linha que entrega o problema na hora:',
+      tela: 'terminal',
+      tituloTela: 'C:\\> ipconfig',
+      linhas: [
+        { texto: 'Adaptador Ethernet Ethernet:' },
+        { rotulo: 'Endereço IPv4 Autoconfiguração', texto: '169.254.42.11', correto: true },
+        { rotulo: 'Máscara de Sub-rede', texto: '255.255.0.0' },
+        { rotulo: 'Gateway Padrão', texto: '(em branco)' },
       ],
-      correta: 1,
-      explicacao: 'Endereços 169.254.x.x (APIPA) significam que o DHCP não entregou IP ao PC. Confira o cabo, a porta do switch, a VLAN ou se a faixa do DHCP lotou.',
+      explicacao: 'Endereços 169.254.x.x (APIPA) significam que o computador pediu um IP automático e nenhum servidor DHCP respondeu. Confira o cabo, a porta do switch, a VLAN ou se a faixa do DHCP lotou.',
     },
     {
-      pergunta: "No IP 192.168.0.27 com máscara 255.255.255.0, qual parte identifica o aparelho?",
-      opcoes: [
-        "192.168.0",
-        "27",
-        "255",
+      tipo: 'ache-erro',
+      pergunta: 'Este PC imprime na sala, mas não sai para a internet. Clique no campo configurado errado:',
+      tela: 'painel',
+      tituloTela: 'Configuração IP manual (Rede 192.168.0.0/24)',
+      linhas: [
+        { rotulo: 'IP', texto: '192.168.0.50' },
+        { rotulo: 'Máscara', texto: '255.255.255.0' },
+        { rotulo: 'Gateway', texto: '192.168.1.1', correto: true },
+        { rotulo: 'DNS', texto: '1.1.1.1' },
       ],
-      correta: 1,
-      explicacao: "A máscara 255.255.255.0 (/24) diz que os três primeiros números são a rede. O último, 27, é o número do aparelho dentro dela.",
-    },
-    {
-      pergunta: "Qual destes endereços é um IP privado, que só vale dentro da rede da empresa?",
-      opcoes: [
-        "10.0.5.20",
-        "8.8.8.8",
-        "200.147.67.142",
-      ],
-      correta: 0,
-      explicacao: "As faixas privadas são 10.x.x.x, 172.16 a 172.31 e 192.168.x.x. Os outros dois são endereços públicos da internet.",
+      explicacao: 'O gateway 192.168.1.1 está fora da faixa 192.168.0.0/24. Como o PC não alcança a porteira de saída, fica preso na rede local. O gateway precisa estar na mesma faixa (ex.: 192.168.0.1).',
     },
   ],
   'infra-dhcp': [
@@ -378,46 +398,51 @@ const QUIZZES = {
   ],
   'infra-firewall': [
     {
-      pergunta: 'Você criou uma regra liberando DNS (porta 53) para Visitantes, mas colocou ela ABAIXO de uma regra que bloqueia todo tráfego deles para a rede interna. O que acontece?',
-      opcoes: [
-        'O DNS continua bloqueado, porque o firewall lê de cima para baixo e para na primeira regra que bater.',
-        'O DNS funciona normal, porque regras de Liberar sempre vencem regras de Bloquear.',
-        'O firewall mistura as duas regras e libera metade dos pacotes.',
+      tipo: 'ache-erro',
+      pergunta: 'Os usuários não conseguem abrir nenhum site mesmo com HTTPS e DNS liberados. Clique na regra que está travando tudo:',
+      tela: 'painel',
+      tituloTela: 'Regras do Firewall (lidas de cima para baixo)',
+      linhas: [
+        { rotulo: 'Regra 1', texto: 'BLOQUEAR TUDO (ANY -> ANY)', correto: true },
+        { rotulo: 'Regra 2', texto: 'LIBERAR HTTPS (porta 443)' },
+        { rotulo: 'Regra 3', texto: 'LIBERAR DNS (porta 53)' },
       ],
-      correta: 0,
-      explicacao: 'A regra de ouro do firewall é que a ordem importa: ele avalia linha por linha de cima para baixo e executa a primeira regra que combinar com o pacote.',
+      explicacao: 'O firewall lê de cima para baixo e para na primeira regra que bater. Com BLOQUEAR TUDO no topo, as regras de liberação abaixo dela nunca chegam a ser avaliadas.',
     },
     {
-      pergunta: 'Um gerente pediu acesso remoto (RDP) de casa para o servidor Windows da empresa. Qual é o jeito seguro de fazer?',
-      opcoes: [
-        'Abrir a porta 3389 direto no firewall para a internet inteira.',
-        'Manter a porta 3389 fechada para fora e exigir conexão por VPN antes de abrir o RDP.',
-        'Desligar o Firewall do Windows no servidor para o acesso ficar mais rápido.',
+      tipo: 'ache-erro',
+      pergunta: 'Você está revisando as portas abertas para a internet no firewall. Clique na que expõe a empresa a ransomware:',
+      tela: 'painel',
+      tituloTela: 'Portas expostas na internet (WAN)',
+      linhas: [
+        { rotulo: '443 HTTPS', texto: 'Site público' },
+        { rotulo: '51820 UDP', texto: 'VPN WireGuard' },
+        { rotulo: '3389 TCP', texto: 'RDP do servidor interno', correto: true },
       ],
-      correta: 1,
-      explicacao: 'Expor a porta 3389 na internet é uma das maiores portas de entrada de ransomware. O caminho seguro é conectar primeiro na VPN e usar o RDP por dentro do túnel.',
+      explicacao: 'Nunca exponha a porta 3389 (RDP) direto na internet. Robôs varrem essa porta o dia todo testando senhas. O acesso remoto deve entrar sempre por dentro da VPN.',
     },
   ],
   'sys-impressoras': [
     {
-      pergunta: 'Toda segunda-feira após queda de luz a impressora do setor aparece como "Offline" nos PCs. Na aba Portas está marcada uma porta WSD. Como resolver de vez?',
-      opcoes: [
-        'Reinstalar o Windows nos computadores do setor.',
-        'Trocar para uma Standard TCP/IP Port apontando para um IP fixo da impressora.',
-        'Ligar a impressora no cabo USB de um PC da recepção.',
+      tipo: 'ache-erro',
+      pergunta: 'Toda segunda-feira após queda de luz essa impressora aparece como "Offline". Clique na porta que causa o problema:',
+      tela: 'painel',
+      tituloTela: 'Propriedades da Impressora · Aba Portas',
+      linhas: [
+        { texto: 'Standard TCP/IP · 192.168.0.50' },
+        { texto: 'WSD-94f2a8c1 (Selecionada)', correto: true },
+        { texto: 'USB001 (Inativa)' },
       ],
-      correta: 1,
-      explicacao: 'Portas WSD perdem o rastro facilmente em redes de empresa. Configurar IP fixo (ou reserva DHCP) e usar Standard TCP/IP Port acaba com o "Offline" recorrente.',
+      explicacao: 'Portas WSD perdem o rastro facilmente em redes de empresa. Trocar para Standard TCP/IP apontando para o IP fixo da impressora resolve o "Offline" recorrente.',
     },
     {
-      pergunta: 'Um PDF travou na fila de impressão e faz 15 minutos que está preso em "Excluindo...". Qual sequência destrava o Spooler na hora?',
-      opcoes: [
-        'Parar o serviço spooler, apagar os arquivos dentro da pasta PRINTERS e iniciar o spooler de novo.',
-        'Apagar a pasta C:\\Windows\\System32\\spool inteira e reiniciar o monitor.',
-        'Mudar o papel de parede do Windows e clicar em Cancelar mais cinco vezes.',
-      ],
-      correta: 0,
-      explicacao: 'Rodar net stop spooler, limpar apenas os arquivos dentro de C:\\Windows\\System32\\spool\\PRINTERS e rodar net start spooler zera a fila travada em segundos.',
+      tipo: 'montar-cmd',
+      pergunta: 'Um PDF travou na fila em "Excluindo...". Monte o comando para parar o serviço de impressão:',
+      prompt: 'C:\\Windows\\System32>',
+      sequencia: ['net stop', 'spooler'],
+      extras: ['net start', 'ipconfig', 'flushdns'],
+      saida: 'O serviço Spooler de Impressão foi finalizado com êxito.',
+      explicacao: 'Parar o spooler libera os arquivos travados dentro de C:\\Windows\\System32\\spool\\PRINTERS para você limpar e iniciar de novo com net start spooler.',
     },
   ],
   'srv-virtualizacao': [
@@ -444,110 +469,92 @@ const QUIZZES = {
   ],
   'srv-ssh': [
     {
-      pergunta: 'Você quer copiar um arquivo de log chamado erro.log do seu PC para a pasta /tmp de um servidor Linux via túnel seguro (porta 22). Qual comando usar?',
-      opcoes: [
-        'scp erro.log suporte@192.168.10.20:/tmp/',
-        'telnet erro.log 192.168.10.20',
-        'ping -c 4 erro.log 192.168.10.20',
-      ],
-      correta: 0,
-      explicacao: 'O scp (Secure Copy) usa a mesma autenticação e o mesmo túnel criptografado do SSH na porta 22 para enviar ou baixar arquivos pela rede.',
+      tipo: 'montar-cmd',
+      pergunta: 'Monte o comando para abrir um terminal remoto seguro no servidor Linux:',
+      prompt: '$',
+      sequencia: ['ssh', 'suporte@192.168.10.20'],
+      extras: ['telnet', 'ping', ':80'],
+      saida: 'Welcome to Ubuntu 24.04 LTS (GNU/Linux)',
+      explicacao: 'O ssh abre um terminal criptografado na porta 22 usando o formato ssh usuario@endereco.',
     },
     {
-      pergunta: 'Ao configurar login sem senha com par de chaves SSH (Ed25519), qual arquivo você copia para o servidor remoto?',
-      opcoes: [
-        'A chave privada (id_ed25519), porque ela é a mais forte.',
-        'A chave pública (id_ed25519.pub), mantendo a chave privada guardada só no seu PC.',
-        'As duas chaves juntas dentro da pasta /tmp do servidor.',
-      ],
-      correta: 1,
-      explicacao: 'A chave pública (.pub) é o cadeado que vai para o servidor (authorized_keys). A chave privada nunca deve sair do seu computador.',
+      tipo: 'montar-cmd',
+      pergunta: 'Agora monte o comando para enviar backup.conf para /tmp/ no servidor:',
+      prompt: '$',
+      sequencia: ['scp', 'backup.conf', 'suporte@192.168.10.20:/tmp/'],
+      extras: ['ssh', 'cp -r', '/var/log'],
+      saida: 'backup.conf 100% 4.2KB 1.8MB/s 00:00',
+      explicacao: 'O scp (Secure Copy) transfere arquivos pelo mesmo túnel criptografado do SSH na porta 22.',
     },
   ],
   'srv-email': [
     {
-      pergunta: 'Os clientes recebem os e-mails da empresa, mas quase tudo está caindo direto na caixa de Spam depois que trocaram o sistema de envio. Qual registro DNS conferir primeiro?',
-      opcoes: [
-        'O registro SPF (TXT com v=spf1) e o DKIM, para ver se o novo servidor está autorizado.',
-        'O papel de parede do servidor de arquivos.',
-        'Apenas o cabo de rede do Outlook do financeiro.',
-      ],
-      correta: 0,
-      explicacao: 'O SPF lista quais servidores podem enviar e-mails em nome do seu domínio e o DKIM assina a mensagem. Se o sistema novo ficou fora do v=spf1, o destino desconfia e joga no Spam.',
+      tipo: 'montar-cmd',
+      pergunta: 'Monte o comando para conferir qual servidor recebe os e-mails do domínio:',
+      prompt: 'C:\\>',
+      sequencia: ['nslookup', '-type=mx', 'empresa.com.br'],
+      extras: ['ping', '-type=a', 'ssh'],
+      saida: 'empresa.com.br MX preference = 10, mail exchanger = mail.empresa.com.br',
+      explicacao: 'Consultar o registro MX no DNS mostra qual servidor está configurado para receber os e-mails do domínio.',
     },
     {
-      pergunta: 'A empresa contratou uma nova ferramenta de boletos e você precisa autorizá-la no SPF. Como fazer no DNS?',
-      opcoes: [
-        'Criar um segundo registro TXT começando com v=spf1 só para essa ferramenta.',
-        'Adicionar a cláusula include: dentro do único registro TXT v=spf1 que já existe.',
-        'Apagar o registro MX e colocar o IP da ferramenta no lugar.',
+      tipo: 'ache-erro',
+      pergunta: 'Os boletos da empresa começaram a cair no Spam dos clientes. Clique no registro DNS que precisa de correção:',
+      tela: 'painel',
+      tituloTela: 'DNS público · boletos caindo no Spam',
+      linhas: [
+        { rotulo: 'MX', texto: 'mail.empresa.com.br (Recebimento OK)' },
+        { rotulo: 'TXT SPF', texto: 'v=spf1 include:mail.empresa.com.br -all (sem IP do sistema de boletos)', correto: true },
+        { rotulo: 'A', texto: '200.10.20.30 (Site no ar)' },
       ],
-      correta: 1,
-      explicacao: 'Um domínio só pode ter um único registro SPF (v=spf1). Criar dois registros separados gera erro de validação e derruba a entrega dos e-mails.',
+      explicacao: 'O registro SPF lista quais servidores podem enviar e-mails pelo domínio. Como o sistema de boletos ficou fora do v=spf1, os destinatários desconfiam e mandam para o Spam.',
     },
   ],
   'git-basico': [
     {
-      pergunta: 'Qual é a diferença prática entre Git e GitHub?',
-      opcoes: [
-        'Git é o programa no seu PC que controla o histórico; GitHub é o site na nuvem onde você hospeda e compartilha os repositórios.',
-        'Git serve só para Windows e GitHub serve só para Linux.',
-        'São dois nomes diferentes para o mesmo site.',
-      ],
-      correta: 0,
-      explicacao: 'O Git roda localmente na sua máquina criando os commits (saves). O GitHub é a plataforma online onde você envia esses saves com git push para guardar e colaborar.',
+      tipo: 'montar-cmd',
+      pergunta: 'Monte o comando para baixar o projeto do GitHub para o seu PC pela primeira vez:',
+      prompt: '$',
+      sequencia: ['git clone', 'https://github.com/user/site.git'],
+      extras: ['git push', 'git status', 'origin main'],
+      saida: 'Cloning into site... done.',
+      explicacao: 'git clone cria uma cópia local completa do repositório remoto com todo o histórico do projeto.',
     },
     {
-      pergunta: 'Você editou um script na pasta do projeto e quer gravar o ponto de salvamento local e enviar para o GitHub. Qual é a ordem certa?',
-      opcoes: [
-        'git push, depois git clone e por fim git status.',
-        'git add ., depois git commit -m "mensagem" e por fim git push.',
-        'git pull, depois apagar a pasta .git.',
-      ],
-      correta: 1,
-      explicacao: 'Primeiro você prepara as alterações (git add), grava o save no histórico local (git commit) e só então sobe para a nuvem (git push).',
-    },
-    {
-      pergunta: 'Para que serve o arquivo .gitignore dentro de um projeto?',
-      opcoes: [
-        'Para apagar arquivos antigos do computador automaticamente.',
-        'Para dizer ao Git quais arquivos (como .env com senhas ou node_modules) ele deve ignorar e não subir.',
-        'Para bloquear outras pessoas de baixar o projeto com git clone.',
-      ],
-      correta: 1,
-      explicacao: 'O .gitignore protege seu repositório de subir senhas, arquivos .env, logs e pastas pesadas que não devem ir para o histórico do Git.',
+      tipo: 'montar-cmd',
+      pergunta: 'Você já preparou os arquivos com git add . Agora monte o comando para salvar um ponto no histórico com mensagem:',
+      prompt: '$',
+      sequencia: ['git commit', '-m "ajusta menu"'],
+      extras: ['git pull', 'git init', '--force'],
+      saida: '[main a4f12c8] ajusta menu',
+      explicacao: 'git commit -m "mensagem" grava o ponto de salvamento no histórico local do Git.',
     },
   ],
   'seg-dia-a-dia': [
     {
-      pergunta: 'Chegou um e-mail urgente dizendo "Sua conta será bloqueada em 2 horas" vindo de suporte@banc0-seguro.com com um botão azul. Qual é a atitude mais segura?',
-      opcoes: [
-        'Clicar rápido só para ver se o site tem o cadeado HTTPS.',
-        'Responder o e-mail perguntando se é verdadeiro.',
-        'Desconfiar do domínio falso e da urgência, não clicar no link e conferir acessando o site ou app oficial manualmente.',
+      tipo: 'ache-erro',
+      pergunta: 'Chegou um aviso urgente na caixa de entrada. Clique na linha do cabeçalho que entrega o golpe:',
+      tela: 'email',
+      tituloTela: 'Caixa de Entrada · Nova mensagem',
+      linhas: [
+        { rotulo: 'De', texto: 'suporte@banc0-seguro.com', correto: true },
+        { rotulo: 'Para', texto: 'voce@empresa.com.br' },
+        { rotulo: 'Data', texto: 'Hoje, 09:14' },
+        { rotulo: 'Assunto', texto: 'Aviso de conta' },
       ],
-      correta: 2,
-      explicacao: 'Urgência exagerada e domínio parecido (banc0 com zero) são marcas clássicas de phishing. Sempre acesse o serviço digitando o endereço oficial ou pelo app.',
+      explicacao: 'O remetente usa um zero no lugar da letra "o" (banc0-seguro.com). Domínios parecidos combinados com urgência são sinal clássico de phishing.',
     },
     {
-      pergunta: 'Um e-mail mostra o texto https://portal.empresa.com, mas quando você passa o mouse em cima sem clicar, o endereço real aponta para login-verificacao.xyz. O que isso indica?',
-      opcoes: [
-        'Um link mascarado típico de phishing: não clique e reporte como golpe.',
-        'Que o site mudou de endereço, mas é seguro porque tem HTTPS.',
-        'Que o navegador está desatualizado.',
+      tipo: 'ache-erro',
+      pergunta: 'Você passou o mouse pelos elementos do e-mail sem clicar. Clique no item que confirma o phishing:',
+      tela: 'email',
+      tituloTela: 'Passe o mouse nos elementos do e-mail',
+      linhas: [
+        { texto: 'Logo azul da empresa' },
+        { rotulo: 'Botão', texto: '"Confirmar agora" -> http://185.92.11.4/login-falso', correto: true },
+        { rotulo: 'Rodapé', texto: 'Atendimento comercial' },
       ],
-      correta: 0,
-      explicacao: 'Golpistas escrevem um texto bonito no link, mas o destino real é outro site. Passar o mouse em cima (ou segurar o dedo no celular) sem clicar revela o endereço verdadeiro.',
-    },
-    {
-      pergunta: 'Um colega conta que clicou num link de phishing e chegou a digitar a senha do e-mail corporativo na página falsa. O que fazer imediatamente?',
-      opcoes: [
-        'Só apagar o e-mail da caixa de entrada e continuar trabalhando.',
-        'Trocar a senha afetada (e de qualquer outro lugar onde ela foi repetida), encerrar sessões ativas e avisar a TI na hora.',
-        'Esperar até o fim do expediente para ver se alguém invade a conta.',
-      ],
-      correta: 1,
-      explicacao: 'Quando a senha foi digitada numa página falsa, o tempo conta: troque a senha de um aparelho seguro, derrube as sessões abertas, ative o 2FA se ainda não tinha e avise a equipe de TI.',
+      explicacao: 'O botão mascara um destino falso apontando direto para um IP estranho. Sempre confira a URL real antes de clicar.',
     },
   ],
   'seg-senhas': [
@@ -650,46 +657,50 @@ const QUIZZES = {
   ],
   'git-branches': [
     {
-      pergunta: 'Você quer testar uma alteração nova num projeto sem arriscar quebrar a branch principal (main). Qual comando cria e já muda para uma nova branch chamada ajuste-dns?',
-      opcoes: [
-        'git merge ajuste-dns',
-        'git switch -c ajuste-dns',
-        'git push ajuste-dns',
-      ],
-      correta: 1,
-      explicacao: 'O comando git switch -c ajuste-dns (ou git checkout -b ajuste-dns) cria a nova branch e já entra nela para você trabalhar num rascunho seguro.',
+      tipo: 'montar-cmd',
+      pergunta: 'Você quer testar uma tela nova sem mexer na main. Monte o comando para criar e entrar na branch nova-tela:',
+      prompt: '$',
+      sequencia: ['git switch', '-c', 'nova-tela'],
+      extras: ['git push', 'main', '-d'],
+      saida: "Switched to a new branch 'nova-tela'",
+      explicacao: 'git switch -c cria uma branch nova e já entra nela para você trabalhar num rascunho seguro.',
     },
     {
-      pergunta: 'Durante um merge, o Git colocou os marcadores <<<<<<< HEAD, ======= e >>>>>>> no meio do arquivo. O que isso significa?',
-      opcoes: [
-        'Que o projeto corrompeu e você precisa apagar tudo e clonar do zero.',
-        'Que o GitHub saiu do ar durante o comando.',
-        'Que duas branches editaram a mesma linha e o Git pediu para você escolher qual versão manter, apagar os marcadores e commitar.',
+      tipo: 'ache-erro',
+      pergunta: 'O arquivo quebrou após um merge. Clique na linha inserida pelo Git que marca o conflito e precisa ser removida:',
+      tela: 'terminal',
+      tituloTela: 'index.html (conflito de merge)',
+      linhas: [
+        { texto: '<h1>Bancada</h1>' },
+        { texto: '<<<<<<< HEAD', correto: true },
+        { texto: '<p>Texto da página</p>' },
+        { texto: '<footer>Rodapé</footer>' },
       ],
-      correta: 2,
-      explicacao: 'Conflito de merge é normal no trabalho em equipe: basta escolher o código certo, remover as linhas de marcação do Git, salvar e rodar git add e git commit.',
+      explicacao: 'O marcador <<<<<<< HEAD é inserido pelo Git quando duas branches editam o mesmo trecho. Escolha qual versão manter, apague os marcadores, salve e dê commit.',
     },
   ],
   'git-rotina': [
     {
-      pergunta: 'Você editou o arquivo script.ps1, quebrou a lógica dele e ainda não deu commit. Como voltar esse arquivo ao estado do último commit sem apagar a pasta do projeto?',
-      opcoes: [
-        'Rodando git restore script.ps1.',
-        'Apagando a pasta .git do projeto.',
-        'Rodando git push --force.',
+      tipo: 'ache-erro',
+      pergunta: 'Antes de commitar, você conferiu o git status. Clique no arquivo que NÃO deve ir para o repositório:',
+      tela: 'terminal',
+      tituloTela: '$ git status (antes do commit)',
+      linhas: [
+        { texto: 'modified: index.html' },
+        { texto: 'modified: src/style.css' },
+        { texto: 'new file: .env (SENHA_BANCO=12345)', correto: true },
+        { texto: 'modified: README.md' },
       ],
-      correta: 0,
-      explicacao: 'O comando git restore devolve o arquivo para a última versão salva no Git em segundos, sem precisar clonar o repositório de novo.',
+      explicacao: 'Arquivos .env guardam senhas e chaves privadas. Coloque .env no .gitignore para nunca subir credenciais no histórico do Git.',
     },
     {
-      pergunta: 'Qual comando mostra rapidamente a linha do tempo dos últimos commits (um por linha) e qual arquivo protege o repositório de subir senhas locais (.env)?',
-      opcoes: [
-        'git diff e o arquivo README.md.',
-        'git log --oneline e o arquivo .gitignore.',
-        'git status e a pasta node_modules.',
-      ],
-      correta: 1,
-      explicacao: 'O git log --oneline resume o histórico de forma limpa, e o .gitignore impede que arquivos sensíveis como .env ou pastas pesadas entrem nos commits.',
+      tipo: 'montar-cmd',
+      pergunta: 'Você quebrou index.html localmente antes de commitar. Monte o comando para desfazer a alteração:',
+      prompt: '$',
+      sequencia: ['git restore', 'index.html'],
+      extras: ['git push', 'git clone', '--hard'],
+      saida: 'Alterações descartadas em index.html.',
+      explicacao: 'git restore devolve o arquivo para a última versão salva no Git em segundos, sem mexer no resto do projeto.',
     },
   ],
   'rotina-remoto': [
@@ -738,24 +749,22 @@ const QUIZZES = {
   ],
   'linux-servicos': [
     {
-      pergunta: 'Você ligou o nginx com sudo systemctl start nginx e tudo funcionou. Depois de uma queda de energia, o servidor voltou mas o site não. O que faltou?',
-      opcoes: [
-        'Rodar sudo systemctl enable nginx, para o serviço ligar sozinho em todo boot.',
-        'Rodar kill -9 no nginx antes da queda.',
-        'Instalar o htop.',
-      ],
-      correta: 0,
-      explicacao: 'O start liga só agora. O enable faz o serviço subir em todo boot. Com enable --now você faz os dois de uma vez.',
+      tipo: 'montar-cmd',
+      pergunta: 'O site caiu porque o serviço nginx parou. Monte o comando para reiniciar o serviço:',
+      prompt: '$',
+      sequencia: ['sudo systemctl', 'restart', 'nginx'],
+      extras: ['apt install', 'status', 'kill -9'],
+      saida: 'nginx.service: active (running)',
+      explicacao: 'sudo systemctl restart reinicia o serviço no systemd. Use enable para garantir que ele também ligue sozinho em todo boot.',
     },
     {
-      pergunta: 'O serviço caiu de madrugada. Qual comando mostra o que ele registrou antes de cair?',
-      opcoes: [
-        'free -h',
-        'journalctl -u nginx --since "today"',
-        'chmod +x nginx',
-      ],
-      correta: 1,
-      explicacao: 'O journalctl -u filtra o log de um serviço específico, e o --since limita ao período que interessa. Leia o log antes de reiniciar, para não perder a pista.',
+      tipo: 'montar-cmd',
+      pergunta: 'Você criou backup.sh e o Linux deu "Permissão negada". Monte o comando para dar permissão de execução:',
+      prompt: '$',
+      sequencia: ['chmod', '+x', 'backup.sh'],
+      extras: ['chown', '-la', 'rm -f'],
+      saida: '-rwxr-xr-x backup.sh',
+      explicacao: 'chmod +x adiciona a permissão de execução (x) ao script para rodar com ./backup.sh.',
     },
   ],
   'seg-updates': [
@@ -814,88 +823,51 @@ const QUIZZES = {
   ],
   'ad-smb': [
     {
-      pergunta: 'Qual caminho UNC abre a pasta Financeiro no servidor SRV-ARQ01 e qual porta o protocolo SMB usa na rede interna?',
-      opcoes: [
-        'http://SRV-ARQ01/Financeiro na porta TCP 80.',
-        '\\\\SRV-ARQ01\\Financeiro na porta TCP 445.',
-        'ssh://SRV-ARQ01/Financeiro na porta TCP 22.',
+      tipo: 'ache-erro',
+      pergunta: 'Carla abre arquivos da pasta Financeiro, mas não consegue salvar pela rede. Clique na linha que está bloqueando:',
+      tela: 'painel',
+      tituloTela: '\\\\SRV-ARQ01\\Financeiro · Carla não consegue salvar',
+      linhas: [
+        { rotulo: 'Usuário', texto: 'carla.mendes (Ativa)' },
+        { rotulo: 'Grupo', texto: 'GRP_Financeiro (Membro)' },
+        { rotulo: 'Compartilhamento (SMB)', texto: 'Somente Leitura', correto: true },
+        { rotulo: 'Segurança (NTFS)', texto: 'Controle Total' },
       ],
-      correta: 1,
-      explicacao: 'Caminhos UNC de pastas compartilhadas Windows sempre começam com duas barras invertidas (\\\\servidor\\pasta) e trafegam pela porta TCP 445 (que nunca deve ficar aberta na internet).',
-    },
-    {
-      pergunta: 'Na pasta \\\\SRV-ARQ01\\Financeiro, o grupo GRP_Financeiro tem permissão de Leitura na aba Compartilhamento (SMB) e Controle Total na aba Segurança (NTFS). O que o usuário consegue fazer pela rede?',
-      opcoes: [
-        'Apenas Leitura, porque entre Compartilhamento e NTFS sempre vence a mais restritiva.',
-        'Controle Total, porque a aba Segurança (NTFS) sempre anula o Compartilhamento.',
-        'Nada: o Windows trava a pasta quando as duas abas são diferentes.',
-      ],
-      correta: 0,
-      explicacao: 'As duas trancas são avaliadas juntas no acesso pela rede e vence sempre a mais restritiva. Por isso a boa prática é deixar o Compartilhamento mais aberto para Usuários Autenticados e controlar o detalhe no NTFS.',
-    },
-    {
-      pergunta: 'Você adicionou o usuário no grupo GRP_Financeiro no AD, mas ele ainda recebe "Acesso negado" na pasta (sem nenhuma regra de Negar). Qual é o motivo mais comum?',
-      opcoes: [
-        'O usuário precisa fazer logoff e logon novamente para o Windows gerar um novo token de acesso com o grupo atualizado.',
-        'O Windows não aceita permissões por grupo, só por nome individual.',
-        'Falta reiniciar o switch do andar.',
-      ],
-      correta: 0,
-      explicacao: 'O token (crachá digital) com a lista de grupos é montado no momento do login. Depois de incluir alguém num grupo novo no AD, é preciso fazer logoff e logon (e lembrar que uma regra explícita de Negar sempre vence qualquer Liberar).',
+      explicacao: 'No acesso pela rede, Compartilhamento (SMB) e Segurança (NTFS) são avaliados juntos e sempre vence a permissão mais restritiva. Como o SMB está em Somente Leitura, o NTFS não libera gravação.',
     },
   ],
   'ad-gpos': [
     {
-      pergunta: 'Você acabou de criar uma GPO no servidor, mas a estação de trabalho ainda não aplicou a regra. Qual comando força o PC a buscar as GPOs na hora?',
-      opcoes: [
-        'ipconfig /flushdns',
-        'gpupdate /force',
-        'net stop spooler',
-      ],
-      correta: 1,
-      explicacao: 'Por padrão o Windows atualiza GPOs a cada 90 minutos em média. Rodar gpupdate /force obriga a máquina a puxar as políticas do Controlador de Domínio imediatamente.',
+      tipo: 'montar-cmd',
+      pergunta: 'Você acabou de criar uma GPO no servidor e quer que o Windows puxe a regra na hora. Monte o comando:',
+      prompt: 'C:\\>',
+      sequencia: ['gpupdate', '/force'],
+      extras: ['ipconfig', '/flushdns', 'spooler'],
+      saida: 'Atualização da Diretiva do Computador concluída com êxito.',
+      explicacao: 'Por padrão o Windows atualiza GPOs a cada 90 minutos. gpupdate /force obriga a máquina a puxar as políticas do domínio imediatamente.',
     },
     {
-      pergunta: 'Você rodou gpresult /r num Prompt de Comando comum e só apareceram as GPOs de Usuário, sem as de Computador. O que faltou?',
-      opcoes: [
-        'Abrir o Prompt de Comando (CMD) como Administrador antes de rodar gpresult /r.',
-        'Tirar a máquina do domínio e colocar de novo.',
-        'Desligar o firewall do Windows.',
-      ],
-      correta: 0,
-      explicacao: 'No CMD sem elevação, o gpresult /r exibe apenas as políticas de Usuário. Para consultar também as GPOs aplicadas ao Computador, é necessário executar o CMD como Administrador.',
-    },
-    {
-      pergunta: 'Uma GPO vinculada na raiz do Domínio configura uma opção e outra GPO vinculada na OU do setor TI configura a mesma opção com valor oposto. Pela ordem LSDOU, qual vence?',
-      opcoes: [
-        'A política Local da máquina, porque é a primeira a rodar.',
-        'A GPO da raiz do Domínio, porque está mais no topo da árvore.',
-        'A GPO da OU do setor TI, porque na ordem LSDOU (Local, Site, Domínio, OU) a última que aplica vence.',
-      ],
-      correta: 2,
-      explicacao: 'O Windows aplica Local, depois Site, depois Domínio e por último a OU mais próxima do objeto. Em caso de conflito, a última aplicada (OU mais próxima) prevalece.',
+      tipo: 'montar-cmd',
+      pergunta: 'Agora monte o comando para ver o resumo das GPOs aplicadas nesse PC:',
+      prompt: 'C:\\>',
+      sequencia: ['gpresult', '/r'],
+      extras: ['gpupdate', '/all', 'ping'],
+      saida: 'Objetos de Política de Grupo Aplicados: GPO_Mapear_Financeiro',
+      explicacao: 'gpresult /r lista o resumo das GPOs aplicadas. Rode o CMD como Administrador para exibir também as políticas de Computador.',
     },
   ],
   'srv-monitoramento': [
     {
-      pergunta: 'Um PC reinicia sozinho. No Visualizador de Eventos aparece o ID 41 (Kernel-Power) e nenhum evento 1074. O que isso sugere?',
-      opcoes: [
-        'Que o usuário mandou reiniciar pelo menu Iniciar.',
-        'Que o Windows Update reiniciou a máquina.',
-        'Que a máquina desligou sem um desligamento correto: energia, fonte ou temperatura.',
+      tipo: 'ache-erro',
+      pergunta: 'Um PC reiniciou sozinho no meio do expediente. Clique no evento que aponta para queda brusca de energia, fonte ou temperatura:',
+      tela: 'terminal',
+      tituloTela: 'Visualizador de Eventos · PC reiniciou sozinho',
+      linhas: [
+        { rotulo: 'Info · ID 6005', texto: 'Serviço de log iniciado' },
+        { rotulo: 'Crítico · ID 41', texto: 'Kernel-Power (desligamento inesperado sem 1074)', correto: true },
+        { rotulo: 'Info · ID 7036', texto: 'Serviço Spooler em execução' },
       ],
-      correta: 2,
-      explicacao: 'O 1074 registra quem pediu o reinício. Sem ele, o 41 aponta para um desligamento brusco, típico de queda de energia, fonte ruim ou superaquecimento.',
-    },
-    {
-      pergunta: 'Qual é a melhor forma de ser avisado antes de o disco do servidor de arquivos lotar?',
-      opcoes: [
-        'Esperar o financeiro ligar dizendo que não consegue salvar.',
-        'Um gatilho no Zabbix para disco acima de 85%, com alerta por e-mail ou Telegram.',
-        'Abrir o Explorador de Arquivos do servidor uma vez por mês.',
-      ],
-      correta: 1,
-      explicacao: 'O monitoramento confere o disco a cada minuto e só chama a equipe quando passa do limite, dando tempo de agir antes de virar incidente.',
+      explicacao: 'O evento 1074 registra quem pediu um reinício normal. Sem ele, o ID 41 (Kernel-Power) indica desligamento brusco por queda de energia, fonte ruim ou superaquecimento.',
     },
   ],
   'infra-fibra': [
@@ -1327,51 +1299,171 @@ const QUIZZES = {
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];
+const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, #sim-vlan, #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-// Teste do fim da aula: uma pergunta por vez, barra de progresso em cima e, no fim, o resultado com a revisão de cada pergunta.
+function embaralhar(lista) {
+  const a = lista.slice();
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function prepararBlocos(perguntas) {
+  return perguntas.map((q) => {
+    if (q.tipo !== 'montar-cmd') return null;
+    const base = Array.isArray(q.blocos) ? q.blocos : [...q.sequencia, ...(q.extras || [])];
+    return embaralhar(base.map((texto, id) => ({ id, texto })));
+  });
+}
+
+function acertouItem(q, r) {
+  if (r === null) return false;
+  if (q.tipo === 'ache-erro') return Boolean(q.linhas[r]?.correto);
+  if (q.tipo === 'montar-cmd') return Boolean(r && r.ok);
+  return r === q.correta;
+}
+
+function respostaCertaTexto(q) {
+  if (q.tipo === 'ache-erro') {
+    const l = q.linhas.find(x => x.correto);
+    if (!l) return '';
+    return l.rotulo ? `${l.rotulo}: ${l.texto}` : l.texto;
+  }
+  if (q.tipo === 'montar-cmd') return q.sequencia.join(' ');
+  return q.opcoes[q.correta].replace(/\.$/, '');
+}
+
+function badgeDoItem(q, fim) {
+  if (fim) return 'Resumo';
+  if (q.tipo === 'ache-erro') return 'Ache o erro';
+  if (q.tipo === 'montar-cmd') return 'Monte o comando';
+  return 'Teste rápido';
+}
+
+// Teste do fim da aula: suporta desafios interativos ("ache-erro" e "montar-cmd") e perguntas de múltipla escolha.
 function renderizarQuiz(container, perguntas) {
   const total = perguntas.length;
   const respostas = new Array(total).fill(null);
+  let montados = perguntas.map(() => []);
+  let blocos = prepararBlocos(perguntas);
   let atual = 0, fim = false;
-  const certa = i => respostas[i] === perguntas[i].correta;
+  const temInterativo = perguntas.some(q => q.tipo === 'ache-erro' || q.tipo === 'montar-cmd');
+  const certa = i => acertouItem(perguntas[i], respostas[i]);
   const acertos = () => respostas.filter((r, i) => r !== null && certa(i)).length;
 
   const card = document.createElement('section');
   card.className = 'mq-card';
-  card.setAttribute('aria-label', 'Teste rápido da aula');
+  card.setAttribute('aria-label', temInterativo ? 'Desafio prático da aula' : 'Teste rápido da aula');
   container.replaceChildren(card);
 
   function barra() {
-    return `<div class="mq-barra" role="group" aria-label="Perguntas do teste">${perguntas.map((_, i) => {
+    return `<div class="mq-barra" role="group" aria-label="Etapas do teste">${perguntas.map((_, i) => {
       const est = respostas[i] === null ? '' : certa(i) ? ' certa' : ' errada';
-      return `<button type="button" class="mq-seg${est}${!fim && i === atual ? ' atual' : ''}" data-ir="${i}" aria-label="Pergunta ${i + 1}${est ? (certa(i) ? ', acertou' : ', errou') : ''}"${!fim && i === atual ? ' aria-current="step"' : ''}></button>`;
+      return `<button type="button" class="mq-seg${est}${!fim && i === atual ? ' atual' : ''}" data-ir="${i}" aria-label="Etapa ${i + 1}${est ? (certa(i) ? ', acertou' : ', errou') : ''}"${!fim && i === atual ? ' aria-current="step"' : ''}></button>`;
     }).join('')}</div>`;
   }
 
+  function renderizarCorpoItem(q, r) {
+    const resp = r !== null;
+    if (q.tipo === 'ache-erro') {
+      const telaCls = q.tela === 'email' ? 'mq-tela-email' : q.tela === 'painel' ? 'mq-tela-painel' : 'mq-tela-terminal';
+      const pontos = q.tela === 'email'
+        ? '<span class="mq-ico-tela" aria-hidden="true">✉</span>'
+        : '<span class="mq-pontos" aria-hidden="true"><i></i><i></i><i></i></span>';
+      const linhasHtml = q.linhas.map((l, i) => {
+        const ehCorreta = Boolean(l.correto);
+        const cls = !resp ? '' : i === r ? (ehCorreta ? ' certa' : ' errada') : ehCorreta ? ' revelada' : '';
+        const marca = !resp ? '' : (i === r ? (ehCorreta ? '<span class="mq-linha-st" aria-hidden="true">✓</span>' : '<span class="mq-linha-st" aria-hidden="true">✗</span>') : (ehCorreta ? '<span class="mq-linha-st" aria-hidden="true">✓</span>' : ''));
+        const conteudo = l.rotulo
+          ? `<span class="mq-rotulo">${esc(l.rotulo)}</span><span class="mq-val">${esc(l.texto)}</span>`
+          : `<span class="mq-val">${esc(l.texto)}</span>`;
+        return `<button type="button" class="mq-linha${cls}" data-linha="${i}"${resp ? ' disabled' : ''}><span class="mq-linha-txt">${conteudo}</span>${marca}</button>`;
+      }).join('');
+      return `<div class="mq-tela ${telaCls}">
+        <div class="mq-tela-topo">${pontos}<span class="mq-tela-tit">${esc(q.tituloTela || 'Tela')}</span></div>
+        <div class="mq-tela-corpo" role="group" aria-label="${esc(q.tituloTela || 'Linhas da tela')}">${linhasHtml}</div>
+      </div>`;
+    }
+
+    if (q.tipo === 'montar-cmd') {
+      const lista = blocos[atual] || [];
+      const escolhidos = montados[atual] || [];
+      const pronto = escolhidos.length === q.sequencia.length;
+      const slots = q.sequencia.map((_, k) => {
+        const chipId = escolhidos[k];
+        if (chipId === undefined) return `<span class="mq-slot vazio" aria-hidden="true">___</span>`;
+        const chip = lista.find(c => c.id === chipId);
+        const texto = chip ? chip.texto : '';
+        if (resp) {
+          const bate = texto === q.sequencia[k];
+          return `<span class="mq-slot preenchido ${bate ? 'certa' : 'errada'}">${esc(texto)}</span>`;
+        }
+        return `<button type="button" class="mq-slot preenchido" data-tirar="${k}" title="Clique para remover">${esc(texto)}<span class="mq-slot-x" aria-hidden="true">×</span></button>`;
+      }).join('');
+
+      const chipsHtml = lista.map((c) => {
+        const usado = escolhidos.includes(c.id);
+        return `<button type="button" class="mq-chip${usado ? ' usado' : ''}" data-chip="${c.id}"${resp || usado ? ' disabled' : ''}>${esc(c.texto)}</button>`;
+      }).join('');
+
+      const saidaHtml = resp
+        ? (r.ok
+          ? `<pre class="mq-cmd-saida ok">${esc(q.saida || 'OK')}</pre>`
+          : `<pre class="mq-cmd-saida err">Comando incorreto.\nEsperado: ${esc(q.prompt || '$')} ${esc(q.sequencia.join(' '))}\nSaída esperada: ${esc(q.saida || 'OK')}</pre>`)
+        : '';
+
+      const controles = resp ? '' : `<div class="mq-cmd-acoes">
+        ${escolhidos.length ? `<button type="button" class="mq-btn sec mq-btn-sm" data-a="limpar">Limpar</button>` : ''}
+        <button type="button" class="mq-btn mq-btn-sm" data-a="executar"${pronto ? '' : ' disabled'}>Executar</button>
+      </div>`;
+
+      return `<div class="mq-cmd-box">
+        <div class="mq-tela-topo"><span class="mq-pontos" aria-hidden="true"><i></i><i></i><i></i></span><span class="mq-tela-tit">Terminal interativo</span></div>
+        <div class="mq-cmd-linha"><span class="mq-prompt">${esc(q.prompt || '$')}</span><div class="mq-slots">${slots}</div>${!resp && !pronto ? '<span class="mq-cursor" aria-hidden="true"></span>' : ''}</div>
+        ${saidaHtml}
+      </div>
+      <div class="mq-chips" role="group" aria-label="Blocos do comando">${chipsHtml}</div>
+      ${controles}`;
+    }
+
+    const opc = q.opcoes.map((t, i) => {
+      const cls = !resp ? '' : i === r ? (certa(atual) ? ' certa' : ' errada') : i === q.correta ? ' revelada' : '';
+      return `<button type="button" class="mq-opcao${cls}" data-op="${i}"${resp ? ' disabled' : ''}><span class="mq-letra">${LETRAS[i] || i + 1}</span><span>${esc(t)}</span></button>`;
+    }).join('');
+    return `<div class="mq-opcoes">${opc}</div>`;
+  }
+
   function desenhar(foco) {
-    const topo = `<div class="mq-topo"><span class="mq-badge">Teste rápido</span><span class="mq-cont">${fim ? 'Resultado' : `Pergunta ${atual + 1} de ${total}`}</span></div>${barra()}`;
+    const qAtual = perguntas[atual];
+    const rotuloCont = temInterativo ? `Desafio ${atual + 1} de ${total}` : `Pergunta ${atual + 1} de ${total}`;
+    const topo = `<div class="mq-topo"><span class="mq-badge">${esc(badgeDoItem(qAtual, fim))}</span><span class="mq-cont">${fim ? 'Resultado' : rotuloCont}</span></div>${barra()}`;
     if (fim) {
       const n = acertos();
       const msg = n === total ? 'Acertou tudo. Pode seguir para a próxima aula.' : n >= total / 2 ? 'Quase lá. Releia a explicação das que errou.' : 'Vale reler a aula antes de seguir. As explicações abaixo ajudam.';
       card.innerHTML = `${topo}<div class="mq-corpo mq-fim">
         <p class="mq-nota" tabindex="-1"><b>${n}</b> de ${total} <span>${esc(msg)}</span></p>
-        <ol class="mq-revisao">${perguntas.map((q, i) => `<li class="${certa(i) ? 'certa' : 'errada'}"><span class="mq-marca" aria-hidden="true">${certa(i) ? '✓' : '✗'}</span><div><b>${esc(q.pergunta)}</b>${certa(i) ? '' : `<p>Resposta: ${esc(q.opcoes[q.correta].replace(/\.$/, ''))}. ${esc(q.explicacao)}</p>`}</div></li>`).join('')}</ol>
+        <ol class="mq-revisao">${perguntas.map((q, i) => `<li class="${certa(i) ? 'certa' : 'errada'}"><span class="mq-marca" aria-hidden="true">${certa(i) ? '✓' : '✗'}</span><div><b>${esc(q.pergunta)}</b>${certa(i) ? '' : `<p>Resposta: ${esc(respostaCertaTexto(q))}. ${esc(q.explicacao)}</p>`}</div></li>`).join('')}</ol>
         <div class="mq-acoes"><button type="button" class="mq-btn sec" data-a="refazer">Refazer o teste</button></div></div>`;
     } else {
       const q = perguntas[atual], r = respostas[atual], resp = r !== null;
-      const opc = q.opcoes.map((t, i) => {
-        const cls = !resp ? '' : i === r ? (certa(atual) ? ' certa' : ' errada') : i === q.correta ? ' revelada' : '';
-        return `<button type="button" class="mq-opcao${cls}" data-op="${i}"${resp ? ' disabled' : ''}><span class="mq-letra">${LETRAS[i] || i + 1}</span><span>${esc(t)}</span></button>`;
-      }).join('');
       const ultima = respostas.every(x => x !== null);
+      const rotuloSeguir = ultima ? 'Ver resultado' : (temInterativo ? 'Próximo desafio' : 'Próxima pergunta');
       card.innerHTML = `${topo}<div class="mq-corpo">
         <p class="mq-pergunta" tabindex="-1">${esc(q.pergunta)}</p>
-        <div class="mq-opcoes">${opc}</div>
-        ${resp ? `<div class="mq-feedback ${certa(atual) ? 'certa' : 'errada'}" role="status"><strong>${certa(atual) ? 'Isso.' : 'Não é essa.'}</strong> ${esc(q.explicacao)}</div>
-        <div class="mq-acoes"><button type="button" class="mq-btn" data-a="seguir">${ultima ? 'Ver resultado' : 'Próxima pergunta'}</button></div>` : ''}</div>`;
+        ${renderizarCorpoItem(q, r)}
+        ${resp ? `<div class="mq-feedback ${certa(atual) ? 'certa' : 'errada'}" role="status"><strong>${certa(atual) ? 'Na mosca.' : 'Quase lá.'}</strong> ${esc(q.explicacao)}</div>
+        <div class="mq-acoes"><button type="button" class="mq-btn" data-a="seguir">${rotuloSeguir}</button></div>` : ''}</div>`;
     }
     if (foco) card.querySelector(foco)?.focus();
+  }
+
+  function registrarFimSeCompleto() {
+    if (respostas.every(x => x !== null)) {
+      evento('Quiz', { aula: container.dataset.quiz, acertos: `${acertos()}/${total}` });
+    }
   }
 
   card.addEventListener('click', e => {
@@ -1379,14 +1471,52 @@ function renderizarQuiz(container, perguntas) {
     if (b.dataset.op !== undefined) {
       if (respostas[atual] !== null) return;
       respostas[atual] = +b.dataset.op;
-      if (respostas.every(x => x !== null)) evento('Quiz', { aula: container.dataset.quiz, acertos: `${acertos()}/${total}` });
+      registrarFimSeCompleto();
+      desenhar('[data-a="seguir"]');
+    } else if (b.dataset.linha !== undefined) {
+      if (respostas[atual] !== null) return;
+      respostas[atual] = +b.dataset.linha;
+      registrarFimSeCompleto();
+      desenhar('[data-a="seguir"]');
+    } else if (b.dataset.chip !== undefined) {
+      if (respostas[atual] !== null) return;
+      const q = perguntas[atual];
+      const id = +b.dataset.chip;
+      if (montados[atual].includes(id) || montados[atual].length >= q.sequencia.length) return;
+      montados[atual].push(id);
+      desenhar(montados[atual].length === q.sequencia.length ? '[data-a="executar"]' : null);
+    } else if (b.dataset.tirar !== undefined) {
+      if (respostas[atual] !== null) return;
+      montados[atual].splice(+b.dataset.tirar, 1);
+      desenhar();
+    } else if (b.dataset.a === 'limpar') {
+      if (respostas[atual] !== null) return;
+      montados[atual] = [];
+      desenhar();
+    } else if (b.dataset.a === 'executar') {
+      if (respostas[atual] !== null) return;
+      const q = perguntas[atual];
+      if (montados[atual].length < q.sequencia.length) return;
+      const lista = blocos[atual] || [];
+      const textos = montados[atual].map(id => lista.find(c => c.id === id)?.texto ?? '');
+      const ok = textos.length === q.sequencia.length && textos.every((t, k) => t === q.sequencia[k]);
+      respostas[atual] = { montado: textos, ok };
+      registrarFimSeCompleto();
       desenhar('[data-a="seguir"]');
     } else if (b.dataset.a === 'seguir') {
       const prox = respostas.findIndex(x => x === null);
       if (prox === -1) { fim = true; desenhar('.mq-nota'); container.dispatchEvent(new CustomEvent('quiz-fim', { bubbles: true })); }
       else { atual = prox; desenhar('.mq-pergunta'); }
-    } else if (b.dataset.a === 'refazer') { respostas.fill(null); atual = 0; fim = false; desenhar('.mq-pergunta'); }
-    else if (b.dataset.ir !== undefined) { atual = +b.dataset.ir; fim = false; desenhar('.mq-pergunta'); }
+    } else if (b.dataset.a === 'refazer') {
+      respostas.fill(null);
+      montados = perguntas.map(() => []);
+      blocos = prepararBlocos(perguntas);
+      atual = 0; fim = false;
+      desenhar('.mq-pergunta');
+    } else if (b.dataset.ir !== undefined) {
+      atual = +b.dataset.ir; fim = false;
+      desenhar('.mq-pergunta');
+    }
   });
   desenhar();
 }
@@ -1398,6 +1528,13 @@ export function montarMiniQuizzes(raiz = document) {
 
   alvos.forEach((el) => {
     if (el.dataset.quizMontado === '1') return;
+    const art = el.closest('article[data-rota]');
+    if (art && art.querySelector(SIMULADORES_SEL)) {
+      el.hidden = true;
+      el.dataset.quizOmitido = el.getAttribute('data-quiz') || '1';
+      el.removeAttribute('data-quiz');
+      return;
+    }
     const chave = el.getAttribute('data-quiz');
     const perguntas = QUIZZES[chave];
     if (!perguntas || !perguntas.length) return;

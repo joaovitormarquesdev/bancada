@@ -36,6 +36,7 @@ import colaHTML from './paginas/cola.html?raw';
 import praticaHTML from './paginas/pratica.html?raw';
 import extrasAuditoriaHTML from './paginas/extrasAuditoria.html?raw';
 import vitrineHTML from './paginas/vitrine.html?raw';
+import finaisHTML from './paginas/finais.html?raw';
 import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 import { montarMiniQuizzes } from './miniQuiz.js';
@@ -47,12 +48,12 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML);
 
 // Trilhas separadas, cada uma com sua própria página, na ordem sugerida para iniciantes
 const TRILHAS = [
   { id: 'sistema', rota: 'trilha-sistema', ordem: '01', grupo: 'base', nivel: 'Comece por aqui', tag: 'Base', titulo: 'Fundamentos: Hardware, BIOS e Formatação', resumo: 'Kit mínimo e segurança, montagem de PC do zero, pendrive bootável (Rufus e Ventoy), simulador de BIOS, backup e pós-formatação.', listas: ['lista-sys'] },
-  { id: 'manutencao', rota: 'trilha-manutencao', ordem: '02', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'PC de mesa', titulo: 'Diagnóstico de PCs de Mesa', resumo: 'Ordem de testes no gabinete: tomada e cabos, fonte ATX, sem sinal de vida, tela preta, bipes, boot, tela azul e aquecimento.', listas: ['lista-desk'] },
+  { id: 'manutencao', rota: 'trilha-manutencao', ordem: '02', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'PC de mesa', titulo: 'Diagnóstico de PCs de Mesa', resumo: 'Ordem de testes no gabinete: tomada e cabos, fonte ATX, sem sinal de vida, tela preta, bipes, boot, tela azul e aquecimento.', listas: ['lista-desk', 'lista-desk-junta'] },
   { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note'] },
   { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Endereço IP, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra, uma coisa por aula. No fim, o escritório em 3D e o desafio final.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', ordem: '05', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux'] },
@@ -85,6 +86,9 @@ const MODULOS = {
     ['desk-7', 'Tela azul', 'Ler o código de parada e separar peça de driver.'],
     ['desk-8', 'Desliga sozinho', 'Temperatura, fonte fraca e a energia da casa.'],
     ['desk-9', 'Some a imagem, mas continua ligado', 'Cabo, driver e placa de vídeo, nessa ordem.'],
+  ],
+  'lista-desk-junta': [
+    ['desk-junta', 'Juntando tudo: o PC na bancada', 'O mapa da trilha, a fonte em 3D e o desafio final: dez PCs com defeito para você descobrir o que cada um tem.', true],
   ],
   'lista-infra-eq': [
     ['infra-enderecos', 'Endereço IP', 'As duas partes do endereço, a máscara, a faixa de IP (range), as faixas privadas e o 169.254.'],
@@ -169,6 +173,7 @@ const MODULOS = {
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
 const META_AULAS = {
+  'desk-junta': { tempo: '~12 min', tipo: '3D e desafio', classe: 'sim' },
   comecando: { tempo: '~5 min' },
   'desk-montagem': { tempo: '~10 min' },
   'sys-1': { tempo: '~8 min' },
@@ -817,8 +822,10 @@ const ANIMADAS = {
   crimpar: () => import('./aulas/crimpar.js'),
 };
 const H = { bay, grande, dl };
+const usosAnimada = {};
 for (const host of $$('[data-animada]')) {
-  const id = host.dataset.animada, cid = 'ca-' + id;
+  // a mesma cena pode aparecer na aula e no final da trilha: cada cópia ganha um id próprio
+  const id = host.dataset.animada, n = usosAnimada[id] = (usosAnimada[id] || 0) + 1, cid = 'ca-' + id + (n > 1 ? '-' + n : '');
   host.className = 'lab';
   host.innerHTML = `<div class="lab-topo"><span class="n"></span><span class="t"></span>
       <div class="ctl"><button type="button" class="bt claro peq" data-vista="${cid}">Vista inicial</button></div></div>
@@ -852,7 +859,7 @@ for (const host of $$('[data-animada]')) {
     if (mod.META.defeitoAjuda) q('.def-ajuda').textContent = mod.META.defeitoAjuda;
     q('.lab-topo .n').textContent = mod.META.rotulo; q('.lab-topo .t').textContent = mod.META.titulo;
     q('.cena-host').setAttribute('aria-label', mod.META.aria + '. Arraste ou use as setas para girar.');
-    q('.opcoes').innerHTML = Object.entries(mod.CENARIOS).map(([k, c], n) => `<label class="op${n ? ' defeito' : ''}"><input type="radio" name="def-${id}" value="${k}"${k === cenario ? ' checked' : ''}><span class="led" aria-hidden="true"></span><span class="op-nome">${esc(c.nome)}</span><span class="op-desc">${esc(c.desc || '')}</span></label>`).join('');
+    q('.opcoes').innerHTML = Object.entries(mod.CENARIOS).map(([k, c], n) => `<label class="op${n ? ' defeito' : ''}"><input type="radio" name="def-${cid}" value="${k}"${k === cenario ? ' checked' : ''}><span class="led" aria-hidden="true"></span><span class="op-nome">${esc(c.nome)}</span><span class="op-desc">${esc(c.desc || '')}</span></label>`).join('');
     ctrl = mod.montarAula(cena);
     // controles extras da aula, como "ver por dentro da parede"
     const ctl = q('.lab-topo .ctl');
@@ -1103,7 +1110,8 @@ montarPerfilAluno();
 // cada módulo pertence a uma trilha com página própria
 const SECAO_MOD = {
   'lista-sys': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Da bancada ao sistema pronto'],
-  'lista-desk': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Computadores de mesa'],
+  'lista-desk': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Uma coisa de cada vez'],
+  'lista-desk-junta': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Juntando tudo'],
   'lista-note': ['trilha-notebooks', 'Manutenção de Notebooks', 'Notebooks'],
   'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Do zero ao multímetro'],
   'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Uma coisa de cada vez'],
@@ -1128,7 +1136,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys', 'lista-desk', 'lista-note', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
+  const ordem = ['lista-sys', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula[data-auto]`); if (!el) return;

@@ -22,7 +22,9 @@ function montarUm(host, D) {
     const linhas = ps.slice(0, vistas).map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
     const opc = Object.entries(OPCOES).map(([id, o]) => `<button type="button" class="dr-op${erros.includes(id) ? ' errado' : ''}${feito && id === caso.resposta ? ' certo' : ''}" data-op="${id}"${feito || erros.includes(id) ? ' disabled' : ''}>${esc(o.nome)}</button>`).join('');
     const op = OPCOES[caso.resposta];
-    const naCena = D.cena && D.cena.respostas.includes(caso.resposta);
+    // caso.cena escolhe o defeito da cena 3D; sem ele, vale a própria resposta quando a cena tem esse defeito
+    const defeitoCena = caso.cena || (D.cena && D.cena.respostas.includes(caso.resposta) ? caso.resposta : null);
+    const naCena = !!(D.cena && defeitoCena);
     host.innerHTML = `<div class="dr">
       <div class="dr-topo"><span>Desafio final · caso ${n + 1} de ${CASOS.length}</span><b>${acertos} de primeira</b></div>
       <div class="dr-corpo">
@@ -49,13 +51,13 @@ function montarUm(host, D) {
     else if (b.dataset.dr === 'reiniciar') { n = 0; vistas = 1; erros = []; feito = false; acertos = 0; desenhar('[data-dr="pista"]'); }
     else if (b.dataset.dr === 'cena') {
       // o mesmo defeito na cena 3D da aula
-      const lab = document.querySelector(`[data-animada="${D.cena.animada}"]`);
+      const lab = (host.closest('article') || document).querySelector(`[data-animada="${D.cena.animada}"]`);
       if (!lab) return;
       lab.scrollIntoView({ behavior: 'smooth', block: 'start' });
       // a cena só carrega quando aparece na tela: espera os casos dela existirem
       let tentativas = 0;
       const marcar = () => {
-        const radio = lab.querySelector(`input[value="${caso.resposta}"]`);
+        const radio = lab.querySelector(`input[value="${caso.cena || caso.resposta}"]`);
         if (!radio) { if (++tentativas < 30) setTimeout(marcar, 150); return; }
         radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true }));
         const irMedida = lab.querySelector('.def-ir');

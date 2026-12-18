@@ -292,6 +292,52 @@ function pc(x, y) { // traseira de um gabinete, com a placa de rede
 }
 
 export const FIG = {
+  arvoreDesk: { legenda: 'O que a pessoa conta já diz por onde começar. Siga a coluna do sintoma de cima para baixo: cada caixa é um teste, do mais barato ao mais caro.',
+    svg: () => {
+      const col = (x, cab, cor, itens) => corpo(x, 34, 176, 46, cor, 7) + t(x + 88, 54, cab[0], 'b2', 'middle') + t(x + 88, 70, cab[1], 'mini', 'middle') +
+        itens.map((s, i) => { const y = 104 + i * 52; return seta(x + 88, y - 22 + (i ? 0 : -2), x + 88, y - 2, 0) + r(x + 8, y, 160, 34, B, 6, 1.5) + t(x + 88, y + 21, s, 'mini', 'middle'); }).join('');
+      let o = t(390, 18, 'APERTOU O BOTÃO. E AGORA?', 'm', 'middle');
+      o += col(8, ['Nada acontece', 'sem luz, sem ventoinha'], '#fdecea', ['1. tomada, cabo, chave', '2. fio roxo e jumper', '3. botão PWR_SW', '4. mínimo de peças']);
+      o += col(200, ['Liga, sem tela', 'ventoinhas giram'], '#fff3c9', ['1. cabo na saída certa', '2. memória e travas', '3. bipes e CMOS', '4. placa de vídeo']);
+      o += col(392, ['Não acha o Windows', 'logo da placa e erro'], '#efedfb', ['1. disco aparece na BIOS?', '2. ordem de boot', '3. UEFI e GPT combinam?', '4. reparo do Windows']);
+      o += col(584, ['Falha com uso', 'Windows já carregou'], '#e7f5ea', ['tela azul: o código', 'apaga: temperatura', 'apaga no jogo: 12 V', 'imagem some: cabo']);
+      return svg(768, 316, o);
+    } },
+  painelFrontal: { legenda: 'Os fios do gabinete chegam na placa num conjunto de pinos. Encostar a chave de fenda nos dois pinos PWR_SW por um instante faz o mesmo que apertar o botão: se o PC liga assim, o defeito está no botão ou no fio dele.',
+    svg: () => {
+      let o = t(300, 18, 'PINOS DO PAINEL FRONTAL', 'm', 'middle');
+      o += corpo(60, 40, 300, 150, PCB, 8) + t(76, 176, 'placa-mãe, canto de baixo', 'mini claro');
+      const pinos = [['PLED', 0], ['PWR_SW', 1], ['HDD_LED', 0], ['RESET', 0]];
+      pinos.forEach(([nome, d], i) => {
+        const x = 100 + i * 62;
+        o += r(x, 96, 14, 14, OURO, 2, 1.4) + r(x + 22, 96, 14, 14, OURO, 2, 1.4);
+        o += t(x + 18, d ? 136 : 128, nome, d ? 'b2 claro' : 'mini claro', 'middle');
+      });
+      // chave de fenda: a ponta deitada sobre os dois pinos PWR_SW
+      o += l(166, 103, 196, 103, '#c9ccd4', 5) + l(181, 101, 140, 66, '#c9ccd4', 5) + l(140, 66, 112, 42, VERM, 13);
+      o += t(192, 72, 'a ponta encosta nos 2 pinos', 'mini claro');
+      o += r(390, 50, 196, 136, B, 8, 1.4);
+      o += t(402, 72, 'Encostou e o PC ligou?', 'b2');
+      o += ok(410, 96) + t(428, 100, 'placa e fonte boas', 'mini');
+      o += t(428, 114, 'troque o botão ou o fio', 'mini');
+      o += xis(410, 140) + t(428, 144, 'nada? monte o mínimo:', 'mini');
+      o += t(428, 158, 'placa, CPU, 1 pente e fonte', 'mini');
+      o += t(402, 178, 'O botão não leva energia, só um sinal.', 'mini');
+      return svg(600, 206, o);
+    } },
+  caminhoVideo: { legenda: 'A imagem passa por quatro lugares até a tela. Teste do mais barato ao mais caro: entrada e cabo, saída da placa, driver e, por último, a própria placa de vídeo.',
+    svg: () => {
+      let o = t(310, 18, 'O CAMINHO DA IMAGEM', 'm', 'middle');
+      const caixa = (x, cor, nome, sub, teste, n) => corpo(x, 44, 120, 62, cor, 7) + t(x + 60, 70, nome, 'b2', 'middle') + t(x + 60, 88, sub, 'mini', 'middle') +
+        c(x + 60, 132, 13, AM, 1.5) + t(x + 60, 137, n, 'b2', 'middle') + t(x + 60, 166, teste[0], 'mini', 'middle') + t(x + 60, 180, teste[1], 'mini', 'middle');
+      o += caixa(10, '#efedfb', 'Driver', 'no Windows', ['volta sozinha?', 'driver do fabricante'], '3');
+      o += caixa(166, '#e8e6e1', 'Placa de vídeo', 'ou vídeo integrado', ['quente ou só em jogo?', 'limpe e veja 6/8 pinos'], '4');
+      o += caixa(322, '#fff3c9', 'Cabo', 'HDMI ou DisplayPort', ['outro cabo', 'e outra saída'], '1');
+      o += caixa(478, '#e7f5ea', 'Monitor', 'entrada escolhida', ['entrada certa?', 'outro monitor ou TV'], '2');
+      o += seta(132, 75, 164, 75, 0) + seta(288, 75, 320, 75, 0) + seta(444, 75, 476, 75, 0);
+      o += t(310, 204, 'Os números mostram a ordem dos testes: comece pelo cabo, que é o mais barato.', 'mini', 'middle');
+      return svg(620, 214, o);
+    } },
   nobreakTipos: { legenda: 'O caminho da energia nos três tipos de nobreak.', svg: () => VAR.nobreak.svg() },
   rackU: { legenda: 'Um rack de 12U visto de frente. Cada furinho da coluna marca uma posição de parafuso, e cada U tem 4,45 cm de altura. Equipamento de rack comum ocupa 1U ou 2U.',
     svg: () => svg(440, 230, rackFrente(40, 10, 12, [[1, 1, 'vent', 'ventilação'], [2, 1, 'pp', 'patch panel'], [3, 1, 'org', 'organizador'], [4, 1, 'sw', 'switch'], [5, 1, 'pp', 'patch panel 2'], [6, 1, 'org', ''], [7, 1, 'sw', 'switch 2'], [8, 2, 'band', 'roteador'], [10, 1, 'vazio', 'livre'], [11, 2, 'nb', 'nobreak']].map(z => z[0] === 11 ? [11, 2, 'nb', 'nobreak'] : z).filter(z => z[0] + z[1] - 1 <= 12))) },

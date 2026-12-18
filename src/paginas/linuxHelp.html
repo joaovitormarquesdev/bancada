@@ -1,0 +1,166 @@
+<!-- ============ TRILHA: COMANDOS E LINUX (APRENDER SOZINHO) ============ -->
+
+<article data-rota="linux-help" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como o Linux funciona e como decifrar o <code>--help</code></h1>
+    <p class="lead">Ninguém que trabalha com TI decora todas as opções de todos os comandos do Linux. O segredo de quem parece saber tudo de cabeça é bem mais simples: entender como o sistema está organizado por dentro e saber ler a ajuda embutida no próprio terminal em poucos segundos.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Como o Linux funciona"><div class="txt">
+      <h2>Motor, tradutor e carroceria</h2>
+      <p>Quando você ouve alguém falar "estou usando Linux", na prática existem três peças trabalhando juntas. Pensar em um carro deixa tudo cristalino na primeira leitura:</p>
+      <dl class="variacoes">
+        <dt>Kernel (o motor)</dt><dd>É o coração do sistema operacional, criado por Linus Torvalds em 1991. O kernel conversa direto com o hardware: controla o processador, divide a memória RAM entre os programas, lê e grava no SSD e envia pacotes pela placa de rede. Você nunca conversa com o kernel diretamente, mas nada funciona sem ele.</dd>
+        <dt>Shell / bash (o tradutor)</dt><dd>É o programa que roda dentro da janela do terminal esperando você digitar. Quando você escreve <code>ls -la</code> e aperta Enter, o <strong>bash</strong> (Bourne Again Shell, o shell mais comum no Linux) lê a sua frase, entende o que você pediu e repassa a ordem para o kernel executar. É o painel de comando que traduz a sua intenção para o motor.</dd>
+        <dt>Distribuição (o carro montado)</dt><dd>Sozinho, o motor não tem banco, volante nem vidro elétrico. Uma <strong>distribuição</strong> (ou <em>distro</em>, como <strong>Linux Mint</strong>, <strong>Ubuntu</strong>, <strong>Debian</strong> ou <strong>Fedora</strong>) pega o mesmo kernel Linux e monta um sistema completo em volta dele: ambiente gráfico, navegador, loja de programas e gerenciador de pacotes (como o <code>apt</code>). Por isso, os comandos de terminal que você aprende no Linux Mint funcionam praticamente iguais num servidor Ubuntu ou Debian.</dd>
+      </dl>
+
+      <h2>A regra de ouro: no Linux tudo é arquivo</h2>
+      <p>No Windows, muitas configurações ficam escondidas dentro do Registro do Windows ou espalhadas por várias telas do Painel de Controle. O Linux segue uma filosofia muito mais direta: <strong>quase tudo no sistema aparece como um arquivo dentro de uma pasta</strong>.</p>
+      <p>Isso parece detalhe técnico no começo, mas na prática facilita muito a sua vida porque as mesmas ferramentas simples de texto (<code>ls</code>, <code>cat</code>, <code>tail</code>, <code>grep</code>) servem para inspecionar o sistema inteiro:</p>
+      <dl class="variacoes">
+        <dt><code>/etc</code> (configurações)</dt><dd>Guarda os arquivos de configuração dos programas e do sistema, quase todos em texto puro. Quer ver o nome da máquina? Leia <code>/etc/hostname</code>. Quer ver a tabela de apelidos de IP? Abra <code>/etc/hosts</code>. Quer ajustar o servidor web? Está lá em <code>/etc/nginx</code>.</dd>
+        <dt><code>/var/log</code> (diário de bordo)</dt><dd>Guarda os registros (logs) de tudo que aconteceu: logins, erros de rede, serviços que reiniciaram. Quando algo para de funcionar, <code>/var/log/syslog</code> é o primeiro arquivo que quem trabalha com TI abre para investigar.</dd>
+        <dt><code>/dev</code> (dispositivos físicos)</dt><dd>Até o hardware aparece como arquivo aqui. O seu primeiro disco SATA vira <code>/dev/sda</code>, um SSD NVMe aparece como <code>/dev/nvme0n1</code>, e até um buraco negro útil chamado <code>/dev/null</code> mora aqui (tudo que você joga nele desaparece sem ocupar espaço).</dd>
+      </dl>
+      <p>Se quiser revisar a árvore de pastas e os comandos básicos de navegação antes de seguir, passe pela aula de <a href="#linux-1">primeiros passos no Linux</a>.</p>
+    </div></section>
+
+    <section data-aba="Anatomia de um comando"><div class="txt">
+      <h2>Todo comando segue o mesmo molde</h2>
+      <p>Por mais assustador que um comando de Linux pareça na tela de alguém experiente, ele quase sempre se encaixa nesta estrutura simples de três pedaços:</p>
+      <div class="formula">comando [OPÇÕES] &lt;ARGUMENTOS&gt;</div>
+      <p>Veja isso funcionando em um comando real do dia a dia, como <code>ls -lh /var/log</code>:</p>
+      <ul>
+        <li><strong>Comando (<code>ls</code>):</strong> qual programa você está chamando (o verbo da frase: "listar").</li>
+        <li><strong>Opções ou flags (<code>-lh</code>):</strong> como você quer que ele trabalhe (os adjetivos: "em lista detalhada e com tamanhos fáceis de ler").</li>
+        <li><strong>Argumentos (<code>/var/log</code>):</strong> em cima de quem ele vai agir (o alvo: "na pasta de logs").</li>
+      </ul>
+
+      <h2>Flag curta (<code>-a</code>) vs flag longa (<code>--all</code>)</h2>
+      <p>Você vai reparar rápido que quase toda opção no Linux tem dois jeitos de escrever: uma versão curta com <strong>um traço</strong> e uma letra só, e uma versão longa com <strong>dois traços</strong> e uma palavra inteira.</p>
+      <dl class="variacoes">
+        <dt>Traço simples (<code>-l</code>, <code>-a</code>, <code>-h</code>)</dt><dd>Usa apenas uma letra. É feita para digitar rápido no dia a dia. O melhor truque: quando várias flags curtas não pedem valor extra, você pode grudar todas atrás de um único traço. Escrever <code>ls -l -a -h</code> é exatamente a mesma coisa que escrever <code>ls -lah</code> (e a ordem delas não muda o resultado).</dd>
+        <dt>Traço duplo (<code>--all</code>, <code>--human-readable</code>)</dt><dd>Usa o nome por extenso em inglês. Não dá para grudar uma na outra, então fica mais comprida para digitar na hora. Em compensação, é excelente dentro de scripts e anotações da empresa: quem abrir seu script seis meses depois bate o olho em <code>grep --ignore-case --line-number</code> e entende na hora sem precisar consultar manual.</dd>
+      </dl>
+
+      <h2>Flags que pedem um valor logo depois</h2>
+      <p>Algumas opções funcionam como liga e desliga (tipo <code>-a</code> para mostrar ocultos). Outras precisam de um número ou nome logo depois para fazer sentido:</p>
+      <ul>
+        <li><code>ping -c 4 192.168.0.1</code>: a flag <code>-c</code> pede a quantidade de pacotes (<code>4</code>).</li>
+        <li><code>tail -n 20 /var/log/syslog</code>: a flag <code>-n</code> pede quantas linhas mostrar no final do arquivo (<code>20</code>).</li>
+        <li><code>grep --max-count=5 "erro" syslog</code>: na versão longa, o valor costuma aparecer com sinal de igual (<code>=</code>), mas um espaço no lugar do igual também funciona na maioria dos comandos.</li>
+      </ul>
+      <p>Fique atento a um detalhe: se você juntar flags curtas e uma delas exigir valor, essa flag precisa ficar por último no bloco. Por isso no <code>tar -czvf backup.tar.gz pasta/</code> a letra <code>f</code> (de <em>file</em>) fica sempre encostada no nome do arquivo.</p>
+    </div></section>
+
+    <section data-aba="Decifrando o --help"><div class="txt">
+      <h2>O código secreto que não é secreto</h2>
+      <p>Todo mundo que começa no Linux já passou por isso: você esquece como usar um comando, digita <code>grep --help</code> para pedir ajuda e recebe na cara uma linha cheia de colchetes, reticências e letras maiúsculas:</p>
+      <pre>Uso: grep [OPÇÃO]... PADRÃO [ARQUIVO]...</pre>
+      <p>A primeira reação de muita gente é tentar digitar os colchetes no terminal e receber um erro. Calma: aquela linha não é para copiar ao pé da letra. Ela é uma <strong>notação padrão</strong> usada em praticamente todo programa de terminal do mundo. Bastam seis símbolos para ler qualquer <code>--help</code> ou <code>man</code> sem tropeçar:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Símbolo no <code>--help</code></th>
+            <th>O que significa</th>
+            <th>Exemplo real</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>[opcional]</code></td>
+            <td>Tudo que está dentro de colchetes é <strong>opcional</strong>. Você pode usar ou omitir, e <strong>nunca</strong> digita os colchetes no terminal.</td>
+            <td><code>ls [ARQUIVO]</code> permite rodar só <code>ls</code> ou <code>ls /etc</code></td>
+          </tr>
+          <tr>
+            <td><code>&lt;obrigatório&gt;</code> ou <code>MAIÚSCULA</code></td>
+            <td>Você <strong>precisa</strong> substituir por um valor real (sem digitar <code>&lt;</code> nem <code>&gt;</code>). Se deixar vazio, o comando reclama.</td>
+            <td>Em <code>ping DESTINO</code>, você troca <code>DESTINO</code> por <code>8.8.8.8</code></td>
+          </tr>
+          <tr>
+            <td><code>...</code></td>
+            <td><strong>Repetível:</strong> pode passar vários itens daquele tipo em sequência, separados por espaço.</td>
+            <td><code>cp ORIGEM... DIRETÓRIO</code> aceita <code>cp a.txt b.txt backup/</code></td>
+          </tr>
+          <tr>
+            <td><code>|</code></td>
+            <td><strong>Ou um ou outro:</strong> escolha apenas uma opção daquele grupo. Não digite a barra vertical.</td>
+            <td><code>tar -c|-x</code> significa: use <code>-c</code> para criar ou <code>-x</code> para extrair</td>
+          </tr>
+          <tr>
+            <td><code>-x</code></td>
+            <td><strong>Flag curta:</strong> um traço e uma letra. Se não exigir valor, pode combinar várias num bloco só.</td>
+            <td><code>ls -l -a -h</code> pode virar <code>ls -lah</code></td>
+          </tr>
+          <tr>
+            <td><code>--opcao=VALOR</code></td>
+            <td><strong>Flag longa com valor:</strong> traço duplo seguido do parâmetro esperado (em geral, espaço funciona igual ao <code>=</code>).</td>
+            <td><code>grep --max-count=5 "erro" syslog</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Teste na prática com o decifrador</h2>
+      <p>Escolha um dos seis comandos abaixo e clique em cada pedaço colorido da linha de <code>Uso:</code> para ver o que cada símbolo quer dizer e como as principais flags mudam o resultado:</p>
+    </div>
+
+    <div id="decifrador-help"></div>
+    </section>
+
+    <section data-aba="man, tldr e aprender sozinho"><div class="txt">
+      <h2>Como navegar no <code>man</code> sem ficar preso</h2>
+      <p>Enquanto o <code>--help</code> mostra um resumo rápido na própria tela, o comando <code>man</code> (de <em>manual</em>) abre a documentação completa do programa em uma tela separada, como <code>man ls</code> ou <code>man grep</code>.</p>
+      <p>Quem abre o <code>man</code> pela primeira vez quase sempre acha que o terminal travou, porque o prompt some e digitar comandos não faz nada. Ele não travou: você só está dentro do leitor de páginas (<code>less</code>). Guarde apenas quatro teclas e você domina qualquer manual:</p>
+      <dl class="variacoes">
+        <dt><code>Espaço</code> ou setas</dt><dd>Rola o manual para baixo e para cima linha por linha ou página por página.</dd>
+        <dt><code>/palavra</code> + Enter</dt><dd>Busca uma palavra dentro do manual inteiro. Por exemplo, digite <code>/size</code> e aperte Enter para pular direto onde o manual fala de tamanho.</dd>
+        <dt><code>n</code> (e <code>Shift + N</code>)</dt><dd>Pula para o próximo resultado da busca (e <code>Shift + N</code> volta para o resultado anterior).</dd>
+        <dt><code>q</code></dt><dd>Sai do manual na hora e devolve o terminal normal (vem de <em>quit</em>).</dd>
+      </dl>
+
+      <h2>O macete de 2 segundos: <code>--help | grep -i</code></h2>
+      <p>Ninguém quer ler 300 linhas de manual só para lembrar qual letra ordena por tamanho ou ignora maiúsculas. O truque que técnicos experientes usam o dia inteiro é juntar o <code>--help</code> com o <code>grep -i</code> usando o pipe (<code>|</code>), que pega a saída do primeiro comando e entrega filtrada para o segundo:</p>
+      <pre>ls --help | grep -i size
+grep --help | grep -i line
+tar --help | grep -i extract</pre>
+      <p>Em menos de dois segundos, em vez de três telas de texto, aparecem só as 2 ou 3 linhas que mencionam exatamente o que você está procurando.</p>
+
+      <h2>Conhecendo o <code>tldr</code></h2>
+      <p>O <code>man</code> é completo, mas às vezes você só quer ver cinco exemplos prontos de uso real. Para isso existe a ferramenta comunitária <strong>tldr</strong> (sigla em inglês para "muito longo, não li"). Em qualquer Linux real, depois de instalar com <code>sudo apt install tldr</code>, basta rodar:</p>
+      <pre>tldr tar
+tldr find</pre>
+      <p>Ele responde com uma colinha limpa mostrando os 5 ou 6 casos mais comuns daquele comando, prontos para adaptar. Somando <code>--help</code>, <code>man</code> e <code>tldr</code>, você consegue se virar até com um comando que nunca viu na vida.</p>
+
+      <h2>Pratique sem medo no terminal</h2>
+      <p>Teste agora mesmo no terminal abaixo. Experimente rodar <code>man ls</code>, <code>man grep</code>, <code>ls -l</code>, <code>ls -la</code>, <code>grep -i erro /var/log/syslog</code> e <code>ping -c 4 192.168.0.1</code> para comparar o antes e o depois com tranquilidade:</p>
+    </div>
+
+    <div data-terminal="bash"></div>
+    </section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Preciso digitar os colchetes <code>[ ]</code> ou os sinais <code>&lt; &gt;</code> que aparecem no <code>--help</code>?</summary>
+        <p>Não, nunca digite esses símbolos. Eles servem apenas como legenda visual da documentação: colchetes <code>[ ]</code> avisam que o item é opcional, e <code>&lt; &gt;</code> ou palavras em MAIÚSCULAS avisam que aquele campo é obrigatório e precisa ser trocado pelo nome real de um arquivo, pasta ou IP.</p>
+      </details>
+      <details>
+        <summary>Por que <code>--help</code> funciona em quase tudo, mas em alguns comandos aparece <code>-h</code> ou dá erro?</summary>
+        <p>A maioria das ferramentas modernas do Linux (do projeto GNU) aceita <code>--help</code>. Porém, alguns programas mais antigos ou minimalistas usam apenas <code>-h</code>, <code>-?</code> ou exigem rodar <code>man comando</code>. Uma dica útil: no <code>ls</code> e no <code>df</code>, <code>-h</code> significa "human-readable" (tamanho legível), então para ajuda neles use sempre <code>--help</code>.</p>
+      </details>
+      <details>
+        <summary>Abri o <code>man</code> e o terminal parou de aceitar meus comandos. Travou?</summary>
+        <p>Não travou. O <code>man</code> abre o texto dentro de um visualizador de tela cheia chamado <code>less</code>. Basta apertar a tecla <code>q</code> (de <em>quit</em>) uma vez para fechar o manual e voltar imediatamente ao prompt normal.</p>
+      </details>
+      <details>
+        <summary>Preciso decorar todas as flags dos comandos de Linux para trabalhar com TI?</summary>
+        <p>De jeito nenhum. Com o uso diário você acaba memorizando naturalmente uma dúzia de combinações mais frequentes (como <code>ls -lh</code>, <code>grep -rn</code>, <code>ping -c 4</code> e <code>tar -xzvf</code>). Para todo o resto, saber usar <code>comando --help | grep -i palavra</code>, <code>man</code> e <code>tldr</code> resolve qualquer tarefa no trabalho.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

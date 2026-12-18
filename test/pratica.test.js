@@ -16,6 +16,7 @@ const ROTAS_VALIDAS = new Set([
   'infra-roteador',
   'infra-vlan',
   'infra-patch',
+  'infra-enderecos',
   'desk-4',
   'desk-6',
   'fonteatx',
@@ -25,7 +26,11 @@ const ROTAS_VALIDAS = new Set([
   'dcjack',
   'cmd-1',
   'linux-1',
-  'sys-2'
+  'sys-2',
+  'sys-ad-pastas',
+  'sys-impressoras',
+  'ad-gpo',
+  'ad-servicos'
 ]);
 
 const DIFICULDADES_VALIDAS = new Set(['Iniciante', 'Intermediário']);
@@ -37,7 +42,7 @@ const AREAS_VALIDAS = new Set(AREAS);
 const TRAVESSAO = /[—–]/;
 
 assert.ok(Array.isArray(CASOS), 'CASOS deve ser um array');
-assert.strictEqual(CASOS.length, 7, 'CASOS deve conter 7 casos');
+assert.strictEqual(CASOS.length, 10, 'CASOS deve conter 10 casos');
 
 const idsCasos = new Set();
 const numerosCasos = new Set();
@@ -155,8 +160,8 @@ for (const caso of CASOS) {
   }
 }
 
-assert.ok(qtdRemotos >= 3, `Esperado pelo menos 3 casos com acesso remoto disponivel (encontrados: ${qtdRemotos})`);
-assert.ok(qtdPresenciais >= 3, `Esperado pelo menos 3 casos presenciais (encontrados: ${qtdPresenciais})`);
+assert.strictEqual(qtdRemotos, 7, `Esperado exatamente 7 casos com acesso remoto disponivel (encontrados: ${qtdRemotos})`);
+assert.strictEqual(qtdPresenciais, 3, `Esperado exatamente 3 casos presenciais (encontrados: ${qtdPresenciais})`);
 
 // Garantir zero travessoes tambem nos arquivos de UI, CSS e HTML
 for (const rel of ['src/praticaData.js', 'src/praticaUI.js', 'src/pratica.css', 'src/paginas/pratica.html']) {

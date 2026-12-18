@@ -68,6 +68,7 @@
   </div>
 
   <div class="wrap bloco" id="inicio-trilhas">
+    <div class="continuar-host" data-continuar hidden></div>
     <h2>Trilhas</h2>
     <p>Cada trilha é um assunto, com as aulas na ordem certa. Comece pela que resolve o problema na sua frente: ninguém precisa saber Lei de Ohm para crimpar um cabo.</p>
     <div class="trilhas-grade" data-trilhas></div>
@@ -79,6 +80,7 @@
   <p class="onde">Trilhas</p>
   <h1>Escolha por onde começar</h1>
   <p class="lead">As trilhas são independentes. Dá para fazer só a de rede, só a de manutenção ou pular direto para o terminal. Quando uma aula depende de outra, o texto avisa e leva até ela.</p>
+  <div class="continuar-host" data-continuar hidden></div>
   <div class="trilhas-grade grande" data-trilhas></div>
 </section>
 
@@ -868,6 +870,9 @@
     <figure data-il="testador"></figure>
     <p>O testador tem duas partes que andam encaixadas. Para usar, separe o remoto, ligue uma ponta do cabo no principal e a outra no remoto, e passe a chave para ON. A posição S faz a mesma varredura mais devagar, boa para conferir luz por luz.</p>
     <p>As luzes de 1 a 8 acendem em sequência nas duas partes. Luz que não acende é fio sem contato: como vimos na <a href="#infra-3">aula de switch</a>, um único par falhando pode derrubar a porta de 1 Gb/s para 100 Mb/s (luz laranja), então corte o conector e refaça. Luzes acendendo fora de ordem no remoto são fios trocados. A G é da blindagem e fica apagada em cabo comum (UTP). Para testar o cabo fixo de uma sala, ligue o principal no <a href="#infra-patch">patch panel</a> e o remoto na tomada da mesa.</p>
+    <h2>Monte você mesmo: desafio T568A</h2>
+    <p>Agora é a sua vez: organize os 8 fios na ordem T568A (trava para baixo, da esquerda para a direita) e clique em <strong>Crimpar e testar cabo</strong> para ver se as 8 luzes acendem em sequência.</p>
+    <div id="sim-crimpar"></div>
     <h2>Erros comuns</h2>
     <p>Capa do cabo fora do conector: a trava interna não segura nada e o primeiro puxão solta os fios. Fios curtos que não chegam ao fim do conector: o testador às vezes passa e o cabo falha depois. Destrançar demais os pares: a rede funciona, mas perde velocidade e aparecem erros. E conector de cabo sólido usado em cabo flexível, ou o contrário: os contatos não furam o fio direito.</p>
     <div class="rodape-aula" data-auto></div>

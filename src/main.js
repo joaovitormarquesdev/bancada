@@ -10,6 +10,8 @@ import { montarAbas, montarNobreak, montarVlan, montarPlanejar } from './redeUI.
 import { montarGlossario, montarApoie, carregarIssues } from './apoio.js';
 import { montarGlossarioInline, anotarElemento } from './glossarioInline.js';
 import { montarTerminais } from './terminal.js';
+import { montarHelpDecoder } from './helpDecoder.js';
+import { montarCrimparSim } from './crimparSim.js';
 import { montarControladora } from './controladoraUI.js';
 import { montarBiosSim, montarChecklistPos } from './biosSim.js';
 import { montarAdSim } from './adSim.js';
@@ -18,6 +20,8 @@ import { CASOS } from './praticaData.js';
 import { TERMOS } from './glossario.js';
 import { montarBusca } from './busca.js';
 import comandosHTML from './paginas/comandos.html?raw';
+import linuxHelpHTML from './paginas/linuxHelp.html?raw';
+import montagemPcHTML from './paginas/montagemPc.html?raw';
 import redeEmpresaHTML from './paginas/redeEmpresa.html?raw';
 import redeTeoriaHTML from './paginas/redeTeoria.html?raw';
 import sistemaHTML from './paginas/sistema.html?raw';
@@ -32,7 +36,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML);
 
 // Trilhas separadas, cada uma com sua própria página
 const TRILHAS = [
@@ -59,6 +63,7 @@ const MODULOS = {
     ['aula-5', 'Multímetro na prática', 'Chave, escalas, bornes e o que o "1" no visor quer dizer.'],
   ],
   'lista-desk': [
+    ['desk-montagem', 'Montagem de PC do zero', 'Estática, espaçadores da placa-mãe, CPU, pasta térmica, Dual-Channel, cabos da fonte, painel frontal e primeiro boot.'],
     ['desk-1', 'Por onde começar', 'Em qual dos cinco casos o PC está e a ordem de testes de cada um.'],
     ['desk-2', 'Tomada, cabos e olho', 'Os testes sem ferramenta que resolvem boa parte dos casos.'],
     ['fonteatx', 'Sem sinal de vida: a fonte', 'Medir os pinos do conector de 24 pinos e fazer o jumper.', true],
@@ -104,6 +109,7 @@ const MODULOS = {
   'lista-cmd': [
     ['cmd-1', 'Comandos essenciais do Windows', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
     ['linux-1', 'Primeiros passos no Linux', 'Pastas do sistema, comandos de arquivos, permissões, sudo, apt e rede no terminal do Linux Mint.'],
+    ['linux-help', 'Como o Linux funciona e como decifrar o --help', 'Kernel, bash, distro, anatomia de comandos e decifrador interativo de --help e man.'],
     ['lab-terminal', 'Laboratório livre de terminal', 'Prompt do Windows e bash do Linux lado a lado para praticar e comparar comandos sem medo.'],
   ],
   'lista-sys': [
@@ -160,7 +166,10 @@ $$('[data-videos]').forEach(el => {
 
 // ---------- progresso local ----------
 const lidas = (() => { try { return JSON.parse(localStorage.getItem('bancada-lidas') || '[]').map(n => typeof n === 'number' ? 'aula-' + n : n); } catch { return []; } })();
+let ultimaAula = (() => { try { return localStorage.getItem('bancada-ultima') || ''; } catch { return ''; } })();
 function marcarLida(n) {
+  ultimaAula = n;
+  try { localStorage.setItem('bancada-ultima', n); } catch { /* sem armazenamento */ }
   if (lidas.includes(n)) return;
   lidas.push(n);
   try { localStorage.setItem('bancada-lidas', JSON.stringify(lidas)); } catch { /* sem armazenamento */ }
@@ -193,6 +202,23 @@ function desenharLista() {
     const r = resumoTrilha(t);
     prog.innerHTML = `<span>${r.feitas} de ${r.total} aulas lidas</span><div class="tp-bar" aria-hidden="true"><i style="width:${r.pct}%"></i></div><span>${r.pct}%</span>`;
   }
+  const todasRotas = Object.values(MODULOS).flat().filter(([r, , , , breve]) => r && !breve);
+  const ult = ultimaAula && todasRotas.find(([r]) => r === ultimaAula);
+  $$('[data-continuar]').forEach(el => {
+    if (!ult) { el.hidden = true; return; }
+    const total = todasRotas.length, feitas = todasRotas.filter(([r]) => lidas.includes(r)).length;
+    el.hidden = false;
+    el.innerHTML = `<div class="continuar-card">
+      <div class="continuar-info">
+        <span class="continuar-tag">Continuar de onde parei</span>
+        <span class="continuar-tit">${esc(ult[1])}</span>
+        <span class="continuar-prog">${feitas} de ${total} aulas lidas no site (${Math.round((feitas / total) * 100)}%)</span>
+      </div>
+      <div class="continuar-acoes">
+        <a class="bt" href="#${esc(ult[0])}">Voltar para a aula →</a>
+      </div>
+    </div>`;
+  });
 }
 
 // ---------- painéis de dados (bays) ----------
@@ -753,6 +779,8 @@ montarApoie();
 montarIlustracoes();
 montarCmd();
 montarTerminais();
+montarHelpDecoder();
+montarCrimparSim();
 montarGlossarioInline();
 
 // cada módulo pertence a uma trilha com página própria

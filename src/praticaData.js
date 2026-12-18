@@ -714,5 +714,347 @@ export const CASOS = [
       ['infra-4', 'Testes de rede no prompt'],
       ['linux-1', 'Primeiros passos no Linux']
     ]
+  },
+  {
+    id: 'pasta-acesso-negado',
+    numero: '#1048',
+    urgencia: 'Alta',
+    requerente: 'Patrícia Gomes (Financeiro)',
+    equipamento: 'PAT-0310 · SRV-ARQ01 · 192.168.0.10',
+    categoria: 'Servidores > Pastas de Rede',
+    abertura: 'Hoje, 14:35',
+    titulo: 'Usuária lê planilhas na pasta de rede, mas leva "Acesso negado" ao salvar',
+    area: 'Sistema',
+    dificuldade: 'Intermediário',
+    cenario:
+      'A usuária do Financeiro consegue abrir a pasta compartilhada \\\\SRV-ARQ01\\Financeiro e ler todas as planilhas normalmente, mas recebe o erro "Acesso negado" toda vez que tenta salvar uma edição ou criar um arquivo novo.',
+    remoto: {
+      disponivel: true,
+      ferramenta: 'RDP / AnyDesk',
+      alvo: 'SRV-ARQ01 (192.168.0.10)',
+      sistema: 'Windows Server',
+      acoes: [
+        {
+          id: 'r1',
+          rotulo: 'Propriedades > Segurança (NTFS)',
+          icone: 'painel',
+          telaTitulo: 'Propriedades de Financeiro > Aba Segurança (NTFS)',
+          tipo: 'painel',
+          conteudo:
+            'Pasta local: D:\\Compartilhamentos\\Financeiro\nGrupo: GRP_Financeiro\nPermissões NTFS: Modificar, Ler e executar, Listar conteúdo, Leitura, Gravação (Permitir)\n\nNota técnica: na aba Segurança (NTFS), o grupo GRP_Financeiro já tem permissão completa para editar e salvar arquivos.'
+        },
+        {
+          id: 'r2',
+          rotulo: 'Propriedades > Compartilhamento (SMB)',
+          icone: 'rede',
+          telaTitulo: 'Propriedades de Financeiro > Aba Compartilhamento (SMB)',
+          tipo: 'painel',
+          conteudo:
+            'Caminho de rede: \\\\SRV-ARQ01\\Financeiro\nGrupo: GRP_Financeiro\nPermissão de Compartilhamento (SMB): Somente Leitura\nPermissão Alterar / Controle Total: Desmarcada\n\nAtenção: o acesso pela rede combina as permissões NTFS e SMB, e sempre prevalece a mais restritiva!'
+        },
+        {
+          id: 'r3',
+          rotulo: 'Active Directory (ADUC)',
+          icone: 'painel',
+          telaTitulo: 'Active Directory (ADUC) · Usuários e Grupos',
+          tipo: 'painel',
+          conteudo:
+            'Usuário: patricia.gomes (Patrícia Gomes)\nStatus da conta: ATIVA\nMembro de: Usuários do Domínio, GRP_Financeiro\n\nObservação: a conta patricia.gomes está corretamente adicionada ao grupo GRP_Financeiro no Active Directory.'
+        }
+      ]
+    },
+    pistas: [
+      {
+        id: 'p1',
+        acao: 'Testar salvar um arquivo na pasta \\\\SRV-ARQ01\\Financeiro pelo PC dela',
+        tipo: 'olho',
+        resultado:
+          'Ela abre e lê todas as planilhas sem erro, mas ao tentar salvar ou criar um arquivo .txt aparece "Acesso negado".'
+      },
+      {
+        id: 'p2',
+        acao: 'Conferir a aba Segurança (NTFS) da pasta no servidor SRV-ARQ01',
+        tipo: 'olho',
+        resultado:
+          'Na aba Segurança de D:\\Compartilhamentos\\Financeiro, o grupo GRP_Financeiro está marcado com permissão de Modificar e Gravação.'
+      },
+      {
+        id: 'p3',
+        acao: 'Conferir a aba Compartilhamento (SMB) da pasta no servidor',
+        tipo: 'olho',
+        resultado:
+          'Em Compartilhamento Avançado > Permissões, o grupo GRP_Financeiro tem apenas "Leitura" marcada; a caixa "Alterar" está desmarcada.'
+      },
+      {
+        id: 'p4',
+        acao: 'Rodar whoami /groups no Prompt da estação da Patrícia',
+        tipo: 'cmd',
+        resultado:
+          'C:\\Users\\patricia.gomes>whoami /groups | findstr GRP_\nEMPRESA\\GRP_Financeiro   Grupo   S-1-5-21-381920-1104   Grupo habilitado'
+      }
+    ],
+    pergunta: 'Por que a Patrícia não consegue salvar se o NTFS já libera Modificar?',
+    opcoes: [
+      {
+        id: 'a',
+        texto: 'A conta patricia.gomes foi desativada no Active Directory e precisa ser recriada.',
+        correta: false,
+        feedback:
+          'O ADUC e o comando whoami /groups mostraram que a conta está ativa e faz parte do grupo GRP_Financeiro. Se estivesse bloqueada, ela nem conseguiria abrir e ler as planilhas.'
+      },
+      {
+        id: 'b',
+        texto: 'No acesso pela rede vale a permissão mais restritiva entre NTFS e Compartilhamento (SMB). Como o SMB está em Somente Leitura, libere "Alterar" no compartilhamento para o GRP_Financeiro.',
+        correta: true,
+        feedback:
+          'Mandou bem! Essa é a pegadinha clássica de servidores Windows: quando o acesso vem pela rede (SMB), o sistema cruza as permissões de Compartilhamento e NTFS e aplica sempre a mais restritiva. Liberando "Alterar" no SMB (ou mantendo o controle fino no NTFS), ela volta a salvar na hora.'
+      },
+      {
+        id: 'c',
+        texto: 'O Excel da estação corrompeu e precisa ser reinstalado para gravar na rede.',
+        correta: false,
+        feedback:
+          'Até um arquivo .txt simples pelo Bloco de Notas levou "Acesso negado" na pasta. O bloqueio está nas permissões do servidor SRV-ARQ01, não no Excel.'
+      },
+      {
+        id: 'd',
+        texto: 'Falta colocar a Patrícia no grupo Administradores do Domínio para ela poder salvar arquivos.',
+        correta: false,
+        feedback:
+          'Nunca dê permissão de Administrador do Domínio para resolver acesso a pasta! Isso viola o princípio do menor privilégio. O ajuste correto é apenas na permissão de Compartilhamento (SMB) da pasta Financeiro.'
+      }
+    ],
+    aulas: [
+      ['sys-ad-pastas', 'Active Directory e Pastas de Rede (SMB)'],
+      ['ad-gpo', 'Usuários, Grupos, OUs e GPOs']
+    ]
+  },
+  {
+    id: 'spooler-travado',
+    numero: '#1049',
+    urgencia: 'Média',
+    requerente: 'Diego Santos (Comercial)',
+    equipamento: 'PAT-0144 · COM-PC05 · 192.168.0.52',
+    categoria: 'Impressoras > Fila travada',
+    abertura: 'Hoje, 15:10',
+    titulo: 'PDF grande travou em "Excluindo" e segurou outros 14 documentos na fila',
+    area: 'Sistema',
+    dificuldade: 'Iniciante',
+    cenario:
+      'A impressora do Comercial está ligada, com papel e responde ao ping normalmente, mas um PDF pesado travou com o status "Excluindo" na fila do Windows e os outros 14 documentos do setor não saem.',
+    remoto: {
+      disponivel: true,
+      ferramenta: 'AnyDesk / RDP',
+      alvo: 'COM-PC05 (192.168.0.52)',
+      sistema: 'Windows 11',
+      acoes: [
+        {
+          id: 'r1',
+          rotulo: 'Fila de Impressão',
+          icone: 'impressora',
+          telaTitulo: 'Fila de Impressão · Brother Laser Comercial',
+          tipo: 'painel',
+          conteudo:
+            'Documentos na fila: 15 arquivos presos\n1. catalogo_200mb.pdf | Status: Excluindo | 198 MB (travado há 40 min)\n2. proposta_comercial.pdf | Status: Na fila | 1,4 MB\n3. pedido_4412.docx | Status: Na fila | 420 KB\n\nAtenção: o primeiro documento ficou preso em "Excluindo" e bloqueia os outros 14 arquivos atrás dele.'
+        },
+        {
+          id: 'r2',
+          rotulo: 'Serviços (services.msc)',
+          icone: 'painel',
+          telaTitulo: 'Serviços (services.msc) · Spooler de Impressão',
+          tipo: 'painel',
+          conteudo:
+            'Serviço: Spooler de Impressão (Spooler)\nStatus: Em execução (travado ao descartar fila)\nTipo de inicialização: Automático\nPasta de spool: C:\\Windows\\System32\\spool\\PRINTERS\n\nDica: enquanto o serviço Spooler estiver rodando, o Windows mantém bloqueados os arquivos temporários (.SPL e .SHD) da fila.'
+        },
+        {
+          id: 'r3',
+          rotulo: 'Prompt de Comando (Spooler)',
+          icone: 'cmd',
+          telaTitulo: 'Prompt de Comando (Administrador) · COM-PC05',
+          tipo: 'cmd',
+          conteudo:
+            'C:\\Windows\\System32>net stop spooler\nO serviço de Spooler de Impressão está sendo finalizado.\nO serviço de Spooler de Impressão foi finalizado com êxito.\n\nC:\\Windows\\System32>del /Q /F C:\\Windows\\System32\\spool\\PRINTERS\\*.*\n\nC:\\Windows\\System32>net start spooler\nO serviço de Spooler de Impressão foi iniciado com êxito.\n\nConclusão: fila limpa e Spooler destravado sem precisar reiniciar o PC!'
+        }
+      ]
+    },
+    pistas: [
+      {
+        id: 'p1',
+        acao: 'Testar ping no IP da impressora pelo Prompt',
+        tipo: 'cmd',
+        resultado:
+          'C:\\Users\\diego>ping -n 2 192.168.0.60\nResposta de 192.168.0.60: bytes=32 tempo=1ms TTL=64\nResposta de 192.168.0.60: bytes=32 tempo=2ms TTL=64'
+      },
+      {
+        id: 'p2',
+        acao: 'Abrir a janela da Fila de Impressão no Windows',
+        tipo: 'olho',
+        resultado:
+          'Há 15 documentos acumulados atrás de catalogo_200mb.pdf, que não sai do status "Excluindo" mesmo clicando em Cancelar.'
+      },
+      {
+        id: 'p3',
+        acao: 'Tentar apagar os arquivos de C:\\Windows\\System32\\spool\\PRINTERS direto pelo Explorer',
+        tipo: 'olho',
+        resultado:
+          'O Windows bloqueia a exclusão avisando que o arquivo está em uso pelo serviço Spooler de Impressão.'
+      },
+      {
+        id: 'p4',
+        acao: 'Verificar o serviço Spooler de Impressão no services.msc',
+        tipo: 'olho',
+        resultado:
+          'O serviço Spooler de Impressão aparece em execução, mas preso tentando processar o trabalho corrompido na pasta PRINTERS.'
+      }
+    ],
+    pergunta: 'Como destravar essa fila de impressão de forma limpa e rápida?',
+    opcoes: [
+      {
+        id: 'a',
+        texto: 'Trocar o cabo de rede da impressora porque ela perdeu comunicação com a rede.',
+        correta: false,
+        feedback:
+          'A impressora respondeu ao ping em 1ms sem perda de pacotes. A comunicação de rede está ótima; o travamento está na fila local do Windows.'
+      },
+      {
+        id: 'b',
+        texto: 'Parar o serviço Spooler (net stop spooler), limpar os arquivos presos em C:\\Windows\\System32\\spool\\PRINTERS e iniciar o serviço novamente (net start spooler).',
+        correta: true,
+        feedback:
+          'Na mosca! Quando um trabalho trava em "Excluindo", o Spooler segura os arquivos .SPL e .SHD abertos. Parando o serviço, limpando a pasta PRINTERS e subindo o Spooler de novo, a fila volta zerada e pronta para imprimir.'
+      },
+      {
+        id: 'c',
+        texto: 'Formatar o COM-PC05 porque o Windows 11 corrompeu o suporte a arquivos PDF.',
+        correta: false,
+        feedback:
+          'Formatar por causa de uma fila de impressão travada seria exagero total. Esse problema se resolve em menos de um minuto limpando o Spooler.'
+      },
+      {
+        id: 'd',
+        texto: 'Desinstalar todos os navegadores do computador para liberar memória RAM.',
+        correta: false,
+        feedback:
+          'Fechar ou remover navegadores não destrava o arquivo corrompido que ficou preso dentro da pasta de spool do Windows.'
+      }
+    ],
+    aulas: [
+      ['sys-impressoras', 'Impressoras de rede e Spooler'],
+      ['cmd-1', 'Comandos essenciais do Windows']
+    ]
+  },
+  {
+    id: 'email-spam-dns',
+    numero: '#1050',
+    urgencia: 'Alta',
+    requerente: 'Renata Oliveira (Diretoria)',
+    equipamento: 'DNS · empresa.com.br · 192.168.0.1',
+    categoria: 'E-mail > Entrega e DNS',
+    abertura: 'Hoje, 15:48',
+    titulo: 'Depois da troca do servidor de e-mail, todos os orçamentos caem no Spam',
+    area: 'Rede',
+    dificuldade: 'Intermediário',
+    cenario:
+      'Ontem trocaram o servidor de e-mail da empresa. O recebimento funciona normal, mas hoje os clientes estão recebendo todos os orçamentos direto na caixa de Spam, e alguns provedores até devolvem a mensagem recusada.',
+    remoto: {
+      disponivel: true,
+      ferramenta: 'SSH / Web',
+      alvo: 'Painel DNS / Terminal (empresa.com.br)',
+      sistema: 'Painel DNS / Linux',
+      acoes: [
+        {
+          id: 'r1',
+          rotulo: 'Prompt (nslookup -type=mx)',
+          icone: 'cmd',
+          telaTitulo: 'Terminal · nslookup -type=mx empresa.com.br',
+          tipo: 'cmd',
+          conteudo:
+            'admin@dns-srv:~$ nslookup -type=mx empresa.com.br\nResposta não autoritativa:\nempresa.com.br  MX preference = 10, mail exchanger = mail-novo.empresa.com.br\nmail-novo.empresa.com.br  internet address = 203.0.113.50\n\nConclusão: o registro MX está atualizado e aponta corretamente para o novo servidor (203.0.113.50).'
+        },
+        {
+          id: 'r2',
+          rotulo: 'Prompt (nslookup -type=txt)',
+          icone: 'cmd',
+          telaTitulo: 'Terminal · nslookup -type=txt empresa.com.br',
+          tipo: 'cmd',
+          conteudo:
+            'admin@dns-srv:~$ nslookup -type=txt empresa.com.br\nResposta não autoritativa:\nempresa.com.br  text = "v=spf1 ip4:198.51.100.20 -all"\n\nadmin@dns-srv:~$ nslookup -type=txt default._domainkey.empresa.com.br\n*** Nenhum registro TXT (DKIM) encontrado.\n\nAtenção: o SPF ainda autoriza apenas o IP velho (198.51.100.20) e não inclui o novo servidor (203.0.113.50), e não há registro DKIM publicado!'
+        },
+        {
+          id: 'r3',
+          rotulo: 'Cabeçalho do e-mail devolvido',
+          icone: 'painel',
+          telaTitulo: 'Cabeçalho do e-mail devolvido · Análise de Autenticação',
+          tipo: 'painel',
+          conteudo:
+            'Servidor remetente: mail-novo.empresa.com.br (203.0.113.50)\nSPF: FAIL (IP 203.0.113.50 não autorizado no registro TXT do domínio)\nDKIM: NONE (mensagem enviada sem assinatura DKIM válida)\nDMARC: FAIL (encaminhado para Spam ou recusado pelo destino)\n\nAtenção: sem SPF atualizado e sem DKIM, os provedores dos clientes tratam o novo servidor como remetente não autorizado.'
+        }
+      ]
+    },
+    pistas: [
+      {
+        id: 'p1',
+        acao: 'Consultar o registro MX com nslookup -type=mx empresa.com.br',
+        tipo: 'cmd',
+        resultado:
+          'O MX já aponta para mail-novo.empresa.com.br (203.0.113.50), por isso a empresa recebe e-mails normalmente.'
+      },
+      {
+        id: 'p2',
+        acao: 'Consultar os registros TXT com nslookup -type=txt empresa.com.br',
+        tipo: 'cmd',
+        resultado:
+          'O registro SPF publicado ainda é "v=spf1 ip4:198.51.100.20 -all", contendo só o IP do servidor antigo.'
+      },
+      {
+        id: 'p3',
+        acao: 'Checar se há chave DKIM cadastrada no DNS do domínio',
+        tipo: 'cmd',
+        resultado:
+          'Nenhum registro TXT encontrado em default._domainkey.empresa.com.br; o DKIM não foi configurado na migração.'
+      },
+      {
+        id: 'p4',
+        acao: 'Analisar o cabeçalho de um e-mail recusado/enviado ao Spam',
+        tipo: 'olho',
+        resultado:
+          'O cabeçalho Authentication-Results acusa SPF: FAIL e DKIM: NONE para o IP 203.0.113.50.'
+      }
+    ],
+    pergunta: 'O que faltou configurar na troca do servidor de e-mail e qual é a solução?',
+    opcoes: [
+      {
+        id: 'a',
+        texto: 'Voltar o registro MX para o servidor antigo, pois o MX controla quem pode enviar e-mails.',
+        correta: false,
+        feedback:
+          'O registro MX indica onde entregar os e-mails recebidos pelo domínio, não quem está autorizado a enviar. Quem valida o envio são os registros SPF e DKIM.'
+      },
+      {
+        id: 'b',
+        texto: 'Atualizar o registro TXT de SPF no DNS para incluir o IP do novo servidor (203.0.113.50) e publicar a chave pública DKIM do servidor novo.',
+        correta: true,
+        feedback:
+          'Perfeito! O registro SPF diz ao mundo quais servidores podem enviar e-mails em nome de empresa.com.br, e o DKIM assina criptograficamente cada mensagem. Atualizando o SPF com o novo IP e publicando o DKIM no DNS, a autenticação volta a passar e os orçamentos saem do Spam.'
+      },
+      {
+        id: 'c',
+        texto: 'Reinstalar o programa de e-mail nos computadores da diretoria porque o envio está corrompido.',
+        correta: false,
+        feedback:
+          'O problema acontece no nível do domínio e do DNS externo (SPF: FAIL / DKIM: NONE), não nos computadores individuais dos usuários.'
+      },
+      {
+        id: 'd',
+        texto: 'Trocar o DNS interno do roteador da empresa para 8.8.8.8.',
+        correta: false,
+        feedback:
+          'O DNS do roteador local só afeta as consultas feitas de dentro do escritório. O que os clientes consultam para validar nossos e-mails é a zona DNS pública do domínio empresa.com.br.'
+      }
+    ],
+    aulas: [
+      ['ad-servicos', 'Virtualização, SSH e E-mail corporativo'],
+      ['infra-enderecos', 'IP, DHCP, Gateway, DNS e Proxy']
+    ]
   }
 ];

@@ -1,0 +1,476 @@
+/* Mini-desafio interativo de crimpagem T568A + Testador de Cabo RJ45 */
+.cs-wrap{
+  margin:28px 0 36px;
+  background:var(--branco);
+  border:2px solid var(--tinta);
+  border-radius:12px;
+  box-shadow:8px 8px 0 var(--roxo);
+  overflow:hidden;
+}
+
+.cs-topo{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:12px 18px;
+  background:#23263a;
+  color:#fffdf8;
+  border-bottom:2px solid var(--tinta);
+}
+.cs-topo-tit{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.cs-badge{
+  font:600 11px var(--mono);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--amarelo);
+  color:var(--tinta);
+}
+.cs-topo h3{
+  margin:0;
+  font-size:17px;
+  color:#fffdf8;
+}
+.cs-sub{
+  font:500 12px var(--mono);
+  color:#c9ccd3;
+}
+
+.cs-corpo{
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);
+  gap:20px;
+  padding:20px;
+  align-items:start;
+}
+@media (max-width:860px){
+  .cs-corpo{grid-template-columns:1fr}
+}
+
+.cs-dica-topo{
+  margin:0 0 14px;
+  font-size:14.5px;
+  color:var(--tinta-2);
+}
+.cs-dica-topo strong{color:var(--tinta)}
+
+/* Conector RJ45 (trava para baixo) */
+.cs-palco{
+  background:var(--papel);
+  border:1.5px solid var(--borda);
+  border-radius:10px;
+  padding:16px 12px 14px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.cs-orientacao{
+  font:600 11px var(--mono);
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  color:var(--tinta-2);
+  margin-bottom:10px;
+  text-align:center;
+}
+
+.cs-rj45{
+  position:relative;
+  width:100%;
+  max-width:520px;
+  background:linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(236,242,248,.85) 55%, rgba(220,228,238,.88) 100%);
+  border:2px solid var(--tinta);
+  border-radius:10px 10px 16px 16px;
+  padding:10px 10px 16px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.9), 0 4px 0 rgba(35,38,58,.12);
+}
+
+/* Barra superior com os 8 contatos dourados */
+.cs-contatos{
+  display:grid;
+  grid-template-columns:repeat(8, minmax(0,1fr));
+  gap:6px;
+  padding:0 4px 8px;
+  border-bottom:1.5px dashed rgba(35,38,58,.25);
+}
+.cs-pino-topo{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+.cs-pino-num{
+  font:700 12px var(--mono);
+  color:var(--tinta);
+}
+.cs-ouro{
+  width:100%;
+  max-width:26px;
+  height:18px;
+  border-radius:3px 3px 2px 2px;
+  background:linear-gradient(180deg, #f7d358 0%, #d4a017 55%, #b3800a 100%);
+  border:1.2px solid #7c5806;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+}
+
+/* Grade dos 8 canais de fios */
+.cs-canais{
+  display:grid;
+  grid-template-columns:repeat(8, minmax(0,1fr));
+  gap:6px;
+  padding:10px 4px 6px;
+}
+.cs-slot{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+}
+
+.cs-fio-btn{
+  appearance:none;
+  position:relative;
+  width:100%;
+  min-height:112px;
+  padding:4px 2px;
+  border:2px solid var(--tinta);
+  border-radius:8px;
+  background:#fff;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  transition:transform .12s, box-shadow .12s, border-color .12s;
+}
+.cs-fio-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 4px 0 rgba(35,38,58,.2);
+}
+.cs-fio-btn[aria-pressed="true"]{
+  border-color:var(--roxo);
+  box-shadow:0 0 0 3px rgba(87,83,201,.32), 0 4px 0 var(--roxo);
+  transform:translateY(-4px);
+}
+.cs-fio-btn.ok{
+  border-color:var(--verde);
+  box-shadow:0 0 0 2px rgba(63,155,90,.28);
+}
+.cs-fio-btn.erro{
+  border-color:var(--vermelho);
+  box-shadow:0 0 0 2px rgba(200,66,58,.32);
+}
+
+/* Corpo do fio colorido (listrado ou solido) */
+.cs-fio-cor{
+  width:18px;
+  height:74px;
+  border-radius:999px;
+  border:1.5px solid #23263a;
+  box-shadow:inset -3px 0 0 rgba(0,0,0,.14), inset 2px 0 0 rgba(255,255,255,.3);
+}
+.cs-fio-sigla{
+  margin-top:5px;
+  font:700 10px var(--mono);
+  color:var(--tinta);
+  letter-spacing:-.02em;
+  text-align:center;
+  line-height:1.1;
+}
+
+/* Cores reais dos 8 fios UTP */
+.cor-bv{background:repeating-linear-gradient(-45deg, #ffffff 0 5px, #2f9e44 5px 10px)}
+.cor-v{background:#2f9e44}
+.cor-bl{background:repeating-linear-gradient(-45deg, #ffffff 0 5px, #f0761e 5px 10px)}
+.cor-a{background:#2563eb}
+.cor-ba{background:repeating-linear-gradient(-45deg, #ffffff 0 5px, #2563eb 5px 10px)}
+.cor-l{background:#f0761e}
+.cor-bm{background:repeating-linear-gradient(-45deg, #ffffff 0 5px, #7b4b2a 5px 10px)}
+.cor-m{background:#7b4b2a}
+
+/* Setas esquerda / direita abaixo de cada fio */
+.cs-setas{
+  display:flex;
+  gap:3px;
+  width:100%;
+  justify-content:center;
+}
+.cs-seta{
+  appearance:none;
+  width:24px;
+  height:24px;
+  padding:0;
+  border:1.2px solid var(--borda);
+  border-radius:5px;
+  background:var(--branco);
+  color:var(--tinta);
+  font:700 12px/1 var(--mono);
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+}
+.cs-seta:hover:not(:disabled){
+  border-color:var(--tinta);
+  background:var(--amarelo);
+}
+.cs-seta:disabled{
+  opacity:.35;
+  cursor:not-allowed;
+}
+
+/* Trava de pressao da capa azul do cabo UTP */
+.cs-capa-area{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin-top:4px;
+}
+.cs-trava-cabo{
+  width:56%;
+  height:12px;
+  border:1.5px solid rgba(35,38,58,.45);
+  border-radius:3px;
+  background:repeating-linear-gradient(90deg, rgba(35,38,58,.1) 0 4px, transparent 4px 8px);
+}
+.cs-cabo-capa{
+  width:38%;
+  min-width:120px;
+  height:28px;
+  margin-top:-2px;
+  background:linear-gradient(90deg, #2d5f9a 0%, #3d7bc2 45%, #244f82 100%);
+  border:2px solid var(--tinta);
+  border-top:0;
+  border-radius:0 0 10px 10px;
+  color:#eef5ff;
+  font:600 10px/26px var(--mono);
+  text-align:center;
+  letter-spacing:.03em;
+}
+.cs-trava-aviso{
+  margin-top:8px;
+  font:500 11.5px var(--mono);
+  color:var(--tinta-2);
+}
+
+.cs-sel-status{
+  margin:10px 0 0;
+  min-height:1.4em;
+  font:500 13px var(--mono);
+  color:var(--roxo);
+  text-align:center;
+}
+
+/* Acoes */
+.cs-acoes{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:14px;
+}
+.cs-acoes .bt{
+  min-height:40px;
+  padding:8px 14px;
+  font-size:14px;
+}
+
+/* Cola T568A */
+.cs-cola{
+  margin-top:14px;
+  padding:12px 14px;
+  background:#fff8dc;
+  border:1.5px solid var(--tinta);
+  border-radius:10px;
+}
+.cs-cola-tit{
+  font:700 12px var(--mono);
+  text-transform:uppercase;
+  color:var(--tinta);
+  margin:0 0 8px;
+}
+.cs-cola-lista{
+  list-style:none;
+  padding:0;
+  margin:0;
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0,1fr));
+  gap:6px;
+}
+@media (max-width:540px){
+  .cs-cola-lista{grid-template-columns:repeat(2, minmax(0,1fr))}
+}
+.cs-cola-lista li{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 7px;
+  background:var(--branco);
+  border:1px solid var(--borda);
+  border-radius:6px;
+  font-size:12.5px;
+}
+.cs-cola-dot{
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  border:1.3px solid var(--tinta);
+  flex:none;
+}
+.cs-cola-dica{
+  margin:8px 0 0;
+  font-size:13px;
+  color:var(--tinta-2);
+}
+
+/* Testador de Cabo RJ45 */
+.cs-testador{
+  background:#23263a;
+  color:#f6f1e6;
+  border:2px solid var(--tinta);
+  border-radius:12px;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.cs-test-topo{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  border-bottom:1px solid rgba(255,255,255,.15);
+  padding-bottom:10px;
+}
+.cs-test-topo strong{
+  font:700 13px var(--mono);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.cs-test-estado{
+  font:600 11px var(--mono);
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  color:#e2e5ef;
+}
+.cs-test-estado.ok{background:#3f9b5a; color:#fff}
+.cs-test-estado.erro{background:#c8423a; color:#fff}
+.cs-test-estado.rodando{background:var(--amarelo); color:var(--tinta)}
+
+.cs-test-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.cs-test-col{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:8px;
+  padding:10px 12px;
+}
+.cs-test-col h4{
+  margin:0 0 8px;
+  font:700 11px var(--mono);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:#c9ccd3;
+  text-align:center;
+}
+.aula .cs-leds,
+.cs-leds{
+  list-style:none;
+  padding:0;
+  margin:0;
+  display:grid;
+  gap:6px;
+}
+.aula .cs-leds li,
+.cs-leds li{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font:600 12px var(--mono);
+  color:#d8dbe4;
+  padding:2px 4px;
+  margin:0;
+  white-space:nowrap;
+  border-radius:4px;
+}
+.cs-leds li.ativo{
+  background:rgba(245,200,75,.16);
+  color:#fff;
+}
+.cs-led-bol{
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:#3b3f56;
+  border:1.5px solid #141624;
+  transition:background .12s, box-shadow .12s;
+  flex:none;
+}
+.cs-led-bol.aceso-ok{
+  background:#4ade80;
+  box-shadow:0 0 8px #4ade80;
+}
+.cs-led-bol.aceso-erro{
+  background:#f87171;
+  box-shadow:0 0 8px #f87171;
+}
+.cs-led-bol.aceso-pulso{
+  background:var(--amarelo);
+  box-shadow:0 0 8px var(--amarelo);
+}
+.cs-led-nota{
+  font:500 10.5px var(--mono);
+  color:#9da3b4;
+  min-width:2.6em;
+  text-align:right;
+}
+.cs-leds li.erro .cs-led-nota{color:#fca5a5}
+.cs-leds li.ok .cs-led-nota{color:#86efac}
+
+/* Diagnostico do teste */
+.cs-diag{
+  background:var(--branco);
+  color:var(--tinta);
+  border-radius:8px;
+  padding:12px 14px;
+  font-size:14px;
+  line-height:1.45;
+  border-left:4px solid var(--roxo);
+}
+.cs-diag.ok{
+  background:#d6efd9;
+  border-left-color:var(--verde);
+}
+.cs-diag.erro{
+  background:#fce4e1;
+  border-left-color:var(--vermelho);
+}
+.cs-diag p{margin:0}
+.cs-diag p + p{margin-top:6px}
+.cs-diag ul{
+  margin:8px 0 0;
+  padding-left:1.2em;
+}
+.cs-diag li{
+  margin:4px 0;
+  font-size:13.5px;
+}
+
+@media (max-width:520px){
+  .cs-canais{gap:3px}
+  .cs-contatos{gap:3px}
+  .cs-fio-btn{min-height:94px}
+  .cs-fio-cor{width:14px; height:58px}
+  .cs-fio-sigla{font-size:9px}
+  .cs-seta{width:20px; height:22px; font-size:11px}
+}

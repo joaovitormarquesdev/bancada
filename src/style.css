@@ -549,6 +549,15 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 #rack-builder{border-top:1px solid var(--linha); background:var(--branco)}
 @media (max-width:700px){ .rack-palco .lab-cena{height:380px} }
 
+/* cartão Continuar de onde parei */
+.continuar-host{margin:0 0 26px}
+.continuar-card{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 20px; padding:16px 20px; background:var(--branco); border:1.5px solid var(--tinta); border-radius:12px; box-shadow:5px 5px 0 var(--amarelo)}
+.continuar-info{display:grid; gap:3px; min-width:0}
+.continuar-tag{font:600 11.5px var(--mono); text-transform:uppercase; color:var(--roxo)}
+.continuar-tit{font:700 18px var(--texto); color:var(--tinta)}
+.continuar-prog{font:500 13px var(--mono); color:var(--tinta-2)}
+.continuar-acoes{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+
 /* apoie */
 .apoio-acoes{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:20px 0 8px}
 .apoio-aviso{font:500 14px var(--mono); color:var(--verde)}

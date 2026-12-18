@@ -38,6 +38,7 @@ git config --global user.email "seuemail@exemplo.com"</pre>
 
     <section data-aba="Os 6 comandos do dia a dia"><div class="txt">
       <h2>Os 6 comandos que resolvem 95% da rotina</h2>
+      <figure data-il="gitFluxo"></figure>
       <p>O Git tem dezenas de comandos avançados, mas no dia a dia de suporte, redes, scripts e primeiros projetos você vai usar quase sempre estes seis:</p>
 
       <dl class="variacoes">
@@ -73,7 +74,7 @@ git commit -m "Corrige caminho da pasta PRINTERS no script de spooler"
 
 # 4. Enviar o save para a nuvem (GitHub)
 git push</pre>
-      <p>Repare na ordem natural: <strong>altera o arquivo, confere com status, prepara com add, salva com commit e sobe com push</strong>. Depois de fazer isso duas ou três vezes, vira automático.</p>
+      <div class="destaque"><strong>O combo que resolve 90% do seu dia no Git</strong><code>git status</code> para ver o que mudou, <code>git add .</code> para preparar, <code>git commit -m "resumo"</code> para salvar e <code>git push</code> para enviar.</div>
     </div></section>
 
     <section data-aba="Baixar scripts, .gitignore e cuidados"><div class="txt">
@@ -140,6 +141,8 @@ senhas-locais.txt</pre>
       <p><strong>Phishing</strong> (pronuncia-se "físhin", vindo de pescaria em inglês) é quando um golpista joga uma isca convincente por e-mail, WhatsApp, SMS ou telefone fingindo ser um banco, a Microsoft, os Correios, o RH ou até o diretor da empresa. O objetivo é fazer você digitar sua senha numa página falsa ou abrir um arquivo infectado.</p>
       <p>Você não precisa ser paranoico, basta criar o hábito de bater o olho em quatro sinais clássicos de alerta antes de clicar em qualquer coisa:</p>
 
+      <figure data-il="phishingOlho"></figure>
+
       <table class="tabela">
         <thead>
           <tr>
@@ -187,6 +190,8 @@ senhas-locais.txt</pre>
       <h2>O que é Ransomware e por que ele assusta tanto a TI</h2>
       <p><strong>Ransomware</strong> é um tipo de malware sequestrador. Quando ele entra em um computador (geralmente por um anexo de phishing, programa pirata ou uma porta RDP 3389 aberta na internet), ele começa a criptografar todos os documentos, fotos, planilhas e bancos de dados, trocando a extensão dos arquivos e deixando um bilhete pedindo resgate em criptomoeda.</p>
       <p>O detalhe mais perigoso dentro de uma empresa: o ransomware não fica preso só no disco <code>C:\</code> daquele PC. Ele procura imediatamente todas as <strong>pastas de rede SMB mapeadas</strong> (como <code>F:\Financeiro</code> ou <code>P:\Publica</code>) onde aquele usuário tem permissão de escrita e começa a criptografar os arquivos do servidor inteiro em minutos.</p>
+
+      <div class="destaque"><strong>Primeira ação em suspeita de ransomware</strong>Desconecte o cabo de rede e desligue o Wi-Fi da máquina na mesma hora. Quanto mais rápido ela sair da rede, menor a chance de criptografar as pastas compartilhadas da empresa.</div>
 
       <h2>Checklist dos primeiros 5 minutos em caso de suspeita</h2>
       <p>Alguém clicou num anexo suspeito, apareceu uma tela estranha ou os arquivos começaram a mudar de nome sozinhos? Agir rápido e na ordem certa faz a diferença entre perder um PC ou parar a empresa inteira:</p>

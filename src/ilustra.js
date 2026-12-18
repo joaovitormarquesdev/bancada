@@ -672,6 +672,122 @@ export const FIG = {
       o += t(300, 198, 'Confira no CMD: nslookup -type=mx dominio.com.br e -type=txt dominio.com.br', 'm', 'middle');
       return svg(600, 212, o);
     } },
+  spoolerFila: { legenda: 'Fila do Spooler de Impressão do Windows: quando um documento corrompido trava em Excluindo, parar o serviço, apagar os arquivos da pasta PRINTERS e iniciar novamente destrava a fila.',
+    svg: () => {
+      let o = t(300, 18, 'SPOOLER DE IMPRESSÃO: FILA TRAVADA VS DESTRAVADA', 'm', 'middle');
+      o += corpo(14, 32, 186, 150, '#fdecea', 8) + t(107, 50, '1. Fila travada', 'b2', 'middle');
+      o += r(24, 58, 166, 34, '#fff3c9', 4, 1.4).replace(`stroke="${INK}"`, `stroke="${VERM}"`);
+      o += t(107, 72, 'doc_corrompido.pdf', 'mini', 'middle');
+      o += r(60, 76, 94, 13, VERM, 3, 0) + t(107, 86, '[EXCLUINDO]', 'mini claro', 'middle');
+      o += r(24, 98, 166, 20, B, 4, 1.1) + t(34, 111, 'relatorio.docx', 'mini') + t(182, 111, 'na fila', 'mini', 'end');
+      o += r(24, 122, 166, 20, B, 4, 1.1) + t(34, 135, 'nota.pdf', 'mini') + t(182, 135, 'na fila', 'mini', 'end');
+      o += r(24, 146, 166, 20, B, 4, 1.1) + t(34, 159, 'contrato.pdf', 'mini') + t(182, 159, 'na fila', 'mini', 'end');
+      o += seta(202, 107, 220, 107, 0);
+      o += corpo(222, 32, 198, 150, '#23263a', 8) + t(321, 50, '2. Limpeza no CMD Admin', 'b', 'middle');
+      o += r(234, 60, 174, 26, '#323750', 4, 1) + t(321, 77, 'net stop spooler', 'mini claro', 'middle');
+      o += p('M321 88 v8 m-3 -3 l3 3 l3 -3', 'none', AM, 1.6);
+      o += r(234, 98, 174, 34, '#323750', 4, 1) + t(321, 112, 'Apagar arquivos em:', 'mini claro', 'middle') + t(321, 126, 'System32\\spool\\PRINTERS', 'mini claro', 'middle');
+      o += p('M321 134 v8 m-3 -3 l3 3 l3 -3', 'none', AM, 1.6);
+      o += r(234, 144, 174, 26, '#323750', 4, 1) + t(321, 161, 'net start spooler', 'mini claro', 'middle');
+      o += seta(422, 107, 440, 107, 0);
+      o += corpo(442, 32, 144, 150, '#e7f5ea', 8) + t(514, 50, '3. Fila livre!', 'b2', 'middle');
+      o += c(514, 74, 13, B, 1.6) + ok(514, 74);
+      o += r(494, 98, 40, 14, B, 2, 1.4) + r(482, 110, 64, 26, '#eceae4', 4, 1.6) + c(536, 118, 2.5, VERDE, 1);
+      o += r(494, 128, 40, 18, B, 2, 1.4) + l(500, 134, 528, 134, INK, 1.2) + l(500, 140, 522, 140, INK, 1.2);
+      o += t(514, 162, 'Imprimindo normal', 'mini', 'middle') + t(514, 174, 'sem travamentos', 'mini', 'middle');
+      o += r(26, 192, 548, 22, '#f8f4ea', 11, 1.4) + t(300, 206, 'Dica: em rede de empresa, troque porta WSD por porta TCP/IP fixa para evitar Offline.', 'm', 'middle');
+      return svg(600, 224, o);
+    } },
+  phishingOlho: { legenda: 'Anatomia de um e-mail de phishing: 4 sinais para bater o olho em 5 segundos antes de clicar em qualquer botão ou abrir anexos.',
+    svg: () => {
+      let o = t(300, 18, 'PHISHING: 4 SINAIS PARA BATER O OLHO EM 5 SEGUNDOS', 'm', 'middle');
+      o += corpo(14, 30, 328, 196, B, 8);
+      o += r(14, 30, 328, 22, '#23263a', 8, 1.6) + c(26, 41, 3, VERM, 0) + c(36, 41, 3, AM, 0) + c(46, 41, 3, VERDE, 0);
+      o += t(186, 44, 'Caixa de Entrada · Novo e-mail', 'mini claro', 'middle');
+      o += r(24, 60, 308, 24, '#fdecea', 4, 1.2) + t(32, 75, 'De: suporte@banc0-seguro.com', 'mini');
+      o += r(24, 90, 308, 24, '#fff3c9', 4, 1.2) + t(32, 105, 'Assunto: URGENTE! Sua conta será bloqueada em 1h', 'mini');
+      o += t(32, 130, 'Detectamos acesso suspeito. Confirme seus dados:', 'mini');
+      o += r(24, 138, 144, 24, VERM, 5, 1.4) + t(96, 154, 'Atualizar senha agora', 'mini claro', 'middle');
+      o += l(168, 150, 176, 150, AM, 1.8) + r(176, 138, 156, 24, '#23263a', 4, 1.2) + t(254, 154, 'http://185.x.x.x/login-falso', 'mini claro', 'middle');
+      o += r(24, 174, 308, 24, '#efedfb', 4, 1.2) + t(32, 189, 'Anexo: fatura_pendente.zip', 'mini') + t(324, 189, '(compactado)', 'mini', 'end');
+      o += t(32, 215, 'Passe o mouse no link sem clicar e confira o remetente.', 'mini');
+      o += seta(344, 72, 374, 68, 0) + corpo(376, 50, 210, 36, '#fdecea', 6) + t(386, 66, '1. Domínio parecido / falso', 'b2') + t(386, 79, 'zero no lugar do "o" (banc0)', 'mini');
+      o += seta(344, 102, 374, 112, 0) + corpo(376, 94, 210, 36, '#fff3c9', 6) + t(386, 110, '2. Pressa exagerada', 'b2') + t(386, 123, 'ameaça de bloqueio em 1 hora', 'mini');
+      o += seta(344, 150, 374, 156, 0) + corpo(376, 138, 210, 36, '#fdecea', 6) + t(386, 154, '3. Link real diferente', 'b2') + t(386, 167, 'aponta para IP ou site falso', 'mini');
+      o += seta(344, 186, 374, 200, 0) + corpo(376, 182, 210, 36, '#efedfb', 6) + t(386, 198, '4. Anexo suspeito', 'b2') + t(386, 211, '.zip, .exe ou .html inesperado', 'mini');
+      return svg(600, 238, o);
+    } },
+  gitFluxo: { legenda: 'Fluxo básico do Git e GitHub: da pasta no seu PC para a área de preparo (git add), depois para o histórico local (git commit) e enfim para a nuvem (git push e git pull).',
+    svg: () => {
+      let o = t(300, 18, 'FLUXO DO GIT E GITHUB: DO SEU PC PARA A NUVEM', 'm', 'middle');
+      o += corpo(10, 50, 104, 80, B, 8) + t(62, 76, 'Sua pasta', 'b2', 'middle') + t(62, 92, '(arquivos)', 'mini', 'middle') + t(62, 110, 'editando código', 'mini', 'middle');
+      o += seta(116, 90, 168, 90, 0) + t(142, 80, 'git add .', 'mini', 'middle');
+      o += corpo(170, 50, 112, 80, '#efedfb', 8) + t(226, 76, 'Área de preparo', 'b2', 'middle') + t(226, 92, '(Staging)', 'mini', 'middle') + t(226, 110, 'pronto p/ salvar', 'mini', 'middle');
+      o += seta(284, 90, 338, 90, 0) + t(311, 80, 'git commit', 'mini', 'middle');
+      o += corpo(340, 50, 106, 80, '#e7f5ea', 8) + t(393, 76, 'Histórico local', 'b2', 'middle') + t(393, 92, '(Save)', 'mini', 'middle') + t(393, 110, 'versão gravada', 'mini', 'middle');
+      o += seta(448, 78, 498, 78, 0) + t(473, 68, 'git push', 'mini', 'middle');
+      o += seta(498, 106, 448, 106, 0) + t(473, 122, 'git pull', 'mini', 'middle');
+      o += corpo(500, 50, 90, 80, '#23263a', 8) + t(545, 78, 'GitHub', 'b', 'middle') + t(545, 94, '(Nuvem)', 'mini claro', 'middle') + t(545, 112, 'repositório', 'mini claro', 'middle');
+      o += r(40, 148, 520, 28, '#fdecea', 6, 1.4) + xis(60, 162, 5) + t(76, 166, 'Nunca suba senhas ou .env: liste tudo no .gitignore', 'm');
+      return svg(600, 188, o);
+    } },
+  ventoyBoot: { legenda: 'Comparação entre pendrive comum (Rufus) e pendrive com Ventoy: no Ventoy você copia vários arquivos ISO direto na pasta e escolhe qual iniciar no menu de boot.',
+    svg: () => {
+      let o = t(300, 18, 'PENDRIVE COMUM (RUFUS) VS PENDRIVE VENTOY', 'm', 'middle');
+      o += corpo(14, 32, 266, 168, '#fdecea', 8) + t(147, 52, 'Pendrive comum (Rufus)', 'b2', 'middle');
+      o += r(34, 70, 20, 18, '#c9ccd3', 2, 1.4) + r(38, 74, 4, 4, INK, 0, 0) + r(38, 81, 4, 4, INK, 0, 0);
+      o += r(54, 65, 70, 28, '#3a3f4a', 4, 1.6) + t(89, 82, '16 GB', 'mini claro', 'middle');
+      o += seta(128, 79, 156, 79, 0);
+      o += r(158, 65, 108, 28, B, 4, 1.4) + t(212, 82, 'Windows_11.iso', 'mini', 'middle');
+      o += r(26, 108, 242, 42, B, 6, 1.2) + t(147, 125, '1 pendrive = só 1 ISO por vez', 'b2', 'middle') + t(147, 141, 'Precisa apagar tudo para trocar de sistema', 'mini', 'middle');
+      o += xis(44, 174, 5) + t(58, 178, 'Regrava o pendrive inteiro a cada troca', 'mini');
+      o += corpo(298, 32, 288, 168, '#e7f5ea', 8) + t(442, 52, 'Pendrive Ventoy', 'b2', 'middle');
+      o += r(310, 88, 18, 18, '#c9ccd3', 2, 1.4) + r(314, 92, 4, 4, INK, 0, 0) + r(314, 99, 4, 4, INK, 0, 0);
+      o += r(328, 83, 56, 28, '#5753c9', 4, 1.6) + t(356, 100, 'Ventoy', 'mini claro', 'middle');
+      o += seta(386, 97, 412, 97, 0);
+      o += r(414, 62, 158, 86, '#23263a', 6, 1.4) + t(493, 76, 'MENU BOOTÁVEL', 'mini claro', 'middle');
+      o += r(422, 82, 142, 18, '#5753c9', 3, 0) + t(430, 94, '> Windows_11.iso', 'mini claro');
+      o += r(422, 103, 142, 18, '#323750', 3, 0) + t(430, 115, '  linuxmint-22.iso', 'mini claro');
+      o += r(422, 124, 142, 18, '#323750', 3, 0) + t(430, 136, '  memtest86.iso', 'mini claro');
+      o += ok(322, 174) + t(338, 172, '1 pendrive = vários sistemas', 'b2') + t(338, 186, 'Só copiar e colar os arquivos ISO', 'mini');
+      return svg(600, 214, o);
+    } },
+  backup321: { legenda: 'Regra 3-2-1 de backup: 3 cópias dos dados, em 2 mídias diferentes, com pelo menos 1 cópia fora do local para proteger contra roubo, incêndio e ransomware.',
+    svg: () => {
+      let o = t(300, 18, 'REGRA 3-2-1 DE BACKUP: PROTEÇÃO REAL CONTRA PERDA DE DADOS', 'm', 'middle');
+      o += corpo(18, 34, 178, 136, '#efedfb', 8) + r(77, 44, 60, 26, '#5753c9', 6, 1.4) + t(107, 61, '3', 'b', 'middle');
+      o += t(107, 88, '3 CÓPIAS', 'b2', 'middle');
+      o += r(28, 98, 158, 60, B, 6, 1.2) + t(107, 116, '1 original no PC', 'mini', 'middle') + t(107, 131, '+ 2 cópias de segurança', 'mini', 'middle') + t(107, 147, 'Nunca dependa de 1 cópia', 'mini', 'middle');
+      o += corpo(211, 34, 178, 136, '#fff3c9', 8) + r(270, 44, 60, 26, LAR, 6, 1.4) + t(300, 61, '2', 'b', 'middle');
+      o += t(300, 88, '2 MÍDIAS DIFERENTES', 'b2', 'middle');
+      o += r(221, 98, 158, 60, B, 6, 1.2) + t(300, 116, 'SSD do PC + HD externo', 'mini', 'middle') + t(300, 131, 'ou servidor NAS', 'mini', 'middle') + t(300, 147, 'Nunca só na mesma partição', 'mini', 'middle');
+      o += corpo(404, 34, 178, 136, '#e7f5ea', 8) + r(463, 44, 60, 26, VERDE, 6, 1.4) + t(493, 61, '1', 'b', 'middle');
+      o += t(493, 88, '1 FORA DO LOCAL', 'b2', 'middle');
+      o += r(414, 98, 158, 60, B, 6, 1.2) + t(493, 116, 'Nuvem ou disco em', 'mini', 'middle') + t(493, 131, 'outro prédio / casa', 'mini', 'middle') + t(493, 147, 'Protege de roubo e incêndio', 'mini', 'middle');
+      o += r(18, 180, 564, 24, '#23263a', 6, 1.2) + t(300, 195, 'Protege contra roubo, incêndio e ransomware · Um backup só vale depois de testar a restauração', 'mini claro', 'middle');
+      return svg(600, 214, o);
+    } },
+  montagemPcMapa: { legenda: 'Mapa dos 5 conectores que mais geram dúvida ao montar um PC: 8 pinos EPS da CPU, 24 pinos ATX da placa, memória RAM em Dual-Channel (A2 + B2), SSD M.2 NVMe e Painel Frontal (Power SW).',
+    svg: () => {
+      let o = t(300, 18, 'MAPA DA PLACA-MÃE: OS 5 CONECTORES QUE MAIS GERAM DÚVIDA', 'm', 'middle');
+      o += placa(185, 34, 230, 220, 5);
+      o += furo(193, 42, 3.5) + furo(407, 42, 3.5) + furo(193, 246, 3.5) + furo(407, 246, 3.5);
+      o += r(204, 44, 34, 16, AM, 2, 1.6) + l(204, 52, 238, 52, INK, 1) + l(213, 44, 213, 60, INK, 1) + l(221, 44, 221, 60, INK, 1) + l(230, 44, 230, 60, INK, 1);
+      o += r(244, 68, 62, 62, '#c9ccd3', 4, 1.6) + r(254, 78, 42, 42, '#9aa0aa', 2, 1.2) + t(275, 102, 'CPU', 'b2', 'middle');
+      o += r(322, 56, 7, 86, '#3a3f4a', 1, 1.2) + r(333, 56, 7, 86, VERDE, 1, 1.4) + r(344, 56, 7, 86, '#3a3f4a', 1, 1.2) + r(355, 56, 7, 86, VERDE, 1, 1.4);
+      o += t(336, 152, 'A2', 'mini claro', 'middle') + t(358, 152, 'B2', 'mini claro', 'middle');
+      o += r(394, 88, 14, 66, LAR, 2, 1.6) + l(401, 88, 401, 154, INK, 1);
+      o += r(228, 158, 98, 22, '#23263a', 3, 1.4) + r(228, 158, 10, 22, OURO, 1, 1) + parafuso(320, 169, 4) + t(278, 172, 'M.2 NVMe', 'mini claro', 'middle');
+      o += r(206, 194, 138, 12, '#3a3f4a', 2, 1.2) + t(275, 218, 'Slot PCIe x16 (GPU)', 'mini claro', 'middle');
+      o += r(356, 226, 46, 18, '#5753c9', 2, 1.4);
+      for (let i = 0; i < 4; i++) o += c(364 + i * 10, 232, 1.5, OURO, 0) + c(364 + i * 10, 238, 1.5, OURO, 0);
+      o += corpo(12, 36, 148, 42, '#fff3c9', 6) + t(86, 53, '8 pinos EPS (CPU)', 'b2', 'middle') + t(86, 68, 'canto superior esquerdo', 'mini', 'middle') + seta(162, 54, 200, 52, -4);
+      o += corpo(12, 148, 148, 42, '#efedfb', 6) + t(86, 165, 'SSD M.2 NVMe', 'b2', 'middle') + t(86, 180, 'encaixe 30° + parafusinho', 'mini', 'middle') + seta(162, 169, 225, 169, 0);
+      o += corpo(440, 36, 148, 44, '#e7f5ea', 6) + t(514, 53, 'RAM Dual-Channel', 'b2', 'middle') + t(514, 68, 'slots A2 + B2 (alternados)', 'mini', 'middle') + seta(438, 62, 366, 72, -6);
+      o += corpo(440, 102, 148, 44, '#fff3c9', 6) + t(514, 119, '24 pinos ATX (Placa)', 'b2', 'middle') + t(514, 134, 'borda direita, até travar', 'mini', 'middle') + seta(438, 124, 411, 122, 0);
+      o += corpo(440, 204, 148, 48, '#efedfb', 6) + t(514, 221, 'Painel Frontal', 'b2', 'middle') + t(514, 235, 'Power SW · Reset · LEDs', 'mini', 'middle') + t(514, 246, 'canto inferior direito', 'mini', 'middle') + seta(438, 230, 405, 235, 4);
+      return svg(600, 266, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

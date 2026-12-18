@@ -5,19 +5,21 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Impressoras de rede e Spooler</h1>
-    <p class="lead">Se existe um chamado que aparece em praticamente toda empresa, toda semana, é "a impressora sumiu" ou "mandei imprimir e não saiu nada". Entender como o Windows conversa com a impressora, por que a porta WSD dá tanta dor de cabeça e como destravar o Spooler resolve 90% desses problemas em minutos.</p>
+    <p class="lead">Em praticamente toda empresa, toda semana cai o mesmo chamado: "a impressora sumiu" ou "mandei imprimir e não saiu nada". Entender por que a porta WSD falha e como destravar o Spooler resolve 90% desses casos em poucos minutos.</p>
   </div>
 
   <div class="abas-host" data-abas>
     <section data-aba="Por que ela some (WSD vs IP fixo)"><div class="txt">
       <h2>O pesadelo da impressora "Offline" toda segunda-feira</h2>
-      <p>Você instala a impressora na sexta-feira, imprime a página de teste linda e maravilhosa, e vai embora tranquilo. Na segunda-feira de manhã, o setor inteiro liga dizendo que a impressora está marcando <strong>Offline</strong>. Ninguém mexeu em cabo, ninguém desinstalou nada. O que aconteceu?</p>
+      <p>Você instala a impressora na sexta, a página de teste sai perfeita e você vai embora tranquilo. Na segunda de manhã, o setor inteiro liga: a impressora aparece como <strong>Offline</strong>. Ninguém mexeu em cabo nem desinstalou nada. O que houve?</p>
       <p>Quase sempre existem dois culpados trabalhando juntos: o <strong>IP da impressora mudou</strong> (porque ficou no automático depois de uma queda de luz ou reinício do roteador) ou o Windows instalou a impressora usando uma <strong>porta WSD</strong> em vez de uma porta TCP/IP tradicional.</p>
 
       <h2>Porta WSD vs Standard TCP/IP Port</h2>
       <p>Quando você clica em "Adicionar impressora" no Windows e escolhe o equipamento que apareceu sozinho na lista, o Windows quase sempre cria uma porta <strong>WSD</strong> (Web Services for Devices). A ideia da Microsoft era facilitar o uso em casa: o Windows tenta descobrir a impressora sozinho na rede e acompanhar o endereço dela automaticamente.</p>
       <p>O problema é que, em redes de empresa, o WSD vive perdendo o rastro. Basta a impressora entrar em modo de economia de energia, trocar de IP ou ficar em outra sub-rede para o Windows perder o contato e travar o status em "Offline" para sempre.</p>
       <p>O jeito profissional de instalar impressora em empresa é usar a <strong>Standard TCP/IP Port</strong> apontando direto para um <strong>IP fixo</strong> (ou uma reserva de DHCP pelo endereço MAC, como vimos na aula de <a href="#infra-enderecos">IP, DHCP, Gateway, DNS e Proxy</a>). Você pode inclusive treinar esse diagnóstico na prática no chamado <strong>#1043</strong> da página de <a href="#pratica">Prática</a>.</p>
+
+      <div class="destaque"><strong>Regra de ouro em empresa</strong>Impressora de escritório nunca deve ficar em porta WSD nem em IP automático. Sempre fixe o IP no roteador/DHCP e instale via Standard TCP/IP Port.</div>
 
       <table class="tabela">
         <thead>
@@ -43,6 +45,9 @@
       <h2>A fila de comandas na cozinha do restaurante</h2>
       <p>Quando você aperta <code>Ctrl + P</code> num PDF de 80 páginas, o Word ou o navegador não fica travado esperando cada folha sair da bandeja. Ele entrega o arquivo para um serviço interno do Windows chamado <strong>Spooler de Impressão</strong>, que guarda o trabalho numa fila e vai enviando aos poucos para a impressora.</p>
       <p>Pense no Spooler como o <strong>gancho de comandas na cozinha de um restaurante</strong>. Os garçons (os programas e computadores) vão espetando os pedidos na ordem em que chegam, e o cozinheiro (a impressora) prepara um por vez. Agora imagine que a primeira comanda chegou rasgada, molhada ou ilegível (um arquivo corrompido ou um PDF pesado demais). O cozinheiro trava tentando entender aquela folha, e os outros 15 pedidos que chegaram depois ficam parados atrás sem sair um único prato.</p>
+
+      <figure data-il="spoolerFila"></figure>
+
       <p>É exatamente isso que acontece quando você tenta cancelar um documento travado na janela da impressora e ele fica eternamente escrito <strong>"Excluindo..."</strong>. Enquanto o serviço do Spooler estiver segurando aquele arquivo corrompido, nada mais anda.</p>
 
       <h2>Passo a passo real para destravar a fila</h2>
@@ -64,7 +69,7 @@
 <pre>net stop spooler
 del /Q /F %systemroot%\System32\spool\PRINTERS\*.*
 net start spooler</pre>
-      <p>Em segundos, a fila volta zerada e o pessoal consegue mandar as impressões de novo normalmente.</p>
+      <p>Em segundos a fila zera e o setor volta a imprimir normalmente.</p>
 
       <div class="seguranca"><strong>Apague só o conteúdo, nunca a pasta PRINTERS</strong>Dentro de <code>C:\Windows\System32\spool\</code> existem várias subpastas importantes do sistema. Entre na pasta <code>PRINTERS</code> e apague apenas os arquivos que estão lá dentro. Se você apagar a pasta <code>PRINTERS</code> inteira sem querer, o Spooler para de receber trabalhos até você recriar a pasta manualmente.</div>
     </div></section>

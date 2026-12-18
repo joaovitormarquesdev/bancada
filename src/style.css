@@ -107,7 +107,19 @@ nav.menu a[aria-current="page"]::before{content:""; position:absolute; right:7px
 .lab-topo .ctl{display:flex; gap:8px; align-items:center}
 .icone{width:36px; height:36px; display:grid; place-items:center; border:0; background:none; border-radius:6px; cursor:pointer; color:var(--tinta)}
 .icone:hover{background:var(--papel)}
-.lab-cena{position:relative; aspect-ratio:16/9; cursor:grab; touch-action:none; background-color:#f8f4ea; background-image:linear-gradient(rgba(35,38,58,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(35,38,58,.045) 1px, transparent 1px); background-size:32px 32px}
+.lab-cena{position:relative; aspect-ratio:16/9.6; min-height:410px; cursor:grab; touch-action:none; background-color:#f8f4ea; background-image:linear-gradient(rgba(35,38,58,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(35,38,58,.045) 1px, transparent 1px); background-size:32px 32px}
+@media (max-width:700px){ .lab-cena{aspect-ratio:4/3; min-height:280px} }
+
+/* tela cheia para cenas 3D */
+body.lab-aberto{overflow:hidden}
+.lab-backdrop{position:fixed; inset:0; background:rgba(18, 21, 34, 0.72); backdrop-filter:blur(4px); z-index:940}
+.lab.expandido{position:fixed; inset:16px; z-index:950; margin:0; max-width:none; display:flex; flex-direction:column; box-shadow:0 24px 80px rgba(10, 12, 22, 0.55)}
+.lab.expandido .lab-cena{flex:1; height:auto!important; aspect-ratio:auto!important; min-height:0}
+.lab.expandido .rack-palco{flex:1; min-height:0; display:flex; flex-direction:column}
+.lab.expandido .palco, .lab.expandido .multi{flex:1; min-height:0; height:auto}
+.lab.expandido .bays{max-height:170px; overflow-y:auto}
+.lab.expandido #rack-builder{max-height:240px; overflow-y:auto}
+@media (max-width:700px){ .lab.expandido{inset:8px} }
 .lab-cena:active{cursor:grabbing}
 .cena-host{position:absolute; inset:0}
 .lab-cena canvas{position:absolute; inset:0; width:100%!important; height:100%!important; display:block}
@@ -174,6 +186,40 @@ details{border-top:1px solid var(--linha); padding:12px 0}
 details:last-of-type{border-bottom:1px solid var(--linha)}
 summary{cursor:pointer; font-weight:600}
 details p{margin:10px 0 0}
+
+/* acordeao FAQ dentro das aulas */
+.aula .txt > details,
+.aula .parte-sec .txt > details{background:var(--branco); border:1.5px solid var(--borda); border-radius:10px; padding:0; margin:0 0 10px; transition:border-color .15s, box-shadow .15s}
+.aula .txt > details:last-of-type,
+.aula .parte-sec .txt > details:last-of-type{border-bottom:1.5px solid var(--borda)}
+.aula .txt > details > summary,
+.aula .parte-sec .txt > details > summary{list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; cursor:pointer; font:600 15.5px/1.35 var(--texto); color:var(--tinta)}
+.aula .txt > details > summary::-webkit-details-marker,
+.aula .parte-sec .txt > details > summary::-webkit-details-marker{display:none}
+.aula .txt > details > summary::after,
+.aula .parte-sec .txt > details > summary::after{content:'+'; width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:999px; background:var(--papel); border:1.2px solid var(--borda); font:700 16px/1 var(--mono); color:var(--roxo)}
+.aula .txt > details[open],
+.aula .parte-sec .txt > details[open]{border-color:var(--tinta); border-left:4px solid var(--roxo); box-shadow:3px 3px 0 var(--linha); background:#fffdf8}
+.aula .txt > details[open] > summary::after,
+.aula .parte-sec .txt > details[open] > summary::after{content:'-'; background:var(--roxo); color:#fff; border-color:var(--roxo)}
+.aula .txt > details[open] > p,
+.aula .txt > details[open] > ul,
+.aula .txt > details[open] > ol,
+.aula .parte-sec .txt > details[open] > p,
+.aula .parte-sec .txt > details[open] > ul,
+.aula .parte-sec .txt > details[open] > ol{padding:0 16px 15px; margin:0; color:var(--tinta-2)}
+.aula .txt > details[open] > ul,
+.aula .txt > details[open] > ol,
+.aula .parte-sec .txt > details[open] > ul,
+.aula .parte-sec .txt > details[open] > ol{padding-left:34px}
+
+/* caixas de destaque e dica */
+.destaque{max-width:46em; background:#fff9e6; border:1.5px solid var(--tinta); border-left:5px solid var(--amarelo); border-radius:10px; padding:14px 18px; margin:22px 0; box-shadow:3px 3px 0 var(--linha)}
+.destaque strong{display:block; font-size:15.5px; color:var(--tinta); margin-bottom:4px}
+.destaque p:last-child{margin-bottom:0}
+.dica-box{max-width:46em; background:#f3f2fd; border:1.5px solid #c5c3ee; border-left:5px solid var(--roxo); border-radius:10px; padding:14px 18px; margin:22px 0}
+.dica-box strong{display:block; font-size:15.5px; color:var(--roxo); margin-bottom:4px}
+.dica-box p:last-child{margin-bottom:0}
 .pecas{columns:2; column-gap:32px}
 .rodape-aula{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:48px; align-items:center}
 @media (max-width:640px){ .pecas{columns:1} .lab{margin-right:6px; box-shadow:6px 6px 0 var(--roxo)} .mao{margin-right:10px; font-size:21px} }
@@ -306,9 +352,12 @@ footer p{margin:0; max-width:46em}
 .peca p{font-size:15px}
 .peca .falha{color:var(--tinta-2)}
 .peca a{font-weight:600; font-size:15px}
-.tabela{border-collapse:collapse; margin:16px 0 20px; font-size:15px; background:var(--branco); border:2px solid var(--tinta)}
-.tabela th, .tabela td{padding:10px 14px; border:1px solid var(--linha); text-align:left}
-.tabela thead th{background:var(--tinta); color:#fff; font-weight:650}
+.tabela{width:100%; border-collapse:separate; border-spacing:0; border:2px solid var(--tinta); border-radius:10px; overflow:hidden; box-shadow:4px 4px 0 var(--linha); margin:20px 0 24px; font-size:15px; background:var(--branco)}
+.tabela thead th{background:var(--tinta); color:#fff; font-weight:650; font-size:13.5px; letter-spacing:.02em; text-transform:uppercase; padding:12px 15px; text-align:left}
+.tabela tbody td{padding:12px 15px; border-top:1px solid var(--linha); border-right:1px solid var(--linha); vertical-align:top; text-align:left}
+.tabela tbody td:last-child{border-right:0}
+.tabela tbody tr:nth-child(even){background:#faf6ec}
+.tabela tbody tr:hover{background:#fff8de}
 .tabela td.sim{background:#d6efd9; font-weight:650}
 .tabela td.nao{background:#f6d5cf; font-weight:650}
 .aula pre{background:var(--tinta); color:#f5f1e6; padding:12px 16px; border-radius:8px; overflow-x:auto; font:500 14px var(--mono)}
@@ -358,7 +407,7 @@ footer p{margin:0; max-width:46em}
 .il text.b2.claro, .il-passos text.b2.claro{fill:#fff}
 /* aula animada: cena e painel do passo lado a lado, na mesma moldura */
 .palco{display:grid; grid-template-columns:minmax(0,1fr) 380px; height:clamp(520px, calc(100svh - 150px), 720px); border-bottom:1px solid var(--linha)}
-.palco .lab-cena{aspect-ratio:auto; height:100%}
+.palco .lab-cena{aspect-ratio:auto; height:100%; min-height:0}
 .painel-passo{display:grid; grid-template-rows:auto minmax(0,1fr) auto; border-left:1px solid var(--linha); background:var(--branco); min-height:0}
 .trilho{display:flex; flex-wrap:wrap; gap:3px; padding:12px 14px 10px; border-bottom:1px solid var(--linha); background:#fbf8f1}
 .trilho button{all:unset; box-sizing:border-box; min-width:27px; height:30px; display:grid; place-items:center; font:600 12px var(--mono); border:1.3px solid #cfc7b5; border-radius:6px; background:#fff; color:var(--tinta-2); cursor:pointer}
@@ -576,7 +625,7 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 
 /* palco do rack 3D interativo */
 .rack-palco{display:grid; grid-template-columns:1fr; border-top:1px solid var(--linha)}
-.rack-palco .lab-cena{aspect-ratio:auto; height:480px}
+.rack-palco .lab-cena{aspect-ratio:auto; height:600px; min-height:0}
 #rack-builder{border-top:1px solid var(--linha); background:var(--branco)}
 @media (max-width:700px){ .rack-palco .lab-cena{height:380px} }
 

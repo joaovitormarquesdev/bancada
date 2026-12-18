@@ -839,6 +839,79 @@ for (const host of $$('[data-animada]')) {
   b.aoDesligar = () => { rack?.destruir(); rack = null; };
 }
 
+function montarExpandir3D() {
+  let backdrop = $('.lab-backdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'lab-backdrop';
+    backdrop.hidden = true;
+    document.body.appendChild(backdrop);
+  }
+  let labAtual = null;
+  let btnAtual = null;
+
+  const avisarResize = () => {
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
+  };
+
+  const fechar = () => {
+    if (!labAtual) return;
+    labAtual.classList.remove('expandido');
+    if (btnAtual) {
+      btnAtual.setAttribute('aria-pressed', 'false');
+      btnAtual.textContent = 'Tela cheia';
+      btnAtual.title = 'Abrir cena 3D em tela cheia';
+    }
+    backdrop.hidden = true;
+    document.body.classList.remove('lab-aberto');
+    labAtual = null;
+    btnAtual = null;
+    avisarResize();
+  };
+
+  const abrir = (lab, btn) => {
+    if (labAtual && labAtual !== lab) fechar();
+    labAtual = lab;
+    btnAtual = btn;
+    lab.classList.add('expandido');
+    btn.setAttribute('aria-pressed', 'true');
+    btn.textContent = 'Fechar tela cheia ✕';
+    btn.title = 'Fechar cena 3D em tela cheia';
+    backdrop.hidden = false;
+    document.body.classList.add('lab-aberto');
+    avisarResize();
+  };
+
+  $$('.lab').forEach(lab => {
+    if (!$('.cena-host', lab)) return;
+    const topo = $('.lab-topo', lab);
+    if (!topo || $('[data-expandir-3d]', topo)) return;
+    let ctl = $('.ctl', topo);
+    if (!ctl) {
+      ctl = document.createElement('div');
+      ctl.className = 'ctl';
+      topo.appendChild(ctl);
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bt claro peq bt-expandir-3d';
+    btn.setAttribute('data-expandir-3d', '');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.title = 'Abrir cena 3D em tela cheia';
+    btn.textContent = 'Tela cheia';
+    btn.addEventListener('click', () => {
+      if (lab.classList.contains('expandido')) fechar();
+      else abrir(lab, btn);
+    });
+    ctl.appendChild(btn);
+  });
+
+  backdrop.addEventListener('click', fechar);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && labAtual) fechar(); });
+  window.addEventListener('hashchange', fechar);
+}
+
 montarAbas();
 montarNobreak();
 montarVlan();
@@ -851,6 +924,7 @@ montarPratica();
 montarGlossario();
 montarApoie();
 montarIlustracoes();
+montarExpandir3D();
 montarMiniQuizzes();
 montarCmd();
 montarTerminais();

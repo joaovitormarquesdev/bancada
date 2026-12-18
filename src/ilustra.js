@@ -1067,6 +1067,60 @@ export const FIG = {
       o += r(14, 196, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 212, 'Poucos alertas que pedem ação: disco, serviço parado, aparelho fora e nobreak', 'm', 'middle');
       return svg(600, 230, o);
     } },
+  mapaDefeito: { legenda: 'Descubra em que ponto o PC para: cada "não" leva a um caso diferente, com a sua própria ordem de testes, do mais barato ao mais caro.',
+    svg: () => {
+      let o = t(300, 18, 'POR ONDE COMEÇAR: EM QUE PONTO O PC PARA?', 'm', 'middle');
+      const pergunta = [['Algo', 'acende?'], ['Tem', 'imagem?'], ['Windows', 'carrega?'], ['Roda sem', 'tela azul?'], ['Fica', 'ligado?']];
+      const caso = [['#fdecea', 'Energia', 'tomada, cabo, fonte'], ['#fff3c9', 'Vídeo', 'RAM, saída, bipes'], ['#efedfb', 'Boot', 'disco, ordem, UEFI'], ['#e8f0fb', 'Tela azul', 'anote o código'], ['#f8f4ea', 'Desliga', 'temperatura e fonte']];
+      pergunta.forEach((q, i) => {
+        const x = 14 + i * 118, cx = x + 50;
+        o += corpo(x, 36, 100, 46, '#e7f5ea', 6) + t(cx, 56, q[0], 'b2', 'middle') + t(cx, 72, q[1], 'b2', 'middle');
+        if (i < 4) o += seta(x + 102, 59, x + 116, 59, 0);
+        o += seta(cx, 84, cx, 114, 0) + t(cx + 6, 102, 'não', 'mini');
+        o += corpo(x, 116, 100, 50, caso[i][0], 6) + t(cx, 137, caso[i][1], 'b2', 'middle') + t(cx, 155, caso[i][2], 'mini', 'middle');
+      });
+      o += r(14, 180, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 196, 'Sim: siga para a direita · o primeiro não mostra onde testar', 'm', 'middle');
+      return svg(600, 212, o);
+    } },
+  temperaturaCpu: { legenda: 'Faixas de temperatura do processador: abaixo de 50 °C em repouso é normal; acima de 90 °C em uso pede limpeza e pasta térmica nova; no limite, a placa corta a energia.',
+    svg: () => {
+      let o = t(300, 18, 'TEMPERATURA DO PROCESSADOR: ONDE SE PREOCUPAR', 'm', 'middle');
+      const X = T => 40 + (T - 30) * 520 / 70;
+      const faixas = [[30, 50, '#e7f5ea', 'repouso', 'abaixo de 50 °C'], [50, 80, '#f8f4ea', 'em uso', 'jogos, programas pesados'], [80, 90, '#fff3c9', 'atenção', 'quente'], [90, 100, '#fdecea', 'perigo', 'limpar já']];
+      for (const [a, b, cor, tit, sub] of faixas) { const x = X(a), w = X(b) - X(a); o += r(x, 34, w, 44, cor, 0, 1.6) + t(x + w / 2, 54, tit, 'b2', 'middle') + t(x + w / 2, 70, sub, 'mini', 'middle'); }
+      for (let T = 30; T <= 100; T += 10) o += l(X(T), 78, X(T), 84, INK, 1.6) + t(X(T), 96, T + ' °C', 'mini', 'middle');
+      const cards = [['#efedfb', 'Onde ver', 'na BIOS ou no HWMonitor', 'compare repouso e uso'], ['#fff3c9', 'Passou de 90 °C?', 'limpe e aperte o cooler', 'troque a pasta térmica'], ['#fdecea', 'No limite', 'a placa corta a energia', 'e o PC apaga sozinho']];
+      cards.forEach(([cor, tit, a, b], i) => { const x = 14 + i * 194; o += corpo(x, 110, 182, 58, cor, 6) + t(x + 91, 130, tit, 'b2', 'middle') + t(x + 91, 146, a, 'mini', 'middle') + t(x + 91, 158, b, 'mini', 'middle'); });
+      return svg(600, 178, o);
+    } },
+  matrizPrioridade: { legenda: 'Matriz de prioridade: a TI cruza a urgência (alguém está parado agora?) com o impacto (quantas pessoas são afetadas) para decidir a ordem dos chamados.',
+    svg: () => {
+      let o = t(300, 18, 'PRIORIDADE = URGÊNCIA x IMPACTO', 'm', 'middle');
+      o += r(130, 30, 226, 20, '#23263a', 5, 1.2) + t(243, 44, 'IMPACTO: 1 pessoa', 'mini claro', 'middle');
+      o += r(366, 30, 220, 20, '#23263a', 5, 1.2) + t(476, 44, 'IMPACTO: setor ou empresa', 'mini claro', 'middle');
+      o += corpo(14, 58, 108, 72, '#23263a', 6) + t(68, 90, 'Urgente', 'b', 'middle') + t(68, 106, 'alguém parado', 'mini claro', 'middle');
+      o += corpo(14, 138, 108, 72, '#f8f4ea', 6) + t(68, 170, 'Pode esperar', 'b2', 'middle') + t(68, 186, 'tem alternativa', 'mini', 'middle');
+      const cel = [[130, 58, 226, '#fff3c9', 'Alta', '1 pessoa sem conseguir trabalhar', 'logo depois dos críticos'], [366, 58, 220, '#fdecea', 'Crítica', 'servidor ou internet parados', 'atender já e avisar a liderança'],
+        [130, 138, 226, '#e7f5ea', 'Baixa', 'dúvida de uso, programa opcional', 'agendar um horário'], [366, 138, 220, '#efedfb', 'Média', 'falha com alternativa no setor', 'fila normal do dia']];
+      for (const [x, y, w, cor, tit, a, b] of cel) o += corpo(x, y, w, 72, cor, 6) + t(x + w / 2, y + 26, tit, 'b2', 'middle') + t(x + w / 2, y + 44, a, 'mini', 'middle') + t(x + w / 2, y + 57, b, 'mini', 'middle');
+      o += r(14, 222, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 238, 'Quem marca urgente não decide sozinho: a TI cruza urgência e impacto', 'm', 'middle');
+      return svg(600, 256, o);
+    } },
+  gitConflito: { legenda: 'Anatomia de um conflito de merge: entre HEAD e a divisória está a versão da sua branch; entre a divisória e o nome da outra branch, a versão que chegou. Escolha, apague os marcadores e faça o commit.',
+    svg: () => {
+      let o = t(300, 18, 'CONFLITO DE MERGE: COMO LER E RESOLVER', 'm', 'middle');
+      o += corpo(14, 32, 330, 132, '#23263a', 8) + t(26, 50, 'servidor.js', 'mini claro');
+      o += r(20, 89, 318, 16, VERDE, 3, 0) + r(20, 125, 318, 16, ROXO, 3, 0);
+      const linhas = [['&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD', 'começo do conflito'], ['const portaPadrao = 8080;', 'sua branch (HEAD)'], ['=======', 'divisória'], ['const portaPadrao = 3000;', 'a outra branch'], ['&gt;&gt;&gt;&gt;&gt;&gt;&gt; ajusta-porta', 'fim do conflito']];
+      linhas.forEach(([cod, nota], i) => { o += t(26, 64 + i * 18 + 18, cod, 'mini claro') + t(332, 64 + i * 18 + 18, nota, 'mini claro', 'end'); });
+      o += corpo(360, 32, 226, 40, '#e7f5ea', 6) + t(473, 49, '1. Escolha a versão', 'b2', 'middle') + t(473, 64, 'uma, a outra ou as duas juntas', 'mini', 'middle');
+      o += seta(473, 74, 473, 82, 0);
+      o += corpo(360, 84, 226, 40, '#fff3c9', 6) + t(473, 101, '2. Apague os marcadores', 'b2', 'middle') + t(473, 116, '&lt;&lt;&lt;, === e &gt;&gt;&gt; saem do arquivo', 'mini', 'middle');
+      o += seta(473, 126, 473, 134, 0);
+      o += corpo(360, 136, 226, 40, '#efedfb', 6) + t(473, 153, '3. Salve e registre', 'b2', 'middle') + t(473, 168, 'git add . e git commit', 'mini', 'middle');
+      o += r(14, 188, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 204, 'Conflito é normal: duas branches mudaram a mesma linha e o Git pede a sua decisão', 'm', 'middle');
+      return svg(600, 220, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

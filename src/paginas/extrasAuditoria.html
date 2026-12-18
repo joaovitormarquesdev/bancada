@@ -269,6 +269,8 @@ senhas-locais.txt</pre>
       <p>Numa segunda-feira de manhã, vários chamados chegam ao mesmo tempo e quase todo mundo marca "Urgente". Para decidir quem atender primeiro sem entrar em pânico, a TI usa dois critérios juntos: <strong>Urgência</strong> (quão rápido precisa voltar) e <strong>Impacto</strong> (quantas pessoas ou processos críticos pararam).</p>
       <p>Exemplo clássico: um <strong>servidor de arquivos fora do ar que trava 40 pessoas</strong> do financeiro sempre vem antes de uma <strong>dúvida de fórmula numa planilha de 1 pessoa</strong>, mesmo que a pessoa da planilha tenha te mandado três mensagens seguidas.</p>
 
+      <figure data-il="matrizPrioridade"></figure>
+
       <table class="tabela">
         <thead>
           <tr>
@@ -579,6 +581,7 @@ const portaPadrao = 3000;
         <li>Entre <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> e <code>=======</code> está o que já existia na sua branch atual.</li>
         <li>Entre <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; ajusta-porta</code> está o que veio da outra branch.</li>
       </ul>
+      <figure data-il="gitConflito"></figure>
       <p>Para resolver, basta apagar as três linhas de marcação do Git (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>), deixar o texto final do jeito certo (por exemplo, só <code>const portaPadrao = 3000;</code>), salvar o arquivo e finalizar com:</p>
 <pre>git add .
 git commit -m "Resolve conflito na porta padrao"</pre>

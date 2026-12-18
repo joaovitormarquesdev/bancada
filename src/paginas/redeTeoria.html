@@ -331,3 +331,118 @@
   <div class="txt"><div data-quiz="infra-firewall"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
+
+<article data-rota="infra-osi-tcp" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Modelo OSI e protocolos TCP vs UDP</h1>
+    <p class="lead">Seja em desenvolvimento, infraestrutura, cloud ou segurança, toda conversa de rede passa por dois conceitos que destravam qualquer diagnóstico: as 7 camadas do Modelo OSI e a diferença entre TCP e UDP.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Modelo OSI sem decoreba"><div class="txt">
+      <h2>Por que dividir a rede em 7 camadas?</h2>
+      <p>Muita gente trava quando vê o <strong>Modelo OSI</strong> pela primeira vez porque parece uma tabela de nomes para decorar na prova. Na vida real, ele existe por um motivo muito prático: <strong>separar responsabilidades</strong> para que você consiga criar sistemas e caçar defeitos sem sair chutando no escuro.</p>
+      <p>Pense no envio de uma encomenda pelos Correios. Você escreve o bilhete (o conteúdo), coloca num envelope fechado (proteção), preenche o nome do destinatário e o número do apartamento (entrega), escreve o endereço da rua e o CEP (rota), o caminhão percorre a estrada (transporte físico) e a caixa chega do outro lado. Se a encomenda atrasar porque a estrada está interditada, o problema não está no bilhete que você escreveu.</p>
+      <p>Na rede funciona igual. Quando um site, uma API ou um banco de dados para de responder, o Modelo OSI ajuda você a testar <strong>de baixo para cima</strong>: primeiro o cabo e o Wi-Fi (camadas 1 e 2), depois o IP e o ping (camada 3), e só por último a porta, o DNS e a aplicação (camadas 4 a 7).</p>
+
+      <figure data-il="modeloOsi7"></figure>
+
+      <h2>As 7 camadas traduzidas para o mundo real</h2>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Camada</th>
+            <th>O que faz na prática</th>
+            <th>Exemplo real</th>
+            <th>O que costuma falhar aqui</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>7 · Aplicação</strong></td><td>Onde o programa conversa com a rede</td><td>Navegador (HTTP/HTTPS), DNS, SSH, APIs REST</td><td>Site fora do ar, erro 500, DNS que não resolve o nome</td></tr>
+          <tr><td><strong>6 · Apresentação</strong></td><td>Traduz formato, codificação e criptografia</td><td>TLS/SSL (cadeado HTTPS), UTF-8, JSON, compactação</td><td>Certificado expirado, erro de SSL, texto com acento quebrado</td></tr>
+          <tr><td><strong>5 · Sessão</strong></td><td>Abre, mantém e encerra a conversa entre os dois lados</td><td>Sessão autenticada de login, chamadas RPC, sessões de banco</td><td>Sessão expirada (timeout), queda de conexão ociosa</td></tr>
+          <tr><td><strong>4 · Transporte</strong></td><td>Define se a entrega é garantida ou rápida e escolhe a porta</td><td>TCP, UDP e portas como <code>443</code>, <code>22</code>, <code>5432</code></td><td>Porta fechada no firewall, serviço parado sem escutar na porta</td></tr>
+          <tr><td><strong>3 · Rede</strong></td><td>Endereçamento lógico e escolha da rota entre redes</td><td>Endereço <a href="#infra-enderecos">IP</a>, roteador, ping (ICMP)</td><td>IP errado, <code>169.254.x.x</code>, gateway ausente ou rota quebrada</td></tr>
+          <tr><td><strong>2 · Enlace</strong></td><td>Entrega dentro da mesma rede local usando MAC</td><td>Endereço MAC, <a href="#infra-3">switch</a>, Wi-Fi (802.11), VLAN</td><td>Porta na VLAN errada, loop no switch, conflito na rede local</td></tr>
+          <tr><td><strong>1 · Física</strong></td><td>Sinal elétrico, luz ou ondas de rádio trafegando no meio</td><td>Cabo UTP, conector RJ45, fibra óptica, antena Wi-Fi</td><td>Cabo desconectado ou rompido, LED apagado, sinal Wi-Fi fraco</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="TCP vs UDP na prática"><div class="txt">
+      <h2>Carta registrada vs rádio ao vivo</h2>
+      <p>Na camada 4 (Transporte), quase todo o tráfego da internet escolhe entre dois protocolos: <strong>TCP</strong> ou <strong>UDP</strong>. Nenhum é "melhor" que o outro; cada um resolve um problema diferente.</p>
+      <dl class="variacoes">
+        <dt>TCP (Transmission Control Protocol)</dt>
+        <dd>Funciona como uma <strong>carta registrada com aviso de recebimento</strong>. Antes de enviar qualquer dado, cliente e servidor fazem o aperto de mão em três tempos (<em>3-way handshake</em>: <code>SYN</code>, <code>SYN-ACK</code>, <code>ACK</code>) para combinar a conversa. Depois, cada pacote enviado precisa ser confirmado: se um pedaço sumir no caminho, o TCP percebe e reenvia na ordem exata. Nada chega faltando nem fora de lugar.</dd>
+        <dt>UDP (User Datagram Protocol)</dt>
+        <dd>Funciona como uma <strong>transmissão de rádio ao vivo</strong>. Quem envia simplesmente dispara os pacotes direto para o destino, sem abrir conexão e sem esperar confirmação. Se um pacote se perder no caminho, o UDP não volta atrás para buscar, porque em tempo real um dado atrasado já perdeu a utilidade. O ganho é <strong>latência mínima</strong> e quase zero peso extra na rede.</dd>
+      </dl>
+
+      <figure data-il="tcpVsUdp"></figure>
+
+      <h2>Quando os sistemas escolhem TCP ou UDP?</h2>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>TCP</th>
+            <th>UDP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Abre conexão antes?</td><td>Sim (handshake SYN, SYN-ACK, ACK)</td><td>Não, dispara os pacotes direto</td></tr>
+          <tr><td>Garante entrega e ordem?</td><td>Sim, reenvia pacotes perdidos e reorganiza</td><td>Não, se perdeu um pacote segue em frente</td></tr>
+          <tr><td>Velocidade e latência</td><td>Um pouco mais lento por causa das confirmações</td><td>Mais rápido e leve, ideal para tempo real</td></tr>
+          <tr><td>Onde é usado</td><td>Sites HTTP/HTTPS, APIs, SSH, e-mail, bancos de dados, transferência de arquivos</td><td>Chamadas de vídeo e voz (VoIP), jogos online, streaming ao vivo, consultas DNS</td></tr>
+        </tbody>
+      </table>
+      <p>Repare como a escolha faz todo sentido: ninguém quer baixar um arquivo ou receber um JSON pela metade, então sites, APIs e bancos usam <strong>TCP</strong>. Já numa chamada de vídeo ou num jogo online, travar a tela inteira esperando um pacote de meio segundo atrás só piora tudo, então faz muito mais sentido usar <strong>UDP</strong> e seguir para o quadro atual.</p>
+    </div></section>
+
+    <section data-aba="Portas que todo mundo de TI precisa reconhecer"><div class="txt">
+      <h2>O IP acha o prédio; a porta acha o apartamento</h2>
+      <p>Um mesmo servidor pode rodar site, banco de dados, acesso remoto e compartilhamento de arquivos ao mesmo tempo, tudo atrás de um único endereço IP. O que separa cada serviço lá dentro é o número da <strong>porta</strong> (que vai de <code>1</code> até <code>65535</code>).</p>
+      <p>Quando você acessa <code>https://site.com</code>, o navegador usa a porta <code>443</code> sem nem precisar digitar. Já quando sobe uma aplicação local ou conecta num banco de dados, você costuma escrever o endereço completo com dois-pontos, como <code>192.168.0.10:5432</code>. Reconhecer de cabeça essas portas economiza tempo em qualquer área de TI:</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Porta</th>
+            <th>Protocolo</th>
+            <th>Serviço</th>
+            <th>Onde aparece no dia a dia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>22</code></td><td>TCP</td><td>SSH</td><td>Terminal remoto criptografado em servidores Linux, containers, switches e Git via SSH</td></tr>
+          <tr><td><code>53</code></td><td>UDP / TCP</td><td>DNS</td><td>Tradução de nomes como <code>google.com</code> em IP (UDP nas consultas comuns, TCP em respostas grandes)</td></tr>
+          <tr><td><code>80</code></td><td>TCP</td><td>HTTP</td><td>Sites e APIs sem criptografia (na web moderna normalmente redireciona para a 443)</td></tr>
+          <tr><td><code>443</code></td><td>TCP (e UDP no HTTP/3)</td><td>HTTPS</td><td>Navegação web e chamadas de API criptografadas com TLS (o cadeado do navegador)</td></tr>
+          <tr><td><code>445</code></td><td>TCP</td><td>SMB</td><td>Pastas compartilhadas e impressoras na rede Windows (mantenha sempre restrita à rede interna)</td></tr>
+          <tr><td><code>3389</code></td><td>TCP</td><td>RDP</td><td>Área de Trabalho Remota do Windows (nunca exponha direto para a internet; use via VPN)</td></tr>
+          <tr><td><code>5432</code> / <code>3306</code></td><td>TCP</td><td>PostgreSQL / MySQL</td><td>Conexão de aplicações e ferramentas de administração com bancos de dados relacionais</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Na prática usamos o Modelo OSI ou o modelo TCP/IP?</summary>
+        <p>A internet real roda sobre a pilha <strong>TCP/IP</strong> (que tem 4 camadas: Acesso à Rede, Internet, Transporte e Aplicação). Mesmo assim, todo mundo de TI continua usando os números do <strong>Modelo OSI</strong> para conversar porque ele detalha melhor as camadas de baixo: quando alguém fala "problema de camada 1" (cabo), "switch camada 2" (MAC/VLAN), "roteamento camada 3" (IP) ou "firewall camada 7" (aplicação), está usando o vocabulário do OSI.</p>
+      </details>
+      <details>
+        <summary>Por que o DNS usa UDP na maioria das vezes?</summary>
+        <p>Porque uma consulta DNS normal é minúscula: cabe inteira num único pacote de ida e um pacote de volta ("Qual o IP de exemplo.com?" -> "93.184.216.34"). Fazer um handshake TCP completo para cada consulta deixaria a abertura de sites bem mais lenta. O DNS só troca para TCP quando a resposta é grande demais ou em sincronizações entre servidores DNS (transferência de zona).</p>
+      </details>
+      <details>
+        <summary>Como testar se uma porta TCP está aberta em um servidor?</summary>
+        <p>No Windows (PowerShell), o comando mais prático é <code>Test-NetConnection servidor -Port 443</code> (ou o atalho <code>tnc 192.168.0.10 -Port 5432</code>), que devolve <code>TcpTestSucceeded : True</code> se a porta respondeu ao handshake. No Linux ou macOS, você pode usar <code>nc -zv servidor 443</code> (netcat) ou <code>curl -v telnet://servidor:443</code>. Se o ping responde mas o teste de porta falha, o problema está na camada 4: serviço parado ou <a href="#infra-firewall">firewall</a> bloqueando a porta.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

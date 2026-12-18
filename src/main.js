@@ -16,6 +16,7 @@ import { montarCrimparSim } from './crimparSim.js';
 import { montarControladora } from './controladoraUI.js';
 import { montarNatSim } from './natSim.js';
 import { montarDesafios } from './desafio.js';
+import { montarBancadasDesafio } from './bancadaDesafio.js';
 import './desafio.css';
 import { montarBiosSim, montarChecklistPos } from './biosSim.js';
 import { montarAdSim } from './adSim.js';
@@ -57,7 +58,7 @@ const TRILHAS = [
   { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note', 'lista-note-junta'] },
   { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Endereço IP, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra, uma coisa por aula. No fim, o escritório em 3D e o desafio final.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', ordem: '05', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux', 'lista-term-junta'] },
-  { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Suporte', titulo: 'Rotina de TI e Impressoras', resumo: 'Dia a dia de chamados (GLPI), prioridade, escalonamento, impressoras de rede e Spooler, acesso remoto e inventário.', listas: ['lista-rotina-seg', 'lista-rotina-junta'] },
+  { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Dia a dia', titulo: 'Rotina de TI e Impressoras', resumo: 'Fluxo de chamados (GLPI), prioridade, impressoras de rede e Spooler, acesso remoto e inventário.', listas: ['lista-rotina-seg', 'lista-rotina-junta'] },
   { id: 'seguranca', rota: 'trilha-seguranca', ordem: '07', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seguranca', 'lista-seg-junta'] },
   { id: 'git', rota: 'trilha-git', ordem: '08', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e rotina em projetos reais.', listas: ['lista-git', 'lista-git-junta'] },
   { id: 'infra', rota: 'trilha-infra', ordem: '09', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e o planejamento da rede de um escritório.', listas: ['lista-infra-corp', 'lista-infra-real'] },
@@ -75,7 +76,7 @@ const MODULOS = {
     ['aula-5', 'Multímetro na prática', 'Chave, escalas, bornes e o que o "1" no visor quer dizer.'],
   ],
   'lista-aulas-junta': [
-    ['ele-junta', 'Juntando tudo: o multímetro no PC de verdade', 'O multímetro numa fonte de PC em 3D e o desafio final com sete erros clássicos de bancada.', true],
+    ['ele-junta', 'Juntando tudo: o multímetro no PC de verdade', 'Bancada 3D com multímetro na fonte de PC e sete erros clássicos para diagnosticar.', true],
   ],
   'lista-desk': [
     ['desk-1', 'Por onde começar', 'Em qual dos cinco casos o PC está e a ordem de testes de cada um.'],
@@ -91,9 +92,10 @@ const MODULOS = {
     ['desk-9', 'Some a imagem, mas continua ligado', 'Cabo, driver e placa de vídeo, nessa ordem.'],
   ],
   'lista-desk-junta': [
-    ['desk-junta', 'Juntando tudo: o PC na bancada', 'O mapa da trilha, a fonte em 3D e o desafio final: dez PCs com defeito para você descobrir o que cada um tem.', true],
+    ['desk-junta', 'Juntando tudo: o PC na bancada', 'Bancada 3D e desafio final com dez PCs com defeito para diagnosticar.', true],
   ],
   'lista-infra-eq': [
+    ['infra-osi-tcp', 'Modelo OSI e protocolos TCP vs UDP', 'As 7 camadas sem decoreba, 3-way handshake do TCP, velocidade do UDP e as portas mais comuns da rede.'],
     ['infra-enderecos', 'Endereço IP', 'As duas partes do endereço, a máscara, a faixa de IP (range), as faixas privadas e o 169.254.'],
     ['infra-dhcp', 'DHCP e gateway', 'Quem entrega o endereço a cada aparelho, IP fixo sem conflito e a porta de saída da rede.'],
     ['infra-dns', 'DNS', 'A agenda que traduz nomes em números, DNS interno e externo, e como saber se só o DNS falhou.'],
@@ -129,7 +131,7 @@ const MODULOS = {
     ['note-5', 'O Windows não carrega', 'Disco na BIOS, modo de boot, tela azul e temperatura.'],
   ],
   'lista-note-junta': [
-    ['note-1', 'Juntando tudo: diagnóstico guiado', 'O fluxograma da trilha inteira com o notebook em 3D, a entrada de energia de novo e o desafio final com nove notebooks com defeito.', true],
+    ['note-1', 'Juntando tudo: diagnóstico guiado', 'Bancada 3D e desafio final com nove notebooks com defeito para diagnosticar.', true],
   ],
   'lista-cmd': [
     ['cmd-1', 'Comandos essenciais do Windows', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
@@ -150,7 +152,7 @@ const MODULOS = {
     ['git-rotina', 'Histórico, .gitignore e projetos reais', 'git log, git diff, desfazer erros com git restore, proteger senhas no .gitignore e colaborar em open-source.'],
   ],
   'lista-git-junta': [
-    ['git-junta', 'Juntando tudo: Git e GitHub no dia a dia', 'O fluxo completo do clone ao Pull Request e o desafio final com oito situações de repositório.'],
+    ['git-junta', 'Juntando tudo: Git e GitHub no dia a dia', 'Desafio final com oito situações reais de repositório.'],
   ],
   'lista-sys': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
@@ -162,7 +164,7 @@ const MODULOS = {
     ['sys-drivers', 'Drivers e pós-formatação', 'Drivers na ordem certa, sem atualizador milagroso, e o checklist antes de entregar.'],
   ],
   'lista-sys-junta': [
-    ['sys-junta', 'Juntando tudo: do PC montado ao Windows pronto', 'O caminho inteiro da bancada, o simulador de BIOS para fazer sozinho e o desafio final com oito problemas de montagem e formatação.'],
+    ['sys-junta', 'Juntando tudo: do PC montado ao Windows pronto', 'Simulador de BIOS e desafio final com oito problemas de montagem e formatação.'],
   ],
   'lista-rotina-seg': [
     ['rotina-ti', 'Dia a dia real na TI (do chamado à solução)', 'Fluxo de chamados no GLPI, prioridade (urgência vs impacto), investigação, documentação e escalonamento.'],
@@ -171,7 +173,7 @@ const MODULOS = {
     ['rotina-inventario', 'Inventário, patrimônio e documentação', 'Etiqueta de patrimônio, inventário automático no GLPI, padrão de nomes (FIN-PC07) e senhas num cofre da equipe.'],
   ],
   'lista-rotina-junta': [
-    ['rotina-junta', 'Juntando tudo: o dia a dia no atendimento', 'Tabela de reação, a Central de Chamados GLPI e o desafio final com oito casos de suporte.'],
+    ['rotina-junta', 'Juntando tudo: o dia a dia no atendimento', 'Central de Chamados GLPI e desafio final com oito casos de suporte.'],
   ],
   'lista-seguranca': [
     ['seg-dia-a-dia', 'Phishing: bater o olho e desconfiar', 'Os sinais que entregam o golpe em segundos e o que fazer quando alguém já clicou.'],
@@ -182,7 +184,7 @@ const MODULOS = {
     ['seg-bitlocker', 'BitLocker no notebook', 'Criptografia do disco, onde guardar a chave e o cuidado antes de trocar peça.'],
   ],
   'lista-seg-junta': [
-    ['seg-junta', 'Juntando tudo: segurança na prática', 'Guia rápido de incidentes e o desafio final com oito casos reais de phishing, ransomware, VPN e BitLocker.'],
+    ['seg-junta', 'Juntando tudo: segurança na prática', 'Desafio final com oito casos reais de phishing, ransomware, VPN e BitLocker.'],
   ],
   'lista-ad-dominio': [
     ['sys-ad-pastas', 'Domínio Windows (Active Directory)', 'Conta local ou de domínio e os problemas mais comuns de login.'],
@@ -197,7 +199,7 @@ const MODULOS = {
     ['srv-monitoramento', 'Monitoramento e logs (Event Viewer e Zabbix)', 'IDs de evento que todo técnico usa, monitoramento com Zabbix e SNMP, gatilhos e alertas sem barulho.'],
   ],
   'lista-ad-junta': [
-    ['ad-junta', 'Juntando tudo: domínio e servidores', 'Mapa de diagnóstico, o simulador de Active Directory e o desafio final com oito casos de empresa.'],
+    ['ad-junta', 'Juntando tudo: domínio e servidores', 'Simulador de Active Directory e desafio final com oito casos de empresa.'],
   ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
@@ -231,6 +233,7 @@ const META_AULAS = {
   'note-3': { tempo: '~5 min' },
   'note-4': { tempo: '~5 min' },
   'note-5': { tempo: '~5 min' },
+  'infra-osi-tcp': { tempo: '~7 min' },
   'infra-enderecos': { tempo: '~5 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-dhcp': { tempo: '~5 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-dns': { tempo: '~4 min', tipo: 'Quiz', classe: 'quiz' },
@@ -732,7 +735,7 @@ const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed'
 }
 
 // ---------- Notebook 01: diagnóstico guiado ----------
-{
+if ($('#dg-pergunta') && $('#fluxo')) {
   const b = registrar('cn1', 'cenaNotebook');
   let caminho = [DG_INICIO];
   const NIVEL = { ok: 'ok', aviso: 'aviso', perigo: 'perigo' };
@@ -1111,6 +1114,7 @@ montarPlanejar();
 montarControladora();
 montarNatSim();
 montarDesafios();
+montarBancadasDesafio();
 montarBiosSim();
 montarChecklistPos();
 montarAdSim();
@@ -1258,7 +1262,7 @@ function rota() {
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }
   window.scrollTo(0, 0);
   if (h !== 'inicio') $('#conteudo').focus({ preventScroll: true });
-  document.title = h === 'inicio' ? 'Bancada: introdução à TI prática para o dia a dia' : (alvo.querySelector('h1')?.textContent || 'Bancada') + ' | Bancada';
+  document.title = h === 'inicio' ? 'Bancada: TI na prática no dia a dia' : (alvo.querySelector('h1')?.textContent || 'Bancada') + ' | Bancada';
 }
 window.addEventListener('hashchange', rota);
 // mede o que mais chama atenção: primeiro toque em cada cena 3D e cliques vindos da vitrine

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bancada: introdução à TI prática para o dia a dia</title>
+<title>Bancada: TI na prática no dia a dia</title>
 <link rel="icon" type="image/png" href="./logo.png?v=3">
 <link rel="apple-touch-icon" href="./logo.png?v=3">
-<meta name="description" content="Introdução à TI prática para o dia a dia: manutenção de computadores e notebooks, peças, rede e eletrônica básica, com aulas passo a passo em 3D.">
+<meta name="description" content="TI na prática no dia a dia: hardware, redes, Linux, servidores e chamados reais com cenas em 3D e simuladores.">
 <meta name="theme-color" content="#f6f1e6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,8 +48,8 @@
 <section data-rota="inicio">
   <div class="wrap">
     <div class="hero">
-      <h1><span>Introdução à TI</span> <span>prática, para o</span> <span>dia a dia</span></h1>
-      <p>Para quem está iniciando na TI e quer entender na prática como tudo funciona no dia a dia. Computador que não liga, BIOS, cabo de rede, switch, terminal do Linux e casos reais para treinar: teoria explicada sem enrolação e com cenas em 3D para mexer antes de encostar num equipamento de verdade.</p>
+      <h1><span>TI na prática</span> <span>no dia a dia</span></h1>
+      <p>Hardware, redes, Linux, servidores e chamados reais. Mexa nos modelos 3D e simuladores antes de encarar uma máquina de verdade.</p>
       <div class="acoes">
         <a class="bt" href="#trilhas">Escolher uma trilha</a>
         <a class="bt claro" href="#pratica">Treinar em casos reais</a>
@@ -72,7 +72,7 @@
   <div class="wrap bloco" id="inicio-trilhas">
     <div class="continuar-host" data-continuar hidden></div>
     <h2>Trilhas</h2>
-    <p>Cada trilha é um assunto, com as aulas na ordem certa. Comece pela que resolve o problema na sua frente: ninguém precisa saber Lei de Ohm para crimpar um cabo.</p>
+    <p>Escolha um assunto e pratique no seu ritmo.</p>
     <div class="trilhas-grade" data-trilhas></div>
   </div>
 </section>
@@ -81,7 +81,7 @@
 <section data-rota="trilhas" class="aula" hidden>
   <p class="onde">Trilhas</p>
   <h1>Escolha por onde começar</h1>
-  <p class="lead">As trilhas são independentes. Dá para fazer só a de rede, só a de manutenção ou pular direto para o terminal. Se você está começando do zero, siga a ordem sugerida abaixo.</p>
+  <p class="lead">Cada trilha vai direto ao ponto. Se estiver começando do zero, siga de cima para baixo.</p>
   <div class="continuar-host" data-continuar hidden></div>
   <div id="progresso-global"></div>
   <aside class="roteiro-box" aria-label="Roteiro sugerido para iniciantes">
@@ -118,11 +118,11 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de PCs de mesa</p>
   <h1>Diagnóstico de PCs de Mesa</h1>
-  <p class="lead">O defeito na sua frente e a ordem certa dos testes, do mais barato ao mais caro: fonte, tela preta, bipes, boot, tela azul e aquecimento. Se é a primeira vez abrindo um computador, passe antes por <a href="#comecando">Ferramentas e segurança</a>.</p>
+  <p class="lead">O defeito na sua frente e a ordem certa dos testes, do mais barato ao mais caro. Se é a primeira vez abrindo um PC, passe antes por <a href="#comecando">Ferramentas e segurança</a>.</p>
   <div class="trilha-prog" data-prog="manutencao"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Um defeito por aula, na ordem em que aparecem na bancada: tomada, fonte, tela, bipes, boot, tela azul e aquecimento.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O mapa de sintomas, a fonte em 3D e um desafio com dez PCs com defeito.</p><ol class="aulas-mod" id="lista-desk-junta"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Bancada 3D e desafio final com dez PCs com defeito.</p><ol class="aulas-mod" id="lista-desk-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -130,11 +130,11 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de notebooks</p>
   <h1>Manutenção de Notebooks</h1>
-  <p class="lead">O mesmo raciocínio do diagnóstico de bancada num espaço apertado, com carregador, bateria, DC jack, botão power, tela e sistema.</p>
+  <p class="lead">Diagnóstico de notebook num espaço apertado: carregador, bateria, entrada de energia, botão power, tela e sistema.</p>
   <div class="trilha-prog" data-prog="notebooks"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Carregador, entrada de energia, botão power, bateria, imagem e boot, um teste por aula, do mais barato ao mais caro.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O diagnóstico guiado com a trilha inteira, a entrada de energia em 3D e um desafio com nove notebooks.</p><ol class="aulas-mod" id="lista-note-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Carregador, entrada de energia, botão power, bateria, imagem e boot, um teste por aula.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Bancada 3D e desafio final com nove notebooks com defeito.</p><ol class="aulas-mod" id="lista-note-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -142,12 +142,12 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de redes</p>
   <h1>Redes: Fundamentos e Cabeamento</h1>
-  <p class="lead">Como os computadores conversam: endereço IP, DHCP e DNS, o switch e o roteador, e o cabo que sai do rack e chega na tomada da mesa. Quando terminar, siga para a trilha <a href="#trilha-infra">Infraestrutura Corporativa</a>.</p>
+  <p class="lead">IP, DHCP, DNS, switch, roteador e cabeamento do rack até a tomada. Depois, siga para <a href="#trilha-infra">Infraestrutura Corporativa</a>.</p>
   <div class="trilha-prog" data-prog="rede"></div>
   <figure class="il trilha-fig" data-il="caminho"></figure>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Cada aula mostra um assunto só: o endereço, quem entrega o endereço, os nomes, cada equipamento e o cabo. Termina com o que testar quando a rede cai.</p><ol class="aulas-mod" id="lista-infra-eq"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O escritório em 3D com o caminho de um pedido, do cabo da mesa até o site, e um desafio final: aparece um defeito e você descobre onde está.</p><ol class="aulas-mod" id="lista-infra-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>IP, DHCP, DNS, equipamentos, cabeamento e o que testar quando a rede cai.</p><ol class="aulas-mod" id="lista-infra-eq"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Escritório em 3D com o caminho de um pedido e o desafio final de rede.</p><ol class="aulas-mod" id="lista-infra-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -155,12 +155,12 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de infraestrutura</p>
   <h1>Infraestrutura Corporativa</h1>
-  <p class="lead">O que uma empresa tem a mais que uma casa: firewall na entrada, Wi-Fi com vários access points, nobreak e rack na sala técnica, e a rede separada por setor com VLANs. Vale começar depois da trilha <a href="#trilha-rede">Redes: Fundamentos e Cabeamento</a>.</p>
+  <p class="lead">Firewall, Wi-Fi corporativo, nobreak, rack e VLANs por setor. Vale fazer depois de <a href="#trilha-rede">Redes: Fundamentos e Cabeamento</a>.</p>
   <div class="trilha-prog" data-prog="infra"></div>
   <figure class="il trilha-fig" data-il="vlanSwitch"></figure>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Firewall, NAT, VLANs, Wi-Fi com controladora, nobreak, rack e o planejamento da rede, um assunto por aula.</p><ol class="aulas-mod" id="lista-infra-corp"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Um andar de empresa em 3D, o caminho do rack até a mesa e o desafio final: oito problemas reais para resolver.</p><ol class="aulas-mod" id="lista-infra-real"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Firewall, NAT, VLANs, controladora Wi-Fi, nobreak, rack e planejamento de rede.</p><ol class="aulas-mod" id="lista-infra-corp"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Andar de empresa em 3D e desafio final com oito problemas reais.</p><ol class="aulas-mod" id="lista-infra-real"></ol></div></li>
   </ol>
 </section>
 
@@ -168,12 +168,12 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de terminal e Linux</p>
   <h1>Terminal e Linux</h1>
-  <p class="lead">O prompt do Windows e o Linux sem medo: escolha a distribuição ideal para o seu PC, domine os primeiros comandos, decifre qualquer <code>--help</code> e pratique no terminal interativo.</p>
+  <p class="lead">Prompt do Windows e Linux sem medo: escolha sua distro, pratique comandos no terminal e decifre qualquer <code>--help</code>.</p>
   <div class="trilha-prog" data-prog="comandos"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Prompt do Windows</h3><p>Os comandos essenciais do dia a dia no Windows, com um terminal para praticar.</p><ol class="aulas-mod" id="lista-cmd"></ol></div></li>
     <li class="mod"><span class="pad">2</span><div><h3>Linux do zero: escolha, comandos e --help</h3><p>Qual distribuição escolher para migrar, primeiros passos no bash, como decifrar qualquer <code>--help</code> e cuidar de serviços.</p><ol class="aulas-mod" id="lista-linux"></ol></div></li>
-    <li class="mod"><span class="pad">3</span><div><h3>Juntando tudo</h3><p>Duas missões no terminal, uma no Windows e outra no Linux, e o desafio: qual comando usar primeiro.</p><ol class="aulas-mod" id="lista-term-junta"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Juntando tudo</h3><p>Missões no Prompt e no Linux e o desafio de qual comando usar primeiro.</p><ol class="aulas-mod" id="lista-term-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -181,11 +181,11 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de rotina de TI</p>
   <h1>Rotina de TI e Impressoras</h1>
-  <p class="lead">Habilidades práticas que aparecem toda semana no escritório: fluxo real de chamados no GLPI, prioridade e escalonamento, impressoras de rede (WSD vs IP fixo), como destravar o Spooler, acesso remoto com segurança e inventário. Para treinar na mão, abra os 10 chamados reais em <a href="#pratica">Prática (GLPI)</a>.</p>
+  <p class="lead">Chamados no GLPI, prioridade, impressoras de rede, Spooler, acesso remoto seguro e inventário. Para treinar mais, abra os 10 casos em <a href="#pratica">Prática (GLPI)</a>.</p>
   <div class="trilha-prog" data-prog="rotina"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Chamados, impressoras e acesso remoto</h3><p>Do atendimento organizado no GLPI até impressoras que somem da rede, acesso remoto com segurança e inventário documentado.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>A central de chamados GLPI na prática e o desafio final com oito situações do dia a dia.</p><ol class="aulas-mod" id="lista-rotina-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Chamados, impressoras e acesso remoto</h3><p>Atendimento no GLPI, impressoras offline, acesso remoto seguro e inventário.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Central de chamados GLPI e desafio final com oito casos de suporte.</p><ol class="aulas-mod" id="lista-rotina-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -193,11 +193,11 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de segurança</p>
   <h1>Segurança no Dia a Dia</h1>
-  <p class="lead">Como proteger usuários e máquinas sem complicação: identificar phishing em segundos, usar senhas fortes e 2FA, reagir nos primeiros 5 minutos de um ransomware e aplicar privilégio mínimo e VPN no escritório.</p>
+  <p class="lead">Phishing, senhas fortes, 2FA, reação rápida a ransomware, privilégio mínimo, VPN e BitLocker no dia a dia.</p>
   <div class="trilha-prog" data-prog="seguranca"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Proteção na prática</h3><p>Golpes do dia a dia, reação rápida a incidentes, backup 3-2-1, privilégio mínimo, atualizações, EDR e BitLocker.</p><ol class="aulas-mod" id="lista-seguranca"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O guia de reação rápida e o desafio final com oito incidentes reais de segurança.</p><ol class="aulas-mod" id="lista-seg-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Proteção na prática</h3><p>Golpes do dia a dia, resposta a incidentes, backup 3-2-1, privilégio mínimo, updates, EDR e BitLocker.</p><ol class="aulas-mod" id="lista-seguranca"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Desafio final com oito incidentes reais de segurança.</p><ol class="aulas-mod" id="lista-seg-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -205,11 +205,11 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de Git e GitHub</p>
   <h1>Git e GitHub na Prática</h1>
-  <p class="lead">Versionamento sem mistério para scripts, documentação e código: dos 6 comandos essenciais até branches, merge, Pull Requests, histórico e <code>.gitignore</code> em projetos reais.</p>
+  <p class="lead">Versionamento sem mistério: dos 6 comandos essenciais até branches, merge, Pull Requests e <code>.gitignore</code>.</p>
   <div class="trilha-prog" data-prog="git"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Versionamento do zero ao trabalho em equipe</h3><p>Do primeiro clone e commit até branches sem medo, resolução de conflitos e rotina profissional no GitHub.</p><ol class="aulas-mod" id="lista-git"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O fluxo completo no GitHub e o desafio final com oito situações de repositório.</p><ol class="aulas-mod" id="lista-git-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Versionamento do zero ao trabalho em equipe</h3><p>Clone, commit, branches, resolução de conflitos e rotina no GitHub.</p><ol class="aulas-mod" id="lista-git"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Desafio final com oito situações reais de repositório.</p><ol class="aulas-mod" id="lista-git-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -217,11 +217,11 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de fundamentos</p>
   <h1>Fundamentos: Hardware, BIOS e Formatação</h1>
-  <p class="lead">O ponto de partida completo na bancada: kit mínimo de ferramentas e segurança, montagem de PC do zero, pendrive bootável com Ventoy, simulador de BIOS clássica, backup sem perder nada e pós-formatação.</p>
+  <p class="lead">Ferramentas e segurança, montagem de PC do zero, pendrive bootável, simulador de BIOS, backup e pós-formatação.</p>
   <div class="trilha-prog" data-prog="sistema"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Ferramentas, montagem, BIOS, backup, pendrive, partições e drivers, um assunto por aula, na ordem da bancada.</p><ol class="aulas-mod" id="lista-sys"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O caminho da bancada numa tabela, a BIOS de novo no simulador e um desafio com oito problemas reais.</p><ol class="aulas-mod" id="lista-sys-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Ferramentas, montagem, BIOS, backup, pendrive, partições e drivers na ordem da bancada.</p><ol class="aulas-mod" id="lista-sys"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Simulador de BIOS e desafio final com oito problemas reais.</p><ol class="aulas-mod" id="lista-sys-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -229,12 +229,12 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de servidores e domínio</p>
   <h1>Active Directory e Servidores</h1>
-  <p class="lead">Domínio Windows, contas e grupos, GPOs, permissões de pastas de rede (SMB vs NTFS) com simulador interativo, virtualização para laboratório, SSH e e-mail corporativo.</p>
+  <p class="lead">Active Directory, OUs, GPOs, permissões SMB e NTFS, virtualização, SSH, e-mail corporativo e monitoramento.</p>
   <div class="trilha-prog" data-prog="ad"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Active Directory e pastas de rede</h3><p>Domínio Windows, OUs, grupos de segurança, GPOs e permissões SMB vs NTFS com simulador interativo.</p><ol class="aulas-mod" id="lista-ad-dominio"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Servidores, virtualização, SSH, e-mail e monitoramento</h3><p>Laboratório com máquinas virtuais, acesso remoto seguro por SSH/scp, registros DNS de e-mail e monitoramento com alertas.</p><ol class="aulas-mod" id="lista-ad-servidores"></ol></div></li>
-    <li class="mod"><span class="pad">3</span><div><h3>Juntando tudo</h3><p>O simulador de Active Directory para praticar sem cola e o desafio final com oito cenários de empresa.</p><ol class="aulas-mod" id="lista-ad-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Active Directory e pastas de rede</h3><p>Domínio Windows, OUs, grupos de segurança, GPOs e permissões SMB e NTFS.</p><ol class="aulas-mod" id="lista-ad-dominio"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Servidores, virtualização, SSH, e-mail e monitoramento</h3><p>Máquinas virtuais, SSH/scp, DNS de e-mail e monitoramento com alertas.</p><ol class="aulas-mod" id="lista-ad-servidores"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Juntando tudo</h3><p>Simulador de Active Directory e desafio final com oito cenários de empresa.</p><ol class="aulas-mod" id="lista-ad-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -246,7 +246,7 @@
   <div class="trilha-prog" data-prog="eletronica"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Tensão, Lei de Ohm, LED, série e paralelo e o multímetro, cada um com a sua bancada em 3D.</p><ol class="aulas-mod" id="lista-aulas"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O multímetro numa fonte de PC em 3D e um desafio com sete erros clássicos de bancada.</p><ol class="aulas-mod" id="lista-aulas-junta"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Bancada 3D com multímetro na fonte de PC e desafio com sete erros clássicos.</p><ol class="aulas-mod" id="lista-aulas-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -1575,46 +1575,11 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Juntando tudo: diagnóstico guiado</h1>
-    <p class="lead">A aula final junta a trilha inteira num fluxograma: uma pergunta por vez, cada resposta leva ao próximo teste, do mais barato ao mais caro. Depois vem a entrada de energia em 3D e o desafio com nove notebooks de verdade.</p>
-    <h2>Antes de abrir qualquer coisa</h2>
-    <p>Quem está começando costuma abrir o notebook cedo demais. A ordem certa é a do custo: primeiro a tomada e o carregador, depois a bateria, depois o que exige chave de fenda. Assim você não desmonta um notebook que só estava com o carregador ruim.</p>
-    <p>Anote o que o cliente relatou e o que você viu. "Não liga" pode querer dizer sem nenhum sinal, liga sem imagem ou liga e desliga, e cada um tem um caminho diferente.</p>
-    <h2>O mapa</h2>
-    <p>Cada losango é uma pergunta e cada caixa colorida é uma conclusão. O ponto roxo marca as perguntas que têm uma aula ensinando o teste. Clique em qualquer etapa para ver o que fazer ali, ou responda as perguntas na bancada abaixo e acompanhe o caminho pintado.</p>
+    <p class="lead">Seis notebooks com defeito na bancada 3D. Escolha a ordem dos testes, meça na hora e feche o diagnóstico.</p>
   </div>
-  <p class="fluxo-dica">Arraste o fluxograma com o mouse ou o dedo para ver as outras partes.</p>
-  <div class="fluxo" id="fluxo" aria-label="Fluxograma de diagnóstico de notebook"></div>
-  <div class="fluxo-det" id="fluxo-det" aria-live="polite"></div>
-  <div class="lab">
-    <div class="lab-topo"><span class="n">Notebook 01</span><span class="t">Responda e veja o próximo teste</span>
-      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn1">Vista inicial</button></div></div>
-    <div class="lab-cena"><div class="cena-host" data-cena="cn1" tabindex="0" role="img" aria-label="Notebook em 3D mostrando o teste da pergunta atual. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
-    <div class="lab-ctl">
-      <div id="dg-pergunta"></div>
-      <div class="acoes-lab">
-        <button type="button" class="bt" id="dg-sim">Sim</button>
-        <button type="button" class="bt claro" id="dg-nao">Não</button>
-        <button type="button" class="bt claro peq" id="dg-voltar">Voltar uma pergunta</button>
-        <button type="button" class="bt claro peq" id="dg-recomecar">Recomeçar</button>
-      </div>
-    </div>
-    <div class="bays" data-bays="n1"></div>
-  </div>
+  <div data-bancada-desafio="note"></div>
   <div class="txt">
-    <div class="seguranca"><strong>Segurança</strong>Antes de abrir, desligue o notebook, tire o carregador e desconecte a bateria. Bateria estufada não se aperta nem se fura: separe e descarte em ponto de coleta.</div>
-    <h2>Por que nessa ordem</h2>
-    <p>A ordem segue o custo de cada teste. Tomada e carregador não pedem ferramenta, a bateria pede no máximo uma chave, e abrir o notebook vem depois. Defeito de componente na placa-mãe fica fora deste módulo, porque pede solda e equipamento de bancada.</p>
-    <h2>A entrada de energia, de novo, em 3D</h2>
-    <p>Dois casos do desafio abaixo param na entrada de energia. O botão "Ver na cena 3D" de cada um traz o mesmo defeito para esta bancada, com o multímetro nos dois pontos de medida.</p>
-  </div>
-  <div data-animada="dcjack"></div>
-  <div class="txt">
-    <h2>Desafio final: o que esse notebook tem?</h2>
-    <p>Cada caso começa com o que o cliente contou. Veja as pistas uma por vez e responda quando tiver certeza: quanto antes você acertar, menos peça boa você troca.</p>
-    <div data-desafio="note"></div>
-    <h2>Para ver em vídeo</h2>
-    <div class="videos" data-videos="n1"></div>
-    <div class="rodape-aula"></div>
+    <div class="rodape-aula" data-auto></div>
   </div>
 </article>
 

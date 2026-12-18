@@ -1629,6 +1629,80 @@ export const FIG = {
       o += t(447, 190, 'Mostra quais GPOs realmente aplicaram', 'mini', 'middle') + t(447, 204, '(como Admin para ver GPO de Computador)', 'mini', 'middle');
       return svg(600, 226, o);
     } },
+  modeloOsi7: { legenda: 'As 7 camadas do Modelo OSI organizam como os dados viajam pela rede. No dia a dia, você diagnostica de baixo para cima: primeiro cabo e switch (1-2), depois IP e ping (3), e por fim porta, DNS e aplicativo (4-7).',
+    svg: () => {
+      let o = t(300, 18, 'MODELO OSI: AS 7 CAMADAS E COMO DIAGNOSTICAR DE BAIXO PARA CIMA', 'm', 'middle');
+      const camadas = [
+        ['7', 'Aplicação', 'HTTP, HTTPS, DNS, SSH, SMTP', '#efedfb', ROXO],
+        ['6', 'Apresentação', 'TLS (cadeado), UTF-8, JSON', '#efedfb', ROXO],
+        ['5', 'Sessão', 'Conexão ativa e controle', '#efedfb', ROXO],
+        ['4', 'Transporte', 'TCP, UDP e portas (443, 22)', '#efedfb', ROXO],
+        ['3', 'Rede', 'Endereço IP e roteador', '#e8f0fb', AZ],
+        ['2', 'Enlace', 'Endereço MAC e switch', '#e7f5ea', VERDE],
+        ['1', 'Física', 'Cabo UTP, fibra, sinal Wi-Fi', '#e7f5ea', VERDE],
+      ];
+      camadas.forEach(([num, nome, ex, cor, badge], i) => {
+        const y = 32 + i * 35;
+        o += corpo(14, y, 356, 30, cor, 6);
+        o += r(20, y + 5, 22, 20, badge, 4, 1) + t(31, y + 19, num, 'mini claro', 'middle');
+        o += t(50, y + 19, nome, 'b2');
+        o += t(164, y + 19, ex, 'mini');
+      });
+      // Chaves práticas de diagnóstico na direita
+      o += p('M376 37 H384 V162 H376', 'none', ROXO, 2) + l(384, 99, 394, 99, ROXO, 2);
+      o += corpo(396, 56, 190, 86, '#efedfb', 7);
+      o += t(491, 78, 'Camadas 4-7', 'b2', 'middle');
+      o += t(491, 98, 'Porta, firewall, DNS e site', 'mini', 'middle');
+      o += t(491, 114, 'Ex.: nslookup, curl, porta TCP', 'mini', 'middle');
+      o += t(491, 130, 'Site fora ou porta barrada', 'mini', 'middle');
+
+      o += l(376, 187, 394, 187, AZ, 2);
+      o += corpo(396, 158, 190, 52, '#e8f0fb', 7);
+      o += t(491, 179, 'Camada 3: IP e ping', 'b2', 'middle');
+      o += t(491, 197, 'ipconfig, gateway e ping IP', 'mini', 'middle');
+
+      o += p('M376 212 H384 V267 H376', 'none', VERDE, 2) + l(384, 240, 394, 240, VERDE, 2);
+      o += corpo(396, 220, 190, 56, '#e7f5ea', 7);
+      o += t(491, 241, 'Camadas 1-2: cabo/switch', 'b2', 'middle');
+      o += t(491, 259, 'LED da porta, Wi-Fi e MAC', 'mini', 'middle');
+
+      // Barra inferior
+      o += r(14, 286, 572, 26, '#f8f4ea', 6, 1.4);
+      o += t(300, 303, 'Diagnóstico prático: suba de baixo para cima (cabo, switch, IP, porta, app)', 'm', 'middle');
+      return svg(600, 322, o);
+    } },
+  tcpVsUdp: { legenda: 'O TCP negocia a conexão (SYN, SYN-ACK, ACK) e garante que cada pacote chegue na ordem certa. O UDP manda direto sem esperar confirmação para manter a latência mínima.',
+    svg: () => {
+      let o = t(300, 18, 'TCP VS UDP: ENTREGA GARANTIDA OU VELOCIDADE MÁXIMA', 'm', 'middle');
+      // Esquerda: TCP
+      o += corpo(14, 32, 278, 232, '#e8f0fb', 8);
+      o += r(24, 42, 258, 26, AZ, 5, 1.2) + t(153, 59, 'TCP · Carta registrada', 'b2 claro', 'middle');
+      o += t(153, 82, 'Abre conexão (3-way handshake)', 'mini', 'middle');
+      o += r(26, 92, 52, 70, '#fffdf8', 5, 1.4) + t(52, 131, 'Cliente', 'mini', 'middle');
+      o += r(228, 92, 52, 70, '#fffdf8', 5, 1.4) + t(254, 131, 'Servidor', 'mini', 'middle');
+      o += l(82, 108, 220, 108, AZ, 2) + p('M214 104 L222 108 L214 112', 'none', AZ, 2) + t(153, 103, '1. SYN (posso falar?)', 'mini', 'middle');
+      o += l(222, 130, 84, 130, VERDE, 2) + p('M90 126 L82 130 L90 134', 'none', VERDE, 2) + t(153, 125, '2. SYN-ACK (pode sim)', 'mini', 'middle');
+      o += l(82, 152, 220, 152, AZ, 2) + p('M214 148 L222 152 L214 156', 'none', AZ, 2) + t(153, 147, '3. ACK (conectado!)', 'mini', 'middle');
+      o += r(26, 174, 254, 80, '#fffdf8', 5, 1.2);
+      o += ok(42, 193) + t(56, 196, 'Confirma e reenvia pacote perdido', 'mini');
+      o += ok(42, 212) + t(56, 215, 'Entrega tudo na ordem certa', 'mini');
+      o += r(34, 226, 238, 22, '#efedfb', 4, 1) + t(153, 241, 'HTTP/HTTPS · SSH · E-mail · Banco de dados', 'mini', 'middle');
+
+      // Direita: UDP
+      o += corpo(308, 32, 278, 232, '#fff3c9', 8);
+      o += r(318, 42, 258, 26, LAR, 5, 1.2) + t(447, 59, 'UDP · Rádio ao vivo', 'b2 claro', 'middle');
+      o += t(447, 82, 'Envia direto, sem esperar resposta', 'mini', 'middle');
+      o += r(320, 92, 52, 70, '#fffdf8', 5, 1.4) + t(346, 131, 'Origem', 'mini', 'middle');
+      o += r(522, 92, 52, 70, '#fffdf8', 5, 1.4) + t(548, 131, 'Destino', 'mini', 'middle');
+      o += l(376, 108, 514, 108, LAR, 2) + p('M508 104 L516 108 L508 112', 'none', LAR, 2) + t(447, 103, 'Pacote 1', 'mini', 'middle');
+      o += l(376, 130, 466, 130, VERM, 2) + xis(476, 130, 5) + t(447, 125, 'Pacote 2 (caiu)', 'mini', 'middle');
+      o += l(376, 152, 514, 152, LAR, 2) + p('M508 148 L516 152 L508 156', 'none', LAR, 2) + t(447, 147, 'Pacote 3', 'mini', 'middle');
+      o += r(320, 174, 254, 80, '#fffdf8', 5, 1.2);
+      o += ok(336, 193) + t(350, 196, 'Latência mínima, sem handshake', 'mini');
+      o += ok(336, 212) + t(350, 215, 'Não trava esperando pacote perdido', 'mini');
+      o += r(328, 226, 238, 22, '#f8f4ea', 4, 1) + t(447, 241, 'Jogos · Vídeo chamada · Streaming · DNS', 'mini', 'middle');
+      return svg(600, 276, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

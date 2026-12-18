@@ -106,9 +106,9 @@ nav.menu a[aria-current="page"]::before{content:""; position:absolute; right:7px
 
 /* laboratório */
 .lab{position:relative; background:var(--branco); border:1px solid var(--borda); border-radius:12px; box-shadow:10px 10px 0 var(--roxo); margin:28px 10px 36px 0; overflow:hidden}
-.lab-topo{display:flex; align-items:center; gap:12px; padding:10px 12px 10px 16px; border-bottom:1px solid var(--linha); flex-wrap:wrap}
-.lab-topo .n{font:500 13px var(--mono); color:var(--roxo)}
-.lab-topo .t{font-weight:600; font-size:15px; flex:1 1 220px}
+.lab-topo{display:flex; align-items:center; gap:10px; padding:8px 12px 8px 14px; border-bottom:1px solid var(--linha); background:#fbf8f1; flex-wrap:wrap}
+.lab-topo .n{font:500 12px var(--mono); color:var(--tinta-2)}
+.lab-topo .t{font-weight:600; font-size:14.5px; flex:1 1 220px}
 .lab-topo .ctl{display:flex; gap:8px; align-items:center}
 .icone{width:36px; height:36px; display:grid; place-items:center; border:0; background:none; border-radius:6px; cursor:pointer; color:var(--tinta)}
 .icone:hover{background:var(--papel)}
@@ -151,26 +151,26 @@ input[type=number],select{width:100%; font:inherit; font-size:16px; padding:9px 
 .alerta.aviso{color:#8a5a00} .alerta.ok{color:var(--tinta-2); font-weight:500}
 
 /* painéis de dados ao vivo */
-.bays{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; padding:12px; background:#efe9dc; border-top:1px solid var(--linha)}
+.bays{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; padding:8px 12px; background:#faf7f0; border-top:1px solid var(--linha)}
 .bay.largo{grid-column:1 / -2}
 @media (max-width:860px){ .bay.largo{grid-column:1 / -1} }
-.bay{background:var(--branco); border:1.3px solid var(--tinta); border-radius:8px; padding:10px 12px 12px; font-size:13px}
-.bay .bh{display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; font:600 10.5px var(--mono); text-transform:uppercase; letter-spacing:.03em}
-.bay .pill{font:600 10px var(--mono); text-transform:uppercase; padding:1px 7px; border:1.2px solid var(--tinta); border-radius:999px; background:#bfe3c6}
-.bay .pill.aviso{background:var(--amarelo)} .bay .pill.perigo{background:#f3b3aa} .bay .pill.off{background:#e4ddcd}
-.bay .grande{font:600 30px/1.1 var(--mono); letter-spacing:-.02em; margin:10px 0 2px}
-.bay .grande small{font-size:14px; color:var(--tinta-2); margin-left:4px}
-.bay .sub{font:500 11px var(--mono); color:var(--tinta-2)}
-.bay dl{display:grid; grid-template-columns:auto 1fr; gap:4px 10px; margin:8px 0 0; font:500 11px var(--mono)}
-.bay dt{text-transform:uppercase; font-weight:600}
-.bay dd{margin:0; color:var(--tinta-2)}
-.bay .led{display:flex; align-items:center; gap:10px; font:700 16px var(--texto); margin:10px 0 4px}
-.bay .led i{width:24px; height:24px; border-radius:50%; border:1.5px solid var(--tinta); background:#ddd}
-.passos{list-style:none; padding:0; margin:8px 0 0; display:grid; gap:5px; font:500 11px var(--mono); text-transform:uppercase}
-.passos li{display:flex; gap:8px; align-items:center; color:var(--tinta-2)}
-.passos li::before{content:""; flex:none; width:13px; height:13px; border:1.2px solid #b9b09c; border-radius:3px; background:#fff}
+.bay{background:rgba(255,253,248,.75); border:1px solid var(--linha); border-radius:6px; padding:7px 10px 8px; font-size:12.5px}
+.bay .bh{display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px; font:600 10px var(--mono); text-transform:uppercase; letter-spacing:.04em; color:var(--tinta-2)}
+.bay .pill{font:600 9.5px var(--mono); text-transform:uppercase; padding:1px 6px; border:1px solid rgba(35,38,58,.2); border-radius:999px; background:#d7edd9; color:var(--tinta)}
+.bay .pill.aviso{background:#fae093} .bay .pill.perigo{background:#f5c5be} .bay .pill.off{background:#ebe5d8; color:var(--tinta-2)}
+.bay .grande{font:600 22px/1.15 var(--mono); letter-spacing:-.02em; margin:5px 0 1px; color:var(--tinta)}
+.bay .grande small{font-size:12.5px; color:var(--tinta-2); margin-left:3px}
+.bay .sub{font:500 10.5px var(--mono); color:var(--tinta-2)}
+.bay dl{display:grid; grid-template-columns:auto 1fr; gap:2px 8px; margin:5px 0 0; font:500 10.5px var(--mono)}
+.bay dt{text-transform:uppercase; font-weight:600; color:var(--tinta-2)}
+.bay dd{margin:0; color:var(--tinta)}
+.bay .led{display:flex; align-items:center; gap:8px; font:600 14px var(--texto); margin:6px 0 2px}
+.bay .led i{width:18px; height:18px; border-radius:50%; border:1.2px solid var(--tinta); background:#ddd}
+.passos{list-style:none; padding:0; margin:5px 0 0; display:grid; gap:3px; font:500 10.5px var(--mono); text-transform:uppercase}
+.passos li{display:flex; gap:6px; align-items:center; color:var(--tinta-2)}
+.passos li::before{content:""; flex:none; width:12px; height:12px; border:1.2px solid #b9b09c; border-radius:3px; background:#fff}
 .passos li.feito{color:var(--tinta)}
-.passos li.feito::before{background:var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5l2 2 4-4' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") center/10px no-repeat; border-color:var(--tinta)}
+.passos li.feito::before{background:var(--verde) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5l2 2 4-4' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") center/9px no-repeat; border-color:var(--tinta)}
 .legenda{font-size:14px; color:var(--tinta-2); margin:-22px 0 28px}
 .legenda b{font:500 13px var(--mono); color:var(--roxo); font-weight:500}
 
@@ -458,7 +458,10 @@ footer p{margin:0; max-width:46em}
 .corrida{display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:48px; margin-top:8px; align-items:start}
 .corrida-corpo{min-width:0}
 /* com o índice ao lado não sobra espaço: figura, tabela e desafio ficam na largura do texto */
-.aula .corrida-corpo .txt > figure.il, .aula .corrida-corpo .txt > table.tabela, .aula .corrida-corpo .txt > [data-desafio]{width:auto; max-width:100%}
+.aula .corrida-corpo .parte-sec > .txt{max-width:none}
+.aula .corrida-corpo .parte-sec > .txt > :not(figure.il):not(table.tabela):not([data-desafio]):not([data-quiz]):not(.destaque):not(.dica-box):not(.seguranca):not(.concluir-bloco){max-width:44em}
+.aula .corrida-corpo .txt > figure.il, .aula .corrida-corpo .txt > table.tabela, .aula .corrida-corpo .txt > [data-desafio]{width:100%; max-width:100%}
+.aula .corrida-corpo .txt > figure.il svg{max-height:440px}
 .parte-sec{scroll-margin-top:84px}
 .parte-sec + .parte-sec{margin-top:56px}
 .aula h2.parte-tit{display:flex; align-items:baseline; gap:14px; font-size:clamp(28px,3.4vw,36px); margin-top:40px; padding-top:22px; border-top:2px solid var(--tinta)}

@@ -75,7 +75,7 @@ console.log('OK rede');
   const html = [readFileSync('index.html', 'utf8'), ...readdirSync('src/paginas').map(f => readFileSync('src/paginas/' + f, 'utf8'))].join('');
   for (const [id, D] of Object.entries(DESAFIOS)) {
     for (const o of Object.values(D.opcoes)) assert.ok(html.includes(`data-rota="${o.aula[0]}"`), `${id}: aula inexistente ${o.aula[0]}`);
-    assert.ok(html.includes(`data-desafio="${id}"`), `${id}: nenhuma aula mostra este desafio`);
+    assert.ok(html.includes(`data-desafio="${id}"`) || html.includes(`data-bancada-desafio="${id}"`), `${id}: nenhuma aula mostra este desafio`);
   }
   console.log('OK desafios das trilhas', Object.keys(DESAFIOS).length);
 }

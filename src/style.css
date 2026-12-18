@@ -374,7 +374,7 @@ footer p{margin:0; max-width:46em}
 .il.grande svg{max-height:420px}
 /* no computador, as figuras explicativas saem da coluna de texto e usam o espaço vazio à direita */
 @media (min-width:1000px){
-  .aula .txt > figure.il{width:min(960px, calc(100vw - 230px)); max-width:none}
+  .aula .txt > figure.il, .aula .txt > table.tabela{width:min(960px, calc(100vw - 230px)); max-width:none}
   .aula .txt > figure.il svg{max-height:470px}
   .aula .txt > figure.il figcaption{max-width:680px}
 }

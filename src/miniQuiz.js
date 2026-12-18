@@ -1027,164 +1027,68 @@ const QUIZZES = {
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-function criarElemento(tag, classe, texto) {
-  const el = document.createElement(tag);
-  if (classe) el.className = classe;
-  if (texto !== undefined) el.textContent = texto;
-  return el;
-}
-
+// Teste do fim da aula: uma pergunta por vez, barra de progresso em cima e, no fim, o resultado com a revisão de cada pergunta.
 function renderizarQuiz(container, perguntas) {
-  let indiceAtual = 0;
-  const respostas = new Array(perguntas.length).fill(null);
+  const total = perguntas.length;
+  const respostas = new Array(total).fill(null);
+  let atual = 0, fim = false;
+  const certa = i => respostas[i] === perguntas[i].correta;
+  const acertos = () => respostas.filter((r, i) => r !== null && certa(i)).length;
 
-  const card = criarElemento('section', 'mq-card');
-  card.setAttribute('aria-label', 'Teste em 30 segundos');
+  const card = document.createElement('section');
+  card.className = 'mq-card';
+  card.setAttribute('aria-label', 'Teste rápido da aula');
+  container.replaceChildren(card);
 
-  const topo = criarElemento('div', 'mq-topo');
-  const titulo = criarElemento('div', 'mq-titulo');
-  titulo.append(
-    criarElemento('span', 'mq-badge', 'Teste em 30 segundos'),
-    criarElemento('span', 'mq-sub', 'Fixe o que acabou de ler')
-  );
-  const pillsHost = criarElemento('div', 'mq-pills');
-  pillsHost.setAttribute('role', 'tablist');
-  pillsHost.setAttribute('aria-label', 'Perguntas do teste');
-  topo.append(titulo, pillsHost);
-
-  const corpo = criarElemento('div', 'mq-corpo');
-  card.append(topo, corpo);
-
-  function totalAcertos() {
-    return respostas.reduce((acc, resp, i) => acc + (resp === perguntas[i].correta ? 1 : 0), 0);
+  function barra() {
+    return `<div class="mq-barra" role="group" aria-label="Perguntas do teste">${perguntas.map((_, i) => {
+      const est = respostas[i] === null ? '' : certa(i) ? ' certa' : ' errada';
+      return `<button type="button" class="mq-seg${est}${!fim && i === atual ? ' atual' : ''}" data-ir="${i}" aria-label="Pergunta ${i + 1}${est ? (certa(i) ? ', acertou' : ', errou') : ''}"${!fim && i === atual ? ' aria-current="step"' : ''}></button>`;
+    }).join('')}</div>`;
   }
 
-  function todasRespondidas() {
-    return respostas.every((resp) => resp !== null);
+  function desenhar(foco) {
+    const topo = `<div class="mq-topo"><span class="mq-badge">Teste rápido</span><span class="mq-cont">${fim ? 'Resultado' : `Pergunta ${atual + 1} de ${total}`}</span></div>${barra()}`;
+    if (fim) {
+      const n = acertos();
+      const msg = n === total ? 'Acertou tudo. Pode seguir para a próxima aula.' : n >= total / 2 ? 'Quase lá. Releia a explicação das que errou.' : 'Vale reler a aula antes de seguir. As explicações abaixo ajudam.';
+      card.innerHTML = `${topo}<div class="mq-corpo mq-fim">
+        <p class="mq-nota" tabindex="-1"><b>${n}</b> de ${total} <span>${esc(msg)}</span></p>
+        <ol class="mq-revisao">${perguntas.map((q, i) => `<li class="${certa(i) ? 'certa' : 'errada'}"><span class="mq-marca" aria-hidden="true">${certa(i) ? '✓' : '✗'}</span><div><b>${esc(q.pergunta)}</b>${certa(i) ? '' : `<p>Resposta: ${esc(q.opcoes[q.correta].replace(/\.$/, ''))}. ${esc(q.explicacao)}</p>`}</div></li>`).join('')}</ol>
+        <div class="mq-acoes"><button type="button" class="mq-btn sec" data-a="refazer">Refazer o teste</button></div></div>`;
+    } else {
+      const q = perguntas[atual], r = respostas[atual], resp = r !== null;
+      const opc = q.opcoes.map((t, i) => {
+        const cls = !resp ? '' : i === r ? (certa(atual) ? ' certa' : ' errada') : i === q.correta ? ' revelada' : '';
+        return `<button type="button" class="mq-opcao${cls}" data-op="${i}"${resp ? ' disabled' : ''}><span class="mq-letra">${LETRAS[i] || i + 1}</span><span>${esc(t)}</span></button>`;
+      }).join('');
+      const ultima = respostas.every(x => x !== null);
+      card.innerHTML = `${topo}<div class="mq-corpo">
+        <p class="mq-pergunta" tabindex="-1">${esc(q.pergunta)}</p>
+        <div class="mq-opcoes">${opc}</div>
+        ${resp ? `<div class="mq-feedback ${certa(atual) ? 'certa' : 'errada'}" role="status"><strong>${certa(atual) ? 'Isso.' : 'Não é essa.'}</strong> ${esc(q.explicacao)}</div>
+        <div class="mq-acoes"><button type="button" class="mq-btn" data-a="seguir">${ultima ? 'Ver resultado' : 'Próxima pergunta'}</button></div>` : ''}</div>`;
+    }
+    if (foco) card.querySelector(foco)?.focus();
   }
 
-  function atualizar() {
-    pillsHost.innerHTML = '';
-    perguntas.forEach((p, idx) => {
-      const pill = criarElemento('button', 'mq-pill', String(idx + 1));
-      pill.type = 'button';
-      pill.setAttribute('aria-label', `Pergunta ${idx + 1} de ${perguntas.length}`);
-      if (idx === indiceAtual) {
-        pill.classList.add('atual');
-        pill.setAttribute('aria-current', 'step');
-      }
-      if (respostas[idx] !== null) {
-        pill.classList.add(respostas[idx] === p.correta ? 'certa' : 'errada');
-      }
-      pill.addEventListener('click', () => {
-        indiceAtual = idx;
-        atualizar();
-      });
-      pillsHost.append(pill);
-    });
-
-    const atual = perguntas[indiceAtual];
-    const escolhida = respostas[indiceAtual];
-    const respondida = escolhida !== null;
-    const acertou = respondida && escolhida === atual.correta;
-
-    corpo.innerHTML = '';
-
-    const pergEl = criarElemento('p', 'mq-pergunta', `${indiceAtual + 1}. ${atual.pergunta}`);
-    const opcoesHost = criarElemento('div', 'mq-opcoes');
-
-    atual.opcoes.forEach((textoOpcao, idxOpcao) => {
-      const btn = criarElemento('button', 'mq-opcao');
-      btn.type = 'button';
-      btn.disabled = respondida;
-
-      if (respondida) {
-        if (idxOpcao === escolhida) {
-          btn.classList.add(acertou ? 'certa' : 'errada');
-        } else if (idxOpcao === atual.correta) {
-          btn.classList.add('revelada');
-        }
-      }
-
-      const letra = criarElemento('span', 'mq-letra', LETRAS[idxOpcao] || String(idxOpcao + 1));
-      const texto = criarElemento('span', '', textoOpcao);
-      btn.append(letra, texto);
-
-      btn.addEventListener('click', () => {
-        if (respostas[indiceAtual] !== null) return;
-        respostas[indiceAtual] = idxOpcao;
-        if (respostas.every((r) => r !== null)) evento('Quiz', { aula: container.dataset.quiz, acertos: `${totalAcertos()}/${perguntas.length}` });
-        atualizar();
-      });
-
-      opcoesHost.append(btn);
-    });
-
-    corpo.append(pergEl, opcoesHost);
-
-    if (respondida) {
-      const fb = criarElemento('div', `mq-feedback ${acertou ? 'certa' : 'errada'}`);
-      fb.setAttribute('role', 'status');
-      const tituloFb = criarElemento(
-        'strong',
-        '',
-        acertou ? 'Boa! Resposta certa.' : 'Quase! Olha o porquê:'
-      );
-      const textoFb = criarElemento('span', '', atual.explicacao);
-      fb.append(tituloFb, textoFb);
-      corpo.append(fb);
-    }
-
-    const rodape = criarElemento('div', 'mq-rodape');
-    const concluido = todasRespondidas();
-
-    if (concluido) {
-      const acertos = totalAcertos();
-      const total = perguntas.length;
-      const placar = criarElemento(
-        'span',
-        `mq-placar${acertos === total ? '' : ' parcial'}`,
-        `${acertos}/${total} acertadas!`
-      );
-      rodape.append(placar);
-    }
-
-    const acoes = criarElemento('div', 'mq-acoes');
-    const proximaNaoRespondida = respostas.findIndex((r, i) => r === null && i > indiceAtual);
-    const algumaNaoRespondida = respostas.findIndex((r) => r === null);
-
-    if (respondida && !concluido) {
-      const proximoIdx = proximaNaoRespondida !== -1 ? proximaNaoRespondida : algumaNaoRespondida;
-      const btnProx = criarElemento('button', 'mq-btn', 'Próxima →');
-      btnProx.type = 'button';
-      btnProx.addEventListener('click', () => {
-        indiceAtual = proximoIdx;
-        atualizar();
-      });
-      acoes.append(btnProx);
-    }
-
-    if (concluido) {
-      const btnReset = criarElemento('button', 'mq-btn sec', 'Tentar de novo');
-      btnReset.type = 'button';
-      btnReset.addEventListener('click', () => {
-        respostas.fill(null);
-        indiceAtual = 0;
-        atualizar();
-      });
-      acoes.append(btnReset);
-    }
-
-    if (rodape.childNodes.length > 0 || acoes.childNodes.length > 0) {
-      if (acoes.childNodes.length > 0) rodape.append(acoes);
-      corpo.append(rodape);
-    }
-  }
-
-  atualizar();
-  container.innerHTML = '';
-  container.append(card);
+  card.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.op !== undefined) {
+      if (respostas[atual] !== null) return;
+      respostas[atual] = +b.dataset.op;
+      if (respostas.every(x => x !== null)) evento('Quiz', { aula: container.dataset.quiz, acertos: `${acertos()}/${total}` });
+      desenhar('[data-a="seguir"]');
+    } else if (b.dataset.a === 'seguir') {
+      const prox = respostas.findIndex(x => x === null);
+      if (prox === -1) { fim = true; desenhar('.mq-nota'); container.dispatchEvent(new CustomEvent('quiz-fim', { bubbles: true })); }
+      else { atual = prox; desenhar('.mq-pergunta'); }
+    } else if (b.dataset.a === 'refazer') { respostas.fill(null); atual = 0; fim = false; desenhar('.mq-pergunta'); }
+    else if (b.dataset.ir !== undefined) { atual = +b.dataset.ir; fim = false; desenhar('.mq-pergunta'); }
+  });
+  desenhar();
 }
 
 export function montarMiniQuizzes(raiz = document) {

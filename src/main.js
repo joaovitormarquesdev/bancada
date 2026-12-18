@@ -1139,6 +1139,23 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
   });
 }
 montarBotoesConcluir();
+// fim da aula: junta o teste, o botão de concluir e a navegação num painel só, largo como as figuras
+for (const art of $$('article.aula')) {
+  const concluir = $('.concluir-bloco', art); if (!concluir) continue;
+  const quiz = [...art.querySelectorAll('[data-quiz]')].pop() || null, rodape = $('.rodape-aula', art);
+  const sobra = quiz?.parentElement;
+  const fim = document.createElement('section');
+  fim.className = 'fim-aula';
+  const aulaN = ($('.onde', art)?.textContent.match(/aula (\d+ de \d+)/) || [])[1];
+  fim.innerHTML = `<h2>${quiz ? 'Antes de seguir' : 'Fim da aula'}</h2><div class="fa-grade${quiz ? ' com-quiz' : ''}"><div class="fa-lado">${aulaN ? `<p class="fa-onde">Aula ${aulaN}</p>` : ''}${quiz ? '<p class="fa-dica">Responda o teste ao lado. Depois, marque a aula e siga para a próxima.</p>' : ''}</div></div>`;
+  const grade = $('.fa-grade', fim), lado = $('.fa-lado', fim);
+  if (quiz) grade.prepend(quiz);
+  lado.append(concluir);
+  if (rodape) lado.append(rodape);
+  art.append(fim);
+  if (sobra && sobra !== art && !sobra.children.length && !sobra.textContent.trim()) sobra.remove();
+  fim.addEventListener('quiz-fim', () => { fim.classList.add('quiz-feito'); const d = $('.fa-dica', fim); if (d) d.textContent = 'Teste feito. Marque a aula como concluída e siga.'; });
+}
 $('#trilhas-filtros')?.addEventListener('click', e => {
   const b = e.target.closest('[data-trilha-filtro]');
   if (!b) return;

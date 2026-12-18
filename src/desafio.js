@@ -26,14 +26,14 @@ function montarUm(host, D) {
     host.innerHTML = `<div class="dr">
       <div class="dr-topo"><span>Desafio final · caso ${n + 1} de ${CASOS.length}</span><b>${acertos} de primeira</b></div>
       <div class="dr-corpo">
-        <p class="dr-relato" tabindex="-1">${esc(caso.relato)}</p>
+        <div class="dr-esq"><p class="dr-relato" tabindex="-1">${esc(caso.relato)}</p>
         <table class="dr-pistas"><caption>${esc(D.tituloPistas)}</caption><tbody>${linhas}</tbody></table>
         ${vistas < ps.length && !feito ? `<button type="button" class="bt claro peq" data-dr="pista">Ver a próxima pista: ${esc(ps[vistas][0])}</button>` : ''}
-        <p class="dr-pergunta">${esc(D.pergunta || 'Onde está o problema?')}</p>
+        </div><div class="dr-dir"><p class="dr-pergunta">${esc(D.pergunta || 'Onde está o problema?')}</p>
         <div class="dr-ops">${opc}</div>
         <div class="dr-retorno" aria-live="polite">${feito
           ? `<div class="dr-ok"><b>${erros.length ? 'Isso.' : 'Acertou de primeira.'}</b> ${esc(caso.explica)}<p class="dr-acoes">${naCena ? '<button type="button" class="bt claro peq" data-dr="cena">Ver na cena 3D</button>' : ''}<a href="#${op.aula[0]}">Revise: ${esc(op.aula[1])}</a><button type="button" class="bt" data-dr="proximo">${n + 1 < CASOS.length ? 'Próximo caso' : 'Ver resultado'}</button></p></div>`
-          : erros.length ? `<div class="dr-nao"><b>Ainda não.</b> ${vistas < ps.length ? 'Veja mais uma pista antes de chutar.' : 'Releia as pistas de cima para baixo.'}</div>` : ''}</div>
+          : erros.length ? `<div class="dr-nao"><b>Ainda não.</b> ${vistas < ps.length ? 'Veja mais uma pista antes de chutar.' : 'Releia as pistas de cima para baixo.'}</div>` : ''}</div></div>
       </div></div>`;
     if (foco) host.querySelector(foco)?.focus();
   }

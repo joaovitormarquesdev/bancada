@@ -1,4 +1,4 @@
-/* Desafio final da trilha de redes */
+/* Desafio final das trilhas (desafio.js) */
 .dr{margin:18px 0 28px; border:2px solid var(--tinta); border-radius:12px; overflow:hidden; background:var(--branco); box-shadow:6px 6px 0 var(--roxo)}
 .dr-topo{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 16px; background:var(--tinta); color:#fff; font-family:var(--mono, monospace); font-size:13px; letter-spacing:.03em}
 .dr-topo b{color:#f4c44e; font-weight:600}
@@ -13,6 +13,7 @@
 @keyframes dr-entra{from{background:#fff3c9}to{background:transparent}}
 .dr-pergunta{margin:16px 0 8px; font-weight:700}
 .dr-ops{display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px}
+.dr-dir .dr-pergunta{margin-top:0}
 .dr-op{font:inherit; text-align:left; padding:10px 12px; border:1.5px solid var(--tinta); border-radius:8px; background:var(--branco); cursor:pointer}
 .dr-op:hover:not([disabled]){background:#f4f2fd}
 .dr-op[disabled]{cursor:default; color:var(--tinta)}
@@ -26,3 +27,12 @@
 .dr-acoes .bt:last-child{margin-left:auto}
 @media (prefers-reduced-motion:reduce){ .dr-pistas tr:last-child th, .dr-pistas tr:last-child td{animation:none} }
 @media (max-width:600px){ .dr-pistas th{width:44%} .dr-acoes .bt:last-child{margin-left:0} }
+/* computador: largo como as figuras, pistas à esquerda e respostas à direita */
+@media (min-width:1000px){
+  .aula .txt > [data-desafio]{width:min(960px, calc(100vw - 230px))}
+  .dr-corpo{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:24px; align-items:start; padding:20px 22px 22px}
+  .dr-corpo > h3, .dr-corpo > p, .dr-corpo > .bt{grid-column:1/-1}
+  .dr-dir{position:sticky; top:90px}
+  .dr-ops{grid-template-columns:1fr 1fr}
+}
+@media (max-width:999px){ .dr-dir{margin-top:6px} }

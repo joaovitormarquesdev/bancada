@@ -1,114 +1,74 @@
-/* Widget reutilizável "Teste em 30 segundos" no fim das aulas */
+/* Teste rápido do fim das aulas (miniQuiz.js) e o painel "fim da aula" que o envolve */
 .mq-card {
   background: var(--branco);
   border: 2px solid var(--tinta);
   border-radius: 14px;
   box-shadow: 6px 6px 0 var(--roxo);
   overflow: hidden;
-  margin: 28px 0 18px;
 }
 
 .mq-topo {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  padding: 13px 18px;
-  background: var(--papel);
-  border-bottom: 1.5px solid var(--tinta);
-}
-
-.mq-titulo {
-  display: flex;
-  align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  padding: 14px 20px 10px;
 }
 
 .mq-badge {
-  display: inline-flex;
-  align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
   border: 1.5px solid var(--tinta);
   background: var(--amarelo);
   color: var(--tinta);
   font: 700 11.5px var(--mono);
-  letter-spacing: 0.02em;
   text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
-.mq-sub {
-  font: 600 14px var(--texto);
-  color: var(--tinta);
-}
-
-.mq-pills {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.mq-pill {
-  appearance: none;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 9px;
-  border-radius: 999px;
-  border: 1.5px solid var(--borda);
-  background: var(--branco);
+.mq-cont {
+  font: 600 13px var(--mono);
   color: var(--tinta-2);
-  font: 700 12.5px var(--mono);
+}
+
+/* barra de progresso: um segmento por pergunta, que também leva até ela */
+.mq-barra {
+  display: flex;
+  gap: 6px;
+  padding: 0 20px 14px;
+  border-bottom: 1.5px solid var(--linha);
+}
+
+.mq-seg {
+  appearance: none;
+  flex: 1;
+  height: 8px;
+  padding: 0;
+  border-radius: 99px;
+  border: 0;
+  background: var(--linha);
   cursor: pointer;
-  transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.12s;
+  position: relative;
 }
 
-.mq-pill:hover:not(:disabled) {
-  border-color: var(--tinta);
-  color: var(--tinta);
-}
-
-.mq-pill.atual {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: #fff;
-}
-
-.mq-pill.certa {
-  background: #e5f5ea;
-  border-color: var(--verde);
-  color: #1f5e33;
-}
-
-.mq-pill.errada {
-  background: #fdeceb;
-  border-color: var(--vermelho);
-  color: #8f2620;
-}
-
-.mq-pill.atual.certa {
-  background: var(--verde);
-  border-color: var(--tinta);
-  color: #fff;
-}
-
-.mq-pill.atual.errada {
-  background: var(--vermelho);
-  border-color: var(--tinta);
-  color: #fff;
-}
+/* área de toque maior que a barrinha */
+.mq-seg::before { content: ""; position: absolute; inset: -10px 0; }
+.mq-seg.atual { background: var(--tinta); }
+.mq-seg.certa { background: var(--verde); }
+.mq-seg.errada { background: var(--vermelho); }
+.mq-seg.atual.certa, .mq-seg.atual.errada { outline: 2px solid var(--tinta); outline-offset: 2px; }
 
 .mq-corpo {
-  padding: 20px 18px 18px;
+  padding: 20px;
   display: grid;
   gap: 14px;
 }
 
 .mq-pergunta {
   margin: 0;
-  font: 700 16.5px/1.38 var(--texto);
+  font: 700 18px/1.38 var(--texto);
   color: var(--tinta);
+  outline: none;
 }
 
 .mq-opcoes {
@@ -121,15 +81,15 @@
   display: grid;
   grid-template-columns: 28px 1fr;
   align-items: start;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
   text-align: left;
-  padding: 11px 13px;
+  padding: 12px 14px;
   border-radius: 10px;
   border: 1.5px solid var(--borda);
   background: var(--branco);
   color: var(--tinta);
-  font: 500 15px/1.42 var(--texto);
+  font: 500 15.5px/1.42 var(--texto);
   cursor: pointer;
   transition: border-color 0.14s, background 0.14s, transform 0.12s;
 }
@@ -140,9 +100,8 @@
   transform: translateY(-1px);
 }
 
-.mq-opcao:disabled {
-  cursor: default;
-}
+.mq-opcao:disabled { cursor: default; }
+.mq-opcao:disabled:not(.certa):not(.errada):not(.revelada) { opacity: 0.55; }
 
 .mq-letra {
   display: grid;
@@ -154,155 +113,99 @@
   background: var(--papel);
   color: var(--tinta);
   font: 700 12.5px var(--mono);
-  flex: none;
 }
 
-.mq-opcao.certa {
-  border-color: var(--verde);
-  background: #e8f7ed;
-  color: #164826;
-}
-
-.mq-opcao.certa .mq-letra {
-  border-color: var(--verde);
-  background: var(--verde);
-  color: #fff;
-}
-
-.mq-opcao.errada {
-  border-color: var(--vermelho);
-  background: #fdeceb;
-  color: #7c1f1a;
-}
-
-.mq-opcao.errada .mq-letra {
-  border-color: var(--vermelho);
-  background: var(--vermelho);
-  color: #fff;
-}
-
-.mq-opcao.revelada {
-  border-color: var(--verde);
-  background: #f2fbf5;
-}
-
-.mq-opcao.revelada .mq-letra {
-  border-color: var(--verde);
-  color: #1f5e33;
-}
+.mq-opcao.certa { border-color: var(--verde); background: #e8f7ed; color: #164826; }
+.mq-opcao.certa .mq-letra { border-color: var(--verde); background: var(--verde); color: #fff; }
+.mq-opcao.errada { border-color: var(--vermelho); background: #fdeceb; color: #7a211b; }
+.mq-opcao.errada .mq-letra { border-color: var(--vermelho); background: var(--vermelho); color: #fff; }
+.mq-opcao.revelada { border-color: var(--verde); border-style: dashed; }
+.mq-opcao.revelada .mq-letra { border-color: var(--verde); color: #1f5e33; }
 
 .mq-feedback {
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1.5px solid var(--borda);
-  background: var(--papel);
-  font: 500 14.5px/1.48 var(--texto);
+  border-left: 4px solid var(--verde);
+  background: #ecf8f0;
+  font: 500 15px/1.5 var(--texto);
   color: var(--tinta);
 }
 
-.mq-feedback.certa {
-  border-color: var(--verde);
-  background: #ecf8f0;
-}
+.mq-feedback.errada { border-left-color: var(--vermelho); background: #fef2f1; }
+.mq-feedback strong { color: #1f5e33; }
+.mq-feedback.errada strong { color: #8f2620; }
 
-.mq-feedback.errada {
-  border-color: var(--vermelho);
-  background: #fef2f1;
-}
-
-.mq-feedback strong {
-  display: block;
-  margin-bottom: 3px;
-  font-size: 14px;
-}
-
-.mq-feedback.certa strong {
-  color: #1f5e33;
-}
-
-.mq-feedback.errada strong {
-  color: #8f2620;
-}
-
-.mq-rodape {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 2px;
-}
-
-.mq-placar {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1.5px solid var(--verde);
-  background: #e8f7ed;
-  color: #164826;
-  font: 700 13.5px var(--mono);
-}
-
-.mq-placar.parcial {
-  border-color: var(--roxo);
-  background: #f0effd;
-  color: #36328a;
-}
-
-.mq-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-left: auto;
-}
+.mq-acoes { display: flex; justify-content: flex-end; gap: 8px; }
 
 .mq-btn {
   appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: 8px;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: 9px;
   border: 1.5px solid var(--tinta);
   background: var(--tinta);
   color: #fff;
-  font: 600 14px var(--texto);
+  font: 650 15px var(--texto);
   cursor: pointer;
-  transition: background 0.14s, transform 0.12s;
 }
 
-.mq-btn:hover {
-  background: var(--roxo);
-  border-color: var(--roxo);
+.mq-btn:hover { background: var(--roxo); border-color: var(--roxo); }
+.mq-btn.sec { background: var(--branco); color: var(--tinta); }
+.mq-btn.sec:hover { background: var(--papel); color: var(--tinta); border-color: var(--tinta); }
+
+/* tela de resultado */
+.mq-nota {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font: 600 16px var(--texto);
+  color: var(--tinta-2);
+  outline: none;
 }
 
-.mq-btn.sec {
-  background: var(--branco);
-  color: var(--tinta);
-  border-color: var(--borda);
+.mq-nota b { font: 800 40px/1 var(--texto); color: var(--tinta); letter-spacing: -0.03em; }
+.mq-nota span { flex-basis: 100%; color: var(--tinta); font-weight: 500; }
+
+.mq-card .mq-revisao { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mq-revisao li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--papel); font-size: 14.5px; line-height: 1.45; }
+.mq-revisao b { font-weight: 600; }
+.mq-revisao p { margin: 6px 0 0; color: var(--tinta-2); }
+.mq-marca { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--verde); color: #fff; font: 700 13px var(--mono); }
+.mq-revisao li.errada .mq-marca { background: var(--vermelho); }
+
+/* fim da aula: teste à esquerda, concluir e próxima aula à direita */
+.fim-aula {
+  margin: 56px 0 0;
+  padding-top: 28px;
+  border-top: 1.5px solid var(--linha);
+  display: grid;
+  gap: 24px;
 }
 
-.mq-btn.sec:hover {
-  border-color: var(--tinta);
-  background: var(--papel);
-  color: var(--tinta);
+.fim-aula > h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+.fa-grade { display: grid; gap: 24px; align-items: start; }
+.fa-lado { display: grid; gap: 14px; align-content: start; }
+.fa-onde { margin: 0; font: 600 13px var(--mono); color: var(--tinta-2); text-transform: uppercase; letter-spacing: 0.02em; }
+.fa-lado .concluir-bloco { margin: 0; padding: 0; border: 0; background: none; }
+.fa-lado .bt-concluir { width: 100%; justify-content: center; }
+.fa-lado .rodape-aula { margin: 0; display: grid; gap: 12px; }
+.fa-lado .rodape-aula .bt { display: block; width: 100%; box-sizing: border-box; text-align: center; }
+.fa-lado .rodape-aula > span:empty { display: none; }
+.fa-dica { margin: 0; font-size: 14px; line-height: 1.5; color: var(--tinta-2); }
+.fim-aula.quiz-feito .fa-dica { color: #1f5e33; font-weight: 600; }
+
+@media (min-width: 1000px) {
+  .fim-aula { width: min(960px, calc(100vw - 230px)); }
+  .fa-grade.com-quiz { grid-template-columns: minmax(0, 1fr) 280px; }
+  .fa-grade.com-quiz .fa-lado { position: sticky; top: 90px; padding: 18px; border: 1.5px solid var(--tinta); border-radius: 14px; background: var(--branco); }
 }
 
 @media (max-width: 600px) {
-  .mq-topo {
-    padding: 12px 14px;
-  }
-  .mq-corpo {
-    padding: 16px 14px 14px;
-  }
-  .mq-pergunta {
-    font-size: 15.5px;
-  }
-  .mq-opcao {
-    font-size: 14.5px;
-    padding: 10px 11px;
-  }
+  .mq-topo, .mq-barra { padding-left: 14px; padding-right: 14px; }
+  .mq-corpo { padding: 16px 14px; }
+  .mq-pergunta { font-size: 16.5px; }
+  .mq-opcao { font-size: 15px; padding: 10px 11px; }
+  .mq-acoes .mq-btn { width: 100%; }
 }

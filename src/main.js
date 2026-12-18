@@ -54,7 +54,7 @@ $('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML
 const TRILHAS = [
   { id: 'sistema', rota: 'trilha-sistema', ordem: '01', grupo: 'base', nivel: 'Comece por aqui', tag: 'Base', titulo: 'Fundamentos: Hardware, BIOS e Formatação', resumo: 'Kit mínimo e segurança, montagem de PC do zero, pendrive bootável (Rufus e Ventoy), simulador de BIOS, backup e pós-formatação.', listas: ['lista-sys'] },
   { id: 'manutencao', rota: 'trilha-manutencao', ordem: '02', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'PC de mesa', titulo: 'Diagnóstico de PCs de Mesa', resumo: 'Ordem de testes no gabinete: tomada e cabos, fonte ATX, sem sinal de vida, tela preta, bipes, boot, tela azul e aquecimento.', listas: ['lista-desk', 'lista-desk-junta'] },
-  { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note'] },
+  { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note', 'lista-note-junta'] },
   { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Endereço IP, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra, uma coisa por aula. No fim, o escritório em 3D e o desafio final.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', ordem: '05', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux'] },
   { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Suporte', titulo: 'Rotina de TI e Impressoras', resumo: 'Dia a dia de chamados (GLPI), prioridade, escalonamento, impressoras de rede e Spooler, acesso remoto e inventário.', listas: ['lista-rotina-seg'] },
@@ -118,13 +118,15 @@ const MODULOS = {
     ['infra-andar', 'Juntando tudo: um andar de empresa', 'O andar em 3D por VLAN, o caminho do rack até a mesa com nobreak e eletrocalha, e o desafio final com 8 problemas de empresa.', true],
   ],
   'lista-note': [
-    ['note-1', 'Diagnóstico guiado', 'Uma pergunta por vez, do teste mais barato ao mais caro.'],
     ['note-2', 'Testar o carregador', 'Multímetro no plugue: centro positivo, perto de 19 V.'],
     ['dcjack', 'Entrada de energia', 'Abrir por baixo e medir no DC jack e depois da proteção.', true],
     ['power', 'Botão power', 'Tirar a plaquinha e testar o botão em continuidade.', true],
     ['note-3', 'Sem sinal de vida', 'Bateria, conector de carga e botão, nessa ordem.'],
     ['note-4', 'Liga, mas não dá imagem', 'Monitor externo, luz de fundo e memória.'],
     ['note-5', 'O Windows não carrega', 'Disco na BIOS, modo de boot, tela azul e temperatura.'],
+  ],
+  'lista-note-junta': [
+    ['note-1', 'Juntando tudo: diagnóstico guiado', 'O fluxograma da trilha inteira com o notebook em 3D, a entrada de energia de novo e o desafio final com nove notebooks com defeito.', true],
   ],
   'lista-cmd': [
     ['cmd-1', 'Comandos essenciais do Windows', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
@@ -173,6 +175,7 @@ const MODULOS = {
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
 const META_AULAS = {
+  'note-1': { tempo: '~12 min', tipo: '3D e desafio', classe: 'sim' },
   'desk-junta': { tempo: '~12 min', tipo: '3D e desafio', classe: 'sim' },
   comecando: { tempo: '~5 min' },
   'desk-montagem': { tempo: '~10 min' },
@@ -190,7 +193,6 @@ const META_AULAS = {
   'desk-7': { tempo: '~6 min' },
   'desk-8': { tempo: '~5 min' },
   'desk-9': { tempo: '~5 min' },
-  'note-1': { tempo: '~6 min', tipo: 'Interativo', classe: 'sim' },
   'note-2': { tempo: '~5 min', tipo: '3D', classe: 'sim' },
   dcjack: { tempo: '~6 min', tipo: '3D', classe: 'sim' },
   power: { tempo: '~6 min', tipo: '3D', classe: 'sim' },
@@ -1112,7 +1114,8 @@ const SECAO_MOD = {
   'lista-sys': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Da bancada ao sistema pronto'],
   'lista-desk': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Uma coisa de cada vez'],
   'lista-desk-junta': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Juntando tudo'],
-  'lista-note': ['trilha-notebooks', 'Manutenção de Notebooks', 'Notebooks'],
+  'lista-note': ['trilha-notebooks', 'Manutenção de Notebooks', 'Uma coisa de cada vez'],
+  'lista-note-junta': ['trilha-notebooks', 'Manutenção de Notebooks', 'Juntando tudo'],
   'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Do zero ao multímetro'],
   'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Uma coisa de cada vez'],
   'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Uma coisa de cada vez'],
@@ -1136,10 +1139,10 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
+  const ordem = ['lista-sys', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
-    const el = $(`[data-rota="${a.r}"] .rodape-aula[data-auto]`); if (!el) return;
+    const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;
     const ant = aulas[i - 1], prox = aulas[i + 1];
     const mesma = x => x && x.trilha === a.trilha;
     el.innerHTML = (mesma(ant) ? `<a href="#${ant.r}">Anterior: ${esc(ant.tit)}</a>` : '<span></span>') +

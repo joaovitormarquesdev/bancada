@@ -292,6 +292,22 @@ function pc(x, y) { // traseira de um gabinete, com a placa de rede
 }
 
 export const FIG = {
+  telaExterna: { legenda: 'Um monitor ou TV pelo HDMI separa tela de placa em um minuto. Imagem lá fora: a placa funciona e o defeito está na tela. Sem imagem em lugar nenhum: memória e placa.',
+    svg: () => {
+      let o = t(320, 18, 'TELA OU PLACA?', 'm', 'middle');
+      // notebook com tela preta
+      o += corpo(40, 44, 150, 96, PRETO, 6) + r(52, 54, 126, 76, '#111216', 3, 1.2) + p('M30 146 L200 146 L188 160 L42 160 Z', '#c9ccd4');
+      o += t(115, 98, 'tela preta', 'mini claro', 'middle');
+      o += c(186, 120, 5, VERDE, 1.2) + t(198, 124, 'liga', 'mini');
+      // monitor externo
+      o += corpo(268, 44, 150, 96, B, 6) + r(280, 54, 126, 76, '#dbe8ff', 3, 1.2) + t(343, 96, 'Windows', 'b2', 'middle') + r(330, 140, 26, 16, CIN, 2, 1.4);
+      o += seta(196, 150, 268, 110, -18) + t(232, 176, 'cabo HDMI', 'mini', 'middle');
+      // conclusões
+      o += r(450, 40, 180, 64, '#e7f5ea', 8, 1.4) + ok(466, 62) + t(482, 66, 'imagem lá fora:', 'b2') + t(466, 88, 'tela, cabo flat ou luz', 'mini');
+      o += r(450, 116, 180, 64, '#fdecea', 8, 1.4) + xis(466, 138) + t(482, 142, 'nada nos dois:', 'b2') + t(466, 164, 'memória, BIOS, placa', 'mini');
+      o += t(320, 204, 'Lanterna bem perto da tela: se dá para ver a imagem fraquinha, só a luz de fundo apagou.', 'mini', 'middle');
+      return svg(640, 214, o);
+    } },
   arvoreDesk: { legenda: 'O que a pessoa conta já diz por onde começar. Siga a coluna do sintoma de cima para baixo: cada caixa é um teste, do mais barato ao mais caro.',
     svg: () => {
       const col = (x, cab, cor, itens) => corpo(x, 34, 176, 46, cor, 7) + t(x + 88, 54, cab[0], 'b2', 'middle') + t(x + 88, 70, cab[1], 'mini', 'middle') +

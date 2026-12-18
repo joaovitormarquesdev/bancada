@@ -133,7 +133,8 @@
   <p class="lead">O mesmo raciocínio do diagnóstico de bancada num espaço apertado, com carregador, bateria, DC jack, botão power, tela e sistema.</p>
   <div class="trilha-prog" data-prog="notebooks"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Notebooks passo a passo</h3><p>Do diagnóstico guiado e teste do carregador até entrada de energia, botão power, imagem e boot.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Carregador, entrada de energia, botão power, bateria, imagem e boot, um teste por aula, do mais barato ao mais caro.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O diagnóstico guiado com a trilha inteira, a entrada de energia em 3D e um desafio com nove notebooks.</p><ol class="aulas-mod" id="lista-note-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -1560,9 +1561,9 @@
 <article data-rota="note-1" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 4, aula 1 de 7</p>
-    <h1>Diagnóstico guiado</h1>
-    <p class="lead">Responda uma pergunta por vez. Cada resposta leva ao próximo teste, sempre do mais simples e barato para o mais difícil.</p>
+    <p class="onde"></p>
+    <h1>Juntando tudo: diagnóstico guiado</h1>
+    <p class="lead">A aula final junta a trilha inteira num fluxograma: uma pergunta por vez, cada resposta leva ao próximo teste, do mais barato ao mais caro. Depois vem a entrada de energia em 3D e o desafio com nove notebooks de verdade.</p>
     <h2>Antes de abrir qualquer coisa</h2>
     <p>Quem está começando costuma abrir o notebook cedo demais. A ordem certa é a do custo: primeiro a tomada e o carregador, depois a bateria, depois o que exige chave de fenda. Assim você não desmonta um notebook que só estava com o carregador ruim.</p>
     <p>Anote o que o cliente relatou e o que você viu. "Não liga" pode querer dizer sem nenhum sinal, liga sem imagem ou liga e desliga, e cada um tem um caminho diferente.</p>
@@ -1591,9 +1592,17 @@
     <div class="seguranca"><strong>Segurança</strong>Antes de abrir, desligue o notebook, tire o carregador e desconecte a bateria. Bateria estufada não se aperta nem se fura: separe e descarte em ponto de coleta.</div>
     <h2>Por que nessa ordem</h2>
     <p>A ordem segue o custo de cada teste. Tomada e carregador não pedem ferramenta, a bateria pede no máximo uma chave, e abrir o notebook vem depois. Defeito de componente na placa-mãe fica fora deste módulo, porque pede solda e equipamento de bancada.</p>
+    <h2>A entrada de energia, de novo, em 3D</h2>
+    <p>Dois casos do desafio abaixo param na entrada de energia. O botão "Ver na cena 3D" de cada um traz o mesmo defeito para esta bancada, com o multímetro nos dois pontos de medida.</p>
+  </div>
+  <div data-animada="dcjack"></div>
+  <div class="txt">
+    <h2>Desafio final: o que esse notebook tem?</h2>
+    <p>Cada caso começa com o que o cliente contou. Veja as pistas uma por vez e responda quando tiver certeza: quanto antes você acertar, menos peça boa você troca.</p>
+    <div data-desafio="note"></div>
     <h2>Para ver em vídeo</h2>
     <div class="videos" data-videos="n1"></div>
-    <div class="rodape-aula"><a href="#desk-9">Anterior: módulo de desktops</a><a class="bt" href="#note-2">Próxima: testar o carregador</a></div>
+    <div class="rodape-aula"></div>
   </div>
 </article>
 
@@ -1680,6 +1689,7 @@
     <p class="onde">Módulo 4, aula 6 de 7</p>
     <h1>Liga, mas não dá imagem</h1>
     <p class="lead">O LED acende e a ventoinha gira, mas a tela fica preta. O primeiro teste separa tela de placa.</p>
+    <figure data-il="telaExterna"></figure>
     <h2>Monitor externo primeiro</h2>
     <p>Ligue um monitor ou TV pelo HDMI. Se aparecer imagem lá, o notebook está funcionando e o defeito está na tela: cabo flat, luz de fundo ou o próprio painel. Com uma lanterna bem perto da tela, às vezes dá para ver a imagem fraca: isso indica luz de fundo apagada.</p>
     <h2>Sem imagem em lugar nenhum</h2>

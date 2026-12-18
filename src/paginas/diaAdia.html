@@ -135,6 +135,8 @@ net start spooler</pre>
       <p>Agora imagine outro cenário: a empresa instala uma portaria central que emite um <strong>crachá único</strong> para cada funcionário. Você encosta o crachá em qualquer computador do escritório e ele pergunta para a portaria: "Essa pessoa trabalha aqui e a senha está certa?". A portaria confirma e libera o acesso na hora. No mundo Windows, essa portaria central é o <strong>Active Directory (AD)</strong>, rodando em um servidor chamado <strong>Controlador de Domínio (DC)</strong>.</p>
       <p>Quando um funcionário é desligado da empresa, o técnico não precisa correr atrás de 50 máquinas nem trocar senha de pasta compartilhada: basta desativar aquela única conta no Active Directory e, em instantes, o crachá dele deixa de funcionar em toda a empresa.</p>
 
+      <figure data-il="adDominio"></figure>
+
       <table class="tabela">
         <thead>
           <tr>
@@ -159,6 +161,7 @@ net start spooler</pre>
 
       <h2>GPOs: regras automáticas sem andar de PC em PC</h2>
       <p><strong>GPO</strong> significa <em>Group Policy Object</em> (Objeto de Política de Grupo). Se a OU é a sala do setor, a GPO é o <strong>quadro de regras</strong> que você pendura na porta daquela sala. Assim que o computador liga ou o usuário faz login, o Windows lê essas regras direto do servidor e aplica tudo sozinho.</p>
+      <figure data-il="adGpoFluxo"></figure>
       <p>Veja exemplos clássicos que todo técnico de TI vê no dia a dia sendo controlados por GPO:</p>
       <ul>
         <li><strong>Mapear pastas de rede por setor:</strong> quem está na OU do Financeiro ganha automaticamente a unidade <code>Z:\</code> apontando para a pasta do setor, sem precisar abrir chamado.</li>
@@ -170,7 +173,9 @@ net start spooler</pre>
       <h2>Como forçar o PC a puxar uma GPO nova</h2>
       <p>Por padrão, o Windows atualiza as GPOs em segundo plano a cada 90 minutos (com uma pequena variação). Quando você acabou de criar ou ajustar uma regra no servidor e quer testar na hora na máquina do usuário sem esperar nem reiniciar, abra o CMD na máquina e rode:</p>
 <pre>gpupdate /force</pre>
-      <p>Se quiser conferir quais GPOs realmente foram aplicadas naquele computador e para aquele usuário (excelente para investigar por que uma regra não funcionou), rode <code>gpresult /r</code>.</p>
+      <p>Se quiser conferir quais GPOs realmente foram aplicadas naquele computador e para aquele usuário (excelente para investigar por que uma regra não funcionou), rode <code>gpresult /r</code>. E para ver exatamente quais grupos do AD o crachá atual do usuário está carregando na sessão, rode:</p>
+<pre>whoami /groups</pre>
+      <p>Esse comando tira na hora a dúvida se o grupo novo já entrou no login atual ou se a pessoa ainda precisa fazer logoff e logon.</p>
     </div></section>
 
     <section data-aba="Pastas de rede (SMB) e permissões"><div class="txt">
@@ -179,6 +184,8 @@ net start spooler</pre>
 <pre>\\servidor-arquivos\financeiro</pre>
       <p>Se o DNS interno não estiver respondendo ou você quiser testar direto pelo endereço numérico, também funciona com o IP do servidor, como <code>\\192.168.0.10\financeiro</code>.</p>
       <p>Como ninguém merece digitar <code>\\servidor-arquivos\financeiro</code> toda vez que precisa abrir uma planilha, o TI costuma <strong>mapear uma unidade de rede</strong>. Mapear nada mais é do que dar uma letra de disco (como <code>Z:\</code>, <code>P:\</code> ou <code>F:\</code>) para aquele caminho de rede. Para o usuário, a pasta passa a aparecer em "Este Computador" como se fosse um HD extra ligado na máquina, embora os arquivos continuem salvos com segurança lá no servidor.</p>
+      <p>No dia a dia, você também pode mapear ou listar unidades direto pelo Prompt de Comando com <code>net use</code> (muito útil para scripts de logon ou testes rápidos):</p>
+<pre>net use Z: \\srv-arq01\financeiro /persistent:yes</pre>
 
       <h2>A porta TCP 445 e o cuidado no Firewall</h2>
       <p>Todo o tráfego de pastas compartilhadas SMB passa pela <strong>porta TCP 445</strong>. Se uma VLAN nova não consegue abrir nenhuma pasta do servidor, quase sempre o bloqueio está na porta 445 entre aquela rede e o servidor de arquivos. Como vimos na aula de <a href="#infra-firewall">Firewall</a>, a porta 445 deve ficar liberada <strong>somente na rede interna</strong> (ou por dentro de uma VPN fechada) e nunca aberta para a internet.</p>
@@ -192,6 +199,8 @@ net start spooler</pre>
       </dl>
       <p>A regra de ouro do Windows quando alguém acessa pela rede é simples: <strong>as duas trancas são conferidas juntas, e sempre vence a mais restritiva</strong>.</p>
       <p>Veja um exemplo prático: se na porta da sala (Compartilhamento) o grupo Financeiro tem só <strong>Leitura</strong>, e na gaveta (NTFS) tem <strong>Modificar</strong>, o resultado final pela rede é <strong>apenas Leitura</strong>. O contrário também vale: se o Compartilhamento liberar tudo, mas o NTFS der apenas Leitura, vence a Leitura.</p>
+
+      <figure data-il="smbNtfs"></figure>
 
       <h2>Simulador de Active Directory e Permissões</h2>
       <p>Teste na prática abaixo: escolha ou crie um usuário na árvore do domínio, marque os grupos dele e combine as permissões de Compartilhamento (SMB) e NTFS da pasta <code>\\SRV-ARQ01\Financeiro</code> para ver qual acesso realmente vale na hora.</p>

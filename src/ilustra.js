@@ -578,6 +578,100 @@ export const FIG = {
       o += t(300, 124, 'Na formatação limpa, apague as partições antigas deste disco e clique em Avançar no espaço não alocado.', 'm', 'middle');
       return svg(600, 138, o);
     } },
+  adDominio: { legenda: 'Um único Controlador de Domínio (DC) autentica todos os usuários e organiza setores em Unidades Organizacionais (OUs).',
+    svg: () => {
+      let o = t(300, 18, 'DOMÍNIO ACTIVE DIRECTORY: empresa.local', 'm', 'middle');
+      o += corpo(190, 28, 220, 56, '#23263a', 8);
+      o += c(208, 46, 3.2, '#6fd16a', 1) + c(208, 58, 3.2, AM, 1);
+      o += t(306, 49, 'DC01 · Controlador de Domínio', 'b', 'middle');
+      o += t(306, 63, 'empresa.local (portaria central)', 'mini claro', 'middle');
+      o += t(306, 75, '1 login e senha validados aqui', 'mini claro', 'middle');
+      o += seta(240, 86, 108, 114, 10) + seta(300, 86, 300, 114, 0) + seta(360, 86, 492, 114, -10);
+      o += corpo(26, 118, 164, 64, '#efedfb', 6) + t(108, 138, 'OU Financeiro', 'b2', 'middle') + t(108, 153, 'carla.mendes · PC-FIN01', 'mini', 'middle') + t(108, 167, 'GRP_Financeiro · pasta F:\\', 'mini', 'middle');
+      o += corpo(218, 118, 164, 64, '#e7f5ea', 6) + t(300, 138, 'OU RH', 'b2', 'middle') + t(300, 153, 'marcos.lima · PC-RH02', 'mini', 'middle') + t(300, 167, 'GRP_RH · pasta R:\\', 'mini', 'middle');
+      o += corpo(410, 118, 164, 64, '#fff3c9', 6) + t(492, 138, 'OU TI', 'b2', 'middle') + t(492, 153, 'joao.ti · PC-TI01', 'mini', 'middle') + t(492, 167, 'Suporte · acesso admin', 'mini', 'middle');
+      o += r(56, 192, 488, 22, '#f8f4ea', 11, 1.4) + t(300, 206, 'Crachá único: 1 login funciona em qualquer PC conectado ao domínio', 'm', 'middle');
+      return svg(600, 222, o);
+    } },
+  smbNtfs: { legenda: 'As duas trancas de uma pasta compartilhada no Windows: Compartilhamento (SMB) e Segurança (NTFS). Pela rede, sempre vence a mais restritiva.',
+    svg: () => {
+      let o = t(300, 18, 'PASTA COMPARTILHADA \\\\SRV-ARQ01\\Financeiro (DUAS TRANCAS)', 'm', 'middle');
+      o += corpo(14, 42, 96, 96, B, 8) + c(62, 65, 9, '#efedfb', 1.8) + p('M48 86 Q62 75 76 86', 'none', INK, 1.8);
+      o += t(62, 103, 'Usuário', 'b2', 'middle') + t(62, 117, 'vindo pela rede', 'mini', 'middle') + t(62, 129, 'carla.mendes', 'mini', 'middle');
+      o += seta(112, 90, 140, 90, 0);
+      o += corpo(144, 34, 136, 112, '#fff3c9', 8) + p('M205 53 v-5 a7 7 0 0 1 14 0 v5', 'none', INK, 2) + r(201, 53, 22, 15, AM, 3, 1.6);
+      o += t(212, 85, '1. SMB (porta 445)', 'b2', 'middle') + t(212, 99, 'Compartilhamento', 'mini', 'middle') + t(212, 113, 'Porta da sala:', 'mini', 'middle');
+      o += r(164, 120, 96, 18, B, 4, 1.2) + t(212, 133, 'LEITURA', 'm', 'middle');
+      o += seta(282, 90, 310, 90, 0);
+      o += corpo(314, 34, 136, 112, '#efedfb', 8) + p('M375 53 v-5 a7 7 0 0 1 14 0 v5', 'none', INK, 2) + r(371, 53, 22, 15, '#c9c6f5', 3, 1.6);
+      o += t(382, 85, '2. NTFS (Segurança)', 'b2', 'middle') + t(382, 99, 'Cadeado da gaveta', 'mini', 'middle') + t(382, 113, 'Permissão na pasta:', 'mini', 'middle');
+      o += r(328, 120, 108, 18, B, 4, 1.2) + t(382, 133, 'CONTROLE TOTAL', 'm', 'middle');
+      o += seta(452, 90, 480, 90, 0);
+      o += corpo(484, 42, 104, 96, '#23263a', 8) + t(536, 62, 'RESULTADO FINAL', 'mini claro', 'middle') + t(536, 85, 'SÓ LEITURA', 'b', 'middle') + t(536, 106, 'Vence sempre', 'mini claro', 'middle') + t(536, 119, 'a mais restritiva', 'mini claro', 'middle');
+      o += t(300, 170, 'Boa prática: Compartilhamento aberto (Alteração) e controle fino na aba Segurança (NTFS).', 'm', 'middle');
+      return svg(600, 184, o);
+    } },
+  adGpoFluxo: { legenda: 'As GPOs são criadas no servidor (GPMC) e ligadas às OUs dos setores. Na máquina do usuário, gpupdate /force puxa as regras na hora.',
+    svg: () => {
+      let o = t(300, 18, 'FLUXO DE GPOs: REGRAS DO SERVIDOR PARA CADA OU', 'm', 'middle');
+      o += corpo(16, 34, 206, 134, '#23263a', 8) + t(119, 54, 'Servidor GPMC (AD)', 'b', 'middle');
+      o += r(28, 64, 182, 26, '#efedfb', 4, 1.2) + t(36, 80, 'GPO: Mapear unidade F:\\', 'mini');
+      o += r(28, 96, 182, 26, '#fff3c9', 4, 1.2) + t(36, 112, 'GPO: Bloquear pendrive USB', 'mini');
+      o += r(28, 128, 182, 26, '#e7f5ea', 4, 1.2) + t(36, 144, 'GPO: Bloquear tela em 5 min', 'mini');
+      o += seta(224, 77, 314, 56, -6) + seta(224, 109, 314, 101, 0) + seta(224, 141, 314, 146, 6);
+      o += corpo(318, 36, 266, 38, '#efedfb', 6) + t(332, 54, 'OU Financeiro', 'b2') + t(332, 67, 'recebe unidade F:\\ + bloqueio de tela 5 min', 'mini');
+      o += corpo(318, 82, 266, 38, '#fff3c9', 6) + t(332, 100, 'OU Operação', 'b2') + t(332, 113, 'recebe bloqueio de USB + bloqueio de tela 5 min', 'mini');
+      o += corpo(318, 128, 266, 38, '#e7f5ea', 6) + t(332, 146, 'OU TI', 'b2') + t(332, 159, 'USB liberado + bloqueio de tela 5 min', 'mini');
+      o += r(16, 180, 568, 28, '#f8f4ea', 6, 1.4) + t(300, 198, 'gpupdate /force (puxa na hora) · Ordem LSDOU: Local -> Site -> Domínio -> OU', 'm', 'middle');
+      return svg(600, 218, o);
+    } },
+  virtualizacao: { legenda: 'Camadas da virtualização: um único hardware físico dividido pelo Hypervisor em várias Máquinas Virtuais (VMs) isoladas, cada uma com Snapshot.',
+    svg: () => {
+      let o = t(300, 18, 'VIRTUALIZAÇÃO: 1 MÁQUINA FÍSICA RODANDO VÁRIOS SISTEMAS', 'm', 'middle');
+      o += corpo(18, 32, 174, 76, '#efedfb', 6) + t(105, 53, 'VM 1: Windows Server', 'b2', 'middle') + t(105, 67, 'Active Directory (AD)', 'mini', 'middle') + t(105, 79, '4 GB RAM · 2 vCPU', 'mini', 'middle');
+      o += r(36, 86, 138, 16, AM, 4, 1) + t(105, 97, 'Snapshot: voltar no tempo', 'mini', 'middle');
+      o += corpo(213, 32, 174, 76, '#e7f5ea', 6) + t(300, 53, 'VM 2: Linux Mint', 'b2', 'middle') + t(300, 67, 'Desktop para testes', 'mini', 'middle') + t(300, 79, '2 GB RAM · 2 vCPU', 'mini', 'middle');
+      o += r(231, 86, 138, 16, AM, 4, 1) + t(300, 97, 'Snapshot: voltar no tempo', 'mini', 'middle');
+      o += corpo(408, 32, 174, 76, '#fff3c9', 6) + t(495, 53, 'VM 3: Ubuntu Server', 'b2', 'middle') + t(495, 67, 'Laboratório SSH e Web', 'mini', 'middle') + t(495, 79, '1 GB RAM · 1 vCPU', 'mini', 'middle');
+      o += r(426, 86, 138, 16, AM, 4, 1) + t(495, 97, 'Snapshot: voltar no tempo', 'mini', 'middle');
+      o += corpo(18, 120, 564, 38, '#5753c9', 6) + t(300, 137, 'HYPERVISOR (Proxmox VE / Hyper-V / VirtualBox)', 'b', 'middle') + t(300, 151, 'Divide CPU, RAM, disco e placa de rede (NAT ou Bridge) entre as VMs', 'mini claro', 'middle');
+      o += corpo(18, 168, 564, 38, '#23263a', 6) + t(300, 185, 'HARDWARE FÍSICO (1 servidor no rack ou o seu PC de casa)', 'b', 'middle') + t(300, 199, 'Processador (Intel VT-x / AMD-V) · Memória RAM · SSD NVMe · Placa de Rede', 'mini claro', 'middle');
+      return svg(600, 218, o);
+    } },
+  sshTunel: { legenda: 'Conexão SSH e cópia SCP pela porta TCP 22: comandos, senhas e arquivos viajam dentro de um túnel criptografado até o servidor no rack.',
+    svg: () => {
+      let o = t(300, 18, 'SSH (TCP 22) E SCP: TERMINAL E CÓPIA EM TÚNEL CRIPTOGRAFADO', 'm', 'middle');
+      o += corpo(14, 34, 164, 116, B, 8) + t(96, 54, 'Seu PC (CMD / Linux)', 'b2', 'middle');
+      o += r(24, 62, 144, 34, '#23263a', 4, 1.2) + t(96, 76, 'ssh suporte@192.168.10.20', 'mini claro', 'middle') + t(96, 89, 'scp arquivo -> /tmp/', 'mini claro', 'middle');
+      o += r(28, 104, 136, 36, '#fff3c9', 5, 1.2) + t(96, 119, 'Chave Privada (sua chave)', 'mini', 'middle') + t(96, 132, 'fica só no seu PC', 'mini', 'middle');
+      o += seta(178, 86, 194, 86, 0);
+      o += r(196, 42, 208, 88, '#e7f5ea', 12, 2).replace(`stroke="${INK}"`, `stroke="${VERDE}"`);
+      o += p('M295 58 v-4 a5 5 0 0 1 10 0 v4', 'none', INK, 1.8) + r(292, 58, 16, 12, VERDE, 2, 1.4);
+      o += t(300, 86, 'TÚNEL CRIPTOGRAFADO', 'b2', 'middle') + t(300, 100, 'Porta TCP 22 · tudo embaralhado', 'mini', 'middle') + t(300, 114, 'comandos + senha + arquivos SCP', 'mini', 'middle');
+      o += seta(406, 86, 422, 86, 0);
+      o += corpo(424, 34, 162, 116, '#23263a', 8) + c(440, 50, 3, '#6fd16a', 1) + c(450, 50, 3, AM, 1);
+      o += t(505, 68, 'Servidor / Switch', 'b', 'middle') + t(505, 82, 'Linux no rack (sem monitor)', 'mini claro', 'middle') + t(505, 95, '192.168.10.20 : 22', 'mini claro', 'middle');
+      o += r(438, 104, 134, 36, '#efedfb', 5, 1.2) + t(505, 119, 'Chave Pública (cadeado)', 'mini', 'middle') + t(505, 132, 'salva em authorized_keys', 'mini', 'middle');
+      o += r(46, 164, 508, 28, '#fdecea', 6, 1.4) + xis(66, 178, 5) + t(82, 182, 'Esqueça o Telnet (porta 23): manda senha em texto aberto pela rede!', 'm');
+      return svg(600, 204, o);
+    } },
+  emailDns: { legenda: 'Fluxo de validação do e-mail corporativo no DNS: MX indica o destino, SPF e DKIM comprovam autenticidade e DMARC define o destino se falhar.',
+    svg: () => {
+      let o = t(300, 18, 'E-MAIL CORPORATIVO NO DNS: MX, SPF, DKIM E DMARC', 'm', 'middle');
+      o += corpo(14, 58, 116, 86, B, 8) + r(52, 70, 40, 24, '#fff3c9', 2, 1.4) + p('M52 70 L72 84 L92 70', 'none', INK, 1.4);
+      o += t(72, 112, 'Envio de e-mail', 'b2', 'middle') + t(72, 126, '@suaempresa.com.br', 'mini', 'middle');
+      o += seta(132, 101, 158, 101, 0);
+      o += r(162, 30, 268, 144, '#f8f4ea', 8, 1.6) + t(296, 45, 'VERIFICAÇÃO NO DNS PÚBLICO', 'mini', 'middle');
+      o += r(172, 52, 248, 26, '#efedfb', 4, 1.2) + t(182, 69, 'MX', 'b2') + t(226, 68, 'caixa postal destino da empresa', 'mini');
+      o += r(172, 82, 248, 26, '#e7f5ea', 4, 1.2) + t(182, 99, 'SPF', 'b2') + t(226, 98, 'lista de IPs autorizados a enviar', 'mini');
+      o += r(172, 112, 248, 26, '#fff3c9', 4, 1.2) + t(182, 129, 'DKIM', 'b2') + t(226, 128, 'lacre digital que prova autoria', 'mini');
+      o += r(172, 142, 248, 24, '#23263a', 4, 1.2) + t(296, 157, 'DMARC: regra se SPF ou DKIM falhar', 'mini claro', 'middle');
+      o += seta(432, 76, 464, 66, -6) + seta(432, 130, 464, 140, 6);
+      o += corpo(468, 38, 118, 56, '#e7f5ea', 8) + ok(486, 60) + t(504, 59, 'Caixa de', 'b2') + t(504, 74, 'Entrada', 'b2') + t(527, 87, 'tudo validado', 'mini', 'middle');
+      o += corpo(468, 112, 118, 56, '#fdecea', 8) + xis(486, 136, 6) + t(504, 134, 'Spam /', 'b2') + t(504, 149, 'Rejeitado', 'b2') + t(527, 162, 'SPF/DKIM falhou', 'mini', 'middle');
+      o += t(300, 198, 'Confira no CMD: nslookup -type=mx dominio.com.br e -type=txt dominio.com.br', 'm', 'middle');
+      return svg(600, 212, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

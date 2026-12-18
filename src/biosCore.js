@@ -2,7 +2,7 @@
 
 export const MODOS_BOOT = ['UEFI', 'Legacy'];
 export const MODOS_SATA = ['AHCI', 'IDE', 'RAID'];
-export const OPCOES_AC_RECOVERY = ['Desligado', 'Ligar sempre', 'Último estado'];
+export const OPCOES_AC_RECOVERY = ['Power Off', 'Power On', 'Last State'];
 
 export function novoEstadoBios() {
   return {
@@ -13,14 +13,14 @@ export function novoEstadoBios() {
     sataMode: 'IDE',
     vmd: true,
     ordemBoot: [
-      'HD Interno (Windows)',
-      'Pendrive USB (Ventoy)',
-      'Rede (PXE)',
+      'NVMe0: Kingston 480GB (Windows)',
+      'USB: SanDisk 32GB (Ventoy)',
+      'PXE: Realtek PCIe LAN',
     ],
     bootUnico: null,
     fastBoot: true,
     virtualizacao: false,
-    acRecovery: 'Desligado',
+    acRecovery: 'Power Off',
     salvo: false,
     hardware: {
       placa: 'Bancada B560M-Pro',
@@ -72,7 +72,7 @@ export function aplicarAcaoBios(estado, acao, valor) {
     base.vmd = false;
     base.fastBoot = true;
     base.virtualizacao = false;
-    base.acRecovery = 'Desligado';
+    base.acRecovery = 'Power Off';
     base.bootUnico = null;
     base.salvo = false;
     return {
@@ -124,7 +124,7 @@ export function aplicarAcaoBios(estado, acao, valor) {
       return {
         estado: prox,
         ok: false,
-        aviso: 'Não é possível ativar o Secure Boot no modo Legacy. Mude o Modo de Boot para UEFI na aba Boot primeiro.',
+        aviso: 'Não é possível ativar o Secure Boot no modo Legacy. Mude Boot Mode para UEFI na aba Boot primeiro.',
         mensagem: '',
       };
     }
@@ -210,7 +210,9 @@ export function aplicarAcaoBios(estado, acao, valor) {
       estado: prox,
       ok: true,
       aviso: '',
-      mensagem: `Energia após queda (AC Recovery) definida como "${valor}".`,
+      mensagem: prox.acRecovery
+        ? `AC Power Loss Recovery definida como "${valor}".`
+        : '',
     };
   }
 
@@ -293,22 +295,22 @@ export function avaliarBoot(estado) {
   const primeiro = estado.bootUnico || estado.ordemBoot[0] || '';
   const viaF12 = Boolean(estado.bootUnico);
 
-  if (primeiro.includes('Pendrive USB')) {
+  if (primeiro.includes('USB:')) {
     const notas = [];
     if (estado.bootMode === 'Legacy') {
-      notas.push('O modo atual é Legacy. Para instalar o Windows 11 no SSD GPT sem erro na tela de partições, troque o Modo de Boot para UEFI.');
+      notas.push('O Boot Mode atual é Legacy. Para instalar o Windows 11 no SSD GPT sem erro na tela de partições, troque Boot Mode para UEFI na aba Boot.');
     }
     if (estado.sataMode !== 'AHCI') {
-      notas.push(`O controlador SATA está em ${estado.sataMode}. Troque para AHCI antes de formatar para evitar tela azul depois.`);
+      notas.push(`SATA Configuration está em ${estado.sataMode}. Troque para AHCI na aba Advanced antes de formatar para evitar tela azul depois.`);
     }
 
     if (estado.vmd) {
       const avisoVmd =
-        'Atenção: o Intel VMD / RST está ligado. Ao abrir o instalador do Windows, o SSD NVMe não vai aparecer na lista de discos até você carregar o driver Intel RST do pendrive ou desativar o VMD na aba Avançado.';
+        'Atenção: o Intel VMD Controller está Enabled. Ao abrir o instalador do Windows, o SSD NVMe não vai aparecer na lista de discos até você carregar o driver Intel RST do pendrive ou mudar Intel VMD Controller para Disabled na aba Advanced.';
       const detalhe = [
         viaF12
           ? 'Boot único (F12) carregou o menu do Ventoy sem alterar a ordem fixa.'
-          : 'O computador carregou o menu do Ventoy a partir do pendrive SanDisk 32 GB.',
+          : 'O computador carregou o menu do Ventoy a partir de USB: SanDisk 32GB (Ventoy).',
         avisoVmd,
         ...notas,
       ].join(' ');
@@ -328,13 +330,13 @@ export function avaliarBoot(estado) {
       notas.length > 0
         ? `${
             viaF12
-              ? 'Boot único (F12) carregou o menu do Ventoy a partir do pendrive SanDisk 32 GB.'
-              : 'O computador carregou o menu do Ventoy a partir do pendrive SanDisk 32 GB.'
+              ? 'Boot único (F12) carregou o menu do Ventoy a partir de USB: SanDisk 32GB (Ventoy).'
+              : 'O computador carregou o menu do Ventoy a partir de USB: SanDisk 32GB (Ventoy).'
           } ${notas.join(' ')}`
         : `${
             viaF12
               ? 'Boot único (F12) carregou o menu do Ventoy sem mexer na ordem fixa.'
-              : 'O computador carregou o menu do Ventoy a partir do pendrive SanDisk 32 GB.'
+              : 'O computador carregou o menu do Ventoy a partir de USB: SanDisk 32GB (Ventoy).'
           } Tudo pronto em UEFI + AHCI e sem bloqueio de VMD para instalar o Windows 11 ou subir o Linux Mint em modo live.`;
 
     return {
@@ -350,7 +352,7 @@ export function avaliarBoot(estado) {
     };
   }
 
-  if (primeiro.includes('Rede (PXE)')) {
+  if (primeiro.includes('PXE:')) {
     return {
       ok: false,
       tipo: 'rede',
@@ -359,11 +361,11 @@ export function avaliarBoot(estado) {
       titulo: 'PXE-E61: Media test failure',
       mensagem: 'Nenhum servidor de boot pela rede (PXE) respondeu.',
       detalhe:
-        'O PC tentou buscar um sistema operacional pelo cabo de rede porque Rede (PXE) foi selecionado como primeira opção de boot.',
+        'O PC tentou buscar um sistema operacional pelo cabo de rede porque PXE: Realtek PCIe LAN foi selecionado como primeira opção de boot.',
     };
   }
 
-  // Dispositivo: HD Interno (Windows)
+  // Dispositivo: NVMe0: Kingston 480GB (Windows)
   if (estado.bootMode === 'Legacy') {
     return {
       ok: false,
@@ -373,7 +375,7 @@ export function avaliarBoot(estado) {
       titulo: 'No bootable device',
       mensagem: 'Erro: No bootable device (disco GPT precisa de modo UEFI)',
       detalhe:
-        'O SSD interno usa tabela de partições GPT, mas o firmware está configurado em modo Legacy (CSM). Mude o Modo de Boot para UEFI na aba Boot.',
+        'O SSD interno usa tabela de partições GPT, mas o firmware está configurado em modo Legacy (CSM). Mude Boot Mode para UEFI na aba Boot.',
     };
   }
 
@@ -386,7 +388,7 @@ export function avaliarBoot(estado) {
       titulo: 'Tela azul: INACCESSIBLE_BOOT_DEVICE',
       mensagem: 'Tela azul INACCESSIBLE_BOOT_DEVICE: o Windows foi instalado em AHCI',
       detalhe:
-        'O firmware UEFI achou o carregador do Windows, mas o modo SATA em IDE impediu o sistema de acessar o SSD. Troque o Modo SATA para AHCI na aba Avançado.',
+        'O firmware UEFI achou o carregador do Windows, mas SATA Configuration em IDE impediu o sistema de acessar o SSD. Troque SATA Configuration para AHCI na aba Advanced.',
     };
   }
 
@@ -399,7 +401,7 @@ export function avaliarBoot(estado) {
       titulo: 'Tela azul: INACCESSIBLE_BOOT_DEVICE',
       mensagem: 'Tela azul INACCESSIBLE_BOOT_DEVICE: controlador em modo RAID sem driver',
       detalhe:
-        'O Windows não tem o driver RAID/IRST ativo para esse arranjo. Em máquinas com um único SSD, use o modo SATA em AHCI.',
+        'O Windows não tem o driver RAID/IRST ativo para esse arranjo. Em máquinas com um único SSD, use SATA Configuration em AHCI na aba Advanced.',
     };
   }
 
@@ -413,48 +415,48 @@ export function avaliarBoot(estado) {
     mensagem: 'Windows iniciou normalmente em 11 segundos!',
     detalhe: completoWin11
       ? 'UEFI, AHCI, Secure Boot e TPM 2.0 ativos: configuração redonda e completa para o Windows 11 no dia a dia.'
-      : 'UEFI e AHCI corretos. Para cumprir todos os requisitos do Windows 11, ative também o Secure Boot e o TPM 2.0 na aba Segurança.',
+      : 'UEFI e AHCI corretos. Para cumprir todos os requisitos do Windows 11, ative também Secure Boot e TPM 2.0 Device na aba Security.',
   };
 }
 
 export const MISSOES_BIOS = [
   {
     id: 'pendrive-primeiro',
-    titulo: 'Colocar o Pendrive USB em 1º na ordem de boot (ou usar o Menu F12)',
-    dica: 'Abra a aba Boot e suba "Pendrive USB (Ventoy)" até o 1º lugar, ou clique em "Abrir Menu de Boot (F12)" e escolha o pendrive.',
+    titulo: 'Colocar o pendrive USB em 1º na ordem de boot (ou usar o Menu F12)',
+    dica: 'Abra a aba Boot e suba "USB: SanDisk 32GB (Ventoy)" até "1st Boot Device" (aperte + ou clique em [↑]), ou aperte F12 e escolha o pendrive no Boot Menu.',
     verificar: (estado) =>
-      estado.ordemBoot[0] === 'Pendrive USB (Ventoy)' ||
-      estado.bootUnico === 'Pendrive USB (Ventoy)',
+      estado.ordemBoot[0] === 'USB: SanDisk 32GB (Ventoy)' ||
+      estado.bootUnico === 'USB: SanDisk 32GB (Ventoy)',
   },
   {
     id: 'modo-uefi',
-    titulo: 'Trocar o modo de boot para UEFI (para ler o disco GPT)',
-    dica: 'Na aba Boot, mude a opção "Modo de Boot" de Legacy para UEFI (isso também desativa o CSM).',
+    titulo: 'Trocar Boot Mode para UEFI (para ler o disco GPT)',
+    dica: 'Na aba Boot, selecione "Boot Mode", aperte Enter e escolha "UEFI" (isso também desativa "CSM Support").',
     verificar: (estado) => estado.bootMode === 'UEFI',
   },
   {
     id: 'sata-ahci',
-    titulo: 'Trocar o modo SATA para AHCI',
-    dica: 'Abra a aba Avançado e troque "Modo SATA" de IDE para AHCI.',
+    titulo: 'Trocar SATA Configuration para AHCI',
+    dica: 'Abra a aba Advanced, selecione "SATA Configuration" e troque de IDE para AHCI.',
     verificar: (estado) => estado.sataMode === 'AHCI',
   },
   {
     id: 'win11-seguranca',
-    titulo: 'Ativar Secure Boot e TPM 2.0 (requisitos do Windows 11)',
-    dica: 'Com o modo UEFI ativado, vá na aba Segurança e ligue tanto o Secure Boot quanto o TPM 2.0.',
+    titulo: 'Ativar Secure Boot e TPM 2.0 Device (requisitos do Windows 11)',
+    dica: 'Com Boot Mode em UEFI, abra a aba Security e mude "Secure Boot" e "TPM 2.0 Device" para Enabled.',
     verificar: (estado) =>
       estado.bootMode === 'UEFI' && estado.secureBoot === true && estado.tpm === true,
   },
   {
     id: 'virtualizacao-vtx',
-    titulo: 'Ativar Virtualização (Intel VT-x) para VMs, Docker e WSL',
-    dica: 'Abra a aba Avançado e ative "Virtualização (Intel VT-x / AMD-V)".',
+    titulo: 'Ativar Intel Virtualization Tech (VT-x) para VMs, Docker e WSL',
+    dica: 'Abra a aba Advanced, selecione "Intel Virtualization Tech" e mude para Enabled.',
     verificar: (estado) => estado.virtualizacao === true,
   },
   {
     id: 'salvar-boot-ok',
     titulo: 'Salvar e testar o boot (F10) com Windows ou Ventoy sem erro',
-    dica: 'Depois de corrigir as opções, clique em "F10: Salvar e testar boot" (ou aperte F10) e confirme que o sistema sobe sem erro.',
+    dica: 'Depois de corrigir as opções, aperte F10 (ou clique em "F10 Save and Exit"), confirme em [ Yes ] e verifique o boot sem erro.',
     verificar: (estado) => estado.salvo === true && avaliarBoot(estado).ok === true,
   },
 ];

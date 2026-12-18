@@ -5,7 +5,7 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Usuários, Grupos, OUs e GPOs na prática</h1>
-    <p class="lead">Quando você entra no seu primeiro emprego de suporte em empresa, uma das primeiras janelas que vão te mostrar é o Active Directory. Entender como OUs, grupos de segurança e GPOs trabalham juntos transforma o que parece um labirinto de pastinhas numa ferramenta simples que economiza horas do seu dia.</p>
+    <p class="lead">Quando você começa a trabalhar com TI numa empresa, uma das primeiras janelas que vão te mostrar é o Active Directory. Entender como OUs, grupos de segurança e GPOs trabalham juntos transforma o que parece um labirinto de pastinhas numa ferramenta simples que economiza horas do seu dia.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -13,6 +13,8 @@
       <h2>O prédio da empresa dentro de um painel</h2>
       <p>Imagine um prédio comercial com 150 funcionários. Se o síndico jogasse todas as chaves, crachás e contratos dentro de uma única gaveta gigante, achar qualquer coisa seria um sofrimento. No <strong>Active Directory (AD)</strong>, a ferramenta clássica chamada <strong>ADUC</strong> (<em>Active Directory Users and Computers</em>) resolve isso usando uma árvore organizada por <strong>Unidades Organizacionais (OUs)</strong>.</p>
       <p>No topo da árvore fica o nome do domínio (por exemplo, <code>empresa.local</code>). Logo abaixo, você cria OUs que espelham a estrutura real da empresa: <code>Financeiro</code>, <code>RH</code>, <code>Operação</code>, <code>TI</code>, ou até seções separadas para <code>Usuarios</code> e <code>Computadores</code>. Cada OU funciona como uma pasta de arquivo onde você guarda contas de usuários e contas de máquinas daquele setor.</p>
+
+      <figure data-il="adDominio"></figure>
 
       <h2>Para que servem as OUs de verdade?</h2>
       <p>Muita gente acha que OU serve só para deixar a tela bonita, mas ela tem dois poderes práticos gigantescos no dia a dia:</p>
@@ -38,6 +40,7 @@
         <li><strong>Negar (Deny) sempre vence:</strong> uma regra explícita de <code>Negar</code> passa por cima de qualquer permissão de <code>Liberar</code>, mesmo que o usuário tenha <code>Controle Total</code> por outro grupo.</li>
         <li><strong>Entre Share e NTFS, vence a mais restritiva:</strong> se o Compartilhamento estiver em <code>Leitura</code> e o NTFS em <code>Controle Total</code>, pela rede a pessoa só consegue ler.</li>
       </ol>
+      <figure data-il="smbNtfs"></figure>
       <p>Teste isso agora na prática no simulador abaixo: selecione diferentes usuários nas OUs, marque ou desmarque grupos e brinque com as duas trancas da pasta <code>\\SRV-ARQ01\Financeiro</code>.</p>
     </div>
 
@@ -47,6 +50,7 @@
     <section data-aba="GPOs do dia a dia"><div class="txt">
       <h2>Regras automáticas sem levantar da cadeira</h2>
       <p>Se as OUs são as salas de cada setor, a <strong>GPO</strong> (<em>Group Policy Object</em>) é o mural de regras pendurado na porta da sala. Você cria a política uma vez no console <strong>Gerenciamento de Política de Grupo (GPMC)</strong> no servidor, vincula à OU desejada e todos os computadores daquele setor obedecem sozinhos.</p>
+      <figure data-il="adGpoFluxo"></figure>
       <p>No dia a dia de uma empresa, quase tudo o que padroniza os PCs nasce de uma GPO. Veja as mais comuns:</p>
 
       <table class="tabela">
@@ -85,6 +89,10 @@
       <h3>3. Gerar um relatório visual completo em HTML</h3>
 <pre>gpresult /h C:\Temp\relatorio-gpo.html</pre>
       <p>Quando o ambiente tem dezenas de GPOs e você precisa ver exatamente qual regra está ganhando de qual, esse comando gera uma página HTML bem organizada que você abre no navegador para ler cada configuração aplicada e o motivo de alguma GPO ter sido ignorada.</p>
+
+      <h3>4. Conferir em quais grupos o usuário está no login atual</h3>
+<pre>whoami /groups</pre>
+      <p>Esse comando mostra na hora quais grupos do AD o crachá atual (<em>token</em>) da sessão está carregando. Se você acabou de colocar a pessoa no grupo <code>GRP_Financeiro</code> lá no servidor, mas ele ainda não aparece no <code>whoami /groups</code>, é a prova definitiva de que ela precisa fazer logoff e logon para atualizar o crachá.</p>
 
       <div class="seguranca"><strong>Dica rápida de permissão no CMD</strong>Rodar <code>gpresult /r</code> num CMD normal mostra apenas as GPOs do <strong>Usuário</strong>. Para enxergar também as GPOs de <strong>Computador</strong>, abra o Prompt de Comando como <strong>Administrador</strong> antes de rodar o comando.</div>
     </div></section>
@@ -126,6 +134,8 @@
       <p>Antigamente, se uma empresa precisava de um servidor de Active Directory, um servidor de arquivos e um servidor de sistema financeiro, ela comprava três gabinetes físicos enormes, gastando o triplo de energia, espaço no rack e manutenção. Com a <strong>virtualização</strong>, você pega uma única máquina forte (o <strong>host</strong>) e divide a memória RAM, os núcleos de CPU e o disco dela em vários computadores independentes rodando ao mesmo tempo: as <strong>Máquinas Virtuais (VMs)</strong>.</p>
       <p>Quem faz essa divisão é um software chamado <strong>Hypervisor</strong>. Pense nele como o síndico de um prédio que entrega apartamentos separados dentro do mesmo terreno: cada apartamento (VM) tem seu próprio sistema operacional (Windows Server, Ubuntu, Debian, pfSense) e acha que está rodando sozinho num computador real.</p>
 
+      <figure data-il="virtualizacao"></figure>
+
       <table class="tabela">
         <thead>
           <tr>
@@ -145,35 +155,107 @@
       <p>A melhor coisa de estudar em máquina virtual é o recurso de <strong>Snapshot</strong> (instantâneo). Antes de testar uma atualização arriscada, mexer numa regra de firewall ou treinar uma GPO nova no Windows Server, você tira um snapshot em 2 segundos. Se der tudo errado e o sistema nem ligar mais, basta clicar em <strong>Restaurar Snapshot</strong> e a VM volta exatamente ao segundo anterior, como se nada tivesse acontecido.</p>
       <p>Para que as VMs rodem rápido no seu PC de casa, lembre apenas de ativar a opção de virtualização do processador na BIOS (<strong>Intel VT-x</strong> ou <strong>AMD-V</strong>) e não alocar 100% da sua RAM para a VM (se você tem 16 GB no PC, dê 4 GB ou 6 GB para a VM e deixe o resto para o seu sistema principal respirar).</p>
 
+      <h2>Rede da VM: NAT vs Bridge (qual escolher?)</h2>
+      <dl class="variacoes">
+        <dt>NAT (padrão rápido)</dt><dd>A VM pega carona na internet do seu computador, escondida numa rede interna particular. Ela navega na internet normalmente, mas você não consegue dar ping nem abrir SSH nela direto de outros PCs da sua casa ou empresa.</dd>
+        <dt>Bridge / Placa em modo ponte (para laboratório real)</dt><dd>A VM entra direto no roteador da sua rede e recebe um IP próprio (ex.: <code>192.168.0.45</code>), como se fosse um computador físico plugado no cabo. Escolha <strong>Bridge</strong> sempre que quiser praticar SSH, acesso a pastas SMB ou testar servidores pela rede.</dd>
+      </dl>
+
+      <h2>Como montar seu primeiro laboratório em casa em 15 minutos</h2>
+      <ol class="rotina">
+        <li>Instale o <strong>VirtualBox</strong> (gratuito) no seu PC e confirme na BIOS que <strong>Intel VT-x</strong> ou <strong>AMD-V</strong> está ligado.</li>
+        <li>Baixe uma ISO leve de <strong>Ubuntu Server</strong> (ou <strong>Linux Mint</strong>) e crie uma VM com 2 GB de RAM, 2 núcleos de CPU e 25 GB de disco virtual.</li>
+        <li>Nas configurações da VM, mude a placa de rede de <strong>NAT</strong> para <strong>Bridge</strong>, ligue a máquina e conclua a instalação marcando o pacote <strong>OpenSSH Server</strong>.</li>
+        <li>Assim que terminar, tire seu primeiro <strong>Snapshot</strong> ("Instalação limpa"). A partir daí, você tem um servidor Linux de verdade na sua rede para treinar comandos e SSH sem medo de errar.</li>
+      </ol>
+
       <div class="seguranca"><strong>Snapshot não é backup</strong>Em produção, nunca deixe um snapshot aberto por meses achando que ele substitui o backup. O snapshot guarda apenas as diferenças no disco e vai crescendo sem parar até lotar o armazenamento do servidor. Use snapshot para testes curtos e faça backup de verdade em outro disco ou nuvem.</div>
     </div></section>
 
     <section data-aba="SSH e cópia segura (scp)"><div class="txt">
       <h2>Controlando servidores Linux e switches sem tela gráfica</h2>
-      <p>Na maioria das empresas, servidores Linux, firewalls e switches gerenciáveis não têm monitor, teclado nem área de trabalho colorida. Eles ficam trancados no rack e você conversa com eles pela rede usando o <strong>SSH (Secure Shell)</strong>, na <strong>porta TCP 22</strong>.</p>
-      <p>Pense no SSH como abrir um terminal seguro com túnel criptografado direto dentro daquele equipamento remoto. Tudo o que você digita (inclusive sua senha) viaja embaralhado pela rede, diferente do antigo Telnet que mandava tudo em texto aberto.</p>
+      <p>Na maioria das empresas, servidores Linux, firewalls e switches gerenciáveis não têm monitor, teclado nem área de trabalho colorida. Eles ficam trancados num rack barulhento e gelado. Em vez de arrastar um monitor até o rack toda vez que precisa reiniciar um serviço ou olhar um log, você conversa com o equipamento pela rede usando o <strong>SSH (Secure Shell)</strong>, na <strong>porta TCP 22</strong>.</p>
+      <p>Pense no SSH como abrir um <strong>túnel blindado e secreto</strong> entre o seu teclado e o terminal daquele servidor remoto. Tudo o que você digita (comandos, arquivos e senhas) viaja totalmente embaralhado (criptografado) pela rede. Ele nasceu para aposentar o antigo <strong>Telnet</strong> (porta 23), que mandava sua senha em texto aberto para qualquer pessoa escutando a rede ler.</p>
 
-      <h3>Conectando pelo Windows (CMD ou PowerShell)</h3>
-      <p>No Windows 10 e Windows 11, o cliente SSH já vem instalado de fábrica. Basta abrir o terminal e digitar <code>ssh usuario@ip-do-servidor</code>:</p>
-<pre>ssh suporte@192.168.10.20</pre>
-      <p>Na primeira vez que você conecta num servidor novo, o SSH mostra uma impressão digital (<em>fingerprint</em>) e pergunta se você confia naquela máquina (<code>yes/no</code>). Você digita <code>yes</code>, informa a senha (os caracteres não aparecem enquanto você digita, isso é normal por segurança) e pronto: o terminal já está rodando lá dentro do servidor.</p>
+      <figure data-il="sshTunel"></figure>
 
-      <h3>Copiando arquivos pela rede com SCP</h3>
-      <p>Precisou mandar um script, um arquivo de backup ou uma configuração do seu PC para o servidor Linux (ou puxar um log de lá para o seu PC)? O comando <strong>scp</strong> (<em>Secure Copy</em>) usa a mesma porta 22 e o mesmo login do SSH:</p>
+      <h2>Entendendo o comando SSH peça por peça</h2>
+      <p>No Windows 10 e Windows 11, o <strong>OpenSSH</strong> já vem instalado de fábrica: basta abrir o <strong>Windows Terminal</strong>, o CMD ou o PowerShell. A estrutura básica do comando é sempre <code>ssh usuario@ip-do-servidor</code>:</p>
+<pre># Conexão padrão na porta 22
+ssh suporte@192.168.10.20
+
+# Quando o servidor usa uma porta personalizada (ex.: 2222)
+ssh -p 2222 suporte@192.168.10.20</pre>
+      <dl class="variacoes">
+        <dt>ssh</dt><dd>Chama o programa cliente SSH do seu computador.</dd>
+        <dt>-p 2222 (opcional)</dt><dd>Define outra porta caso o administrador tenha trocado a porta padrão 22 por segurança.</dd>
+        <dt>suporte@192.168.10.20</dt><dd>O nome do usuário que existe lá no servidor, seguido de <code>@</code> e do IP (ou nome DNS) do equipamento.</dd>
+      </dl>
+
+      <h3>O que acontece na primeira conexão?</h3>
+      <ol class="rotina">
+        <li><strong>Impressão digital (fingerprint):</strong> na primeira vez que você fala com um servidor novo, o SSH pergunta <em>"Are you sure you want to continue connecting (yes/no)?"</em>. Digite <code>yes</code> e aperte Enter para salvar a identidade dele no seu PC.</li>
+        <li><strong>Senha invisível:</strong> o servidor pede sua senha. Atenção para o susto clássico de iniciante: enquanto você digita a senha, <strong>não aparece nada na tela</strong> (nem bolinhas, nem asteriscos). Isso é proposital por segurança. Digite normal e aperte Enter.</li>
+        <li><strong>Dentro do servidor:</strong> o prompt muda para algo como <code>suporte@srv-linux:~$</code>. A partir daí, cada comando que você digitar já está rodando direto lá no servidor no rack. Para sair, digite <code>exit</code>.</li>
+      </ol>
+
+      <h2>Copiando arquivos e pastas pela rede com SCP</h2>
+      <p>Precisou mandar um script, um arquivo de backup ou uma pasta inteira do seu PC para o servidor Linux (ou puxar um log de lá para o seu PC)? O comando <strong>scp</strong> (<em>Secure Copy</em>) usa o mesmo túnel criptografado da porta 22 e o mesmo login do SSH:</p>
 <pre># Enviar um arquivo do seu PC para a pasta /tmp do servidor
 scp backup.conf suporte@192.168.10.20:/tmp/
 
-# Baixar um log do servidor para a pasta atual do seu PC
-scp suporte@192.168.10.20:/var/log/syslog .</pre>
+# Baixar um arquivo de log do servidor para a pasta atual do seu PC (o ponto = aqui)
+scp suporte@192.168.10.20:/var/log/syslog .
 
-      <h2>Chave SSH em vez de senha (e cuidados de segurança)</h2>
-      <p>Quando você acessa servidores todo dia, digitar senha toda hora cansa e deixa a porta 22 vulnerável a robôs tentando adivinhar senhas fracas. Por isso, o padrão profissional é gerar um par de chaves com <code>ssh-keygen</code>: a <strong>chave pública</strong> vai para o servidor (como o cadeado) e a <strong>chave privada</strong> fica guardada só no seu PC (como a única chave que abre aquele cadeado). E nunca deixe a porta 22 aberta para a internet inteira sem necessidade: prefira acessar por dentro de uma VPN.</p>
+# Copiar uma pasta inteira com tudo dentro (use -r de recursivo)
+scp -r ./meus-scripts suporte@192.168.10.20:/home/suporte/</pre>
+
+      <h2>Chave SSH em vez de senha (o cadeado e a chave)</h2>
+      <p>Quando você acessa servidores todo dia, digitar senha toda hora cansa e deixa a porta 22 vulnerável a robôs tentando adivinhar senhas fracas. O padrão profissional é usar um <strong>par de chaves SSH</strong>:</p>
+      <ul>
+        <li><strong>Chave pública (<code>id_ed25519.pub</code>):</strong> é o <strong>cadeado</strong>. Você coloca ela lá no servidor (dentro do arquivo <code>~/.ssh/authorized_keys</code>). Pode entregar sem medo.</li>
+        <li><strong>Chave privada (<code>id_ed25519</code>):</strong> é a <strong>única chave física</strong> que abre aquele cadeado. Ela nunca sai do seu computador e nunca deve ser enviada para ninguém.</li>
+      </ul>
+<pre># 1. Gerar o par de chaves moderno (Ed25519) no seu PC
+ssh-keygen -t ed25519
+
+# 2. Copiar sua chave pública (o cadeado) para o servidor (Linux/Mac/Git Bash)
+ssh-copy-id suporte@192.168.10.20</pre>
+      <p>No Windows (PowerShell), se o <code>ssh-copy-id</code> não estiver disponível, basta copiar o conteúdo do arquivo <code>%USERPROFILE%\.ssh\id_ed25519.pub</code> e colar numa linha nova dentro de <code>~/.ssh/authorized_keys</code> lá no servidor. Depois disso, você entra direto sem digitar senha.</p>
+
+      <h2>Ferramentas famosas no Windows para o dia a dia</h2>
+      <dl class="variacoes">
+        <dt>Windows Terminal + OpenSSH nativo</dt><dd>Já vem no Windows 10/11, rápido, limpo e funciona com os mesmos comandos <code>ssh</code> e <code>scp</code> do Linux.</dd>
+        <dt>PuTTY</dt><dd>O clássico veterano do Windows. Muito usado para salvar perfis de vários servidores e também para conectar em <strong>cabo console serial (COM)</strong> de switches Cisco, Mikrotik e firewalls.</dd>
+        <dt>WinSCP</dt><dd>Perfeito para quem prefere interface visual: abre duas janelas lado a lado (seu PC na esquerda, o servidor Linux na direita) para você arrastar arquivos com o mouse usando o mesmo protocolo seguro do SSH.</dd>
+      </dl>
+
+      <h2>SSH vs RDP vs AnyDesk: qual usar em cada hora?</h2>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Ferramenta</th>
+            <th>Porta padrão</th>
+            <th>O que você vê</th>
+            <th>Quando usar no dia a dia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>SSH</strong></td><td>TCP 22</td><td>Somente terminal de texto (super leve)</td><td>Servidores Linux, switches, firewalls e roteadores sem tela gráfica.</td></tr>
+          <tr><td><strong>RDP</strong> (Área de Trabalho Remota)</td><td>TCP 3389</td><td>Tela completa do Windows</td><td>Administrar servidores Windows Server ou PCs dentro da rede corporativa / VPN.</td></tr>
+          <tr><td><strong>AnyDesk / TeamViewer</strong></td><td>TCP 443 / 80</td><td>Tela compartilhada junto com o usuário</td><td>Ajudar um usuário remoto (home office ou outra filial) vendo o problema junto com ele.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="seguranca"><strong>Nunca deixe a porta 22 aberta para a internet inteira</strong>Robôs varrem a internet 24 horas por dia tentando invadir portas 22 expostas. Em empresas, acesse servidores via SSH sempre pela rede interna ou por dentro de uma <strong>VPN</strong>, desative o login direto do usuário <code>root</code> e prefira autenticação por chave SSH.</div>
     </div></section>
 
     <section data-aba="E-mail corporativo no DNS (MX, SPF, DKIM)"><div class="txt">
       <h2>Por que um e-mail some ou cai direto no Spam?</h2>
       <p>Um dos chamados mais tensos da TI é quando o financeiro ou o comercial liga dizendo: <em>"Nossos clientes não estão recebendo nossos e-mails, ou tudo está caindo no lixo eletrônico!"</em>. Quase sempre a culpa não é do Outlook da pessoa, e sim de três registros cadastrados no <strong>DNS público</strong> do domínio da empresa (<code>suaempresa.com.br</code>).</p>
       <p>Pense no envio de e-mail como mandar uma carta registrada pelos Correios. Para a carta chegar no endereço certo e o destinatário confiar que não é golpe, o DNS usa três peças fundamentais:</p>
+
+      <figure data-il="emailDns"></figure>
 
       <table class="tabela">
         <thead>

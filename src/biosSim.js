@@ -33,7 +33,11 @@ function clonarParaTeste(estado) {
 
 function horaFormatada() {
   try {
-    return new Date().toLocaleTimeString('pt-BR', { hour12: false });
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
   } catch {
     return '20:12:12';
   }
@@ -41,15 +45,21 @@ function horaFormatada() {
 
 function dataFormatada() {
   try {
-    return new Date().toLocaleDateString('pt-BR');
+    const d = new Date();
+    const wd = d.toLocaleDateString('en-US', { weekday: 'short' });
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${wd} ${mm}/${dd}/${yyyy}`;
   } catch {
-    return '17/12/2026';
+    return 'Fri 12/18/2026';
   }
 }
 
-function proximoValor(lista, atual) {
+function proximoValor(lista, atual, passo = 1) {
   const idx = lista.indexOf(atual);
-  return lista[(idx + 1) % lista.length];
+  if (idx === -1) return lista[0];
+  return lista[(idx + passo + lista.length) % lista.length];
 }
 
 function renderMonitorBoot(bootRes, estadoTestado) {
@@ -63,8 +73,8 @@ function renderMonitorBoot(bootRes, estadoTestado) {
             'PXE-M0F: Exiting PXE ROM.',
           ]
         : [
-            'Bancada Megatrends BIOS v02.61 (Legacy CSM)',
-            'NVMe0: Kingston 480 GB [GPT]',
+            'American Megatrends BIOS v02.61 (Legacy CSM)',
+            'NVMe0: Kingston 480GB [GPT]',
             'No bootable device: insert boot disk',
             'and press any key to retry',
           ];
@@ -81,8 +91,8 @@ function renderMonitorBoot(bootRes, estadoTestado) {
     return `
       <div class="bios-post-bsod">
         <div class="bios-bsod-rosto" aria-hidden="true">:(</div>
-        <div class="bios-bsod-txt">Ocorreu um problema no seu PC e ele precisa ser reiniciado.</div>
-        <div class="bios-bsod-cod">Código de parada: INACCESSIBLE_BOOT_DEVICE</div>
+        <div class="bios-bsod-txt">Your PC ran into a problem and needs to restart.</div>
+        <div class="bios-bsod-cod">Stop code: INACCESSIBLE_BOOT_DEVICE</div>
       </div>
     `;
   }
@@ -91,7 +101,7 @@ function renderMonitorBoot(bootRes, estadoTestado) {
     const modo = estadoTestado.bootMode === 'UEFI' ? 'UEFI' : 'Legacy';
     const avisoVmd =
       bootRes.telaTipo === 'vmd-aviso'
-        ? `<div class="bios-ventoy-alerta">Intel VMD ativo: o SSD NVMe não aparecerá no instalador do Windows até carregar o driver IRST ou desligar o VMD.</div>`
+        ? `<div class="bios-ventoy-alerta">WARNING: Intel VMD enabled. NVMe SSD hidden in Windows Setup without IRST driver.</div>`
         : '';
 
     return `
@@ -101,9 +111,9 @@ function renderMonitorBoot(bootRes, estadoTestado) {
           <span>${esc(modo)}</span>
         </div>
         <ul class="bios-ventoy-lista">
-          <li class="ativo">&gt; Windows_11_PT-BR.iso</li>
+          <li class="ativo">&gt; Windows_11_24H2_x64.iso</li>
           <li>&nbsp;&nbsp;linuxmint-22-cinnamon.iso</li>
-          <li>&nbsp;&nbsp;memtest86-diagnostico.iso</li>
+          <li>&nbsp;&nbsp;memtest86-diagnostic.iso</li>
         </ul>
         <div class="bios-ventoy-rodape">Enter: Boot &middot; F2: Browse &middot; F4: Local</div>
         ${avisoVmd}
@@ -118,9 +128,9 @@ function renderMonitorBoot(bootRes, estadoTestado) {
       </div>
       <div class="bios-win-load">
         <span class="bios-spinner" aria-hidden="true"></span>
-        <span>Iniciando Windows 11...</span>
+        <span>Starting Windows 11...</span>
       </div>
-      <div class="bios-win-ok">Sistema iniciado com sucesso!</div>
+      <div class="bios-win-ok">Boot OK - System Ready</div>
     </div>
   `;
 }
@@ -153,7 +163,7 @@ function montarItensAba(abaAtiva, estado) {
         tipo: 'info',
         seta: true,
         rotulo: 'NVMe0',
-        valor: 'Kingston 480 GB (GPT)',
+        valor: 'Kingston 480GB (GPT)',
         ajuda:
           `SSD interno detectado no slot M.2 (${hw.smartSsd}). Como ele usa tabela de partições GPT, precisa do Boot Mode em UEFI na aba Boot para iniciar o Windows.`,
       },
@@ -162,9 +172,9 @@ function montarItensAba(abaAtiva, estado) {
         tipo: 'info',
         seta: true,
         rotulo: 'USB 1',
-        valor: hw.usb,
+        valor: 'SanDisk 32GB (Ventoy)',
         ajuda:
-          'Pendrive bootável conectado na porta USB traseira com Ventoy. Você pode colocar ele em 1º lugar na aba Boot ou chamar uma vez só pelo menu F12.',
+          'Pendrive bootável conectado na porta USB traseira com Ventoy. Você pode colocar ele em 1st Boot Device na aba Boot ou chamar uma vez só pelo menu F12.',
       },
       {
         id: 'sata2',
@@ -264,7 +274,7 @@ function montarItensAba(abaAtiva, estado) {
         acao: 'acRecovery',
         opcoes: OPCOES_AC_RECOVERY,
         ajuda:
-          'Escolhe o que o PC faz quando a energia volta depois de uma queda: continuar desligado, ligar sozinho (muito usado em servidores e caixas) ou voltar ao último estado.',
+          'Escolhe o que o PC faz quando a energia volta depois de uma queda: Power Off (continua desligado), Power On (liga sozinho, muito usado em servidores) ou Last State (volta ao último estado).',
       },
     ];
   }
@@ -280,8 +290,8 @@ function montarItensAba(abaAtiva, estado) {
       indice: i,
       ajuda:
         i === 0
-          ? `Primeira opção que o PC tenta iniciar: ${dev}. Use os botões [↑] e [↓] ou aperte Enter para mudar a prioridade de inicialização.`
-          : `Dispositivo na posição ${i + 1}º da fila: ${dev}. Clique em [↑] ou aperte Enter para subir na ordem de boot.`,
+          ? `Primeira opção que o PC tenta iniciar: ${dev}. Use + / -, os botões [↑] e [↓] ou aperte Enter para mudar a prioridade de inicialização.`
+          : `Dispositivo na posição ${i + 1}º da fila: ${dev}. Aperte +, clique em [↑] ou aperte Enter para subir na ordem de boot.`,
     }));
 
     const lista = [
@@ -391,13 +401,12 @@ function montarItensAba(abaAtiva, estado) {
   return [
     {
       id: 'salvar',
-      tipo: 'acao',
+      tipo: 'confirmar-salvar',
       seta: true,
       rotulo: 'Save Changes and Exit (F10)',
       valor: 'Enter',
-      acao: 'salvar',
       ajuda:
-        'Grava todas as mudanças feitas na CMOS da placa-mãe e reinicia o computador simulado para testar o boot na tela de POST ao lado.',
+        'Abre a confirmação para gravar todas as mudanças feitas na CMOS da placa-mãe e reiniciar o computador simulado para testar o boot na tela de POST ao lado.',
     },
     {
       id: 'padraoFabrica',
@@ -435,6 +444,9 @@ export function montarBiosSim(raiz = document) {
   let infoAtual = '';
   let estadoTestado = clonarParaTeste(estado);
   let menuF12Aberto = false;
+  let popupOpcoes = null;
+  let confirmarSalvarAberto = false;
+  let confirmarSalvarIdx = 0;
   let animarBoot = false;
 
   const timerRelogio = window.setInterval(() => {
@@ -450,7 +462,74 @@ export function montarBiosSim(raiz = document) {
     return montarItensAba(abaAtiva, estado).filter((it) => it.tipo !== 'sep' && it.tipo !== 'titulo');
   }
 
-  function despachar(acao, valor) {
+  function atualizarBadgeFoco(ativo) {
+    const badge = host.querySelector('[data-ami-kb-badge]');
+    if (badge) {
+      badge.textContent = ativo ? '[KB: ARROWS ACTIVE]' : '[CLICK FOR ARROWS]';
+      badge.classList.toggle('ativo', ativo);
+    }
+  }
+
+  function focarTelaBios() {
+    const jan = host.querySelector('.ami-screen');
+    if (jan) {
+      jan.focus({ preventScroll: true });
+      atualizarBadgeFoco(true);
+    }
+  }
+
+  function fecharModais() {
+    menuF12Aberto = false;
+    popupOpcoes = null;
+    confirmarSalvarAberto = false;
+  }
+
+  function abrirPopupOpcoes(item, manterFoco = true) {
+    if (!item) return;
+    let opcoes = [];
+    let atualIdx = 0;
+
+    if (item.tipo === 'toggle') {
+      opcoes = [
+        { rotulo: 'Enabled', valor: true },
+        { rotulo: 'Disabled', valor: false },
+      ];
+      atualIdx = estado[item.acao] ? 0 : 1;
+    } else if (item.tipo === 'ciclo') {
+      opcoes = item.opcoes.map((v) => ({ rotulo: v, valor: v }));
+      atualIdx = Math.max(0, item.opcoes.indexOf(estado[item.acao]));
+    } else {
+      return;
+    }
+
+    fecharModais();
+    popupOpcoes = {
+      titulo: item.rotulo,
+      acao: item.acao,
+      opcoes,
+      indice: atualIdx,
+    };
+    animarBoot = false;
+    render(manterFoco);
+  }
+
+  function abrirConfirmarSalvar(manterFoco = true) {
+    fecharModais();
+    confirmarSalvarAberto = true;
+    confirmarSalvarIdx = 0;
+    animarBoot = false;
+    render(manterFoco);
+  }
+
+  function abrirMenuF12(manterFoco = true) {
+    fecharModais();
+    menuF12Aberto = true;
+    indiceF12 = 0;
+    animarBoot = false;
+    render(manterFoco);
+  }
+
+  function despachar(acao, valor, manterFoco = true) {
     const res = aplicarAcaoBios(estado, acao, valor);
     estado = res.estado;
     avisoAtual = res.aviso || '';
@@ -467,47 +546,69 @@ export function montarBiosSim(raiz = document) {
       menuF12Aberto = false;
     }
 
-    render();
+    render(manterFoco);
+    return res;
   }
 
-  function trocarAba(novaAba, focarJanela = false) {
+  function trocarAba(novaAba, manterFoco = true) {
+    fecharModais();
     abaAtiva = novaAba;
     indiceSelecionado = 0;
     avisoAtual = '';
     infoAtual = '';
     animarBoot = false;
-    render();
-    if (focarJanela) {
-      const jan = host.querySelector('.ami-screen');
-      if (jan) jan.focus();
+    render(manterFoco);
+  }
+
+  function moverOrdemEseguir(indice, direcao, manterFoco = true) {
+    const res = despachar('moverBoot', { indice, direcao }, manterFoco);
+    if (res.ok) {
+      const itens = obterItensSelecionaveis();
+      const novoAlvo = itens.findIndex((it) => it.tipo === 'ordem' && it.indice === indice + direcao);
+      if (novoAlvo !== -1) {
+        atualizarDestaqueVisual(novoAlvo);
+      }
     }
   }
 
-  function executarItem(item) {
+  function alterarDireto(item, passo, manterFoco = true) {
     if (!item) return;
     if (item.tipo === 'toggle') {
-      despachar(item.acao, !estado[item.acao]);
+      despachar(item.acao, !estado[item.acao], manterFoco);
       return;
     }
     if (item.tipo === 'ciclo') {
-      const prox = proximoValor(item.opcoes, estado[item.acao]);
-      despachar(item.acao, prox);
+      const prox = proximoValor(item.opcoes, estado[item.acao], passo);
+      despachar(item.acao, prox, manterFoco);
+      return;
+    }
+    if (item.tipo === 'ordem') {
+      const direcao = passo > 0 ? -1 : 1;
+      moverOrdemEseguir(item.indice, direcao, manterFoco);
+    }
+  }
+
+  function executarItem(item, manterFoco = true) {
+    if (!item) return;
+    if (item.tipo === 'toggle' || item.tipo === 'ciclo') {
+      abrirPopupOpcoes(item, manterFoco);
+      return;
+    }
+    if (item.tipo === 'confirmar-salvar') {
+      abrirConfirmarSalvar(manterFoco);
       return;
     }
     if (item.tipo === 'acao') {
-      despachar(item.acao, item.valorAcao);
+      despachar(item.acao, item.valorAcao, manterFoco);
       return;
     }
     if (item.tipo === 'f12') {
-      menuF12Aberto = true;
-      indiceF12 = 0;
-      animarBoot = false;
-      render();
+      abrirMenuF12(manterFoco);
       return;
     }
     if (item.tipo === 'ordem') {
       const dir = item.indice > 0 ? -1 : 1;
-      despachar('moverBoot', { indice: item.indice, direcao: dir });
+      moverOrdemEseguir(item.indice, dir, manterFoco);
     }
   }
 
@@ -560,8 +661,8 @@ export function montarBiosSim(raiz = document) {
               <span class="ami-val-wrap">
                 <span class="ami-val">[${esc(item.valor)}]</span>
                 <span class="ami-ord-btns">
-                  <button type="button" class="ami-ord-btn" data-bios-mover="${item.indice}" data-dir="-1" aria-label="Subir ${esc(item.valor)}"${topo ? ' disabled' : ''}>[↑]</button>
-                  <button type="button" class="ami-ord-btn" data-bios-mover="${item.indice}" data-dir="1" aria-label="Descer ${esc(item.valor)}"${fundo ? ' disabled' : ''}>[↓]</button>
+                  <button type="button" class="ami-ord-btn" data-bios-mover="${item.indice}" data-dir="-1" aria-label="Move ${esc(item.valor)} up"${topo ? ' disabled' : ''}>[↑]</button>
+                  <button type="button" class="ami-ord-btn" data-bios-mover="${item.indice}" data-dir="1" aria-label="Move ${esc(item.valor)} down"${fundo ? ' disabled' : ''}>[↓]</button>
                 </span>
               </span>
             </div>
@@ -596,7 +697,7 @@ export function montarBiosSim(raiz = document) {
       .join('');
 
     return `
-      <div class="ami-f12-overlay" role="dialog" aria-modal="true" aria-label="Menu rápido de Boot F12">
+      <div class="ami-f12-overlay" data-bios-overlay-fechar role="dialog" aria-modal="true" aria-label="Boot Menu F12">
         <div class="ami-f12-box">
           <div class="ami-f12-topo">
             <span>Please select boot device:</span>
@@ -606,14 +707,80 @@ export function montarBiosSim(raiz = document) {
           </ul>
           <div class="ami-f12-rodape">
             <span>↑↓ Move &nbsp; Enter: Boot</span>
-            <button type="button" class="ami-f12-fechar" data-bios-fechar-f12>ESC: Cancel</button>
+            <button type="button" class="ami-f12-fechar" data-bios-fechar-modal>ESC: Cancel</button>
           </div>
         </div>
       </div>
     `;
   }
 
-  function render() {
+  function renderPopupOpcoes() {
+    if (!popupOpcoes) return '';
+    const opcoesHtml = popupOpcoes.opcoes
+      .map((op, i) => {
+        const sel = i === popupOpcoes.indice;
+        return `
+          <li>
+            <button type="button" class="ami-f12-item${sel ? ' selecionado' : ''}" data-bios-opt-idx="${i}">
+              <span>${sel ? '▸ ' : '  '}[${esc(op.rotulo)}]</span>
+            </button>
+          </li>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="ami-f12-overlay" data-bios-overlay-fechar role="dialog" aria-modal="true" aria-label="Options for ${esc(popupOpcoes.titulo)}">
+        <div class="ami-f12-box ami-opt-box">
+          <div class="ami-f12-topo">
+            <span>${esc(popupOpcoes.titulo)}</span>
+          </div>
+          <ul class="ami-f12-lista">
+            ${opcoesHtml}
+          </ul>
+          <div class="ami-f12-rodape">
+            <span>↑↓ Select &nbsp; Enter: Apply</span>
+            <button type="button" class="ami-f12-fechar" data-bios-fechar-modal>ESC: Cancel</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPopupConfirmarSalvar() {
+    if (!confirmarSalvarAberto) return '';
+    return `
+      <div class="ami-f12-overlay" data-bios-overlay-fechar role="dialog" aria-modal="true" aria-label="Save configuration changes">
+        <div class="ami-f12-box ami-confirm-box">
+          <div class="ami-f12-topo">
+            <span>Save &amp; Exit Setup</span>
+          </div>
+          <div class="ami-confirm-body">
+            <p class="ami-confirm-msg">Save configuration changes and exit now?</p>
+            <div class="ami-confirm-btns">
+              <button type="button" class="ami-confirm-btn${confirmarSalvarIdx === 0 ? ' selecionado' : ''}" data-bios-confirm-save="yes">[ Yes ]</button>
+              <button type="button" class="ami-confirm-btn${confirmarSalvarIdx === 1 ? ' selecionado' : ''}" data-bios-confirm-save="no">[ No ]</button>
+            </div>
+          </div>
+          <div class="ami-f12-rodape">
+            <span>←→ Select &nbsp; Enter: Confirm</span>
+            <button type="button" class="ami-f12-fechar" data-bios-fechar-modal>ESC: Cancel</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render(manterFoco = false) {
+    const telaAntes = host.querySelector('.ami-screen');
+    const estavaNaTela = Boolean(telaAntes && telaAntes.contains(document.activeElement));
+    const focoNoLado = Boolean(host.querySelector('.bios-lado')?.contains(document.activeElement));
+    const focarTela = (manterFoco || estavaNaTela) && !focoNoLado;
+
+    const dicasAbertas = new Set(
+      Array.from(host.querySelectorAll('details[data-missao-id][open]')).map((el) => el.dataset.missaoId)
+    );
+
     const bootRes = avaliarBoot(estadoTestado);
     const concluidas = MISSOES_BIOS.filter((m) => m.verificar(estado)).length;
     const pct = Math.round((concluidas / MISSOES_BIOS.length) * 100);
@@ -628,13 +795,14 @@ export function montarBiosSim(raiz = document) {
 
     const missoesHtml = MISSOES_BIOS.map((m) => {
       const feita = m.verificar(estado);
+      const abertaAttr = dicasAbertas.has(m.id) ? ' open' : '';
       return `
         <li class="bios-missao${feita ? ' feita' : ''}">
           <div class="bios-missao-top">
             <span class="bios-check" aria-hidden="true">${feita ? '✓' : ''}</span>
             <span>${esc(m.titulo)}</span>
           </div>
-          <details>
+          <details data-missao-id="${m.id}"${abertaAttr}>
             <summary>Ver dica</summary>
             <p>${esc(m.dica)}</p>
           </details>
@@ -660,49 +828,57 @@ export function montarBiosSim(raiz = document) {
 
     host.innerHTML = `
       <div class="bios-wrap">
-        <div class="ami-screen" tabindex="0" aria-label="BIOS Setup Utility clássico American Megatrends">
-          <div class="ami-titlebar">
-            <span class="ami-title-txt">BIOS SETUP UTILITY</span>
-            <span class="ami-save-flag${estado.salvo ? ' salvo' : ''}">${estado.salvo ? '[SAVED]' : '[UNSAVED]'}</span>
-          </div>
+        <div class="ami-stage">
+          <div class="ami-screen" tabindex="0" aria-label="American Megatrends BIOS Setup Utility">
+            <div class="ami-titlebar">
+              <span class="ami-kb-badge${focarTela ? ' ativo' : ''}" data-ami-kb-badge>${focarTela ? '[KB: ARROWS ACTIVE]' : '[CLICK FOR ARROWS]'}</span>
+              <span class="ami-title-txt">BIOS SETUP UTILITY</span>
+              <span class="ami-save-flag${estado.salvo ? ' salvo' : ''}">${estado.salvo ? '[SAVED]' : '[UNSAVED]'}</span>
+            </div>
 
-          <div class="ami-tabs" role="tablist" aria-label="Abas da BIOS">
-            ${abasHtml}
-          </div>
+            <div class="ami-tabs" role="tablist" aria-label="BIOS Tabs">
+              ${abasHtml}
+            </div>
 
-          <div class="ami-body-outer">
-            <div class="ami-body-frame" role="tabpanel">
-              <div class="ami-col-left">
-                ${alertaHtml}
-                <div class="ami-list">
-                  ${renderListaEsquerda()}
-                </div>
-              </div>
-
-              <div class="ami-col-right">
-                <div class="ami-help-box">
-                  <div class="ami-help-title">Item Help</div>
-                  <p class="ami-help-text" data-ami-ajuda>${esc(textoAjuda)}</p>
+            <div class="ami-body-outer">
+              <div class="ami-body-frame" role="tabpanel">
+                <div class="ami-col-left">
+                  ${alertaHtml}
+                  <div class="ami-list">
+                    ${renderListaEsquerda()}
+                  </div>
                 </div>
 
-                <div class="ami-keys-box" aria-label="Legenda de teclas">
-                  <div class="ami-key-row"><span class="ami-k">←→</span><span>Select Screen</span></div>
-                  <div class="ami-key-row"><span class="ami-k">↑↓</span><span>Select Item</span></div>
-                  <div class="ami-key-row"><span class="ami-k">Enter</span><span>Change Option</span></div>
-                  <button type="button" class="ami-key-btn" data-bios-acao="padraoFabrica"><span class="ami-k">F9</span><span>Setup Defaults</span></button>
-                  <button type="button" class="ami-key-btn" data-bios-acao="salvar"><span class="ami-k">F10</span><span>Save and Exit</span></button>
-                  <button type="button" class="ami-key-btn" data-bios-abrir-f12><span class="ami-k">F12</span><span>Boot Menu</span></button>
-                  <button type="button" class="ami-key-btn" data-bios-aba="sair"><span class="ami-k">ESC</span><span>Exit</span></button>
+                <div class="ami-col-right">
+                  <div class="ami-help-box">
+                    <div class="ami-help-title">Item Help (PT-BR)</div>
+                    <p class="ami-help-text" data-ami-ajuda>${esc(textoAjuda)}</p>
+                  </div>
+
+                  <div class="ami-keys-box" aria-label="Key Legend">
+                    <div class="ami-key-row"><span class="ami-k">←→</span><span>Select Screen</span></div>
+                    <div class="ami-key-row"><span class="ami-k">↑↓</span><span>Select Item</span></div>
+                    <div class="ami-key-row"><span class="ami-k">Enter</span><span>Select / Options</span></div>
+                    <div class="ami-key-row"><span class="ami-k">+ / -</span><span>Change / Reorder</span></div>
+                    <button type="button" class="ami-key-btn" data-bios-acao="padraoFabrica"><span class="ami-k">F9</span><span>Setup Defaults</span></button>
+                    <button type="button" class="ami-key-btn" data-bios-confirmar-f10><span class="ami-k">F10</span><span>Save and Exit</span></button>
+                    <button type="button" class="ami-key-btn" data-bios-abrir-f12><span class="ami-k">F12</span><span>Boot Menu</span></button>
+                    <button type="button" class="ami-key-btn" data-bios-aba="sair"><span class="ami-k">ESC</span><span>Exit</span></button>
+                  </div>
                 </div>
               </div>
             </div>
+
+            <div class="ami-footer">
+              v02.61 (C) Copyright American Megatrends, Inc.
+            </div>
+
+            ${renderPopupF12()}
+            ${renderPopupOpcoes()}
+            ${renderPopupConfirmarSalvar()}
           </div>
 
-          <div class="ami-footer">
-            v02.61 (C) Copyright Bancada Megatrends, Inc.
-          </div>
-
-          ${renderPopupF12()}
+          <p class="ami-kb-tip">Clique na tela azul para controlar pelo teclado: ← → abas &middot; ↑ ↓ itens &middot; Enter escolher &middot; + / - ordem de boot &middot; F9 padrões &middot; F10 salvar &middot; F12 boot rápido</p>
         </div>
 
         <aside class="bios-lado">
@@ -741,10 +917,25 @@ export function montarBiosSim(raiz = document) {
         </aside>
       </div>
     `;
+
+    if (focarTela) {
+      focarTelaBios();
+    }
   }
 
+  host.addEventListener('focusin', (ev) => {
+    const naTela = Boolean(ev.target.closest('.ami-screen'));
+    atualizarBadgeFoco(naTela);
+  });
+
+  host.addEventListener('focusout', (ev) => {
+    const proximo = ev.relatedTarget;
+    const continuaNaTela = Boolean(proximo && host.querySelector('.ami-screen')?.contains(proximo));
+    atualizarBadgeFoco(continuaNaTela);
+  });
+
   host.addEventListener('mouseover', (ev) => {
-    if (menuF12Aberto) return;
+    if (menuF12Aberto || popupOpcoes || confirmarSalvarAberto) return;
     const itemEl = ev.target.closest('[data-ami-idx]');
     if (!itemEl) return;
     const idx = Number(itemEl.dataset.amiIdx);
@@ -754,46 +945,87 @@ export function montarBiosSim(raiz = document) {
   });
 
   host.addEventListener('click', (ev) => {
-    const moverBtn = ev.target.closest('[data-bios-mover]');
-    if (moverBtn) {
-      ev.stopPropagation();
-      despachar('moverBoot', {
-        indice: Number(moverBtn.dataset.biosMover),
-        direcao: Number(moverBtn.dataset.dir),
-      });
+    if (ev.target.closest('.bios-lado')) {
       return;
     }
 
-    const abaBtn = ev.target.closest('[data-bios-aba]');
-    if (abaBtn) {
-      trocarAba(abaBtn.dataset.biosAba);
-      return;
-    }
-
-    if (ev.target.closest('[data-bios-abrir-f12]')) {
-      menuF12Aberto = true;
-      indiceF12 = 0;
+    if (ev.target.closest('[data-bios-fechar-modal]')) {
+      fecharModais();
       animarBoot = false;
-      render();
+      render(true);
       return;
     }
 
-    if (ev.target.closest('[data-bios-fechar-f12]')) {
-      menuF12Aberto = false;
-      animarBoot = false;
-      render();
+    const optBtn = ev.target.closest('[data-bios-opt-idx]');
+    if (optBtn && popupOpcoes) {
+      const idx = Number(optBtn.dataset.biosOptIdx);
+      const escolhida = popupOpcoes.opcoes[idx];
+      const acao = popupOpcoes.acao;
+      popupOpcoes = null;
+      if (escolhida) {
+        despachar(acao, escolhida.valor, true);
+      } else {
+        render(true);
+      }
+      return;
+    }
+
+    const confirmBtn = ev.target.closest('[data-bios-confirm-save]');
+    if (confirmBtn) {
+      const escolha = confirmBtn.dataset.biosConfirmSave;
+      confirmarSalvarAberto = false;
+      if (escolha === 'yes') {
+        despachar('salvar', undefined, true);
+      } else {
+        animarBoot = false;
+        render(true);
+      }
       return;
     }
 
     const f12DevBtn = ev.target.closest('[data-bios-f12-dev]');
     if (f12DevBtn) {
-      despachar('bootUnico', f12DevBtn.dataset.biosF12Dev);
+      despachar('bootUnico', f12DevBtn.dataset.biosF12Dev, true);
+      return;
+    }
+
+    if (ev.target.matches('[data-bios-overlay-fechar]')) {
+      fecharModais();
+      animarBoot = false;
+      render(true);
+      return;
+    }
+
+    const moverBtn = ev.target.closest('[data-bios-mover]');
+    if (moverBtn) {
+      ev.stopPropagation();
+      moverOrdemEseguir(
+        Number(moverBtn.dataset.biosMover),
+        Number(moverBtn.dataset.dir),
+        true
+      );
+      return;
+    }
+
+    const abaBtn = ev.target.closest('[data-bios-aba]');
+    if (abaBtn) {
+      trocarAba(abaBtn.dataset.biosAba, true);
+      return;
+    }
+
+    if (ev.target.closest('[data-bios-abrir-f12]')) {
+      abrirMenuF12(true);
+      return;
+    }
+
+    if (ev.target.closest('[data-bios-confirmar-f10]')) {
+      abrirConfirmarSalvar(true);
       return;
     }
 
     const acaoBtn = ev.target.closest('[data-bios-acao]');
     if (acaoBtn) {
-      despachar(acaoBtn.dataset.biosAcao);
+      despachar(acaoBtn.dataset.biosAcao, undefined, true);
       return;
     }
 
@@ -804,91 +1036,181 @@ export function montarBiosSim(raiz = document) {
       indiceSelecionado = idx;
       const item = itens[idx];
       if (item && item.tipo !== 'info') {
-        executarItem(item);
+        executarItem(item, true);
       } else {
         atualizarDestaqueVisual(idx);
+        focarTelaBios();
       }
+      return;
+    }
+
+    if (ev.target.closest('.ami-screen')) {
+      focarTelaBios();
     }
   });
 
   host.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') {
+    if (ev.target.closest('.bios-lado')) {
+      return;
+    }
+
+    const key = ev.key;
+
+    if (key === 'Escape') {
       ev.preventDefault();
-      if (menuF12Aberto) {
-        menuF12Aberto = false;
+      if (popupOpcoes || confirmarSalvarAberto || menuF12Aberto) {
+        fecharModais();
         animarBoot = false;
-        render();
+        render(true);
       } else {
         trocarAba('sair', true);
       }
       return;
     }
 
-    if (ev.key === 'F10') {
+    if (key === 'F10') {
       ev.preventDefault();
-      despachar('salvar');
+      abrirConfirmarSalvar(true);
       return;
     }
 
-    if (ev.key === 'F9') {
+    if (key === 'F9') {
       ev.preventDefault();
-      despachar('padraoFabrica');
+      fecharModais();
+      despachar('padraoFabrica', undefined, true);
       return;
     }
 
-    if (ev.key === 'F12') {
+    if (key === 'F12') {
       ev.preventDefault();
-      menuF12Aberto = !menuF12Aberto;
-      indiceF12 = 0;
-      animarBoot = false;
-      render();
+      if (menuF12Aberto) {
+        menuF12Aberto = false;
+        animarBoot = false;
+        render(true);
+      } else {
+        abrirMenuF12(true);
+      }
+      return;
+    }
+
+    if (confirmarSalvarAberto) {
+      if (key === 'ArrowLeft' || key === 'ArrowRight' || key === 'Tab') {
+        ev.preventDefault();
+        confirmarSalvarIdx = confirmarSalvarIdx === 0 ? 1 : 0;
+        render(true);
+      } else if (key === 'ArrowUp' || key === 'ArrowDown') {
+        ev.preventDefault();
+      } else if (key === 'Enter' || key === ' ') {
+        ev.preventDefault();
+        const salvar = confirmarSalvarIdx === 0;
+        confirmarSalvarAberto = false;
+        if (salvar) {
+          despachar('salvar', undefined, true);
+        } else {
+          animarBoot = false;
+          render(true);
+        }
+      } else if (key === 'y' || key === 'Y') {
+        ev.preventDefault();
+        confirmarSalvarAberto = false;
+        despachar('salvar', undefined, true);
+      } else if (key === 'n' || key === 'N') {
+        ev.preventDefault();
+        confirmarSalvarAberto = false;
+        animarBoot = false;
+        render(true);
+      }
+      return;
+    }
+
+    if (popupOpcoes) {
+      const total = popupOpcoes.opcoes.length;
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
+        ev.preventDefault();
+        const dir = key === 'ArrowDown' ? 1 : -1;
+        popupOpcoes.indice = (popupOpcoes.indice + dir + total) % total;
+        render(true);
+      } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+        ev.preventDefault();
+      } else if (key === 'Enter' || key === ' ') {
+        ev.preventDefault();
+        const escolhida = popupOpcoes.opcoes[popupOpcoes.indice];
+        const acao = popupOpcoes.acao;
+        popupOpcoes = null;
+        if (escolhida) {
+          despachar(acao, escolhida.valor, true);
+        } else {
+          render(true);
+        }
+      }
       return;
     }
 
     if (menuF12Aberto) {
       const total = estado.ordemBoot.length;
-      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      if (key === 'ArrowDown' || key === 'ArrowUp') {
         ev.preventDefault();
-        const dir = ev.key === 'ArrowDown' ? 1 : -1;
+        const dir = key === 'ArrowDown' ? 1 : -1;
         indiceF12 = (indiceF12 + dir + total) % total;
-        render();
-      } else if (ev.key === 'Enter' || ev.key === ' ') {
+        render(true);
+      } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+        ev.preventDefault();
+      } else if (key === 'Enter' || key === ' ') {
         ev.preventDefault();
         const dev = estado.ordemBoot[indiceF12];
-        if (dev) despachar('bootUnico', dev);
+        if (dev) despachar('bootUnico', dev, true);
       }
       return;
     }
 
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+    if (key === 'ArrowRight' || key === 'ArrowLeft') {
       ev.preventDefault();
       const idx = ABAS.findIndex((a) => a.id === abaAtiva);
-      const dir = ev.key === 'ArrowRight' ? 1 : -1;
+      const dir = key === 'ArrowRight' ? 1 : -1;
       const proxIdx = (idx + dir + ABAS.length) % ABAS.length;
       trocarAba(ABAS[proxIdx].id, true);
       return;
     }
 
-    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
       ev.preventDefault();
       const itens = obterItensSelecionaveis();
       if (!itens.length) return;
-      const dir = ev.key === 'ArrowDown' ? 1 : -1;
+      const dir = key === 'ArrowDown' ? 1 : -1;
       const prox = (indiceSelecionado + dir + itens.length) % itens.length;
       atualizarDestaqueVisual(prox);
       return;
     }
 
-    if (ev.key === 'Enter' || ev.key === ' ') {
-      const tag = ev.target?.tagName;
-      if (tag === 'SUMMARY' || tag === 'DETAILS') return;
+    if (key === '+' || key === '=' || key === '-' || key === '_') {
       ev.preventDefault();
       const itens = obterItensSelecionaveis();
-      executarItem(itens[indiceSelecionado]);
+      const passo = key === '+' || key === '=' ? 1 : -1;
+      alterarDireto(itens[indiceSelecionado], passo, true);
+      return;
+    }
+
+    if (key === ' ') {
+      ev.preventDefault();
+      const itens = obterItensSelecionaveis();
+      const item = itens[indiceSelecionado];
+      if (!item) return;
+      if (item.tipo === 'toggle' || item.tipo === 'ciclo') {
+        alterarDireto(item, 1, true);
+      } else {
+        executarItem(item, true);
+      }
+      return;
+    }
+
+    if (key === 'Enter') {
+      ev.preventDefault();
+      const itens = obterItensSelecionaveis();
+      executarItem(itens[indiceSelecionado], true);
     }
   });
 
-  render();
+  render(false);
 }
 
 const CHAVE_CHECKLIST = 'bancada-checklist-pos-v1';

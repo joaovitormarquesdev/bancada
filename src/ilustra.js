@@ -292,6 +292,35 @@ function pc(x, y) { // traseira de um gabinete, com a placa de rede
 }
 
 export const FIG = {
+  caminhoFormatar: { legenda: 'Na bancada, cada etapa depende da anterior: não adianta instalar sem backup, nem gravar o pendrive sem saber se a placa está em UEFI.',
+    svg: () => {
+      const et = [['Montar', 'peças e cabos', '#e8e6e1'], ['BIOS', 'UEFI e boot', '#efedfb'], ['Backup', 'antes de apagar', '#fff3c9'], ['Pendrive', 'GPT + UEFI', '#efedfb'], ['Instalar', 'disco certo', '#e7f5ea'], ['Entregar', 'drivers e checklist', '#e7f5ea']];
+      let o = t(390, 18, 'DO PC MONTADO AO WINDOWS PRONTO', 'm', 'middle');
+      et.forEach(([n, s, cor], i) => {
+        const x = 8 + i * 128;
+        o += corpo(x, 40, 108, 70, cor, 8) + c(x + 18, 58, 11, AM, 1.4) + t(x + 18, 62, String(i + 1), 'mini', 'middle');
+        o += t(x + 54, 84, n, 'b2', 'middle') + t(x + 54, 100, s, 'mini', 'middle');
+        if (i < et.length - 1) o += seta(x + 110, 75, x + 126, 75, 0);
+      });
+      o += t(390, 136, 'Errou uma etapa? Volte nela: o problema quase nunca está na etapa seguinte.', 'mini', 'middle');
+      return svg(780, 148, o);
+    } },
+  teclasBios: { legenda: 'A tecla muda com o fabricante. Aperte várias vezes logo ao ligar, antes do logo do Windows. A primeira entra na BIOS; a segunda só abre o menu para escolher por onde iniciar uma vez.',
+    svg: () => {
+      const marcas = [['Dell', 'F2', 'F12'], ['Lenovo', 'F2 ou F1', 'F12'], ['HP', 'F10', 'F9'], ['Acer', 'F2', 'F12'], ['Asus', 'Del ou F2', 'F8'], ['Gigabyte', 'Del', 'F12'], ['MSI', 'Del', 'F11']];
+      const tecla = (x, y, s) => r(x, y, Math.max(34, s.length * 9 + 14), 26, B, 5, 1.6) + l(x + 3, y + 22, x + Math.max(34, s.length * 9 + 14) - 3, y + 22, CIN, 2) + t(x + Math.max(34, s.length * 9 + 14) / 2, y + 17, s, 'mini', 'middle');
+      let o = t(320, 18, 'QUAL TECLA APERTAR AO LIGAR', 'm', 'middle');
+      o += t(130, 44, 'BIOS (configurar)', 'b2', 'middle') + t(300, 44, 'Menu de boot (uma vez)', 'b2', 'middle');
+      marcas.forEach(([m, bios, boot], i) => {
+        const y = 56 + i * 34;
+        o += t(14, y + 18, m, 'b2') + tecla(96, y, bios) + tecla(262, y, boot);
+      });
+      o += r(420, 56, 206, 228, '#efedfb', 8, 1.4);
+      o += t(434, 80, 'Não entrou?', 'b2') + t(434, 102, 'Desligue de verdade (Shift', 'mini') + t(434, 116, '+ Desligar) e tente de novo.', 'mini');
+      o += t(434, 146, 'Pelo Windows:', 'b2') + t(434, 168, 'Configurações > Recuperação', 'mini') + t(434, 182, '> Inicialização avançada >', 'mini') + t(434, 196, 'Configurações de firmware.', 'mini');
+      o += t(434, 228, 'Notebook Lenovo:', 'b2') + t(434, 250, 'botão Novo, um furinho', 'mini') + t(434, 264, 'ao lado do power.', 'mini');
+      return svg(640, 300, o);
+    } },
   telaExterna: { legenda: 'Um monitor ou TV pelo HDMI separa tela de placa em um minuto. Imagem lá fora: a placa funciona e o defeito está na tela. Sem imagem em lugar nenhum: memória e placa.',
     svg: () => {
       let o = t(320, 18, 'TELA OU PLACA?', 'm', 'middle');

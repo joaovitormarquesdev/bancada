@@ -4,11 +4,8 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Pendrive bootável, formatação e partições</h1>
-    <p class="lead">Formatar um computador assusta na primeira vez porque parece que um clique errado vai sumir com tudo. Na prática, quando você entende o que é uma ISO, como montar o pendrive e como ler a tela de partições, o processo vira rotina tranquila de bancada.</p>
-  </div>
-  <div class="abas-host" data-abas>
-    <section data-aba="ISO, Rufus e Ventoy"><div class="txt">
+    <h1>Pendrive bootável</h1>
+    <p class="lead">Para instalar ou consertar o Windows, o computador precisa iniciar por um pendrive preparado. Esta aula mostra o que é a ISO, como gravar com Rufus ou Ventoy e qual combinação escolher: GPT e UEFI.</p>
     <h2>O que é uma imagem ISO</h2>
     <p>Pense na ISO como um DVD de instalação inteiro guardado dentro de um único arquivo (como <code>Win11_24H2_BrazilianPortuguese_x64.iso</code>). Ela não serve só para clicar duas vezes no Windows: ela traz a estrutura exata que o computador precisa para dar a partida antes mesmo de existir sistema no disco.</p>
     <p>Sempre baixe a ISO direto do site oficial da Microsoft (para Windows) ou do site oficial da distribuição (como Linux Mint ou Ubuntu). ISO "modificada" de site aleatório costuma vir sem atualizações de segurança ou com programas indesejados escondidos.</p>
@@ -26,8 +23,19 @@
     <p>Na hora de preparar o pendrive ou formatar uma máquina moderna, a combinação padrão hoje é <strong>UEFI com tabela de partições GPT</strong>. O Windows 11 inclusive exige isso. Se quiser revisar por que UEFI precisa de GPT e Legacy precisa de MBR, passe na aula <a href="#boot">Como o PC encontra o Windows</a>.</p>
     <p>Um detalhe que poupa dor de cabeça: se você usa Rufus, deixe o "Esquema de partição" em <strong>GPT</strong> e o "Sistema de destino" em <strong>UEFI</strong>. No Ventoy, você já pode instalar o Ventoy com suporte a GPT e Secure Boot ativados nas opções dele, e ele funciona tanto em máquinas UEFI quanto em máquinas antigas Legacy.</p>
 
-    </div></section>
-    <section data-aba="Partições e SSD invisível"><div class="txt">
+    <h2>Dúvidas comuns</h2>
+    <details><summary>Por que muita gente na TI prefere o Ventoy ao Rufus no pendrive do dia a dia?</summary><p>Porque no Ventoy você prepara o pendrive uma vez só e depois apenas copia várias ISOs (Windows 11, Windows 10, Linux Mint, ferramentas de teste) para dentro dele, escolhendo qual iniciar num menu. No Rufus, cada gravação apaga o pendrive para colocar uma única ISO.</p></details>
+    <div data-quiz="sys-1"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="sys-particoes" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Partições e o SSD invisível</h1>
+    <p class="lead">Na instalação do Windows, a tela de partições é onde um clique errado apaga o disco do cliente. Aqui você aprende a ler essa tela sem medo e a resolver o caso clássico do SSD que não aparece.</p>
     <h2>A tela de partições sem medo de apagar o disco errado</h2>
     <figure data-il="particoesGpt"></figure>
     <p>Na instalação do Windows, chega o famoso momento: "Onde você deseja instalar o Windows?". Ali aparecem linhas como <code>Unidade 0 Partição 1</code>, <code>Unidade 0 Partição 2</code>, <code>Unidade 1 Partição 1</code>. Respire fundo e leia com calma antes de clicar em Excluir:</p>
@@ -49,16 +57,13 @@
       <li><strong>Desativar o VMD na BIOS:</strong> em alguns notebooks (como vários Acer e Asus), existe na BIOS a opção <code>VMD Controller</code> (às vezes escondida até você apertar <code>Ctrl + S</code> na aba Main). Desativando o VMD, o controlador passa a trabalhar em AHCI padrão e o instalador do Windows enxerga o SSD direto.</li>
     </ol>
 
-    </div></section>
-    <section data-aba="Confira"><div class="txt">
-    <details><summary>Por que muita gente na TI prefere o Ventoy ao Rufus no pendrive do dia a dia?</summary><p>Porque no Ventoy você prepara o pendrive uma vez só e depois apenas copia várias ISOs (Windows 11, Windows 10, Linux Mint, ferramentas de teste) para dentro dele, escolhendo qual iniciar num menu. No Rufus, cada gravação apaga o pendrive para colocar uma única ISO.</p></details>
+    <h2>Dúvidas comuns</h2>
     <details><summary>Na tela de partições, qual a diferença entre "Unidade 0" e "Unidade 1"?</summary><p>São discos físicos diferentes. Todas as partições que começam com "Unidade 0" pertencem ao mesmo disco, e as da "Unidade 1" pertencem a outro disco físico conectado na máquina.</p></details>
     <details><summary>O notebook é novo, o SSD aparece na BIOS, mas a lista de discos do instalador do Windows vem vazia. Qual a causa mais comum?</summary><p>O recurso Intel VMD / IRST ativado na placa-mãe sem o driver correspondente no instalador do Windows. Carregar o driver Intel RST extraído no pendrive (ou desativar o VMD para usar AHCI) resolve na hora.</p></details>
     <details><summary>Preciso criar manualmente a partição EFI de 100 MB na hora de instalar o Windows?</summary><p>Não. Se você excluir as partições antigas do sistema até ficar com "Espaço não alocado" e clicar em Avançar, o próprio instalador cria todas as partições necessárias automaticamente.</p></details>
-    </div></section>
+    <div data-quiz="sys-particoes"></div>
+    <div class="rodape-aula"></div>
   </div>
-  <div class="txt"><div data-quiz="sys-1"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
 <article data-rota="sys-2" class="aula" hidden>
@@ -89,6 +94,7 @@
     <p><strong>Truque de bancada:</strong> se o computador tem SSD rápido com Fast Boot ligado e pula direto para o Windows antes de você conseguir apertar a tecla, segure a tecla <code>Shift</code> enquanto clica em <strong>Reiniciar</strong> no menu Iniciar. O Windows abre a tela azul de opções: vá em <em>Solução de Problemas &gt; Opções Avançadas &gt; Configurações de Firmware UEFI &gt; Reiniciar</em>, e ele entra direto na UEFI sozinho.</p>
     <p>Outra dica boa: quando você só quer dar boot pelo pendrive uma única vez para formatar, usar o <strong>Menu rápido de Boot</strong> (como <code>F12</code> ou <code>F8</code>) evita até ter que alterar a ordem de boot fixa na BIOS.</p>
 
+    <figure data-il="teclasBios"></figure>
     <h2>As 5 opções que importam no dia a dia</h2>
     <ul>
       <li><strong>Ordem de Boot (Boot Priority):</strong> define qual dispositivo o PC tenta ler primeiro (HD/SSD interno, pendrive USB, rede PXE). Se o pendrive não estiver acima do disco ou escolhido no menu de boot, o PC vai sempre tentar subir o Windows antigo.</li>
@@ -116,6 +122,7 @@
     <details><summary>Qual a diferença entre entrar na BIOS e abrir o Menu de Boot (F12 / F8)?</summary><p>Entrar na BIOS altera configurações permanentes da placa-mãe. O Menu de Boot só pergunta por qual dispositivo você quer ligar naquela única vez, sem bagunçar a ordem de boot salva.</p></details>
     <details><summary>Se eu mexer em várias coisas na BIOS e ficar perdido, como desfazer sem salvar?</summary><p>Basta sair sem salvar ("Discard Changes and Exit", geralmente tecla Esc) ou usar a opção "Load Optimized Defaults" para voltar ao padrão seguro da placa.</p></details>
 
+    <div data-quiz="sys-2"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
 </article>
@@ -124,11 +131,8 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Backup, clonagem e pós-formatação</h1>
-    <p class="lead">Instalar o Windows leva vinte minutos. O que separa um trabalho confiável de uma dor de cabeça enorme é o que você faz antes de formatar (não perder nenhum arquivo) e o que você faz depois (entregar a máquina redonda, com drivers certos e tudo testado).</p>
-  </div>
-  <div class="abas-host" data-abas>
-    <section data-aba="Backup e clonagem"><div class="txt">
+    <h1>Backup e clonagem</h1>
+    <p class="lead">Instalar o Windows leva vinte minutos. Perder a planilha do cliente não tem volta. Esta aula mostra onde as pessoas guardam arquivos sem perceber, como fazer um backup que funciona e quando clonar o disco em vez de formatar.</p>
     <h2>A regra de ouro antes de formatar qualquer máquina</h2>
     <p>Nunca acredite de olhos fechados quando alguém diz "pode apagar tudo, não tem nada importante aí". Dois dias depois, a pessoa lembra da planilha do imposto de renda, das fotos da família ou do certificado digital da empresa.</p>
     <p>Antes de apagar qualquer partição, passe um pente-fino nos lugares onde as pessoas costumam guardar arquivos sem perceber:</p>
@@ -152,8 +156,20 @@
     </dl>
     <p>Atenção prática na clonagem: o SSD de destino precisa ter espaço suficiente para caber todos os dados ocupados do HD antigo, e depois de clonar você deve desligar o PC, tirar o HD antigo e testar se o SSD novo sobe sozinho antes de apagar qualquer coisa.</p>
 
-    </div></section>
-    <section data-aba="Drivers e pós-formatação"><div class="txt">
+    <h2>Dúvidas comuns</h2>
+    <details><summary>Quais pastas além de "Documentos" costumam esconder arquivos importantes antes de formatar?</summary><p>Área de Trabalho, Downloads, Imagens, Vídeos, favoritos do navegador, arquivos de e-mail (.pst), certificados digitais A1 (.pfx/.p12) e pastas criadas direto na raiz do C:\ por sistemas da empresa.</p></details>
+    <details><summary>Quando vale mais a pena fazer instalação limpa em vez de clonar o HD para um SSD?</summary><p>Quando o Windows antigo já estava corrompido, com telas azuis, suspeita de vírus ou muito lento por acúmulo de programas. Clonar nesse caso levaria todos os problemas junto para o SSD novo.</p></details>
+    <div data-quiz="sys-3"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="sys-drivers" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Drivers e pós-formatação</h1>
+    <p class="lead">O Windows subiu. Agora vem o que separa um trabalho bem feito: drivers na ordem certa, sem atualizador milagroso, e uma lista para não esquecer nada antes de entregar a máquina.</p>
     <h2>Drivers na ordem certa (e sem "atualizador milagroso")</h2>
     <p>Depois que o Windows sobe pela primeira vez, a tela pode ficar com resolução estranha ou o som pode não sair. A ordem mais limpa e segura para instalar drivers é sempre esta:</p>
     <ol class="rotina">
@@ -166,15 +182,12 @@
     <h2>Checklist interativo de pós-formatação</h2>
     <p>Use esta lista na bancada para não esquecer nenhum detalhe antes de entregar o computador. Os itens marcados ficam salvos no seu navegador.</p>
   </div>
-
   <div id="checklist-pos"></div>
-    </section>
-    <section data-aba="Confira"><div class="txt">
-    <details><summary>Quais pastas além de "Documentos" costumam esconder arquivos importantes antes de formatar?</summary><p>Área de Trabalho, Downloads, Imagens, Vídeos, favoritos do navegador, arquivos de e-mail (.pst), certificados digitais A1 (.pfx/.p12) e pastas criadas direto na raiz do C:\ por sistemas da empresa.</p></details>
-    <details><summary>Quando vale mais a pena fazer instalação limpa em vez de clonar o HD para um SSD?</summary><p>Quando o Windows antigo já estava corrompido, com telas azuis, suspeita de vírus ou muito lento por acúmulo de programas. Clonar nesse caso levaria todos os problemas junto para o SSD novo.</p></details>
+  <div class="txt">
+    <h2>Dúvidas comuns</h2>
     <details><summary>O Windows terminou de instalar e o notebook ficou sem Wi-Fi. Como baixar o driver?</summary><p>Você pode conectar um cabo de rede direto no roteador, compartilhar a internet do celular pelo cabo USB (ancoragem USB) ou baixar o driver de Wi-Fi em outro computador usando um pendrive.</p></details>
     <details><summary>Por que criar um ponto de restauração logo depois de terminar a pós-formatação?</summary><p>Porque o sistema está limpo, atualizado e testado. Se alguma atualização ou programa instalado depois quebrar o Windows, você consegue voltar para esse estado saudável em poucos minutos.</p></details>
-    </div></section>
+    <div data-quiz="sys-drivers"></div>
+    <div class="rodape-aula"></div>
   </div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

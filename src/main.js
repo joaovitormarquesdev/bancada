@@ -52,7 +52,7 @@ $('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML
 
 // Trilhas separadas, cada uma com sua própria página, na ordem sugerida para iniciantes
 const TRILHAS = [
-  { id: 'sistema', rota: 'trilha-sistema', ordem: '01', grupo: 'base', nivel: 'Comece por aqui', tag: 'Base', titulo: 'Fundamentos: Hardware, BIOS e Formatação', resumo: 'Kit mínimo e segurança, montagem de PC do zero, pendrive bootável (Rufus e Ventoy), simulador de BIOS, backup e pós-formatação.', listas: ['lista-sys'] },
+  { id: 'sistema', rota: 'trilha-sistema', ordem: '01', grupo: 'base', nivel: 'Comece por aqui', tag: 'Base', titulo: 'Fundamentos: Hardware, BIOS e Formatação', resumo: 'Kit mínimo e segurança, montagem de PC do zero, pendrive bootável (Rufus e Ventoy), simulador de BIOS, backup e pós-formatação.', listas: ['lista-sys', 'lista-sys-junta'] },
   { id: 'manutencao', rota: 'trilha-manutencao', ordem: '02', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'PC de mesa', titulo: 'Diagnóstico de PCs de Mesa', resumo: 'Ordem de testes no gabinete: tomada e cabos, fonte ATX, sem sinal de vida, tela preta, bipes, boot, tela azul e aquecimento.', listas: ['lista-desk', 'lista-desk-junta'] },
   { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note', 'lista-note-junta'] },
   { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Endereço IP, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra, uma coisa por aula. No fim, o escritório em 3D e o desafio final.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
@@ -146,9 +146,14 @@ const MODULOS = {
   'lista-sys': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
     ['desk-montagem', 'Montagem de PC do zero', 'Estática, espaçadores da placa-mãe, CPU, pasta térmica, Dual-Channel, cabos da fonte, painel frontal e primeiro boot.'],
-    ['sys-1', 'Pendrive bootável, formatação e partições', 'O que é ISO, Rufus vs Ventoy, UEFI/GPT, tela de partições sem medo e o erro do SSD invisível (Intel VMD/IRST).'],
     ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS clássica com tela de POST e missões.'],
-    ['sys-3', 'Backup, clonagem e pós-formatação', 'Onde as pessoas escondem arquivos, copiar vs clonar SSD, drivers na ordem certa e checklist interativo.'],
+    ['sys-3', 'Backup e clonagem', 'Onde as pessoas escondem arquivos, o backup que funciona e quando clonar o disco em vez de formatar.'],
+    ['sys-1', 'Pendrive bootável', 'O que é a ISO, Rufus ou Ventoy e a combinação GPT com UEFI.'],
+    ['sys-particoes', 'Partições e o SSD invisível', 'Ler a tela de partições sem apagar o disco errado e resolver o SSD que não aparece (Intel VMD).'],
+    ['sys-drivers', 'Drivers e pós-formatação', 'Drivers na ordem certa, sem atualizador milagroso, e o checklist antes de entregar.'],
+  ],
+  'lista-sys-junta': [
+    ['sys-junta', 'Juntando tudo: do PC montado ao Windows pronto', 'O caminho inteiro da bancada, o simulador de BIOS para fazer sozinho e o desafio final com oito problemas de montagem e formatação.'],
   ],
   'lista-rotina-seg': [
     ['rotina-ti', 'Dia a dia real na TI (do chamado à solução)', 'Fluxo de chamados no GLPI, prioridade (urgência vs impacto), investigação, documentação e escalonamento.'],
@@ -175,13 +180,16 @@ const MODULOS = {
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
 const META_AULAS = {
+  'sys-junta': { tempo: '~12 min', tipo: 'Simulador e desafio', classe: 'sim' },
   'note-1': { tempo: '~12 min', tipo: '3D e desafio', classe: 'sim' },
   'desk-junta': { tempo: '~12 min', tipo: '3D e desafio', classe: 'sim' },
   comecando: { tempo: '~5 min' },
   'desk-montagem': { tempo: '~10 min' },
-  'sys-1': { tempo: '~8 min' },
+  'sys-1': { tempo: '~4 min', classe: 'quiz' },
+  'sys-particoes': { tempo: '~5 min', classe: 'quiz' },
   'sys-2': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
-  'sys-3': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
+  'sys-3': { tempo: '~5 min', classe: 'quiz' },
+  'sys-drivers': { tempo: '~5 min', tipo: 'Interativo', classe: 'sim' },
   'desk-1': { tempo: '~5 min' },
   'desk-2': { tempo: '~5 min' },
   fonteatx: { tempo: '~6 min', tipo: '3D', classe: 'sim' },
@@ -1111,7 +1119,8 @@ montarPerfilAluno();
 
 // cada módulo pertence a uma trilha com página própria
 const SECAO_MOD = {
-  'lista-sys': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Da bancada ao sistema pronto'],
+  'lista-sys': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Uma coisa de cada vez'],
+  'lista-sys-junta': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Juntando tudo'],
   'lista-desk': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Uma coisa de cada vez'],
   'lista-desk-junta': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Juntando tudo'],
   'lista-note': ['trilha-notebooks', 'Manutenção de Notebooks', 'Uma coisa de cada vez'],
@@ -1139,7 +1148,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
+  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;

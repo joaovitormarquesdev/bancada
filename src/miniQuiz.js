@@ -1004,25 +1004,143 @@ const QUIZZES = {
   ],
   'sys-1': [
     {
-      pergunta: 'Qual é a vantagem do Ventoy sobre gravar o pendrive com o Rufus?',
-      opcoes: [
-        'Você instala o Ventoy uma vez e depois só copia vários arquivos ISO para o pendrive.',
-        'O Ventoy deixa a instalação do Windows mais rápida.',
-        'O Ventoy dispensa o modo UEFI.',
+      "pergunta": "Qual é a vantagem do Ventoy sobre gravar o pendrive com o Rufus?",
+      "opcoes": [
+        "Você instala o Ventoy uma vez e depois só copia vários arquivos ISO para o pendrive.",
+        "O Ventoy deixa a instalação do Windows mais rápida.",
+        "O Ventoy dispensa o modo UEFI."
       ],
-      correta: 0,
-      explicacao: 'Com o Ventoy, um pendrive guarda Windows, Linux e ferramentas de diagnóstico juntos, e aparece um menu para escolher no boot.',
+      "correta": 0,
+      "explicacao": "Com o Ventoy, um pendrive guarda Windows, Linux e ferramentas de diagnóstico juntos, e aparece um menu para escolher no boot."
     },
     {
-      pergunta: 'Num notebook Intel novo, a instalação do Windows não mostra nenhum SSD. Qual é a causa mais comum?',
-      opcoes: [
-        'SSD queimado de fábrica.',
-        'O Intel VMD ligado, que exige o driver Intel RST na hora da instalação (ou desativar o VMD na BIOS).',
-        'Pendrive gravado em FAT32.',
+      "pergunta": "Vai gravar o Windows 11 no Rufus para um PC novo. Que combinação escolher?",
+      "opcoes": [
+        "MBR e BIOS (Legacy).",
+        "GPT e UEFI.",
+        "Tanto faz, o Windows ajusta sozinho."
       ],
-      correta: 1,
-      explicacao: 'Com o VMD ativo, o instalador só enxerga o SSD depois de carregar o driver IRST. A outra saída é desativar o VMD na BIOS.',
+      "correta": 1,
+      "explicacao": "O Windows 11 exige UEFI, e UEFI trabalha com disco GPT. É a combinação padrão de qualquer PC dos últimos anos."
     },
+    {
+      "pergunta": "Copiou o arquivo .iso para um pendrive comum e o PC não inicia por ele. Por quê?",
+      "opcoes": [
+        "O pendrive precisa ser preparado por uma ferramenta como Rufus ou Ventoy.",
+        "A ISO estava corrompida.",
+        "O PC só inicia por DVD."
+      ],
+      "correta": 0,
+      "explicacao": "O arquivo solto é só um arquivo. Rufus ou Ventoy criam no pendrive a estrutura que o computador reconhece na hora de iniciar."
+    }
+  ],
+  'sys-particoes': [
+    {
+      "pergunta": "Num notebook Intel novo, a instalação do Windows não mostra nenhum SSD. Qual é a causa mais comum?",
+      "opcoes": [
+        "SSD queimado de fábrica.",
+        "O Intel VMD ligado, que exige o driver Intel RST na hora da instalação (ou desativar o VMD na BIOS).",
+        "Pendrive gravado em FAT32."
+      ],
+      "correta": 1,
+      "explicacao": "Com o VMD ativo, o instalador só enxerga o SSD depois de carregar o driver IRST. A outra saída é desativar o VMD na BIOS."
+    },
+    {
+      "pergunta": "Na tela de partições aparecem \"Unidade 0 Partição 3\" e \"Unidade 1 Partição 1\". O que isso diz?",
+      "opcoes": [
+        "São partes do mesmo disco.",
+        "São dois discos físicos diferentes: o número da unidade separa os discos.",
+        "A unidade 1 é o pendrive de instalação, sempre."
+      ],
+      "correta": 1,
+      "explicacao": "Tudo que começa com Unidade 0 está no mesmo disco. Unidade 1 é outro disco físico. O tamanho ajuda a saber qual é qual."
+    },
+    {
+      "pergunta": "O PC tem um HD de dados do cliente e você está inseguro na tela de partições. O que fazer?",
+      "opcoes": [
+        "Apagar tudo e restaurar do backup depois.",
+        "Desligar da tomada e desconectar o cabo SATA do HD de dados antes de instalar.",
+        "Instalar o Windows no HD de dados."
+      ],
+      "correta": 1,
+      "explicacao": "Sem o cabo, o HD de dados nem aparece na lista: não há como apagá-lo por engano."
+    }
+  ],
+  'sys-2': [
+    {
+      "pergunta": "Qual a diferença entre entrar na BIOS e abrir o Menu de Boot?",
+      "opcoes": [
+        "Nenhuma, são a mesma tela.",
+        "A BIOS muda configurações; o Menu de Boot (F12, F11, Esc) só escolhe por onde iniciar uma vez, sem mudar nada.",
+        "O Menu de Boot apaga a configuração da BIOS."
+      ],
+      "correta": 1,
+      "explicacao": "Para instalar o Windows por um pendrive uma vez, o Menu de Boot basta. A BIOS é para mudar a ordem de boot de vez e outras opções."
+    },
+    {
+      "pergunta": "Depois de trocar a bateria da placa (CMOS), o PC diz que não encontra o sistema. O que conferir primeiro?",
+      "opcoes": [
+        "A ordem de boot e o modo UEFI, que voltaram ao padrão.",
+        "A memória RAM.",
+        "A fonte."
+      ],
+      "correta": 0,
+      "explicacao": "Limpar a CMOS volta tudo ao padrão de fábrica. A ordem de boot ou o modo UEFI/Legacy podem ter mudado, e o PC procura o sistema no lugar errado."
+    },
+    {
+      "pergunta": "Por que não sair mudando opções de tensão e frequência na BIOS?",
+      "opcoes": [
+        "Porque não fazem diferença.",
+        "Porque um valor errado pode impedir o PC de dar imagem ou deixá-lo instável.",
+        "Porque apagam o Windows."
+      ],
+      "correta": 1,
+      "explicacao": "Tensão e frequência erradas causam travamentos e tela preta. Se mexeu e deu problema, limpe a CMOS para voltar ao padrão."
+    }
+  ],
+  'sys-3': [
+    {
+      "pergunta": "O cliente diz \"pode apagar tudo, não tem nada importante\". O que fazer?",
+      "opcoes": [
+        "Formatar logo, ele autorizou.",
+        "Conferir mesmo assim as pastas do usuário, favoritos, certificados .pfx, e-mails .pst e pastas na raiz do C:.",
+        "Copiar só a pasta Documentos."
+      ],
+      "correta": 1,
+      "explicacao": "Dois dias depois a pessoa lembra da planilha ou do certificado digital. Conferir leva minutos e evita perda sem volta."
+    },
+    {
+      "pergunta": "Quando clonar o disco antigo para o SSD novo é melhor que instalar do zero?",
+      "opcoes": [
+        "Quando o Windows antigo estava com vírus e tela azul.",
+        "Quando o Windows está saudável e há programas e licenças difíceis de reinstalar.",
+        "Sempre, clonar é mais rápido."
+      ],
+      "correta": 1,
+      "explicacao": "A clonagem copia o Windows como está, inclusive os problemas. Com o sistema saudável e programas chatos de reinstalar, ela poupa horas."
+    }
+  ],
+  'sys-drivers': [
+    {
+      "pergunta": "Depois de instalar o Windows, qual a ordem mais segura para os drivers?",
+      "opcoes": [
+        "Atualizador automático de drivers primeiro.",
+        "Windows Update, depois o Gerenciador de Dispositivos e, para o que faltar, o site do fabricante.",
+        "Só o site do fabricante, nunca o Windows Update."
+      ],
+      "correta": 1,
+      "explicacao": "O Windows Update já traz a maioria dos drivers. O que sobrar com ponto de exclamação vem do site oficial do fabricante."
+    },
+    {
+      "pergunta": "O notebook ficou sem Wi-Fi depois de formatar. Como conseguir internet para baixar o driver?",
+      "opcoes": [
+        "Não tem jeito, precisa de outro PC.",
+        "Cabo de rede no roteador ou ancoragem USB do celular.",
+        "Reinstalar o Windows de novo."
+      ],
+      "correta": 1,
+      "explicacao": "Pelo cabo ou pela ancoragem USB do celular, o Windows Update ou o site do fabricante entregam o driver do Wi-Fi."
+    }
   ],
 };
 

@@ -431,9 +431,13 @@ function montarItensAba(abaAtiva, estado) {
   ];
 }
 
+// a aula de BIOS e o final da trilha têm cada um o seu simulador, com estado próprio
 export function montarBiosSim(raiz = document) {
-  const host = raiz.querySelector('#sim-bios');
-  if (!host || host.dataset.biosMontado === '1') return;
+  for (const host of raiz.querySelectorAll('#sim-bios, [data-sim-bios]')) montarUmaBios(host);
+}
+
+function montarUmaBios(host) {
+  if (host.dataset.biosMontado === '1') return;
   host.dataset.biosMontado = '1';
 
   let estado = novoEstadoBios();

@@ -5,6 +5,9 @@ const COMANDOS = [
     id: 'ls',
     nome: 'ls',
     resumo: 'Lista arquivos e pastas do lugar onde você está.',
+    prompt: 'ls --help',
+    usagePrefix: 'Usage:',
+    helpIntro: 'List information about the FILEs (the current directory by default).',
     tokens: [
       {
         texto: 'ls',
@@ -18,18 +21,18 @@ const COMANDOS = [
         ],
       },
       {
-        texto: '[OPÇÃO]...',
+        texto: '[OPTION]...',
         tipo: 'opt',
         rotulo: 'Opcional e repetível',
         explicacao:
           'Os colchetes [ ] significam que este pedaço é opcional, e você NUNCA digita os colchetes no terminal. Os três pontos ... dizem que você pode passar várias opções de uma vez (como -l, -a e -h).',
         exemplos: [
           { cmd: 'ls -l', desc: 'usa apenas uma opção (lista detalhada)' },
-          { cmd: 'ls -l -a -h', desc: 'passa três opções separadas (ou juntas em ls -lah)' },
+          { cmd: 'ls -lah', desc: 'junta três opções curtas num bloco só' },
         ],
       },
       {
-        texto: '[ARQUIVO]...',
+        texto: '[FILE]...',
         tipo: 'arg',
         rotulo: 'Argumento opcional e repetível',
         explicacao:
@@ -40,54 +43,122 @@ const COMANDOS = [
         ],
       },
     ],
-    base: {
-      cmd: 'ls',
-      desc: 'Mostra só os nomes dos arquivos visíveis em colunas simples, sem tamanho nem arquivos ocultos.',
-    },
-    flags: [
+    opcoes: [
       {
-        flag: '-l',
-        passo: 'Passo 1',
-        cmdAntes: 'ls ',
-        cmdDestaque: '-l',
-        cmdDepois: '',
-        desc: 'Troca as colunas simples por uma lista detalhada com permissões, dono, tamanho em bytes e data.',
+        curta: '-a,',
+        longa: '--all',
+        arg: '',
+        manual: 'do not ignore entries starting with .',
+        explicacao:
+          'Mostra arquivos ocultos. No Linux, qualquer arquivo ou pasta cujo nome começa com ponto (como .bashrc, .env ou .ssh) fica escondido por padrão; o -a revela tudo.',
+        exemplos: [
+          { cmd: 'ls -a ~', desc: 'mostra arquivos ocultos da sua pasta pessoal' },
+          { cmd: 'ls -la', desc: 'combina lista detalhada com arquivos ocultos' },
+        ],
       },
       {
-        flag: '-la',
-        passo: 'Passo 2',
-        cmdAntes: 'ls ',
-        cmdDestaque: '-la',
-        cmdDepois: '',
-        desc: 'Soma o -a (all) para revelar arquivos ocultos que começam com ponto, como .bashrc e .env.',
+        curta: '-l',
+        longa: '',
+        arg: '',
+        manual: 'use a long listing format',
+        explicacao:
+          'Troca as colunas simples por uma tabela detalhada com permissões, dono, grupo, tamanho em bytes e data da última modificação.',
+        exemplos: [
+          { cmd: 'ls -l /etc/hosts', desc: 'mostra permissões e tamanho do arquivo hosts' },
+        ],
       },
       {
-        flag: '-lh',
-        passo: 'Passo 3',
-        cmdAntes: 'ls ',
-        cmdDestaque: '-lh',
-        cmdDepois: '',
-        desc: 'Soma o -h (human-readable) para trocar bytes crus como 15728640 por tamanhos fáceis de ler como 15M.',
+        curta: '-h,',
+        longa: '--human-readable',
+        arg: '',
+        manual: 'with -l and -s, print sizes like 1K 234M 2G etc.',
+        explicacao:
+          'Deixa os tamanhos fáceis para humanos lerem. Em vez de mostrar 15728640 bytes, o terminal exibe 15M. Funciona junto com -l.',
+        exemplos: [
+          { cmd: 'ls -lh /var/log', desc: 'lista os logs com tamanhos em KB e MB' },
+        ],
+      },
+      {
+        curta: '-S',
+        longa: '',
+        arg: '',
+        manual: 'sort by file size, largest first',
+        explicacao:
+          'Ordena a lista colocando os maiores arquivos no topo. Muito útil quando o disco está enchendo e você quer achar o culpado rápido.',
+        exemplos: [
+          { cmd: 'ls -lhS /var/log', desc: 'mostra os maiores arquivos de log primeiro' },
+        ],
+      },
+      {
+        curta: '-t',
+        longa: '',
+        arg: '',
+        manual: 'sort by time, newest first',
+        explicacao:
+          'Ordena pela data de modificação, trazendo os arquivos alterados mais recentemente para o topo da lista.',
+        exemplos: [
+          { cmd: 'ls -lt /var/log', desc: 'mostra quais logs acabaram de ser atualizados' },
+        ],
       },
     ],
+    montador: {
+      chips: [
+        { id: 'l', label: '-l', descCurta: 'lista detalhada', padrao: true },
+        { id: 'a', label: '-a', descCurta: 'arquivos ocultos', padrao: false },
+        { id: 'h', label: '-h', descCurta: 'tamanhos em KB/MB', padrao: true },
+        { id: 'S', label: '-S', descCurta: 'maior primeiro', padrao: false },
+      ],
+      montar(ativos) {
+        const letras = ['l', 'a', 'h', 'S'].filter((id) => ativos.has(id)).join('');
+        const partes = [{ texto: 'ls' }];
+        if (letras) partes.push({ texto: `-${letras}`, destaque: true });
+        partes.push({ texto: '/var/log' });
+
+        if (!letras) {
+          return {
+            partes,
+            traducao:
+              'Lista apenas os nomes dos arquivos visíveis dentro de /var/log, sem tamanho nem permissões.',
+          };
+        }
+        const pedacos = [];
+        if (ativos.has('l')) pedacos.push('em formato detalhado (permissões, dono, tamanho e data)');
+        if (ativos.has('a')) pedacos.push('incluindo arquivos ocultos começando com ponto');
+        if (ativos.has('h')) {
+          pedacos.push(
+            ativos.has('l')
+              ? 'com tamanhos legíveis (KB, MB, GB)'
+              : 'com tamanhos legíveis (adicione -l para exibir os tamanhos na lista)',
+          );
+        }
+        if (ativos.has('S')) pedacos.push('ordenados do maior arquivo para o menor');
+        return {
+          partes,
+          traducao: `Lista o conteúdo de /var/log ${pedacos.join(', ')}.`,
+        };
+      },
+    },
   },
   {
     id: 'cp',
     nome: 'cp',
     resumo: 'Copia arquivos ou pastas de um lugar para outro.',
+    prompt: 'cp --help',
+    usagePrefix: 'Usage:',
+    helpIntro: 'Copy SOURCE to DEST, or multiple SOURCE(s) to DIRECTORY.',
     tokens: [
       {
         texto: 'cp',
         tipo: 'cmd',
         rotulo: 'Comando',
         explicacao:
-          'Vem de "copy". Serve para duplicar arquivos ou pastas inteiras sem apagar o original.',
+          'Vem de "copy". Serve para duplicar arquivos ou pastas inteiras mantendo o original intacto.',
         exemplos: [
           { cmd: 'cp nota.txt nota_copia.txt', desc: 'cria uma cópia do arquivo na mesma pasta' },
         ],
       },
       {
-        texto: '[OPÇÃO]...',
+        texto: '[OPTION]...',
         tipo: 'opt',
         rotulo: 'Opcional e repetível',
         explicacao:
@@ -98,18 +169,18 @@ const COMANDOS = [
         ],
       },
       {
-        texto: 'ORIGEM...',
+        texto: 'SOURCE...',
         tipo: 'req',
         rotulo: 'Obrigatório e repetível',
         explicacao:
-          'Repare que NÃO tem colchetes e está em MAIÚSCULAS: isso significa que é obrigatório informar o que você quer copiar. Os três pontos ... avisam que você pode listar vários arquivos de origem antes do destino.',
+          'Não tem colchetes e está em MAIÚSCULAS: é obrigatório informar o que você quer copiar. Os três pontos ... avisam que você pode listar vários arquivos de origem antes do destino.',
         exemplos: [
           { cmd: 'cp foto1.jpg backup/', desc: 'uma única origem' },
           { cmd: 'cp foto1.jpg foto2.jpg backup/', desc: 'duas origens copiadas de uma vez para backup/' },
         ],
       },
       {
-        texto: 'DIRETÓRIO',
+        texto: 'DIRECTORY',
         tipo: 'req',
         rotulo: 'Obrigatório',
         explicacao:
@@ -119,41 +190,98 @@ const COMANDOS = [
         ],
       },
     ],
-    base: {
-      cmd: 'cp relatorio.txt backup/',
-      desc: 'Copia um arquivo em silêncio. Se já existir outro com o mesmo nome lá dentro, sobrescreve sem perguntar, e recusa copiar pastas.',
-    },
-    flags: [
+    opcoes: [
       {
-        flag: '-r',
-        passo: 'Pastas',
-        cmdAntes: 'cp ',
-        cmdDestaque: '-r',
-        cmdDepois: ' projetos/ backup/',
-        desc: 'Ativa a cópia recursiva. Sem -r o cp dá erro ao tentar copiar uma pasta.',
+        curta: '-r,',
+        longa: '--recursive',
+        arg: '',
+        manual: 'copy directories recursively',
+        explicacao:
+          'Copia pastas inteiras com todas as subpastas e arquivos lá dentro. Sem -r, o cp recusa copiar diretórios e exibe erro.',
+        exemplos: [
+          { cmd: 'cp -r projetos/ backup/', desc: 'duplica a pasta projetos/ dentro de backup/' },
+        ],
       },
       {
-        flag: '-i',
-        passo: 'Segurança',
-        cmdAntes: 'cp ',
-        cmdDestaque: '-i',
-        cmdDepois: ' nota.txt backup/',
-        desc: 'Modo interativo: pergunta "sobrescrever?" antes de substituir um arquivo que já existe no destino.',
+        curta: '-i,',
+        longa: '--interactive',
+        arg: '',
+        manual: 'prompt before overwrite',
+        explicacao:
+          'Modo seguro: se já existir um arquivo com o mesmo nome no destino, o cp pausa e pergunta se você realmente quer sobrescrever.',
+        exemplos: [
+          { cmd: 'cp -i config.conf /etc/app/', desc: 'evita substituir a configuração sem querer' },
+        ],
       },
       {
-        flag: '-v',
-        passo: 'Feedback',
-        cmdAntes: 'cp ',
-        cmdDestaque: '-rv',
-        cmdDepois: ' projetos/ backup/',
-        desc: 'Modo verboso: mostra na tela o nome de cada arquivo enquanto ele é copiado.',
+        curta: '-v,',
+        longa: '--verbose',
+        arg: '',
+        manual: 'explain what is being done',
+        explicacao:
+          'Imprime na tela cada arquivo à medida que ele é copiado. Ótimo para confirmar que a cópia realmente aconteceu.',
+        exemplos: [
+          { cmd: 'cp -rv projetos/ backup/', desc: 'mostra o caminho de cada item copiado' },
+        ],
+      },
+      {
+        curta: '-p',
+        longa: '',
+        arg: '',
+        manual: 'preserve mode, ownership, timestamps',
+        explicacao:
+          'Mantém as permissões originais e a data de modificação dos arquivos copiados, muito importante em backups de servidor.',
+        exemplos: [
+          { cmd: 'cp -rp /etc/nginx ~/backup-nginx', desc: 'faz backup preservando permissões e datas' },
+        ],
       },
     ],
+    montador: {
+      chips: [
+        { id: 'r', label: '-r', descCurta: 'copiar pasta inteira', padrao: true },
+        { id: 'i', label: '-i', descCurta: 'confirmar sobrescrita', padrao: false },
+        { id: 'v', label: '-v', descCurta: 'mostrar cada arquivo', padrao: true },
+        { id: 'p', label: '-p', descCurta: 'preservar datas/permissões', padrao: false },
+      ],
+      montar(ativos) {
+        const letras = ['r', 'i', 'v', 'p'].filter((id) => ativos.has(id)).join('');
+        const origem = ativos.has('r') ? 'projetos/' : 'relatorio.txt';
+        const partes = [{ texto: 'cp' }];
+        if (letras) partes.push({ texto: `-${letras}`, destaque: true });
+        partes.push({ texto: origem });
+        partes.push({ texto: 'backup/' });
+
+        const extras = [];
+        if (ativos.has('i')) extras.push('perguntando antes de sobrescrever arquivos existentes');
+        if (ativos.has('v')) extras.push('mostrando cada item copiado na tela');
+        if (ativos.has('p')) extras.push('preservando permissões e datas originais');
+
+        if (ativos.has('r')) {
+          return {
+            partes,
+            traducao:
+              extras.length > 0
+                ? `Copia a pasta projetos/ inteira (com subpastas) para backup/, ${extras.join(', ')}.`
+                : 'Copia a pasta projetos/ inteira (com subpastas) para backup/ em silêncio.',
+          };
+        }
+        return {
+          partes,
+          traducao:
+            extras.length > 0
+              ? `Copia o arquivo relatorio.txt para backup/, ${extras.join(', ')}.`
+              : 'Copia o arquivo relatorio.txt para backup/ em silêncio (sobrescreve sem perguntar se já existir).',
+        };
+      },
+    },
   },
   {
     id: 'grep',
     nome: 'grep',
     resumo: 'Filtra e encontra palavras dentro de arquivos de texto e logs.',
+    prompt: 'grep --help',
+    usagePrefix: 'Usage:',
+    helpIntro: 'Search for PATTERNS in each FILE.',
     tokens: [
       {
         texto: 'grep',
@@ -166,74 +294,136 @@ const COMANDOS = [
         ],
       },
       {
-        texto: '[OPÇÃO]...',
+        texto: '[OPTION]...',
         tipo: 'opt',
         rotulo: 'Opcional e repetível',
         explicacao:
           'Os colchetes [ ] indicam que você não é obrigado a passar opções, e os três pontos ... deixam combinar várias de uma vez (como -i, -n e -r).',
         exemplos: [
           { cmd: 'grep -i "erro" syslog', desc: 'busca ignorando maiúsculas e minúsculas' },
-          { cmd: 'grep -rn "dns" /etc/', desc: 'busca em toda a pasta /etc mostrando os números das linhas' },
+          { cmd: 'grep -rn "dns" /etc/', desc: 'busca em toda a pasta /etc mostrando números de linha' },
         ],
       },
       {
-        texto: 'PADRÃO',
+        texto: 'PATTERNS',
         tipo: 'req',
         rotulo: 'Obrigatório',
         explicacao:
-          'Sem colchetes e em MAIÚSCULAS: é o texto que você quer procurar, obrigatório em toda busca. Se tiver espaço no meio, coloque entre aspas (como "porta fechada").',
+          'Sem colchetes e em MAIÚSCULAS: é o texto que você quer procurar, obrigatório em toda busca. Se tiver espaço no meio, coloque entre aspas (como "link down").',
         exemplos: [
           { cmd: 'grep "failed" auth.log', desc: 'procura a palavra failed' },
           { cmd: 'grep "link down" syslog', desc: 'usa aspas porque o texto tem espaço' },
         ],
       },
       {
-        texto: '[ARQUIVO]...',
+        texto: '[FILE]...',
         tipo: 'arg',
         rotulo: 'Argumento opcional e repetível',
         explicacao:
           'É opcional porque o grep também pode receber texto vindo de outro comando através do pipe |. E os três pontos ... permitem pesquisar em vários arquivos ao mesmo tempo.',
         exemplos: [
           { cmd: 'grep -i "erro" syslog auth.log', desc: 'procura nos dois logs de uma vez' },
-          { cmd: 'ls --help | grep -i size', desc: 'sem arquivo: lê direto a saída do comando ls --help' },
+          { cmd: 'ls --help | grep -i size', desc: 'sem arquivo: filtra direto a saída do ls --help' },
         ],
       },
     ],
-    base: {
-      cmd: 'grep "erro" syslog',
-      desc: 'Procura exatamente "erro" em minúsculas dentro de um único arquivo e imprime só a linha encontrada.',
-    },
-    flags: [
+    opcoes: [
       {
-        flag: '-i',
-        passo: 'Caixa alta',
-        cmdAntes: 'grep ',
-        cmdDestaque: '-i',
-        cmdDepois: ' "erro" syslog',
-        desc: 'Ignora diferença entre maiúsculas e minúsculas: encontra "erro", "Erro" e "ERRO".',
+        curta: '-i,',
+        longa: '--ignore-case',
+        arg: '',
+        manual: 'ignore case distinctions in patterns and data',
+        explicacao:
+          'Ignora a diferença entre maiúsculas e minúsculas. Procurar "erro" encontra "erro", "Erro" e "ERRO".',
+        exemplos: [
+          { cmd: 'grep -i "error" /var/log/syslog', desc: 'acha Error, ERROR e error sem perder nada' },
+        ],
       },
       {
-        flag: '-n',
-        passo: 'Linha',
-        cmdAntes: 'grep ',
-        cmdDestaque: '-in',
-        cmdDepois: ' "erro" syslog',
-        desc: 'Coloca o número da linha na frente de cada resultado para você localizar rápido no arquivo.',
+        curta: '-n,',
+        longa: '--line-number',
+        arg: '',
+        manual: 'print line number with output lines',
+        explicacao:
+          'Coloca o número da linha na frente de cada resultado encontrado, facilitando abrir o arquivo direto naquele ponto.',
+        exemplos: [
+          { cmd: 'grep -n "listen" /etc/nginx/nginx.conf', desc: 'mostra em qual linha a porta está configurada' },
+        ],
       },
       {
-        flag: '-r',
-        passo: 'Pasta toda',
-        cmdAntes: 'grep ',
-        cmdDestaque: '-rn',
-        cmdDepois: ' "timeout" /var/log/',
-        desc: 'Procura dentro de todos os arquivos e subpastas de /var/log/ sem precisar abrir um por um.',
+        curta: '-r,',
+        longa: '--recursive',
+        arg: '',
+        manual: 'read all files under each directory, recursively',
+        explicacao:
+          'Entra em todas as subpastas e pesquisa dentro de cada arquivo automaticamente. Essencial para investigar /etc ou projetos de código.',
+        exemplos: [
+          { cmd: 'grep -rn "timeout" /var/log/', desc: 'vasculha todos os logs de uma vez' },
+        ],
+      },
+      {
+        curta: '-v,',
+        longa: '--invert-match',
+        arg: '',
+        manual: 'select non-matching lines',
+        explicacao:
+          'Inverte a busca: mostra todas as linhas que NÃO contêm o texto informado. Ótimo para esconder comentários (#) de arquivos de configuração.',
+        exemplos: [
+          { cmd: 'grep -v "^#" /etc/ssh/sshd_config', desc: 'mostra só as linhas ativas sem comentários' },
+        ],
+      },
+      {
+        curta: '-m,',
+        longa: '--max-count',
+        arg: '=NUM',
+        manual: 'stop after NUM selected lines',
+        explicacao:
+          'Para a busca assim que achar a quantidade de linhas informada em NUM. Evita inundar a tela em arquivos gigantes.',
+        exemplos: [
+          { cmd: 'grep -m 5 -i "erro" /var/log/syslog', desc: 'exibe apenas as 5 primeiras ocorrências' },
+        ],
       },
     ],
+    montador: {
+      chips: [
+        { id: 'i', label: '-i', descCurta: 'ignorar maiúsculas', padrao: true },
+        { id: 'n', label: '-n', descCurta: 'número da linha', padrao: true },
+        { id: 'r', label: '-r', descCurta: 'pasta inteira', padrao: false },
+        { id: 'v', label: '-v', descCurta: 'inverter busca', padrao: false },
+      ],
+      montar(ativos) {
+        const letras = ['i', 'n', 'r', 'v'].filter((id) => ativos.has(id)).join('');
+        const alvo = ativos.has('r') ? '/var/log/' : '/var/log/syslog';
+        const partes = [{ texto: 'grep' }];
+        if (letras) partes.push({ texto: `-${letras}`, destaque: true });
+        partes.push({ texto: '"erro"' });
+        partes.push({ texto: alvo });
+
+        const modo = ativos.has('v') ? 'linhas que NÃO contêm "erro"' : 'linhas que contêm "erro"';
+        const onde = ativos.has('r')
+          ? 'em todos os arquivos dentro de /var/log/'
+          : 'no arquivo /var/log/syslog';
+        const detalhes = [];
+        if (ativos.has('i')) detalhes.push('ignorando maiúsculas e minúsculas');
+        if (ativos.has('n')) detalhes.push('mostrando o número de cada linha');
+
+        return {
+          partes,
+          traducao:
+            detalhes.length > 0
+              ? `Procura ${modo} ${onde}, ${detalhes.join(' e ')}.`
+              : `Procura ${modo} ${onde} (diferenciando maiúsculas e minúsculas).`,
+        };
+      },
+    },
   },
   {
     id: 'tar',
     nome: 'tar',
     resumo: 'Empacota e extrai arquivos compactados (.tar e .tar.gz).',
+    prompt: 'tar --help',
+    usagePrefix: 'Usage:',
+    helpIntro: 'GNU tar saves many files together into a single archive and restores them.',
     tokens: [
       {
         texto: 'tar',
@@ -257,6 +447,16 @@ const COMANDOS = [
         ],
       },
       {
+        texto: '[-z]',
+        tipo: 'opt',
+        rotulo: 'Opcional',
+        explicacao:
+          'Flag opcional que liga a compressão gzip (arquivos que terminam com .tar.gz ou .tgz). Sem o -z, o tar apenas junta os arquivos sem diminuir o tamanho.',
+        exemplos: [
+          { cmd: 'tar -czf backup.tar.gz pasta/', desc: 'cria e comprime com gzip ao mesmo tempo' },
+        ],
+      },
+      {
         texto: '[-v]',
         tipo: 'opt',
         rotulo: 'Opcional',
@@ -267,17 +467,7 @@ const COMANDOS = [
         ],
       },
       {
-        texto: '[-z]',
-        tipo: 'opt',
-        rotulo: 'Opcional',
-        explicacao:
-          'Flag opcional que liga a compressão gzip (arquivos que terminam com .tar.gz ou .tgz). Sem o -z, o tar apenas junta os arquivos sem comprimir.',
-        exemplos: [
-          { cmd: 'tar -czf backup.tar.gz pasta/', desc: 'cria e comprime com gzip ao mesmo tempo' },
-        ],
-      },
-      {
-        texto: '-f ARQUIVO',
+        texto: '-f ARCHIVE',
         tipo: 'req',
         rotulo: 'Flag com valor obrigatório',
         explicacao:
@@ -287,7 +477,7 @@ const COMANDOS = [
         ],
       },
       {
-        texto: '[ALVO]...',
+        texto: '[FILE]...',
         tipo: 'arg',
         rotulo: 'Argumento opcional e repetível',
         explicacao:
@@ -298,110 +488,106 @@ const COMANDOS = [
         ],
       },
     ],
-    base: {
-      cmd: 'tar -cf backup.tar pasta/',
-      desc: 'Empacota a pasta num arquivo .tar sem comprimir o tamanho e sem imprimir nada na tela.',
+    opcoes: [
+      {
+        curta: '-c,',
+        longa: '--create',
+        arg: '',
+        manual: 'create a new archive',
+        explicacao:
+          'Cria um arquivo de pacote novo a partir das pastas ou arquivos informados no final do comando.',
+        exemplos: [
+          { cmd: 'tar -czf backup.tar.gz pasta/', desc: 'empacota e compacta a pasta' },
+        ],
+      },
+      {
+        curta: '-x,',
+        longa: '--extract',
+        arg: '',
+        manual: 'extract files from an archive',
+        explicacao:
+          'Extrai (desempacota) o conteúdo de um arquivo .tar ou .tar.gz na pasta atual.',
+        exemplos: [
+          { cmd: 'tar -xzvf backup.tar.gz', desc: 'extrai tudo mostrando os arquivos na tela' },
+        ],
+      },
+      {
+        curta: '-z,',
+        longa: '--gzip',
+        arg: '',
+        manual: 'filter the archive through gzip',
+        explicacao:
+          'Ativa a compressão gzip (usada nos famosos arquivos .tar.gz). Reduz bastante o tamanho do backup.',
+        exemplos: [
+          { cmd: 'tar -czf logs.tar.gz /var/log/', desc: 'compacta os logs em .tar.gz' },
+        ],
+      },
+      {
+        curta: '-v,',
+        longa: '--verbose',
+        arg: '',
+        manual: 'verbosely list files processed',
+        explicacao:
+          'Lista cada arquivo processado na tela. Ajuda a acompanhar o progresso de pacotes grandes.',
+        exemplos: [
+          { cmd: 'tar -xvf pacote.tar', desc: 'exibe o nome de cada arquivo extraído' },
+        ],
+      },
+      {
+        curta: '-f,',
+        longa: '--file',
+        arg: '=ARCHIVE',
+        manual: 'use archive file or device ARCHIVE',
+        explicacao:
+          'Define o nome do arquivo .tar ou .tar.gz. Como exige o nome logo depois, sempre deixe o f por último quando juntar flags (ex: -czvf).',
+        exemplos: [
+          { cmd: 'tar -czvf backup.tar.gz docs/', desc: 'cria o arquivo chamado backup.tar.gz' },
+        ],
+      },
+    ],
+    montador: {
+      dica: 'Repare que o "f" sempre fica por último no bloco de flags para ficar colado no nome do arquivo.',
+      chips: [
+        { id: 'x', label: '-x (extrair)', descCurta: 'troca criar por extrair', padrao: false },
+        { id: 'z', label: '-z', descCurta: 'compressão gzip (.tar.gz)', padrao: true },
+        { id: 'v', label: '-v', descCurta: 'listar arquivos na tela', padrao: true },
+      ],
+      montar(ativos) {
+        const extrair = ativos.has('x');
+        const gzip = ativos.has('z');
+        const verbose = ativos.has('v');
+        const bloco = `${extrair ? 'x' : 'c'}${gzip ? 'z' : ''}${verbose ? 'v' : ''}f`;
+        const arquivo = gzip ? 'backup.tar.gz' : 'backup.tar';
+
+        const partes = [
+          { texto: 'tar' },
+          { texto: `-${bloco}`, destaque: true },
+          { texto: arquivo },
+        ];
+        if (!extrair) partes.push({ texto: 'pasta/' });
+
+        const acao = extrair
+          ? `Extrai todo o conteúdo de ${arquivo}`
+          : `Empacota pasta/ dentro de ${arquivo}`;
+        const extras = [];
+        if (gzip) extras.push(extrair ? 'descomprimindo gzip' : 'com compressão gzip');
+        if (verbose) extras.push('listando cada arquivo processado na tela');
+        else extras.push('em silêncio');
+
+        return {
+          partes,
+          traducao: `${acao}, ${extras.join(' e ')}.`,
+        };
+      },
     },
-    flags: [
-      {
-        flag: '-z',
-        passo: 'Comprimir',
-        cmdAntes: 'tar ',
-        cmdDestaque: '-czf',
-        cmdDepois: ' backup.tar.gz pasta/',
-        desc: 'Ativa a compressão gzip e diminui bastante o tamanho final do backup.',
-      },
-      {
-        flag: '-v',
-        passo: 'Acompanhar',
-        cmdAntes: 'tar ',
-        cmdDestaque: '-czvf',
-        cmdDepois: ' backup.tar.gz pasta/',
-        desc: 'Lista cada arquivo na tela conforme o pacote vai sendo montado.',
-      },
-      {
-        flag: '-x',
-        passo: 'Extrair',
-        cmdAntes: 'tar ',
-        cmdDestaque: '-xzvf',
-        cmdDepois: ' backup.tar.gz',
-        desc: 'Troca o -c (criar) por -x (extrair) para desempacotar tudo de volta.',
-      },
-    ],
-  },
-  {
-    id: 'find',
-    nome: 'find',
-    resumo: 'Procura arquivos e pastas pelo nome, tipo, tamanho ou data.',
-    tokens: [
-      {
-        texto: 'find',
-        tipo: 'cmd',
-        rotulo: 'Comando',
-        explicacao:
-          'Vasculha pastas e subpastas procurando arquivos que atendam aos filtros que você passar. Diferente do grep (que olha dentro do texto), o find olha os nomes e propriedades dos arquivos.',
-        exemplos: [
-          { cmd: 'find . -name "*.log"', desc: 'procura arquivos .log a partir da pasta atual' },
-        ],
-      },
-      {
-        texto: '[CAMINHO...]',
-        tipo: 'arg',
-        rotulo: 'Argumento opcional e repetível',
-        explicacao:
-          'Onde começar a busca. Os colchetes mostram que é opcional (se omitir, procura na pasta atual "."). Os três pontos ... deixam passar mais de uma pasta inicial.',
-        exemplos: [
-          { cmd: 'find /var/log -name "*.gz"', desc: 'procura só dentro de /var/log' },
-          { cmd: 'find /etc /home -name "*.conf"', desc: 'procura em duas pastas de uma vez' },
-        ],
-      },
-      {
-        texto: '[EXPRESSÃO]',
-        tipo: 'opt',
-        rotulo: 'Filtros opcionais',
-        explicacao:
-          'Os critérios de busca, como -name (nome do arquivo), -type (arquivo ou pasta) e -size (tamanho). Sem nenhuma expressão, o find lista absolutamente tudo dentro do caminho.',
-        exemplos: [
-          { cmd: 'find . -type f -size +50M', desc: 'acha só arquivos maiores que 50 MB' },
-          { cmd: 'find /home -iname "*relatorio*"', desc: 'acha nomes com "relatorio" ignorando maiúsculas' },
-        ],
-      },
-    ],
-    base: {
-      cmd: 'find .',
-      desc: 'Lista todos os arquivos e subpastas dentro da pasta atual, sem nenhum filtro.',
-    },
-    flags: [
-      {
-        flag: '-name',
-        passo: 'Por nome',
-        cmdAntes: 'find . ',
-        cmdDestaque: '-name "*.log"',
-        cmdDepois: '',
-        desc: 'Traz só arquivos cujo nome termina em .log. Use -iname se não souber se tem maiúsculas.',
-      },
-      {
-        flag: '-type',
-        passo: 'Por tipo',
-        cmdAntes: 'find /var/log ',
-        cmdDestaque: '-type f',
-        cmdDepois: ' -name "*.log"',
-        desc: 'Filtra apenas arquivos comuns (f) ou apenas pastas (d).',
-      },
-      {
-        flag: '-size',
-        passo: 'Por tamanho',
-        cmdAntes: 'find /home -type f ',
-        cmdDestaque: '-size +100M',
-        cmdDepois: '',
-        desc: 'Encontra arquivos maiores que 100 MB, ótimo para descobrir o que está enchendo o disco.',
-      },
-    ],
   },
   {
     id: 'ping',
     nome: 'ping',
     resumo: 'Testa se outro computador ou site responde na rede.',
+    prompt: 'ping --help',
+    usagePrefix: 'Usage:',
+    helpIntro: 'Send ICMP ECHO_REQUEST to network hosts.',
     tokens: [
       {
         texto: 'ping',
@@ -414,58 +600,235 @@ const COMANDOS = [
         ],
       },
       {
-        texto: '[OPÇÃO]...',
+        texto: '[options]',
         tipo: 'opt',
-        rotulo: 'Opcional e repetível',
+        rotulo: 'Opcional',
         explicacao:
-          'Ajustes opcionais como quantidade de pacotes (-c), intervalo entre disparos (-i) e tempo máximo de espera (-W). Você pode combinar quantas precisar.',
+          'Ajustes opcionais como quantidade de pacotes (-c), intervalo entre disparos (-i) e tempo máximo de espera (-W). Você pode combinar quantos precisar.',
         exemplos: [
           { cmd: 'ping -c 4 8.8.8.8', desc: 'para automaticamente depois de 4 pacotes' },
           { cmd: 'ping -c 3 -W 2 192.168.0.250', desc: 'envia 3 pacotes esperando no máximo 2s cada' },
         ],
       },
       {
-        texto: 'DESTINO',
+        texto: '<destination>',
         tipo: 'req',
         rotulo: 'Obrigatório',
         explicacao:
-          'Sem colchetes e em MAIÚSCULAS: você precisa dizer para onde mandar o ping. Pode ser um endereço IP (como 192.168.0.1) ou um nome de site (como google.com).',
+          'Os sinais < > avisam que você precisa substituir por um destino real (sem digitar < nem >). Pode ser um endereço IP (8.8.8.8) ou um domínio (google.com).',
         exemplos: [
           { cmd: 'ping -c 4 8.8.8.8', desc: 'testa um IP direto (sem depender de DNS)' },
           { cmd: 'ping -c 4 google.com', desc: 'testa um nome de domínio (passa pelo DNS)' },
         ],
       },
     ],
-    base: {
-      cmd: 'ping 192.168.0.1',
-      desc: 'No Linux, dispara pacotes sem parar para sempre até você interromper com Ctrl + C.',
-    },
-    flags: [
+    opcoes: [
       {
-        flag: '-c 4',
-        passo: 'Quantidade',
-        cmdAntes: 'ping ',
-        cmdDestaque: '-c 4',
-        cmdDepois: ' 192.168.0.1',
-        desc: 'Define a contagem (count): envia exatamente 4 pacotes e encerra com o resumo, igual ao Windows.',
+        curta: '-c',
+        longa: '',
+        arg: '<count>',
+        manual: 'stop after <count> replies',
+        explicacao:
+          'Define quantos pacotes enviar. No Linux, sem -c o ping roda para sempre até você apertar Ctrl + C.',
+        exemplos: [
+          { cmd: 'ping -c 4 192.168.0.1', desc: 'dispara 4 pacotes e fecha com o resumo' },
+        ],
       },
       {
-        flag: '-i 0.5',
-        passo: 'Intervalo',
-        cmdAntes: 'ping -c 4 ',
-        cmdDestaque: '-i 0.5',
-        cmdDepois: ' 8.8.8.8',
-        desc: 'Muda o intervalo entre um pacote e outro para meio segundo (o padrão é 1 segundo).',
+        curta: '-i',
+        longa: '',
+        arg: '<interval>',
+        manual: 'seconds between sending each packet',
+        explicacao:
+          'Altera o intervalo em segundos entre um pacote e outro (o padrão é 1 segundo).',
+        exemplos: [
+          { cmd: 'ping -c 5 -i 0.5 8.8.8.8', desc: 'envia 1 pacote a cada meio segundo' },
+        ],
       },
       {
-        flag: '-W 2',
-        passo: 'Tempo limite',
-        cmdAntes: 'ping -c 4 ',
-        cmdDestaque: '-W 2',
-        cmdDepois: ' 192.168.0.250',
-        desc: 'Espera no máximo 2 segundos por resposta de cada pacote quando o destino não responde.',
+        curta: '-W',
+        longa: '',
+        arg: '<timeout>',
+        manual: 'time to wait for response',
+        explicacao:
+          'Tempo máximo (em segundos) que o ping espera por uma resposta antes de considerar aquele pacote perdido.',
+        exemplos: [
+          { cmd: 'ping -c 3 -W 2 192.168.0.250', desc: 'não trava muito tempo se o host estiver offline' },
+        ],
+      },
+      {
+        curta: '-4',
+        longa: '',
+        arg: '',
+        manual: 'use IPv4 only',
+        explicacao:
+          'Força o teste a usar apenas IPv4, útil quando um domínio resolve para IPv6 mas você quer diagnosticar a rota IPv4.',
+        exemplos: [
+          { cmd: 'ping -4 -c 4 google.com', desc: 'testa explicitamente o endereço IPv4 do site' },
+        ],
       },
     ],
+    montador: {
+      chips: [
+        { id: 'c4', label: '-c 4', descCurta: 'parar após 4 pacotes', padrao: true },
+        { id: 'i05', label: '-i 0.5', descCurta: 'intervalo de 0.5s', padrao: false },
+        { id: 'W2', label: '-W 2', descCurta: 'limite de 2s', padrao: false },
+        { id: 'v4', label: '-4', descCurta: 'forçar IPv4', padrao: false },
+      ],
+      montar(ativos) {
+        const partes = [{ texto: 'ping' }];
+        if (ativos.has('v4')) partes.push({ texto: '-4', destaque: true });
+        if (ativos.has('c4')) partes.push({ texto: '-c 4', destaque: true });
+        if (ativos.has('i05')) partes.push({ texto: '-i 0.5', destaque: true });
+        if (ativos.has('W2')) partes.push({ texto: '-W 2', destaque: true });
+        partes.push({ texto: '8.8.8.8' });
+
+        const detalhes = [];
+        if (ativos.has('c4')) detalhes.push('enviando exatamente 4 pacotes e parando sozinho');
+        else detalhes.push('enviando pacotes sem parar até você apertar Ctrl + C');
+        if (ativos.has('i05')) detalhes.push('com intervalo de meio segundo entre cada envio');
+        if (ativos.has('W2')) detalhes.push('esperando no máximo 2 segundos por resposta');
+        if (ativos.has('v4')) detalhes.push('forçando protocolo IPv4');
+
+        return {
+          partes,
+          traducao: `Testa a conectividade até 8.8.8.8 ${detalhes.join(', ')}.`,
+        };
+      },
+    },
+  },
+  {
+    id: 'ssh',
+    nome: 'ssh',
+    resumo: 'Conecta com segurança ao terminal de outro servidor Linux pela rede.',
+    prompt: 'ssh -?',
+    usagePrefix: 'usage:',
+    helpIntro: 'OpenSSH remote login client (prints usage when called with -? or no arguments).',
+    tokens: [
+      {
+        texto: 'ssh',
+        tipo: 'cmd',
+        rotulo: 'Comando',
+        explicacao:
+          'Cliente OpenSSH: abre uma sessão criptografada de terminal em outra máquina ou servidor na rede.',
+        exemplos: [
+          { cmd: 'ssh ana@192.168.0.50', desc: 'conecta no servidor como a usuária ana' },
+        ],
+      },
+      {
+        texto: '[-p port]',
+        tipo: 'opt',
+        rotulo: 'Opcional com valor',
+        explicacao:
+          'Colchetes indicam que é opcional: por padrão o SSH usa a porta 22. Só informe -p quando o servidor escuta em outra porta (como 2222).',
+        exemplos: [
+          { cmd: 'ssh -p 2222 ana@192.168.0.50', desc: 'conecta usando a porta 2222' },
+        ],
+      },
+      {
+        texto: '[-i identity_file]',
+        tipo: 'opt',
+        rotulo: 'Opcional com valor',
+        explicacao:
+          'Aponta qual arquivo de chave privada usar para autenticar sem digitar senha (muito comum em servidores na nuvem).',
+        exemplos: [
+          { cmd: 'ssh -i ~/.ssh/id_ed25519 ana@servidor', desc: 'autentica com a chave privada informada' },
+        ],
+      },
+      {
+        texto: 'destination',
+        tipo: 'req',
+        rotulo: 'Obrigatório',
+        explicacao:
+          'Sem colchetes: obrigatório informar o servidor de destino, geralmente no formato usuario@ip ou usuario@dominio.',
+        exemplos: [
+          { cmd: 'ssh root@10.0.0.12', desc: 'conecta no IP 10.0.0.12 como root' },
+        ],
+      },
+      {
+        texto: '[command]',
+        tipo: 'arg',
+        rotulo: 'Argumento opcional',
+        explicacao:
+          'Se você deixar vazio, o SSH abre um terminal interativo no servidor. Se passar um comando no final, ele executa só aquilo lá e já fecha a conexão.',
+        exemplos: [
+          { cmd: 'ssh ana@192.168.0.50 "uptime"', desc: 'roda uptime no servidor e volta pro seu terminal' },
+        ],
+      },
+    ],
+    opcoes: [
+      {
+        curta: '-p',
+        longa: '',
+        arg: 'port',
+        manual: 'Port to connect to on the remote host',
+        explicacao:
+          'Troca a porta padrão (22) por outra porta configurada no servidor remoto. Muito comum em servidores expostos na internet.',
+        exemplos: [
+          { cmd: 'ssh -p 2222 ana@192.168.0.50', desc: 'conecta na porta 2222 em vez da 22' },
+        ],
+      },
+      {
+        curta: '-i',
+        longa: '',
+        arg: 'identity_file',
+        manual: 'Selects a file from which the identity (private key) is read',
+        explicacao:
+          'Escolhe o arquivo da sua chave privada (por exemplo ~/.ssh/id_ed25519 ou chave.pem) para fazer login sem senha.',
+        exemplos: [
+          { cmd: 'ssh -i ~/.ssh/id_ed25519 ana@192.168.0.50', desc: 'usa sua chave privada Ed25519' },
+        ],
+      },
+      {
+        curta: '-v',
+        longa: '',
+        arg: '',
+        manual: 'Verbose mode (print debugging messages about progress)',
+        explicacao:
+          'Mostra passo a passo o que o SSH está tentando fazer (qual chave testou, por que a conexão foi recusada). Salva vidas na hora de depurar erro de acesso.',
+        exemplos: [
+          { cmd: 'ssh -v ana@192.168.0.50', desc: 'mostra o log detalhado da tentativa de conexão' },
+        ],
+      },
+      {
+        curta: '-L',
+        longa: '',
+        arg: 'local:host:port',
+        manual: 'Forward local port to remote address and port',
+        explicacao:
+          'Cria um túnel seguro: acessa um serviço interno do servidor (como um banco ou painel web) como se estivesse rodando no seu próprio computador.',
+        exemplos: [
+          { cmd: 'ssh -L 8080:localhost:80 ana@192.168.0.50', desc: 'abre a porta 80 do servidor em localhost:8080 na sua máquina' },
+        ],
+      },
+    ],
+    montador: {
+      chips: [
+        { id: 'p2222', label: '-p 2222', descCurta: 'porta 2222', padrao: false },
+        { id: 'chave', label: '-i ~/.ssh/id_ed25519', descCurta: 'usar chave privada', padrao: true },
+        { id: 'v', label: '-v', descCurta: 'modo debug', padrao: false },
+        { id: 'L', label: '-L 8080:localhost:80', descCurta: 'túnel de porta', padrao: false },
+      ],
+      montar(ativos) {
+        const partes = [{ texto: 'ssh' }];
+        if (ativos.has('p2222')) partes.push({ texto: '-p 2222', destaque: true });
+        if (ativos.has('chave')) partes.push({ texto: '-i ~/.ssh/id_ed25519', destaque: true });
+        if (ativos.has('v')) partes.push({ texto: '-v', destaque: true });
+        if (ativos.has('L')) partes.push({ texto: '-L 8080:localhost:80', destaque: true });
+        partes.push({ texto: 'ana@192.168.0.50' });
+
+        const detalhes = [];
+        detalhes.push(ativos.has('p2222') ? 'pela porta 2222' : 'pela porta padrão 22');
+        if (ativos.has('chave')) detalhes.push('autenticando com a chave privada ~/.ssh/id_ed25519');
+        if (ativos.has('v')) detalhes.push('exibindo logs detalhados da conexão');
+        if (ativos.has('L')) detalhes.push('criando um túnel de localhost:8080 até a porta 80 do servidor');
+
+        return {
+          partes,
+          traducao: `Conecta por SSH no servidor 192.168.0.50 como ana, ${detalhes.join(', ')}.`,
+        };
+      },
+    },
   },
 ];
 
@@ -476,6 +839,14 @@ function criarElemento(tag, classe, texto) {
   return el;
 }
 
+function obterPadraoAtivos(cmd) {
+  const ativos = new Set();
+  cmd.montador.chips.forEach((chip) => {
+    if (chip.padrao) ativos.add(chip.id);
+  });
+  return ativos;
+}
+
 export function montarHelpDecoder(raiz = document) {
   const hosts = raiz.querySelectorAll('#decifrador-help');
   hosts.forEach((host) => {
@@ -483,13 +854,19 @@ export function montarHelpDecoder(raiz = document) {
     host.dataset.hdMontado = '1';
 
     let cmdIdx = 0;
-    let tokIdx = 1;
+    // selecao: { tipo: 'token', idx: number } | { tipo: 'opcao', idx: number }
+    let selecao = { tipo: 'token', idx: 1 };
+    let ativosPorCmd = COMANDOS.map((c) => obterPadraoAtivos(c));
 
     const box = criarElemento('div', 'hd-box');
+
+    // Topo com seletor de comandos
     const topo = criarElemento('div', 'hd-topo');
     const titulo = criarElemento('div', 'hd-titulo');
-    titulo.appendChild(criarElemento('strong', '', 'Decifrador interativo de --help'));
-    titulo.appendChild(criarElemento('small', '', 'Escolha um comando e clique em qualquer pedaço da linha de Uso'));
+    titulo.appendChild(criarElemento('strong', '', 'Decifrador interativo de --help real'));
+    titulo.appendChild(
+      criarElemento('small', '', 'Clique nos blocos da linha Usage ou em qualquer linha de Options'),
+    );
 
     const cmdsWrap = criarElemento('div', 'hd-cmds');
     cmdsWrap.setAttribute('role', 'group');
@@ -498,11 +875,27 @@ export function montarHelpDecoder(raiz = document) {
     topo.appendChild(titulo);
     topo.appendChild(cmdsWrap);
 
-    const tela = criarElemento('div', 'hd-tela');
-    const telaLabel = criarElemento('p', 'hd-tela-label', 'Linha real de Uso (clique nos blocos coloridos)');
-    const usoLinha = criarElemento('div', 'hd-uso-linha');
-    const legenda = criarElemento('div', 'hd-legenda');
+    // Corpo principal: terminal fiel à esquerda + tradutor à direita
+    const corpo = criarElemento('div', 'hd-corpo');
 
+    const term = criarElemento('div', 'hd-term');
+    const termBar = criarElemento('div', 'hd-term-bar');
+    const termDots = criarElemento('div', 'hd-term-dots');
+    termDots.appendChild(criarElemento('span', 'hd-dot hd-dot-r'));
+    termDots.appendChild(criarElemento('span', 'hd-dot hd-dot-y'));
+    termDots.appendChild(criarElemento('span', 'hd-dot hd-dot-g'));
+    const termTitle = criarElemento('span', 'hd-term-title', 'usuario@bancada:~ (bash)');
+    termBar.appendChild(termDots);
+    termBar.appendChild(termTitle);
+
+    const termBody = criarElemento('div', 'hd-term-body');
+    const promptLine = criarElemento('div', 'hd-prompt-line');
+    const usoLinha = criarElemento('div', 'hd-uso-linha');
+    const helpIntro = criarElemento('p', 'hd-help-intro');
+    const optsHeading = criarElemento('p', 'hd-opts-heading', 'Options:');
+    const optsLista = criarElemento('div', 'hd-opts-lista');
+
+    const legenda = criarElemento('div', 'hd-legenda');
     const tiposLegenda = [
       ['tipo-cmd', 'Comando'],
       ['tipo-opt', 'Opcional [ ]'],
@@ -517,23 +910,55 @@ export function montarHelpDecoder(raiz = document) {
       legenda.appendChild(item);
     });
 
-    tela.appendChild(telaLabel);
-    tela.appendChild(usoLinha);
-    tela.appendChild(legenda);
+    termBody.appendChild(promptLine);
+    termBody.appendChild(usoLinha);
+    termBody.appendChild(helpIntro);
+    termBody.appendChild(optsHeading);
+    termBody.appendChild(optsLista);
+    termBody.appendChild(legenda);
+
+    term.appendChild(termBar);
+    term.appendChild(termBody);
 
     const detalhe = criarElemento('div', 'hd-detalhe');
-    const flagsSec = criarElemento('div', 'hd-flags');
+
+    corpo.appendChild(term);
+    corpo.appendChild(detalhe);
+
+    // Seção interativa "Monte o comando na prática"
+    const montadorSec = criarElemento('div', 'hd-montador');
 
     box.appendChild(topo);
-    box.appendChild(tela);
-    box.appendChild(detalhe);
-    box.appendChild(flagsSec);
+    box.appendChild(corpo);
+    box.appendChild(montadorSec);
     host.appendChild(box);
+
+    function totalItens(cmd) {
+      return cmd.tokens.length + cmd.opcoes.length;
+    }
+
+    function indiceLinear(cmd) {
+      return selecao.tipo === 'token' ? selecao.idx : cmd.tokens.length + selecao.idx;
+    }
+
+    function definirPorIndiceLinear(cmd, idxLinear) {
+      const total = totalItens(cmd);
+      const norm = ((idxLinear % total) + total) % total;
+      if (norm < cmd.tokens.length) {
+        selecao = { tipo: 'token', idx: norm };
+      } else {
+        selecao = { tipo: 'opcao', idx: norm - cmd.tokens.length };
+      }
+    }
 
     function renderizar() {
       const cmd = COMANDOS[cmdIdx];
-      if (tokIdx >= cmd.tokens.length) tokIdx = 0;
-      const tok = cmd.tokens[tokIdx];
+      if (selecao.tipo === 'token' && selecao.idx >= cmd.tokens.length) {
+        selecao = { tipo: 'token', idx: 0 };
+      }
+      if (selecao.tipo === 'opcao' && selecao.idx >= cmd.opcoes.length) {
+        selecao = { tipo: 'opcao', idx: 0 };
+      }
 
       // Botões de comando
       cmdsWrap.innerHTML = '';
@@ -543,47 +968,92 @@ export function montarHelpDecoder(raiz = document) {
         bt.setAttribute('aria-pressed', i === cmdIdx ? 'true' : 'false');
         bt.addEventListener('click', () => {
           cmdIdx = i;
-          tokIdx = Math.min(1, COMANDOS[i].tokens.length - 1);
+          selecao = { tipo: 'token', idx: Math.min(1, COMANDOS[i].tokens.length - 1) };
           renderizar();
         });
         cmdsWrap.appendChild(bt);
       });
 
-      // Linha de Uso com tokens clicáveis
+      // Linha de prompt ($ comando --help)
+      promptLine.innerHTML = '';
+      promptLine.appendChild(criarElemento('span', 'hd-prompt-ps1', '$'));
+      promptLine.appendChild(criarElemento('span', 'hd-prompt-cmd', cmd.prompt));
+
+      // Linha de Usage com tokens clicáveis
       usoLinha.innerHTML = '';
-      usoLinha.appendChild(criarElemento('span', 'hd-uso-prefixo', 'Uso:'));
+      usoLinha.appendChild(criarElemento('span', 'hd-uso-prefixo', cmd.usagePrefix));
       cmd.tokens.forEach((t, i) => {
+        const ativo = selecao.tipo === 'token' && selecao.idx === i;
         const bt = criarElemento('button', `hd-token tipo-${t.tipo}`, t.texto);
         bt.type = 'button';
-        bt.setAttribute('aria-pressed', i === tokIdx ? 'true' : 'false');
+        bt.setAttribute('aria-pressed', ativo ? 'true' : 'false');
         bt.addEventListener('click', () => {
-          tokIdx = i;
+          selecao = { tipo: 'token', idx: i };
           renderizar();
         });
         usoLinha.appendChild(bt);
       });
 
-      // Cartão de explicação do pedaço clicado
+      // Descrição original em inglês
+      helpIntro.textContent = cmd.helpIntro;
+
+      // Tabela alinhada de Options clicáveis
+      optsLista.innerHTML = '';
+      cmd.opcoes.forEach((op, i) => {
+        const ativo = selecao.tipo === 'opcao' && selecao.idx === i;
+        const row = criarElemento('button', 'hd-opt-row');
+        row.type = 'button';
+        row.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+
+        const flagsCol = criarElemento('span', 'hd-opt-flags');
+        if (op.curta) flagsCol.appendChild(criarElemento('span', 'hd-opt-short', op.curta));
+        if (op.longa) {
+          if (op.curta) flagsCol.appendChild(document.createTextNode(' '));
+          flagsCol.appendChild(criarElemento('span', 'hd-opt-long', op.longa));
+        }
+        if (op.arg) {
+          const sep = op.arg.startsWith('=') ? '' : ' ';
+          flagsCol.appendChild(document.createTextNode(sep));
+          flagsCol.appendChild(criarElemento('span', 'hd-opt-arg', op.arg));
+        }
+
+        const descCol = criarElemento('span', 'hd-opt-manual', op.manual);
+        row.appendChild(flagsCol);
+        row.appendChild(descCol);
+
+        row.addEventListener('click', () => {
+          selecao = { tipo: 'opcao', idx: i };
+          renderizar();
+        });
+        optsLista.appendChild(row);
+      });
+
+      // Painel de explicação em português claro
       detalhe.innerHTML = '';
+      const total = totalItens(cmd);
+      const posAtual = indiceLinear(cmd);
+
       const detTopo = criarElemento('div', 'hd-det-topo');
-      const detTit = criarElemento('div', 'hd-det-tit');
-      detTit.appendChild(criarElemento('span', 'hd-det-codigo', tok.texto));
-      detTit.appendChild(criarElemento('span', `hd-det-badge tipo-${tok.tipo}`, tok.rotulo));
+      const detOrigem = criarElemento(
+        'span',
+        'hd-det-origem',
+        selecao.tipo === 'token' ? 'Linha Usage' : 'Opção do manual',
+      );
 
       const nav = criarElemento('div', 'hd-nav');
       const btAnt = criarElemento('button', 'hd-nav-btn', 'Anterior');
       btAnt.type = 'button';
       btAnt.addEventListener('click', () => {
-        tokIdx = (tokIdx - 1 + cmd.tokens.length) % cmd.tokens.length;
+        definirPorIndiceLinear(cmd, posAtual - 1);
         renderizar();
       });
 
-      const navPos = criarElemento('span', 'hd-nav-pos', `${tokIdx + 1}/${cmd.tokens.length}`);
+      const navPos = criarElemento('span', 'hd-nav-pos', `${posAtual + 1}/${total}`);
 
       const btProx = criarElemento('button', 'hd-nav-btn', 'Próximo');
       btProx.type = 'button';
       btProx.addEventListener('click', () => {
-        tokIdx = (tokIdx + 1) % cmd.tokens.length;
+        definirPorIndiceLinear(cmd, posAtual + 1);
         renderizar();
       });
 
@@ -591,57 +1061,129 @@ export function montarHelpDecoder(raiz = document) {
       nav.appendChild(navPos);
       nav.appendChild(btProx);
 
-      detTopo.appendChild(detTit);
+      detTopo.appendChild(detOrigem);
       detTopo.appendChild(nav);
       detalhe.appendChild(detTopo);
 
-      detalhe.appendChild(criarElemento('p', 'hd-det-texto', tok.explicacao));
+      if (selecao.tipo === 'token') {
+        const tok = cmd.tokens[selecao.idx];
+        const detTit = criarElemento('div', 'hd-det-tit');
+        detTit.appendChild(criarElemento('span', 'hd-det-codigo', tok.texto));
+        detTit.appendChild(criarElemento('span', `hd-det-badge tipo-${tok.tipo}`, tok.rotulo));
+        detalhe.appendChild(detTit);
+        detalhe.appendChild(criarElemento('p', 'hd-det-texto', tok.explicacao));
 
-      const exBox = criarElemento('div', 'hd-exemplos');
-      exBox.appendChild(criarElemento('p', 'hd-exemplos-tit', 'Na prática no terminal'));
-      const exLista = document.createElement('ul');
-      tok.exemplos.forEach((ex) => {
-        const li = document.createElement('li');
-        li.appendChild(criarElemento('code', '', ex.cmd));
-        li.appendChild(document.createTextNode(ex.desc));
-        exLista.appendChild(li);
-      });
-      exBox.appendChild(exLista);
-      detalhe.appendChild(exBox);
+        const exBox = criarElemento('div', 'hd-exemplos');
+        exBox.appendChild(criarElemento('p', 'hd-exemplos-tit', 'Na prática no terminal'));
+        const exLista = document.createElement('ul');
+        tok.exemplos.forEach((ex) => {
+          const li = document.createElement('li');
+          li.appendChild(criarElemento('code', '', ex.cmd));
+          li.appendChild(document.createTextNode(ex.desc));
+          exLista.appendChild(li);
+        });
+        exBox.appendChild(exLista);
+        detalhe.appendChild(exBox);
+      } else {
+        const op = cmd.opcoes[selecao.idx];
+        const rotuloOp = [op.curta.replace(',', ''), op.longa].filter(Boolean).join(' / ') + (op.arg ? ` ${op.arg}`.replace(' =', '=') : '');
+        const detTit = criarElemento('div', 'hd-det-tit');
+        detTit.appendChild(criarElemento('span', 'hd-det-codigo', rotuloOp));
+        detTit.appendChild(criarElemento('span', 'hd-det-badge tipo-opt', 'Flag real'));
+        detalhe.appendChild(detTit);
 
-      // Seção das 3 flags mais úteis com antes e depois
-      flagsSec.innerHTML = '';
-      flagsSec.appendChild(
-        criarElemento('p', 'hd-flags-tit', `3 flags de ${cmd.nome} que você vai usar toda semana`),
+        const origLine = criarElemento('p', 'hd-det-orig');
+        origLine.appendChild(criarElemento('strong', '', 'No manual: '));
+        origLine.appendChild(document.createTextNode(`"${op.manual}"`));
+        detalhe.appendChild(origLine);
+
+        detalhe.appendChild(criarElemento('p', 'hd-det-texto', op.explicacao));
+
+        const exBox = criarElemento('div', 'hd-exemplos');
+        exBox.appendChild(criarElemento('p', 'hd-exemplos-tit', 'Na prática no terminal'));
+        const exLista = document.createElement('ul');
+        op.exemplos.forEach((ex) => {
+          const li = document.createElement('li');
+          li.appendChild(criarElemento('code', '', ex.cmd));
+          li.appendChild(document.createTextNode(ex.desc));
+          exLista.appendChild(li);
+        });
+        exBox.appendChild(exLista);
+        detalhe.appendChild(exBox);
+      }
+
+      // Barra interativa: Monte o comando na prática
+      renderizarMontador(cmd);
+    }
+
+    function renderizarMontador(cmd) {
+      const ativos = ativosPorCmd[cmdIdx];
+      montadorSec.innerHTML = '';
+
+      const mTopo = criarElemento('div', 'hd-mont-topo');
+      const mTitWrap = criarElemento('div', 'hd-mont-titwrap');
+      mTitWrap.appendChild(criarElemento('strong', '', `Monte o comando ${cmd.nome} na prática`));
+      mTitWrap.appendChild(
+        criarElemento('small', '', 'Ligue ou desligue as opções abaixo e veja o comando real mudar ao vivo'),
       );
-      flagsSec.appendChild(criarElemento('p', 'hd-flags-sub', cmd.resumo));
 
-      const baseLinha = criarElemento('div', 'hd-base-linha');
-      baseLinha.appendChild(criarElemento('span', 'hd-base-tag', 'Antes (padrão):'));
-      baseLinha.appendChild(criarElemento('code', '', cmd.base.cmd));
-      baseLinha.appendChild(document.createTextNode(cmd.base.desc));
-      flagsSec.appendChild(baseLinha);
-
-      const grade = criarElemento('div', 'hd-flags-grade');
-      cmd.flags.forEach((f) => {
-        const card = criarElemento('div', 'hd-flag-card');
-        const fTopo = criarElemento('div', 'hd-flag-topo');
-        fTopo.appendChild(criarElemento('span', 'hd-flag-nome', f.flag));
-        fTopo.appendChild(criarElemento('span', 'hd-flag-passo', f.passo));
-
-        const fCmd = criarElemento('div', 'hd-flag-cmd');
-        fCmd.appendChild(document.createTextNode(f.cmdAntes));
-        fCmd.appendChild(criarElemento('b', '', f.cmdDestaque));
-        if (f.cmdDepois) fCmd.appendChild(document.createTextNode(f.cmdDepois));
-
-        const fDesc = criarElemento('p', 'hd-flag-desc', f.desc);
-
-        card.appendChild(fTopo);
-        card.appendChild(fCmd);
-        card.appendChild(fDesc);
-        grade.appendChild(card);
+      const btReset = criarElemento('button', 'hd-reset-btn', 'Limpar opções');
+      btReset.type = 'button';
+      btReset.addEventListener('click', () => {
+        ativosPorCmd[cmdIdx] = new Set();
+        renderizarMontador(cmd);
       });
-      flagsSec.appendChild(grade);
+
+      mTopo.appendChild(mTitWrap);
+      mTopo.appendChild(btReset);
+      montadorSec.appendChild(mTopo);
+
+      const chipsWrap = criarElemento('div', 'hd-chips');
+      cmd.montador.chips.forEach((chip) => {
+        const ligado = ativos.has(chip.id);
+        const bt = criarElemento('button', 'hd-chip');
+        bt.type = 'button';
+        bt.setAttribute('aria-pressed', ligado ? 'true' : 'false');
+
+        const check = criarElemento('span', 'hd-chip-check', ligado ? '✓' : '+');
+        const label = criarElemento('span', 'hd-chip-flag', chip.label);
+        const desc = criarElemento('span', 'hd-chip-desc', chip.descCurta);
+
+        bt.appendChild(check);
+        bt.appendChild(label);
+        bt.appendChild(desc);
+
+        bt.addEventListener('click', () => {
+          if (ativos.has(chip.id)) ativos.delete(chip.id);
+          else ativos.add(chip.id);
+          renderizarMontador(cmd);
+        });
+        chipsWrap.appendChild(bt);
+      });
+      montadorSec.appendChild(chipsWrap);
+
+      const resultado = cmd.montador.montar(ativos);
+
+      const preview = criarElemento('div', 'hd-live-cmd');
+      preview.appendChild(criarElemento('span', 'hd-live-ps1', '$'));
+      resultado.partes.forEach((p, idx) => {
+        if (idx > 0) preview.appendChild(document.createTextNode(' '));
+        if (p.destaque) {
+          preview.appendChild(criarElemento('mark', 'hd-live-flag', p.texto));
+        } else {
+          preview.appendChild(criarElemento('span', '', p.texto));
+        }
+      });
+      montadorSec.appendChild(preview);
+
+      const trad = criarElemento('p', 'hd-live-trad');
+      trad.appendChild(criarElemento('strong', '', 'O que esse comando vai fazer: '));
+      trad.appendChild(document.createTextNode(resultado.traducao));
+      montadorSec.appendChild(trad);
+
+      if (cmd.montador.dica) {
+        montadorSec.appendChild(criarElemento('p', 'hd-live-dica', cmd.montador.dica));
+      }
     }
 
     renderizar();

@@ -203,9 +203,12 @@ net start spooler</pre>
       <figure data-il="smbNtfs"></figure>
 
       <h2>Simulador de Active Directory e Permissões</h2>
-      <p>Teste na prática abaixo: escolha ou crie um usuário na árvore do domínio, marque os grupos dele e combine as permissões de Compartilhamento (SMB) e NTFS da pasta <code>\\SRV-ARQ01\Financeiro</code> para ver qual acesso realmente vale na hora.</p>
-      <div data-sim-ad></div>
+      <p>Teste na prática abaixo: explore a árvore do domínio, dê duplo clique em um usuário para abrir as Propriedades e combine as permissões de Compartilhamento (SMB) e NTFS da pasta <code>\\SRV-ARQ01\Financeiro</code> para ver qual acesso realmente vale na hora.</p>
+    </div>
 
+    <div data-sim-ad></div>
+
+    <div class="txt">
       <div class="seguranca"><strong>Boa prática de mercado para nunca se perder</strong>Para não ficar brigando com duas listas diferentes, a prática adotada na maioria das empresas é deixar a <strong>Permissão de Compartilhamento</strong> mais aberta para quem tem crachá válido (por exemplo, <code>Usuários Autenticados</code> com permissão de <strong>Alteração</strong>) e fazer todo o controle fino de quem pode ler, gravar ou ficar de fora exclusivamente na aba <strong>Segurança (NTFS)</strong>, sempre usando <strong>grupos do AD</strong> em vez de colocar usuário por usuário na mão.</div>
     </div></section>
 

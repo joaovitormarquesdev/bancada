@@ -11,6 +11,7 @@ import { montarGlossario, montarApoie, carregarIssues } from './apoio.js';
 import { montarGlossarioInline, anotarElemento } from './glossarioInline.js';
 import { montarTerminais } from './terminal.js';
 import { montarHelpDecoder } from './helpDecoder.js';
+import { montarLinuxQuiz } from './linuxQuiz.js';
 import { montarCrimparSim } from './crimparSim.js';
 import { montarControladora } from './controladoraUI.js';
 import { montarBiosSim, montarChecklistPos } from './biosSim.js';
@@ -20,6 +21,7 @@ import { CASOS } from './praticaData.js';
 import { TERMOS } from './glossario.js';
 import { montarBusca } from './busca.js';
 import comandosHTML from './paginas/comandos.html?raw';
+import linuxEscolherHTML from './paginas/linuxEscolher.html?raw';
 import linuxHelpHTML from './paginas/linuxHelp.html?raw';
 import montagemPcHTML from './paginas/montagemPc.html?raw';
 import redeEmpresaHTML from './paginas/redeEmpresa.html?raw';
@@ -36,7 +38,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML);
 
 // Trilhas separadas, cada uma com sua própria página
 const TRILHAS = [
@@ -108,6 +110,7 @@ const MODULOS = {
   ],
   'lista-cmd': [
     ['cmd-1', 'Comandos essenciais do Windows', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
+    ['linux-escolher', 'Qual Linux escolher para começar e migrar', 'Distros, interfaces gráficas, assistente interativo para seu PC e como testar no pendrive sem apagar o Windows.'],
     ['linux-1', 'Primeiros passos no Linux', 'Pastas do sistema, comandos de arquivos, permissões, sudo, apt e rede no terminal do Linux Mint.'],
     ['linux-help', 'Como o Linux funciona e como decifrar o --help', 'Kernel, bash, distro, anatomia de comandos e decifrador interativo de --help e man.'],
     ['lab-terminal', 'Laboratório livre de terminal', 'Prompt do Windows e bash do Linux lado a lado para praticar e comparar comandos sem medo.'],
@@ -780,6 +783,7 @@ montarIlustracoes();
 montarCmd();
 montarTerminais();
 montarHelpDecoder();
+montarLinuxQuiz();
 montarCrimparSim();
 montarGlossarioInline();
 

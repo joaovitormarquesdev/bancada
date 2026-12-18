@@ -84,6 +84,12 @@ const QUIZZES = {
   ],
   'infra-4': [
     {
+      pergunta: 'Você está sem internet, mas o colega do lado navega normalmente e o celular no Wi-Fi do escritório também. Onde procurar primeiro?',
+      opcoes: ['Na operadora.', 'No seu computador: cabo, Wi-Fi ou a própria máquina.', 'No site que você tentou abrir.'],
+      correta: 1,
+      explicacao: 'Se só você está sem rede, a internet do escritório está funcionando. O problema está entre o seu computador e a rede: cabo solto, Wi-Fi errado ou o próprio PC.',
+    },
+    {
       pergunta: 'O ping no roteador (192.168.0.1) responde, mas o ping 8.8.8.8 falha. Onde está o problema?',
       opcoes: ['No cabo do computador.', 'Na saída para a internet: roteador, ONU ou operadora.', 'No DNS.'],
       correta: 1,

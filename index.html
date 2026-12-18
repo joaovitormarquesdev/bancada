@@ -914,32 +914,55 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Testes de rede no prompt de comando</h1>
-    <p class="lead">Meia dúzia de comandos do Windows respondem quase todas as perguntas de "a internet caiu". Eles vêm instalados e funcionam em qualquer computador. Abra o prompt pelo menu Iniciar digitando cmd, ou pratique esses comandos de verdade no <a href="#cmd-1">laboratório de comandos do Windows</a> (e veja os equivalentes no <a href="#linux-1">Linux</a>).</p>
-    <h2>A ordem dos testes</h2>
+    <h1>O que testar quando a rede cair</h1>
+    <p class="lead">"A internet caiu" é a frase mais ouvida em qualquer escritório. Esta aula serve para quem trabalha no escritório e para quem vai atender: primeiro os testes que qualquer pessoa faz em dois minutos, sem comando nenhum, e depois os comandos que mostram exatamente onde o caminho parou.</p>
+    <h2>Primeiro: é só com você?</h2>
+    <p>Antes de mexer em qualquer coisa, descubra o tamanho do problema. Pergunte a um colega do lado e abra um site no celular, pelo Wi-Fi do escritório.</p>
+    <figure data-il="soVoce"></figure>
+    <h2>Olhe o ícone de rede</h2>
+    <p>No canto direito da barra de tarefas, perto do relógio, o Windows mostra como está a conexão. Esse ícone sozinho já separa "não estou conectado" de "estou conectado, mas a internet não sai".</p>
+    <figure data-il="iconeRede"></figure>
+    <h2>Os testes sem comando</h2>
+    <ol>
+      <li><strong>Abra mais de um site.</strong> Se só um não abre, o problema provavelmente é dele. O <strong>Downdetector</strong> mostra se outras pessoas também estão reclamando.</li>
+      <li><strong>Confira o cabo ou o Wi-Fi.</strong> O cabo está bem encaixado no computador e na tomada da parede? O notebook está no Wi-Fi da empresa, e não no de visitantes ou no do vizinho?</li>
+      <li><strong>Desconecte e conecte de novo.</strong> No Wi-Fi, clique em "Desconectar" e conecte de novo. No cabo, tire e encaixe até ouvir o clique.</li>
+      <li><strong>Lenta ou caída?</strong> Se abre, mas devagar, rode o <strong>Speedtest</strong>. Compare com a velocidade contratada.</li>
+      <li><strong>Reinicie o computador.</strong> Ele renova o endereço de rede e fecha o que travou. Só reinicie o roteador se a internet caiu para todo mundo e você tiver autorização: ele derruba o escritório inteiro por alguns minutos.</li>
+    </ol>
+    <h2>No prompt de comando: onde o caminho parou</h2>
+    <p>Se os testes acima não resolveram, meia dúzia de comandos do Windows mostram em que ponto o problema está. Eles vêm instalados em qualquer computador: abra o menu Iniciar, digite <code>cmd</code> e aperte Enter. Dá para praticar no <a href="#cmd-1">laboratório de comandos do Windows</a> (e ver os equivalentes no <a href="#linux-1">Linux</a>).</p>
+    <h3>A ordem dos testes</h3>
     <p>A ideia é ir de perto para longe: primeiro o próprio computador, depois o roteador, depois a internet e por último os nomes dos sites. O primeiro teste que falhar mostra onde está o problema.</p>
     <figure data-il="testesRede"></figure>
-    <h2>1. ipconfig: o computador tem endereço?</h2>
+    <h3>1. ipconfig: o computador tem endereço?</h3>
     <figure data-cmd="ipconfig"></figure>
     <p>Esse é o resultado de um computador funcionando. Agora os dois casos que mais aparecem na bancada:</p>
     <figure data-cmd="ipconfigMidia"></figure>
     <figure data-cmd="ipconfigApipa"></figure>
     <p>Quando o problema foi passageiro, como o roteador reiniciando, pedir um endereço novo resolve:</p>
     <figure data-cmd="ipconfigRenew"></figure>
-    <h2>2. ping no roteador: a rede local funciona?</h2>
+    <h3>2. ping no roteador: a rede local funciona?</h3>
     <figure data-cmd="pingOk"></figure>
-    <h2>3. ping na internet: o roteador está saindo?</h2>
+    <h3>3. ping na internet: o roteador está saindo?</h3>
     <figure data-cmd="pingFalha"></figure>
-    <h2>4. ping por nome: o DNS funciona?</h2>
+    <h3>4. ping por nome: o DNS funciona?</h3>
     <figure data-cmd="pingNome"></figure>
     <figure data-cmd="nslookup"></figure>
-    <h2>5. tracert: onde o caminho para</h2>
+    <h3>5. tracert: onde o caminho para</h3>
     <figure data-cmd="tracert"></figure>
-    <h2>Extras do dia a dia</h2>
+    <h3>Para quem é da TI: MAC e vizinhos</h3>
     <p>Para achar o endereço físico (MAC) da placa, que muitos roteadores usam para liberar acesso:</p>
     <figure data-cmd="getmac"></figure>
     <p>Para ver quais aparelhos o computador já encontrou na rede, com o MAC de cada um:</p>
     <figure data-cmd="arp"></figure>
+    <h2>Como avisar a TI</h2>
+    <p>Se não resolveu, quem vai atender precisa de três informações. Com elas, metade do diagnóstico já está feito:</p>
+    <ul>
+      <li><strong>Quem está sem rede:</strong> só você, a sua sala ou o escritório inteiro.</li>
+      <li><strong>Desde quando e o que mudou:</strong> "desde que voltei do almoço", "depois que mudei de mesa".</li>
+      <li><strong>O que já testou:</strong> "outro site também não abre, o celular no Wi-Fi funciona, o ícone mostra globo com proibido". Um print da tela ajuda muito.</li>
+    </ul>
     <div class="seguranca"><strong>Resumo</strong>Mídia desconectada: cabo. Endereço 169.254: o roteador não respondeu. Ping no roteador falha: rede local. Ping no roteador funciona e no 8.8.8.8 não: operadora. Ping no 8.8.8.8 funciona e pelo nome não: DNS.</div>
     <aside class="vida-real"><strong>Na vida real</strong>
       <p>Antes de dizer "a internet caiu", dois minutos de teste mostram se o problema é só no seu computador, no Wi-Fi do escritório ou na operadora. E você explica muito melhor para quem vai resolver.</p>

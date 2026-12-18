@@ -101,7 +101,7 @@ const MODULOS = {
     ['infra-1', 'Do rack até a mesa', 'Um escritório em 3D com o caminho do cabo: switch, patch panel, eletrocalha, tomada e patch cord.', true],
     ['infra-6', 'Crimpar e testar cabo de rede', 'Em 3D, no padrão T568A, do corte da capa ao teste nas duas pontas.', true],
     ['infra-fibra', 'Fibra óptica e módulos SFP', 'Monomodo e multimodo, conectores SC e LC, verde (APC) x azul (UPC), módulos SFP e o roteiro do link que não sobe.'],
-    ['infra-4', 'Testes de rede no prompt de comando', 'ipconfig, ping, tracert e nslookup, com a saída de verdade e o que olhar.'],
+    ['infra-4', 'O que testar quando a rede cair', 'É só você? O ícone de rede, os testes sem comando, depois ipconfig, ping e tracert. E como avisar a TI.'],
   ],
   'lista-infra-real': [
     ['infra-vlan', 'VLANs', 'Uma rede para cada setor, porta access e trunk, VLAN no AP e uma tela de switch para configurar.'],
@@ -200,7 +200,7 @@ const META_AULAS = {
   'infra-6': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
   'infra-fibra': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-nat': { tempo: '~10 min', tipo: 'Simulador', classe: 'sim' },
-  'infra-4': { tempo: '~6 min' },
+  'infra-4': { tempo: '~8 min' },
   'infra-vlan': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
   'infra-planejar': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
   'infra-andar': { tempo: '~6 min', tipo: '3D', classe: 'sim' },

@@ -1169,6 +1169,37 @@ export const FIG = {
       o += r(14, 182, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 198, 'Diferentes? Há NAT da operadora no caminho e a porta não abre de fora', 'm', 'middle');
       return svg(600, 216, o);
     } },
+  soVoce: { legenda: 'A primeira pergunta quando a rede cai: é só comigo, com todo mundo ou só com um site? A resposta já diz onde procurar, antes de qualquer comando.',
+    svg: () => {
+      let o = t(300, 18, 'É SÓ VOCÊ?', 'm', 'middle');
+      const casos = [['#e8f0fb', 'Só no meu computador', 'colegas e celular', 'funcionam', 'cabo, Wi-Fi ou', 'o próprio PC'], ['#fdecea', 'Com todo mundo', 'ninguém do escritório', 'consegue navegar', 'roteador ou', 'operadora'], ['#fff3c9', 'Só um site ou app', 'o resto abre', 'normalmente', 'o próprio site:', 'veja o Downdetector']];
+      casos.forEach(([cor, tit, a, b, x1, x2], i) => {
+        const x = 14 + i * 196, cx = x + 88;
+        o += corpo(x, 32, 176, 70, cor, 8) + t(cx, 54, tit, 'b2', 'middle') + t(cx, 72, a, 'mini', 'middle') + t(cx, 86, b, 'mini', 'middle');
+        o += seta(cx, 104, cx, 128, 0);
+        o += r(x, 130, 176, 46, '#23263a', 6, 1.2) + t(cx, 149, x1, 'mini claro', 'middle') + t(cx, 165, x2, 'mini claro', 'middle');
+      });
+      o += r(14, 188, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 204, 'Pergunte a um colega e teste no celular: leva 30 segundos', 'm', 'middle');
+      return svg(600, 222, o);
+    } },
+  iconeRede: { legenda: 'O ícone de rede no canto da tela do Windows já diz muito: tudo certo, conectado mas sem internet, ou sem conexão nenhuma.',
+    svg: () => {
+      let o = t(300, 18, 'O QUE O ÍCONE DE REDE ESTÁ DIZENDO', 'm', 'middle');
+      const wifi = (cx, cy, cor) => p(`M${cx - 22} ${cy - 8} Q${cx} ${cy - 30} ${cx + 22} ${cy - 8}`, 'none', cor, 3) + p(`M${cx - 14} ${cy} Q${cx} ${cy - 15} ${cx + 14} ${cy}`, 'none', cor, 3) + c(cx, cy + 8, 3.5, cor, 1);
+      const caixas = [
+        ['Wi-Fi normal', 'conectado e com internet', 'Está tudo certo aqui', (cx, cy) => wifi(cx, cy, INK) + ok(cx + 30, cy + 6)],
+        ['Globo e proibido', '"Sem internet"', 'conectou na rede, mas a', (cx, cy) => c(cx, cy, 16, '#e8f0fb') + l(cx - 16, cy, cx + 16, cy, INK, 1.4) + p(`M${cx} ${cy - 16} Q${cx - 9} ${cy} ${cx} ${cy + 16} Q${cx + 9} ${cy} ${cx} ${cy - 16}`, 'none', INK, 1.4) + c(cx + 14, cy + 12, 8, '#fdecea') + l(cx + 9, cy + 17, cx + 19, cy + 7, VERM, 2), 'internet não sai'],
+        ['Monitor com X', 'cabo desconectado', 'cabo solto, rompido', (cx, cy) => r(cx - 18, cy - 14, 36, 24, '#e8f0fb', 3) + l(cx, cy + 10, cx, cy + 16) + l(cx - 9, cy + 16, cx + 9, cy + 16) + xis(cx + 18, cy + 12, 6), 'ou porta queimada'],
+        ['Wi-Fi riscado', 'Wi-Fi desligado', 'modo avião ou tecla de', (cx, cy) => wifi(cx, cy, '#9aa0ab') + l(cx - 22, cy + 10, cx + 22, cy - 24, VERM, 3), 'Wi-Fi do notebook'],
+      ];
+      caixas.forEach(([tit, sub, a, ic, b], i) => {
+        const x = 14 + i * 146, cx = x + 66;
+        o += corpo(x, 32, 132, 168, B, 8) + r(x + 16, 44, 100, 56, '#f3f1ea', 6, 1.2) + ic(cx, 70);
+        o += t(cx, 122, tit, 'b2', 'middle') + t(cx, 140, sub, 'mini', 'middle');
+        o += t(cx, 166, a, 'mini', 'middle') + (b ? t(cx, 180, b, 'mini', 'middle') : '');
+      });
+      return svg(600, 212, o);
+    } },
   testesRede: { legenda: 'Os testes de rede vão de perto para longe: o computador, o roteador, a internet e o DNS. O primeiro que falha mostra onde está o problema.',
     svg: () => {
       let o = t(300, 18, 'A ORDEM DOS TESTES: DE PERTO PARA LONGE', 'm', 'middle');

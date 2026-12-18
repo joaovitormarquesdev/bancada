@@ -24,7 +24,7 @@
     <p>Dica prática: digite as primeiras letras de uma pasta ou comando e aperte <code>Tab</code> para completar o nome sem errar a digitação.</p>
 
     <h2>Diagnóstico de rede no prompt</h2>
-    <p>Quando alguém chama dizendo que a internet caiu, o prompt responde onde o problema parou. A ordem completa dos testes, com os casos de erro mais comuns, está na aula de <a href="#infra-4">testes de rede no prompt de comando</a>.</p>
+    <p>Quando alguém chama dizendo que a internet caiu, o prompt responde onde o problema parou. A ordem completa dos testes, com os casos de erro mais comuns, está na aula <a href="#infra-4">o que testar quando a rede cair</a>.</p>
     <ul>
       <li><code>ipconfig</code> mostra o IPv4 do computador e o gateway padrão, que é o endereço do roteador que vimos na <a href="#infra-roteador">aula do roteador</a>. Com <code>ipconfig /all</code> aparecem também os servidores DNS e o endereço MAC.</li>
       <li><code>ping 192.168.0.1</code> testa se os pacotes chegam até o roteador. Se falhar, o problema está na rede local, no cabo ou na porta do equipamento que vimos na <a href="#infra-3">aula de switch</a>.</li>
@@ -113,7 +113,7 @@
     <p>Para mudar permissões, use <code>chmod</code>. Por exemplo, <code>chmod +x script.sh</code> libera execução num arquivo, e <code>chmod 644 notas.txt</code> deixa leitura e escrita para o dono e apenas leitura para os demais.</p>
 
     <h2>Rede no Linux</h2>
-    <p>A lógica de diagnóstico é a mesma que vimos na <a href="#infra-4">aula de testes de rede no prompt</a> e na <a href="#infra-roteador">aula do roteador</a>, só mudam alguns nomes:</p>
+    <p>A lógica de diagnóstico é a mesma que vimos na <a href="#infra-4">aula sobre o que testar quando a rede cair</a> e na <a href="#infra-roteador">aula do roteador</a>, só mudam alguns nomes:</p>
     <ul>
       <li><code>ip a</code> (ou <code>ip addr</code>) mostra as placas de rede, o endereço MAC e o IPv4.</li>
       <li><code>ip r</code> (ou <code>ip route</code>) mostra o gateway padrão.</li>
@@ -191,7 +191,7 @@
       <li>No <strong>bash</strong>, instale um pacote simulado com <code>sudo apt install htop</code> e ligue o servidor web com <code>sudo systemctl start nginx</code>, depois confira a porta 80 aparecendo em <code>ss -tuln</code>.</li>
     </ul>
 
-    <p>Se quiser revisar a teoria por trás dos testes de rede, volte para a aula de <a href="#infra-4">testes de rede no prompt de comando</a> ou passe pela <a href="#infra-roteador">aula do roteador</a>.</p>
+    <p>Se quiser revisar a teoria por trás dos testes de rede, volte para a aula <a href="#infra-4">o que testar quando a rede cair</a> ou passe pela <a href="#infra-roteador">aula do roteador</a>.</p>
 
     <div class="rodape-aula" data-auto></div>
   </div>

@@ -196,6 +196,7 @@ senhas-locais.txt</pre>
       </ul>
 
       <h2>2FA (autenticação em dois fatores): a segunda fechadura</h2>
+      <figure data-il="senhas2fa"></figure>
       <p>Mesmo que um golpista descubra sua senha, o <strong>2FA</strong> (ou MFA) exige uma segunda prova de que é realmente você entrando: algo que você <strong>sabe</strong> (a senha) + algo que você <strong>tem</strong> (seu celular ou uma chave física). Mas nem todo 2FA tem o mesmo nível de proteção:</p>
       <dl class="variacoes">
         <dt>SMS (melhor que nada, mas o mais fraco)</dt>
@@ -994,6 +995,7 @@ node_modules/
       <p>Sem criptografia, basta tirar o SSD do notebook roubado e ligar em outro PC: todos os arquivos estão lá, legíveis, mesmo com senha no Windows. O <strong>BitLocker</strong> embaralha o disco inteiro. Sem a chave, o SSD vira um monte de dados sem sentido.</p>
       <p>Ele usa o chip <strong>TPM</strong> da placa-mãe para guardar a chave e destravar sozinho no boot, então o usuário nem percebe que está ligado. Vem no Windows Pro, Enterprise e Education. No Windows Home existe uma versão mais simples, a "Criptografia do dispositivo", em máquinas compatíveis.</p>
       <h2>A chave de recuperação de 48 dígitos</h2>
+      <figure data-il="bitlockerChave"></figure>
       <p>Se a placa-mãe for trocada, o TPM for limpo ou algumas opções da BIOS mudarem, o BitLocker pede a <strong>chave de recuperação</strong>, um número de 48 dígitos. Sem ela, nem a TI recupera os arquivos.</p>
       <div class="seguranca"><strong>Guarde a chave antes de precisar</strong>Em empresa, configure por GPO para a chave ir automaticamente para o Active Directory (ou para o Entra ID/Intune). Em máquina pessoal, ela fica na conta Microsoft. Formatar a BIOS ou trocar a placa sem a chave guardada = dados perdidos para sempre.</div>
       <p>Para conferir o estado, no Prompt como administrador: <code>manage-bde -status</code>. A linha "Status da Proteção" mostra se o disco está protegido.</p>

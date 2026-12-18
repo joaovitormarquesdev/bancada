@@ -57,11 +57,11 @@ const TRILHAS = [
   { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note', 'lista-note-junta'] },
   { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Endereço IP, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra, uma coisa por aula. No fim, o escritório em 3D e o desafio final.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', ordem: '05', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux', 'lista-term-junta'] },
-  { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Suporte', titulo: 'Rotina de TI e Impressoras', resumo: 'Dia a dia de chamados (GLPI), prioridade, escalonamento, impressoras de rede e Spooler, acesso remoto e inventário.', listas: ['lista-rotina-seg'] },
-  { id: 'seguranca', rota: 'trilha-seguranca', ordem: '07', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seguranca'] },
-  { id: 'git', rota: 'trilha-git', ordem: '08', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e rotina em projetos reais.', listas: ['lista-git'] },
+  { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Suporte', titulo: 'Rotina de TI e Impressoras', resumo: 'Dia a dia de chamados (GLPI), prioridade, escalonamento, impressoras de rede e Spooler, acesso remoto e inventário.', listas: ['lista-rotina-seg', 'lista-rotina-junta'] },
+  { id: 'seguranca', rota: 'trilha-seguranca', ordem: '07', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seguranca', 'lista-seg-junta'] },
+  { id: 'git', rota: 'trilha-git', ordem: '08', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e rotina em projetos reais.', listas: ['lista-git', 'lista-git-junta'] },
   { id: 'infra', rota: 'trilha-infra', ordem: '09', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e o planejamento da rede de um escritório.', listas: ['lista-infra-corp', 'lista-infra-real'] },
-  { id: 'ad', rota: 'trilha-ad', ordem: '10', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
+  { id: 'ad', rota: 'trilha-ad', ordem: '10', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta'] },
   { id: 'eletronica', rota: 'trilha-eletronica', ordem: '11', grupo: 'empresa', nivel: 'Nível 3 · Aprofundar', tag: 'Fundamentos', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas', 'lista-aulas-junta'] },
 ];
 
@@ -149,6 +149,9 @@ const MODULOS = {
     ['git-branches', 'Branches, merge e Pull Request sem medo', 'Crie rascunhos seguros com branch, junte mudanças com merge e resolva conflitos sem pânico.'],
     ['git-rotina', 'Histórico, .gitignore e projetos reais', 'git log, git diff, desfazer erros com git restore, proteger senhas no .gitignore e colaborar em open-source.'],
   ],
+  'lista-git-junta': [
+    ['git-junta', 'Juntando tudo: Git e GitHub no dia a dia', 'O fluxo completo do clone ao Pull Request e o desafio final com oito situações de repositório.'],
+  ],
   'lista-sys': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
     ['desk-montagem', 'Montagem de PC do zero', 'Estática, espaçadores da placa-mãe, CPU, pasta térmica, Dual-Channel, cabos da fonte, painel frontal e primeiro boot.'],
@@ -167,6 +170,9 @@ const MODULOS = {
     ['rotina-remoto', 'Acesso remoto na prática', 'AnyDesk, RustDesk, TeamViewer e RDP: quando usar cada um, etiqueta no atendimento e o golpe do falso suporte.'],
     ['rotina-inventario', 'Inventário, patrimônio e documentação', 'Etiqueta de patrimônio, inventário automático no GLPI, padrão de nomes (FIN-PC07) e senhas num cofre da equipe.'],
   ],
+  'lista-rotina-junta': [
+    ['rotina-junta', 'Juntando tudo: o dia a dia no atendimento', 'Tabela de reação, a Central de Chamados GLPI e o desafio final com oito casos de suporte.'],
+  ],
   'lista-seguranca': [
     ['seg-dia-a-dia', 'Phishing: bater o olho e desconfiar', 'Os sinais que entregam o golpe em segundos e o que fazer quando alguém já clicou.'],
     ['seg-senhas', 'Senhas fortes e verificação em duas etapas', 'Senhas que ninguém adivinha, gerenciador de senhas e 2FA.'],
@@ -174,6 +180,9 @@ const MODULOS = {
     ['seg-acessos', 'Privilégio mínimo, VPN e boas práticas', 'Por que usuário comum não deve ser Admin, Wi-Fi público com VPN, pendrives desconhecidos e engenharia social.'],
     ['seg-updates', 'Atualizações e antivírus/EDR', 'Por que atualizar não é opcional e a diferença entre antivírus e EDR.'],
     ['seg-bitlocker', 'BitLocker no notebook', 'Criptografia do disco, onde guardar a chave e o cuidado antes de trocar peça.'],
+  ],
+  'lista-seg-junta': [
+    ['seg-junta', 'Juntando tudo: segurança na prática', 'Guia rápido de incidentes e o desafio final com oito casos reais de phishing, ransomware, VPN e BitLocker.'],
   ],
   'lista-ad-dominio': [
     ['sys-ad-pastas', 'Domínio Windows (Active Directory)', 'Conta local ou de domínio e os problemas mais comuns de login.'],
@@ -186,6 +195,9 @@ const MODULOS = {
     ['srv-ssh', 'SSH e cópia segura de arquivos (scp)', 'Acesso criptografado na porta 22, comando peça por peça, chaves pública/privada, PuTTY, WinSCP e SSH vs RDP.'],
     ['srv-email', 'E-mail corporativo e DNS (MX, SPF, DKIM)', 'Por que e-mails caem no spam, como configurar MX, SPF, DKIM e DMARC e diagnosticar com nslookup.'],
     ['srv-monitoramento', 'Monitoramento e logs (Event Viewer e Zabbix)', 'IDs de evento que todo técnico usa, monitoramento com Zabbix e SNMP, gatilhos e alertas sem barulho.'],
+  ],
+  'lista-ad-junta': [
+    ['ad-junta', 'Juntando tudo: domínio e servidores', 'Mapa de diagnóstico, o simulador de Active Directory e o desafio final com oito casos de empresa.'],
   ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
@@ -248,19 +260,27 @@ const META_AULAS = {
   'sys-impressoras': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'rotina-remoto': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'rotina-inventario': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'rotina-junta': { tempo: '~12 min', tipo: 'GLPI e desafio', classe: 'sim' },
   'seg-dia-a-dia': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'seg-senhas': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'seg-ransomware': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'seg-acessos': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'seg-updates': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'seg-bitlocker': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'seg-junta': { tempo: '~10 min', tipo: 'Desafio final', classe: 'sim' },
   'git-basico': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'git-branches': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'git-rotina': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'git-junta': { tempo: '~10 min', tipo: 'Desafio final', classe: 'sim' },
   'sys-ad-pastas': { tempo: '~8 min' },
+  'ad-smb': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'ad-gpo': { tempo: '~9 min', tipo: 'Simulador', classe: 'sim' },
+  'ad-gpos': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-virtualizacao': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-ssh': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-email': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-monitoramento': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'ad-junta': { tempo: '~12 min', tipo: 'Simulador e desafio', classe: 'sim' },
   'aula-1': { tempo: '~6 min', tipo: '3D', classe: 'sim' },
   'aula-2': { tempo: '~6 min', tipo: '3D', classe: 'sim' },
   'aula-3': { tempo: '~6 min', tipo: '3D', classe: 'sim' },
@@ -1147,10 +1167,14 @@ const SECAO_MOD = {
   'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux do zero'],
   'lista-term-junta': ['trilha-comandos', 'Terminal e Linux', 'Juntando tudo'],
   'lista-rotina-seg': ['trilha-rotina', 'Rotina de TI e Impressoras', 'Chamados, impressoras e acesso remoto'],
+  'lista-rotina-junta': ['trilha-rotina', 'Rotina de TI e Impressoras', 'Juntando tudo'],
   'lista-seguranca': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Proteção na prática'],
+  'lista-seg-junta': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Juntando tudo'],
   'lista-git': ['trilha-git', 'Git e GitHub na Prática', 'Versionamento do zero ao trabalho em equipe'],
+  'lista-git-junta': ['trilha-git', 'Git e GitHub na Prática', 'Juntando tudo'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Servidores', 'Active Directory e pastas de rede'],
   'lista-ad-servidores': ['trilha-ad', 'Active Directory e Servidores', 'Servidores, virtualização, SSH, e-mail e monitoramento'],
+  'lista-ad-junta': ['trilha-ad', 'Active Directory e Servidores', 'Juntando tudo'],
 };
 // cabeçalho "Trilha, módulo, aula N de M" e os links de volta de cada aula
 for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {
@@ -1162,7 +1186,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seguranca', 'lista-seg-junta', 'lista-git', 'lista-git-junta', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;

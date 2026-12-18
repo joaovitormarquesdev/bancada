@@ -530,24 +530,56 @@ const QUIZZES = {
       explicacao: 'Urgência exagerada e domínio parecido (banc0 com zero) são marcas clássicas de phishing. Sempre acesse o serviço digitando o endereço oficial ou pelo app.',
     },
     {
-      pergunta: 'Entre as opções de autenticação em dois fatores (2FA) abaixo, qual é mais segura para o dia a dia?',
+      pergunta: 'Um e-mail mostra o texto https://portal.empresa.com, mas quando você passa o mouse em cima sem clicar, o endereço real aponta para login-verificacao.xyz. O que isso indica?',
       opcoes: [
-        'Código por aplicativo autenticador (Google/Microsoft Authenticator) ou chave física, em vez de SMS.',
-        'Apenas código por SMS, porque não depende de nenhum aplicativo.',
-        'Usar a mesma senha em todos os sites para não esquecer.',
+        'Um link mascarado típico de phishing: não clique e reporte como golpe.',
+        'Que o site mudou de endereço, mas é seguro porque tem HTTPS.',
+        'Que o navegador está desatualizado.',
       ],
       correta: 0,
-      explicacao: 'O SMS pode ser alvo de golpes de troca de chip (SIM swap). Aplicativos autenticadores e chaves físicas geram códigos locais muito mais seguros.',
+      explicacao: 'Golpistas escrevem um texto bonito no link, mas o destino real é outro site. Passar o mouse em cima (ou segurar o dedo no celular) sem clicar revela o endereço verdadeiro.',
     },
     {
-      pergunta: 'Um colega abriu um anexo estranho e os arquivos da área de trabalho começaram a ser renomeados (suspeita de ransomware). Qual é o PRIMEIRO passo nos primeiros 5 minutos?',
+      pergunta: 'Um colega conta que clicou num link de phishing e chegou a digitar a senha do e-mail corporativo na página falsa. O que fazer imediatamente?',
       opcoes: [
-        'Reiniciar o computador várias vezes e rodar limpeza de disco.',
-        'Desconectar o cabo de rede e desligar o Wi-Fi NA HORA, isolando o PC para não espalhar para o servidor.',
-        'Esperar terminar de criptografar para ver quanto custa o resgate.',
+        'Só apagar o e-mail da caixa de entrada e continuar trabalhando.',
+        'Trocar a senha afetada (e de qualquer outro lugar onde ela foi repetida), encerrar sessões ativas e avisar a TI na hora.',
+        'Esperar até o fim do expediente para ver se alguém invade a conta.',
       ],
       correta: 1,
-      explicacao: 'Cortar a rede imediatamente impede que o ransomware continue criptografando pastas compartilhadas (SMB) no servidor. Depois, avise o time de TI e troque senhas de outro aparelho limpo.',
+      explicacao: 'Quando a senha foi digitada numa página falsa, o tempo conta: troque a senha de um aparelho seguro, derrube as sessões abertas, ative o 2FA se ainda não tinha e avise a equipe de TI.',
+    },
+  ],
+  'seg-senhas': [
+    {
+      pergunta: 'Por que usar a mesma senha forte em vários sites (e-mail, banco e lojas) é um risco grave?',
+      opcoes: [
+        'Porque o navegador bloqueia senhas repetidas depois de 30 dias.',
+        'Porque, se um site menor vazar, robôs testam seu e-mail e essa senha automaticamente em centenas de outros serviços (credential stuffing).',
+        'Porque senhas repetidas deixam o login mais lento.',
+      ],
+      correta: 1,
+      explicacao: 'Um único vazamento numa loja antiga entrega a chave de todas as outras contas onde a mesma senha foi reutilizada.',
+    },
+    {
+      pergunta: 'Qual é a grande vantagem de usar um gerenciador de senhas (como Bitwarden ou KeePass) no dia a dia?',
+      opcoes: [
+        'Você memoriza apenas uma senha-mestra forte e o cofre guarda uma senha longa e única para cada serviço, além de não preencher em sites falsos.',
+        'Ele dispensa completamente o uso de verificação em duas etapas (2FA).',
+        'Ele envia suas senhas por e-mail toda semana para você não esquecer.',
+      ],
+      correta: 0,
+      explicacao: 'O cofre resolve o impossível (decorar dezenas de senhas aleatórias) e ainda ajuda contra phishing, pois só preenche no domínio verdadeiro.',
+    },
+    {
+      pergunta: 'Entre as opções de autenticação em dois fatores (2FA) abaixo, qual é mais segura para o dia a dia?',
+      opcoes: [
+        'Código por aplicativo autenticador (Google/Microsoft Authenticator, Ente Auth) ou chave física, em vez de SMS.',
+        'Apenas código por SMS, porque não depende de nenhum aplicativo.',
+        'Pergunta secreta com o nome do primeiro animal de estimação.',
+      ],
+      correta: 0,
+      explicacao: 'O SMS pode ser alvo de golpes de troca de chip na operadora (SIM swap). Aplicativos autenticadores geram códigos temporários de 6 dígitos direto no aparelho.',
     },
   ],
   'rotina-ti': [
@@ -738,14 +770,110 @@ const QUIZZES = {
       explicacao: 'Toda correção publicada revela qual fechadura estava quebrada. Quem não atualiza vira alvo fácil de ataques automatizados.',
     },
     {
-      pergunta: 'Um notebook com BitLocker teve a placa-mãe trocada e agora pede uma chave de 48 dígitos. Onde ela deveria estar?',
+      pergunta: 'Qual é a principal diferença entre um antivírus tradicional e um EDR corporativo?',
       opcoes: [
-        'No Active Directory ou Entra ID da empresa (ou na conta Microsoft, em PC pessoal), salva antes do problema.',
-        'Gravada na própria BIOS da placa nova.',
-        'Em lugar nenhum: basta formatar que os arquivos voltam.',
+        'O antivírus tradicional busca assinaturas de vírus conhecidos; o EDR analisa comportamento suspeito e consegue isolar a máquina e mostrar a linha do tempo do ataque.',
+        'O EDR só funciona em servidores Linux e não existe para Windows.',
+        'O EDR é apenas um segundo antivírus instalado junto com o Defender.',
       ],
       correta: 0,
-      explicacao: 'Sem a chave de recuperação, nem a TI consegue ler o disco. Por isso a chave vai para o AD ou para a conta automaticamente, antes de qualquer manutenção.',
+      explicacao: 'Enquanto o antivírus comum compara arquivos com listas de ameaças conhecidas, o EDR vigia comportamentos anormais (como Word abrindo PowerShell e criptografando arquivos) mesmo em ataques novos.',
+    },
+    {
+      pergunta: 'Uma atualização recente do Windows quebrou um sistema antigo da empresa. Qual é a conduta certa?',
+      opcoes: [
+        'Desativar o serviço do Windows Update para sempre em todas as máquinas.',
+        'Desinstalar apenas aquela atualização específica e pausar por alguns dias enquanto o fabricante corrige, mantendo a rotina de patches ativa.',
+        'Instalar dois antivírus pagos ao mesmo tempo para compensar.',
+      ],
+      correta: 1,
+      explicacao: 'Desligar o Windows Update de vez deixa a rede exposta a novas CVEs. O correto é reverter só o patch problemático, pausar brevemente e testar antes de liberar em massa (via WSUS ou Intune).',
+    },
+  ],
+  'seg-bitlocker': [
+    {
+      pergunta: 'Um notebook corporativo com BitLocker ligado foi roubado. Se o ladrão tirar o SSD e ligar em outro computador, o que acontece?',
+      opcoes: [
+        'Ele consegue ler todos os arquivos normalmente, porque a senha do Windows não protege o SSD.',
+        'Os dados ficam completamente ilegíveis (embaralhados) sem a chave de recuperação.',
+        'O SSD apaga todos os arquivos sozinho assim que sai do notebook.',
+      ],
+      correta: 1,
+      explicacao: 'O BitLocker criptografa o disco inteiro. Sem o chip TPM original e sem a chave de recuperação de 48 dígitos, ninguém consegue ler o conteúdo do SSD.',
+    },
+    {
+      pergunta: 'Você vai atualizar a BIOS ou trocar a placa-mãe de um notebook protegido com BitLocker. Qual é o cuidado obrigatório antes de mexer?',
+      opcoes: [
+        'Suspender a proteção do BitLocker (manage-bde -protectors -disable C:) e confirmar que a chave de 48 dígitos está salva no Active Directory/Entra ID ou na conta Microsoft.',
+        'Não precisa fazer nada: a placa-mãe nova cria outra chave sozinha sem pedir nada.',
+        'Desligar o notebook da tomada e formatar o SSD antes de abrir a tampa.',
+      ],
+      correta: 0,
+      explicacao: 'Alterar a BIOS ou trocar a placa-mãe muda o chip TPM e faz o BitLocker pedir a chave de 48 dígitos no próximo boot. Suspender antes e ter a chave guardada evita perder os dados para sempre.',
+    },
+  ],
+  'ad-smb': [
+    {
+      pergunta: 'Qual caminho UNC abre a pasta Financeiro no servidor SRV-ARQ01 e qual porta o protocolo SMB usa na rede interna?',
+      opcoes: [
+        'http://SRV-ARQ01/Financeiro na porta TCP 80.',
+        '\\\\SRV-ARQ01\\Financeiro na porta TCP 445.',
+        'ssh://SRV-ARQ01/Financeiro na porta TCP 22.',
+      ],
+      correta: 1,
+      explicacao: 'Caminhos UNC de pastas compartilhadas Windows sempre começam com duas barras invertidas (\\\\servidor\\pasta) e trafegam pela porta TCP 445 (que nunca deve ficar aberta na internet).',
+    },
+    {
+      pergunta: 'Na pasta \\\\SRV-ARQ01\\Financeiro, o grupo GRP_Financeiro tem permissão de Leitura na aba Compartilhamento (SMB) e Controle Total na aba Segurança (NTFS). O que o usuário consegue fazer pela rede?',
+      opcoes: [
+        'Apenas Leitura, porque entre Compartilhamento e NTFS sempre vence a mais restritiva.',
+        'Controle Total, porque a aba Segurança (NTFS) sempre anula o Compartilhamento.',
+        'Nada: o Windows trava a pasta quando as duas abas são diferentes.',
+      ],
+      correta: 0,
+      explicacao: 'As duas trancas são avaliadas juntas no acesso pela rede e vence sempre a mais restritiva. Por isso a boa prática é deixar o Compartilhamento mais aberto para Usuários Autenticados e controlar o detalhe no NTFS.',
+    },
+    {
+      pergunta: 'Você adicionou o usuário no grupo GRP_Financeiro no AD, mas ele ainda recebe "Acesso negado" na pasta (sem nenhuma regra de Negar). Qual é o motivo mais comum?',
+      opcoes: [
+        'O usuário precisa fazer logoff e logon novamente para o Windows gerar um novo token de acesso com o grupo atualizado.',
+        'O Windows não aceita permissões por grupo, só por nome individual.',
+        'Falta reiniciar o switch do andar.',
+      ],
+      correta: 0,
+      explicacao: 'O token (crachá digital) com a lista de grupos é montado no momento do login. Depois de incluir alguém num grupo novo no AD, é preciso fazer logoff e logon (e lembrar que uma regra explícita de Negar sempre vence qualquer Liberar).',
+    },
+  ],
+  'ad-gpos': [
+    {
+      pergunta: 'Você acabou de criar uma GPO no servidor, mas a estação de trabalho ainda não aplicou a regra. Qual comando força o PC a buscar as GPOs na hora?',
+      opcoes: [
+        'ipconfig /flushdns',
+        'gpupdate /force',
+        'net stop spooler',
+      ],
+      correta: 1,
+      explicacao: 'Por padrão o Windows atualiza GPOs a cada 90 minutos em média. Rodar gpupdate /force obriga a máquina a puxar as políticas do Controlador de Domínio imediatamente.',
+    },
+    {
+      pergunta: 'Você rodou gpresult /r num Prompt de Comando comum e só apareceram as GPOs de Usuário, sem as de Computador. O que faltou?',
+      opcoes: [
+        'Abrir o Prompt de Comando (CMD) como Administrador antes de rodar gpresult /r.',
+        'Tirar a máquina do domínio e colocar de novo.',
+        'Desligar o firewall do Windows.',
+      ],
+      correta: 0,
+      explicacao: 'No CMD sem elevação, o gpresult /r exibe apenas as políticas de Usuário. Para consultar também as GPOs aplicadas ao Computador, é necessário executar o CMD como Administrador.',
+    },
+    {
+      pergunta: 'Uma GPO vinculada na raiz do Domínio configura uma opção e outra GPO vinculada na OU do setor TI configura a mesma opção com valor oposto. Pela ordem LSDOU, qual vence?',
+      opcoes: [
+        'A política Local da máquina, porque é a primeira a rodar.',
+        'A GPO da raiz do Domínio, porque está mais no topo da árvore.',
+        'A GPO da OU do setor TI, porque na ordem LSDOU (Local, Site, Domínio, OU) a última que aplica vence.',
+      ],
+      correta: 2,
+      explicacao: 'O Windows aplica Local, depois Site, depois Domínio e por último a OU mais próxima do objeto. Em caso de conflito, a última aplicada (OU mais próxima) prevalece.',
     },
   ],
   'srv-monitoramento': [

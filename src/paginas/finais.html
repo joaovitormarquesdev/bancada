@@ -96,3 +96,110 @@
     <div class="rodape-aula"></div>
   </div>
 </article>
+
+<article data-rota="rotina-junta" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Juntando tudo: o dia a dia no atendimento</h1>
+    <p class="lead">Esta aula final reúne o que mantém a operação de TI rodando sem caos: priorizar chamados, destravar impressoras, fazer acesso remoto seguro e manter inventário e senhas em ordem. Primeiro, o mapa rápido da trilha. Depois, a Central de Chamados (GLPI) completa para praticar. No fim, o desafio com oito situações reais de atendimento.</p>
+    <h2>O mapa do dia a dia</h2>
+    <table class="tabela">
+      <thead><tr><th>Situação no suporte</th><th>O que fazer primeiro</th><th>Aula</th></tr></thead>
+      <tbody>
+        <tr><td>Vários chamados chegando juntos ou escalonamento</td><td>Medir urgência x impacto, anotar testes e passar evidências claras</td><td><a href="#rotina-ti">Dia a dia real na TI</a></td></tr>
+        <tr><td>Impressora Offline ou PDF travado na fila</td><td>Trocar porta WSD por IP fixo TCP/IP; parar Spooler e limpar pasta PRINTERS</td><td><a href="#sys-impressoras">Impressoras de rede e Spooler</a></td></tr>
+        <tr><td>Atender à distância ou suspeita de falso suporte</td><td>Pedir permissão antes de entrar, evitar RDP na internet e barrar golpe de AnyDesk</td><td><a href="#rotina-remoto">Acesso remoto na prática</a></td></tr>
+        <tr><td>Máquina sem dono identificado ou senha em papel</td><td>Consultar etiqueta no GLPI, padronizar nomes (FIN-PC07) e usar cofre de senhas</td><td><a href="#rotina-inventario">Inventário, patrimônio e documentação</a></td></tr>
+      </tbody>
+    </table>
+    <h2>A Central de Chamados (GLPI) na prática</h2>
+    <p>Atenda chamados completos como num GLPI de verdade: leia o relato do usuário, colha pistas, use o acesso remoto quando precisar e escolha a solução certa.</p>
+  </div>
+  <div data-sim-pratica></div>
+  <div class="txt">
+    <h2>Desafio final: qual é o próximo passo?</h2>
+    <p>Cada caso mostra uma situação comum da rotina de suporte. Revele as pistas uma por vez e escolha a aula que resolve o problema.</p>
+    <div data-desafio="rotina"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="seg-junta" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Juntando tudo: segurança na prática</h1>
+    <p class="lead">Na segurança da informação, reagir rápido e na ordem certa vale mais do que qualquer ferramenta cara. Veja o guia rápido de resposta a incidentes da trilha e depois teste seus reflexos no desafio final com oito incidentes reais.</p>
+    <h2>Guia rápido de resposta a incidentes</h2>
+    <table class="tabela">
+      <thead><tr><th>Sinal ou cenário</th><th>Ação imediata</th><th>Aula</th></tr></thead>
+      <tbody>
+        <tr><td>E-mail urgente com remetente estranho ou link falso</td><td>Não clicar, checar domínio real, avisar a TI e trocar senha se já digitou</td><td><a href="#seg-dia-a-dia">Phishing: bater o olho e desconfiar</a></td></tr>
+        <tr><td>Senha vazada ou repetida em vários serviços</td><td>Trocar por senha longa e única no gerenciador e manter 2FA ativo</td><td><a href="#seg-senhas">Senhas fortes e verificação em duas etapas</a></td></tr>
+        <tr><td>Arquivos virando .locked e pedido de resgate</td><td>Desconectar cabo de rede ou Wi-Fi na hora, avisar a TI e usar backup 3-2-1</td><td><a href="#seg-ransomware">Ransomware, malware e resposta a incidentes</a></td></tr>
+        <tr><td>Usuário executando .exe ou acessando de Wi-Fi público</td><td>Usar conta padrão (privilégio mínimo) e conectar VPN em redes abertas</td><td><a href="#seg-acessos">Privilégio mínimo, VPN e boas práticas</a></td></tr>
+        <tr><td>Falha antiga explorada ou comportamento suspeito</td><td>Manter Windows e apps atualizados e monitorar alertas de antivírus/EDR</td><td><a href="#seg-updates">Atualizações e antivírus/EDR</a></td></tr>
+        <tr><td>Notebook perdido ou roubado</td><td>Confiar na criptografia BitLocker e guardar a chave de 48 dígitos no cofre ou AD</td><td><a href="#seg-bitlocker">BitLocker no notebook</a></td></tr>
+      </tbody>
+    </table>
+    <h2>Desafio final: como reagir em cada incidente?</h2>
+    <p>Cada caso apresenta um incidente que acontece em empresas de verdade. Veja as pistas uma por vez e aponte qual aula explica como agir.</p>
+    <div data-desafio="seg"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="git-junta" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Juntando tudo: Git e GitHub no dia a dia</h1>
+    <p class="lead">Com poucos comandos bem entendidos você trabalha em equipe sem medo de perder código nem quebrar a branch principal. Revise o resumo do fluxo de trabalho e encare o desafio com oito situações reais de repositório.</p>
+    <h2>Resumo do fluxo no Git</h2>
+    <table class="tabela">
+      <thead><tr><th>O que você precisa fazer</th><th>Comandos ou prática</th><th>Aula</th></tr></thead>
+      <tbody>
+        <tr><td>Baixar projeto, salvar pontos na história e sincronizar</td><td><code>git clone</code>, <code>git status</code>, <code>git add</code>, <code>git commit</code>, <code>git push</code> e <code>git pull</code></td><td><a href="#git-basico">Git, GitHub e os 6 comandos do dia a dia</a></td></tr>
+        <tr><td>Trabalhar sem mexer na main, revisar e juntar código</td><td><code>git switch -c</code>, <code>git merge</code>, Pull Request e resolver conflitos</td><td><a href="#git-branches">Branches, merge e Pull Request sem medo</a></td></tr>
+        <tr><td>Conferir alterações, desfazer erro local e proteger segredos</td><td><code>git log</code>, <code>git diff</code>, <code>git restore</code> e arquivo <code>.gitignore</code></td><td><a href="#git-rotina">Histórico, .gitignore e projetos reais</a></td></tr>
+      </tbody>
+    </table>
+    <h2>Desafio final: o que fazer no repositório?</h2>
+    <p>Leia o que aconteceu no repositório, revele as pistas na ordem e escolha o comando ou prática que resolve cada caso.</p>
+    <div data-desafio="git"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="ad-junta" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Juntando tudo: domínio e servidores</h1>
+    <p class="lead">Esta aula final reúne Active Directory, pastas de rede, políticas de grupo e a base de servidores Linux e Windows. Primeiro, o mapa de diagnóstico da trilha. Depois, o simulador de Active Directory para treinar sem medo. Por último, o desafio com oito problemas reais de domínio e servidor.</p>
+    <h2>Mapa de diagnóstico em domínio e servidores</h2>
+    <table class="tabela">
+      <thead><tr><th>Sintoma no ambiente</th><th>Onde investigar primeiro</th><th>Aula</th></tr></thead>
+      <tbody>
+        <tr><td>Relação de confiança quebrada ou login no domínio</td><td>Entrar com conta local (.\administrador) e revisar ingresso no domínio</td><td><a href="#sys-ad-pastas">Domínio Windows (Active Directory)</a></td></tr>
+        <tr><td>Acesso negado ao gravar na pasta de rede</td><td>Conferir as duas trancas: Compartilhamento (SMB) e Segurança (NTFS)</td><td><a href="#ad-smb">Pastas de rede (SMB) e permissões</a></td></tr>
+        <tr><td>Usuário entrou no grupo mas segue sem acesso</td><td>Validar grupo na OU correta e pedir logoff/logon para renovar o token</td><td><a href="#ad-gpo">Usuários, grupos e OUs</a></td></tr>
+        <tr><td>Política nova ainda não apareceu na estação</td><td>Rodar <code>gpupdate /force</code> e conferir aplicação com <code>gpresult /r</code></td><td><a href="#ad-gpos">GPOs na prática</a></td></tr>
+        <tr><td>VM não recebe IP da rede local nem responde ping</td><td>Checar modo de rede no hypervisor: NAT (isolado) vs Bridge (mesma rede)</td><td><a href="#srv-virtualizacao">Virtualização e laboratório em casa</a></td></tr>
+        <tr><td>Erro ao conectar na porta 22 do servidor Linux</td><td>Diferenciar <code>Connection refused</code> (serviço SSH parado) de <code>timed out</code> (firewall)</td><td><a href="#srv-ssh">SSH e cópia segura de arquivos (scp)</a></td></tr>
+        <tr><td>E-mails da empresa caindo no Spam</td><td>Checar registros DNS de e-mail: MX, SPF, DKIM e DMARC</td><td><a href="#srv-email">E-mail corporativo e DNS (MX, SPF, DKIM)</a></td></tr>
+        <tr><td>Servidor parou de madrugada sem ninguém avisar</td><td>Investigar Event Viewer e criar gatilhos de alerta no Zabbix</td><td><a href="#srv-monitoramento">Monitoramento e logs (Event Viewer e Zabbix)</a></td></tr>
+      </tbody>
+    </table>
+    <h2>O simulador de Active Directory, de novo</h2>
+    <p>Pratique criar usuários, organizar OUs, ajustar grupos e testar permissões no simulador antes de partir para o desafio final.</p>
+  </div>
+  <div data-sim-ad></div>
+  <div class="txt">
+    <h2>Desafio final: onde está o problema no servidor?</h2>
+    <p>Cada caso traz um problema real de domínio ou servidor. Revele as pistas uma por vez e aponte onde está a causa.</p>
+    <div data-desafio="ad"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>

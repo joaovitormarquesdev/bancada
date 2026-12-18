@@ -197,6 +197,7 @@ net start spooler</pre>
 <pre>net use Z: \\srv-arq01\financeiro /persistent:yes</pre>
 
       <h2>A porta TCP 445 e o cuidado no Firewall</h2>
+      <figure data-il="smbMapeamento"></figure>
       <p>Todo o tráfego de pastas compartilhadas SMB passa pela <strong>porta TCP 445</strong>. Se uma VLAN nova não consegue abrir nenhuma pasta do servidor, quase sempre o bloqueio está na porta 445 entre aquela rede e o servidor de arquivos. Como vimos na aula de <a href="#infra-firewall">Firewall</a>, a porta 445 deve ficar liberada <strong>somente na rede interna</strong> (ou por dentro de uma VPN fechada) e nunca aberta para a internet.</p>
 
       <h2>A pegadinha clássica do "Acesso negado": Compartilhamento vs NTFS</h2>

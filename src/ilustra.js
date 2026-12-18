@@ -1532,6 +1532,103 @@ export const FIG = {
       o += r(14, 240, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 256, 'Configura uma vez e vale para todos: canais sem briga e roaming sem queda', 'm', 'middle');
       return svg(600, 274, o);
     } },
+  senhas2fa: { legenda: 'Um gerenciador guarda senhas únicas para cada serviço atrás de uma senha-mestra. A segunda fechadura (2FA por aplicativo autenticador) bloqueia o invasor mesmo se a senha vazar.',
+    svg: () => {
+      let o = t(300, 18, 'COFRE DE SENHAS + SEGUNDA FECHADURA (2FA)', 'm', 'middle');
+      // Esquerda: Cofre de Senhas
+      o += corpo(14, 32, 278, 168, '#f8f4ea', 8) + t(153, 52, '1. Cofre de Senhas (Bitwarden / KeePass)', 'b2', 'middle');
+      o += corpo(26, 66, 94, 52, '#23263a', 6) + t(73, 88, '1 senha-mestra', 'mini claro', 'middle') + t(73, 103, 'só você decora', 'mini claro', 'middle');
+      const servs = [['#e7f5ea', 'E-mail: k9#Pq2!mX8'], ['#e8f0fb', 'Banco: v4$Tz7@nL1'], ['#efedfb', 'AD / VPN: r6&Wm3%cB9']];
+      servs.forEach(([cor, txt], i) => {
+        const y = 62 + i * 32;
+        o += seta(122, 86 + (i - 1) * 8, 146, y + 13, 0);
+        o += r(148, y, 132, 26, cor, 5, 1.3) + t(214, y + 17, txt, 'mini', 'middle');
+      });
+      o += r(26, 162, 254, 28, '#fffdf8', 5, 1.2) + t(153, 180, 'Se 1 loja vazar, as outras contas continuam salvas', 'mini', 'middle');
+      // Direita: Segunda Fechadura (2FA)
+      o += corpo(308, 32, 278, 168, '#efedfb', 8) + t(447, 52, '2. Segunda Fechadura (2FA / MFA)', 'b2', 'middle');
+      o += corpo(322, 62, 250, 56, '#e7f5ea', 6) + ok(340, 90);
+      o += t(358, 80, 'App Autenticador (ideal)', 'b2') + t(358, 96, 'Código de 6 dígitos: 482 917 (30s)', 'mini') + t(358, 109, 'Gerado no celular, sem chip/operadora', 'mini');
+      o += corpo(322, 128, 250, 56, '#fdecea', 6) + xis(340, 156, 7);
+      o += t(358, 146, 'SMS (mais fraco: evite)', 'b2') + t(358, 162, 'Risco de troca de chip (SIM swap)', 'mini') + t(358, 175, 'Use só se o site não oferecer app', 'mini');
+      o += r(14, 210, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 226, 'Senha única no cofre + App autenticador: mesmo se a senha vazar, o invasor trava', 'm', 'middle');
+      return svg(600, 244, o);
+    } },
+  bitlockerChave: { legenda: 'Com o BitLocker ligado, o SSD roubado fica ilegível em outro PC. A chave de recuperação de 48 dígitos precisa estar salva no AD ou na conta Microsoft antes de qualquer manutenção.',
+    svg: () => {
+      let o = t(300, 18, 'BITLOCKER: DISCO CRIPTOGRAFADO E CHAVE DE RECUPERAÇÃO', 'm', 'middle');
+      // Esquerda: Notebook + SSD criptografado
+      o += corpo(14, 34, 168, 144, '#e8f0fb', 8) + t(98, 54, 'Notebook corporativo', 'b2', 'middle');
+      o += r(28, 64, 140, 44, '#23263a', 6, 1.4) + t(98, 83, 'SSD Criptografado', 'b2 claro', 'middle') + t(98, 98, 'BitLocker + chip TPM', 'mini claro', 'middle');
+      o += t(98, 126, 'No uso diário, o TPM', 'mini', 'middle') + t(98, 140, 'destrava o disco sozinho', 'mini', 'middle') + t(98, 154, 'no boot (transparente)', 'mini', 'middle') + t(98, 169, 'manage-bde -status', 'mini', 'middle');
+      // Direita cima: Roubo
+      o += seta(184, 72, 212, 66, 0);
+      o += corpo(214, 34, 372, 64, '#fdecea', 8) + xis(234, 66, 7);
+      o += t(252, 54, 'Se o notebook for roubado (SSD em outro PC)', 'b2');
+      o += t(252, 70, 'Sem a chave, os dados viram código embaralhado ilegível', 'mini');
+      o += t(252, 84, 'Mesmo tirando o SSD da máquina, ninguém lê os arquivos', 'mini');
+      // Direita baixo: Chave de recuperação
+      o += seta(184, 134, 212, 144, 0);
+      o += corpo(214, 110, 372, 68, '#e7f5ea', 8) + ok(234, 144);
+      o += t(252, 130, 'Chave de Recuperação (48 dígitos)', 'b2');
+      o += r(252, 137, 320, 18, '#23263a', 4, 1) + t(412, 150, '418293-774012-559301-884210-193847-662019-...', 'mini claro', 'middle');
+      o += t(252, 169, 'Salva antes no Active Directory / Entra ID ou Conta Microsoft', 'mini');
+      // Barra amarela de aviso
+      o += r(14, 192, 572, 28, '#fff3c9', 6, 1.6) + t(300, 210, 'Suspenda o BitLocker antes de atualizar BIOS ou trocar placa-mãe', 'm', 'middle');
+      return svg(600, 232, o);
+    } },
+  smbMapeamento: { legenda: 'A pasta mapeada (como F:) viaja pela rede interna na porta TCP 445 (SMB) até o servidor de arquivos, onde as duas trancas (Compartilhamento e NTFS) são conferidas juntas.',
+    svg: () => {
+      let o = t(300, 18, 'PASTA DE REDE (SMB): DO PC DO SETOR AO SERVIDOR', 'm', 'middle');
+      // Esquerda: PC do setor
+      o += corpo(14, 36, 156, 110, '#e8f0fb', 8) + t(92, 56, 'PC do setor', 'b2', 'middle');
+      o += r(26, 66, 132, 34, '#fffdf8', 5, 1.3) + t(92, 81, 'Unidade F:\\ mapeada', 'b2', 'middle') + t(92, 95, 'aparece como HD extra', 'mini', 'middle');
+      o += t(92, 120, 'net use F: ...', 'mini', 'middle') + t(92, 134, 'ou via GPO no login', 'mini', 'middle');
+      // Meio: Rede interna
+      o += seta(172, 91, 202, 91, 0);
+      o += corpo(204, 46, 164, 90, '#efedfb', 8) + t(286, 67, 'Rede interna / VPN', 'b2', 'middle');
+      o += r(218, 76, 136, 24, '#23263a', 5, 1.2) + t(286, 92, 'Porta TCP 445 · SMB', 'mini claro', 'middle');
+      o += t(286, 120, 'Nunca abrir na internet', 'mini', 'middle');
+      // Direita: Servidor
+      o += seta(370, 91, 400, 91, 0);
+      o += corpo(402, 36, 184, 110, '#e7f5ea', 8) + t(494, 56, 'Servidor de Arquivos', 'b2', 'middle');
+      o += r(414, 65, 160, 24, '#23263a', 5, 1.2) + t(494, 81, '\\\\SRV-ARQ01\\Financeiro', 'mini claro', 'middle');
+      o += t(494, 106, '2 trancas conferidas juntas:', 'mini', 'middle');
+      o += r(414, 114, 74, 22, '#fff3c9', 4, 1.2) + t(451, 129, 'Share (SMB)', 'mini', 'middle');
+      o += t(494, 129, '+', 'b2', 'middle');
+      o += r(502, 114, 72, 22, '#fff3c9', 4, 1.2) + t(538, 129, 'NTFS', 'mini', 'middle');
+      // Barra inferior
+      o += r(14, 162, 572, 46, '#f8f4ea', 6, 1.4);
+      o += t(300, 181, 'Compartilhamento + NTFS trabalham juntos: pela rede vence sempre a mais restritiva', 'm', 'middle');
+      o += t(300, 198, 'Use grupos do AD · entrou em grupo novo? Faça logoff e logon para atualizar o token', 'mini', 'middle');
+      return svg(600, 220, o);
+    } },
+  gpoEscopo: { legenda: 'As GPOs aplicam na ordem LSDOU (Local, Site, Domínio, OU): em caso de conflito, a OU mais próxima vence. Use gpupdate /force para puxar na hora e gpresult /r para conferir o que aplicou.',
+    svg: () => {
+      let o = t(300, 18, 'ORDEM LSDOU DAS GPOs: A ÚLTIMA QUE APLICA VENCE', 'm', 'middle');
+      const etapas = [
+        ['#f8f4ea', '#23263a', 'L', 'Local', 'Política local', 'do próprio PC', '1º a aplicar'],
+        ['#e8f0fb', '#23263a', 'S', 'Site', 'Filial ou prédio', 'na rede AD', '2º a aplicar'],
+        ['#efedfb', '#23263a', 'D', 'Domínio', 'empresa.local', 'vale para todos', '3º a aplicar'],
+        ['#e7f5ea', VERDE, 'OU', 'Mais próxima', 'ex.: OU Financeiro', 'ou sub-OU do setor', '4º: VENCE'],
+      ];
+      etapas.forEach(([cor, badge, sig, tit, l1, l2, rod], i) => {
+        const x = 14 + i * 148, w = i === 3 ? 128 : 126, cx = x + w / 2;
+        o += corpo(x, 36, w, 88, cor, 8);
+        o += r(x + 10, 44, sig.length > 1 ? 26 : 22, 20, badge, 4, 1) + t(x + 10 + (sig.length > 1 ? 13 : 11), 58, sig, 'mini claro', 'middle');
+        o += t(x + (sig.length > 1 ? 82 : 76), 58, tit, 'b2', 'middle');
+        o += t(cx, 82, l1, 'mini', 'middle') + t(cx, 96, l2, 'mini', 'middle') + t(cx, 114, rod, 'mini', 'middle');
+        if (i < 3) o += seta(x + w + 2, 80, x + w + 20, 80, 0);
+      });
+      // Barra inferior: gpupdate /force e gpresult /r
+      o += corpo(14, 140, 278, 74, '#f8f4ea', 8);
+      o += r(26, 150, 254, 24, '#23263a', 5, 1.2) + t(153, 166, 'gpupdate /force', 'b2 claro', 'middle');
+      o += t(153, 190, 'Puxa as GPOs do servidor na hora', 'mini', 'middle') + t(153, 204, '(sem esperar o ciclo automático de 90 min)', 'mini', 'middle');
+      o += corpo(308, 140, 278, 74, '#f8f4ea', 8);
+      o += r(320, 150, 254, 24, '#23263a', 5, 1.2) + t(447, 166, 'gpresult /r', 'b2 claro', 'middle');
+      o += t(447, 190, 'Mostra quais GPOs realmente aplicaram', 'mini', 'middle') + t(447, 204, '(como Admin para ver GPO de Computador)', 'mini', 'middle');
+      return svg(600, 226, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

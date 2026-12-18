@@ -246,8 +246,13 @@ function formatarCorpoPainelHTML(conteudo) {
 }
 
 export function montarPratica(raiz = document) {
-  const host = raiz.querySelector('#pratica-app');
-  if (!host || host.dataset.montado === '1') return;
+  const hosts = raiz.querySelectorAll('#pratica-app, [data-sim-pratica]');
+  for (const host of hosts) {
+    if (host.dataset.montado !== '1') montarInstanciaPratica(host);
+  }
+}
+
+function montarInstanciaPratica(host) {
   host.dataset.montado = '1';
 
   const resolvidos = lerResolvidos();
@@ -1142,7 +1147,7 @@ export function montarPratica(raiz = document) {
     }
   });
 
-  const doc = raiz.ownerDocument || document;
+  const doc = host.ownerDocument || document;
   doc.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && modalRemotoAberto) {
       modalRemotoAberto = false;

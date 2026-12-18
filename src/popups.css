@@ -1,0 +1,112 @@
+/* popups modais do Bancada (aviso mobile e apoio no GitHub) */
+.pop-bg{
+  position:fixed; inset:0; z-index:90;
+  background:rgba(35,38,58,.48);
+  backdrop-filter:blur(3px);
+  display:grid; place-items:center;
+  padding:20px 16px;
+  animation:popFade .16s ease-out;
+}
+@keyframes popFade{from{opacity:0} to{opacity:1}}
+
+.pop-cx{
+  position:relative;
+  width:min(460px, 100%);
+  background:var(--branco);
+  border:2px solid var(--tinta);
+  border-radius:14px;
+  box-shadow:8px 8px 0 var(--roxo);
+  padding:24px 24px 22px;
+  color:var(--tinta);
+  animation:popIn .18s ease-out;
+}
+.pop-cx.pop-star{
+  box-shadow:8px 8px 0 var(--amarelo);
+}
+@keyframes popIn{from{opacity:0; transform:translateY(8px) scale(.98)} to{opacity:1; transform:none}}
+
+.pop-fechar{
+  position:absolute; top:12px; right:12px;
+  width:34px; height:34px;
+  display:grid; place-items:center;
+  border:1.3px solid var(--borda);
+  border-radius:8px;
+  background:var(--papel);
+  color:var(--tinta-2);
+  cursor:pointer;
+}
+.pop-fechar:hover{border-color:var(--tinta); color:var(--tinta); background:#fff}
+
+.pop-ico{
+  width:46px; height:46px;
+  border-radius:12px;
+  border:1.8px solid var(--tinta);
+  background:var(--papel);
+  color:var(--roxo);
+  display:grid; place-items:center;
+  margin-bottom:14px;
+}
+.pop-cx.pop-star .pop-ico{
+  background:var(--amarelo);
+  color:var(--tinta);
+}
+
+.pop-cx h2{
+  font-size:23px;
+  line-height:1.18;
+  letter-spacing:-.025em;
+  margin:0 28px 10px 0;
+}
+.pop-cx p{
+  margin:0 0 18px;
+  font-size:15.5px;
+  line-height:1.55;
+  color:var(--tinta-2);
+}
+
+.pop-acoes{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.pop-acoes .bt{
+  width:100%;
+  justify-content:center;
+}
+.pop-acoes .bt-star{
+  background:var(--amarelo);
+  color:var(--tinta);
+  border:1.5px solid var(--tinta);
+  box-shadow:3px 3px 0 var(--tinta);
+}
+.pop-acoes .bt-star:hover{
+  background:#f8d264;
+  transform:translate(1px, 1px);
+  box-shadow:2px 2px 0 var(--tinta);
+}
+
+.pop-sub-acoes{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px 16px;
+  margin-top:2px;
+}
+.pop-link{
+  appearance:none;
+  background:none;
+  border:0;
+  padding:6px 4px;
+  font:500 13.5px var(--texto);
+  color:var(--tinta-2);
+  text-decoration:underline;
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+.pop-link:hover{color:var(--tinta)}
+
+@media (max-width:480px){
+  .pop-cx{padding:20px 18px 18px; box-shadow:6px 6px 0 var(--roxo)}
+  .pop-cx.pop-star{box-shadow:6px 6px 0 var(--amarelo)}
+  .pop-cx h2{font-size:20px}
+}

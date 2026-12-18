@@ -80,9 +80,29 @@
 <section data-rota="trilhas" class="aula" hidden>
   <p class="onde">Trilhas</p>
   <h1>Escolha por onde começar</h1>
-  <p class="lead">As trilhas são independentes. Dá para fazer só a de rede, só a de manutenção ou pular direto para o terminal. Quando uma aula depende de outra, o texto avisa e leva até ela.</p>
+  <p class="lead">As trilhas são independentes. Dá para fazer só a de rede, só a de manutenção ou pular direto para o terminal. Se você está começando do zero, siga a ordem sugerida abaixo.</p>
   <div class="continuar-host" data-continuar hidden></div>
-  <div class="trilhas-grade grande" data-trilhas></div>
+  <aside class="roteiro-box" aria-label="Roteiro sugerido para iniciantes">
+    <div class="roteiro-topo">
+      <span class="roteiro-tag">Roteiro sugerido</span>
+      <h2>Por onde começar?</h2>
+    </div>
+    <ol class="roteiro-passos">
+      <li class="roteiro-item">
+        <span class="roteiro-num">1. Base (Semana 1)</span>
+        <p><a href="#trilha-bancada">Começando na bancada</a> → <a href="#trilha-manutencao">Manutenção</a> → <a href="#trilha-sistema">Formatação e Sistema</a></p>
+      </li>
+      <li class="roteiro-item">
+        <span class="roteiro-num">2. Dia a dia (Semana 2)</span>
+        <p><a href="#trilha-rede">Rede e infraestrutura</a> → <a href="#trilha-comandos">Comandos, Linux e Git</a></p>
+      </li>
+      <li class="roteiro-item">
+        <span class="roteiro-num">3. Empresa e prática (Semana 3)</span>
+        <p><a href="#trilha-ad">Active Directory e Servidores</a> → <a href="#pratica">Chamados reais na Prática</a></p>
+      </li>
+    </ol>
+  </aside>
+  <div class="trilhas-grade grande" id="grade-trilhas" data-trilhas></div>
 </section>
 
 <section data-rota="trilha-manutencao" class="aula trilha-pag" hidden>
@@ -125,23 +145,25 @@
 <section data-rota="trilha-comandos" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de comandos</p>
-  <h1>Comandos e Linux</h1>
-  <p class="lead">O prompt do Windows e o terminal do Linux sem medo. Cada aula tem um terminal de verdade na página: você digita, ele responde, e as missões vão sendo marcadas.</p>
+  <h1>Comandos, Linux e Git</h1>
+  <p class="lead">O prompt do Windows, o terminal do Linux e o básico de Git e GitHub sem medo. Cada aula tem exemplos reais e terminal interativo na página para praticar.</p>
   <div class="trilha-prog" data-prog="comandos"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Prompt do Windows e laboratório</h3><p>Comandos essenciais do dia a dia no Windows e terminal interativo lado a lado para praticar.</p><ol class="aulas-mod" id="lista-cmd"></ol></div></li>
     <li class="mod"><span class="pad">2</span><div><h3>Linux do zero: escolha, comandos e --help</h3><p>Qual distribuição escolher para migrar, primeiros passos no bash e como decifrar qualquer <code>--help</code>.</p><ol class="aulas-mod" id="lista-linux"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Git e GitHub no dia a dia</h3><p>Versionamento de scripts e documentação: clone, status, add, commit, push, pull e boas práticas sem travar.</p><ol class="aulas-mod" id="lista-git"></ol></div></li>
   </ol>
 </section>
 
 <section data-rota="trilha-sistema" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de sistema</p>
-  <h1>Formatação, Sistema e Backup</h1>
-  <p class="lead">Tudo o que você precisa dominar antes de reinstalar um computador: pendrive bootável, simulador de BIOS clássica, backup sem esquecer nada, pós-formatação e impressoras de rede.</p>
+  <h1>Formatação, Sistema e Segurança</h1>
+  <p class="lead">Tudo o que você precisa dominar antes de reinstalar um computador e manter o ambiente seguro: pendrive bootável, simulador de BIOS clássica, backup, pós-formatação, impressoras de rede e segurança no dia a dia.</p>
   <div class="trilha-prog" data-prog="sistema"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Da ISO ao sistema pronto</h3><p>Sem travar na tela da BIOS nem perder arquivo de ninguém.</p><ol class="aulas-mod" id="lista-sys"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Impressoras e segurança no dia a dia</h3><p>Impressoras de rede, Spooler, senhas, 2FA, phishing e cuidados essenciais para proteger quem usa o computador.</p><ol class="aulas-mod" id="lista-sys-dia"></ol></div></li>
   </ol>
 </section>
 

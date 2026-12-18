@@ -1,0 +1,221 @@
+<!-- ============ AULAS EXTRAS: GIT E SEGURANÇA NO DIA A DIA ============ -->
+
+<article data-rota="git-basico" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Git e GitHub básico para iniciantes</h1>
+    <p class="lead">Você não precisa ser programador sênior para usar Git. Hoje quase todo script de automação, documentação de TI e ferramenta open source vive no GitHub. Entender seis comandos básicos já te dá superpoderes para baixar projetos, versionar seus arquivos e nunca mais criar pasta chamada <code>script_final_v3_agora_vai.ps1</code>.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que é Git (e diferença para GitHub)"><div class="txt">
+      <h2>A máquina do tempo dos seus arquivos</h2>
+      <p>Sabe quando você está editando um script ou um documento importante e vai salvando várias cópias tipo <code>backup_v1</code>, <code>backup_v2_corrigido</code>, <code>backup_final_mesmo</code> com medo de estragar tudo? O <strong>Git</strong> nasceu exatamente para acabar com essa bagunça.</p>
+      <p>Pense no Git como um sistema de <strong>save game (ponto de salvamento)</strong> instalado no seu computador. A cada alteração importante que você faz em uma pasta de projeto, você grava um "save" com uma mensagem curta explicando o que mudou. Se amanhã você quebrar alguma coisa sem querer, o Git funciona como uma <strong>máquina do tempo</strong>: você olha exatamente qual linha mudou e volta para o ponto anterior em segundos.</p>
+
+      <h2>Git e GitHub são a mesma coisa?</h2>
+      <p>Essa é a confusão número um de quem está começando, mas a diferença é bem simples: o <strong>Git</strong> é o programa que roda no seu computador controlando o histórico; o <strong>GitHub</strong> é o site na nuvem onde você guarda esses saves para ter backup online e compartilhar com outras pessoas (assim como o save do seu jogo fica no console, e a nuvem sincroniza para você jogar em outro lugar).</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Ferramenta</th>
+            <th>Onde fica</th>
+            <th>Para que serve na prática</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Git</strong></td><td>Instalado no seu computador (Windows, Linux ou Mac)</td><td>Controla as versões dos arquivos localmente, cria commits e registra o histórico de mudanças.</td></tr>
+          <tr><td><strong>GitHub</strong> (ou GitLab / Bitbucket)</td><td>Site na internet (nuvem)</td><td>Hospeda seus repositórios online, facilita trabalho em equipe, revisões e compartilhamento de scripts.</td></tr>
+        </tbody>
+      </table>
+
+      <p>Para começar no Windows, basta instalar o <strong>Git for Windows</strong> (que também traz o terminal <em>Git Bash</em>) ou usar o comando <code>winget install Git.Git</code>. No Linux (Ubuntu/Debian), um simples <code>sudo apt install git</code> já resolve. Na primeira vez que for gravar alterações, diga quem você é para o Git assinar seus saves:</p>
+<pre>git config --global user.name "Seu Nome"
+git config --global user.email "seuemail@exemplo.com"</pre>
+    </div></section>
+
+    <section data-aba="Os 6 comandos do dia a dia"><div class="txt">
+      <h2>Os 6 comandos que resolvem 95% da rotina</h2>
+      <p>O Git tem dezenas de comandos avançados, mas no dia a dia de suporte, redes, scripts e primeiros projetos você vai usar quase sempre estes seis:</p>
+
+      <dl class="variacoes">
+        <dt><code>git clone &lt;url&gt;</code></dt>
+        <dd>Baixa um repositório inteiro da internet (GitHub) para uma pasta nova no seu computador, já trazendo todo o histórico e o endereço da nuvem configurado.</dd>
+
+        <dt><code>git status</code></dt>
+        <dd>Seu melhor amigo. Mostra na hora o que está acontecendo na pasta: quais arquivos foram alterados, quais são novos e o que já está pronto para ser salvo. Na dúvida, rode <code>git status</code>.</dd>
+
+        <dt><code>git add .</code></dt>
+        <dd>Prepara os arquivos alterados para o próximo save (coloca tudo na "caixa" antes de fechar, a chamada <em>staging area</em>). Se quiser preparar só um arquivo específico, use <code>git add script.ps1</code>.</dd>
+
+        <dt><code>git commit -m "mensagem clara"</code></dt>
+        <dd>Fecha a caixa e grava o ponto de salvamento no histórico do seu PC. Escreva mensagens úteis de verdade, como <code>"Adiciona checagem de DNS no script"</code>, em vez de <code>"ajustes"</code>.</dd>
+
+        <dt><code>git push</code></dt>
+        <dd>Envia os commits que você gravou no seu computador para o repositório remoto no GitHub (sobe o seu save local para a nuvem).</dd>
+
+        <dt><code>git pull</code></dt>
+        <dd>Puxa do GitHub para o seu computador as novidades que outra pessoa (ou você mesmo em outro PC) enviou lá para cima.</dd>
+      </dl>
+
+      <h2>O fluxo completo em um exemplo real</h2>
+      <p>Imagine que você baixou uma pasta de scripts de TI da equipe, corrigiu um comando de limpeza de spooler no arquivo <code>limpa-spooler.bat</code> e quer mandar essa melhoria para o GitHub:</p>
+<pre># 1. Conferir o que foi modificado na pasta
+git status
+
+# 2. Colocar as alterações na área de preparação
+git add .
+
+# 3. Gravar o save com uma explicação curta
+git commit -m "Corrige caminho da pasta PRINTERS no script de spooler"
+
+# 4. Enviar o save para a nuvem (GitHub)
+git push</pre>
+      <p>Repare na ordem natural: <strong>altera o arquivo, confere com status, prepara com add, salva com commit e sobe com push</strong>. Depois de fazer isso duas ou três vezes, vira automático.</p>
+    </div></section>
+
+    <section data-aba="Baixar scripts, .gitignore e cuidados"><div class="txt">
+      <h2>Como baixar scripts e ferramentas do GitHub</h2>
+      <p>No dia a dia de TI, você vai encontrar muitos scripts úteis no GitHub (automação de Windows, monitoramento Zabbix, checagem de rede, listas de comandos). Em vez de clicar em "Download ZIP" e ficar sem atualização, abra o terminal na pasta onde guarda suas ferramentas e rode:</p>
+<pre>git clone https://github.com/usuario/nome-do-repositorio.git</pre>
+      <p>A grande vantagem do <code>git clone</code> é que, meses depois, quando o autor corrigir um bug no script, você só entra na pasta e roda <code>git pull</code> para atualizar tudo em dois segundos.</p>
+
+      <h2>O arquivo .gitignore: o que NUNCA deve subir</h2>
+      <p>Dentro da maioria dos projetos existe um arquivo oculto chamado <code>.gitignore</code>. Ele é uma lista de arquivos e pastas que o Git deve ignorar completamente na hora do <code>git add .</code>. Ele existe por dois motivos essenciais:</p>
+      <ul>
+        <li><strong>Segurança:</strong> impedir que você envie senhas, tokens de API, chaves privadas SSH ou arquivos <code>.env</code> de configuração para um repositório público.</li>
+        <li><strong>Limpeza e peso:</strong> evitar subir pastas gigantes que qualquer computador baixa sozinho depois (como <code>node_modules/</code>), arquivos temporários, logs ou caches do sistema.</li>
+      </ul>
+<pre># Exemplo de conteúdo de um arquivo .gitignore
+.env
+*.log
+node_modules/
+senhas-locais.txt</pre>
+
+      <div class="seguranca"><strong>Nunca suba senhas ou chaves no GitHub</strong>Se você der <code>git push</code> em um arquivo com senha de banco, token ou chave privada num repositório público, robôs na internet encontram em questão de segundos. Apagar o arquivo num commit seguinte não resolve sozinho porque ele continua visível no histórico! Se isso acontecer por acidente, considere aquela senha vazada e <strong>troque ou revogue a credencial imediatamente</strong>.</div>
+
+      <h2>Sem pânico com o erro "rejected / fetch first"</h2>
+      <p>Um susto bem comum de iniciante é rodar <code>git push</code> e o terminal responder em vermelho algo como <code>! [rejected] ... Updates were rejected because the remote contains work that you do not have locally</code>.</p>
+      <p>Calma, você não quebrou nada! Isso significa apenas que existe alguma alteração nova lá no GitHub (feita por um colega ou editada direto pelo navegador) que ainda não está no seu PC. O Git bloqueia o envio só para você não atropelar o trabalho que está na nuvem. Para resolver:</p>
+      <ol class="rotina">
+        <li>Rode <code>git pull</code> para trazer as novidades da nuvem para a sua máquina.</li>
+        <li>Se o Git juntar tudo automaticamente, ótimo. Se ele avisar que duas pessoas mexeram na mesma linha (conflito), abra o arquivo, escolha qual versão fica e faça um novo <code>git add .</code> e <code>git commit</code>.</li>
+        <li>Agora sim rode <code>git push</code> de novo e pronto.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Eu trabalho com suporte e infraestrutura, não sou dev. Vale a pena aprender Git mesmo assim?</summary>
+        <p>Vale muito. Em TI moderna, quase tudo vira texto: scripts de PowerShell e Bash, arquivos de configuração de servidores Linux, inventários, documentação interna e automações. Saber clonar um repositório, ler um README e versionar seus próprios scripts te coloca vários degraus à frente no mercado.</p>
+      </details>
+      <details>
+        <summary>Qual é a diferença entre git clone e git pull?</summary>
+        <p>Você usa <code>git clone</code> <strong>uma única vez</strong>, quando o projeto ainda não existe no seu computador e você quer baixar a pasta inteira do zero. Depois que a pasta já está no seu PC, você usa <code>git pull</code> sempre que quiser puxar apenas as atualizações novas que apareceram lá no GitHub.</p>
+      </details>
+      <details>
+        <summary>O que acontece se eu fizer git commit mas esquecer de rodar git push?</summary>
+        <p>Seu save ficou salvo com segurança no histórico do <strong>seu computador</strong>, mas ainda não foi enviado para o GitHub. Se você abrir o site do GitHub ou tentar acessar de outro PC, aquela alteração ainda não vai aparecer lá até você rodar <code>git push</code>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="git-basico"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="seg-dia-a-dia" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Segurança no dia a dia: Phishing, 2FA, Senhas e Ransomware</h1>
+    <p class="lead">A maioria dos ataques em empresas e contas pessoais não acontece como nos filmes de hacker quebrando códigos na tela verde. Quase tudo começa com um e-mail convincente, uma senha repetida ou um clique na pressa. Aprender a reconhecer golpes, proteger logins com 2FA e reagir certo nos primeiros 5 minutos evita prejuízos enormes.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Phishing: como bater o olho e desconfiar"><div class="txt">
+      <h2>A pescaria digital que aposta na sua pressa</h2>
+      <p><strong>Phishing</strong> (pronuncia-se "físhin", vindo de pescaria em inglês) é quando um golpista joga uma isca convincente por e-mail, WhatsApp, SMS ou telefone fingindo ser um banco, a Microsoft, os Correios, o RH ou até o diretor da empresa. O objetivo é fazer você digitar sua senha numa página falsa ou abrir um arquivo infectado.</p>
+      <p>Você não precisa ser paranoico, basta criar o hábito de bater o olho em quatro sinais clássicos de alerta antes de clicar em qualquer coisa:</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Sinal de alerta</th>
+            <th>Exemplo real de golpe</th>
+            <th>O que fazer em 5 segundos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Domínio parecido (typosquatting)</strong></td><td>E-mail vindo de <code>suporte@banc0-seguro.com</code> ou <code>rh@empresa-br.xyz</code> (troca o "o" por zero ou muda o final).</td><td>Olhe o endereço completo do remetente depois do <code>@</code>, não apenas o nome bonito que aparece em cima.</td></tr>
+          <tr><td><strong>Urgência exagerada ou medo</strong></td><td>"Sua conta será bloqueada em 2 horas!", "Nota fiscal vencida hoje", "Bônus salarial expira agora".</td><td>Desconfie na hora. Golpistas criam pressa justamente para você clicar sem pensar.</td></tr>
+          <tr><td><strong>Link mascarado</strong></td><td>O texto diz <code>https://portal.empresa.com</code>, mas aponta para outro site completamente diferente.</td><td>Passe o mouse em cima do link (ou segure o dedo no celular) sem clicar para conferir o endereço real de destino.</td></tr>
+          <tr><td><strong>Anexos perigosos</strong></td><td>Arquivos <code>.zip</code>, <code>.html</code>, <code>.exe</code>, <code>.iso</code> ou planilhas pedindo para "Habilitar Macros".</td><td>Nunca abra anexos inesperados. Se tiver dúvida, ligue para a pessoa por outro canal (não responda o mesmo e-mail).</td></tr>
+        </tbody>
+      </table>
+
+      <p>Regra prática de ouro: recebeu aviso de banco, e-mail corporativo ou serviço pedindo para "atualizar cadastro" ou "desbloquear senha"? <strong>Nunca use o link da mensagem.</strong> Abra o navegador manualmente, digite o endereço oficial ou abra o aplicativo oficial no celular e confira por lá.</p>
+    </div></section>
+
+    <section data-aba="Senhas fortes e 2FA"><div class="txt">
+      <h2>Por que repetir a mesma senha derruba tudo</h2>
+      <p>Muita gente cria uma senha forte com letras, números e símbolos, mas usa exatamente a mesma no e-mail da empresa, no banco, na loja de roupas e num fórum antigo. O problema é que, quando aquela loja pequena sofre um vazamento de dados, robôs pegam seu e-mail e sua senha vazada e testam automaticamente em centenas de outros sites (técnica chamada de <strong>credential stuffing</strong>).</p>
+      <p>Ninguém consegue decorar 80 senhas diferentes de 16 caracteres. É por isso que profissionais de TI usam um <strong>gerenciador de senhas</strong> (como <strong>Bitwarden</strong> na nuvem ou <strong>KeePass</strong> local):</p>
+      <ul>
+        <li>Você cria e memoriza apenas <strong>uma senha-mestra forte</strong> (por exemplo, uma frase longa fácil de lembrar e impossível de adivinhar).</li>
+        <li>O cofre gera e guarda uma senha longa, aleatória e única para cada site ou servidor que você usa.</li>
+        <li>De brinde, o gerenciador ainda te protege contra phishing: ele não preenche sua senha se o endereço do site for falso (como <code>banc0-seguro.com</code>).</li>
+      </ul>
+
+      <h2>2FA (autenticação em dois fatores): a segunda fechadura</h2>
+      <p>Mesmo que um golpista descubra sua senha, o <strong>2FA</strong> (ou MFA) exige uma segunda prova de que é realmente você entrando: algo que você <strong>sabe</strong> (a senha) + algo que você <strong>tem</strong> (seu celular ou uma chave física). Mas nem todo 2FA tem o mesmo nível de proteção:</p>
+      <dl class="variacoes">
+        <dt>SMS (melhor que nada, mas o mais fraco)</dt>
+        <dd>Códigos por mensagem de texto podem ser interceptados ou roubados em golpes de clonagem/troca de chip na operadora (<strong>SIM swap</strong>). Use apenas se o site não oferecer opção melhor.</dd>
+
+        <dt>Aplicativo autenticador (recomendado no dia a dia)</dt>
+        <dd>Apps como <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong> ou <strong>Ente Auth</strong> geram códigos temporários de 6 dígitos direto no aparelho, sem depender da rede de telefonia.</dd>
+
+        <dt>Chave física de segurança (nível máximo)</dt>
+        <dd>Dispositivos USB/NFC como <strong>YubiKey</strong> ou passkeys. Só funcionam no domínio verdadeiro, sendo praticamente imunes até a páginas de phishing muito bem feitas.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Ransomware e os primeiros 5 minutos"><div class="txt">
+      <h2>O que é Ransomware e por que ele assusta tanto a TI</h2>
+      <p><strong>Ransomware</strong> é um tipo de malware sequestrador. Quando ele entra em um computador (geralmente por um anexo de phishing, programa pirata ou uma porta RDP 3389 aberta na internet), ele começa a criptografar todos os documentos, fotos, planilhas e bancos de dados, trocando a extensão dos arquivos e deixando um bilhete pedindo resgate em criptomoeda.</p>
+      <p>O detalhe mais perigoso dentro de uma empresa: o ransomware não fica preso só no disco <code>C:\</code> daquele PC. Ele procura imediatamente todas as <strong>pastas de rede SMB mapeadas</strong> (como <code>F:\Financeiro</code> ou <code>P:\Publica</code>) onde aquele usuário tem permissão de escrita e começa a criptografar os arquivos do servidor inteiro em minutos.</p>
+
+      <h2>Checklist dos primeiros 5 minutos em caso de suspeita</h2>
+      <p>Alguém clicou num anexo suspeito, apareceu uma tela estranha ou os arquivos começaram a mudar de nome sozinhos? Agir rápido e na ordem certa faz a diferença entre perder um PC ou parar a empresa inteira:</p>
+      <ol class="rotina">
+        <li><strong>Desconectar da rede NA HORA:</strong> puxe o cabo de rede (RJ45) da parede e desligue o Wi-Fi (ou ative o Modo Avião) imediatamente. Isso corta a comunicação e impede que o ataque se espalhe para o servidor de arquivos e outros PCs.</li>
+        <li><strong>Não reiniciar nem sair apagando arquivos à toa:</strong> mantenha o computador isolado da rede. Reiniciar ou formatar na pressa pode apagar pistas importantes para a equipe descobrir como o ataque entrou e se mais máquinas foram afetadas.</li>
+        <li><strong>Avisar o time de TI imediatamente:</strong> conte exatamente o que aconteceu, qual link foi clicado ou qual arquivo foi aberto. Não tenha vergonha nem esconda o erro: em segurança da informação, minutos economizam dias de prejuízo.</li>
+        <li><strong>Trocar senhas a partir de OUTRO aparelho limpo:</strong> se a pessoa chegou a digitar senha em algum site suspeito, troque a senha do e-mail, AD e serviços críticos usando o celular ou outro computador seguro (nunca na máquina suspeita), encerrando todas as sessões ativas.</li>
+      </ol>
+
+      <div class="seguranca"><strong>Por que nunca se confia em pagar resgate</strong>Pagar criminosos não garante a devolução dos arquivos, financia novos ataques e coloca a empresa na lista de alvos que pagam. A única vacina real contra ransomware é prevenção (2FA, menor privilégio nas pastas e sistema atualizado) somada a um <strong>backup testado e isolado</strong> (regra 3-2-1: 3 cópias dos dados, em 2 mídias diferentes, sendo 1 fora da rede ou imutável).</div>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>O site tem o cadeado (HTTPS) na barra do navegador. Isso garante que ele é seguro e não é golpe?</summary>
+        <p>Não! O cadeado HTTPS significa apenas que a conexão entre o seu navegador e aquele servidor está criptografada no caminho. Hoje qualquer golpista gera um certificado HTTPS gratuito em dois minutos para um site falso como <code>banc0-seguro.com</code>. O cadeado protege o transporte, mas quem garante que o site é legítimo é conferir o <strong>endereço (domínio)</strong> correto.</p>
+      </details>
+      <details>
+        <summary>E se eu perder ou quebrar o celular onde está o aplicativo de 2FA?</summary>
+        <p>Quando você ativa o 2FA em qualquer conta importante (e-mail, GitHub, Microsoft 365, banco), o site oferece <strong>códigos de recuperação (backup codes)</strong>. Guarde esses códigos em um lugar seguro fora do celular (como no seu gerenciador de senhas ou anotados num papel guardado em casa). Além disso, apps modernos como Google Authenticator, Microsoft Authenticator e Ente Auth permitem backup criptografado na nuvem.</p>
+      </details>
+      <details>
+        <summary>Só abri um e-mail suspeito para ler, mas não cliquei em nenhum link nem baixei anexo. Já peguei vírus?</summary>
+        <p>Na imensa maioria das vezes, não. Clientes de e-mail modernos (Gmail, Outlook, Thunderbird) bloqueiam execução automática de scripts. O perigo real acontece quando você clica num link de phishing e digita dados, ou quando baixa e abre um anexo malicioso. Se só leu, marque como spam/phishing, apague a mensagem e siga tranquilo.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="seg-dia-a-dia"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

@@ -13,7 +13,7 @@ export const CASOS = [
     area: 'Rede',
     dificuldade: 'Iniciante',
     cenario:
-      'Bom dia! Meu computador aqui do financeiro amanheceu sem internet. No meu celular o Wi-Fi funciona normal e os outros PCs da sala também estão acessando tudo, mas aqui na minha tela aparece um globo no canto dizendo "Sem internet".',
+      'Meu computador aqui do financeiro amanheceu sem internet. No meu celular o Wi-Fi funciona normalmente e os outros PCs da sala também estão acessando tudo, mas aqui na minha tela aparece um globo no canto dizendo "Sem internet".',
     remoto: {
       disponivel: true,
       ferramenta: 'SSH / Web',
@@ -128,7 +128,7 @@ export const CASOS = [
     area: 'Rede',
     dificuldade: 'Intermediário',
     cenario:
-      'Pessoal, socorro! Agora na hora do almoço organizaram os cabos do rack aqui do escritório e, dois minutos depois, a rede inteira caiu. Nenhum computador da minha equipe abre site, o sistema interno parou e até o Wi-Fi corporativo ficou travado.',
+      'A rede inteira aqui do escritório caiu logo depois que organizaram os cabos do rack na hora do almoço. Nenhum computador da minha equipe abre site, o sistema interno parou e o Wi-Fi corporativo também ficou travado.',
     remoto: {
       disponivel: false,
       motivo:
@@ -213,7 +213,7 @@ export const CASOS = [
     area: 'Rede',
     dificuldade: 'Iniciante',
     cenario:
-      'Oi, tudo bem? Toda segunda-feira eu passo pelo mesmo problema aqui na recepção: a impressora de rede funciona super bem durante a semana, mas hoje de manhã fui imprimir e apareceu "Offline" no meu Windows, mesmo ela estando ligada e com o cabo de rede bem firme.',
+      'Minha impressora de rede aqui da recepção parou de funcionar de novo. Durante a semana ela imprime normalmente, mas hoje de manhã fui imprimir e apareceu "Offline" no meu Windows, mesmo estando ligada e com o cabo de rede bem firme.',
     remoto: {
       disponivel: true,
       ferramenta: 'AnyDesk / RDP',
@@ -328,7 +328,7 @@ export const CASOS = [
     area: 'Hardware',
     dificuldade: 'Iniciante',
     cenario:
-      'Oi equipe! Mudei meu computador de mesa agora há pouco para o outro lado da sala. Quando eu aperto o botão de ligar, as ventoinhas giram e os LEDs do gabinete acendem, mas o meu monitor só mostra "Sem sinal" e entra em espera.',
+      'Mudei meu computador de mesa de lugar para o outro lado da sala e ele parou de dar imagem. Quando aperto o botão de ligar, as ventoinhas giram e os LEDs do gabinete acendem, mas o meu monitor só mostra "Sem sinal" e entra em espera.',
     remoto: {
       disponivel: true,
       ferramenta: 'AnyDesk / RDP',
@@ -442,7 +442,7 @@ export const CASOS = [
     area: 'Notebook',
     dificuldade: 'Iniciante',
     cenario:
-      'Oi pessoal, deixei meu notebook aí na bancada porque ele parou de dar tela. Quando eu aperto o botão de ligar, o LED de energia acende, escuto a ventoinha girar e a luz do disco pisca, mas o visor fica completamente escuro.',
+      'Meu notebook parou de dar vídeo na tela. Quando aperto o botão de ligar, o LED de energia acende, escuto a ventoinha girar e a luz do disco pisca normalmente, mas o visor fica completamente escuro.',
     remoto: {
       disponivel: false,
       motivo:
@@ -527,7 +527,7 @@ export const CASOS = [
     area: 'Sistema',
     dificuldade: 'Intermediário',
     cenario:
-      'Bom dia! O relógio do meu computador atrasava todo dia, então trocaram a pilha CR2032 da placa-mãe agora há pouco. Só que depois disso eu ligo o PC, ele passa pelo logo da fabricante e para numa tela preta escrito "Reboot and Select proper Boot device".',
+      'O relógio do meu computador atrasava todo dia, então trocaram a pilha CR2032 da placa-mãe agora há pouco. Depois disso, quando ligo o PC, ele passa pelo logo da fabricante e para numa tela preta escrito "Reboot and Select proper Boot device".',
     remoto: {
       disponivel: false,
       motivo:
@@ -612,7 +612,7 @@ export const CASOS = [
     area: 'Comandos',
     dificuldade: 'Iniciante',
     cenario:
-      'Oi pessoal! Acho que a internet caiu aqui na minha máquina da expedição. Eu até consigo abrir nosso sistema interno digitando o número do IP no navegador, mas qualquer site normal falha com "Não é possível acessar esse site" (DNS_PROBE_FINISHED_BAD_CONFIG).',
+      'Nenhum site está abrindo aqui no meu computador da expedição. Consigo acessar o sistema interno digitando o número do IP no navegador, mas qualquer site normal falha com "Não é possível acessar esse site" (DNS_PROBE_FINISHED_BAD_CONFIG).',
     remoto: {
       disponivel: true,
       ferramenta: 'AnyDesk / RDP',
@@ -727,7 +727,7 @@ export const CASOS = [
     area: 'Sistema',
     dificuldade: 'Intermediário',
     cenario:
-      'Oi pessoal, estou tentando atualizar minhas planilhas na pasta \\\\SRV-ARQ01\\Financeiro, mas está dando "Acesso negado" toda vez que tento salvar uma edição ou criar um arquivo novo. Para abrir e ler está funcionando normal.',
+      'Estou tentando atualizar minhas planilhas na pasta \\\\SRV-ARQ01\\Financeiro, mas dá "Acesso negado" toda vez que tento salvar uma edição ou criar um arquivo novo. Para abrir e ler os arquivos está funcionando normalmente.',
     remoto: {
       disponivel: true,
       ferramenta: 'RDP / AnyDesk',
@@ -841,7 +841,7 @@ export const CASOS = [
     area: 'Sistema',
     dificuldade: 'Iniciante',
     cenario:
-      'Gente, mandei imprimir um catálogo em PDF faz 40 minutos e ele ficou travado em "Excluindo" na fila aqui do meu PC. A impressora do Comercial está ligada e com papel, mas agora travou tudo e segurou outros 14 documentos da equipe sem sair nada.',
+      'Minha impressora do Comercial parou de imprimir. Mandei um catálogo em PDF faz 40 minutos e ele ficou travado em "Excluindo" na fila do meu PC. A impressora está ligada e com papel, mas travou tudo e segurou outros 14 documentos sem sair nada.',
     remoto: {
       disponivel: true,
       ferramenta: 'AnyDesk / RDP',
@@ -955,7 +955,7 @@ export const CASOS = [
     area: 'Rede',
     dificuldade: 'Intermediário',
     cenario:
-      'Pessoal, preciso de ajuda urgente! Ontem trocaram o servidor de e-mail da empresa. Eu continuo recebendo mensagens normalmente, mas hoje vários clientes me avisaram que todos os meus orçamentos estão caindo direto no Spam, e alguns provedores até devolveram a mensagem recusada.',
+      'Depois que trocaram o servidor de e-mail da empresa ontem, meus e-mails começaram a falhar. Continuo recebendo mensagens normalmente, mas vários clientes avisaram que meus orçamentos estão caindo direto no Spam, e alguns provedores devolveram a mensagem recusada.',
     remoto: {
       disponivel: true,
       ferramenta: 'SSH / Web',

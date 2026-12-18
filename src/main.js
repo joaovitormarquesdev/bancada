@@ -31,24 +31,27 @@ import diaAdiaHTML from './paginas/diaAdia.html?raw';
 import adModuloHTML from './paginas/adModulo.html?raw';
 import colaHTML from './paginas/cola.html?raw';
 import praticaHTML from './paginas/pratica.html?raw';
+import extrasAuditoriaHTML from './paginas/extrasAuditoria.html?raw';
 import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
+import { montarMiniQuizzes } from './miniQuiz.js';
+import { montarPopupCelular, notificarAulaConcluida } from './popups.js';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML);
 
-// Trilhas separadas, cada uma com sua própria página
+// Trilhas separadas, cada uma com sua própria página, na ordem sugerida para iniciantes
 const TRILHAS = [
-  { id: 'manutencao', rota: 'trilha-manutencao', tag: 'Na bancada', titulo: 'Manutenção', resumo: 'PC que não liga, tela preta, bipes, notebook sem imagem, carregador, DC jack e botão power na ordem certa.', listas: ['lista-desk', 'lista-note'] },
-  { id: 'rede', rota: 'trilha-rede', tag: 'Infraestrutura', titulo: 'Rede e infraestrutura', resumo: 'IP/DHCP/DNS/Proxy, Firewall, switch, roteador, access point em 3D, patch panel, nobreak, rack 3D, crimpagem e VLANs.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
-  { id: 'comandos', rota: 'trilha-comandos', tag: 'Terminal ao vivo', titulo: 'Comandos e Linux', resumo: 'Qual Linux escolher para migrar, primeiros passos no Linux, decifrador de --help, Prompt do Windows (cmd) e laboratório interativo.', listas: ['lista-cmd', 'lista-linux'] },
-  { id: 'sistema', rota: 'trilha-sistema', tag: 'Formatação e BIOS', titulo: 'Formatação, Sistema e Backup', resumo: 'Pendrive bootável (Rufus e Ventoy), simulador de BIOS clássica, backup, pós-formatação e impressoras de rede.', listas: ['lista-sys'] },
-  { id: 'ad', rota: 'trilha-ad', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP e e-mail corporativo.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
-  { id: 'bancada', rota: 'trilha-bancada', tag: 'Comece aqui', titulo: 'Começando na bancada', resumo: 'Kit mínimo de ferramentas, cuidados com energia estática e o guia visual de peças do dia a dia.', listas: ['lista-base'] },
-  { id: 'eletronica', rota: 'trilha-eletronica', tag: 'Fundamentos', titulo: 'Eletrônica para o diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
+  { id: 'bancada', rota: 'trilha-bancada', ordem: '01', nivel: 'Comece por aqui', tag: 'Base', titulo: 'Começando na bancada', resumo: 'Kit mínimo de ferramentas, cuidados com energia estática e o guia visual de peças do dia a dia.', listas: ['lista-base'] },
+  { id: 'manutencao', rota: 'trilha-manutencao', ordem: '02', nivel: 'Nível 1 · Base', tag: 'Na bancada', titulo: 'Manutenção', resumo: 'PC que não liga, tela preta, bipes, notebook sem imagem, carregador, DC jack e botão power na ordem certa.', listas: ['lista-desk', 'lista-note'] },
+  { id: 'sistema', rota: 'trilha-sistema', ordem: '03', nivel: 'Nível 1 · Base', tag: 'Formatação e Segurança', titulo: 'Formatação, Sistema e Segurança', resumo: 'Pendrive bootável (Rufus e Ventoy), simulador de BIOS clássica, backup, pós-formatação, impressoras de rede e segurança no dia a dia.', listas: ['lista-sys', 'lista-sys-dia'] },
+  { id: 'rede', rota: 'trilha-rede', ordem: '04', nivel: 'Nível 2 · Dia a dia', tag: 'Infraestrutura', titulo: 'Rede e infraestrutura', resumo: 'IP/DHCP/DNS/Proxy, Firewall, switch, roteador, access point em 3D, patch panel, nobreak, rack 3D, crimpagem e VLANs.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
+  { id: 'comandos', rota: 'trilha-comandos', ordem: '05', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal ao vivo', titulo: 'Comandos, Linux e Git', resumo: 'Prompt do Windows (cmd), Linux do zero, decifrador de --help, laboratório interativo de terminal e Git/GitHub no dia a dia.', listas: ['lista-cmd', 'lista-linux', 'lista-git'] },
+  { id: 'ad', rota: 'trilha-ad', ordem: '06', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP e e-mail corporativo.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
+  { id: 'eletronica', rota: 'trilha-eletronica', ordem: '07', nivel: 'Nível 3 · Aprofundar', tag: 'Fundamentos', titulo: 'Eletrônica para o diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
 ];
 
 // Módulos da página inicial: [rota, rótulo, título, resumo]. As animadas levam o selo de passo a passo.
@@ -117,11 +120,17 @@ const MODULOS = {
     ['linux-1', 'Primeiros passos no Linux', 'Pastas do sistema, comandos de arquivos, permissões, sudo, apt e rede no terminal do Linux Mint.'],
     ['linux-help', 'Como o Linux funciona e como decifrar o --help', 'Kernel, bash, distro, anatomia de comandos e decifrador interativo de --help e man.'],
   ],
+  'lista-git': [
+    ['git-basico', 'Git e GitHub no dia a dia', 'Repositório, commit, branch, clone, push, pull e como versionar scripts e documentação sem medo.'],
+  ],
   'lista-sys': [
     ['sys-1', 'Pendrive bootável, formatação e partições', 'O que é ISO, Rufus vs Ventoy, UEFI/GPT, tela de partições sem medo e o erro do SSD invisível (Intel VMD/IRST).'],
     ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS clássica com tela de POST e missões.'],
     ['sys-3', 'Backup, clonagem e pós-formatação', 'Onde as pessoas escondem arquivos, copiar vs clonar SSD, drivers na ordem certa e checklist interativo.'],
+  ],
+  'lista-sys-dia': [
     ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
+    ['seg-dia-a-dia', 'Segurança no dia a dia de TI', 'Phishing, senhas fortes, 2FA, ransomware, golpes de suporte falso e cuidados essenciais com o usuário.'],
   ],
   'lista-ad-dominio': [
     ['sys-ad-pastas', 'Domínio Windows (AD) e Pastas de Rede (SMB)', 'Conta local vs domínio, OUs, GPOs, porta TCP 445 e a pegadinha de Compartilhamento vs NTFS.'],
@@ -174,18 +183,18 @@ $$('[data-videos]').forEach(el => {
 });
 
 // ---------- progresso local ----------
-const lidas = (() => { try { return JSON.parse(localStorage.getItem('bancada-lidas') || '[]').map(n => typeof n === 'number' ? 'aula-' + n : n); } catch { return []; } })();
+const lidas = new Set((() => { try { return JSON.parse(localStorage.getItem('bancada-lidas') || '[]').map(n => typeof n === 'number' ? 'aula-' + n : n); } catch { return []; } })());
 let ultimaAula = (() => { try { return localStorage.getItem('bancada-ultima') || ''; } catch { return ''; } })();
-function marcarLida(n) {
+function salvarUltimaAula(n) {
   ultimaAula = n;
   try { localStorage.setItem('bancada-ultima', n); } catch { /* sem armazenamento */ }
-  if (lidas.includes(n)) return;
-  lidas.push(n);
-  try { localStorage.setItem('bancada-lidas', JSON.stringify(lidas)); } catch { /* sem armazenamento */ }
+}
+function salvarLidas() {
+  try { localStorage.setItem('bancada-lidas', JSON.stringify([...lidas])); } catch { /* sem armazenamento */ }
 }
 function resumoTrilha(t) {
   const rotas = t.listas.flatMap(id => (MODULOS[id] || []).filter(([r, , , , breve]) => r && !breve).map(([r]) => r));
-  const feitas = rotas.filter(r => lidas.includes(r)).length;
+  const feitas = rotas.filter(r => lidas.has(r)).length;
   return { total: rotas.length, feitas, pct: rotas.length ? Math.round((feitas / rotas.length) * 100) : 0 };
 }
 function desenharLista() {
@@ -193,41 +202,87 @@ function desenharLista() {
     const ol = document.getElementById(id); if (!ol) continue;
     ol.innerHTML = itens.map(([r, tit, txt, anim, breve]) => breve
       ? `<li class="breve"><span class="item"><span class="tit">${tit}</span><span class="txt">${txt}</span><span class="tag">em breve</span></span></li>`
-      : `<li><a href="#${r}"><span class="tit">${tit}</span><span class="txt">${txt}</span>${anim ? '<span class="tag">animada</span>' : ''}${lidas.includes(r) ? '<span class="tag lida">lida</span>' : ''}</a></li>`).join('');
+      : `<li><a href="#${r}"><span class="tit">${tit}</span><span class="txt">${txt}</span>${anim ? '<span class="tag">animada</span>' : ''}${lidas.has(r) ? '<span class="tag lida">concluída</span>' : ''}</a></li>`).join('');
   }
-  const cardsHTML = TRILHAS.map((t, idx) => {
+  const cardsHTML = TRILHAS.map(t => {
     const r = resumoTrilha(t);
-    return `<a class="trilha-card" href="#${t.rota}">
-      <div class="tc-topo"><span class="tc-num">${idx + 1}</span><span class="tc-tag">${esc(t.tag)}</span></div>
+    const ehComeco = t.id === 'bancada';
+    return `<a class="trilha-card${ehComeco ? ' destaque-comeco' : ''}" href="#${t.rota}">
+      <div class="tc-topo">
+        <span class="tc-num">${esc(t.ordem)}</span>
+        <span class="tc-nivel${ehComeco ? ' inicio' : ''}">${esc(t.nivel)}</span>
+        <span class="tc-tag">${esc(t.tag)}</span>
+      </div>
       <h3>${esc(t.titulo)}</h3>
       <p>${esc(t.resumo)}</p>
       <div class="tc-barra" aria-hidden="true"><i style="width:${r.pct}%"></i></div>
-      <div class="tc-rod"><span>${r.total} ${r.total === 1 ? 'aula' : 'aulas'}${r.feitas ? ` · ${r.feitas} ${r.feitas === 1 ? 'lida' : 'lidas'}` : ''}</span><b>Abrir trilha →</b></div>
+      <div class="tc-rod"><span>${r.total} ${r.total === 1 ? 'aula' : 'aulas'}${r.feitas ? ` · ${r.feitas} ${r.feitas === 1 ? 'concluída' : 'concluídas'}` : ''}</span><b>Abrir trilha →</b></div>
     </a>`;
   }).join('');
   $$('[data-trilhas]').forEach(el => { el.innerHTML = cardsHTML; });
   for (const t of TRILHAS) {
     const prog = $(`[data-prog="${t.id}"]`); if (!prog) continue;
     const r = resumoTrilha(t);
-    prog.innerHTML = `<span>${r.feitas} de ${r.total} aulas lidas</span><div class="tp-bar" aria-hidden="true"><i style="width:${r.pct}%"></i></div><span>${r.pct}%</span>`;
+    prog.innerHTML = `<span>${r.feitas} de ${r.total} aulas concluídas</span><div class="tp-bar" aria-hidden="true"><i style="width:${r.pct}%"></i></div><span>${r.pct}%</span>`;
   }
   const todasRotas = Object.values(MODULOS).flat().filter(([r, , , , breve]) => r && !breve);
   const ult = ultimaAula && todasRotas.find(([r]) => r === ultimaAula);
   $$('[data-continuar]').forEach(el => {
     if (!ult) { el.hidden = true; return; }
-    const total = todasRotas.length, feitas = todasRotas.filter(([r]) => lidas.includes(r)).length;
+    const total = todasRotas.length, feitas = todasRotas.filter(([r]) => lidas.has(r)).length;
     el.hidden = false;
     el.innerHTML = `<div class="continuar-card">
       <div class="continuar-info">
         <span class="continuar-tag">Continuar de onde parei</span>
         <span class="continuar-tit">${esc(ult[1])}</span>
-        <span class="continuar-prog">${feitas} de ${total} aulas lidas no site (${Math.round((feitas / total) * 100)}%)</span>
+        <span class="continuar-prog">${feitas} de ${total} aulas concluídas no site (${Math.round((feitas / total) * 100)}%)</span>
       </div>
       <div class="continuar-acoes">
         <a class="bt" href="#${esc(ult[0])}">Voltar para a aula →</a>
       </div>
     </div>`;
   });
+}
+function atualizarProgresso() {
+  desenharLista();
+}
+function atualizarBotoesConcluir(alvoRota) {
+  const sel = alvoRota ? `[data-concluir="${alvoRota}"]` : '[data-concluir]';
+  $$(sel).forEach(btn => {
+    const feita = lidas.has(btn.dataset.concluir);
+    btn.setAttribute('aria-pressed', String(feita));
+    btn.classList.toggle('concluida', feita);
+    btn.innerHTML = feita
+      ? '<span class="bc-ico" aria-hidden="true">✓</span><span>Aula concluída</span>'
+      : '<span class="bc-ico" aria-hidden="true">✓</span><span>Marcar aula como concluída</span>';
+  });
+}
+function alternarConcluida(rotaAula) {
+  let marcouAgora = false;
+  if (lidas.has(rotaAula)) {
+    lidas.delete(rotaAula);
+  } else {
+    lidas.add(rotaAula);
+    marcouAgora = true;
+  }
+  salvarLidas();
+  atualizarBotoesConcluir(rotaAula);
+  atualizarProgresso();
+  if (marcouAgora) notificarAulaConcluida(lidas.size);
+}
+function montarBotoesConcluir() {
+  for (const rotaAula of Object.keys(ROTAS_MOD)) {
+    const sec = $(`[data-rota="${rotaAula}"]`);
+    if (!sec || $('[data-concluir]', sec)) continue;
+    const bloco = document.createElement('div');
+    bloco.className = 'concluir-bloco';
+    bloco.innerHTML = `<button type="button" class="bt-concluir" data-concluir="${esc(rotaAula)}" aria-pressed="false"></button>`;
+    const rodape = $('.rodape-aula', sec);
+    if (rodape) rodape.insertAdjacentElement('beforebegin', bloco);
+    else (sec.querySelector('.txt:last-of-type') || sec).appendChild(bloco);
+    $('[data-concluir]', bloco).addEventListener('click', () => alternarConcluida(rotaAula));
+  }
+  atualizarBotoesConcluir();
 }
 
 // ---------- painéis de dados (bays) ----------
@@ -786,12 +841,14 @@ montarPratica();
 montarGlossario();
 montarApoie();
 montarIlustracoes();
+montarMiniQuizzes();
 montarCmd();
 montarTerminais();
 montarHelpDecoder();
 montarLinuxQuiz();
 montarCrimparSim();
 montarGlossarioInline();
+montarPopupCelular();
 
 // cada módulo pertence a uma trilha com página própria
 const SECAO_MOD = {
@@ -802,9 +859,11 @@ const SECAO_MOD = {
   'lista-infra-eq': ['trilha-rede', 'Rede e infraestrutura', 'Os equipamentos'],
   'lista-infra-junta': ['trilha-rede', 'Rede e infraestrutura', 'Juntando tudo'],
   'lista-infra-real': ['trilha-rede', 'Rede e infraestrutura', 'Na empresa'],
-  'lista-cmd': ['trilha-comandos', 'Comandos e Linux', 'Prompt do Windows e laboratório'],
-  'lista-linux': ['trilha-comandos', 'Comandos e Linux', 'Linux do zero'],
-  'lista-sys': ['trilha-sistema', 'Formatação, Sistema e Backup', 'Da ISO ao sistema pronto'],
+  'lista-cmd': ['trilha-comandos', 'Comandos, Linux e Git', 'Prompt do Windows e laboratório'],
+  'lista-linux': ['trilha-comandos', 'Comandos, Linux e Git', 'Linux do zero'],
+  'lista-git': ['trilha-comandos', 'Comandos, Linux e Git', 'Git e GitHub'],
+  'lista-sys': ['trilha-sistema', 'Formatação, Sistema e Segurança', 'Da ISO ao sistema pronto'],
+  'lista-sys-dia': ['trilha-sistema', 'Formatação, Sistema e Segurança', 'Impressoras e segurança'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Servidores', 'Active Directory e pastas de rede'],
   'lista-ad-servidores': ['trilha-ad', 'Active Directory e Servidores', 'Servidores, virtualização, SSH e e-mail'],
 };
@@ -818,7 +877,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-desk', 'lista-note', 'lista-base', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-linux', 'lista-sys', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
+  const ordem = ['lista-base', 'lista-desk', 'lista-note', 'lista-sys', 'lista-sys-dia', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-linux', 'lista-git', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula[data-auto]`); if (!el) return;
@@ -828,6 +887,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
       (mesma(prox) ? `<a class="bt" href="#${prox.r}">Próxima: ${esc(prox.tit)}</a>` : `<a class="bt" href="#${a.trilha}">Voltar para ${esc(a.secao)}</a>`);
   });
 }
+montarBotoesConcluir();
 
 // busca global (Ctrl+K) reunindo trilhas, aulas, prática, peças e glossário
 montarBusca([
@@ -859,7 +919,7 @@ function rota() {
   $$('[data-rota]').forEach(s => { s.hidden = s !== alvo; });
   const atual = h === 'pecas' || ehPeca ? 'pecas' : (h === 'trilhas' || h.startsWith('trilha-') || ROTAS_MOD[h]) ? 'trilhas' : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  if (ROTAS_MOD[h]) marcarLida(h);
+  if (ROTAS_MOD[h]) salvarUltimaAula(h);
   if (h === 'apoie') carregarIssues();
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }

@@ -47,7 +47,8 @@ nav.menu a[aria-current="page"]::before{content:""; position:absolute; right:7px
 .bt-gh:hover{background:var(--tinta); color:#fff}
 @media (max-width:760px){
   header.topo .wrap{flex-wrap:wrap; height:auto; gap:0 12px; padding-top:10px}
-  .marca{flex:1}
+  .marca{flex:1; min-width:0}
+  .marca small{display:none}
   nav.menu{order:3; flex:1 0 100%; overflow-x:auto; scrollbar-width:none; margin:6px -8px 0; padding-bottom:10px}
   nav.menu a{white-space:nowrap; padding:6px 10px; font-size:14px}
   nav.menu a[aria-current="page"]::after{bottom:-2px} nav.menu a[aria-current="page"]::before{bottom:-5px}
@@ -504,9 +505,35 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .trilhas-grade.grande{grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:22px; margin-top:32px}
 .trilha-card{position:relative; display:flex; flex-direction:column; gap:10px; padding:20px 22px; background:var(--branco); border:1.5px solid var(--tinta); border-radius:12px; box-shadow:6px 6px 0 var(--roxo); color:var(--tinta); text-decoration:none; transition:transform .12s, box-shadow .12s}
 .trilha-card:hover{transform:translate(-2px,-2px); box-shadow:8px 8px 0 var(--roxo)}
-.trilha-card .tc-topo{display:flex; align-items:center; justify-content:space-between; gap:10px}
-.trilha-card .tc-num{width:34px; height:34px; border-radius:50%; background:var(--amarelo); border:2.5px solid var(--tinta); display:grid; place-items:center; font:700 15px var(--mono); flex:none}
-.trilha-card .tc-tag{font:600 11.5px var(--mono); text-transform:uppercase; color:var(--roxo); background:#efedfb; border:1px solid rgba(87,83,201,.3); padding:2px 8px; border-radius:999px}
+.trilha-card .tc-topo{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.trilha-card .tc-num{width:34px; height:34px; border-radius:50%; background:var(--amarelo); border:2.5px solid var(--tinta); display:grid; place-items:center; font:700 13.5px var(--mono); flex:none}
+.trilha-card .tc-nivel{font:650 11.5px var(--mono); padding:3px 9px; border-radius:999px; background:var(--papel); border:1.2px solid var(--tinta); color:var(--tinta); white-space:nowrap}
+.trilha-card .tc-nivel.inicio{background:var(--amarelo); color:var(--tinta)}
+.trilha-card .tc-tag{margin-left:auto; font:600 11px var(--mono); text-transform:uppercase; color:var(--roxo); background:#efedfb; border:1px solid rgba(87,83,201,.3); padding:2px 8px; border-radius:999px}
+.trilha-card.destaque-comeco{box-shadow:6px 6px 0 var(--amarelo)}
+.trilha-card.destaque-comeco:hover{box-shadow:8px 8px 0 var(--amarelo)}
+
+/* roteiro sugerido para iniciantes em #trilhas */
+.roteiro-box{margin:24px 0 8px; padding:18px 20px; background:var(--branco); border:1.5px solid var(--tinta); border-radius:12px; box-shadow:6px 6px 0 var(--amarelo)}
+.roteiro-topo{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+.roteiro-tag{font:650 11px var(--mono); text-transform:uppercase; letter-spacing:.03em; padding:2px 9px; border:1.3px solid var(--tinta); border-radius:999px; background:var(--amarelo); color:var(--tinta)}
+.roteiro-topo h2{font-size:21px; margin:0; letter-spacing:-.02em}
+.roteiro-passos{list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px}
+.roteiro-item{padding:12px 14px; background:var(--papel); border:1.2px solid var(--borda); border-radius:9px; display:grid; gap:6px; align-content:start}
+.roteiro-num{font:700 12.5px var(--mono); color:var(--roxo)}
+.roteiro-item p{margin:0; font-size:14.5px; line-height:1.48; color:var(--tinta)}
+.roteiro-item a{font-weight:600; color:var(--tinta); text-decoration:underline; text-decoration-color:rgba(87,83,201,.45); text-underline-offset:3px}
+.roteiro-item a:hover{color:var(--roxo); text-decoration-color:var(--roxo)}
+
+/* botão Marcar aula como concluída */
+.concluir-bloco{margin:40px 0 0; padding:18px 20px; background:var(--branco); border:1.5px solid var(--tinta); border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap}
+.concluir-bloco + .rodape-aula{margin-top:22px}
+.bt-concluir{display:inline-flex; align-items:center; gap:10px; min-height:46px; padding:10px 20px; border-radius:9px; border:1.8px solid var(--tinta); background:var(--papel); color:var(--tinta); font:650 15.5px var(--texto); cursor:pointer; box-shadow:4px 4px 0 var(--tinta); transition:transform .1s, box-shadow .1s, background .15s, color .15s}
+.bt-concluir:hover{transform:translate(1px,1px); box-shadow:3px 3px 0 var(--tinta); background:#fff}
+.bt-concluir .bc-ico{width:22px; height:22px; border-radius:50%; border:1.6px solid var(--tinta); background:#fff; display:grid; place-items:center; font:700 13px var(--mono); color:var(--tinta-2); flex:none}
+.bt-concluir.concluida, .bt-concluir[aria-pressed="true"]{background:var(--verde); color:#fff; border-color:var(--tinta); box-shadow:4px 4px 0 var(--tinta)}
+.bt-concluir.concluida:hover, .bt-concluir[aria-pressed="true"]:hover{background:#34874d}
+.bt-concluir.concluida .bc-ico, .bt-concluir[aria-pressed="true"] .bc-ico{background:#fff; color:var(--verde); border-color:var(--tinta)}
 .trilha-card h3{font-size:23px; margin:2px 0 0; letter-spacing:-.025em}
 .trilha-card p{margin:0; font-size:15px; line-height:1.5; color:var(--tinta-2); flex:1}
 .trilha-card .tc-rod{display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:10px; margin-top:4px; border-top:1px solid var(--linha); font:600 13px var(--mono); color:var(--tinta-2)}

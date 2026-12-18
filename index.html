@@ -95,17 +95,17 @@
       </li>
       <li class="roteiro-item">
         <span class="roteiro-num">2. Dia a dia (Semana 2)</span>
-        <p><a href="#trilha-rede">Rede e Infraestrutura</a> → <a href="#trilha-comandos">Terminal e Linux</a> → <a href="#trilha-seguranca">Segurança</a> e <a href="#trilha-git">Git</a></p>
+        <p><a href="#trilha-rede">Redes: Fundamentos e Cabeamento</a> → <a href="#trilha-comandos">Terminal e Linux</a> → <a href="#trilha-seguranca">Segurança</a> e <a href="#trilha-git">Git</a></p>
       </li>
       <li class="roteiro-item">
         <span class="roteiro-num">3. Empresa e prática (Semana 3)</span>
-        <p><a href="#trilha-ad">Active Directory e Servidores</a> → <a href="#pratica">Chamados reais na Prática</a></p>
+        <p><a href="#trilha-infra">Infraestrutura Corporativa</a> → <a href="#trilha-ad">Active Directory e Servidores</a> → <a href="#pratica">Chamados reais na Prática</a></p>
       </li>
     </ol>
   </aside>
   <div id="perfil-aluno-host"></div>
   <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por nível">
-    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (10)</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (11)</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="base" aria-pressed="false">Comece aqui e Base</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="dia" aria-pressed="false">Dia a dia</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="empresa" aria-pressed="false">Empresa e Aprofundar</button>
@@ -137,15 +137,27 @@
 
 <section data-rota="trilha-rede" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
-  <p class="onde">Trilha de rede</p>
-  <h1>Rede e Infraestrutura</h1>
-  <p class="lead">O que fica fora do gabinete e mantém o computador funcionando: o nobreak, o rack, o switch e o cabo que sai da sala técnica e chega na tomada de rede da mesa.</p>
+  <p class="onde">Trilha de redes</p>
+  <h1>Redes: Fundamentos e Cabeamento</h1>
+  <p class="lead">Como os computadores conversam: endereço IP, DHCP e DNS, o switch e o roteador, e o cabo que sai do rack e chega na tomada da mesa. Quando terminar, siga para a trilha <a href="#trilha-infra">Infraestrutura Corporativa</a>.</p>
   <div class="trilha-prog" data-prog="rede"></div>
   <figure class="il trilha-fig" data-il="caminho"></figure>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Os equipamentos, um por vez</h3><p>Cada um numa página: como funciona, tipos, dúvidas comuns e como ele é usado numa empresa.</p><ol class="aulas-mod" id="lista-infra-eq"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Os equipamentos trabalhando juntos num escritório pequeno, e as mãos na massa.</p><ol class="aulas-mod" id="lista-infra-junta"></ol></div></li>
-    <li class="mod"><span class="pad">3</span><div><h3>No mundo real: a empresa</h3><p>Como uma empresa separa, configura e planeja a rede.</p><ol class="aulas-mod" id="lista-infra-real"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Os equipamentos da rede, um por vez</h3><p>Endereços, switch, roteador e patch panel, cada um numa página: como funciona, tipos e dúvidas comuns.</p><ol class="aulas-mod" id="lista-infra-eq"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>O caminho do cabo num escritório pequeno, mãos na massa com a crimpagem, testes no prompt e fibra óptica.</p><ol class="aulas-mod" id="lista-infra-junta"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-infra" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de infraestrutura</p>
+  <h1>Infraestrutura Corporativa</h1>
+  <p class="lead">O que uma empresa tem a mais que uma casa: firewall na entrada, Wi-Fi com vários access points, nobreak e rack na sala técnica, e a rede separada por setor com VLANs. Vale começar depois da trilha <a href="#trilha-rede">Redes: Fundamentos e Cabeamento</a>.</p>
+  <div class="trilha-prog" data-prog="infra"></div>
+  <figure class="il trilha-fig" data-il="vlanSwitch"></figure>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Os equipamentos da empresa</h3><p>Firewall, access point, nobreak e rack: o que cada um faz e como escolher.</p><ol class="aulas-mod" id="lista-infra-corp"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>No mundo real: a empresa</h3><p>Como uma empresa separa, configura e planeja a rede.</p><ol class="aulas-mod" id="lista-infra-real"></ol></div></li>
   </ol>
 </section>
 
@@ -278,6 +290,7 @@
 
     <h2>Peças</h2>
     <p>Nenhuma por enquanto. Esta aula é só de conceito.</p>
+    <div data-quiz="aula-1"></div>
     <div class="rodape-aula"><a href="#pecas">Anterior: peças do dia a dia</a><a class="bt" href="#aula-2">Próxima: Lei de Ohm</a></div>
   </div>
 </article>
@@ -334,6 +347,7 @@
 
     <h2>Peças</h2>
     <p>Nenhuma ainda. A próxima aula usa tudo isso na prática.</p>
+    <div data-quiz="aula-2"></div>
     <div class="rodape-aula"><a href="#aula-1">Anterior: tensão, corrente e resistência</a><a class="bt" href="#aula-3">Próxima: LED e resistor</a></div>
   </div>
 </article>
@@ -418,6 +432,7 @@
 
     <h2>Peças</h2>
     <ul class="pecas"><li>1 protoboard</li><li>1 LED de 5 mm, de qualquer cor</li><li>Resistores de 220 Ω e 470 Ω</li><li>Bateria de 9 V com clipe, ou cabo USB</li><li>Fios jumper</li></ul>
+    <div data-quiz="aula-3"></div>
     <div class="rodape-aula"><a href="#aula-2">Anterior: Lei de Ohm</a><a class="bt" href="#aula-4">Próxima: série e paralelo</a></div>
   </div>
 </article>
@@ -474,6 +489,7 @@
 
     <h2>Peças</h2>
     <ul class="pecas"><li>Dois resistores de cada: 220 Ω, 470 Ω e 1 kΩ</li><li>Protoboard e fios jumper</li><li>Bateria de 9 V com clipe</li></ul>
+    <div data-quiz="aula-4"></div>
     <div class="rodape-aula"><a href="#aula-3">Anterior: LED e resistor</a><a class="bt" href="#aula-5">Próxima: multímetro</a></div>
   </div>
 </article>
@@ -555,6 +571,7 @@
 
     <h2>Peças</h2>
     <ul class="pecas"><li>1 multímetro digital simples</li><li>O circuito do LED da aula 3</li><li>Resistores variados para medir</li></ul>
+    <div data-quiz="aula-5"></div>
     <div class="rodape-aula"><a href="#aula-4">Anterior: série e paralelo</a><a class="bt" href="#desk-1">Próximo módulo: computadores de mesa</a></div>
   </div>
 </article>
@@ -695,6 +712,7 @@
     <h2>Placa de vídeo</h2>
     <p>Se o processador tem vídeo integrado, tire a placa de vídeo e ligue o monitor na placa-mãe. Se aparecer imagem, a suspeita passa para a placa de vídeo ou para os cabos de energia de 6 ou 8 pinos dela.</p>
     <p>Placas mais novas têm luzes de diagnóstico perto do conector de 24 pinos, marcadas CPU, DRAM, VGA e BOOT. A luz que fica acesa aponta onde o teste parou.</p>
+    <div data-quiz="desk-4"></div>
     <div class="rodape-aula"><a href="#desk-3">Anterior</a><a class="bt" href="#desk-5">Próxima: os bipes</a></div>
   </div>
 </article>
@@ -784,6 +802,7 @@
     <p>Disco GPT precisa da placa em UEFI, disco MBR precisa do modo Legacy. Se o disco aparece na lista mas o PC diz que não há sistema, confira essa combinação antes de qualquer outra coisa. A <a href="#boot">aula anterior</a> explica como descobrir o formato do disco e o modo da placa, com os casos mais comuns.</p>
     <h2>O disco aparece e mesmo assim não inicia</h2>
     <p>Aí o defeito pode estar no sistema. Inicie por um pendrive de instalação do Windows e use a opção de reparo de inicialização. Se for reinstalar, salve antes os arquivos da pessoa.</p>
+    <div data-quiz="desk-6"></div>
     <div class="rodape-aula"><a href="#boot">Anterior: como o PC encontra o Windows</a><a class="bt" href="#desk-7">Próxima: tela azul</a></div>
   </div>
 </article>
@@ -800,6 +819,7 @@
     <p>Telas azuis que acontecem em momentos aleatórios, com códigos diferentes a cada vez, apontam para peça: memória, disco ou temperatura. Telas que acontecem sempre na mesma ação, como abrir um jogo ou plugar um aparelho, apontam para driver.</p>
     <h2>Testes que ajudam</h2>
     <p>Rode o Diagnóstico de Memória do Windows ou o MemTest86 a partir de um pendrive. Confira a saúde do SSD com um programa que leia o SMART, como o CrystalDiskInfo. Se a tela azul começou depois de uma atualização ou de um driver novo, desfaça a mudança pelo modo de segurança.</p>
+    <div data-quiz="desk-7"></div>
     <div class="rodape-aula"><a href="#desk-6">Anterior</a><a class="bt" href="#desk-8">Próxima: desliga sozinho</a></div>
   </div>
 </article>
@@ -816,6 +836,7 @@
     <p>Se o PC apaga quando você abre um jogo ou um programa pesado, a fonte pode não aguentar a carga. Meça os 12 V com o PC em uso, pelo conector de 24 pinos, e compare com a <a href="#fonteatx">faixa da norma</a>. Tensão caindo abaixo de 11,40 V sob carga é sinal de fonte fraca.</p>
     <h2>Energia da tomada</h2>
     <p>Desligamentos que acontecem junto com a geladeira ligando ou com quedas de luz na casa apontam para a rede elétrica. Um nobreak resolve, e um estabilizador barato às vezes piora.</p>
+    <div data-quiz="desk-8"></div>
     <div class="rodape-aula"><a href="#desk-7">Anterior</a><a class="bt" href="#desk-9">Próxima: some a imagem</a></div>
   </div>
 </article>
@@ -982,10 +1003,9 @@
         <dt>100 Mb/s</dt><dd>Fast Ethernet. Só serve para impressora e telefone. Para computador, já está ultrapassado.</dd>
         <dt>1 Gb/s</dt><dd>Gigabit. O padrão de hoje em qualquer escritório.</dd>
         <dt>2,5 e 10 Gb/s</dt><dd>Aparecem nas portas de ligação entre switches, no servidor e nos access points mais novos.</dd>
-        <dt>SFP</dt><dd>Porta sem conector fixo, onde encaixa um módulo de fibra ou de cabo. É como os switches de andares diferentes se ligam por fibra.</dd>
+        <dt>SFP</dt><dd>Porta sem conector fixo, onde encaixa um módulo de fibra ou de cabo. É como os switches de andares diferentes se ligam por fibra. Conectores, tipos de fibra e cuidados estão na aula <a href="#infra-fibra">Fibra óptica e módulos SFP</a>.</dd>
         <dt>Uplink</dt><dd>A porta que liga o switch ao roteador ou a outro switch. Em muitos modelos é qualquer porta. Em outros vem marcada.</dd>
       </dl>
-      <figure data-il="fibraSfp"></figure>
       <h2>Hub, switch e roteador</h2>
       <p>O hub repete tudo e não se fabrica mais. O switch entrega cada pacote na porta certa dentro da mesma rede. O roteador liga redes diferentes, como a do escritório e a internet. A <a href="#infra-roteador">aula do roteador</a> mostra a parte dele.</p>
     </div></section>

@@ -942,6 +942,131 @@ export const FIG = {
       o += r(306, 206, 280, 26, '#efedfb', 6, 1.2) + t(446, 223, 'Multimodo (azul/laranja · dentro do prédio)', 'mini', 'middle');
       return svg(600, 242, o);
     } },
+  linuxProcessos: { legenda: 'O htop lista os processos com quem mais gasta CPU no topo. Achado o PID do travado, encerre na ordem: kill, confira com ps e só então kill -9.',
+    svg: () => {
+      let o = t(300, 18, 'PROCESSOS: ACHAR QUEM TRAVOU E ENCERRAR NA ORDEM CERTA', 'm', 'middle');
+      o += corpo(14, 32, 330, 170, '#23263a', 8) + c(28, 46, 4, VERM, 1) + c(41, 46, 4, AM, 1) + c(54, 46, 4, VERDE, 1) + t(70, 49, '$ htop', 'mini claro');
+      const col = [26, 74, 140, 186, 232];
+      o += ['PID', 'USUÁRIO', '%CPU', '%MEM', 'COMANDO'].map((s, i) => t(col[i], 70, s, 'mini claro')).join('') + l(24, 76, 334, 76, '#4a4f66', 1);
+      o += r(20, 81, 318, 17, VERM, 3, 0);
+      const linhas = [['4821', 'joao', '98.7', '22.4', 'backup.sh'], ['2203', 'mysql', '3.4', '18.0', 'mysqld'], ['1290', 'www-data', '2.1', '4.8', 'nginx'], ['812', 'root', '0.3', '1.2', 'sshd'], ['1', 'root', '0.0', '0.4', 'systemd']];
+      linhas.forEach((ln, k) => { o += ln.map((s, i) => t(col[i], 93 + k * 20, s, 'mini claro')).join(''); });
+      o += t(26, 192, 'q = sair · F6 = ordenar · F9 = kill', 'mini claro');
+      o += seta(340, 89, 360, 58, 0);
+      o += corpo(362, 32, 224, 48, '#e7f5ea', 6) + t(474, 52, '1. kill 4821', 'b2', 'middle') + t(474, 69, 'pede para fechar e salvar', 'mini', 'middle');
+      o += seta(474, 82, 474, 94, 0);
+      o += corpo(362, 96, 224, 48, '#fff3c9', 6) + t(474, 116, '2. espere e confira', 'b2', 'middle') + t(474, 133, 'ps aux | grep 4821', 'mini', 'middle');
+      o += seta(474, 146, 474, 158, 0);
+      o += corpo(362, 160, 224, 48, '#fdecea', 6) + t(474, 180, '3. kill -9 4821', 'b2', 'middle') + t(474, 197, 'mata na hora · último recurso', 'mini', 'middle');
+      o += r(14, 220, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 236, 'free -h = memória · df -h = disco · disco em 100% derruba serviço sem aviso', 'm', 'middle');
+      return svg(600, 254, o);
+    } },
+  linuxServicos: { legenda: 'Os estados de um serviço no systemd: start liga, stop desliga, e quando ele falha o journalctl mostra o motivo. O enable faz o serviço voltar sozinho em todo boot.',
+    svg: () => {
+      let o = t(300, 18, 'SERVIÇOS COM SYSTEMCTL: ESTADOS E COMANDOS', 'm', 'middle');
+      o += corpo(20, 40, 170, 64, '#f8f4ea', 8) + t(105, 66, 'Parado', 'b2', 'middle') + t(105, 84, 'inactive (dead)', 'mini', 'middle');
+      o += corpo(410, 40, 170, 64, '#e7f5ea', 8) + t(495, 66, 'Rodando', 'b2', 'middle') + t(495, 84, 'active (running)', 'mini', 'middle');
+      o += seta(194, 56, 406, 56, 0) + t(300, 49, 'sudo systemctl start nome', 'mini', 'middle');
+      o += t(300, 76, 'restart = stop + start', 'mini', 'middle');
+      o += seta(406, 90, 194, 90, 0) + t(300, 104, 'sudo systemctl stop nome', 'mini', 'middle');
+      o += seta(495, 108, 495, 132, 0) + t(503, 124, 'travou ou erro', 'mini');
+      o += corpo(410, 134, 170, 56, '#fdecea', 8) + t(495, 158, 'Falhou', 'b2', 'middle') + t(495, 175, 'failed · systemctl --failed', 'mini', 'middle');
+      o += seta(406, 162, 194, 162, 0) + t(300, 155, 'o que aconteceu?', 'mini', 'middle');
+      o += corpo(20, 134, 170, 56, '#efedfb', 8) + t(105, 158, 'Leia o log antes', 'b2', 'middle') + t(105, 175, 'journalctl -u nome', 'mini', 'middle');
+      o += r(14, 202, 572, 38, '#23263a', 6, 1.2) + t(300, 217, 'enable = liga sozinho em todo boot · start = liga só agora', 'mini claro', 'middle') + t(300, 231, 'sudo systemctl enable --now nome faz os dois de uma vez', 'mini claro', 'middle');
+      return svg(600, 250, o);
+    } },
+  acessoRemoto: { legenda: 'No acesso assistido o técnico e o usuário veem a mesma tela, sem abrir porta no roteador. O RDP abre uma sessão própria na porta 3389 e, de fora, só deve passar pela VPN.',
+    svg: () => {
+      let o = t(300, 18, 'ACESSO REMOTO: ASSISTIDO OU RDP?', 'm', 'middle');
+      o += corpo(12, 30, 282, 186, B, 8) + r(12, 30, 282, 26, '#23263a', 8, 1.6) + t(153, 47, 'Assistido (AnyDesk, RustDesk)', 'b', 'middle');
+      o += corpo(24, 70, 70, 46, '#efedfb', 6) + t(59, 90, 'Técnico', 'b2', 'middle') + t(59, 104, 'na TI', 'mini', 'middle');
+      o += seta(96, 93, 116, 93, 0) + r(118, 72, 70, 42, '#f8f4ea', 14, 1.4) + t(153, 90, 'Servidor', 'b2', 'middle') + t(153, 104, 'internet 443', 'mini', 'middle');
+      o += seta(190, 93, 210, 93, 0) + corpo(212, 70, 70, 46, '#e7f5ea', 6) + t(247, 90, 'Usuário', 'b2', 'middle') + t(247, 104, 'em casa', 'mini', 'middle');
+      o += r(60, 132, 186, 40, '#fff3c9', 5, 1.2) + t(153, 149, 'Os dois veem a mesma tela', 'mini', 'middle') + t(153, 162, 'e o mesmo mouse andando', 'mini', 'middle');
+      o += r(24, 182, 258, 24, '#e7f5ea', 5, 1.2) + ok(38, 194) + t(56, 198, 'Sem abrir porta no roteador', 'mini');
+      o += corpo(306, 30, 282, 186, B, 8) + r(306, 30, 282, 26, '#5753c9', 8, 1.6) + t(447, 47, 'RDP (porta 3389)', 'b', 'middle');
+      o += corpo(316, 70, 64, 46, '#efedfb', 6) + t(348, 90, 'Você', 'b2', 'middle') + t(348, 104, 'fora', 'mini', 'middle');
+      o += seta(382, 93, 394, 93, 0) + r(396, 68, 96, 50, '#e7f5ea', 10, 2).replace(`stroke="${INK}"`, `stroke="${VERDE}"`);
+      o += p('M439 82 v-3 a5 5 0 0 1 10 0 v3', 'none', INK, 1.6) + r(436, 82, 16, 11, VERDE, 2, 1.2) + t(444, 110, 'VPN', 'b2', 'middle');
+      o += seta(494, 93, 506, 93, 0) + corpo(508, 70, 70, 46, '#23263a', 6) + t(543, 90, 'Servidor', 'b', 'middle') + t(543, 104, ':3389', 'mini claro', 'middle');
+      o += r(322, 134, 250, 34, '#fdecea', 5, 1.2) + xis(338, 151, 6) + t(352, 148, '3389 aberta direto na internet', 'mini') + t(352, 161, '= porta de entrada de ransomware', 'mini');
+      o += r(322, 176, 250, 30, '#f8f4ea', 5, 1.2) + t(447, 195, 'Sessão própria: o usuário fica bloqueado', 'mini', 'middle');
+      return svg(600, 226, o);
+    } },
+  inventarioPadrao: { legenda: 'Inventário na prática: etiqueta de patrimônio com número de série, nome de máquina no padrão SETOR-TIPO-NÚMERO e o GLPI Agent enviando os dados de cada PC para o servidor.',
+    svg: () => {
+      let o = t(300, 18, 'INVENTÁRIO: ETIQUETA, NOME PADRÃO E GLPI AGENT', 'm', 'middle');
+      o += corpo(14, 34, 200, 98, '#fffdf8', 6) + r(14, 34, 200, 22, '#23263a', 6, 1.4) + t(114, 49, 'PATRIMÔNIO · EMPRESA', 'mini claro', 'middle');
+      o += t(114, 76, 'Nº 000231', 'b2', 'middle');
+      for (let i = 0; i < 36; i++) o += l(40 + i * 4, 86, 40 + i * 4, 106, INK, (i * 7 % 3) + 1);
+      o += t(114, 122, 'série BRJ4X21 · garantia 03/2027', 'mini', 'middle');
+      o += r(240, 40, 56, 34, '#efedfb', 6, 1.6) + t(268, 62, 'FIN', 'b2', 'middle') + t(301, 62, '-', 'b2', 'middle');
+      o += r(306, 40, 50, 34, '#e7f5ea', 6, 1.6) + t(331, 62, 'PC', 'b2', 'middle') + t(361, 62, '-', 'b2', 'middle');
+      o += r(366, 40, 54, 34, '#fff3c9', 6, 1.6) + t(393, 62, '07', 'b2', 'middle');
+      o += t(268, 90, 'setor', 'mini', 'middle') + t(331, 90, 'tipo', 'mini', 'middle') + t(393, 90, 'número', 'mini', 'middle');
+      o += r(240, 102, 180, 28, '#f8f4ea', 5, 1.2) + t(330, 120, 'até 15 letras, sem acento', 'mini', 'middle');
+      o += corpo(450, 40, 136, 90, '#23263a', 8) + t(518, 64, 'Servidor GLPI', 'b', 'middle') + t(518, 82, 'ativos + chamados', 'mini claro', 'middle') + t(518, 96, 'base de conhecimento', 'mini claro', 'middle') + t(518, 112, 'histórico por máquina', 'mini claro', 'middle');
+      const pcs = ['FIN-PC07', 'REC-NB02', 'RH-PC03', 'TI-SRV01'];
+      pcs.forEach((n, i) => { const x = 14 + i * 104; o += corpo(x, 156, 92, 40, '#e7f5ea', 6) + t(x + 46, 174, n, 'b2', 'middle') + t(x + 46, 188, 'GLPI Agent', 'mini', 'middle'); });
+      o += p('M60 154 V146 M164 154 V146 M268 154 V146 M372 154 V146 M60 146 H518', 'none', ROXO, 1.8) + seta(518, 146, 518, 134, 0);
+      o += r(14, 206, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 222, 'O agente envia sozinho CPU, memória, disco, número de série e programas', 'm', 'middle');
+      return svg(600, 240, o);
+    } },
+  patchCiclo: { legenda: 'O que acontece depois que uma falha é descoberta: o patch sai, a falha vira pública e quem não atualiza passa a ser alvo de ataques automáticos.',
+    svg: () => {
+      let o = t(300, 18, 'POR QUE ATUALIZAR: A CORRIDA DEPOIS DO PATCH', 'm', 'middle');
+      const passos = [['#f8f4ea', '1. Falha achada', 'ganha um código CVE'], ['#e7f5ea', '2. Patch sai', 'Patch Tuesday (2ª terça)'], ['#fff3c9', '3. Fica pública', 'atacantes estudam o patch'], ['#fdecea', '4. Sem atualizar?', 'vira alvo automático']];
+      passos.forEach(([cor, a, b], i) => { const x = 14 + i * 146; o += corpo(x, 36, 134, 60, cor, 6) + t(x + 67, 60, a, 'b2', 'middle') + t(x + 67, 78, b, 'mini', 'middle'); if (i < 3) o += seta(x + 136, 66, x + 144, 66, 0); });
+      o += r(14, 112, 280, 42, '#e7f5ea', 6, 1.4) + ok(32, 132) + t(50, 129, 'Atualizou: porta fechada', 'b2') + t(50, 145, 'teste em poucas máquinas, depois em todas', 'mini');
+      o += r(306, 112, 280, 42, '#fdecea', 6, 1.4) + xis(324, 133, 6) + t(340, 129, 'Adiou: porta aberta', 'b2') + t(340, 145, 'todo mundo sabe qual fechadura quebrou', 'mini');
+      o += r(14, 166, 572, 22, '#23263a', 6, 1.2) + t(300, 181, 'Navegador, leitor de PDF, roteador, firewall e BIOS também recebem atualização', 'mini claro', 'middle');
+      return svg(600, 198, o);
+    } },
+  edrBitlocker: { legenda: 'O antivírus compara arquivos com uma lista de ameaças conhecidas; o EDR vigia o comportamento. O BitLocker deixa o SSD ilegível fora do notebook, desde que a chave de recuperação esteja guardada.',
+    svg: () => {
+      let o = t(300, 18, 'PROTEÇÃO DO PC: ANTIVÍRUS, EDR E BITLOCKER', 'm', 'middle');
+      o += corpo(12, 30, 282, 190, B, 8) + r(12, 30, 282, 26, '#23263a', 8, 1.6) + t(153, 47, 'Antivírus x EDR', 'b', 'middle');
+      o += r(22, 64, 262, 50, '#f8f4ea', 6, 1.2) + t(32, 80, 'Antivírus: lista de procurados', 'b2') + t(32, 96, 'compara o arquivo com assinaturas', 'mini') + t(32, 107, 'vírus novo pode passar', 'mini');
+      o += r(22, 122, 262, 88, '#e7f5ea', 6, 1.2) + t(32, 138, 'EDR: olha o comportamento', 'b2');
+      o += r(30, 148, 52, 22, B, 4, 1.2) + t(56, 163, 'Word', 'mini', 'middle') + seta(84, 159, 92, 159, 0);
+      o += r(94, 148, 62, 22, B, 4, 1.2) + t(125, 163, 'PowerShell', 'mini', 'middle') + seta(158, 159, 166, 159, 0);
+      o += r(168, 148, 108, 22, '#fdecea', 4, 1.2) + t(222, 163, 'renomeia 500 arq.', 'mini', 'middle');
+      o += t(32, 188, 'suspeito: o EDR isola o PC da rede', 'mini') + t(32, 200, 'e mostra a linha do tempo para a TI', 'mini');
+      o += corpo(306, 30, 282, 190, B, 8) + r(306, 30, 282, 26, '#5753c9', 8, 1.6) + t(447, 47, 'BitLocker no notebook', 'b', 'middle');
+      o += r(316, 64, 126, 72, '#fdecea', 6, 1.2) + t(379, 80, 'Sem BitLocker', 'b2', 'middle') + t(379, 96, 'SSD em outro PC:', 'mini', 'middle') + t(379, 109, 'fotos.jpg', 'mini', 'middle') + t(379, 121, 'salarios.xlsx', 'mini', 'middle');
+      o += r(452, 64, 126, 72, '#e7f5ea', 6, 1.2) + t(515, 80, 'Com BitLocker', 'b2', 'middle') + t(515, 96, 'SSD em outro PC:', 'mini', 'middle') + t(515, 109, 'x9#Qe!7@pL2', 'mini', 'middle') + t(515, 121, 'dados embaralhados', 'mini', 'middle');
+      o += r(316, 146, 262, 64, '#fff3c9', 6, 1.2) + t(326, 163, 'Chave de recuperação', 'b2') + t(326, 178, '48 dígitos (8 blocos de 6 números)', 'mini') + t(326, 190, 'guarde no AD ou Entra ID antes de precisar', 'mini') + t(326, 202, 'sem ela, nem a TI recupera os arquivos', 'mini');
+      return svg(600, 230, o);
+    } },
+  eventosReinicio: { legenda: 'Para descobrir por que um PC reiniciou sozinho, filtre o log Sistema: o evento 1074 mostra quem pediu o reinício; só 41 e 6008 indicam desligamento brusco.',
+    svg: () => {
+      let o = t(300, 18, 'PC REINICIOU SOZINHO? O VISUALIZADOR DE EVENTOS RESPONDE', 'm', 'middle');
+      o += corpo(14, 50, 150, 56, '#efedfb', 6) + t(89, 72, 'eventvwr.msc', 'b2', 'middle') + t(89, 90, 'log Sistema · filtrar IDs', 'mini', 'middle');
+      o += seta(166, 78, 196, 78, 0);
+      o += corpo(198, 50, 150, 56, '#fff3c9', 6) + t(273, 72, 'Tem evento 1074?', 'b2', 'middle') + t(273, 90, '(pedido de reinício)', 'mini', 'middle');
+      o += seta(350, 64, 398, 50, 0) + t(372, 48, 'sim', 'mini', 'middle');
+      o += corpo(400, 30, 186, 56, '#e7f5ea', 6) + t(493, 52, 'Alguém pediu', 'b2', 'middle') + t(493, 70, 'o evento traz o nome (ou Update)', 'mini', 'middle');
+      o += seta(350, 92, 398, 118, 0) + t(372, 116, 'não', 'mini', 'middle');
+      o += corpo(400, 100, 186, 56, '#fdecea', 6) + t(493, 122, 'Só 41 e 6008', 'b2', 'middle') + t(493, 140, 'energia, fonte ou temperatura', 'mini', 'middle');
+      o += r(14, 170, 572, 22, '#23263a', 6, 1.2) + t(300, 185, '4625 em sequência = alguém errando senha · 4740 = conta bloqueada (no DC)', 'mini claro', 'middle');
+      return svg(600, 200, o);
+    } },
+  zabbixFluxo: { legenda: 'O Zabbix coleta dados dos servidores (agente), de switches e nobreaks (SNMP) e de qualquer aparelho com ping, compara com os gatilhos e avisa a equipe antes de virar incidente.',
+    svg: () => {
+      let o = t(300, 18, 'MONITORAMENTO: O ZABBIX AVISA ANTES DO PROBLEMA', 'm', 'middle');
+      o += corpo(14, 36, 150, 42, '#efedfb', 6) + t(89, 54, 'Servidores', 'b2', 'middle') + t(89, 69, 'Zabbix Agent', 'mini', 'middle');
+      o += corpo(14, 88, 150, 42, '#e7f5ea', 6) + t(89, 106, 'Switch e nobreak', 'b2', 'middle') + t(89, 121, 'SNMP · UDP 161', 'mini', 'middle');
+      o += corpo(14, 140, 150, 42, '#fff3c9', 6) + t(89, 158, 'Câmera, impressora', 'b2', 'middle') + t(89, 173, 'ping a cada minuto', 'mini', 'middle');
+      o += seta(166, 57, 226, 98, 0) + seta(166, 109, 226, 109, 0) + seta(166, 161, 226, 120, 0);
+      o += r(228, 34, 130, 32, '#fdecea', 5, 1.2) + t(293, 47, 'gatilho: disco acima de 85%', 'mini', 'middle') + t(293, 59, 'nobreak em bateria', 'mini', 'middle') + l(293, 66, 293, 78, ROXO, 1.8);
+      o += corpo(228, 78, 130, 62, '#23263a', 8) + t(293, 102, 'Zabbix', 'b', 'middle') + t(293, 118, 'coleta e compara', 'mini claro', 'middle') + t(293, 130, 'com os gatilhos', 'mini claro', 'middle');
+      o += seta(360, 104, 400, 104, 0) + t(380, 96, 'dispara', 'mini', 'middle');
+      o += corpo(402, 78, 184, 56, '#fffdf8', 8) + t(494, 98, 'Alerta', 'b2', 'middle') + t(494, 114, 'e-mail · Telegram · Teams', 'mini', 'middle') + t(494, 126, 'para a equipe de TI', 'mini', 'middle');
+      o += seta(360, 130, 400, 162, 0) + corpo(402, 148, 184, 34, '#efedfb', 6) + t(494, 169, 'Painel na TV: Grafana', 'mini', 'middle');
+      o += r(14, 196, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 212, 'Poucos alertas que pedem ação: disco, serviço parado, aparelho fora e nobreak', 'm', 'middle');
+      return svg(600, 230, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

@@ -49,13 +49,14 @@ const TRILHAS = [
   { id: 'sistema', rota: 'trilha-sistema', ordem: '01', grupo: 'base', nivel: 'Comece por aqui', tag: 'Base', titulo: 'Fundamentos: Hardware, BIOS e Formatação', resumo: 'Kit mínimo e segurança, montagem de PC do zero, pendrive bootável (Rufus e Ventoy), simulador de BIOS, backup e pós-formatação.', listas: ['lista-sys'] },
   { id: 'manutencao', rota: 'trilha-manutencao', ordem: '02', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'PC de mesa', titulo: 'Diagnóstico de PCs de Mesa', resumo: 'Ordem de testes no gabinete: tomada e cabos, fonte ATX, sem sinal de vida, tela preta, bipes, boot, tela azul e aquecimento.', listas: ['lista-desk'] },
   { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note'] },
-  { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Infraestrutura', titulo: 'Rede e Infraestrutura', resumo: 'IP/DHCP/DNS/Proxy, Firewall, switch, roteador, access point em 3D, patch panel, nobreak, rack 3D, crimpagem e VLANs.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
+  { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'IP, DHCP, DNS e Proxy, switch, roteador, patch panel, do rack até a mesa em 3D, crimpagem, testes no prompt e fibra óptica.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', ordem: '05', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux'] },
   { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Suporte', titulo: 'Rotina de TI e Impressoras', resumo: 'Dia a dia de chamados (GLPI), prioridade, escalonamento, impressoras de rede e Spooler, acesso remoto e inventário.', listas: ['lista-rotina-seg'] },
   { id: 'seguranca', rota: 'trilha-seguranca', ordem: '07', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seguranca'] },
   { id: 'git', rota: 'trilha-git', ordem: '08', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e rotina em projetos reais.', listas: ['lista-git'] },
-  { id: 'ad', rota: 'trilha-ad', ordem: '09', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
-  { id: 'eletronica', rota: 'trilha-eletronica', ordem: '10', grupo: 'empresa', nivel: 'Nível 3 · Aprofundar', tag: 'Fundamentos', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
+  { id: 'infra', rota: 'trilha-infra', ordem: '09', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e o planejamento da rede de um escritório.', listas: ['lista-infra-corp', 'lista-infra-real'] },
+  { id: 'ad', rota: 'trilha-ad', ordem: '10', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
+  { id: 'eletronica', rota: 'trilha-eletronica', ordem: '11', grupo: 'empresa', nivel: 'Nível 3 · Aprofundar', tag: 'Fundamentos', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
 ];
 
 // Módulos da página inicial: [rota, rótulo, título, resumo]. As animadas levam o selo de passo a passo.
@@ -84,15 +85,18 @@ const MODULOS = {
     ['infra-enderecos', 'IP, DHCP, Gateway, DNS e Proxy', 'Faixa de IP (range), máscara, APIPA, empréstimo de DHCP, porteira de saída, agenda DNS e proxy no dia a dia.'],
     ['infra-3', 'Switch', 'Tabela de MAC, luzes, loop, gerenciável e PoE, e como fica numa empresa.'],
     ['infra-roteador', 'Roteador', 'WAN, LAN, DHCP, NAT e gateway, a ONU em bridge e o firewall da empresa.'],
+    ['infra-patch', 'Patch panel e tomada', 'As duas pontas do cabo fixo, a ferramenta de inserção e a certificação.'],
+  ],
+  'lista-infra-corp': [
     ['infra-firewall', 'Firewall', 'Regras em ordem, firewall no PC e no rack, VLANs, failover, VPN, NAT e as portas mais comuns da rede.'],
     ['infra-ap', 'Access point', 'Wi-Fi em 3D: cobertura de 2,4 e 5 GHz, canais, PoE, roaming e controladora.'],
-    ['infra-patch', 'Patch panel e tomada', 'As duas pontas do cabo fixo, a ferramenta de inserção e a certificação.'],
     ['infra-2', 'Nobreak', 'Tipos, nobreak de rack até 10 kVA, placa SNMP, VA, W e fator de potência, com calculadora.'],
     ['infra-5', 'Rack, servidor e sala técnica', 'Monte seu próprio rack 19" em 3D, unidades em U, etiquetadora, servidor e sala técnica.'],
   ],
   'lista-infra-junta': [
     ['infra-1', 'Do rack até a mesa', 'Um escritório em 3D com o caminho do cabo: switch, patch panel, eletrocalha, tomada e patch cord.', true],
     ['infra-6', 'Crimpar e testar cabo de rede', 'Em 3D, no padrão T568A, do corte da capa ao teste nas duas pontas.', true],
+    ['infra-fibra', 'Fibra óptica e módulos SFP', 'Monomodo e multimodo, conectores SC e LC, verde (APC) x azul (UPC), módulos SFP e o roteiro do link que não sobe.'],
     ['infra-4', 'Testes de rede no prompt de comando', 'ipconfig, ping, tracert e nslookup, com a saída de verdade e o que olhar.'],
   ],
   'lista-infra-real': [
@@ -190,6 +194,7 @@ const META_AULAS = {
   'infra-5': { tempo: '~8 min', tipo: '3D', classe: 'sim' },
   'infra-1': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
   'infra-6': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
+  'infra-fibra': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-4': { tempo: '~6 min' },
   'infra-vlan': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
   'infra-planejar': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
@@ -479,7 +484,7 @@ const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed'
   });
   b.aoDesligar = () => { home?.destruir(); home = null; };
   $('[data-bays="hero"]').innerHTML =
-    bay(1, 'Mini rack 10"', '5U', dl([['Switch', '8 portas · LEDs ativos'], ['Patch', '12 portas + servidor'], ['Trilha', '<a href="#trilha-rede">Rede e infra →</a>']])) +
+    bay(1, 'Mini rack 10"', '5U', dl([['Switch', '8 portas · LEDs ativos'], ['Patch', '12 portas + servidor'], ['Trilha', '<a href="#trilha-infra">Infraestrutura →</a>']])) +
     bay(2, 'ThinkPad T490', 'Linux Mint', dl([['Terminal', 'bash + cmd no site'], ['Tela', 'neofetch e comandos'], ['Trilha', '<a href="#trilha-comandos">Comandos e Linux →</a>']])) +
     bay(3, 'Monitor', 'SSH · sw-01', dl([['VLANs', '10 ADM · 20 Visitantes'], ['Testes', 'ping, ipconfig, ip a'], ['Lab', '<a href="#lab-terminal">Abrir terminal →</a>']])) +
     bay(4, 'Na mesa', 'bancada', dl([['Rede', '<a href="#infra-6">Crimpador de passagem</a>'], ['Medidas', '<a href="#aula-5">Multímetro 12,04 V</a>'], ['Hardware', '<a href="#trilha-manutencao">Manutenção →</a>']]));
@@ -1067,9 +1072,10 @@ const SECAO_MOD = {
   'lista-desk': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Computadores de mesa'],
   'lista-note': ['trilha-notebooks', 'Manutenção de Notebooks', 'Notebooks'],
   'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Do zero ao multímetro'],
-  'lista-infra-eq': ['trilha-rede', 'Rede e Infraestrutura', 'Os equipamentos'],
-  'lista-infra-junta': ['trilha-rede', 'Rede e Infraestrutura', 'Juntando tudo'],
-  'lista-infra-real': ['trilha-rede', 'Rede e Infraestrutura', 'Na empresa'],
+  'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Os equipamentos da rede'],
+  'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Os equipamentos da empresa'],
+  'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Juntando tudo'],
+  'lista-infra-real': ['trilha-infra', 'Infraestrutura Corporativa', 'Na empresa'],
   'lista-cmd': ['trilha-comandos', 'Terminal e Linux', 'Prompt do Windows e laboratório'],
   'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux do zero'],
   'lista-rotina-seg': ['trilha-rotina', 'Rotina de TI e Impressoras', 'Chamados, impressoras e acesso remoto'],
@@ -1088,7 +1094,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys', 'lista-desk', 'lista-note', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
+  const ordem = ['lista-sys', 'lista-desk', 'lista-note', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-seguranca', 'lista-git', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula[data-auto]`); if (!el) return;

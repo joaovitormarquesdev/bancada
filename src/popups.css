@@ -11,7 +11,8 @@
 
 .pop-cx{
   position:relative;
-  width:min(460px, 100%);
+  /* 100vw e não 100%: num grid centralizado o 100% vira a largura do conteúdo e estoura no celular */
+  width:min(460px, calc(100vw - 40px));
   background:var(--branco);
   border:2px solid var(--tinta);
   border-radius:14px;

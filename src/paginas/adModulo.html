@@ -14,7 +14,7 @@
       <p>Imagine um prédio comercial com 150 funcionários. Se o síndico jogasse todas as chaves, crachás e contratos dentro de uma única gaveta gigante, achar qualquer coisa seria um sofrimento. No <strong>Active Directory (AD)</strong>, a ferramenta clássica chamada <strong>ADUC</strong> (<em>Active Directory Users and Computers</em>) resolve isso usando uma árvore organizada por <strong>Unidades Organizacionais (OUs)</strong>.</p>
       <p>No topo da árvore fica o nome do domínio (por exemplo, <code>empresa.local</code>). Logo abaixo, você cria OUs que espelham a estrutura real da empresa: <code>Financeiro</code>, <code>RH</code>, <code>Operação</code>, <code>TI</code>, ou até seções separadas para <code>Usuarios</code> e <code>Computadores</code>. Cada OU funciona como uma pasta de arquivo onde você guarda contas de usuários e contas de máquinas daquele setor.</p>
 
-      <figure data-il="adDominio"></figure>
+      <p>Se ainda não ficou clara a diferença entre conta local e conta do domínio, o desenho está na aula <a href="#sys-ad-pastas">Domínio Windows (AD) e Pastas de Rede</a>.</p>
 
       <h2>Para que servem as OUs de verdade?</h2>
       <p>Muita gente acha que OU serve só para deixar a tela bonita, mas ela tem dois poderes práticos gigantescos no dia a dia:</p>
@@ -40,7 +40,7 @@
         <li><strong>Negar (Deny) sempre vence:</strong> uma regra explícita de <code>Negar</code> passa por cima de qualquer permissão de <code>Liberar</code>, mesmo que o usuário tenha <code>Controle Total</code> por outro grupo.</li>
         <li><strong>Entre Share e NTFS, vence a mais restritiva:</strong> se o Compartilhamento estiver em <code>Leitura</code> e o NTFS em <code>Controle Total</code>, pela rede a pessoa só consegue ler.</li>
       </ol>
-      <figure data-il="smbNtfs"></figure>
+      <p>O desenho das duas trancas (Compartilhamento e NTFS) está na aula <a href="#sys-ad-pastas">Domínio Windows (AD) e Pastas de Rede</a>.</p>
       <p>Teste isso agora na prática no simulador abaixo: selecione diferentes usuários nas OUs, marque ou desmarque grupos e brinque com as duas trancas da pasta <code>\\SRV-ARQ01\Financeiro</code>.</p>
     </div>
 
@@ -117,6 +117,7 @@
     </div></section>
   </div>
 
+  <div class="txt"><div data-quiz="ad-gpo"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 

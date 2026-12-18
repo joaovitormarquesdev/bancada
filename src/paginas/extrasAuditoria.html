@@ -715,6 +715,8 @@ node_modules/
       <h2>Dois jeitos bem diferentes de entrar numa máquina</h2>
       <p>O <strong>acesso assistido</strong> (AnyDesk, RustDesk, TeamViewer) mostra a mesma tela que o usuário está vendo. Vocês dois enxergam o mouse andando, o que é ótimo para ensinar e resolver junto com a pessoa. A conexão passa por um servidor intermediário na internet, então funciona até com o usuário em casa, sem abrir porta nenhuma no roteador.</p>
       <p>O <strong>RDP</strong> (Área de Trabalho Remota do Windows, porta TCP 3389) abre uma <strong>sessão própria</strong>: quem estava na frente da máquina é deslogado ou vê a tela bloqueada. É o jeito padrão de administrar servidores Windows dentro da rede da empresa.</p>
+      <figure data-il="acessoRemoto"></figure>
+
       <table class="tabela">
         <thead><tr><th></th><th>Assistido (AnyDesk, RustDesk, TeamViewer)</th><th>RDP (mstsc)</th></tr></thead>
         <tbody>
@@ -793,6 +795,7 @@ node_modules/
         <li>Data de compra e fim da garantia.</li>
         <li>Histórico: trocas de peça, formatações e chamados ligados a ele.</li>
       </ul>
+      <figure data-il="inventarioPadrao"></figure>
       <h2>Inventário automático com o GLPI</h2>
       <p>Anotar tudo à mão numa planilha envelhece rápido. O <strong>GLPI</strong> tem um agente (GLPI Agent) que você instala em cada máquina. Ele envia sozinho para o servidor o processador, a memória, o disco, o número de série e os programas instalados. Quando um chamado chega, o técnico já vê no próprio chamado qual máquina é e o histórico dela.</p>
       <div class="destaque"><strong>Ligue o chamado ao equipamento</strong>Um notebook que aparece em 6 chamados de "desligando sozinho" em 3 meses está pedindo troca de bateria ou de ventoinha. Sem o vínculo no GLPI, cada técnico atende como se fosse a primeira vez.</div>
@@ -862,6 +865,7 @@ node_modules/
         <dt><code>free -h</code></dt><dd>Memória total, usada e livre, em GB legíveis.</dd>
         <dt><code>df -h</code></dt><dd>Espaço em cada disco. Disco em 100% é uma causa clássica de serviço que para de repente.</dd>
       </dl>
+      <figure data-il="linuxProcessos"></figure>
       <h2>Encerrar um processo travado</h2>
       <p>Achou o PID do programa travado? Peça para ele encerrar com educação primeiro:</p>
       <pre>kill 4821</pre>
@@ -872,6 +876,8 @@ node_modules/
     <section data-aba="Serviços com systemctl"><div class="txt">
       <h2>Serviço é um programa que roda sozinho em segundo plano</h2>
       <p>Servidor web (nginx), banco de dados, SSH e agendador de tarefas são <strong>serviços</strong>: ligam junto com o sistema e ficam rodando sem ninguém logado. Na maioria das distros atuais, quem cuida deles é o <strong>systemd</strong>, e você conversa com ele pelo comando <code>systemctl</code>.</p>
+      <figure data-il="linuxServicos"></figure>
+
       <table class="tabela">
         <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
         <tbody>
@@ -937,6 +943,8 @@ node_modules/
       <h2>Atualização é conserto de fechadura</h2>
       <p>Quando alguém descobre uma falha de segurança num programa, ela ganha um código público chamado <strong>CVE</strong> (por exemplo, <code>CVE-2024-12345</code>). O fabricante lança a correção, a <strong>atualização</strong> (ou <em>patch</em>). A partir desse dia, os atacantes sabem exatamente qual fechadura está quebrada em quem não atualizou.</p>
       <p>Ou seja: adiar atualização não é "evitar risco de quebrar algo". É deixar aberta uma porta que o mundo inteiro já sabe que existe.</p>
+      <figure data-il="patchCiclo"></figure>
+
       <h2>Como a empresa organiza isso</h2>
       <ul>
         <li>A Microsoft lança as correções de segurança todo mês, na <strong>segunda terça-feira</strong> (o famoso <em>Patch Tuesday</em>).</li>
@@ -950,6 +958,8 @@ node_modules/
       <h2>O porteiro e o vigia com câmeras</h2>
       <p>O <strong>antivírus tradicional</strong> funciona como um porteiro com uma lista de rostos procurados: compara cada arquivo com uma lista de vírus conhecidos (assinaturas). Funciona muito bem contra o que já é conhecido.</p>
       <p>O <strong>EDR</strong> (detecção e resposta no endpoint) é o vigia que assiste às câmeras: observa o <strong>comportamento</strong>. Um Word que abre o PowerShell, que baixa algo da internet, que começa a renomear centenas de arquivos por minuto: isso é suspeito mesmo que o arquivo seja novo e não esteja em lista nenhuma. O EDR consegue isolar a máquina da rede sozinho e mostra para a TI a linha do tempo do ataque.</p>
+      <figure data-il="edrBitlocker"></figure>
+
       <table class="tabela">
         <thead><tr><th></th><th>Antivírus comum</th><th>EDR corporativo</th></tr></thead>
         <tbody>
@@ -1020,6 +1030,7 @@ node_modules/
           <tr><td><code>4740</code></td><td>Segurança (no controlador de domínio)</td><td>Uma conta foi bloqueada. Mostra de qual máquina vieram as tentativas.</td></tr>
         </tbody>
       </table>
+      <figure data-il="eventosReinicio"></figure>
       <div class="destaque"><strong>Filtre, não role a tela</strong>Clique em "Filtrar Log Atual" e escolha só Crítico e Erro, ou digite o ID do evento. Rolar milhares de avisos inofensivos esconde o que importa.</div>
       <p>No Linux, o mesmo papel é feito pelo <code>journalctl</code>, visto na aula de <a href="#linux-servicos">Processos, Serviços e Logs no Linux</a>.</p>
     </div></section>
@@ -1032,6 +1043,7 @@ node_modules/
         <li>Em <strong>switches, nobreaks, impressoras e firewalls</strong>, que não aceitam agente, o Zabbix pergunta via <strong>SNMP</strong> (porta UDP 161): carga da bateria, portas caindo, toner acabando.</li>
         <li>Um simples <strong>ping</strong> a cada minuto já avisa quando um equipamento some da rede.</li>
       </ul>
+      <figure data-il="zabbixFluxo"></figure>
       <h2>Gatilho e alerta</h2>
       <p>Um <strong>gatilho</strong> é a regra: "disco C: acima de 85%", "nobreak em bateria", "serviço do banco parado". Quando o gatilho dispara, o Zabbix manda o <strong>alerta</strong> por e-mail, Telegram ou Teams. Para ver tudo bonito num painel na TV da sala da TI, muitas equipes ligam o Zabbix ao <strong>Grafana</strong>.</p>
       <div class="destaque"><strong>Alerta demais é igual a nenhum alerta</strong>Se o celular apita 200 vezes por dia, a equipe para de olhar e perde o único alerta grave. Comece com poucos gatilhos que exigem ação de verdade: disco, serviço parado, equipamento fora do ar e nobreak em bateria.</div>
@@ -1054,5 +1066,90 @@ node_modules/
   </div>
 
   <div class="txt"><div data-quiz="srv-monitoramento"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-fibra" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Fibra Óptica e Módulos SFP na Prática</h1>
+    <p class="lead">A internet chega por fibra na ONU da operadora, e os switches de andares diferentes quase sempre conversam por fibra. Você não precisa saber fundir fibra, mas precisa reconhecer o cabo, o conector e o módulo certos, e saber o que nunca fazer com eles.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que fibra e não cabo de rede"><div class="txt">
+      <h2>Luz no lugar de eletricidade</h2>
+      <p>O cabo de rede comum (UTP) leva os dados como sinais elétricos e tem um limite de <strong>100 metros</strong>. A fibra óptica leva os dados como <strong>pulsos de luz</strong> dentro de um fio de vidro mais fino que um fio de cabelo. Isso traz três vantagens:</p>
+      <ul>
+        <li><strong>Distância:</strong> de centenas de metros a dezenas de quilômetros, conforme o tipo.</li>
+        <li><strong>Sem interferência:</strong> motor de elevador, quadro de energia ou ar-condicionado no caminho não atrapalham.</li>
+        <li><strong>Sem eletricidade entre prédios:</strong> vidro não conduz corrente. Um raio que cai perto de um prédio não viaja pela fibra até o switch do outro.</li>
+      </ul>
+      <h2>Monomodo e multimodo</h2>
+      <table class="tabela">
+        <thead><tr><th></th><th>Monomodo (SM)</th><th>Multimodo (MM)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Cor da capa</strong></td><td>Amarela</td><td>Laranja (antiga) ou azul-piscina/aqua (OM3, OM4)</td></tr>
+          <tr><td><strong>Distância</strong></td><td>Quilômetros</td><td>Algumas centenas de metros</td></tr>
+          <tr><td><strong>Onde aparece</strong></td><td>Operadora, entre prédios, ONU</td><td>Dentro do prédio, entre andares e no rack</td></tr>
+        </tbody>
+      </table>
+      <div class="destaque"><strong>Não misture os dois</strong>Fibra monomodo com módulo multimodo (ou o contrário) até pode dar luz no começo, mas o link cai, perde pacotes ou nem sobe. O tipo da fibra, o do módulo e o do patch cord precisam ser iguais.</div>
+    </div></section>
+
+    <section data-aba="Conectores e módulos SFP"><div class="txt">
+      <h2>Os conectores que você vai encontrar</h2>
+      <figure data-il="fibraSfp"></figure>
+      <dl class="variacoes">
+        <dt>SC</dt><dd>Quadrado, de encaixe por pressão. É o que chega na ONU da operadora e nos DIOs (a caixa onde a fibra termina no rack).</dd>
+        <dt>LC</dt><dd>Pequeno, quase sempre em par (duplex): uma fibra transmite e a outra recebe. É o padrão dos módulos SFP.</dd>
+        <dt>Verde (APC) ou azul (UPC)</dt><dd>É o polimento da ponta. O verde (APC) tem a ponta inclinada, o azul (UPC) é reto. <strong>Nunca encaixe verde com azul:</strong> as pontas não se encostam direito, o sinal cai e a ponta pode riscar.</dd>
+      </dl>
+      <h2>O módulo SFP</h2>
+      <p>O switch não tem a parte óptica embutida: ele tem uma <strong>gaiola SFP</strong> vazia, onde você encaixa um módulo do tamanho de um pendrive. O módulo converte o sinal elétrico do switch em luz. Na etiqueta dele vem tudo o que importa:</p>
+      <dl class="variacoes">
+        <dt>SFP ou SFP+</dt><dd>SFP é de 1 Gb/s. SFP+ é de 10 Gb/s. A gaiola SFP+ costuma aceitar os dois, a SFP comum só aceita o de 1 Gb/s.</dd>
+        <dt>SX</dt><dd>Para multimodo, curta distância (ex.: 1000BASE-SX, cerca de 550 m).</dd>
+        <dt>LX / LR</dt><dd>Para monomodo, longa distância (ex.: 1000BASE-LX, cerca de 10 km).</dd>
+      </dl>
+      <div class="destaque"><strong>A pegadinha da marca</strong>Alguns switches só aceitam módulos da própria marca, ou de módulos "compatíveis" gravados para ela. Antes de comprar, confira a lista de compatibilidade do switch.</div>
+    </div></section>
+
+    <section data-aba="Cuidados e diagnóstico"><div class="txt">
+      <div class="seguranca"><strong>Nunca olhe dentro da fibra ou do módulo</strong>A luz usada é infravermelha: você não enxerga nada, mas o laser pode machucar o olho. Para ver se um lado tem luz, aponte a câmera do celular, que às vezes mostra o brilho, ou use um medidor óptico.</div>
+      <h2>Os cuidados que evitam 90% dos problemas</h2>
+      <ul>
+        <li><strong>Tampinha sempre:</strong> conector e porta sem uso ficam tampados. Poeira na ponta é a causa número um de link ruim.</li>
+        <li><strong>Limpe antes de encaixar:</strong> com uma caneta de limpeza própria para fibra, nunca com a camiseta ou com o dedo.</li>
+        <li><strong>Sem dobra fechada:</strong> a fibra aceita curvas suaves. Dobra em ângulo reto, abraçadeira apertada demais ou porta de rack prendendo o cabo fazem a luz escapar.</li>
+      </ul>
+      <h2>Link de fibra que não sobe: o roteiro</h2>
+      <ol>
+        <li>Os dois módulos são do mesmo tipo (SX com SX, LX com LX) e da mesma velocidade?</li>
+        <li>A fibra é do tipo certo para os módulos (monomodo ou multimodo)?</li>
+        <li><strong>Inverta o par</strong> no conector LC de uma das pontas. O transmissor de um lado precisa chegar no receptor do outro, e trocar os dois é o conserto mais comum.</li>
+        <li>Limpe as pontas e teste com outro patch cord.</li>
+        <li>Em switches gerenciáveis, veja a <strong>potência recebida</strong> do módulo (em dBm) na página da porta. Muito baixa indica sujeira, dobra ou fibra quebrada no caminho.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Posso emendar uma fibra quebrada com fita, como faço com cabo de rede?</summary>
+        <p>Não. Fibra se emenda com uma máquina de fusão, que alinha e derrete as duas pontas de vidro. Esse serviço é de técnico especializado. O seu papel é identificar o trecho com problema e chamar quem tem a máquina.</p>
+      </details>
+      <details>
+        <summary>A fibra da operadora chega numa caixinha na parede. Posso mexer?</summary>
+        <p>Não mexa. A caixa e o cabo até a ONU são da operadora. Se o LED de sinal (LOS ou PON) da ONU estiver vermelho ou piscando, abra chamado com eles.</p>
+      </details>
+      <details>
+        <summary>Existe módulo SFP para cabo de rede comum?</summary>
+        <p>Existe: o SFP RJ45 (ou 1000BASE-T). Ele permite usar uma gaiola SFP com cabo de cobre quando a distância é curta, até 100 m como qualquer cabo de rede.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="infra-fibra"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

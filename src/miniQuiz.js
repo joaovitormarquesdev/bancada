@@ -427,6 +427,314 @@ const QUIZZES = {
       explicacao: 'O monitoramento confere o disco a cada minuto e só chama a equipe quando passa do limite, dando tempo de agir antes de virar incidente.',
     },
   ],
+  'infra-fibra': [
+    {
+      pergunta: 'Você ligou dois switches por fibra, os módulos são iguais, mas o link não sobe. Qual é o primeiro conserto a tentar?',
+      opcoes: [
+        'Inverter o par no conector LC de uma das pontas, para o transmissor chegar no receptor do outro lado.',
+        'Olhar dentro do módulo para ver se a luz está saindo.',
+        'Trocar a fibra por um cabo de rede comum de 300 metros.',
+      ],
+      correta: 0,
+      explicacao: 'Par invertido é a causa mais comum de link de fibra que não sobe. E nunca olhe dentro da fibra: a luz é infravermelha e pode machucar o olho.',
+    },
+    {
+      pergunta: 'A fibra que liga dois prédios a 2 km de distância tem capa amarela. Que módulo SFP combina com ela?',
+      opcoes: [
+        'Um módulo SX, de multimodo.',
+        'Um módulo LX ou LR, de monomodo.',
+        'Qualquer módulo, a cor da capa não importa.',
+      ],
+      correta: 1,
+      explicacao: 'Capa amarela é fibra monomodo, feita para longas distâncias. Ela combina com módulos LX/LR. O SX é para multimodo, de curta distância.',
+    },
+  ],
+  'sys-ad-pastas': [
+    {
+      pergunta: 'Na pasta do Financeiro, o Compartilhamento dá Leitura ao grupo e o NTFS dá Modificar. O que a pessoa consegue fazer pela rede?',
+      opcoes: [
+        'Modificar, porque o NTFS manda mais.',
+        'Apenas ler, porque pela rede vence a permissão mais restritiva das duas.',
+        'Nada, porque as duas permissões estão diferentes.',
+      ],
+      correta: 1,
+      explicacao: 'Pela rede o Windows confere as duas trancas e vale a mais restritiva. Por isso muitas empresas deixam o Compartilhamento mais aberto e controlam tudo pelo NTFS.',
+    },
+    {
+      pergunta: 'Qual é a principal vantagem de colocar os PCs da empresa num domínio (Active Directory) em vez de usar contas locais?',
+      opcoes: [
+        'O PC fica mais rápido.',
+        'As contas e regras ficam centralizadas no servidor: a pessoa entra com o mesmo login em qualquer PC e a TI gerencia tudo de um lugar só.',
+        'Não é mais preciso ter senha.',
+      ],
+      correta: 1,
+      explicacao: 'Com domínio, a conta existe uma vez só no servidor. Criar, bloquear ou trocar a senha de alguém vale para todos os PCs ao mesmo tempo.',
+    },
+  ],
+  'ad-gpo': [
+    {
+      pergunta: 'A Carla entrou no Financeiro e precisa acessar 12 pastas do setor. Qual é o jeito profissional de dar o acesso?',
+      opcoes: [
+        'Adicionar carla.mendes em cada uma das 12 pastas.',
+        'Colocar a Carla no grupo GRP_Financeiro, que já tem permissão nas pastas.',
+        'Dar a ela permissão de Administrador do Domínio.',
+      ],
+      correta: 1,
+      explicacao: 'Permissão vai para o grupo, nunca para a pessoa. Quando alguém entra ou sai do setor, basta mexer no grupo, e todas as pastas acompanham.',
+    },
+    {
+      pergunta: 'Você acabou de criar uma GPO e quer testar agora no PC do usuário, sem esperar nem reiniciar. Qual comando usar?',
+      opcoes: [
+        'gpupdate /force',
+        'ipconfig /renew',
+        'sfc /scannow',
+      ],
+      correta: 0,
+      explicacao: 'O gpupdate /force puxa as políticas na hora. Depois, o gpresult /r mostra quais GPOs foram realmente aplicadas.',
+    },
+  ],
+  'desk-4': [
+    {
+      pergunta: 'O PC tem placa de vídeo dedicada, liga, mas o monitor diz "sem sinal". O cabo está na saída de vídeo da placa-mãe. O que fazer primeiro?',
+      opcoes: [
+        'Trocar a fonte.',
+        'Passar o cabo para a saída da placa de vídeo, nas saídas de baixo do gabinete.',
+        'Reinstalar o Windows.',
+      ],
+      correta: 1,
+      explicacao: 'Com placa de vídeo instalada, as saídas da placa-mãe ficam desativadas na maioria dos casos. É o teste mais barato e resolve muitos chamados.',
+    },
+    {
+      pergunta: 'Qual é a causa mais comum de tela preta com as ventoinhas girando?',
+      opcoes: [
+        'Memória RAM mal encaixada ou com contatos sujos.',
+        'Monitor queimado.',
+        'Vírus no Windows.',
+      ],
+      correta: 0,
+      explicacao: 'Tire os pentes, limpe os contatos com borracha branca e encaixe até as travas fecharem. Depois teste um pente por vez.',
+    },
+  ],
+  'desk-6': [
+    {
+      pergunta: 'O PC diz que não há sistema. Você entra na BIOS e o SSD não aparece na lista. Por onde seguir?',
+      opcoes: [
+        'Reinstalar o Windows pelo pendrive.',
+        'Tratar como problema físico: trocar o cabo SATA, a porta e conferir a energia do disco.',
+        'Limpar a CMOS e mudar o modo para Legacy.',
+      ],
+      correta: 1,
+      explicacao: 'Se a BIOS não enxerga o disco, o Windows não tem como iniciar. O problema é cabo, porta, energia ou o próprio SSD.',
+    },
+    {
+      pergunta: 'O SSD aparece na BIOS, mas o PC diz que não há sistema. O disco é GPT. O que conferir?',
+      opcoes: [
+        'Se a placa está em modo UEFI, porque disco GPT precisa de UEFI.',
+        'Se a pasta térmica está seca.',
+        'Se o monitor está na entrada HDMI.',
+      ],
+      correta: 0,
+      explicacao: 'Disco GPT precisa da placa em UEFI, e MBR precisa de Legacy. A combinação errada faz o PC procurar o sistema e não achar.',
+    },
+  ],
+  'desk-7': [
+    {
+      pergunta: 'Um PC dá tela azul em momentos aleatórios, cada vez com um código diferente. Para onde isso aponta?',
+      opcoes: [
+        'Para um driver específico.',
+        'Para peça: memória, disco ou temperatura.',
+        'Para o papel de parede.',
+      ],
+      correta: 1,
+      explicacao: 'Códigos diferentes em horas aleatórias apontam para peça. Tela azul que acontece sempre na mesma ação aponta para driver.',
+    },
+    {
+      pergunta: 'O PC reinicia rápido demais e você não consegue ler o código da tela azul. O que fazer?',
+      opcoes: [
+        'Desativar a reinicialização automática nas configurações avançadas do sistema.',
+        'Trocar o monitor por um maior.',
+        'Desligar o PC da tomada durante o boot.',
+      ],
+      correta: 0,
+      explicacao: 'Sem a reinicialização automática, a tela azul fica parada para você anotar ou fotografar o código de parada.',
+    },
+  ],
+  'desk-8': [
+    {
+      pergunta: 'O PC apaga sozinho sempre que a pessoa abre um jogo pesado. Qual é o principal suspeito?',
+      opcoes: [
+        'O teclado.',
+        'A fonte que não aguenta a carga, ou o processador esquentando demais.',
+        'O antivírus.',
+      ],
+      correta: 1,
+      explicacao: 'Desligamento sob carga aponta para fonte fraca ou superaquecimento. Meça os 12 V com o PC em uso e confira a temperatura.',
+    },
+    {
+      pergunta: 'Medindo os 12 V da fonte com o PC em uso, você lê 11,1 V. O que isso indica?',
+      opcoes: [
+        'Está normal, qualquer valor perto de 12 V serve.',
+        'Fonte fraca: abaixo de 11,40 V sob carga já está fora da norma.',
+        'Que o multímetro está na escala errada.',
+      ],
+      correta: 1,
+      explicacao: 'A norma aceita uma pequena variação nos 12 V. Abaixo de 11,40 V com carga, a fonte já não está entregando o que deveria.',
+    },
+  ],
+  'aula-1': [
+    {
+      pergunta: 'Na comparação com a caixa d\'água, o que representa a tensão?',
+      opcoes: [
+        'A quantidade de água que passa pelo cano por segundo.',
+        'A altura da caixa, a força que empurra a água.',
+        'O trecho estreito do cano.',
+      ],
+      correta: 1,
+      explicacao: 'A altura é a tensão (força que empurra), a quantidade de água é a corrente e o aperto no cano é a resistência.',
+    },
+    {
+      pergunta: 'Um fio se solta no meio de um circuito simples. O que acontece com a corrente?',
+      opcoes: [
+        'Para no circuito todo.',
+        'Continua só antes do ponto solto.',
+        'Aumenta para compensar.',
+      ],
+      correta: 0,
+      explicacao: 'A corrente só existe com o caminho fechado, de um polo ao outro. Abriu em qualquer ponto, para tudo.',
+    },
+  ],
+  'aula-2': [
+    {
+      pergunta: 'Bateria de 9 V e resistor de 1 kΩ. Qual é a corrente?',
+      opcoes: [
+        '9 A',
+        '9 mA',
+        '0,9 mA',
+      ],
+      correta: 1,
+      explicacao: 'I = V ÷ R = 9 ÷ 1000 = 0,009 A, que são 9 mA. Sempre converta 1 kΩ em 1000 Ω antes da conta.',
+    },
+    {
+      pergunta: 'Você quer descobrir qual resistor usar. Qual fórmula da Lei de Ohm serve para isso?',
+      opcoes: [
+        'R = V ÷ I',
+        'V = R ÷ I',
+        'I = R × V',
+      ],
+      correta: 0,
+      explicacao: 'Para achar a resistência, divida a tensão pela corrente que você quer. No triângulo, tampe o R e leia V sobre I.',
+    },
+  ],
+  'aula-3': [
+    {
+      pergunta: 'Qual perna do LED vai no positivo?',
+      opcoes: [
+        'A mais curta, do lado chanfrado.',
+        'A mais comprida, o ânodo.',
+        'Tanto faz, o LED não tem lado.',
+      ],
+      correta: 1,
+      explicacao: 'A perna comprida é o ânodo e vai no positivo. Ao contrário, o LED só não acende. Direto na bateria, sem resistor, ele queima.',
+    },
+    {
+      pergunta: 'USB de 5 V, LED vermelho (cerca de 2 V) e 15 mA. A conta dá 200 Ω, que não existe na loja. Qual resistor usar?',
+      opcoes: [
+        '180 Ω, o próximo abaixo.',
+        '220 Ω, o próximo valor comercial acima.',
+        'Nenhum, ligue o LED direto.',
+      ],
+      correta: 1,
+      explicacao: 'Arredonde sempre para cima: a corrente fica um pouco menor, o que é seguro. Para baixo, o LED recebe corrente demais.',
+    },
+  ],
+  'aula-4': [
+    {
+      pergunta: 'Dois resistores de 1 kΩ ligados em paralelo dão quanto?',
+      opcoes: [
+        '2 kΩ',
+        '1 kΩ',
+        '500 Ω',
+      ],
+      correta: 2,
+      explicacao: 'Em paralelo, dois resistores iguais dão a metade de um: 500 Ω. Em série, eles somariam 2 kΩ.',
+    },
+    {
+      pergunta: 'Por que cada aparelho da sua casa recebe a tensão completa da tomada?',
+      opcoes: [
+        'Porque as tomadas estão ligadas em paralelo.',
+        'Porque as tomadas estão ligadas em série.',
+        'Porque cada aparelho tem a própria fonte de energia.',
+      ],
+      correta: 0,
+      explicacao: 'Em paralelo, todos ficam ligados nos mesmos dois pontos e recebem a tensão inteira. A fonte do PC alimenta as peças do mesmo jeito.',
+    },
+  ],
+  'aula-5': [
+    {
+      pergunta: 'Na escala de 20 V, o visor do multímetro mostra só um "1" do lado esquerdo. O que isso quer dizer?',
+      opcoes: [
+        'Que a tensão é de 1 V.',
+        'Que a medida passou do limite da escala: gire para uma escala maior.',
+        'Que o multímetro está sem bateria.',
+      ],
+      correta: 1,
+      explicacao: 'O "1" sozinho é o aviso de que o valor não cabe na escala. Um sinal de menos, por outro lado, só indica pontas invertidas.',
+    },
+    {
+      pergunta: 'Onde fica a ponta preta do multímetro?',
+      opcoes: [
+        'Sempre no borne COM.',
+        'No 10A para medir tensão.',
+        'No VΩmA, junto com a vermelha.',
+      ],
+      correta: 0,
+      explicacao: 'A preta fica sempre no COM. A vermelha fica no VΩmA para quase tudo e só vai para o 10A ao medir corrente alta.',
+    },
+  ],
+  'desk-montagem': [
+    {
+      pergunta: 'A placa-mãe tem 4 slots de memória e você vai instalar 2 pentes. Onde eles vão, segundo quase todo fabricante?',
+      opcoes: [
+        'Nos dois primeiros slots, colados lado a lado.',
+        'Nos slots A2 e B2, o segundo e o quarto contando a partir do processador.',
+        'Em qualquer slot, não faz diferença.',
+      ],
+      correta: 1,
+      explicacao: 'A2 e B2 ativam o Dual-Channel. Pentes colados lado a lado podem ficar no mesmo canal e perder desempenho.',
+    },
+    {
+      pergunta: 'Sobrou um espaçador (standoff) do gabinete bem embaixo de uma área da placa sem furo. O que fazer?',
+      opcoes: [
+        'Deixar, ele ajuda a segurar a placa.',
+        'Retirar antes de instalar a placa, porque ele pode encostar na solda e causar curto.',
+        'Colocar fita isolante em cima.',
+      ],
+      correta: 1,
+      explicacao: 'Cada espaçador precisa coincidir com um furo da placa. Um espaçador sobrando encosta nas soldas de baixo e pode causar curto.',
+    },
+  ],
+  'sys-1': [
+    {
+      pergunta: 'Qual é a vantagem do Ventoy sobre gravar o pendrive com o Rufus?',
+      opcoes: [
+        'Você instala o Ventoy uma vez e depois só copia vários arquivos ISO para o pendrive.',
+        'O Ventoy deixa a instalação do Windows mais rápida.',
+        'O Ventoy dispensa o modo UEFI.',
+      ],
+      correta: 0,
+      explicacao: 'Com o Ventoy, um pendrive guarda Windows, Linux e ferramentas de diagnóstico juntos, e aparece um menu para escolher no boot.',
+    },
+    {
+      pergunta: 'Num notebook Intel novo, a instalação do Windows não mostra nenhum SSD. Qual é a causa mais comum?',
+      opcoes: [
+        'SSD queimado de fábrica.',
+        'O Intel VMD ligado, que exige o driver Intel RST na hora da instalação (ou desativar o VMD na BIOS).',
+        'Pendrive gravado em FAT32.',
+      ],
+      correta: 1,
+      explicacao: 'Com o VMD ativo, o instalador só enxerga o SSD depois de carregar o driver IRST. A outra saída é desativar o VMD na BIOS.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

@@ -57,7 +57,7 @@ const RECOMENDACOES_FOCO = {
   },
   'Redes e Infra': {
     rota: '#trilha-rede',
-    cta: 'Ir para Rede e Infraestrutura →',
+    cta: 'Ir para Redes: Fundamentos e Cabeamento →',
     resumo: 'Foque primeiro em IP, DHCP, DNS, cabos e switch na prática para diagnosticar quedas de rede sem chutar.',
   },
   'Linux e Terminal': {

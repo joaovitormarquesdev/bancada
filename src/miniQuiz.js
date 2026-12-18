@@ -2,6 +2,224 @@ import './miniQuiz.css';
 import { evento } from './analytics.js';
 
 const QUIZZES = {
+  'infra-nat': [
+    {
+      pergunta: 'O DVR foi instalado na loja e as câmeras abrem no Wi-Fi de lá, mas não no celular do dono, no 4G. Qual é a causa mais provável?',
+      opcoes: [
+        'O NAT do roteador descarta conexões que começam de fora, porque não existe regra de redirecionamento para o DVR.',
+        'O celular do dono está com o DNS errado.',
+        'O DVR só funciona com cabo de rede.',
+      ],
+      correta: 0,
+      explicacao: 'De fora, o roteador só deixa entrar o que tiver uma regra de redirecionamento de porta (ou o DVR usar a nuvem do fabricante). Sem isso, o pacote é descartado.',
+    },
+    {
+      pergunta: 'A regra de redirecionamento está certa, mas de fora não abre. No painel do roteador, a WAN mostra 100.72.18.4. O que isso indica?',
+      opcoes: [
+        'Que o roteador está com IP fixo.',
+        'Que a operadora usa CGNAT: o IP da WAN não é público e o pacote de fora não chega no roteador.',
+        'Que a regra precisa usar UDP.',
+      ],
+      correta: 1,
+      explicacao: 'A faixa 100.64.0.0 a 100.127.255.255 é do CGNAT. A saída é pedir IP público à operadora, usar a nuvem do fabricante ou uma VPN iniciada de dentro.',
+    },
+    {
+      pergunta: 'Um colega quer redirecionar a porta 3389 para trabalhar no servidor de casa. Qual é a resposta certa?',
+      opcoes: [
+        'Pode, desde que use uma porta externa diferente, como 33890.',
+        'Pode, porque a senha do Windows já protege.',
+        'Não: a Área de Trabalho Remota não deve ficar aberta para a internet. O acesso de fora deve ser por VPN.',
+      ],
+      correta: 2,
+      explicacao: 'Robôs varrem a internet atrás de RDP aberto e testam senhas o dia todo, inclusive em portas trocadas. Use VPN.',
+    },
+  ],
+  'infra-3': [
+    {
+      pergunta: 'A luz da porta do switch não acende com o cabo do computador ligado, mas acende quando você troca de porta. O que isso sugere?',
+      opcoes: [
+        'Que o DHCP está fora do ar.',
+        'Que aquela porta do switch está com defeito ou desativada.',
+        'Que o cabo está ótimo e o problema é o Windows.',
+      ],
+      correta: 1,
+      explicacao: 'A luz da porta indica link físico. Se em outra porta acende com o mesmo cabo, o problema está na porta original.',
+    },
+    {
+      pergunta: 'Alguém ligou as duas pontas de um mesmo cabo em duas portas do mesmo switch simples. O que costuma acontecer?',
+      opcoes: [
+        'Um loop: as luzes piscam sem parar e a rede inteira fica lenta ou cai.',
+        'A velocidade da rede dobra.',
+        'Nada, o switch ignora o cabo.',
+      ],
+      correta: 0,
+      explicacao: 'Sem proteção contra loop, os pacotes ficam girando e a rede inteira para. Switches gerenciáveis detectam e bloqueiam a porta.',
+    },
+    {
+      pergunta: 'Você vai ligar access points e câmeras no switch sem levar tomada até eles. O que o switch precisa ter?',
+      opcoes: ['Portas de fibra.', 'PoE, que manda energia pelo próprio cabo de rede.', 'Wi-Fi embutido.'],
+      correta: 1,
+      explicacao: 'Com PoE, o mesmo cabo leva dados e energia. Confira se o total de watts do switch aguenta todos os aparelhos.',
+    },
+  ],
+  'infra-roteador': [
+    {
+      pergunta: 'Como descobrir o endereço para abrir a página de configuração do roteador?',
+      opcoes: ['É sempre 127.0.0.1.', 'É o gateway padrão que aparece no ipconfig.', 'É o DNS 8.8.8.8.'],
+      correta: 1,
+      explicacao: 'O gateway padrão é o próprio roteador. Os mais comuns são 192.168.0.1 e 192.168.1.1.',
+    },
+    {
+      pergunta: 'A impressora some da rede de tempos em tempos porque muda de IP. Qual é a solução certa no roteador?',
+      opcoes: ['Reiniciar o roteador toda semana.', 'Criar uma reserva de DHCP amarrando o MAC da impressora a um IP.', 'Desligar o DHCP.'],
+      correta: 1,
+      explicacao: 'A reserva faz o DHCP entregar sempre o mesmo IP para aquele MAC, e os computadores param de perder a impressora.',
+    },
+    {
+      pergunta: 'A empresa colocou um roteador próprio atrás da ONU da operadora, que também roteia. O que é recomendado?',
+      opcoes: ['Deixar assim: dois roteadores dão mais segurança.', 'Colocar a ONU em modo bridge, para não ter dois NATs seguidos.', 'Desligar o Wi-Fi do roteador.'],
+      correta: 1,
+      explicacao: 'Dois roteadores em sequência criam duplo NAT, que atrapalha câmeras, VPN e redirecionamento de portas.',
+    },
+  ],
+  'infra-4': [
+    {
+      pergunta: 'O ping no roteador (192.168.0.1) responde, mas o ping 8.8.8.8 falha. Onde está o problema?',
+      opcoes: ['No cabo do computador.', 'Na saída para a internet: roteador, ONU ou operadora.', 'No DNS.'],
+      correta: 1,
+      explicacao: 'A rede local está funcionando, porque o roteador responde. O que falhou foi o caminho do roteador para fora.',
+    },
+    {
+      pergunta: 'No ipconfig, a placa de rede aparece como "Mídia desconectada". Qual é o primeiro passo?',
+      opcoes: ['Trocar o DNS.', 'Conferir o cabo, a tomada e a luz da porta.', 'Rodar o tracert.'],
+      correta: 1,
+      explicacao: 'Mídia desconectada significa que não há link físico. O problema é no cabo, na tomada ou na porta do switch.',
+    },
+    {
+      pergunta: 'Para que serve o tracert?',
+      opcoes: ['Para mostrar por quais roteadores o pacote passa e em que ponto o caminho para.', 'Para trocar o IP do computador.', 'Para limpar o cache de DNS.'],
+      correta: 0,
+      explicacao: 'O tracert lista cada salto até o destino. O último que responde indica onde o caminho está interrompido.',
+    },
+  ],
+  'infra-ap': [
+    {
+      pergunta: 'Qual faixa de Wi-Fi alcança mais longe e atravessa melhor as paredes?',
+      opcoes: ['5 GHz.', '2,4 GHz.', 'As duas alcançam igual.'],
+      correta: 1,
+      explicacao: 'A 2,4 GHz vai mais longe e atravessa melhor as paredes. A 5 GHz é mais rápida, mas cobre uma área menor.',
+    },
+    {
+      pergunta: 'Por que o access point no teto não precisa de tomada?',
+      opcoes: ['Porque ele tem bateria.', 'Porque recebe energia pelo próprio cabo de rede (PoE).', 'Porque puxa energia da luminária.'],
+      correta: 1,
+      explicacao: 'O switch ou um injetor PoE manda energia e dados pelo mesmo cabo.',
+    },
+    {
+      pergunta: 'Dois APs vizinhos usam o mesmo canal de 2,4 GHz. O que acontece?',
+      opcoes: ['Eles se ajudam e o sinal fica mais forte.', 'Eles disputam o mesmo canal e a rede fica lenta.', 'Nada, o canal não importa.'],
+      correta: 1,
+      explicacao: 'Em 2,4 GHz, use os canais 1, 6 e 11, que não se sobrepõem, alternando entre APs vizinhos.',
+    },
+  ],
+  'infra-2': [
+    {
+      pergunta: 'Para que serve a placa SNMP num nobreak de rack?',
+      opcoes: ['Para carregar a bateria mais rápido.', 'Para o nobreak ganhar IP e mandar alertas e comandos de desligamento pela rede.', 'Para aumentar a autonomia.'],
+      correta: 1,
+      explicacao: 'Com a placa SNMP, o Zabbix ou o software do fabricante sabe quando o nobreak entrou em bateria e pode desligar os servidores com segurança.',
+    },
+    {
+      pergunta: 'Na hora de escolher o nobreak, por que não basta olhar o número em VA?',
+      opcoes: ['Porque VA é só a marca.', 'Porque a potência real que ele entrega (W) é menor que o VA, de acordo com o fator de potência.', 'Porque VA mede a bateria.'],
+      correta: 1,
+      explicacao: 'W = VA x fator de potência. Um nobreak de 1.200 VA com fator 0,6 entrega só 720 W.',
+    },
+  ],
+  'infra-5': [
+    {
+      pergunta: 'O que significa "U" na medida de um rack?',
+      opcoes: ['A largura do rack.', 'A unidade de altura: cada U tem 1,75 polegada (cerca de 4,45 cm).', 'O número de portas do switch.'],
+      correta: 1,
+      explicacao: 'Equipamentos de rack são medidos em U de altura. Um switch comum ocupa 1U, um servidor costuma ocupar 1U ou 2U.',
+    },
+    {
+      pergunta: 'O servidor travou de madrugada e o técnico está em casa. O que permite ligar e ver a tela dele pela rede?',
+      opcoes: ['A placa de gerência do servidor, como iDRAC (Dell) ou iLO (HPE).', 'O Wi-Fi do servidor.', 'O nobreak.'],
+      correta: 0,
+      explicacao: 'A placa de gerência funciona mesmo com o sistema travado e deixa ligar, desligar e ver a tela remotamente.',
+    },
+  ],
+  'infra-vlan': [
+    {
+      pergunta: 'Um computador comum está ligado numa porta configurada como trunk. O que acontece?',
+      opcoes: ['Ele recebe todas as VLANs e fica mais rápido.', 'Ele perde a rede, porque não entende as etiquetas das VLANs.', 'Nada muda.'],
+      correta: 1,
+      explicacao: 'Computadores, impressoras e câmeras comuns usam porta access. Trunk é para ligar switches, APs e o firewall.',
+    },
+    {
+      pergunta: 'Por que o access point que transmite a rede da empresa e a de visitantes fica numa porta trunk?',
+      opcoes: ['Porque ele precisa receber as duas VLANs pelo mesmo cabo.', 'Porque o trunk dá mais energia.', 'Porque o AP não aceita porta access.'],
+      correta: 0,
+      explicacao: 'Cada rede Wi-Fi vai numa VLAN diferente. Pelo trunk, as duas chegam no AP pelo mesmo cabo, cada uma com sua etiqueta.',
+    },
+  ],
+  'infra-controladora': [
+    {
+      pergunta: 'O escritório tem oito APs e é preciso trocar a senha do Wi-Fi de visitantes. Qual é a vantagem da controladora?',
+      opcoes: ['Muda a senha uma vez e ela vale em todos os APs.', 'Deixa o Wi-Fi sem senha.', 'Aumenta a velocidade da internet.'],
+      correta: 0,
+      explicacao: 'A controladora aplica a mesma configuração em todos os APs adotados, sem entrar em um por um.',
+    },
+    {
+      pergunta: 'A rede de visitantes deve ter isolamento ligado. Por quê?',
+      opcoes: ['Para os visitantes navegarem mais rápido.', 'Para os aparelhos de visitantes não enxergarem uns aos outros nem a rede interna.', 'Para economizar energia do AP.'],
+      correta: 1,
+      explicacao: 'Com isolamento, um celular com vírus na rede de visitantes não alcança os outros aparelhos.',
+    },
+  ],
+  'infra-patch': [
+    {
+      pergunta: 'Para que serve a certificação do cabeamento depois da instalação?',
+      opcoes: ['Para provar com um aparelho que cada ponto aguenta a categoria prometida.', 'Para registrar a marca do cabo.', 'Para aumentar a velocidade.'],
+      correta: 0,
+      explicacao: 'O certificador mede cada ponto e gera um relatório. É a garantia de que a instalação foi bem-feita.',
+    },
+    {
+      pergunta: 'Qual é a forma mais rápida de achar no rack o cabo de uma tomada sem etiqueta?',
+      opcoes: ['Puxar cabo por cabo até cair a rede de alguém.', 'Ligar um gerador de tom na tomada e passar a sonda no rack até apitar.', 'Trocar o switch.'],
+      correta: 1,
+      explicacao: 'O gerador de tom e a sonda acham o cabo sem derrubar ninguém. Depois, etiquete as duas pontas.',
+    },
+  ],
+  'infra-6': [
+    {
+      pergunta: 'O cabo foi crimpado e funciona às vezes, às vezes não. O que é mais provável?',
+      opcoes: ['Algum fio não chegou até o fim do conector ou ficou mal apertado.', 'O cabo é comprido demais.', 'O Windows precisa de atualização.'],
+      correta: 0,
+      explicacao: 'Fio curto ou crimpagem fraca causam mau contato. Passe no testador e refaça o conector se algum fio falhar.',
+    },
+    {
+      pergunta: 'Por que usar o testador antes de entregar o cabo?',
+      opcoes: ['Para conferir se os oito fios chegam em ordem nas duas pontas.', 'Para medir a velocidade da internet.', 'Para descobrir o IP do computador.'],
+      correta: 0,
+      explicacao: 'O testador acende os fios em sequência nas duas pontas e mostra fio rompido, trocado ou em curto.',
+    },
+  ],
+  'infra-planejar': [
+    {
+      pergunta: 'O escritório tem 20 aparelhos com cabo. Por que passar mais pontos do que isso?',
+      opcoes: ['Porque passar cabo depois custa muito mais do que passar a mais agora.', 'Porque o switch exige.', 'Porque o cabo perde sinal.'],
+      correta: 0,
+      explicacao: 'A regra é contar os aparelhos e somar uns 20% de reserva para crescimento e trocas de lugar.',
+    },
+    {
+      pergunta: 'Qual é a distância máxima do cabo fixo, do patch panel até a tomada?',
+      opcoes: ['30 metros.', '90 metros.', '500 metros.'],
+      correta: 1,
+      explicacao: 'São 90 metros de cabo fixo, mais os patch cords das duas pontas, até 100 metros no total. Acima disso, use fibra ou outro switch.',
+    },
+  ],
   'infra-enderecos': [
     {
       pergunta: 'Um PC ficou sem internet e no ipconfig apareceu o IP 169.254.42.18. O que isso indica na hora?',

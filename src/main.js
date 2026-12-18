@@ -14,6 +14,7 @@ import { montarHelpDecoder } from './helpDecoder.js';
 import { montarLinuxQuiz } from './linuxQuiz.js';
 import { montarCrimparSim } from './crimparSim.js';
 import { montarControladora } from './controladoraUI.js';
+import { montarNatSim } from './natSim.js';
 import { montarBiosSim, montarChecklistPos } from './biosSim.js';
 import { montarAdSim } from './adSim.js';
 import { montarPratica } from './praticaUI.js';
@@ -91,6 +92,7 @@ const MODULOS = {
   ],
   'lista-infra-corp': [
     ['infra-firewall', 'Firewall', 'Regras em ordem, firewall no PC e no rack, VLANs, failover, VPN, NAT e as portas mais comuns da rede.'],
+    ['infra-nat', 'Portas, NAT e redirecionamento', 'Como vários aparelhos saem por um IP só, abrir porta para câmera ou DVR com segurança, CGNAT e duplo NAT, com painel simulado.'],
     ['infra-ap', 'Access point', 'Wi-Fi em 3D: cobertura de 2,4 e 5 GHz, canais, PoE, roaming e controladora.'],
     ['infra-2', 'Nobreak', 'Tipos, nobreak de rack até 10 kVA, placa SNMP, VA, W e fator de potência, com calculadora.'],
     ['infra-5', 'Rack, servidor e sala técnica', 'Monte seu próprio rack 19" em 3D, unidades em U, etiquetadora, servidor e sala técnica.'],
@@ -197,6 +199,7 @@ const META_AULAS = {
   'infra-1': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
   'infra-6': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
   'infra-fibra': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-nat': { tempo: '~10 min', tipo: 'Simulador', classe: 'sim' },
   'infra-4': { tempo: '~6 min' },
   'infra-vlan': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
   'infra-planejar': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
@@ -1050,6 +1053,26 @@ montarNobreak();
 montarVlan();
 montarPlanejar();
 montarControladora();
+montarNatSim();
+// missões práticas: cada passo vira uma caixinha marcável, salva neste navegador
+{
+  const CHAVE = 'bancada-missoes';
+  let feitas = {};
+  try { feitas = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { /* sem armazenamento: só não salva */ }
+  $$('.missao-lista').forEach((ol) => {
+    const id = ol.dataset.missao;
+    [...ol.children].forEach((li, i) => {
+      li.innerHTML = `<label><input type="checkbox"${(feitas[id] || []).includes(i) ? ' checked' : ''}><span>${li.innerHTML}</span></label>`;
+      li.querySelector('input').addEventListener('change', (e) => {
+        const s = new Set(feitas[id] || []);
+        if (e.target.checked) s.add(i); else s.delete(i);
+        feitas[id] = [...s];
+        try { localStorage.setItem(CHAVE, JSON.stringify(feitas)); } catch { /* idem */ }
+        if (s.size === ol.children.length) evento('Missão', { aula: id });
+      });
+    });
+  });
+}
 montarBiosSim();
 montarChecklistPos();
 montarAdSim();

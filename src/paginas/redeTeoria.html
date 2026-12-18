@@ -161,6 +161,26 @@
     </div></section>
   </div>
 
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Quase todo chamado de "sem internet" começa com alguém do suporte pedindo: "abre o prompt e digita ipconfig". Saber ler aquela tela resolve metade dos casos antes de levantar da cadeira.</p>
+      <ul class="ferramentas">
+        <li><b>ipconfig /all</b>: mostra IP, máscara, gateway, DNS, servidor DHCP e até quando vence o empréstimo do endereço.</li>
+        <li><b>Advanced IP Scanner</b>: programa gratuito que varre a rede e lista quem está usando cada IP, com nome e fabricante.</li>
+        <li><b>Console DHCP do Windows Server</b>: em empresa com domínio, é lá que ficam as faixas, os empréstimos e as reservas.</li>
+        <li><b>Planilha ou phpIPAM</b>: o controle de quais IPs fixos já foram usados, para não dar conflito com a impressora nova.</li>
+      </ul>
+    </aside>
+    <aside class="missao"><strong>Missão prática: leia a sua própria rede</strong>
+      <ol class="missao-lista" data-missao="infra-enderecos">
+        <li>Abra o prompt (cmd) e rode <code>ipconfig /all</code>.</li>
+        <li>Ache o seu IPv4, a máscara e o gateway padrão.</li>
+        <li>Ache o "Servidor DHCP" e as linhas "Concessão obtida" e "Concessão expira".</li>
+        <li>Ache os servidores DNS e repare se são o próprio roteador ou outro endereço.</li>
+      </ol>
+      <p><b>O que você deve ver:</b> um IP da faixa privada (192.168, 10 ou 172.16 a 172.31), o gateway igual ao servidor DHCP na maioria das casas e um empréstimo de algumas horas ou dias.</p>
+    </aside>
+  </div>
   <div class="txt"><div data-quiz="infra-enderecos"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
@@ -281,6 +301,26 @@
     </div></section>
   </div>
 
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Por que o YouTube não abre no computador da empresa, mas abre no celular? Uma regra no firewall do rack. Quem administra esse aparelho decide o que cada setor pode acessar.</p>
+      <ul class="ferramentas">
+        <li><b>pfSense e OPNsense</b>: firewalls gratuitos que rodam num computador ou servidor dedicado.</li>
+        <li><b>FortiGate, Sophos e MikroTik</b>: aparelhos muito comuns em empresas de todos os tamanhos.</li>
+        <li><b>Logs do firewall</b>: mostram qual regra bloqueou o quê, e quando. É lá que se descobre o motivo do "não abre".</li>
+        <li><b>Firewall do Windows (wf.msc)</b>: as regras de entrada e saída de cada computador.</li>
+      </ul>
+    </aside>
+    <aside class="missao"><strong>Missão prática: veja as regras do seu Windows</strong>
+      <ol class="missao-lista" data-missao="infra-firewall">
+        <li>Aperte Windows + R, digite <code>wf.msc</code> e Enter.</li>
+        <li>Abra "Regras de Entrada" e ache uma regra de um programa que você conhece.</li>
+        <li>Veja em que perfil ela vale: Domínio, Particular ou Público.</li>
+        <li>Repare que a maioria das regras de entrada está desativada ou limitada a redes particulares.</li>
+      </ol>
+      <p><b>O que você deve ver:</b> dezenas de regras, uma por programa ou serviço. É a mesma ideia do firewall do rack, só que em um computador.</p>
+    </aside>
+  </div>
   <div class="txt"><div data-quiz="infra-firewall"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

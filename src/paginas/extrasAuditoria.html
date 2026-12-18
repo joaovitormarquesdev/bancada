@@ -1068,6 +1068,17 @@ node_modules/
     </div></section>
   </div>
 
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Já entrou numa TI de empresa e viu aquelas TVs na parede cheias de gráficos verdes, amarelos e vermelhos? Quase sempre é um Zabbix mostrando o estado de servidores, links e nobreaks em tempo real. Quando algo fica vermelho, alguém da equipe já recebeu o alerta no celular.</p>
+      <ul class="ferramentas">
+        <li><b>Zabbix</b>: gratuito e muito usado no Brasil: coleta dados por agente e por SNMP e dispara alertas.</li>
+        <li><b>Grafana</b>: monta os painéis bonitos das TVs, muitas vezes desenhando os dados que vêm do Zabbix.</li>
+        <li><b>PRTG</b>: alternativa paga, mais fácil de instalar, comum em empresas médias.</li>
+        <li><b>Uptime Kuma</b>: simples, para vigiar se sites e sistemas estão no ar.</li>
+      </ul>
+    </aside>
+  </div>
   <div class="txt"><div data-quiz="srv-monitoramento"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
@@ -1153,6 +1164,109 @@ node_modules/
     </div></section>
   </div>
 
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Já viu o técnico da operadora apontando uma caneta que solta luz vermelha na ponta da fibra? Ele está procurando o ponto onde a fibra quebrou: a luz escapa ali e dá para ver.</p>
+      <ul class="ferramentas">
+        <li><b>Caneta de luz visível (VFL)</b>: acha quebras e dobras fortes nos primeiros quilômetros.</li>
+        <li><b>Medidor de potência óptica (power meter)</b>: mede quanto sinal chega, em dBm, e mostra se o link está no limite.</li>
+        <li><b>Limpador de conector (tipo caneta)</b>: a maior parte dos links que não sobem é sujeira no conector.</li>
+        <li><b>OTDR</b>: aparelho de provedor que mostra a que distância está o problema.</li>
+      </ul>
+    </aside>
+  </div>
   <div class="txt"><div data-quiz="infra-fibra"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-nat" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Portas, NAT e redirecionamento no roteador</h1>
+    <p class="lead">Todo mundo da empresa navega usando um único endereço de internet, e ainda assim cada página chega no computador certo. Quem faz essa mágica é o NAT do roteador. É também por causa dele que a câmera não abre de fora, até alguém criar um redirecionamento de porta.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Como o NAT funciona"><div class="txt">
+      <h2>Um endereço público para a empresa inteira</h2>
+      <p>A operadora entrega <strong>um</strong> endereço público, como <code>203.0.113.25</code>. Lá dentro, cada aparelho tem um IP privado (<code>192.168.0.x</code>), que não existe na internet. Quando o notebook pede uma página, o roteador troca o endereço de origem pelo público, anota a troca numa tabela e manda o pacote. Quando a resposta volta, ele consulta a tabela e entrega ao notebook. Essa troca é o <strong>NAT</strong> (tradução de endereços).</p>
+      <figure data-il="natTabela"></figure>
+      <h2>Porta de origem e porta de destino</h2>
+      <p>Cada conversa tem duas portas. A de <strong>destino</strong> diz o serviço que você quer: 443 para sites seguros, 53 para DNS (a lista completa está na <a href="#infra-firewall">aula de firewall</a>). A de <strong>origem</strong> é um número alto que o computador sorteia, como 51320. É ela que o roteador usa para separar as conversas dos vários aparelhos que saem pelo mesmo IP.</p>
+      <h2>Por que de fora ninguém entra</h2>
+      <p>A tabela só tem linhas para conversas que começaram <strong>de dentro</strong>. Se alguém na internet tenta abrir o seu endereço público, o roteador não tem para quem entregar e descarta o pacote. Isso protege a rede de graça, mas também explica o chamado clássico: "instalaram o DVR e as câmeras não abrem no celular fora da empresa".</p>
+    </div></section>
+
+    <section data-aba="Redirecionamento de portas"><div class="txt">
+      <h2>Abrir uma porta de propósito</h2>
+      <p>O <strong>redirecionamento de porta</strong> (no painel aparece como <em>Port Forwarding</em>, <em>Virtual Server</em> ou <em>NAT</em>) é uma regra fixa: "o que chegar na porta 8080 do IP público, mande para <code>192.168.0.50</code>, porta 80". Assim o celular na rua abre <code>203.0.113.25:8080</code> e cai no DVR.</p>
+      <figure data-il="portaRedirecionada"></figure>
+      <h2>O passo a passo no painel</h2>
+      <ol>
+        <li>Descubra o IP do aparelho e faça uma <strong>reserva de DHCP</strong> para ele. Se o IP mudar, a regra passa a apontar para o nada.</li>
+        <li>Descubra a porta que o aparelho atende (no manual, ou na própria tela de rede dele).</li>
+        <li>No roteador, crie a regra: nome, porta externa, IP interno, porta interna e protocolo (TCP para páginas e a maioria dos sistemas).</li>
+        <li>Teste <strong>de fora</strong>, com o celular no 4G e o Wi-Fi desligado. De dentro da rede o teste engana.</li>
+      </ol>
+      <h2>Termos que aparecem no painel</h2>
+      <dl class="variacoes">
+        <dt>DMZ</dt><dd>Manda <strong>todas</strong> as portas para um aparelho só. Resolve na pressa e deixa o aparelho inteiro exposto. Evite.</dd>
+        <dt>UPnP</dt><dd>Deixa programas e aparelhos abrirem portas sozinhos, sem pedir. Prático em casa, perigoso na empresa: desligue.</dd>
+        <dt>DDNS</dt><dd>Um nome fixo (como <code>loja.ddns.net</code>) que acompanha o IP público quando a operadora troca o endereço.</dd>
+      </dl>
+      <div class="destaque"><strong>O que nunca deve ficar aberto</strong><p>Área de Trabalho Remota (3389), compartilhamento de arquivos (445) e o painel do próprio roteador. Robôs varrem a internet inteira o dia todo procurando essas portas. Para trabalhar de fora, use VPN.</p></div>
+    </div></section>
+
+    <section data-aba="Configure você"><div class="txt">
+      <h2>Painel de roteador simulado</h2>
+      <p>Três missões que aparecem de verdade nos chamados: liberar as câmeras, fechar uma porta perigosa que alguém deixou aberta e descobrir por que a filial não abre de fora.</p>
+    </div>
+      <div class="sim-nat" id="sim-nat"></div>
+    </section>
+
+    <section data-aba="CGNAT e duplo NAT"><div class="txt">
+      <h2>Quando a regra está certa e mesmo assim não abre</h2>
+      <p>Para economizar endereços, muitas operadoras colocam vários clientes atrás de mais um NAT, do lado delas. É o <strong>CGNAT</strong>. O seu roteador recebe na WAN um endereço da faixa <code>100.64.0.0</code> a <code>100.127.255.255</code>, que não é público. A sua regra de redirecionamento até existe, mas o pacote de fora morre na operadora antes de chegar nela.</p>
+      <figure data-il="cgnat"></figure>
+      <h2>Duplo NAT dentro de casa</h2>
+      <p>O mesmo efeito acontece quando a ONU da operadora roteia e há outro roteador atrás dela. Aí a WAN do seu roteador mostra <code>192.168.x.x</code> ou <code>10.x.x.x</code>. A saída é colocar a ONU em modo <strong>bridge</strong> ou criar a regra nos dois aparelhos.</p>
+      <h2>Saídas para o CGNAT</h2>
+      <ul>
+        <li>Pedir um <strong>IP público</strong> (ou fixo) à operadora. Em plano empresarial costuma vir junto; em plano residencial às vezes é pago.</li>
+        <li>Usar a <strong>nuvem do fabricante</strong> (P2P), comum em DVRs: o aparelho se conecta para fora e o app encontra ele lá.</li>
+        <li>Usar uma <strong>VPN</strong> que o próprio roteador ou servidor inicia para fora.</li>
+      </ul>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details><summary>De dentro da empresa o endereço público abre, de fora não. Por quê?</summary><p>Muitos roteadores não fazem o "retorno" (NAT loopback) e outros fazem, então o teste de dentro não prova nada. Teste sempre com o celular no 4G.</p></details>
+      <details><summary>Posso usar a mesma porta externa para dois aparelhos?</summary><p>Não. Cada porta de fora aponta para um aparelho só. Para dois DVRs, use 8080 para um e 8081 para o outro, cada um apontando para a porta 80 do seu DVR.</p></details>
+      <details><summary>Abrir porta deixa a rede insegura?</summary><p>Deixa o aparelho daquela regra visível para a internet. Mantenha o firmware dele atualizado, troque a senha padrão e abra só o necessário. Para acesso a computadores e servidores, prefira VPN.</p></details>
+      <details><summary>O IP público muda sozinho?</summary><p>Na maioria dos planos residenciais, sim: ele muda quando o roteador reinicia. Use DDNS ou peça IP fixo à operadora.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Já ouviu alguém dizer "a câmera só funciona no Wi-Fi da loja"? É NAT. Liberar o acesso às câmeras pelo celular é um dos pedidos mais comuns em comércio e escritório pequeno, e quase sempre esbarra em reserva de DHCP, regra no roteador ou CGNAT.</p>
+      <ul class="ferramentas">
+        <li><b>Painel do roteador</b>: o gateway no navegador (<code>192.168.0.1</code> ou <code>192.168.1.1</code>), menu NAT, Virtual Server ou Port Forwarding.</li>
+        <li><b>meuip.com.br</b> ou qualquer site de "qual é meu IP": mostra o endereço com que você sai para a internet.</li>
+        <li><b>canyouseeme.org</b> ou <b>portchecker.co</b>: testam de fora se uma porta do seu IP público está aberta.</li>
+        <li><b>Test-NetConnection</b> no PowerShell: <code>Test-NetConnection 192.168.0.50 -Port 80</code> confirma de dentro se o aparelho atende naquela porta.</li>
+      </ul>
+    </aside>
+    <aside class="missao"><strong>Missão prática: sua internet tem CGNAT?</strong>
+      <ol class="missao-lista" data-missao="infra-nat">
+        <li>Abra o painel do seu roteador pelo gateway que aparece no <code>ipconfig</code>.</li>
+        <li>Ache o status da internet (WAN) e anote o IP que aparece.</li>
+        <li>No mesmo computador, abra meuip.com.br e anote o IP mostrado.</li>
+        <li>Compare: se forem iguais, você tem IP público. Se a WAN começar com 100.64 a 100.127, é CGNAT. Se começar com 192.168 ou 10, há duplo NAT com a ONU.</li>
+      </ol>
+    </aside>
+  </div>
+
+  <div class="txt"><div data-quiz="infra-nat"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

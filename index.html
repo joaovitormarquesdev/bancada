@@ -899,6 +899,14 @@
       <li>Se nada disso resolver, teste o cabo fixo com um testador, uma ponta no patch panel e a outra na tomada.</li>
     </ol>
     <p>As peças desta aula têm página própria no <a href="#pecas">guia de peças</a>, na seção Rede: switch, roteador, patch panel, cabo de rede, tomada e rack.</p>
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>O usuário liga dizendo "a internet caiu" e, na mesa dele, o patch cord está meio solto ou esmagado pela cadeira. Acontece toda semana. Seguir o caminho do cabo, da mesa até o rack, resolve sem achismo.</p>
+      <ul class="ferramentas">
+        <li><b>Testador de cabo com remoto</b>: uma ponta no rack e outra na mesa: mostra fio rompido ou trocado.</li>
+        <li><b>Gerador de tom e sonda</b>: acha no rack qual cabo é o daquela tomada sem etiqueta.</li>
+        <li><b>Lanterna e etiquetas</b>: parecem bobagem, mas embaixo da mesa e no fundo do rack fazem toda a diferença.</li>
+      </ul>
+    </aside>
     <div class="rodape-aula" data-auto></div>
   </div>
 </article>
@@ -910,6 +918,7 @@
     <p class="lead">Meia dúzia de comandos do Windows respondem quase todas as perguntas de "a internet caiu". Eles vêm instalados e funcionam em qualquer computador. Abra o prompt pelo menu Iniciar digitando cmd, ou pratique esses comandos de verdade no <a href="#cmd-1">laboratório de comandos do Windows</a> (e veja os equivalentes no <a href="#linux-1">Linux</a>).</p>
     <h2>A ordem dos testes</h2>
     <p>A ideia é ir de perto para longe: primeiro o próprio computador, depois o roteador, depois a internet e por último os nomes dos sites. O primeiro teste que falhar mostra onde está o problema.</p>
+    <figure data-il="testesRede"></figure>
     <h2>1. ipconfig: o computador tem endereço?</h2>
     <figure data-cmd="ipconfig"></figure>
     <p>Esse é o resultado de um computador funcionando. Agora os dois casos que mais aparecem na bancada:</p>
@@ -932,6 +941,25 @@
     <p>Para ver quais aparelhos o computador já encontrou na rede, com o MAC de cada um:</p>
     <figure data-cmd="arp"></figure>
     <div class="seguranca"><strong>Resumo</strong>Mídia desconectada: cabo. Endereço 169.254: o roteador não respondeu. Ping no roteador falha: rede local. Ping no roteador funciona e no 8.8.8.8 não: operadora. Ping no 8.8.8.8 funciona e pelo nome não: DNS.</div>
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>É a primeira coisa que o suporte de nível 1 faz em qualquer chamado de rede: ping. Em dois minutos ele sabe se o problema é no computador, na rede da empresa, na operadora ou no DNS.</p>
+      <ul class="ferramentas">
+        <li><b>Prompt de comando</b>: <code>ipconfig</code>, <code>ping</code>, <code>tracert</code> e <code>nslookup</code> vêm em todo Windows.</li>
+        <li><b>Test-NetConnection</b>: no PowerShell, testa uma porta específica: <code>Test-NetConnection servidor -Port 445</code>.</li>
+        <li><b>WinMTR ou PingPlotter</b>: fazem ping e tracert ao mesmo tempo por minutos e mostram onde a perda acontece.</li>
+        <li><b>Wireshark</b>: para casos difíceis: mostra cada pacote que passa pela placa de rede.</li>
+      </ul>
+    </aside>
+    <aside class="missao"><strong>Missão prática: rode a sequência completa</strong>
+      <ol class="missao-lista" data-missao="infra-4">
+        <li>Rode <code>ipconfig</code> e anote o gateway.</li>
+        <li>Rode <code>ping</code> no gateway e depois <code>ping 8.8.8.8</code>.</li>
+        <li>Rode <code>ping google.com</code> e repare no IP que aparece entre colchetes.</li>
+        <li>Rode <code>tracert 8.8.8.8</code> e conte quantos saltos existem até lá.</li>
+      </ol>
+      <p><b>O que você deve ver:</b> tempos baixos no gateway (poucos ms), maiores na internet, e o primeiro salto do tracert igual ao seu gateway.</p>
+    </aside>
+    <div data-quiz="infra-4"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
 </article>
@@ -966,6 +994,16 @@
     <div id="sim-crimpar"></div>
     <h2>Erros comuns</h2>
     <p>Capa do cabo fora do conector: a trava interna não segura nada e o primeiro puxão solta os fios. Fios curtos que não chegam ao fim do conector: o testador às vezes passa e o cabo falha depois. Destrançar demais os pares: a rede funciona, mas perde velocidade e aparecem erros. E conector de cabo sólido usado em cabo flexível, ou o contrário: os contatos não furam o fio direito.</p>
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Em empresa pequena e em instalação nova, crimpar cabo é tarefa de todo técnico. Um cabo malfeito funciona "às vezes", que é o pior defeito para diagnosticar.</p>
+      <ul class="ferramentas">
+        <li><b>Alicate de crimpar RJ45</b>: com catraca, para apertar sempre com a mesma força.</li>
+        <li><b>Decapador</b>: tira a capa externa sem cortar o isolamento dos fios.</li>
+        <li><b>Testador de cabo</b>: confere os 8 fios em ordem antes de entregar.</li>
+        <li><b>Conectores com guia e capas (boots)</b>: facilitam alinhar os fios e protegem a trava do conector.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-6"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
 </article>
@@ -1033,6 +1071,26 @@
       <p>Antes de mexer num switch gerenciável de produção, salve a configuração atual num arquivo. Uma VLAN errada numa porta de ligação derruba um andar inteiro.</p>
     </div></section>
   </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Sabe aquele switch piscando no rack em que ninguém tem coragem de mexer? Quando um setor inteiro fica sem rede, é nele que a TI olha primeiro: as luzes dizem se a porta está ligada, se tem tráfego e se há um loop.</p>
+      <ul class="ferramentas">
+        <li><b>Painel web do switch gerenciável</b>: TP-Link, Intelbras, Cisco e afins: mostra o estado de cada porta, as VLANs e quanto PoE cada uma está puxando.</li>
+        <li><b>Zabbix via SNMP</b>: avisa quando uma porta importante cai, antes do usuário ligar.</li>
+        <li><b>Testador de cabo</b>: confirma se o problema é o cabo ou a porta do switch.</li>
+      </ul>
+    </aside>
+    <aside class="missao"><strong>Missão prática: leia as luzes</strong>
+      <ol class="missao-lista" data-missao="infra-3">
+        <li>Olhe o roteador ou switch da sua casa ou do trabalho com um cabo ligado.</li>
+        <li>Ache a luz da porta em uso: acesa fixa é link, piscando é tráfego.</li>
+        <li>Desligue o cabo do computador e veja a luz apagar na hora.</li>
+        <li>Se o aparelho tiver luzes de duas cores, procure no manual qual cor indica 100 Mbps e qual indica 1 Gbps.</li>
+      </ol>
+      <p><b>O que você deve ver:</b> a luz acompanhando o cabo. Porta que não acende com cabo bom é a primeira pista de porta queimada.</p>
+    </aside>
+    <div data-quiz="infra-3"></div>
+  </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -1081,6 +1139,27 @@
       <h2>Documentação</h2>
       <p>Anote a faixa de IPs de cada rede, as reservas de DHCP (impressoras, câmeras, relógio de ponto) e o contato do suporte de cada operadora, com o número do contrato.</p>
     </div></section>
+  </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Quando a internet da empresa cai, a primeira pergunta da TI é: "como estão as luzes da ONU?". Uma luz LOS vermelha significa que o sinal da fibra não está chegando, e aí o problema é da operadora, não da rede interna.</p>
+      <ul class="ferramentas">
+        <li><b>Painel do roteador</b>: no navegador, pelo gateway (192.168.0.1 ou 192.168.1.1): status da WAN, lista de aparelhos, reservas de DHCP.</li>
+        <li><b>Speedtest</b>: mede a velocidade real. Teste com cabo para não culpar a operadora por um Wi-Fi fraco.</li>
+        <li><b>Winbox</b>: o programa para configurar roteadores MikroTik, muito usados por provedores e empresas.</li>
+        <li><b>Contrato da operadora</b>: número do cliente e do suporte técnico anotados perto do rack economizam meia hora no dia da queda.</li>
+      </ul>
+    </aside>
+    <aside class="missao"><strong>Missão prática: explore o painel do seu roteador</strong>
+      <ol class="missao-lista" data-missao="infra-roteador">
+        <li>Rode <code>ipconfig</code> e anote o gateway padrão.</li>
+        <li>Digite esse endereço no navegador e entre com a senha (muitas vezes está na etiqueta embaixo do aparelho).</li>
+        <li>Ache a lista de aparelhos conectados (DHCP clients) e reconheça o seu celular pelo nome ou MAC.</li>
+        <li>Ache onde se cria uma reserva de DHCP. Não precisa salvar nada.</li>
+      </ol>
+      <p><b>O que você deve ver:</b> a lista com IP, MAC e nome de cada aparelho. É assim que se descobre o IP de uma impressora ou câmera.</p>
+    </aside>
+    <div data-quiz="infra-roteador"></div>
   </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
@@ -1153,6 +1232,27 @@
       </ul>
     </div></section>
   </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>"O Wi-Fi é fraco na sala de reunião" é um dos chamados mais comuns do escritório. Antes de comprar outro aparelho, a TI mede o sinal e os canais dos vizinhos.</p>
+      <ul class="ferramentas">
+        <li><b>WiFi Analyzer (Android) ou inSSIDer</b>: mostram as redes por perto, o canal de cada uma e a força do sinal.</li>
+        <li><b>NetSpot</b>: monta um mapa de calor do sinal andando com o notebook pelo andar.</li>
+        <li><b>Controladora UniFi ou Omada</b>: vê todos os APs juntos, com quantos aparelhos cada um atende.</li>
+        <li><b>Speedtest em pontos diferentes</b>: perto e longe do AP, para provar onde o sinal cai.</li>
+      </ul>
+    </aside>
+    <aside class="missao"><strong>Missão prática: mapeie o Wi-Fi da sua casa</strong>
+      <ol class="missao-lista" data-missao="infra-ap">
+        <li>Instale um analisador de Wi-Fi no celular (WiFi Analyzer no Android) ou use o <code>netsh wlan show networks mode=bssid</code> no Windows.</li>
+        <li>Ache a sua rede e anote o canal de 2,4 GHz.</li>
+        <li>Conte quantas redes vizinhas usam o mesmo canal.</li>
+        <li>Ande até o cômodo mais longe e compare a força do sinal.</li>
+      </ol>
+      <p><b>O que você deve ver:</b> redes vizinhas espalhadas pelos canais 1, 6 e 11, e o sinal caindo a cada parede.</p>
+    </aside>
+    <div data-quiz="infra-ap"></div>
+  </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -1192,6 +1292,18 @@
       <h2>Etiquetas e planilha</h2>
       <p>Mesmo número nas duas pontas do cabo, no espelho e no patch panel, e uma planilha ligando ponto, sala, porta do switch e o que está ligado. A <a href="#infra-5">aula do rack</a> tem um modelo.</p>
     </div></section>
+  </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Já viu um rack com centenas de cabos e cada porta com uma etiqueta? Alguém instalou, testou e documentou ponto por ponto. Sem isso, achar "o cabo da mesa 14" vira meia hora de caça.</p>
+      <ul class="ferramentas">
+        <li><b>Ferramenta de inserção (punch down)</b>: empurra cada fio no patch panel e na tomada e corta a sobra.</li>
+        <li><b>Gerador de tom e sonda</b>: o técnico liga o gerador na tomada da mesa e passa a sonda no rack até ela apitar no cabo certo.</li>
+        <li><b>Certificador (Fluke e similares)</b>: aparelho caro, geralmente da empresa que instalou, que prova que o cabo aguenta a categoria prometida.</li>
+        <li><b>Etiquetadora</b>: etiqueta igual na tomada, no patch panel e na planilha.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-patch"></div>
   </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
@@ -1273,6 +1385,17 @@
       <p>Empresas que não podem parar têm gerador. O nobreak segura os segundos até o gerador entrar. Os nobreaks maiores têm chave de bypass, que liga a carga direto na rede para trocar a bateria sem desligar nada.</p>
     </div></section>
   </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Quando a luz pisca na empresa e o nobreak começa a apitar, a TI tem minutos para salvar o servidor. Nobreak com placa de rede avisa sozinho e desliga os servidores com segurança antes da bateria acabar.</p>
+      <ul class="ferramentas">
+        <li><b>Software do fabricante</b>: como o PowerChute da APC: mostra carga, autonomia e agenda o desligamento.</li>
+        <li><b>Placa SNMP + Zabbix</b>: alerta "nobreak em bateria" e "bateria fraca" no celular da equipe.</li>
+        <li><b>Multímetro</b>: confere a tensão da tomada e da bateria na bancada.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-2"></div>
+  </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -1344,6 +1467,18 @@
       <p>Backup em outro lugar, fora da sala e de preferência fora do prédio. Discos em RAID protegem contra um disco que morre, mas não contra arquivo apagado, vírus ou incêndio. Teste a restauração de vez em quando: backup que nunca foi restaurado não foi testado.</p>
     </div></section>
   </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Sala técnica gelada, com ar-condicionado ligado o ano inteiro e uma porta trancada: é ali que ficam o rack e os servidores da empresa. Um sensor de temperatura avisa a TI se o ar parar no fim de semana.</p>
+      <ul class="ferramentas">
+        <li><b>iDRAC (Dell) e iLO (HPE)</b>: placas de gerência que deixam ligar, desligar e ver a tela do servidor pela rede, mesmo com o sistema travado.</li>
+        <li><b>Sensor de temperatura no Zabbix</b>: alerta antes de os equipamentos esquentarem.</li>
+        <li><b>NetBox ou planilha do rack</b>: o que está em cada U, com IP, número de série e garantia.</li>
+        <li><b>Etiquetadora e organizadores</b>: o que separa um rack que se mantém de um ninho de cabos.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-5"></div>
+  </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -1373,6 +1508,15 @@
     <details><summary>Preciso configurar VLAN no computador?</summary><p>Não. Em porta access, quem coloca o computador na VLAN é o switch. O computador só recebe o IP da faixa daquela VLAN.</p></details>
     <details><summary>Mudei a porta de VLAN e o computador ficou sem rede.</summary><p>Ele ainda está com o IP da rede antiga. Desligue e ligue o cabo, ou rode <code>ipconfig /renew</code>, para ele pedir um endereço novo.</p></details>
     <details><summary>VLAN deixa a rede mais rápida?</summary><p>Não diretamente. Ela organiza e protege. A rede melhora porque cada setor deixa de receber o tráfego de difusão dos outros.</p></details>
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Por que o Wi-Fi de visitantes não enxerga a impressora da empresa? Porque está em outra VLAN, de propósito. É o que impede um notebook de visitante com vírus de chegar no servidor do financeiro.</p>
+      <ul class="ferramentas">
+        <li><b>Painel do switch gerenciável</b>: onde se cria a VLAN e se define cada porta como access ou trunk.</li>
+        <li><b>Controladora de Wi-Fi</b>: liga cada rede sem fio à sua VLAN.</li>
+        <li><b>Planilha de VLANs</b>: número, nome, faixa de IP e gateway de cada uma. Sem ela ninguém lembra por que existe a VLAN 37.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-vlan"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
 </article>
@@ -1395,6 +1539,7 @@
     <div class="calc-res plan-res" aria-live="polite"></div>
   </div>
   <div class="txt">
+    <figure data-il="planejarRede"></figure>
     <h2>De onde vem cada número</h2>
     <ul>
       <li><b>Pontos:</b> um por aparelho com cabo, mais 20% de reserva. Passar cabo depois custa muito mais que passar a mais agora.</li>
@@ -1404,6 +1549,15 @@
       <li><b>Nobreak do rack:</b> o consumo dos switches, do PoE e do roteador, com fator de potência 0,7 e 30% de folga.</li>
     </ul>
     <p>É um ponto de partida. Uma instalação real ainda considera a distância de cada sala até o rack (o cabo vai até 90 metros), as VLANs de cada setor e a planta do prédio.</p>
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Antes de uma mudança de escritório, alguém senta com a planta do prédio e conta tomada por tomada. Esse levantamento vira o orçamento de cabos, switch, rack e nobreak.</p>
+      <ul class="ferramentas">
+        <li><b>Planta baixa do prédio</b>: para marcar os pontos e medir a distância até o rack (máximo de 90 metros de cabo fixo).</li>
+        <li><b>draw.io ou Visio</b>: para desenhar a rede: rack, switches, APs e VLANs.</li>
+        <li><b>Planilha de pontos</b>: número do ponto, sala, porta do patch panel e porta do switch.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-planejar"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
 </article>

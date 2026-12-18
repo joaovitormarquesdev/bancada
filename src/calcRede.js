@@ -74,3 +74,16 @@ export function planejarRede({ pcs = 0, impressoras = 0, cameras = 0, aps = 0, t
   const nobreak = dimensionarNobreak([{ w: wRack, qtd: 1 }], 0.7);
   return { usados, pontos, poe, portas, switches, patchPanels, rackU, wPoe, wRack, nobreak };
 }
+
+// o que acontece quando alguém de fora abre ipPublico:porta (simulador de NAT)
+export function acessoExterno({ regras, porta, dispositivos, cgnat = false }) {
+  if (cgnat) return { chega: false, motivo: 'cgnat' };
+  const regra = regras.find(r => +r.externa === +porta);
+  if (!regra) return { chega: false, motivo: 'sem-regra' };
+  // o navegador abre a página por TCP: regra só UDP não deixa passar
+  if (regra.protocolo === 'UDP') return { chega: false, motivo: 'protocolo', regra };
+  const disp = dispositivos.find(d => d.ip === regra.ip.trim());
+  if (!disp) return { chega: false, motivo: 'ip-errado', regra };
+  if (!disp.portas.includes(+regra.interna)) return { chega: false, motivo: 'porta-interna', regra, disp };
+  return { chega: true, motivo: 'ok', regra, disp };
+}

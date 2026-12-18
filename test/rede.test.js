@@ -41,3 +41,17 @@ assert.strictEqual(p.rackU, 10);
 assert.deepStrictEqual(R.planejarRede({}).switches, []);
 assert.deepStrictEqual(R.planejarRede({ pcs: 10 }).switches, [24]);
 console.log('OK rede');
+
+// NAT: redirecionamento de porta
+{
+  const disp = [{ ip: '192.168.0.50', nome: 'DVR', portas: [80] }];
+  const regra = { externa: 8080, ip: '192.168.0.50', interna: 80 };
+  assert.strictEqual(R.acessoExterno({ regras: [regra], porta: 8080, dispositivos: disp }).chega, true);
+  assert.strictEqual(R.acessoExterno({ regras: [regra], porta: 8081, dispositivos: disp }).motivo, 'sem-regra');
+  assert.strictEqual(R.acessoExterno({ regras: [{ ...regra, ip: '192.168.0.51' }], porta: 8080, dispositivos: disp }).motivo, 'ip-errado');
+  assert.strictEqual(R.acessoExterno({ regras: [{ ...regra, interna: 8080 }], porta: 8080, dispositivos: disp }).motivo, 'porta-interna');
+  assert.strictEqual(R.acessoExterno({ regras: [regra], porta: 8080, dispositivos: disp, cgnat: true }).motivo, 'cgnat');
+  assert.strictEqual(R.acessoExterno({ regras: [{ ...regra, externa: '8080', interna: '80', ip: ' 192.168.0.50 ' }], porta: '8080', dispositivos: disp }).chega, true);
+  assert.strictEqual(R.acessoExterno({ regras: [{ ...regra, protocolo: 'UDP' }], porta: 8080, dispositivos: disp }).motivo, 'protocolo');
+  console.log('OK nat');
+}

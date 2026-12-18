@@ -1121,6 +1121,98 @@ export const FIG = {
       o += r(14, 188, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 204, 'Conflito é normal: duas branches mudaram a mesma linha e o Git pede a sua decisão', 'm', 'middle');
       return svg(600, 220, o);
     } },
+  natTabela: { legenda: 'NAT: todos os aparelhos de dentro saem pelo mesmo endereço público. O roteador anota na tabela quem pediu o quê e usa essa anotação para devolver cada resposta ao aparelho certo.',
+    svg: () => {
+      let o = t(300, 18, 'NAT: VÁRIOS APARELHOS, UM ENDEREÇO PÚBLICO', 'm', 'middle');
+      const ap = [['Notebook', '192.168.0.10', '51320', '40001'], ['Celular', '192.168.0.11', '49800', '40002'], ['PC', '192.168.0.12', '52011', '40003']];
+      o += corpo(196, 32, 216, 162, '#efedfb', 8) + t(304, 52, 'Roteador (NAT)', 'b2', 'middle');
+      o += r(206, 62, 196, 18, '#23263a', 4, 1.2) + t(212, 75, 'DENTRO', 'mini claro') + t(396, 75, 'FORA', 'mini claro', 'end');
+      ap.forEach(([nome, ip, pd, pf], i) => {
+        const y = 36 + i * 54;
+        o += corpo(14, y, 150, 44, '#f8f4ea', 6) + t(89, y + 19, nome, 'b2', 'middle') + t(89, y + 35, ip, 'mini', 'middle');
+        o += seta(166, y + 22, 194, y + 22, 0);
+        o += t(212, 98 + i * 20, ip + ':' + pd, 'mini') + t(396, 98 + i * 20, ':' + pf, 'mini', 'end');
+      });
+      o += t(304, 162, 'cada conversa ganha', 'mini', 'middle') + t(304, 174, 'uma porta do lado de fora', 'mini', 'middle');
+      o += seta(414, 112, 440, 112, 0);
+      o += corpo(442, 72, 144, 82, '#e7f5ea', 8) + t(514, 96, 'Internet', 'b2', 'middle') + t(514, 116, '203.0.113.25', 'mini', 'middle') + t(514, 132, 'todos saem por', 'mini', 'middle') + t(514, 144, 'este endereço', 'mini', 'middle');
+      o += r(14, 206, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 222, 'A resposta chega na porta de fora e o roteador entrega a quem pediu', 'm', 'middle');
+      return svg(600, 240, o);
+    } },
+  portaRedirecionada: { legenda: 'Redirecionamento de porta: uma regra no roteador manda o que chega na porta 8080 do endereço público para o DVR na rede interna. Porta sem regra não entra.',
+    svg: () => {
+      let o = t(300, 18, 'REDIRECIONAMENTO DE PORTA: DE FORA PARA DENTRO', 'm', 'middle');
+      o += corpo(14, 44, 140, 56, '#e7f5ea', 6) + t(84, 66, 'Celular na rua', 'b2', 'middle') + t(84, 84, 'abre :8080', 'mini', 'middle');
+      o += seta(156, 72, 186, 72, 0);
+      o += corpo(188, 32, 236, 150, '#efedfb', 8) + t(306, 52, 'Roteador', 'b2', 'middle') + t(306, 66, 'IP público 203.0.113.25', 'mini', 'middle');
+      o += r(198, 76, 216, 40, '#23263a', 5, 1.2) + t(306, 92, 'REGRA: 8080 → 192.168.0.50:80', 'mini claro', 'middle') + t(306, 107, 'TCP · nome: DVR-cameras', 'mini claro', 'middle');
+      o += seta(426, 72, 452, 72, 0);
+      o += corpo(454, 44, 132, 56, '#fff3c9', 6) + t(520, 66, 'DVR', 'b2', 'middle') + t(520, 84, '192.168.0.50:80', 'mini', 'middle');
+      o += corpo(14, 128, 140, 46, '#fdecea', 6) + t(84, 148, 'Robô na internet', 'b2', 'middle') + t(84, 164, 'tenta :3389', 'mini', 'middle');
+      o += seta(156, 151, 196, 151, 0) + xis(212, 151) + t(230, 148, 'sem regra:', 'mini') + t(230, 160, 'o pacote é descartado', 'mini');
+      o += r(14, 196, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 212, 'Só abra o que precisa: porta aberta fica visível para a internet inteira', 'm', 'middle');
+      return svg(600, 230, o);
+    } },
+  cgnat: { legenda: 'CGNAT: a operadora coloca o seu roteador atrás de mais um NAT e divide um endereço público entre vários clientes. Se o IP da WAN for diferente do que aparece num site de "qual é meu IP", redirecionar porta no seu roteador não resolve.',
+    svg: () => {
+      let o = t(300, 18, 'CGNAT: QUANDO O IP DO SEU ROTEADOR NÃO É PÚBLICO', 'm', 'middle');
+      const cx = [['#fff3c9', 'DVR', '192.168.0.50'], ['#efedfb', 'Seu roteador', 'WAN 100.72.18.4'], ['#fdecea', 'Operadora', 'mais um NAT'], ['#e7f5ea', 'Internet', 'vê 203.0.113.25']];
+      cx.forEach(([cor, tit, sub], i) => {
+        const x = 14 + i * 146;
+        o += corpo(x, 34, 134, 52, cor, 6) + t(x + 67, 56, tit, 'b2', 'middle') + t(x + 67, 74, sub, 'mini', 'middle');
+        if (i < 3) o += seta(x + 136, 60, x + 144, 60, 0);
+      });
+      o += t(300, 108, 'COMO DESCOBRIR', 'm', 'middle');
+      o += corpo(14, 118, 262, 50, '#f8f4ea', 6) + t(145, 138, 'IP da WAN no painel do roteador', 'mini', 'middle') + t(145, 156, '100.72.18.4', 'b2', 'middle');
+      o += t(300, 149, '≠', 'b2', 'middle');
+      o += corpo(324, 118, 262, 50, '#f8f4ea', 6) + t(455, 138, 'IP num site como meuip.com.br', 'mini', 'middle') + t(455, 156, '203.0.113.25', 'b2', 'middle');
+      o += r(14, 182, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 198, 'Diferentes? Há NAT da operadora no caminho e a porta não abre de fora', 'm', 'middle');
+      return svg(600, 216, o);
+    } },
+  testesRede: { legenda: 'Os testes de rede vão de perto para longe: o computador, o roteador, a internet e o DNS. O primeiro que falha mostra onde está o problema.',
+    svg: () => {
+      let o = t(300, 18, 'A ORDEM DOS TESTES: DE PERTO PARA LONGE', 'm', 'middle');
+      const passo = [['Tenho IP?', 'ipconfig', 'cabo ou DHCP', '169.254 = sem DHCP'], ['Roteador?', 'ping 192.168.0.1', 'rede local', 'cabo, switch, Wi-Fi'], ['Internet?', 'ping 8.8.8.8', 'operadora', 'veja a ONU e o link'], ['DNS?', 'ping google.com', 'DNS', 'nslookup e flushdns'], ['Onde para?', 'tracert 8.8.8.8', 'último salto', 'que respondeu']];
+      passo.forEach(([q, cmd, onde, dica], i) => {
+        const x = 14 + i * 118, cx = x + 50;
+        o += corpo(x, 34, 100, 50, '#e7f5ea', 6) + t(cx, 55, q, 'b2', 'middle') + t(cx, 73, cmd, 'mini', 'middle');
+        if (i < 4) o += seta(x + 102, 59, x + 116, 59, 0);
+        o += seta(cx, 86, cx, 112, 0) + t(cx + 6, 102, 'falhou', 'mini');
+        o += corpo(x, 114, 100, 46, '#fdecea', 6) + t(cx, 134, onde, 'b2', 'middle') + t(cx, 150, dica, 'mini', 'middle');
+      });
+      o += r(14, 174, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 190, 'Passou: siga para a direita · o primeiro que falha mostra onde olhar', 'm', 'middle');
+      return svg(600, 208, o);
+    } },
+  planejarRede: { legenda: 'Da contagem de aparelhos sai todo o resto: pontos com 20% de reserva, o switch, o patch panel, o rack e o nobreak. Exemplo com 10 PCs, 2 impressoras, 1 câmera e 2 access points.',
+    svg: () => {
+      let o = t(300, 18, 'DA CONTAGEM AO RACK', 'm', 'middle');
+      const et = [['#f8f4ea', 'Contar', 'cada aparelho', 'com cabo', '15 aparelhos'], ['#efedfb', 'Pontos', 'contagem', 'mais 20%', '18 pontos'], ['#e8f0fb', 'Switch', '1 porta por ponto', 'mais 1', '24 portas PoE'], ['#fff3c9', 'Patch', '24 pontos', 'por painel', '1 painel'], ['#e7f5ea', 'Rack', 'painéis, switch,', 'nobreak e folga', 'rack 8U'], ['#fdecea', 'Nobreak', 'consumo do rack', 'mais 30%', '600 VA']];
+      et.forEach(([cor, tit, a, b, ex], i) => {
+        const x = 14 + i * 97;
+        o += corpo(x, 34, 88, 72, cor, 6) + t(x + 44, 54, tit, 'b2', 'middle') + t(x + 44, 72, a, 'mini', 'middle') + t(x + 44, 84, b, 'mini', 'middle');
+        if (i < 5) o += seta(x + 89, 70, x + 96, 70, 0);
+        o += r(x, 116, 88, 24, '#23263a', 5, 1.2) + t(x + 44, 132, ex, 'mini claro', 'middle');
+      });
+      o += t(14, 160, 'Exemplo: 10 PCs, 2 impressoras, 1 câmera e 2 access points', 'mini');
+      o += r(14, 170, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 186, 'Passar cabo a mais agora sai muito mais barato do que passar depois', 'm', 'middle');
+      return svg(600, 204, o);
+    } },
+  controladoraAps: { legenda: 'A controladora configura todos os access points de uma vez: as mesmas redes Wi-Fi em todos, cada rede na sua VLAN e cada AP num canal diferente do vizinho.',
+    svg: () => {
+      let o = t(300, 18, 'UMA CONTROLADORA, VÁRIOS ACCESS POINTS', 'm', 'middle');
+      o += corpo(190, 32, 220, 54, '#23263a', 8) + t(300, 54, 'Controladora', 'b', 'middle') + t(300, 72, 'UniFi, Omada ou na nuvem', 'mini claro', 'middle');
+      const aps = [['AP Recepção', 'canal 1'], ['AP Escritório', 'canal 6'], ['AP Reunião', 'canal 11']];
+      aps.forEach(([nome, canal], i) => {
+        const x = 14 + i * 200, cx = x + 86;
+        o += seta(300, 88, cx, 118, i === 1 ? 0 : (i === 0 ? -14 : 14));
+        o += corpo(x, 120, 172, 50, '#efedfb', 6) + t(cx, 141, nome, 'b2', 'middle') + t(cx, 158, '2,4 GHz no ' + canal, 'mini', 'middle');
+      });
+      o += t(300, 190, 'AS MESMAS REDES EM TODOS OS APs', 'm', 'middle');
+      const ssid = [['#e8f0fb', 'Empresa', 'VLAN 10'], ['#fff3c9', 'Visitantes', 'VLAN 30'], ['#e7f5ea', 'Câmeras', 'VLAN 40']];
+      ssid.forEach(([cor, nome, vlan], i) => { const x = 14 + i * 200; o += r(x, 200, 172, 26, cor, 13, 1.6) + t(x + 86, 217, nome + ' → ' + vlan, 'mini', 'middle'); });
+      o += r(14, 240, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 256, 'Configura uma vez e vale para todos: canais sem briga e roaming sem queda', 'm', 'middle');
+      return svg(600, 274, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

@@ -673,3 +673,9 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .pix{margin-top:36px; padding:16px 20px; background:var(--branco); border:1.5px solid var(--tinta); border-radius:10px}
 .pix h2{margin-top:0}
 .pix-chave{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+
+/* vitrine 3D: captura da cena no topo do cartão */
+.trilhas-grade.vitrine{margin-bottom:12px}
+.vitrine .vt-img{display:block; width:calc(100% + 44px); height:auto; aspect-ratio:600/340; object-fit:cover; margin:-20px -22px 4px; border-bottom:1.5px solid var(--tinta); border-radius:11px 11px 0 0; background:var(--papel)}
+.vitrine .trilha-card h3{margin:0}
+.vitrine .trilha-card p{margin:0; color:var(--tinta-2)}

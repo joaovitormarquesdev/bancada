@@ -1,4 +1,5 @@
 import './miniQuiz.css';
+import { evento } from './analytics.js';
 
 const QUIZZES = {
   'infra-enderecos': [
@@ -825,6 +826,7 @@ function renderizarQuiz(container, perguntas) {
       btn.addEventListener('click', () => {
         if (respostas[indiceAtual] !== null) return;
         respostas[indiceAtual] = idxOpcao;
+        if (respostas.every((r) => r !== null)) evento('Quiz', { aula: container.dataset.quiz, acertos: `${totalAcertos()}/${perguntas.length}` });
         atualizar();
       });
 

@@ -32,17 +32,19 @@ import adModuloHTML from './paginas/adModulo.html?raw';
 import colaHTML from './paginas/cola.html?raw';
 import praticaHTML from './paginas/pratica.html?raw';
 import extrasAuditoriaHTML from './paginas/extrasAuditoria.html?raw';
+import vitrineHTML from './paginas/vitrine.html?raw';
 import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 import { montarMiniQuizzes } from './miniQuiz.js';
 import { montarPopupCelular, notificarAulaConcluida } from './popups.js';
 import { montarPerfilAluno } from './perfilAluno.js';
+import { paginaVista, evento } from './analytics.js';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML);
 
 // Trilhas separadas, cada uma com sua própria página, na ordem sugerida para iniciantes
 const TRILHAS = [
@@ -409,7 +411,7 @@ function alternarConcluida(rotaAula) {
   salvarLidas();
   atualizarBotoesConcluir(rotaAula);
   atualizarProgresso();
-  if (marcouAgora) notificarAulaConcluida(lidas.size);
+  if (marcouAgora) { notificarAulaConcluida(lidas.size); evento('Aula concluída', { aula: rotaAula }); }
 }
 function montarBotoesConcluir() {
   for (const rotaAula of Object.keys(ROTAS_MOD)) {
@@ -1143,6 +1145,7 @@ function rota() {
   const atual = h === 'pecas' || ehPeca ? 'pecas' : (h === 'trilhas' || h.startsWith('trilha-') || ROTAS_MOD[h]) ? 'trilhas' : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (ROTAS_MOD[h]) salvarUltimaAula(h);
+  paginaVista(ehPeca ? 'peca' : h);
   if (h === 'apoie') carregarIssues();
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }
@@ -1151,4 +1154,14 @@ function rota() {
   document.title = h === 'inicio' ? 'Bancada: introdução à TI prática para o dia a dia' : (alvo.querySelector('h1')?.textContent || 'Bancada') + ' | Bancada';
 }
 window.addEventListener('hashchange', rota);
+// mede o que mais chama atenção: primeiro toque em cada cena 3D e cliques vindos da vitrine
+const cenasTocadas = new Set();
+document.addEventListener('pointerdown', (e) => {
+  const c = e.target.closest?.('[data-cena]')?.dataset.cena;
+  if (c && !cenasTocadas.has(c)) { cenasTocadas.add(c); evento('Cena 3D', { cena: c, aula: location.hash.slice(1) }); }
+});
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('[data-vitrine]');
+  if (a) evento('Vitrine 3D', { destino: a.getAttribute('href').slice(1) });
+});
 rota();

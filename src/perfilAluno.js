@@ -1,4 +1,5 @@
 import './perfilAluno.css';
+import { evento } from './analytics.js';
 
 const CHAVE_STORAGE = 'bancada-perfil-aluno-v1';
 const MAX_SUGESTAO = 240;
@@ -356,6 +357,7 @@ export function montarPerfilAluno(raiz = document) {
 
       salvarPerfilLocal({ ...dadosFinais, sugestao: sugestaoLimpa });
       enviarPerfilServidor(dadosFinais);
+      evento('Perfil', { nivel: dadosFinais.nivel, faculdade: dadosFinais.faculdade, estagio: dadosFinais.estagio, foco: dadosFinais.foco });
 
       salvo = { ...dadosFinais, sugestao: sugestaoLimpa };
       editando = false;

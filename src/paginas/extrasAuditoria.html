@@ -1070,12 +1070,10 @@ node_modules/
 
   <div class="txt">
     <aside class="vida-real"><strong>Na vida real</strong>
-      <p>Já entrou numa TI de empresa e viu aquelas TVs na parede cheias de gráficos verdes, amarelos e vermelhos? Quase sempre é um Zabbix mostrando o estado de servidores, links e nobreaks em tempo real. Quando algo fica vermelho, alguém da equipe já recebeu o alerta no celular.</p>
+      <p>Já entrou na TI de uma empresa e viu aquelas TVs na parede cheias de gráficos verdes, amarelos e vermelhos? Quase sempre é um Zabbix mostrando servidores, internet e nobreaks em tempo real. Quando algo fica vermelho, alguém da equipe já recebeu o alerta no celular.</p>
       <ul class="ferramentas">
-        <li><b>Zabbix</b>: gratuito e muito usado no Brasil: coleta dados por agente e por SNMP e dispara alertas.</li>
-        <li><b>Grafana</b>: monta os painéis bonitos das TVs, muitas vezes desenhando os dados que vêm do Zabbix.</li>
-        <li><b>PRTG</b>: alternativa paga, mais fácil de instalar, comum em empresas médias.</li>
-        <li><b>Uptime Kuma</b>: simples, para vigiar se sites e sistemas estão no ar.</li>
+        <li><b>Zabbix</b>: gratuito e muito usado no Brasil: vigia os equipamentos e avisa quando algo sai do normal.</li>
+        <li><b>Grafana</b>: monta os painéis coloridos das TVs, muitas vezes com os dados do Zabbix.</li>
       </ul>
     </aside>
   </div>
@@ -1166,12 +1164,10 @@ node_modules/
 
   <div class="txt">
     <aside class="vida-real"><strong>Na vida real</strong>
-      <p>Já viu o técnico da operadora apontando uma caneta que solta luz vermelha na ponta da fibra? Ele está procurando o ponto onde a fibra quebrou: a luz escapa ali e dá para ver.</p>
+      <p>A internet do escritório chega por fibra até o aparelho da operadora (a ONU). Se a luz LOS fica vermelha ou o cabinho amarelo foi dobrado, não adianta reiniciar nada: é chamado para a operadora.</p>
       <ul class="ferramentas">
-        <li><b>Caneta de luz visível (VFL)</b>: acha quebras e dobras fortes nos primeiros quilômetros.</li>
-        <li><b>Medidor de potência óptica (power meter)</b>: mede quanto sinal chega, em dBm, e mostra se o link está no limite.</li>
-        <li><b>Limpador de conector (tipo caneta)</b>: a maior parte dos links que não sobem é sujeira no conector.</li>
-        <li><b>OTDR</b>: aparelho de provedor que mostra a que distância está o problema.</li>
+        <li><b>As luzes da ONU</b>: PON acesa e LOS apagada é sinal chegando. LOS vermelha é fibra com problema.</li>
+        <li><b>App ou central da operadora</b>: para abrir o chamado e acompanhar a visita técnica.</li>
       </ul>
     </aside>
   </div>
@@ -1249,12 +1245,11 @@ node_modules/
 
   <div class="txt">
     <aside class="vida-real"><strong>Na vida real</strong>
-      <p>Já ouviu alguém dizer "a câmera só funciona no Wi-Fi da loja"? É NAT. Liberar o acesso às câmeras pelo celular é um dos pedidos mais comuns em comércio e escritório pequeno, e quase sempre esbarra em reserva de DHCP, regra no roteador ou CGNAT.</p>
+      <p>Já ouviu "a câmera só funciona no Wi-Fi da loja"? É o NAT. Ver as câmeras pelo celular é um dos pedidos mais comuns em loja e escritório pequeno.</p>
       <ul class="ferramentas">
-        <li><b>Painel do roteador</b>: o gateway no navegador (<code>192.168.0.1</code> ou <code>192.168.1.1</code>), menu NAT, Virtual Server ou Port Forwarding.</li>
-        <li><b>meuip.com.br</b> ou qualquer site de "qual é meu IP": mostra o endereço com que você sai para a internet.</li>
-        <li><b>canyouseeme.org</b> ou <b>portchecker.co</b>: testam de fora se uma porta do seu IP público está aberta.</li>
-        <li><b>Test-NetConnection</b> no PowerShell: <code>Test-NetConnection 192.168.0.50 -Port 80</code> confirma de dentro se o aparelho atende naquela porta.</li>
+        <li><b>Painel do roteador</b>: no menu NAT, Virtual Server ou Redirecionamento de portas.</li>
+        <li><b>meuip.com.br</b>: mostra o endereço com que você sai para a internet.</li>
+        <li><b>App do fabricante da câmera</b>: Intelbras, Hikvision e outros têm acesso pela nuvem, sem abrir porta.</li>
       </ul>
     </aside>
     <aside class="missao"><strong>Missão prática: sua internet tem CGNAT?</strong>

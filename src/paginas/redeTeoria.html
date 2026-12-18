@@ -163,12 +163,11 @@
 
   <div class="txt">
     <aside class="vida-real"><strong>Na vida real</strong>
-      <p>Quase todo chamado de "sem internet" começa com alguém do suporte pedindo: "abre o prompt e digita ipconfig". Saber ler aquela tela resolve metade dos casos antes de levantar da cadeira.</p>
+      <p>Sabe quando o notebook conecta no Wi-Fi, mas aparece "Sem internet"? Quase sempre o problema está num destes números: o IP, o gateway ou o DNS.</p>
       <ul class="ferramentas">
-        <li><b>ipconfig /all</b>: mostra IP, máscara, gateway, DNS, servidor DHCP e até quando vence o empréstimo do endereço.</li>
-        <li><b>Advanced IP Scanner</b>: programa gratuito que varre a rede e lista quem está usando cada IP, com nome e fabricante.</li>
-        <li><b>Console DHCP do Windows Server</b>: em empresa com domínio, é lá que ficam as faixas, os empréstimos e as reservas.</li>
-        <li><b>Planilha ou phpIPAM</b>: o controle de quais IPs fixos já foram usados, para não dar conflito com a impressora nova.</li>
+        <li><b>Configurações do Windows</b>: em Rede e Internet, abra as propriedades da conexão: o IP e o DNS aparecem ali, sem digitar comando.</li>
+        <li><b>ipconfig</b>: no Prompt de Comando, mostra os mesmos números de uma vez.</li>
+        <li><b>Painel do roteador</b>: a lista de aparelhos conectados mostra quem está usando cada IP.</li>
       </ul>
     </aside>
     <aside class="missao"><strong>Missão prática: leia a sua própria rede</strong>
@@ -303,12 +302,11 @@
 
   <div class="txt">
     <aside class="vida-real"><strong>Na vida real</strong>
-      <p>Por que o YouTube não abre no computador da empresa, mas abre no celular? Uma regra no firewall do rack. Quem administra esse aparelho decide o que cada setor pode acessar.</p>
+      <p>Por que o YouTube ou um site não abre no computador do escritório, mas abre no celular? Quase sempre é uma regra no firewall da empresa.</p>
       <ul class="ferramentas">
-        <li><b>pfSense e OPNsense</b>: firewalls gratuitos que rodam num computador ou servidor dedicado.</li>
-        <li><b>FortiGate, Sophos e MikroTik</b>: aparelhos muito comuns em empresas de todos os tamanhos.</li>
-        <li><b>Logs do firewall</b>: mostram qual regra bloqueou o quê, e quando. É lá que se descobre o motivo do "não abre".</li>
-        <li><b>Firewall do Windows (wf.msc)</b>: as regras de entrada e saída de cada computador.</li>
+        <li><b>Segurança do Windows</b>: a tela de "Firewall e proteção de rede" de todo computador.</li>
+        <li><b>FortiGate</b>: um dos firewalls mais comuns em empresas no Brasil.</li>
+        <li><b>Antivírus da empresa</b>: muitos também bloqueiam sites e programas.</li>
       </ul>
     </aside>
     <aside class="missao"><strong>Missão prática: veja as regras do seu Windows</strong>

@@ -68,10 +68,9 @@
     </details>
 
     <aside class="vida-real"><strong>Na vida real</strong>
-      <p>Toda empresa organizada tem um desenho da rede como este: onde fica o rack, qual sala está em qual VLAN e onde estão os APs. É o primeiro documento que um técnico novo pede.</p>
+      <p>Toda empresa organizada tem um desenho da rede como este: onde fica o rack, qual sala está em qual rede e onde estão os access points. É o primeiro documento que alguém novo na TI pede.</p>
       <ul class="ferramentas">
-        <li><b>draw.io ou Visio</b>: para desenhar o andar e a topologia da rede.</li>
-        <li><b>NetBox</b>: documenta racks, cabos, IPs e VLANs num sistema só.</li>
+        <li><b>PowerPoint, Visio ou draw.io</b>: qualquer um serve para desenhar a planta e a rede.</li>
       </ul>
     </aside>
     <div class="rodape-aula" data-auto></div>
@@ -99,7 +98,7 @@
     <figure data-il="controladoraAps"></figure>
 
     <h2>Teste você mesmo na controladora simulada</h2>
-    <p>O cenário abaixo já começa com dois problemas bem comuns em empresas reais: os dois APs estão no mesmo canal 2,4 GHz e com potência Alta. Ajuste os APs, explore a aba de SSIDs e use o testador logo abaixo para ver o que muda na hora para cada aparelho.</p>
+    <p>O cenário abaixo já começa com dois problemas bem comuns em empresas reais: os dois APs estão no mesmo canal 2,4 GHz e com potência Alta. A tela imita uma controladora de verdade (Omada e UniFi são parecidas): em <strong>Dispositivos</strong>, clique em Configurar para trocar canal e potência de cada AP; em <strong>Redes Wi-Fi</strong>, crie e edite os SSIDs; em <strong>Clientes</strong>, clique num aparelho para ver em qual AP e VLAN ele caiu e se chega no servidor.</p>
   </div>
 
   <div id="sim-controladora"></div>
@@ -139,11 +138,10 @@
     </details>
 
     <aside class="vida-real"><strong>Na vida real</strong>
-      <p>Em escritório com mais de dois ou três access points, ninguém configura AP por AP. A TI abre a controladora, muda a senha do Wi-Fi de visitantes uma vez e todos os APs recebem juntos.</p>
+      <p>Em escritório com mais de dois access points, ninguém configura um por um. A senha do Wi-Fi de visitantes muda uma vez na controladora e todos os aparelhos recebem juntos.</p>
       <ul class="ferramentas">
-        <li><b>UniFi Network (Ubiquiti)</b>: muito comum em escritórios, roda num aparelho próprio, num servidor ou na nuvem.</li>
-        <li><b>Omada (TP-Link)</b>: a alternativa mais barata, com a mesma ideia.</li>
-        <li><b>Mapa de calor da controladora</b>: mostra onde cada AP cobre e onde ficam os buracos de sinal.</li>
+        <li><b>Omada (TP-Link)</b>: muito comum em escritórios pequenos e médios.</li>
+        <li><b>UniFi (Ubiquiti)</b>: a outra controladora que você mais vai encontrar.</li>
       </ul>
     </aside>
     <div data-quiz="infra-controladora"></div>

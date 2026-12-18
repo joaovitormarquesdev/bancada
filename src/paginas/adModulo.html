@@ -4,17 +4,16 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Usuários, Grupos, OUs e GPOs na prática</h1>
-    <p class="lead">Quando você começa a trabalhar com TI numa empresa, uma das primeiras janelas que vão te mostrar é o Active Directory. Entender como OUs, grupos de segurança e GPOs trabalham juntos transforma o que parece um labirinto de pastinhas numa ferramenta simples que economiza horas do seu dia.</p>
+    <h1>Usuários, grupos e OUs</h1>
+    <p class="lead">Organizar o domínio é o que deixa o resto fácil. Esta aula mostra a árvore de OUs, a regra de ouro dos grupos de segurança e um simulador para criar usuários e dar acesso do jeito certo.</p>
   </div>
-
   <div class="abas-host" data-abas>
     <section data-aba="Árvore do domínio (OUs)"><div class="txt">
       <h2>O prédio da empresa dentro de um painel</h2>
       <p>Imagine um prédio comercial com 150 funcionários. Se o síndico jogasse todas as chaves, crachás e contratos dentro de uma única gaveta gigante, achar qualquer coisa seria um sofrimento. No <strong>Active Directory (AD)</strong>, a ferramenta clássica chamada <strong>ADUC</strong> (<em>Active Directory Users and Computers</em>) resolve isso usando uma árvore organizada por <strong>Unidades Organizacionais (OUs)</strong>.</p>
       <p>No topo da árvore fica o nome do domínio (por exemplo, <code>empresa.local</code>). Logo abaixo, você cria OUs que espelham a estrutura real da empresa: <code>Financeiro</code>, <code>RH</code>, <code>Operação</code>, <code>TI</code>, ou até seções separadas para <code>Usuarios</code> e <code>Computadores</code>. Cada OU funciona como uma pasta de arquivo onde você guarda contas de usuários e contas de máquinas daquele setor.</p>
 
-      <p>Se ainda não ficou clara a diferença entre conta local e conta do domínio, o desenho está na aula <a href="#sys-ad-pastas">Domínio Windows (AD) e Pastas de Rede</a>.</p>
+      <p>Se ainda não ficou clara a diferença entre conta local e conta do domínio, o desenho está na aula <a href="#sys-ad-pastas">Domínio Windows (Active Directory)</a>.</p>
 
       <h2>Para que servem as OUs de verdade?</h2>
       <p>Muita gente acha que OU serve só para deixar a tela bonita, mas ela tem dois poderes práticos gigantescos no dia a dia:</p>
@@ -29,7 +28,6 @@
 
       <div class="seguranca"><strong>Cuidado com a pasta padrão "Users" e "Computers"</strong>Logo que você instala o AD, o Windows cria contêineres padrão chamados <code>Users</code> e <code>Computers</code> (eles têm um ícone de pasta comum, sem o símbolo de livrinho das OUs). Esses contêineres padrão <strong>não aceitam GPOs diretamente</strong>. Por isso, sempre mova os PCs novos que entrarem no domínio para as suas OUs organizadas.</div>
     </div></section>
-
     <section data-aba="Grupos de segurança (regra de ouro)"><div class="txt">
       <h2>Nunca dê permissão direto para o nome da pessoa</h2>
       <p>Essa é a lição que separa o técnico organizado de quem passa sufoco toda sexta-feira. Imagine que a Carla entrou no Financeiro e você foi lá em 12 pastas diferentes do servidor adicionando o nome <code>carla.mendes</code> na mão. Dois meses depois, a Carla muda para o RH e entra o Lucas no lugar dela. Você vai ter que caçar cada uma das 12 pastas para tirar a Carla e colocar o Lucas.</p>
@@ -40,13 +38,37 @@
         <li><strong>Negar (Deny) sempre vence:</strong> uma regra explícita de <code>Negar</code> passa por cima de qualquer permissão de <code>Liberar</code>, mesmo que o usuário tenha <code>Controle Total</code> por outro grupo.</li>
         <li><strong>Entre Share e NTFS, vence a mais restritiva:</strong> se o Compartilhamento estiver em <code>Leitura</code> e o NTFS em <code>Controle Total</code>, pela rede a pessoa só consegue ler.</li>
       </ol>
-      <p>O desenho das duas trancas (Compartilhamento e NTFS) está na aula <a href="#sys-ad-pastas">Domínio Windows (AD) e Pastas de Rede</a>.</p>
+      <p>O desenho das duas trancas (Compartilhamento e NTFS) está na aula <a href="#ad-smb">Pastas de rede (SMB) e permissões</a>.</p>
       <p>Teste isso agora na prática no simulador abaixo: selecione diferentes usuários nas OUs, marque ou desmarque grupos e brinque com as duas trancas da pasta <code>\\SRV-ARQ01\Financeiro</code>.</p>
     </div>
 
     <div id="sim-ad"></div>
     </section>
+    <section data-aba="Dúvidas comuns"><div class="txt">
+    <details>
+        <summary>Qual é a diferença entre OU e Grupo de Segurança? Posso dar permissão de pasta para uma OU?</summary>
+        <p>Não dá para dar permissão de pasta compartilhada para uma OU. Guarde assim: <strong>OU organiza e recebe GPOs</strong> (onde a conta mora na árvore), enquanto <strong>Grupo de Segurança dá acesso a recursos</strong> (pastas, impressoras, sistemas e VPN). Uma pessoa só pode morar em uma OU por vez, mas pode participar de quantos grupos de segurança precisar.</p>
+      </details>
+    <details>
+        <summary>Coloquei o usuário em um grupo novo no AD, rodei gpupdate /force, mas a pasta ainda dá Acesso Negado. Por quê?</summary>
+        <p>Porque o <code>gpupdate /force</code> atualiza as GPOs, mas não recria o crachá de sessão (<em>token Kerberos</em>) que o Windows gerou quando o usuário fez login. Para o Windows reconhecer que a pessoa entrou num grupo novo do AD, ela precisa fazer <strong>logoff e logon novamente</strong> (ou reiniciar o computador).</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="ad-gpo"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
 
+<article data-rota="ad-gpos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>GPOs na prática</h1>
+    <p class="lead">Uma GPO configura centenas de PCs de uma vez: papel de parede, impressora, bloqueio de tela, mapeamento de pastas. Aqui você vê as GPOs do dia a dia e os comandos para conferir se foram aplicadas.</p>
+  </div>
+  <div class="abas-host" data-abas>
     <section data-aba="GPOs do dia a dia"><div class="txt">
       <h2>Regras automáticas sem levantar da cadeira</h2>
       <p>Se as OUs são as salas de cada setor, a <strong>GPO</strong> (<em>Group Policy Object</em>) é o mural de regras pendurado na porta da sala. Você cria a política uma vez no console <strong>Gerenciamento de Política de Grupo (GPMC)</strong> no servidor, vincula à OU desejada e todos os computadores daquele setor obedecem sozinhos.</p>
@@ -73,7 +95,6 @@
       <h2>Configuração do Computador vs Configuração do Usuário</h2>
       <p>Toda GPO tem duas metades dentro dela. A <strong>Configuração do Computador</strong> aplica regras para a máquina física assim que o Windows liga (independentemente de quem vai sentar nela, ótimo para travar USB ou configurar firewall). Já a <strong>Configuração do Usuário</strong> segue a pessoa: onde quer que ela digite o login e a senha dela, o papel de parede e as unidades de rede mapeadas aparecem atrás dela.</p>
     </div></section>
-
     <section data-aba="Comandos úteis (gpupdate e gpresult)"><div class="txt">
       <h2>Os dois comandos que salvam qualquer chamado de GPO</h2>
       <p>Você acabou de criar uma GPO no servidor para mapear a pasta do Financeiro, foi na máquina da Carla e nada mudou. Antes de achar que fez errado, lembre que o Windows só checa novidades de GPO a cada 90 minutos em média. Para testar na hora, abra o Prompt de Comando (CMD) na estação e use dois amigos inseparáveis:</p>
@@ -96,29 +117,21 @@
 
       <div class="seguranca"><strong>Dica rápida de permissão no CMD</strong>Rodar <code>gpresult /r</code> num CMD normal mostra apenas as GPOs do <strong>Usuário</strong>. Para enxergar também as GPOs de <strong>Computador</strong>, abra o Prompt de Comando como <strong>Administrador</strong> antes de rodar o comando.</div>
     </div></section>
-
     <section data-aba="Dúvidas comuns"><div class="txt">
-      <details>
-        <summary>Qual é a diferença entre OU e Grupo de Segurança? Posso dar permissão de pasta para uma OU?</summary>
-        <p>Não dá para dar permissão de pasta compartilhada para uma OU. Guarde assim: <strong>OU organiza e recebe GPOs</strong> (onde a conta mora na árvore), enquanto <strong>Grupo de Segurança dá acesso a recursos</strong> (pastas, impressoras, sistemas e VPN). Uma pessoa só pode morar em uma OU por vez, mas pode participar de quantos grupos de segurança precisar.</p>
-      </details>
-      <details>
+    <details>
         <summary>Se eu alterar uma GPO no servidor, todos os PCs da empresa aplicam no mesmo segundo?</summary>
         <p>Não no mesmo segundo. Por padrão, as estações Windows atualizam as GPOs em segundo plano a cada 90 minutos (com um sorteio aleatório de até 30 minutos para não sobrecarregar o servidor com 200 PCs pedindo tudo junto). Se você precisa aplicar na hora em uma máquina específica, rode <code>gpupdate /force</code> nela.</p>
       </details>
-      <details>
-        <summary>Coloquei o usuário em um grupo novo no AD, rodei gpupdate /force, mas a pasta ainda dá Acesso Negado. Por quê?</summary>
-        <p>Porque o <code>gpupdate /force</code> atualiza as GPOs, mas não recria o crachá de sessão (<em>token Kerberos</em>) que o Windows gerou quando o usuário fez login. Para o Windows reconhecer que a pessoa entrou num grupo novo do AD, ela precisa fazer <strong>logoff e logon novamente</strong> (ou reiniciar o computador).</p>
-      </details>
-      <details>
+    <details>
         <summary>O que acontece se duas GPOs diferentes configurarem a mesma opção com valores opostos?</summary>
         <p>O Windows segue uma ordem fixa chamada <strong>LSDOU</strong>: primeiro aplica a política <strong>L</strong>ocal da máquina, depois a do <strong>S</strong>ite, depois a do <strong>D</strong>omínio e por último a da <strong>OU</strong> mais próxima do usuário ou computador. A última que aplica vence. Ou seja, uma GPO ligada direto na OU do <code>TI</code> ganha de uma GPO geral ligada na raiz do domínio <code>empresa.local</code>.</p>
       </details>
     </div></section>
   </div>
-
-  <div class="txt"><div data-quiz="ad-gpo"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+  <div class="txt">
+    <div data-quiz="ad-gpos"></div>
+    <div class="rodape-aula"></div>
+  </div>
 </article>
 
 <article data-rota="srv-virtualizacao" class="aula" hidden>

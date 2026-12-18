@@ -8,6 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const raiz = path.resolve(__dirname, '..');
 
 const ROTAS_VALIDAS = new Set([
+  'ad-smb', 'ad-gpos', 'seg-senhas', 'seg-bitlocker',
   'infra-1',
   'infra-2',
   'infra-3',

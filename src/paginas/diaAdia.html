@@ -130,10 +130,9 @@ net start spooler</pre>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Domínio Windows (Active Directory) e Pastas de Rede (SMB)</h1>
-    <p class="lead">Em casa, cada computador tem sua própria senha e seus próprios arquivos. Numa empresa com 30, 100 ou 500 máquinas, fazer isso na mão vira caos rápido. É aí que entram o Active Directory, as GPOs e as pastas compartilhadas em rede.</p>
+    <h1>Domínio Windows (Active Directory)</h1>
+    <p class="lead">Em casa, cada PC tem os próprios usuários. Na empresa, um servidor guarda todas as contas e todo mundo entra com o mesmo login em qualquer máquina. Esta aula mostra a diferença entre conta local e domínio e os problemas mais comuns de login.</p>
   </div>
-
   <div class="abas-host" data-abas>
     <section data-aba="Conta local vs Domínio"><div class="txt">
       <h2>O caderno separado vs o crachá único da empresa</h2>
@@ -159,31 +158,35 @@ net start spooler</pre>
         </tbody>
       </table>
     </div></section>
-
-    <section data-aba="OUs e GPOs na prática"><div class="txt">
-      <h2>OUs: as pastinhas que organizam a empresa</h2>
-      <p>Dentro do Active Directory, se você jogar 200 usuários e 200 computadores tudo misturado na mesma lista, ninguém se acha. Para colocar ordem na casa, o AD usa <strong>Unidades Organizacionais (OUs)</strong>. Pense nas OUs como pastas dentro de um arquivo: uma pasta <code>Financeiro</code>, outra <code>RH</code>, outra <code>Comercial</code>, outra <code>Diretoria</code> e assim por diante.</p>
-      <p>Além de deixar o painel limpo, a grande mágica das OUs é que elas servem de alvo para aplicar regras automáticas só naquele setor.</p>
-
-      <h2>GPOs: regras automáticas sem andar de PC em PC</h2>
-      <p><strong>GPO</strong> significa <em>Group Policy Object</em> (Objeto de Política de Grupo). Se a OU é a sala do setor, a GPO é o <strong>quadro de regras</strong> que você pendura na porta daquela sala. Assim que o computador liga ou o usuário faz login, o Windows lê essas regras direto do servidor e aplica tudo sozinho.</p>
-      <p>O caminho completo de uma GPO, do servidor até o PC, está desenhado na aula <a href="#ad-gpo">Usuários, Grupos, OUs e GPOs na prática</a>.</p>
-      <p>Veja exemplos clássicos que todo técnico de TI vê no dia a dia sendo controlados por GPO:</p>
-      <ul>
-        <li><strong>Mapear pastas de rede por setor:</strong> quem está na OU do Financeiro ganha automaticamente a unidade <code>Z:\</code> apontando para a pasta do setor, sem precisar abrir chamado.</li>
-        <li><strong>Bloqueio de pendrives e portas USB:</strong> a empresa pode bloquear armazenamento removível no setor Comercial e deixar liberado apenas para o TI e o Marketing.</li>
-        <li><strong>Segurança básica padronizada:</strong> exigir senha forte, bloquear a tela automaticamente depois de 5 minutos sem uso e colocar o papel de parede institucional da empresa.</li>
-        <li><strong>Instalar impressoras e configurar proxy:</strong> todo computador novo que entra na OU já recebe a impressora do andar e as configurações de rede prontas.</li>
-      </ul>
-
-      <h2>Como forçar o PC a puxar uma GPO nova</h2>
-      <p>Por padrão, o Windows atualiza as GPOs em segundo plano a cada 90 minutos (com uma pequena variação). Quando você acabou de criar ou ajustar uma regra no servidor e quer testar na hora na máquina do usuário sem esperar nem reiniciar, abra o CMD na máquina e rode:</p>
-<pre>gpupdate /force</pre>
-      <p>Se quiser conferir quais GPOs realmente foram aplicadas naquele computador e para aquele usuário (excelente para investigar por que uma regra não funcionou), rode <code>gpresult /r</code>. E para ver exatamente quais grupos do AD o crachá atual do usuário está carregando na sessão, rode:</p>
-<pre>whoami /groups</pre>
-      <p>Esse comando tira na hora a dúvida se o grupo novo já entrou no login atual ou se a pessoa ainda precisa fazer logoff e logon.</p>
+    <section data-aba="Dúvidas comuns"><div class="txt">
+    <details>
+        <summary>Qual a diferença entre digitar empresa\usuario e .\usuario na tela de login?</summary>
+        <p>Quando o computador está no domínio, colocar o nome do domínio antes da barra (como <code>empresa\joao</code> ou <code>joao@empresa.local</code>) avisa o Windows para validar a senha lá no servidor (Active Directory). Já o ponto seguido de barra invertida (<code>.\administrador</code> ou <code>.\suporte</code>) é um atalho que diz: "Esqueça o domínio e procure essa conta no caderno local deste computador". Esse truque salva a vida quando a máquina perdeu rede e você precisa entrar com a conta de administrador local para fazer manutenção.</p>
+      </details>
+    <details>
+        <summary>Se o notebook está no domínio, por que o funcionário ainda consegue fazer login em casa sem internet?</summary>
+        <p>Porque o Windows guarda uma cópia criptografada dos últimos logins bem-sucedidos no próprio computador, chamada de <strong>credencial em cache</strong> (por padrão, os últimos 10 usuários que logaram naquela máquina). Assim, quem já entrou naquele notebook dentro da empresa consegue continuar trabalhando em viagens ou home office mesmo sem alcançar o Controlador de Domínio. Só não dá para logar pela <em>primeira vez</em> numa máquina nova sem estar conectado na rede da empresa ou na VPN.</p>
+      </details>
+    <details>
+        <summary>Apareceu o erro "A relação de confiança entre esta estação de trabalho e o domínio primário falhou". O que é isso?</summary>
+        <p>Além dos usuários, cada computador no domínio também tem uma "senha secreta" interna que ele troca automaticamente com o servidor de tempos em tempos. Se o PC ficar meses desligado no almoxarifado, ou se alguém restaurar um backup antigo do Windows, a senha do computador fica fora de sincronia com o AD e o servidor recusa o login. Para resolver, entre usando a conta local (<code>.\administrador</code>), tire a máquina do domínio colocando num Grupo de Trabalho temporário, reinicie e coloque no domínio de novo (ou, pelo PowerShell como admin, tente reparar direto com <code>Test-ComputerSecureChannel -Repair</code>).</p>
+      </details>
     </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="sys-ad-pastas"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
 
+<article data-rota="ad-smb" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Pastas de rede (SMB) e permissões</h1>
+    <p class="lead">A pasta do Financeiro no servidor, mapeada como unidade F: em todos os PCs do setor. Aqui você vê como as pastas de rede funcionam, como dar permissão pelo grupo certo e por que o Acesso negado aparece.</p>
+  </div>
+  <div class="abas-host" data-abas>
     <section data-aba="Pastas de rede (SMB) e permissões"><div class="txt">
       <h2>Acessando pastas pela rede (SMB) e mapeando unidades</h2>
       <p>No Windows, o protocolo que faz os computadores enxergarem pastas e arquivos de um servidor na rede se chama <strong>SMB</strong> (Server Message Block). Para abrir uma pasta compartilhada, você digita o caminho de rede (chamado de caminho <strong>UNC</strong>) na barra do Explorador de Arquivos ou no Executar (<code>Win + R</code>), sempre começando com duas barras invertidas:</p>
@@ -214,27 +217,15 @@ net start spooler</pre>
     <div class="txt">
       <div class="seguranca"><strong>Boa prática de mercado para nunca se perder</strong>Para não ficar brigando com duas listas diferentes, a prática adotada na maioria das empresas é deixar a <strong>Permissão de Compartilhamento</strong> mais aberta para quem tem crachá válido (por exemplo, <code>Usuários Autenticados</code> com permissão de <strong>Alteração</strong>) e fazer todo o controle fino de quem pode ler, gravar ou ficar de fora exclusivamente na aba <strong>Segurança (NTFS)</strong>, sempre usando <strong>grupos do AD</strong> em vez de colocar usuário por usuário na mão.</div>
     </div></section>
-
     <section data-aba="Dúvidas comuns"><div class="txt">
-      <details>
-        <summary>Qual a diferença entre digitar empresa\usuario e .\usuario na tela de login?</summary>
-        <p>Quando o computador está no domínio, colocar o nome do domínio antes da barra (como <code>empresa\joao</code> ou <code>joao@empresa.local</code>) avisa o Windows para validar a senha lá no servidor (Active Directory). Já o ponto seguido de barra invertida (<code>.\administrador</code> ou <code>.\suporte</code>) é um atalho que diz: "Esqueça o domínio e procure essa conta no caderno local deste computador". Esse truque salva a vida quando a máquina perdeu rede e você precisa entrar com a conta de administrador local para fazer manutenção.</p>
-      </details>
-      <details>
-        <summary>Se o notebook está no domínio, por que o funcionário ainda consegue fazer login em casa sem internet?</summary>
-        <p>Porque o Windows guarda uma cópia criptografada dos últimos logins bem-sucedidos no próprio computador, chamada de <strong>credencial em cache</strong> (por padrão, os últimos 10 usuários que logaram naquela máquina). Assim, quem já entrou naquele notebook dentro da empresa consegue continuar trabalhando em viagens ou home office mesmo sem alcançar o Controlador de Domínio. Só não dá para logar pela <em>primeira vez</em> numa máquina nova sem estar conectado na rede da empresa ou na VPN.</p>
-      </details>
-      <details>
-        <summary>Apareceu o erro "A relação de confiança entre esta estação de trabalho e o domínio primário falhou". O que é isso?</summary>
-        <p>Além dos usuários, cada computador no domínio também tem uma "senha secreta" interna que ele troca automaticamente com o servidor de tempos em tempos. Se o PC ficar meses desligado no almoxarifado, ou se alguém restaurar um backup antigo do Windows, a senha do computador fica fora de sincronia com o AD e o servidor recusa o login. Para resolver, entre usando a conta local (<code>.\administrador</code>), tire a máquina do domínio colocando num Grupo de Trabalho temporário, reinicie e coloque no domínio de novo (ou, pelo PowerShell como admin, tente reparar direto com <code>Test-ComputerSecureChannel -Repair</code>).</p>
-      </details>
-      <details>
+    <details>
         <summary>Coloquei o usuário no grupo do Financeiro no AD, mas ele ainda recebe "Acesso negado" na pasta. Por quê?</summary>
         <p>Porque o "crachá" digital do usuário (chamado de <em>token de acesso</em>) é carimbado com a lista de grupos dele no momento em que ele faz login no Windows. Mudar o grupo no servidor não atualiza automaticamente o crachá que já está aberto na mesa dele. Peça para o usuário salvar o que está fazendo, fazer <strong>logoff e logon novamente</strong> (ou reiniciar o computador) e testar de novo: na hora que ele entrar, o Windows gera um crachá novo já com o grupo do Financeiro e a pasta abre.</p>
       </details>
     </div></section>
   </div>
-
-  <div class="txt"><div data-quiz="sys-ad-pastas"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+  <div class="txt">
+    <div data-quiz="ad-smb"></div>
+    <div class="rodape-aula"></div>
+  </div>
 </article>

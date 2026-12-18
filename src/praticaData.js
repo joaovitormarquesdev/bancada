@@ -825,7 +825,7 @@ export const CASOS = [
       }
     ],
     aulas: [
-      ['sys-ad-pastas', 'Active Directory e Pastas de Rede (SMB)'],
+      ['ad-smb', 'Pastas de rede (SMB) e permissões'],
       ['ad-gpo', 'Usuários, Grupos, OUs e GPOs']
     ]
   },

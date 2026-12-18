@@ -168,14 +168,18 @@ const MODULOS = {
     ['rotina-inventario', 'Inventário, patrimônio e documentação', 'Etiqueta de patrimônio, inventário automático no GLPI, padrão de nomes (FIN-PC07) e senhas num cofre da equipe.'],
   ],
   'lista-seguranca': [
-    ['seg-dia-a-dia', 'Phishing, senhas fortes e 2FA', 'Como bater o olho num golpe em 5 segundos, gerenciador de senhas e autenticação em dois fatores.'],
+    ['seg-dia-a-dia', 'Phishing: bater o olho e desconfiar', 'Os sinais que entregam o golpe em segundos e o que fazer quando alguém já clicou.'],
+    ['seg-senhas', 'Senhas fortes e verificação em duas etapas', 'Senhas que ninguém adivinha, gerenciador de senhas e 2FA.'],
     ['seg-ransomware', 'Ransomware, malware e resposta a incidentes', 'Como o ransomware se espalha pela rede, os primeiros 5 minutos de reação e proteção com backup 3-2-1.'],
     ['seg-acessos', 'Privilégio mínimo, VPN e boas práticas', 'Por que usuário comum não deve ser Admin, Wi-Fi público com VPN, pendrives desconhecidos e engenharia social.'],
-    ['seg-updates', 'Atualizações, antivírus/EDR e BitLocker', 'Por que atualizar (CVEs e Patch Tuesday), antivírus vs EDR e criptografia do notebook com a chave de recuperação guardada.'],
+    ['seg-updates', 'Atualizações e antivírus/EDR', 'Por que atualizar não é opcional e a diferença entre antivírus e EDR.'],
+    ['seg-bitlocker', 'BitLocker no notebook', 'Criptografia do disco, onde guardar a chave e o cuidado antes de trocar peça.'],
   ],
   'lista-ad-dominio': [
-    ['sys-ad-pastas', 'Domínio Windows (AD) e Pastas de Rede (SMB)', 'Conta local vs domínio, OUs, GPOs, porta TCP 445 e a pegadinha de Compartilhamento vs NTFS.'],
-    ['ad-gpo', 'Usuários, Grupos, OUs e GPOs na prática', 'Árvore do domínio no ADUC, grupos de segurança, simulador interativo de AD, gpupdate e gpresult.'],
+    ['sys-ad-pastas', 'Domínio Windows (Active Directory)', 'Conta local ou de domínio e os problemas mais comuns de login.'],
+    ['ad-smb', 'Pastas de rede (SMB) e permissões', 'Pastas no servidor, permissão pelo grupo certo e o Acesso negado.'],
+    ['ad-gpo', 'Usuários, grupos e OUs', 'A árvore de OUs, a regra de ouro dos grupos e o simulador de AD.'],
+    ['ad-gpos', 'GPOs na prática', 'As GPOs do dia a dia e os comandos gpupdate e gpresult.'],
   ],
   'lista-ad-servidores': [
     ['srv-virtualizacao', 'Virtualização e laboratório em casa', 'Hypervisor, VirtualBox, Hyper-V, Proxmox, snapshots, rede NAT vs Bridge e como montar seu lab em 15 minutos.'],

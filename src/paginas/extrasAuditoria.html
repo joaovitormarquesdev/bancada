@@ -131,10 +131,9 @@ senhas-locais.txt</pre>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Segurança no dia a dia: Phishing, 2FA, Senhas e Ransomware</h1>
-    <p class="lead">A maioria dos ataques em empresas e contas pessoais não acontece como nos filmes de hacker quebrando códigos na tela verde. Quase tudo começa com um e-mail convincente, uma senha repetida ou um clique na pressa. Aprender a reconhecer golpes, proteger logins com 2FA e reagir certo nos primeiros 5 minutos evita prejuízos enormes.</p>
+    <h1>Phishing: bater o olho e desconfiar</h1>
+    <p class="lead">Quase todo ataque começa com uma mensagem bem feita: um e-mail do banco, um boleto, um aviso do RH. Esta aula mostra os sinais que entregam o golpe em segundos e o que fazer quando alguém já clicou.</p>
   </div>
-
   <div class="abas-host" data-abas>
     <section data-aba="Phishing: como bater o olho e desconfiar"><div class="txt">
       <h2>A pescaria digital que aposta na sua pressa</h2>
@@ -161,7 +160,31 @@ senhas-locais.txt</pre>
 
       <p>Regra prática de ouro: recebeu aviso de banco, e-mail corporativo ou serviço pedindo para "atualizar cadastro" ou "desbloquear senha"? <strong>Nunca use o link da mensagem.</strong> Abra o navegador manualmente, digite o endereço oficial ou abra o aplicativo oficial no celular e confira por lá.</p>
     </div></section>
+    <section data-aba="Dúvidas comuns"><div class="txt">
+    <details>
+        <summary>O site tem o cadeado (HTTPS) na barra do navegador. Isso garante que ele é seguro e não é golpe?</summary>
+        <p>Não! O cadeado HTTPS significa apenas que a conexão entre o seu navegador e aquele servidor está criptografada no caminho. Hoje qualquer golpista gera um certificado HTTPS gratuito em dois minutos para um site falso como <code>banc0-seguro.com</code>. O cadeado protege o transporte, mas quem garante que o site é legítimo é conferir o <strong>endereço (domínio)</strong> correto.</p>
+      </details>
+    <details>
+        <summary>Só abri um e-mail suspeito para ler, mas não cliquei em nenhum link nem baixei anexo. Já peguei vírus?</summary>
+        <p>Na imensa maioria das vezes, não. Clientes de e-mail modernos (Gmail, Outlook, Thunderbird) bloqueiam execução automática de scripts. O perigo real acontece quando você clica num link de phishing e digita dados, ou quando baixa e abre um anexo malicioso. Se só leu, marque como spam/phishing, apague a mensagem e siga tranquilo.</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="seg-dia-a-dia"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
 
+<article data-rota="seg-senhas" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Senhas fortes e verificação em duas etapas</h1>
+    <p class="lead">Senha vazada é a porta de entrada mais comum. Aqui você vê como criar senhas que ninguém adivinha, como guardar sem decorar e por que a verificação em duas etapas segura até quem caiu no golpe.</p>
+  </div>
+  <div class="abas-host" data-abas>
     <section data-aba="Senhas fortes e 2FA"><div class="txt">
       <h2>Por que repetir a mesma senha derruba tudo</h2>
       <p>Muita gente cria uma senha forte com letras, números e símbolos, mas usa exatamente a mesma no e-mail da empresa, no banco, na loja de roupas e num fórum antigo. O problema é que, quando aquela loja pequena sofre um vazamento de dados, robôs pegam seu e-mail e sua senha vazada e testam automaticamente em centenas de outros sites (técnica chamada de <strong>credential stuffing</strong>).</p>
@@ -185,44 +208,17 @@ senhas-locais.txt</pre>
         <dd>Dispositivos USB/NFC como <strong>YubiKey</strong> ou passkeys. Só funcionam no domínio verdadeiro, sendo praticamente imunes até a páginas de phishing muito bem feitas.</dd>
       </dl>
     </div></section>
-
-    <section data-aba="Ransomware e os primeiros 5 minutos"><div class="txt">
-      <h2>O que é Ransomware e por que ele assusta tanto a TI</h2>
-      <p><strong>Ransomware</strong> é um tipo de malware sequestrador. Quando ele entra em um computador (geralmente por um anexo de phishing, programa pirata ou uma porta RDP 3389 aberta na internet), ele começa a criptografar todos os documentos, fotos, planilhas e bancos de dados, trocando a extensão dos arquivos e deixando um bilhete pedindo resgate em criptomoeda.</p>
-      <p>O detalhe mais perigoso dentro de uma empresa: o ransomware não fica preso só no disco <code>C:\</code> daquele PC. Ele procura imediatamente todas as <strong>pastas de rede SMB mapeadas</strong> (como <code>F:\Financeiro</code> ou <code>P:\Publica</code>) onde aquele usuário tem permissão de escrita e começa a criptografar os arquivos do servidor inteiro em minutos.</p>
-
-      <div class="destaque"><strong>Primeira ação em suspeita de ransomware</strong>Desconecte o cabo de rede e desligue o Wi-Fi da máquina na mesma hora. Quanto mais rápido ela sair da rede, menor a chance de criptografar as pastas compartilhadas da empresa.</div>
-
-      <h2>Checklist dos primeiros 5 minutos em caso de suspeita</h2>
-      <p>Alguém clicou num anexo suspeito, apareceu uma tela estranha ou os arquivos começaram a mudar de nome sozinhos? Agir rápido e na ordem certa faz a diferença entre perder um PC ou parar a empresa inteira:</p>
-      <ol class="rotina">
-        <li><strong>Desconectar da rede NA HORA:</strong> puxe o cabo de rede (RJ45) da parede e desligue o Wi-Fi (ou ative o Modo Avião) imediatamente. Isso corta a comunicação e impede que o ataque se espalhe para o servidor de arquivos e outros PCs.</li>
-        <li><strong>Não reiniciar nem sair apagando arquivos à toa:</strong> mantenha o computador isolado da rede. Reiniciar ou formatar na pressa pode apagar pistas importantes para a equipe descobrir como o ataque entrou e se mais máquinas foram afetadas.</li>
-        <li><strong>Avisar o time de TI imediatamente:</strong> conte exatamente o que aconteceu, qual link foi clicado ou qual arquivo foi aberto. Não tenha vergonha nem esconda o erro: em segurança da informação, minutos economizam dias de prejuízo.</li>
-        <li><strong>Trocar senhas a partir de OUTRO aparelho limpo:</strong> se a pessoa chegou a digitar senha em algum site suspeito, troque a senha do e-mail, AD e serviços críticos usando o celular ou outro computador seguro (nunca na máquina suspeita), encerrando todas as sessões ativas.</li>
-      </ol>
-
-      <div class="seguranca"><strong>Por que nunca se confia em pagar resgate</strong>Pagar criminosos não garante a devolução dos arquivos, financia novos ataques e coloca a empresa na lista de alvos que pagam. A única vacina real contra ransomware é prevenção (2FA, menor privilégio nas pastas e sistema atualizado) somada a um <strong>backup testado e isolado</strong> (regra 3-2-1: 3 cópias dos dados, em 2 mídias diferentes, sendo 1 fora da rede ou imutável).</div>
-    </div></section>
-
     <section data-aba="Dúvidas comuns"><div class="txt">
-      <details>
-        <summary>O site tem o cadeado (HTTPS) na barra do navegador. Isso garante que ele é seguro e não é golpe?</summary>
-        <p>Não! O cadeado HTTPS significa apenas que a conexão entre o seu navegador e aquele servidor está criptografada no caminho. Hoje qualquer golpista gera um certificado HTTPS gratuito em dois minutos para um site falso como <code>banc0-seguro.com</code>. O cadeado protege o transporte, mas quem garante que o site é legítimo é conferir o <strong>endereço (domínio)</strong> correto.</p>
-      </details>
-      <details>
+    <details>
         <summary>E se eu perder ou quebrar o celular onde está o aplicativo de 2FA?</summary>
         <p>Quando você ativa o 2FA em qualquer conta importante (e-mail, GitHub, Microsoft 365, banco), o site oferece <strong>códigos de recuperação (backup codes)</strong>. Guarde esses códigos em um lugar seguro fora do celular (como no seu gerenciador de senhas ou anotados num papel guardado em casa). Além disso, apps modernos como Google Authenticator, Microsoft Authenticator e Ente Auth permitem backup criptografado na nuvem.</p>
       </details>
-      <details>
-        <summary>Só abri um e-mail suspeito para ler, mas não cliquei em nenhum link nem baixei anexo. Já peguei vírus?</summary>
-        <p>Na imensa maioria das vezes, não. Clientes de e-mail modernos (Gmail, Outlook, Thunderbird) bloqueiam execução automática de scripts. O perigo real acontece quando você clica num link de phishing e digita dados, ou quando baixa e abre um anexo malicioso. Se só leu, marque como spam/phishing, apague a mensagem e siga tranquilo.</p>
-      </details>
     </div></section>
   </div>
-
-  <div class="txt"><div data-quiz="seg-dia-a-dia"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+  <div class="txt">
+    <div data-quiz="seg-senhas"></div>
+    <div class="rodape-aula"></div>
+  </div>
 </article>
 
 <article data-rota="rotina-ti" class="aula" hidden>
@@ -937,10 +933,9 @@ node_modules/
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Atualizações, Antivírus/EDR e BitLocker</h1>
-    <p class="lead">Três proteções que quase ninguém vê funcionando, até o dia em que faltam: a atualização que fecha a brecha, o antivírus que barra o arquivo e a criptografia que torna inútil o notebook roubado.</p>
+    <h1>Atualizações e antivírus/EDR</h1>
+    <p class="lead">A maioria dos ataques usa falhas que já têm correção. Esta aula mostra por que atualizar não é opcional e a diferença entre o antivírus comum e o EDR das empresas.</p>
   </div>
-
   <div class="abas-host" data-abas>
     <section data-aba="Por que atualizar (patches e CVEs)"><div class="txt">
       <h2>Atualização é conserto de fechadura</h2>
@@ -956,7 +951,6 @@ node_modules/
       </ul>
       <div class="destaque"><strong>Servidor também atualiza</strong>Combine uma janela de manutenção fixa (por exemplo, quarta à noite), avise os usuários e tenha backup testado antes. Servidor "que nunca reinicia" costuma ser servidor sem atualização há anos.</div>
     </div></section>
-
     <section data-aba="Antivírus vs EDR"><div class="txt">
       <h2>O porteiro e o vigia com câmeras</h2>
       <p>O <strong>antivírus tradicional</strong> funciona como um porteiro com uma lista de rostos procurados: compara cada arquivo com uma lista de vírus conhecidos (assinaturas). Funciona muito bem contra o que já é conhecido.</p>
@@ -974,7 +968,27 @@ node_modules/
       </table>
       <div class="destaque"><strong>Um só, sempre</strong>Dois antivírus na mesma máquina brigam entre si e deixam o PC lento. Ao instalar um antivírus de terceiros, o Defender se desliga sozinho. Não force os dois juntos.</div>
     </div></section>
+    <section data-aba="Dúvidas comuns"><div class="txt">
+    <details>
+        <summary>Uma atualização quebrou um programa. Posso desativar o Windows Update?</summary>
+        <p>Desinstale só aquela atualização e pause por alguns dias enquanto o fabricante corrige. Desligar o Windows Update de vez troca um problema pequeno por um risco grande e permanente.</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="seg-updates"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
 
+<article data-rota="seg-bitlocker" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>BitLocker no notebook</h1>
+    <p class="lead">Notebook roubado com disco sem criptografia é vazamento de dados. Com o BitLocker, quem pega o notebook não lê nada. Aqui você vê como ligar, onde guardar a chave e o que fazer antes de mexer no hardware.</p>
+  </div>
+  <div class="abas-host" data-abas>
     <section data-aba="BitLocker no notebook"><div class="txt">
       <h2>O notebook foi roubado. E os dados?</h2>
       <p>Sem criptografia, basta tirar o SSD do notebook roubado e ligar em outro PC: todos os arquivos estão lá, legíveis, mesmo com senha no Windows. O <strong>BitLocker</strong> embaralha o disco inteiro. Sem a chave, o SSD vira um monte de dados sem sentido.</p>
@@ -984,25 +998,21 @@ node_modules/
       <div class="seguranca"><strong>Guarde a chave antes de precisar</strong>Em empresa, configure por GPO para a chave ir automaticamente para o Active Directory (ou para o Entra ID/Intune). Em máquina pessoal, ela fica na conta Microsoft. Formatar a BIOS ou trocar a placa sem a chave guardada = dados perdidos para sempre.</div>
       <p>Para conferir o estado, no Prompt como administrador: <code>manage-bde -status</code>. A linha "Status da Proteção" mostra se o disco está protegido.</p>
     </div></section>
-
     <section data-aba="Dúvidas comuns"><div class="txt">
-      <details>
+    <details>
         <summary>O BitLocker deixa o SSD mais lento?</summary>
         <p>Nos processadores atuais, a diferença é tão pequena que ninguém percebe no uso normal. A criptografia é feita pelo próprio processador, com instruções dedicadas.</p>
       </details>
-      <details>
+    <details>
         <summary>Vou trocar a placa-mãe ou atualizar a BIOS de um PC com BitLocker. E agora?</summary>
         <p>Antes de mexer, suspenda a proteção com <code>manage-bde -protectors -disable C:</code> (ou "Suspender proteção" no painel do BitLocker) e confirme que a chave de recuperação está guardada. Depois do serviço, ela volta sozinha no próximo reinício.</p>
       </details>
-      <details>
-        <summary>Uma atualização quebrou um programa. Posso desativar o Windows Update?</summary>
-        <p>Desinstale só aquela atualização e pause por alguns dias enquanto o fabricante corrige. Desligar o Windows Update de vez troca um problema pequeno por um risco grande e permanente.</p>
-      </details>
     </div></section>
   </div>
-
-  <div class="txt"><div data-quiz="seg-updates"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+  <div class="txt">
+    <div data-quiz="seg-bitlocker"></div>
+    <div class="rodape-aula"></div>
+  </div>
 </article>
 
 <article data-rota="srv-monitoramento" class="aula" hidden>

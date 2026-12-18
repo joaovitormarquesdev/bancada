@@ -157,7 +157,7 @@
   <div class="trilha-prog" data-prog="comandos"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Prompt do Windows e laboratório</h3><p>Comandos essenciais do dia a dia no Windows e terminal interativo lado a lado para praticar.</p><ol class="aulas-mod" id="lista-cmd"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Linux do zero: escolha, comandos e --help</h3><p>Qual distribuição escolher para migrar, primeiros passos no bash e como decifrar qualquer <code>--help</code>.</p><ol class="aulas-mod" id="lista-linux"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Linux do zero: escolha, comandos e --help</h3><p>Qual distribuição escolher para migrar, primeiros passos no bash, como decifrar qualquer <code>--help</code> e cuidar de serviços.</p><ol class="aulas-mod" id="lista-linux"></ol></div></li>
   </ol>
 </section>
 
@@ -165,10 +165,10 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de rotina de TI</p>
   <h1>Rotina de TI e Impressoras</h1>
-  <p class="lead">Habilidades práticas que aparecem toda semana no escritório: fluxo real de chamados no GLPI, prioridade e escalonamento, impressoras de rede (WSD vs IP fixo) e como destravar o Spooler. Para treinar na mão, abra os 10 chamados reais em <a href="#pratica">Prática (GLPI)</a>.</p>
+  <p class="lead">Habilidades práticas que aparecem toda semana no escritório: fluxo real de chamados no GLPI, prioridade e escalonamento, impressoras de rede (WSD vs IP fixo), como destravar o Spooler, acesso remoto com segurança e inventário. Para treinar na mão, abra os 10 chamados reais em <a href="#pratica">Prática (GLPI)</a>.</p>
   <div class="trilha-prog" data-prog="rotina"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Chamados e impressoras no escritório</h3><p>Do atendimento organizado no GLPI até impressoras que somem da rede e filas travadas no Spooler.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Chamados, impressoras e acesso remoto</h3><p>Do atendimento organizado no GLPI até impressoras que somem da rede, acesso remoto com segurança e inventário documentado.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
   </ol>
 </section>
 
@@ -179,7 +179,7 @@
   <p class="lead">Como proteger usuários e máquinas sem complicação: identificar phishing em segundos, usar senhas fortes e 2FA, reagir nos primeiros 5 minutos de um ransomware e aplicar privilégio mínimo e VPN no escritório.</p>
   <div class="trilha-prog" data-prog="seguranca"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Proteção na prática</h3><p>Golpes do dia a dia, reação rápida a incidentes, backup 3-2-1, privilégio mínimo e boas práticas de acesso.</p><ol class="aulas-mod" id="lista-seguranca"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Proteção na prática</h3><p>Golpes do dia a dia, reação rápida a incidentes, backup 3-2-1, privilégio mínimo, atualizações, EDR e BitLocker.</p><ol class="aulas-mod" id="lista-seguranca"></ol></div></li>
   </ol>
 </section>
 
@@ -213,7 +213,7 @@
   <div class="trilha-prog" data-prog="ad"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Active Directory e pastas de rede</h3><p>Domínio Windows, OUs, grupos de segurança, GPOs e permissões SMB vs NTFS com simulador interativo.</p><ol class="aulas-mod" id="lista-ad-dominio"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Servidores, virtualização, SSH e e-mail</h3><p>Laboratório com máquinas virtuais, acesso remoto seguro por SSH/scp e registros DNS de e-mail corporativo.</p><ol class="aulas-mod" id="lista-ad-servidores"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Servidores, virtualização, SSH, e-mail e monitoramento</h3><p>Laboratório com máquinas virtuais, acesso remoto seguro por SSH/scp, registros DNS de e-mail e monitoramento com alertas.</p><ol class="aulas-mod" id="lista-ad-servidores"></ol></div></li>
   </ol>
 </section>
 
@@ -291,6 +291,8 @@
     <p class="lead">Tensão, corrente e resistência se ligam por uma multiplicação. É essa conta que explica por que um curto esquenta e por que um fusível queima.</p>
     <div class="formula" aria-label="V igual a R vezes I">V = R × I</div>
     <p>Dá para virar a conta de dois jeitos. Para achar a corrente, divida a tensão pela resistência (I = V ÷ R). Para escolher um resistor, divida a tensão pela corrente que você quer (R = V ÷ I).</p>
+
+    <figure data-il="leiOhmMulti"></figure>
 
     <h2>Um exemplo</h2>
     <p>Bateria de 9 V e resistor de 1 kΩ. I = 9 ÷ 1000 = 0,009 A, que são 9 mA.</p>
@@ -487,6 +489,8 @@
     <h2>As partes</h2>
     <p>A chave giratória escolhe o que medir e o limite da escala. A ponta preta fica sempre no borne COM. A vermelha fica no VΩmA para quase tudo e só vai para o 10A quando você mede corrente alta.</p>
     <p>O multímetro amarelo que se acha em qualquer loja é de 3½ dígitos: o visor vai até 1999. Por isso as escalas têm nomes como 200m, 2000m, 20 e 200. Na escala de 20 V, por exemplo, o maior valor que aparece é 19,99 V. Esse modelo não apita: a continuidade se testa na posição de diodo, olhando se o visor marca perto de zero.</p>
+
+    <figure data-il="leiOhmMulti"></figure>
 
     <h2>Como ler o visor</h2>
     <p>O número aparece na unidade da escala escolhida. Em 20k (Ω) o visor mostra quilo-ohms, então 0.22 quer dizer 220 Ω. Em 200m (A) ele mostra miliampères.</p>
@@ -981,6 +985,7 @@
         <dt>SFP</dt><dd>Porta sem conector fixo, onde encaixa um módulo de fibra ou de cabo. É como os switches de andares diferentes se ligam por fibra.</dd>
         <dt>Uplink</dt><dd>A porta que liga o switch ao roteador ou a outro switch. Em muitos modelos é qualquer porta. Em outros vem marcada.</dd>
       </dl>
+      <figure data-il="fibraSfp"></figure>
       <h2>Hub, switch e roteador</h2>
       <p>O hub repete tudo e não se fabrica mais. O switch entrega cada pacote na porta certa dentro da mesma rede. O roteador liga redes diferentes, como a do escritório e a internet. A <a href="#infra-roteador">aula do roteador</a> mostra a parte dele.</p>
     </div></section>

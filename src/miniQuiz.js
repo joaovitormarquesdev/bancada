@@ -317,6 +317,116 @@ const QUIZZES = {
       explicacao: 'O git log --oneline resume o histórico de forma limpa, e o .gitignore impede que arquivos sensíveis como .env ou pastas pesadas entrem nos commits.',
     },
   ],
+  'rotina-remoto': [
+    {
+      pergunta: 'Um colaborador está trabalhando de casa e precisa de ajuda para configurar a impressora. Qual é a ferramenta mais adequada?',
+      opcoes: [
+        'RDP direto pela internet, abrindo a porta 3389 no roteador da casa dele.',
+        'Acesso assistido (AnyDesk ou RustDesk), pedindo licença antes de conectar e mostrando o que está fazendo.',
+        'Pedir a senha do Windows dele por WhatsApp e acessar mais tarde.',
+      ],
+      correta: 1,
+      explicacao: 'O acesso assistido funciona pela internet sem abrir porta e mostra a mesma tela para os dois. RDP exposto na internet é porta de entrada de ransomware, e senha nunca se pede por mensagem.',
+    },
+    {
+      pergunta: 'Um usuário conta que recebeu ligação "do banco" e passou o código do AnyDesk. O que fazer primeiro?',
+      opcoes: [
+        'Desconectar a máquina da rede na hora, avisar a TI e trocar as senhas usando outro aparelho.',
+        'Reiniciar o PC e continuar trabalhando normalmente.',
+        'Desinstalar o AnyDesk e não comentar com ninguém.',
+      ],
+      correta: 0,
+      explicacao: 'Cortar a rede encerra a sessão do golpista imediatamente. Depois, a TI investiga e as senhas usadas naquela máquina são trocadas a partir de um aparelho limpo.',
+    },
+  ],
+  'rotina-inventario': [
+    {
+      pergunta: 'Qual nome de computador segue um bom padrão de inventário para o notebook 2 da Recepção?',
+      opcoes: [
+        'DESKTOP-8F3K2LQ',
+        'Notebook da recepção nova',
+        'REC-NB02',
+      ],
+      correta: 2,
+      explicacao: 'O padrão SETOR-TIPO-NÚMERO diz na hora onde a máquina está, cabe no limite de 15 caracteres do Windows e não tem espaços nem acentos.',
+    },
+    {
+      pergunta: 'Onde a equipe de TI deve guardar a senha do roteador e do administrador local das máquinas?',
+      opcoes: [
+        'Num arquivo senhas.txt na pasta pública, para todos da TI acharem fácil.',
+        'Num gerenciador de senhas da equipe, como Bitwarden ou KeePass.',
+        'Num post-it colado no monitor do servidor.',
+      ],
+      correta: 1,
+      explicacao: 'O cofre de senhas é criptografado, controla quem tem acesso e continua disponível quando alguém sai de férias ou deixa a empresa.',
+    },
+  ],
+  'linux-servicos': [
+    {
+      pergunta: 'Você ligou o nginx com sudo systemctl start nginx e tudo funcionou. Depois de uma queda de energia, o servidor voltou mas o site não. O que faltou?',
+      opcoes: [
+        'Rodar sudo systemctl enable nginx, para o serviço ligar sozinho em todo boot.',
+        'Rodar kill -9 no nginx antes da queda.',
+        'Instalar o htop.',
+      ],
+      correta: 0,
+      explicacao: 'O start liga só agora. O enable faz o serviço subir em todo boot. Com enable --now você faz os dois de uma vez.',
+    },
+    {
+      pergunta: 'O serviço caiu de madrugada. Qual comando mostra o que ele registrou antes de cair?',
+      opcoes: [
+        'free -h',
+        'journalctl -u nginx --since "today"',
+        'chmod +x nginx',
+      ],
+      correta: 1,
+      explicacao: 'O journalctl -u filtra o log de um serviço específico, e o --since limita ao período que interessa. Leia o log antes de reiniciar, para não perder a pista.',
+    },
+  ],
+  'seg-updates': [
+    {
+      pergunta: 'Por que adiar atualizações de segurança é perigoso?',
+      opcoes: [
+        'Porque o Windows deixa de abrir programas depois de 30 dias sem atualizar.',
+        'Porque, depois que a correção sai, a falha (CVE) fica pública e os atacantes sabem exatamente o que explorar em quem não atualizou.',
+        'Porque atualizações deixam o PC mais rápido.',
+      ],
+      correta: 1,
+      explicacao: 'Toda correção publicada revela qual fechadura estava quebrada. Quem não atualiza vira alvo fácil de ataques automatizados.',
+    },
+    {
+      pergunta: 'Um notebook com BitLocker teve a placa-mãe trocada e agora pede uma chave de 48 dígitos. Onde ela deveria estar?',
+      opcoes: [
+        'No Active Directory ou Entra ID da empresa (ou na conta Microsoft, em PC pessoal), salva antes do problema.',
+        'Gravada na própria BIOS da placa nova.',
+        'Em lugar nenhum: basta formatar que os arquivos voltam.',
+      ],
+      correta: 0,
+      explicacao: 'Sem a chave de recuperação, nem a TI consegue ler o disco. Por isso a chave vai para o AD ou para a conta automaticamente, antes de qualquer manutenção.',
+    },
+  ],
+  'srv-monitoramento': [
+    {
+      pergunta: 'Um PC reinicia sozinho. No Visualizador de Eventos aparece o ID 41 (Kernel-Power) e nenhum evento 1074. O que isso sugere?',
+      opcoes: [
+        'Que o usuário mandou reiniciar pelo menu Iniciar.',
+        'Que o Windows Update reiniciou a máquina.',
+        'Que a máquina desligou sem um desligamento correto: energia, fonte ou temperatura.',
+      ],
+      correta: 2,
+      explicacao: 'O 1074 registra quem pediu o reinício. Sem ele, o 41 aponta para um desligamento brusco, típico de queda de energia, fonte ruim ou superaquecimento.',
+    },
+    {
+      pergunta: 'Qual é a melhor forma de ser avisado antes de o disco do servidor de arquivos lotar?',
+      opcoes: [
+        'Esperar o financeiro ligar dizendo que não consegue salvar.',
+        'Um gatilho no Zabbix para disco acima de 85%, com alerta por e-mail ou Telegram.',
+        'Abrir o Explorador de Arquivos do servidor uma vez por mês.',
+      ],
+      correta: 1,
+      explicacao: 'O monitoramento confere o disco a cada minuto e só chama a equipe quando passa do limite, dando tempo de agir antes de virar incidente.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

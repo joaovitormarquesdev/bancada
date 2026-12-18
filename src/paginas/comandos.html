@@ -77,6 +77,7 @@
     </ul>
 
     <h2>A árvore de pastas do Linux</h2>
+    <figure data-il="linuxArvore"></figure>
     <p>Diferente do Windows, o Linux não tem letras como <code>C:</code> ou <code>D:</code>. Tudo começa numa única raiz chamada <code>/</code>, e as pastas seguem uma organização fixa:</p>
     <dl class="variacoes">
       <dt><code>/</code></dt><dd>A raiz do sistema inteiro. Tudo fica dentro dela.</dd>
@@ -107,6 +108,7 @@
     </ul>
 
     <h2>Permissões com chmod</h2>
+    <figure data-il="linuxChmod"></figure>
     <p>Quando você roda <code>ls -l</code>, cada linha começa com dez letras como <code>-rw-r--r--</code>. A primeira indica se é arquivo (<code>-</code>) ou pasta (<code>d</code>). As nove seguintes se dividem em três blocos de três: dono, grupo e outros. Cada bloco combina leitura (<code>r</code>), escrita (<code>w</code>) e execução (<code>x</code>).</p>
     <p>Para mudar permissões, use <code>chmod</code>. Por exemplo, <code>chmod +x script.sh</code> libera execução num arquivo, e <code>chmod 644 notas.txt</code> deixa leitura e escrita para o dono e apenas leitura para os demais.</p>
 

@@ -243,6 +243,8 @@ senhas-locais.txt</pre>
         <li><strong>Memória da equipe:</strong> se você sair de férias ou trocar de turno, outro técnico continua de onde você parou sem perguntar tudo de novo para o usuário.</li>
       </ul>
 
+      <figure data-il="fluxoGlpi"></figure>
+
       <h2>Ler o relato sem julgar: sintoma vs causa</h2>
       <p>O usuário não tem obrigação de saber termos técnicos. Quando alguém escreve <em>"a internet caiu"</em> ou <em>"o sistema quebrou"</em>, isso é o <strong>sintoma</strong> (o que a pessoa está enxergando na tela). O seu papel é traduzir esse sintoma com calma até achar a <strong>causa</strong> real.</p>
 
@@ -430,6 +432,8 @@ senhas-locais.txt</pre>
       <p>Imagine um prédio comercial com 80 funcionários. Você daria uma cópia da chave-mestra que abre o cofre, a casa de máquinas e todas as salas para todo mundo que entra pela recepção? Claro que não. Cada pessoa recebe o crachá só das portas onde realmente trabalha.</p>
       <p>Em TI, isso se chama <strong>Princípio do Privilégio Mínimo</strong>: a conta do dia a dia deve ter permissão apenas para usar os programas e pastas do trabalho, e não permissão de <strong>Administrador</strong> da máquina ou da rede.</p>
 
+      <figure data-il="segPrivilegioVpn"></figure>
+
       <h2>O que muda quando alguém clica num .exe malicioso</h2>
       <p>Na prática, a diferença entre trabalhar como usuário padrão e como administrador aparece no segundo em que alguém baixa um arquivo ruim sem querer:</p>
       <table class="tabela">
@@ -514,6 +518,8 @@ senhas-locais.txt</pre>
       <p>Imagine que você tem a planta oficial de uma casa já aprovada na mesa. Essa planta oficial é a branch <strong><code>main</code></strong>: ela representa a versão estável e funcionando do projeto.</p>
       <p>Agora você quer testar como ficaria abrir uma janela nova na cozinha. Você rabisca de caneta direto na planta oficial? Não! Você tira uma <strong>fotocópia</strong>, testa o desenho ali, mostra para a equipe e, só quando todo mundo aprovar que ficou bom, passa a limpo na planta oficial.</p>
       <p>No Git, essa fotocópia se chama <strong>branch</strong> (ramo). Você cria uma branch nova para cada tarefa, correção ou ideia. Se o experimento der errado, basta apagar a branch e a <code>main</code> continua intacta, como se nada tivesse acontecido.</p>
+
+      <figure data-il="gitBranches"></figure>
 
       <div class="destaque"><strong>Regra prática de ouro</strong>Deixe a <code>main</code> sempre funcionando. Qualquer alteração nova nasce numa branch separada com um nome claro, como <code>corrige-script-backup</code> ou <code>adiciona-aula-vpn</code>.</div>
     </div></section>
@@ -693,5 +699,360 @@ node_modules/
   </div>
 
   <div class="txt"><div data-quiz="git-rotina"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="rotina-remoto" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Acesso Remoto na Prática (AnyDesk, RustDesk, TeamViewer e RDP)</h1>
+    <p class="lead">Metade dos chamados do dia a dia se resolve sem sair da cadeira. Mas acesso remoto é uma porta aberta para dentro do computador de alguém: a ferramenta certa, a permissão certa e a educação certa fazem toda a diferença.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Assistido vs RDP: qual usar"><div class="txt">
+      <h2>Dois jeitos bem diferentes de entrar numa máquina</h2>
+      <p>O <strong>acesso assistido</strong> (AnyDesk, RustDesk, TeamViewer) mostra a mesma tela que o usuário está vendo. Vocês dois enxergam o mouse andando, o que é ótimo para ensinar e resolver junto com a pessoa. A conexão passa por um servidor intermediário na internet, então funciona até com o usuário em casa, sem abrir porta nenhuma no roteador.</p>
+      <p>O <strong>RDP</strong> (Área de Trabalho Remota do Windows, porta TCP 3389) abre uma <strong>sessão própria</strong>: quem estava na frente da máquina é deslogado ou vê a tela bloqueada. É o jeito padrão de administrar servidores Windows dentro da rede da empresa.</p>
+      <table class="tabela">
+        <thead><tr><th></th><th>Assistido (AnyDesk, RustDesk, TeamViewer)</th><th>RDP (mstsc)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>O usuário vê o que você faz?</strong></td><td>Sim, é a mesma tela.</td><td>Não, a sessão é separada.</td></tr>
+          <tr><td><strong>Onde brilha</strong></td><td>Suporte ao usuário, inclusive fora do escritório.</td><td>Servidores e máquinas da rede interna.</td></tr>
+          <tr><td><strong>Precisa abrir porta?</strong></td><td>Não, sai pela internet (443).</td><td>Sim, a 3389, e só deve ser alcançada pela rede interna ou VPN.</td></tr>
+          <tr><td><strong>Cuidado principal</strong></td><td>Golpistas usam as mesmas ferramentas.</td><td>3389 exposta na internet é alvo de ataque o dia inteiro.</td></tr>
+        </tbody>
+      </table>
+      <div class="seguranca"><strong>RDP nunca direto na internet</strong>Redirecionar a porta 3389 no roteador para um PC ou servidor é uma das portas de entrada mais comuns de ransomware. Fora do escritório, primeiro a VPN, depois o RDP.</div>
+      <p>O <strong>RustDesk</strong> é uma alternativa de código aberto que a empresa pode hospedar no próprio servidor, sem depender de licença por técnico. AnyDesk e TeamViewer são pagos para uso comercial, e o uso gratuito em empresa costuma ser bloqueado depois de um tempo.</p>
+    </div></section>
+
+    <section data-aba="Educação no atendimento remoto"><div class="txt">
+      <h2>As 5 regras de quem atende bem a distância</h2>
+      <ol>
+        <li><strong>Peça licença antes de conectar.</strong> "Posso acessar sua máquina agora?" O usuário pode estar com um documento pessoal ou um sistema sigiloso aberto.</li>
+        <li><strong>Avise antes de mexer no mouse.</strong> Nada assusta mais do que o cursor andando sozinho. Diga o que vai fazer: "Agora vou abrir as configurações de impressora".</li>
+        <li><strong>Não abra o que não é do chamado.</strong> E-mails, fotos e conversas da pessoa não são assunto seu, mesmo que estejam na tela.</li>
+        <li><strong>Feche a sessão no fim.</strong> Desconecte, confirme com o usuário que ficou resolvido e anote no chamado o que foi feito.</li>
+        <li><strong>Reinício só com aviso.</strong> Reiniciar sem avisar faz a pessoa perder o arquivo que não estava salvo.</li>
+      </ol>
+      <h2>Acesso não supervisionado</h2>
+      <p>Em servidores e máquinas sem ninguém na frente (um PC de catraca, um servidor de impressão), você configura o <strong>acesso não supervisionado</strong>: uma senha forte fixa na ferramenta, para conectar sem alguém aceitar na tela. Guarde essa senha no cofre de senhas da equipe, nunca num bloco de notas na área de trabalho.</p>
+      <div class="destaque"><strong>Lista de quem pode acessar</strong>AnyDesk e RustDesk têm uma lista de IDs permitidos (whitelist). Em máquinas com acesso não supervisionado, libere só os IDs da equipe de TI. Assim, uma senha vazada sozinha não basta.</div>
+    </div></section>
+
+    <section data-aba="O golpe do falso suporte"><div class="txt">
+      <h2>A mesma ferramenta, do outro lado</h2>
+      <p>Um golpe muito comum é alguém ligar dizendo ser do banco ou "da TI", pedir para a pessoa instalar o AnyDesk e passar o código de 9 dígitos. Em minutos o golpista está dentro do computador, com a tela do internet banking aberta.</p>
+      <p>Por isso a TI precisa combinar com todo mundo, por escrito:</p>
+      <ul>
+        <li>A TI só pede acesso remoto <strong>por chamado aberto</strong> ou por um canal interno conhecido.</li>
+        <li>A TI <strong>nunca</strong> pede para instalar programa por ligação de número desconhecido.</li>
+        <li>Na dúvida, o usuário desliga e liga de volta no ramal oficial do suporte.</li>
+      </ul>
+      <div class="seguranca"><strong>Se alguém já deu o acesso</strong>Desconectar o cabo de rede (ou desligar o Wi-Fi) na hora, avisar a TI e trocar as senhas usadas na máquina a partir de outro aparelho. É o mesmo reflexo dos primeiros 5 minutos de ransomware.</div>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>O RDP funciona no Windows Home?</summary>
+        <p>O Windows Home só conecta em outras máquinas. Para <strong>receber</strong> conexão RDP, a máquina precisa ser Pro, Enterprise ou Server. Por isso, em casa, o suporte costuma usar AnyDesk ou RustDesk.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre o ID e a senha do AnyDesk?</summary>
+        <p>O ID é o "número de telefone" da máquina e pode ser passado para o técnico. Quem tem o ID ainda precisa que o usuário clique em Aceitar, a não ser que exista uma senha de acesso não supervisionado. Essa senha nunca se passa para ninguém por telefone.</p>
+      </details>
+      <details>
+        <summary>A conexão está lenta. O que ajusta?</summary>
+        <p>Diminua a qualidade de imagem nas opções da ferramenta, desligue o papel de parede na sessão e feche vídeos abertos na máquina remota. Na maioria das vezes o gargalo é o upload da internet do usuário, não o seu.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="rotina-remoto"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="rotina-inventario" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Inventário, Patrimônio e Documentação de TI</h1>
+    <p class="lead">"Quantos notebooks a empresa tem? Qual está com a Ana? Qual a senha do roteador?" Se a resposta depende da memória de uma pessoa, a TI está a uma demissão ou a umas férias de virar caos. Documentar é o que transforma o técnico apagador de incêndio em equipe organizada.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Inventário e etiqueta de patrimônio"><div class="txt">
+      <h2>Saber o que existe antes de consertar</h2>
+      <p><strong>Inventário</strong> é a lista de todos os equipamentos da empresa: PCs, notebooks, monitores, impressoras, switches, nobreaks e licenças de software. Cada item ganha uma <strong>etiqueta de patrimônio</strong> com número único, colada num lugar fácil de ver (embaixo do notebook, na lateral do gabinete).</p>
+      <p>Para cada equipamento, o mínimo que vale anotar:</p>
+      <ul>
+        <li>Número de patrimônio, marca, modelo e <strong>número de série</strong> (o mesmo que o fabricante pede na garantia).</li>
+        <li>Quem usa, em qual setor e desde quando.</li>
+        <li>Data de compra e fim da garantia.</li>
+        <li>Histórico: trocas de peça, formatações e chamados ligados a ele.</li>
+      </ul>
+      <h2>Inventário automático com o GLPI</h2>
+      <p>Anotar tudo à mão numa planilha envelhece rápido. O <strong>GLPI</strong> tem um agente (GLPI Agent) que você instala em cada máquina. Ele envia sozinho para o servidor o processador, a memória, o disco, o número de série e os programas instalados. Quando um chamado chega, o técnico já vê no próprio chamado qual máquina é e o histórico dela.</p>
+      <div class="destaque"><strong>Ligue o chamado ao equipamento</strong>Um notebook que aparece em 6 chamados de "desligando sozinho" em 3 meses está pedindo troca de bateria ou de ventoinha. Sem o vínculo no GLPI, cada técnico atende como se fosse a primeira vez.</div>
+    </div></section>
+
+    <section data-aba="Padrão de nomes"><div class="txt">
+      <h2>Um nome que já diz onde a máquina está</h2>
+      <p>Nomes como <code>DESKTOP-8F3K2LQ</code> (o padrão do Windows) não dizem nada. Um padrão simples resolve: <strong>SETOR-TIPO-NÚMERO</strong>.</p>
+      <dl class="variacoes">
+        <dt><code>FIN-PC07</code></dt><dd>Computador de mesa número 7 do Financeiro.</dd>
+        <dt><code>REC-NB02</code></dt><dd>Notebook número 2 da Recepção.</dd>
+        <dt><code>TI-SRV01</code></dt><dd>Primeiro servidor da TI.</dd>
+        <dt><code>AND2-SW01</code></dt><dd>Switch 1 do segundo andar.</dd>
+      </dl>
+      <p>No ping, no AD, no GLPI e no relatório do antivírus, você bate o olho e sabe onde ir. O mesmo vale para os cabos: a tomada da mesa e a porta do patch panel com a mesma etiqueta (<code>A2-14</code>) poupam meia hora de "qual cabo é esse?".</p>
+      <div class="destaque"><strong>Limite do Windows</strong>O nome do computador no domínio pode ter no máximo 15 caracteres. Sem acentos, sem espaços.</div>
+    </div></section>
+
+    <section data-aba="Senhas e documentação"><div class="txt">
+      <h2>Senhas num cofre, não num caderno</h2>
+      <p>A senha do roteador, do Wi-Fi de visitantes, do administrador local, do painel do nobreak e do acesso não supervisionado precisam estar num <strong>gerenciador de senhas da equipe</strong>, como Bitwarden (com cofre compartilhado por equipe) ou KeePass (um arquivo criptografado guardado no servidor).</p>
+      <div class="seguranca"><strong>Nada de senhas.txt</strong>Planilha de senhas na pasta pública ou post-it no monitor do servidor é o primeiro lugar que um invasor (ou um ex-funcionário) procura.</div>
+      <h2>O que documentar além das senhas</h2>
+      <ul>
+        <li><strong>Mapa da rede:</strong> faixas de IP, VLANs, qual IP fixo é de quem (impressoras, servidores, câmeras).</li>
+        <li><strong>Procedimentos repetidos:</strong> "Como cadastrar um funcionário novo", "Como trocar o toner da impressora do 2º andar". Escreveu uma vez, nunca mais explica de novo.</li>
+        <li><strong>Contatos:</strong> suporte da operadora, número do contrato, técnico do nobreak, fornecedor da impressora.</li>
+      </ul>
+      <p>O GLPI tem uma <strong>Base de Conhecimento</strong> própria para isso. O importante não é a ferramenta, e sim o hábito: resolveu algo que levou mais de 30 minutos para descobrir? Vira artigo.</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>A empresa é pequena, com 10 máquinas. Preciso disso tudo?</summary>
+        <p>Uma planilha com patrimônio, série, usuário e garantia já resolve 80% e leva uma tarde. O cofre de senhas é obrigatório em qualquer tamanho. O GLPI começa a valer a pena quando os chamados passam a se perder no WhatsApp.</p>
+      </details>
+      <details>
+        <summary>Onde acho o número de série sem abrir o equipamento?</summary>
+        <p>No Windows, rode <code>Get-CimInstance Win32_BIOS | Select SerialNumber</code> no PowerShell. O antigo <code>wmic bios get serialnumber</code> ainda aparece em tutoriais, mas foi removido nas versões novas do Windows 11. Em notebooks, ele também fica na etiqueta embaixo da tampa.</p>
+      </details>
+      <details>
+        <summary>Quem atualiza o inventário quando alguém troca de máquina?</summary>
+        <p>Quem faz a troca, no mesmo chamado. Se ficar para depois, não acontece. A entrega do equipamento só termina quando o GLPI mostra o novo usuário.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="rotina-inventario"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="linux-servicos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Processos, Serviços e Logs no Linux</h1>
+    <p class="lead">Num servidor Linux real, os três pedidos mais comuns são: "o site caiu", "o servidor está lento" e "o que aconteceu de madrugada?". Esta aula mostra os comandos que respondem cada um deles, na ordem em que um SysAdmin usaria.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Processos: o que está rodando"><div class="txt">
+      <h2>Todo programa aberto é um processo</h2>
+      <p>Cada programa rodando ganha um número chamado <strong>PID</strong> (identificador do processo). É o mesmo conceito do Gerenciador de Tarefas do Windows, só que no terminal.</p>
+      <dl class="variacoes">
+        <dt><code>ps aux</code></dt><dd>Lista todos os processos, de todos os usuários, com o uso de CPU e memória. Combine com o filtro: <code>ps aux | grep nginx</code>.</dd>
+        <dt><code>top</code> e <code>htop</code></dt><dd>Painel ao vivo, atualizado a cada segundo, com quem está comendo mais CPU e memória no topo. O <code>htop</code> é colorido e aceita o mouse (instale com <code>sudo apt install htop</code>). Sai com <code>q</code>.</dd>
+        <dt><code>free -h</code></dt><dd>Memória total, usada e livre, em GB legíveis.</dd>
+        <dt><code>df -h</code></dt><dd>Espaço em cada disco. Disco em 100% é uma causa clássica de serviço que para de repente.</dd>
+      </dl>
+      <h2>Encerrar um processo travado</h2>
+      <p>Achou o PID do programa travado? Peça para ele encerrar com educação primeiro:</p>
+      <pre>kill 4821</pre>
+      <p>O <code>kill</code> sozinho envia um pedido para o programa fechar salvando o que precisa. Só se ele ignorar, use o <code>kill -9 4821</code>, que mata na hora, sem dar chance de salvar nada. É o equivalente ao "Finalizar tarefa" forçado.</p>
+      <div class="destaque"><strong>Ordem de quem tem experiência</strong>Primeiro <code>kill</code>, espera alguns segundos, confere com <code>ps</code>, e só então <code>kill -9</code>. Usar o -9 direto num banco de dados pode corromper arquivos.</div>
+    </div></section>
+
+    <section data-aba="Serviços com systemctl"><div class="txt">
+      <h2>Serviço é um programa que roda sozinho em segundo plano</h2>
+      <p>Servidor web (nginx), banco de dados, SSH e agendador de tarefas são <strong>serviços</strong>: ligam junto com o sistema e ficam rodando sem ninguém logado. Na maioria das distros atuais, quem cuida deles é o <strong>systemd</strong>, e você conversa com ele pelo comando <code>systemctl</code>.</p>
+      <table class="tabela">
+        <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><td><code>sudo systemctl status nginx</code></td><td>Mostra se está ativo (<code>active (running)</code>) ou parado, desde quando, e as últimas linhas do log.</td></tr>
+          <tr><td><code>sudo systemctl restart nginx</code></td><td>Para e liga de novo. Primeira tentativa quando o serviço travou.</td></tr>
+          <tr><td><code>sudo systemctl start</code> / <code>stop nginx</code></td><td>Liga ou desliga agora, sem mexer no que acontece no próximo boot.</td></tr>
+          <tr><td><code>sudo systemctl enable nginx</code></td><td>Faz o serviço ligar sozinho em todo boot. O <code>disable</code> desfaz.</td></tr>
+          <tr><td><code>systemctl --failed</code></td><td>Lista todos os serviços que falharam. Ótimo primeiro comando depois de um reinício.</td></tr>
+        </tbody>
+      </table>
+      <div class="destaque"><strong>A pegadinha do start sem enable</strong>Você ligou o serviço com <code>start</code>, testou, tudo certo. Na próxima queda de energia, o servidor volta e o serviço não. Faltou o <code>enable</code>. Dá para fazer os dois de uma vez: <code>sudo systemctl enable --now nginx</code>.</div>
+    </div></section>
+
+    <section data-aba="Logs com journalctl"><div class="txt">
+      <h2>Ler o log antes de sair reiniciando</h2>
+      <p>Reiniciar resolve o sintoma, mas apaga a pista. Antes, olhe o que o serviço disse ao cair. O systemd guarda os logs de todos os serviços num lugar só, e o <code>journalctl</code> lê esses logs:</p>
+      <dl class="variacoes">
+        <dt><code>journalctl -u nginx</code></dt><dd>Só os logs do serviço nginx. O <code>-u</code> vem de "unit" (unidade).</dd>
+        <dt><code>journalctl -u nginx --since "1 hour ago"</code></dt><dd>Só a última hora. Aceita também <code>--since today</code> ou uma data.</dd>
+        <dt><code>journalctl -f</code></dt><dd>Acompanha o log ao vivo, como o <code>tail -f</code>. Sai com <code>Ctrl + C</code>.</dd>
+        <dt><code>journalctl -p err -b</code></dt><dd>Só erros (<code>-p err</code>) desde o último boot (<code>-b</code>).</dd>
+      </dl>
+      <p>Alguns programas ainda escrevem em arquivos próprios dentro de <code>/var/log</code>, como <code>/var/log/nginx/error.log</code>. Esses você lê com <code>tail -n 50</code> ou filtra com <code>grep -i erro</code>.</p>
+      <h2>O roteiro do "o site caiu"</h2>
+      <ol>
+        <li><code>systemctl status nginx</code>: está rodando?</li>
+        <li><code>journalctl -u nginx --since "30 min ago"</code>: o que ele disse antes de cair?</li>
+        <li><code>df -h</code> e <code>free -h</code>: falta disco ou memória?</li>
+        <li>Corrigiu a causa? Agora sim: <code>sudo systemctl restart nginx</code> e confira o status de novo.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Qual a diferença entre restart e reload?</summary>
+        <p>O <code>restart</code> derruba e sobe o serviço, cortando quem está conectado. O <code>reload</code> só relê o arquivo de configuração sem derrubar nada. Nem todo serviço aceita <code>reload</code>; o nginx aceita, e é o preferido em produção depois de editar a configuração.</p>
+      </details>
+      <details>
+        <summary>O htop mostra a CPU em 100%. É problema?</summary>
+        <p>Por alguns segundos, não. Durante uma atualização ou backup, é normal. Vira problema quando fica assim por minutos e o mesmo processo está sempre no topo. Anote o nome e o PID, e veja o log dele antes de matar.</p>
+      </details>
+      <details>
+        <summary>Aparece "Permission denied" no journalctl ou no systemctl.</summary>
+        <p>Ver o status geralmente funciona sem sudo, mas ligar, desligar e ler todos os logs pede administrador. Repita o comando com <code>sudo</code> na frente.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="linux-servicos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="seg-updates" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Atualizações, Antivírus/EDR e BitLocker</h1>
+    <p class="lead">Três proteções que quase ninguém vê funcionando, até o dia em que faltam: a atualização que fecha a brecha, o antivírus que barra o arquivo e a criptografia que torna inútil o notebook roubado.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que atualizar (patches e CVEs)"><div class="txt">
+      <h2>Atualização é conserto de fechadura</h2>
+      <p>Quando alguém descobre uma falha de segurança num programa, ela ganha um código público chamado <strong>CVE</strong> (por exemplo, <code>CVE-2024-12345</code>). O fabricante lança a correção, a <strong>atualização</strong> (ou <em>patch</em>). A partir desse dia, os atacantes sabem exatamente qual fechadura está quebrada em quem não atualizou.</p>
+      <p>Ou seja: adiar atualização não é "evitar risco de quebrar algo". É deixar aberta uma porta que o mundo inteiro já sabe que existe.</p>
+      <h2>Como a empresa organiza isso</h2>
+      <ul>
+        <li>A Microsoft lança as correções de segurança todo mês, na <strong>segunda terça-feira</strong> (o famoso <em>Patch Tuesday</em>).</li>
+        <li>Empresas maiores controlam a distribuição com WSUS ou Intune: as atualizações vão primeiro para um grupo pequeno de teste e, se nada quebrar em alguns dias, para todo mundo.</li>
+        <li>Navegador, leitor de PDF, Java e o firmware do roteador e do firewall também precisam de atualização. Não é só o Windows.</li>
+      </ul>
+      <div class="destaque"><strong>Servidor também atualiza</strong>Combine uma janela de manutenção fixa (por exemplo, quarta à noite), avise os usuários e tenha backup testado antes. Servidor "que nunca reinicia" costuma ser servidor sem atualização há anos.</div>
+    </div></section>
+
+    <section data-aba="Antivírus vs EDR"><div class="txt">
+      <h2>O porteiro e o vigia com câmeras</h2>
+      <p>O <strong>antivírus tradicional</strong> funciona como um porteiro com uma lista de rostos procurados: compara cada arquivo com uma lista de vírus conhecidos (assinaturas). Funciona muito bem contra o que já é conhecido.</p>
+      <p>O <strong>EDR</strong> (detecção e resposta no endpoint) é o vigia que assiste às câmeras: observa o <strong>comportamento</strong>. Um Word que abre o PowerShell, que baixa algo da internet, que começa a renomear centenas de arquivos por minuto: isso é suspeito mesmo que o arquivo seja novo e não esteja em lista nenhuma. O EDR consegue isolar a máquina da rede sozinho e mostra para a TI a linha do tempo do ataque.</p>
+      <table class="tabela">
+        <thead><tr><th></th><th>Antivírus comum</th><th>EDR corporativo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Detecta por</strong></td><td>Assinatura de arquivo conhecido</td><td>Comportamento suspeito</td></tr>
+          <tr><td><strong>Vírus novo, nunca visto</strong></td><td>Muitas vezes passa</td><td>Grande chance de pegar pelo comportamento</td></tr>
+          <tr><td><strong>Painel central</strong></td><td>Às vezes</td><td>Sim, com histórico de cada máquina</td></tr>
+          <tr><td><strong>Exemplos</strong></td><td>Microsoft Defender (já vem no Windows)</td><td>Defender for Endpoint, CrowdStrike, SentinelOne</td></tr>
+        </tbody>
+      </table>
+      <div class="destaque"><strong>Um só, sempre</strong>Dois antivírus na mesma máquina brigam entre si e deixam o PC lento. Ao instalar um antivírus de terceiros, o Defender se desliga sozinho. Não force os dois juntos.</div>
+    </div></section>
+
+    <section data-aba="BitLocker no notebook"><div class="txt">
+      <h2>O notebook foi roubado. E os dados?</h2>
+      <p>Sem criptografia, basta tirar o SSD do notebook roubado e ligar em outro PC: todos os arquivos estão lá, legíveis, mesmo com senha no Windows. O <strong>BitLocker</strong> embaralha o disco inteiro. Sem a chave, o SSD vira um monte de dados sem sentido.</p>
+      <p>Ele usa o chip <strong>TPM</strong> da placa-mãe para guardar a chave e destravar sozinho no boot, então o usuário nem percebe que está ligado. Vem no Windows Pro, Enterprise e Education. No Windows Home existe uma versão mais simples, a "Criptografia do dispositivo", em máquinas compatíveis.</p>
+      <h2>A chave de recuperação de 48 dígitos</h2>
+      <p>Se a placa-mãe for trocada, o TPM for limpo ou algumas opções da BIOS mudarem, o BitLocker pede a <strong>chave de recuperação</strong>, um número de 48 dígitos. Sem ela, nem a TI recupera os arquivos.</p>
+      <div class="seguranca"><strong>Guarde a chave antes de precisar</strong>Em empresa, configure por GPO para a chave ir automaticamente para o Active Directory (ou para o Entra ID/Intune). Em máquina pessoal, ela fica na conta Microsoft. Formatar a BIOS ou trocar a placa sem a chave guardada = dados perdidos para sempre.</div>
+      <p>Para conferir o estado, no Prompt como administrador: <code>manage-bde -status</code>. A linha "Status da Proteção" mostra se o disco está protegido.</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>O BitLocker deixa o SSD mais lento?</summary>
+        <p>Nos processadores atuais, a diferença é tão pequena que ninguém percebe no uso normal. A criptografia é feita pelo próprio processador, com instruções dedicadas.</p>
+      </details>
+      <details>
+        <summary>Vou trocar a placa-mãe ou atualizar a BIOS de um PC com BitLocker. E agora?</summary>
+        <p>Antes de mexer, suspenda a proteção com <code>manage-bde -protectors -disable C:</code> (ou "Suspender proteção" no painel do BitLocker) e confirme que a chave de recuperação está guardada. Depois do serviço, ela volta sozinha no próximo reinício.</p>
+      </details>
+      <details>
+        <summary>Uma atualização quebrou um programa. Posso desativar o Windows Update?</summary>
+        <p>Desinstale só aquela atualização e pause por alguns dias enquanto o fabricante corrige. Desligar o Windows Update de vez troca um problema pequeno por um risco grande e permanente.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="seg-updates"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="srv-monitoramento" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Monitoramento e Logs de Servidores (Visualizador de Eventos e Zabbix)</h1>
+    <p class="lead">A TI amadora descobre que o disco do servidor lotou quando o financeiro liga dizendo que nada salva. A TI madura recebe um alerta dias antes, com o disco em 85%. A diferença está em ler logs e monitorar.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Visualizador de Eventos do Windows"><div class="txt">
+      <h2>O diário de bordo do Windows</h2>
+      <p>Tudo o que acontece de importante no Windows vira um registro no <strong>Visualizador de Eventos</strong>. Abra com <code>eventvwr.msc</code> (Win + R). Em <strong>Logs do Windows</strong>, três pastas resolvem quase tudo:</p>
+      <dl class="variacoes">
+        <dt>Sistema</dt><dd>Drivers, serviços, desligamentos, disco e rede.</dd>
+        <dt>Aplicativo</dt><dd>Programas que travaram ou deram erro (Office, ERP, banco de dados).</dd>
+        <dt>Segurança</dt><dd>Logons certos e errados, contas bloqueadas e mudanças de permissão.</dd>
+      </dl>
+      <h2>Os IDs de evento que todo técnico decora</h2>
+      <table class="tabela">
+        <thead><tr><th>ID</th><th>Onde</th><th>O que quer dizer</th></tr></thead>
+        <tbody>
+          <tr><td><code>41</code></td><td>Sistema (Kernel-Power)</td><td>A máquina desligou sem um desligamento correto: queda de energia, fonte ou superaquecimento.</td></tr>
+          <tr><td><code>6008</code></td><td>Sistema</td><td>O desligamento anterior foi inesperado. Costuma aparecer junto com o 41.</td></tr>
+          <tr><td><code>1074</code></td><td>Sistema</td><td>Alguém ou algum programa mandou reiniciar, com o nome de quem foi. Responde ao "quem reiniciou o servidor?".</td></tr>
+          <tr><td><code>4625</code></td><td>Segurança</td><td>Tentativa de logon com senha errada. Centenas em sequência = alguém tentando adivinhar senha.</td></tr>
+          <tr><td><code>4740</code></td><td>Segurança (no controlador de domínio)</td><td>Uma conta foi bloqueada. Mostra de qual máquina vieram as tentativas.</td></tr>
+        </tbody>
+      </table>
+      <div class="destaque"><strong>Filtre, não role a tela</strong>Clique em "Filtrar Log Atual" e escolha só Crítico e Erro, ou digite o ID do evento. Rolar milhares de avisos inofensivos esconde o que importa.</div>
+      <p>No Linux, o mesmo papel é feito pelo <code>journalctl</code>, visto na aula de <a href="#linux-servicos">Processos, Serviços e Logs no Linux</a>.</p>
+    </div></section>
+
+    <section data-aba="Monitoramento com Zabbix"><div class="txt">
+      <h2>Log conta o que aconteceu. Monitoramento avisa antes.</h2>
+      <p>Ninguém tem tempo de abrir o Visualizador de Eventos de 30 máquinas todo dia. Uma ferramenta de <strong>monitoramento</strong> faz isso sozinha, a cada minuto, e só chama você quando algo passa do limite. O <strong>Zabbix</strong> é a ferramenta gratuita mais usada em empresas brasileiras para isso.</p>
+      <ul>
+        <li>Em <strong>servidores Windows e Linux</strong>, instala-se o Zabbix Agent, que envia CPU, memória, disco, serviços e logs.</li>
+        <li>Em <strong>switches, nobreaks, impressoras e firewalls</strong>, que não aceitam agente, o Zabbix pergunta via <strong>SNMP</strong> (porta UDP 161): carga da bateria, portas caindo, toner acabando.</li>
+        <li>Um simples <strong>ping</strong> a cada minuto já avisa quando um equipamento some da rede.</li>
+      </ul>
+      <h2>Gatilho e alerta</h2>
+      <p>Um <strong>gatilho</strong> é a regra: "disco C: acima de 85%", "nobreak em bateria", "serviço do banco parado". Quando o gatilho dispara, o Zabbix manda o <strong>alerta</strong> por e-mail, Telegram ou Teams. Para ver tudo bonito num painel na TV da sala da TI, muitas equipes ligam o Zabbix ao <strong>Grafana</strong>.</p>
+      <div class="destaque"><strong>Alerta demais é igual a nenhum alerta</strong>Se o celular apita 200 vezes por dia, a equipe para de olhar e perde o único alerta grave. Comece com poucos gatilhos que exigem ação de verdade: disco, serviço parado, equipamento fora do ar e nobreak em bateria.</div>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Preciso de um servidor só para o Zabbix?</summary>
+        <p>Para uma empresa pequena, uma máquina virtual Linux com 2 núcleos e 4 GB de RAM monitora dezenas de equipamentos com folga. Ele não pode ficar no mesmo servidor que está sendo monitorado: se aquele cair, o alerta cai junto.</p>
+      </details>
+      <details>
+        <summary>O PC reinicia sozinho e o usuário diz que não foi ele. Por onde começo?</summary>
+        <p>No Visualizador de Eventos, filtre o log Sistema pelos IDs 41, 6008 e 1074. O 1074 mostra quem pediu o reinício (muitas vezes, o Windows Update). Só 41 sem 1074 aponta para energia, fonte ou temperatura.</p>
+      </details>
+      <details>
+        <summary>Os logs não enchem o disco?</summary>
+        <p>O Windows limita o tamanho de cada log e sobrescreve os mais antigos. Em servidores importantes, aumente esse limite (nas propriedades do log) para guardar alguns meses e conseguir investigar um problema antigo.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="srv-monitoramento"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

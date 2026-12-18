@@ -788,6 +788,160 @@ export const FIG = {
       o += corpo(440, 204, 148, 48, '#efedfb', 6) + t(514, 221, 'Painel Frontal', 'b2', 'middle') + t(514, 235, 'Power SW · Reset · LEDs', 'mini', 'middle') + t(514, 246, 'canto inferior direito', 'mini', 'middle') + seta(438, 230, 405, 235, 4);
       return svg(600, 266, o);
     } },
+  linuxArvore: { legenda: 'Árvore de diretórios do Linux: tudo nasce na raiz (/) e se divide em pastas com papéis fixos como /etc, /home, /var/log, /dev, /tmp e /usr/bin.',
+    svg: () => {
+      let o = t(300, 18, 'ÁRVORE DE PASTAS DO LINUX: TUDO NASCE NA RAIZ (/)', 'm', 'middle');
+      o += p('M250 118 H234 M234 60 V176 M234 60 H220 M234 118 H220 M234 176 H220', 'none', ROXO, 2);
+      o += p('M350 118 H366 M366 60 V176 M366 60 H380 M366 118 H380 M366 176 H380', 'none', ROXO, 2);
+      o += corpo(250, 90, 100, 56, '#23263a', 8) + t(300, 114, '/', 'b', 'middle') + t(300, 130, 'Raiz do sistema', 'mini claro', 'middle');
+      o += corpo(14, 36, 204, 48, '#efedfb', 6) + t(116, 56, '/etc', 'b2', 'middle') + t(116, 72, 'configurações em texto', 'mini', 'middle');
+      o += corpo(14, 94, 204, 48, '#e7f5ea', 6) + t(116, 114, '/home', 'b2', 'middle') + t(116, 130, 'arquivos dos usuários', 'mini', 'middle');
+      o += corpo(14, 152, 204, 48, '#fff3c9', 6) + t(116, 172, '/var/log', 'b2', 'middle') + t(116, 188, 'diário de bordo / logs', 'mini', 'middle');
+      o += corpo(382, 36, 204, 48, '#fdecea', 6) + t(484, 56, '/dev', 'b2', 'middle') + t(484, 72, 'discos e hardware', 'mini', 'middle');
+      o += corpo(382, 94, 204, 48, '#f8f4ea', 6) + t(484, 114, '/tmp', 'b2', 'middle') + t(484, 130, 'temporários', 'mini', 'middle');
+      o += corpo(382, 152, 204, 48, '#efedfb', 6) + t(484, 172, '/usr/bin', 'b2', 'middle') + t(484, 188, 'programas', 'mini', 'middle');
+      o += r(14, 212, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 228, 'No Linux não existe C:\\ nem D:\\ · todo disco e pendrive é montado dentro de /', 'm', 'middle');
+      return svg(600, 246, o);
+    } },
+  linuxChmod: { legenda: 'Leitura das permissões no Linux (chmod): os 9 caracteres se dividem em Dono, Grupo e Outros, somando r=4, w=2 e x=1 em cada bloco.',
+    svg: () => {
+      let o = t(300, 18, 'PERMISSÕES NO LINUX (CHMOD): DONO, GRUPO E OUTROS', 'm', 'middle');
+      o += r(74, 30, 42, 32, '#eceae4', 6, 1.4) + t(95, 50, '-', 'b2', 'middle') + t(95, 74, 'tipo', 'mini', 'middle');
+      o += r(126, 30, 124, 32, '#efedfb', 6, 1.6) + t(188, 50, 'r  w  x', 'b2', 'middle');
+      o += r(260, 30, 124, 32, '#e7f5ea', 6, 1.6) + t(322, 50, 'r  -  x', 'b2', 'middle');
+      o += r(394, 30, 124, 32, '#fff3c9', 6, 1.6) + t(456, 50, 'r  -  -', 'b2', 'middle');
+      o += seta(188, 64, 105, 86, 8) + seta(322, 64, 300, 86, 0) + seta(456, 64, 495, 86, -8);
+      o += corpo(16, 90, 178, 72, '#efedfb', 8) + t(105, 110, 'Dono: rwx', 'b2', 'middle') + t(105, 126, '4 + 2 + 1 = 7', 'mini', 'middle');
+      o += r(75, 134, 60, 20, '#5753c9', 5, 1.2) + t(105, 148, '7', 'b', 'middle');
+      o += corpo(211, 90, 178, 72, '#e7f5ea', 8) + t(300, 110, 'Grupo: r-x', 'b2', 'middle') + t(300, 126, '4 + 0 + 1 = 5', 'mini', 'middle');
+      o += r(270, 134, 60, 20, VERDE, 5, 1.2) + t(300, 148, '5', 'b', 'middle');
+      o += corpo(406, 90, 178, 72, '#fff3c9', 8) + t(495, 110, 'Outros: r--', 'b2', 'middle') + t(495, 126, '4 + 0 + 0 = 4', 'mini', 'middle');
+      o += r(465, 134, 60, 20, LAR, 5, 1.2) + t(495, 148, '4', 'b', 'middle');
+      o += r(16, 174, 568, 24, '#23263a', 6, 1.2) + t(300, 190, 'r=4 ler · w=2 gravar · x=1 executar · -rwxr-xr-- = chmod 754', 'mini claro', 'middle');
+      o += r(16, 204, 568, 24, '#f8f4ea', 6, 1.4) + t(300, 220, 'Mais usados: 755 = scripts/pastas · 644 = arquivos · 600 = chave SSH', 'm', 'middle');
+      return svg(600, 238, o);
+    } },
+  gitBranches: { legenda: 'Fluxo de branches no Git: a linha principal (main) segue estável enquanto a branch feature/nova-tela recebe os commits C3 e C4 e volta via Pull Request e Merge em C5.',
+    svg: () => {
+      let o = t(300, 18, 'BRANCHES NO GIT: DESENVOLVA EM PARALELO SEM QUEBRAR A MAIN', 'm', 'middle');
+      o += corpo(14, 30, 572, 146, B, 8);
+      o += r(26, 56, 72, 24, AZ, 5, 1.4) + t(62, 72, 'main', 'mini claro', 'middle');
+      o += r(26, 120, 126, 24, ROXO, 5, 1.4) + t(89, 136, 'feature/nova-tela', 'mini claro', 'middle');
+      o += l(106, 68, 554, 68, AZ, 4);
+      o += p('M206 68 C236 68 236 132 268 132 H408 C442 132 442 68 476 68', 'none', ROXO, 3.5);
+      o += c(132, 68, 12, AZ, 2) + t(132, 72, 'C1', 'mini claro', 'middle') + t(132, 49, 'versão estável', 'mini', 'middle');
+      o += c(206, 68, 12, AZ, 2) + t(206, 72, 'C2', 'mini claro', 'middle') + t(206, 49, 'abre branch', 'mini', 'middle');
+      o += c(294, 132, 12, ROXO, 2) + t(294, 136, 'C3', 'mini claro', 'middle') + t(294, 160, 'nova tela', 'mini', 'middle');
+      o += c(382, 132, 12, ROXO, 2) + t(382, 136, 'C4', 'mini claro', 'middle') + t(382, 160, 'ajustes + testes', 'mini', 'middle');
+      o += c(492, 68, 14, VERDE, 2) + t(492, 72, 'C5', 'mini claro', 'middle') + t(492, 49, 'merge na main', 'mini', 'middle');
+      o += r(422, 94, 146, 22, '#e7f5ea', 5, 1.2) + t(495, 108, 'Pull Request -> Merge', 'mini', 'middle');
+      o += r(14, 186, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 202, 'git checkout -b feature/nova-tela · teste tudo na branch antes de unir na main', 'm', 'middle');
+      return svg(600, 220, o);
+    } },
+  fluxoGlpi: { legenda: 'Fluxo de atendimento de chamados no GLPI em 5 etapas, da abertura até a solução, com escalonamento documentado para N2 ou Infra quando necessário.',
+    svg: () => {
+      let o = t(300, 18, 'FLUXO DE CHAMADOS NO GLPI: DO REGISTRO ATÉ A SOLUÇÃO', 'm', 'middle');
+      o += corpo(12, 34, 96, 74, '#f8f4ea', 6) + t(60, 54, '1. Aberto', 'b2', 'middle') + t(60, 71, 'usuário relata', 'mini', 'middle') + t(60, 85, 'setor + print', 'mini', 'middle');
+      o += seta(110, 71, 124, 71, 0);
+      o += corpo(126, 34, 108, 74, '#fff3c9', 6) + t(180, 54, '2. Triagem', 'b2', 'middle') + t(180, 71, 'Urgência x Impacto', 'mini', 'middle') + t(180, 85, 'prioridade e fila', 'mini', 'middle');
+      o += seta(236, 71, 250, 71, 0);
+      o += corpo(252, 34, 104, 74, '#efedfb', 6) + t(304, 54, '3. Investigação', 'b2', 'middle') + t(304, 71, 'suporte N1', 'mini', 'middle') + t(304, 85, 'testes iniciais', 'mini', 'middle');
+      o += seta(358, 71, 372, 71, 0);
+      o += corpo(374, 34, 104, 74, '#f8f4ea', 6) + t(426, 54, '4. Documentar', 'b2', 'middle') + t(426, 71, 'registrar testes', 'mini', 'middle') + t(426, 85, 'e evidências', 'mini', 'middle');
+      o += seta(480, 71, 494, 71, 0);
+      o += corpo(496, 34, 92, 74, '#e7f5ea', 6) + t(542, 54, '5. Solução', 'b2', 'middle') + t(542, 71, 'validar com', 'mini', 'middle') + t(542, 85, 'usuário + fechar', 'mini', 'middle');
+      o += seta(304, 110, 304, 136, 0) + t(314, 127, 'precisa de acesso avançado?', 'mini');
+      o += corpo(170, 140, 268, 42, '#fdecea', 6) + t(304, 158, 'Escalar N2 / Infra', 'b2', 'middle') + t(304, 173, 'envia log, IP, prints e testes já feitos no N1', 'mini', 'middle');
+      o += r(12, 194, 576, 22, '#23263a', 6, 1.2) + t(300, 208, 'Regra de ouro: tudo o que você testou vai no chamado antes de escalar ou encerrar', 'mini claro', 'middle');
+      return svg(600, 226, o);
+    } },
+  segPrivilegioVpn: { legenda: 'Dois pilares de segurança no suporte: usar conta padrão com barreira UAC no dia a dia (Privilégio Mínimo) e proteger conexões em Wi-Fi público com túnel VPN.',
+    svg: () => {
+      let o = t(300, 18, 'SEGURANÇA NO DIA A DIA: PRIVILÉGIO MÍNIMO E VPN', 'm', 'middle');
+      o += corpo(12, 30, 282, 186, B, 8) + r(12, 30, 282, 26, '#23263a', 8, 1.6) + t(153, 47, 'Privilégio Mínimo', 'b', 'middle');
+      o += r(22, 64, 262, 66, '#e7f5ea', 6, 1.2) + t(32, 80, 'Usuário Padrão (uso diário)', 'b2');
+      o += r(30, 90, 72, 28, '#fdecea', 4, 1.2) + t(66, 108, '.exe malicioso', 'mini', 'middle');
+      o += seta(104, 104, 118, 104, 0) + r(120, 88, 44, 32, '#5753c9', 5, 1.4) + t(142, 108, 'UAC', 'b', 'middle');
+      o += ok(182, 104) + t(198, 101, 'Bloqueado!', 'b2') + t(198, 114, 'pede senha admin', 'mini');
+      o += r(22, 138, 262, 66, '#fdecea', 6, 1.2) + t(32, 154, 'Conta Admin no dia a dia', 'b2');
+      o += r(30, 164, 72, 28, '#fff3c9', 4, 1.2) + t(66, 182, '.exe malicioso', 'mini', 'middle');
+      o += seta(104, 178, 168, 178, 0) + t(136, 171, 'sem barreira', 'mini', 'middle');
+      o += xis(182, 178, 6) + t(198, 175, 'Libera tudo!', 'b2') + t(198, 188, 'infecta o sistema', 'mini');
+      o += corpo(306, 30, 282, 186, B, 8) + r(306, 30, 282, 26, '#5753c9', 8, 1.6) + t(447, 47, 'Wi-Fi Público + VPN', 'b', 'middle');
+      o += corpo(316, 70, 64, 50, '#efedfb', 6) + t(348, 90, 'Você', 'b2', 'middle') + t(348, 104, 'notebook', 'mini', 'middle') + t(348, 115, 'na rua', 'mini', 'middle');
+      o += seta(382, 95, 392, 95, 0);
+      o += r(394, 66, 106, 58, '#e7f5ea', 10, 2).replace(`stroke="${INK}"`, `stroke="${VERDE}"`);
+      o += p('M442 79 v-3 a5 5 0 0 1 10 0 v3', 'none', INK, 1.6) + r(439, 79, 16, 11, VERDE, 2, 1.2);
+      o += t(447, 104, 'Túnel VPN', 'b2', 'middle') + t(447, 117, 'criptografado', 'mini', 'middle');
+      o += seta(502, 95, 512, 95, 0);
+      o += corpo(514, 70, 64, 50, '#23263a', 6) + t(546, 92, 'Rede', 'b', 'middle') + t(546, 107, 'Empresa', 'mini claro', 'middle');
+      o += r(322, 138, 250, 28, '#fff3c9', 5, 1.2) + t(447, 156, 'Passando sobre Wi-Fi de cafeteria / hotel', 'mini', 'middle');
+      o += r(322, 174, 250, 30, '#f8f4ea', 5, 1.2) + t(447, 193, 'Quem espia a rede pública vê só dados cifrados', 'mini', 'middle');
+      return svg(600, 226, o);
+    } },
+  dhcpDora: { legenda: 'Sequência DHCP DORA em 4 passos entre um computador sem IP e o servidor DHCP ou roteador: Discover, Offer, Request e Ack.',
+    svg: () => {
+      let o = t(300, 18, 'DHCP DORA: OS 4 PASSOS PARA RECEBER UM IP AUTOMÁTICO', 'm', 'middle');
+      o += corpo(14, 32, 124, 168, '#efedfb', 8) + t(76, 54, 'Seu PC', 'b2', 'middle') + t(76, 69, '(sem IP)', 'mini', 'middle');
+      o += r(46, 82, 60, 34, '#23263a', 4, 1.4) + r(52, 88, 48, 22, '#3a3f4a', 2, 0) + r(64, 116, 24, 6, INK, 1, 0) + l(56, 124, 96, 124, INK, 2);
+      o += r(24, 144, 104, 44, B, 5, 1.2) + t(76, 160, 'Ao final recebe:', 'mini', 'middle') + t(76, 173, 'IP · Máscara', 'mini', 'middle') + t(76, 184, 'Gateway · DNS', 'mini', 'middle');
+      o += corpo(462, 32, 124, 168, '#23263a', 8) + t(524, 54, 'Servidor DHCP', 'b', 'middle') + t(524, 69, '/ Roteador', 'mini claro', 'middle');
+      o += l(504, 82, 504, 96, '#c9ccd3', 2) + l(544, 82, 544, 96, '#c9ccd3', 2) + r(492, 96, 64, 22, '#3a3f4a', 4, 1.4) + c(504, 107, 2.5, VERDE, 0) + c(514, 107, 2.5, AM, 0) + c(524, 107, 2.5, VERDE, 0);
+      o += r(472, 144, 104, 44, '#323750', 5, 1.2) + t(524, 160, 'Faixa de IPs:', 'mini claro', 'middle') + t(524, 173, '192.168.0.10', 'mini claro', 'middle') + t(524, 184, 'a 192.168.0.200', 'mini claro', 'middle');
+      o += seta(144, 52, 456, 52, 0) + r(184, 40, 232, 24, '#fff3c9', 6, 1.2) + t(300, 56, '1. Discover ("Alguém aí?")', 'b2', 'middle');
+      o += seta(456, 92, 144, 92, 0) + r(184, 80, 232, 24, '#efedfb', 6, 1.2) + t(300, 96, '2. Offer ("Quer o .25?")', 'b2', 'middle');
+      o += seta(144, 132, 456, 132, 0) + r(184, 120, 232, 24, '#fff3c9', 6, 1.2) + t(300, 136, '3. Request ("Quero esse!")', 'b2', 'middle');
+      o += seta(456, 172, 144, 172, 0) + r(184, 160, 232, 24, '#e7f5ea', 6, 1.2) + t(300, 176, '4. Ack ("Fechado, 24h")', 'b2', 'middle');
+      o += r(14, 210, 572, 22, '#fdecea', 6, 1.4) + t(300, 225, 'Sem resposta no Discover, o Windows gera um IP APIPA (169.254.x.x) sem acesso à rede', 'm', 'middle');
+      return svg(600, 242, o);
+    } },
+  leiOhmMulti: { legenda: 'Guia rápido de eletrônica de bancada: Triângulo da Lei de Ohm com as 3 fórmulas e mapa das principais escalas e pontas de prova do multímetro.',
+    svg: () => {
+      let o = t(300, 18, 'ELETRÔNICA DE BANCADA: LEI DE OHM E MAPA DO MULTÍMETRO', 'm', 'middle');
+      o += corpo(12, 30, 276, 198, B, 8) + r(12, 30, 276, 26, '#23263a', 8, 1.6) + t(150, 47, 'Triângulo da Lei de Ohm', 'b', 'middle');
+      o += p('M150 66 L116 112 H184 Z', '#fff3c9', INK, 1.8);
+      o += p('M116 112 L88 150 H150 V112 Z', '#efedfb', INK, 1.8);
+      o += p('M150 112 V150 H212 L184 112 Z', '#e7f5ea', INK, 1.8);
+      o += t(150, 102, 'V', 'b2', 'middle') + t(126, 138, 'R', 'b2', 'middle') + t(174, 138, 'I', 'b2', 'middle');
+      o += t(24, 92, 'V = Volts', 'mini') + t(24, 136, 'R = Ohms', 'mini') + t(220, 136, 'I = Ampères', 'mini');
+      o += r(22, 164, 78, 24, '#fff3c9', 5, 1.2) + t(61, 180, 'V = R x I', 'b2', 'middle');
+      o += r(111, 164, 78, 24, '#e7f5ea', 5, 1.2) + t(150, 180, 'I = V / R', 'b2', 'middle');
+      o += r(200, 164, 78, 24, '#efedfb', 5, 1.2) + t(239, 180, 'R = V / I', 'b2', 'middle');
+      o += t(150, 212, 'Tampe a letra que quer achar e leia a conta', 'mini', 'middle');
+      o += corpo(302, 30, 286, 198, B, 8) + r(302, 30, 286, 26, '#5753c9', 8, 1.6) + t(445, 47, 'Mapa rápido do Multímetro', 'b', 'middle');
+      o += r(312, 64, 266, 24, '#fff3c9', 5, 1.2) + r(316, 67, 42, 18, B, 4, 1) + t(337, 80, 'V⎓', 'b2', 'middle') + t(366, 80, 'Tensão contínua (PC, pilha, fonte)', 'mini');
+      o += r(312, 94, 266, 24, '#fdecea', 5, 1.2) + r(316, 97, 42, 18, B, 4, 1) + t(337, 110, 'V~', 'b2', 'middle') + t(366, 110, 'Tensão alternada (tomada 127/220V)', 'mini');
+      o += r(312, 124, 266, 24, '#efedfb', 5, 1.2) + r(316, 127, 42, 18, B, 4, 1) + t(337, 140, 'Ω', 'b2', 'middle') + t(366, 140, 'Resistência (circuito desligado)', 'mini');
+      o += r(312, 154, 266, 24, '#e7f5ea', 5, 1.2) + r(316, 157, 42, 18, B, 4, 1) + t(337, 170, '((•))', 'b2', 'middle') + t(366, 170, 'Continuidade (na posição de diodo)', 'mini');
+      o += r(312, 188, 128, 28, '#23263a', 6, 1.2) + t(376, 206, 'COM = preta', 'mini claro', 'middle');
+      o += r(448, 188, 130, 28, VERM, 6, 1.2) + t(513, 206, 'VΩmA = vermelha', 'mini claro', 'middle');
+      return svg(600, 238, o);
+    } },
+  fibraSfp: { legenda: 'Guia visual de fibra óptica e SFP: conectores SC/APC, SC/UPC e LC Duplex, encaixe do módulo SFP no switch e diferença entre fibra monomodo e multimodo.',
+    svg: () => {
+      let o = t(300, 18, 'FIBRA ÓPTICA E MÓDULO SFP: CONECTORES E ENCAIXE NO SWITCH', 'm', 'middle');
+      o += corpo(14, 30, 184, 84, '#e7f5ea', 6);
+      o += l(40, 54, 72, 54, AM, 4) + r(72, 44, 48, 20, VERDE, 2, 1.5) + p('M120 48 L138 48 L142 60 L120 60 Z', B, INK, 1.4);
+      o += t(106, 84, 'SC/APC (verde)', 'b2', 'middle') + t(106, 99, 'chanfrado · operadora/ONU', 'mini', 'middle');
+      o += corpo(210, 30, 174, 84, '#efedfb', 6);
+      o += l(234, 54, 266, 54, AM, 4) + r(266, 44, 48, 20, AZ, 2, 1.5) + r(314, 48, 22, 12, B, 1, 1.4);
+      o += t(297, 84, 'SC/UPC (azul)', 'b2', 'middle') + t(297, 99, 'ponta reta · equipamentos', 'mini', 'middle');
+      o += corpo(396, 30, 190, 84, '#fff3c9', 6);
+      o += l(420, 48, 452, 48, '#29b6f6', 3.5) + l(420, 60, 452, 60, '#29b6f6', 3.5);
+      o += r(452, 42, 44, 11, '#5753c9', 2, 1.4) + r(452, 55, 44, 11, '#5753c9', 2, 1.4) + r(496, 45, 16, 5, B, 1, 1.2) + r(496, 58, 16, 5, B, 1, 1.2);
+      o += t(491, 84, 'LC Duplex (pequeno)', 'b2', 'middle') + t(491, 99, 'rack / módulo SFP', 'mini', 'middle');
+      o += corpo(28, 134, 176, 54, '#c9ccd3', 5) + r(22, 144, 8, 12, '#5753c9', 1, 1.2) + r(22, 162, 8, 12, '#5753c9', 1, 1.2);
+      o += r(192, 142, 12, 38, OURO, 1, 1.2) + t(110, 158, 'Módulo SFP', 'b2', 'middle') + t(110, 173, 'encaixe fibra LC', 'mini', 'middle');
+      o += seta(212, 161, 294, 161, 0) + t(253, 150, 'plugue até travar', 'mini', 'middle');
+      o += corpo(302, 128, 284, 66, '#23263a', 6) + t(444, 146, 'Switch (gaiola SFP)', 'b', 'middle');
+      for (let i = 0; i < 4; i++) o += r(318 + i * 24, 158, 18, 18, '#3a3f4a', 2, 1.2);
+      o += t(362, 187, 'portas RJ45', 'mini claro', 'middle');
+      o += r(442, 156, 56, 24, '#323750', 3, 1.6).replace(`stroke="${INK}"`, `stroke="${AM}"`) + t(470, 171, 'SFP 1', 'mini claro', 'middle');
+      o += r(510, 156, 56, 24, '#323750', 3, 1.6).replace(`stroke="${INK}"`, `stroke="${AM}"`) + t(538, 171, 'SFP 2', 'mini claro', 'middle');
+      o += r(14, 206, 280, 26, '#fff3c9', 6, 1.2) + t(154, 223, 'Monomodo (amarelo · longas distâncias / km)', 'mini', 'middle');
+      o += r(306, 206, 280, 26, '#efedfb', 6, 1.2) + t(446, 223, 'Multimodo (azul/laranja · dentro do prédio)', 'mini', 'middle');
+      return svg(600, 242, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

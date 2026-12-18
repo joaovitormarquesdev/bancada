@@ -51,10 +51,10 @@ const TRILHAS = [
   { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note'] },
   { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Infraestrutura', titulo: 'Rede e Infraestrutura', resumo: 'IP/DHCP/DNS/Proxy, Firewall, switch, roteador, access point em 3D, patch panel, nobreak, rack 3D, crimpagem e VLANs.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
   { id: 'comandos', rota: 'trilha-comandos', ordem: '05', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux'] },
-  { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Suporte', titulo: 'Rotina de TI e Impressoras', resumo: 'Dia a dia de chamados (GLPI), prioridade, escalonamento, impressoras de rede (WSD vs IP fixo) e Spooler.', listas: ['lista-rotina-seg'] },
-  { id: 'seguranca', rota: 'trilha-seguranca', ordem: '07', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware com backup 3-2-1, privilégio mínimo, VPN e engenharia social.', listas: ['lista-seguranca'] },
+  { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Suporte', titulo: 'Rotina de TI e Impressoras', resumo: 'Dia a dia de chamados (GLPI), prioridade, escalonamento, impressoras de rede e Spooler, acesso remoto e inventário.', listas: ['lista-rotina-seg'] },
+  { id: 'seguranca', rota: 'trilha-seguranca', ordem: '07', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seguranca'] },
   { id: 'git', rota: 'trilha-git', ordem: '08', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e rotina em projetos reais.', listas: ['lista-git'] },
-  { id: 'ad', rota: 'trilha-ad', ordem: '09', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP e e-mail corporativo.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
+  { id: 'ad', rota: 'trilha-ad', ordem: '09', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
   { id: 'eletronica', rota: 'trilha-eletronica', ordem: '10', grupo: 'empresa', nivel: 'Nível 3 · Aprofundar', tag: 'Fundamentos', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
 ];
 
@@ -118,6 +118,7 @@ const MODULOS = {
     ['linux-escolher', 'Qual Linux escolher para começar e migrar', 'Distros, interfaces gráficas, assistente interativo para seu PC e como testar no pendrive sem apagar o Windows.'],
     ['linux-1', 'Primeiros passos no Linux', 'Pastas do sistema, comandos de arquivos, permissões, sudo, apt e rede no terminal do Linux Mint.'],
     ['linux-help', 'Como o Linux funciona e como decifrar o --help', 'Kernel, bash, distro, anatomia de comandos e decifrador interativo de --help e man.'],
+    ['linux-servicos', 'Processos, serviços e logs no Linux', 'ps, htop e kill, ligar e consertar serviços com systemctl e ler o que aconteceu com journalctl.'],
   ],
   'lista-git': [
     ['git-basico', 'Git, GitHub e os 6 comandos do dia a dia', 'Diferença entre Git e GitHub, clone, status, add, commit, push e pull explicados com calma.'],
@@ -134,11 +135,14 @@ const MODULOS = {
   'lista-rotina-seg': [
     ['rotina-ti', 'Dia a dia real na TI (do chamado à solução)', 'Fluxo de chamados no GLPI, prioridade (urgência vs impacto), investigação, documentação e escalonamento.'],
     ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
+    ['rotina-remoto', 'Acesso remoto na prática', 'AnyDesk, RustDesk, TeamViewer e RDP: quando usar cada um, etiqueta no atendimento e o golpe do falso suporte.'],
+    ['rotina-inventario', 'Inventário, patrimônio e documentação', 'Etiqueta de patrimônio, inventário automático no GLPI, padrão de nomes (FIN-PC07) e senhas num cofre da equipe.'],
   ],
   'lista-seguranca': [
     ['seg-dia-a-dia', 'Phishing, senhas fortes e 2FA', 'Como bater o olho num golpe em 5 segundos, gerenciador de senhas e autenticação em dois fatores.'],
     ['seg-ransomware', 'Ransomware, malware e resposta a incidentes', 'Como o ransomware se espalha pela rede, os primeiros 5 minutos de reação e proteção com backup 3-2-1.'],
     ['seg-acessos', 'Privilégio mínimo, VPN e boas práticas', 'Por que usuário comum não deve ser Admin, Wi-Fi público com VPN, pendrives desconhecidos e engenharia social.'],
+    ['seg-updates', 'Atualizações, antivírus/EDR e BitLocker', 'Por que atualizar (CVEs e Patch Tuesday), antivírus vs EDR e criptografia do notebook com a chave de recuperação guardada.'],
   ],
   'lista-ad-dominio': [
     ['sys-ad-pastas', 'Domínio Windows (AD) e Pastas de Rede (SMB)', 'Conta local vs domínio, OUs, GPOs, porta TCP 445 e a pegadinha de Compartilhamento vs NTFS.'],
@@ -148,6 +152,7 @@ const MODULOS = {
     ['srv-virtualizacao', 'Virtualização e laboratório em casa', 'Hypervisor, VirtualBox, Hyper-V, Proxmox, snapshots, rede NAT vs Bridge e como montar seu lab em 15 minutos.'],
     ['srv-ssh', 'SSH e cópia segura de arquivos (scp)', 'Acesso criptografado na porta 22, comando peça por peça, chaves pública/privada, PuTTY, WinSCP e SSH vs RDP.'],
     ['srv-email', 'E-mail corporativo e DNS (MX, SPF, DKIM)', 'Por que e-mails caem no spam, como configurar MX, SPF, DKIM e DMARC e diagnosticar com nslookup.'],
+    ['srv-monitoramento', 'Monitoramento e logs (Event Viewer e Zabbix)', 'IDs de evento que todo técnico usa, monitoramento com Zabbix e SNMP, gatilhos e alertas sem barulho.'],
   ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
@@ -195,11 +200,15 @@ const META_AULAS = {
   'linux-escolher': { tempo: '~7 min', tipo: 'Assistente', classe: 'sim' },
   'linux-1': { tempo: '~8 min' },
   'linux-help': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
+  'linux-servicos': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'rotina-ti': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'sys-impressoras': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'rotina-remoto': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'rotina-inventario': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'seg-dia-a-dia': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'seg-ransomware': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'seg-acessos': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'seg-updates': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'git-basico': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'git-branches': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'git-rotina': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
@@ -208,6 +217,7 @@ const META_AULAS = {
   'srv-virtualizacao': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-ssh': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-email': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'srv-monitoramento': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'aula-1': { tempo: '~6 min', tipo: '3D', classe: 'sim' },
   'aula-2': { tempo: '~6 min', tipo: '3D', classe: 'sim' },
   'aula-3': { tempo: '~6 min', tipo: '3D', classe: 'sim' },
@@ -1062,11 +1072,11 @@ const SECAO_MOD = {
   'lista-infra-real': ['trilha-rede', 'Rede e Infraestrutura', 'Na empresa'],
   'lista-cmd': ['trilha-comandos', 'Terminal e Linux', 'Prompt do Windows e laboratório'],
   'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux do zero'],
-  'lista-rotina-seg': ['trilha-rotina', 'Rotina de TI e Impressoras', 'Chamados e impressoras'],
+  'lista-rotina-seg': ['trilha-rotina', 'Rotina de TI e Impressoras', 'Chamados, impressoras e acesso remoto'],
   'lista-seguranca': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Proteção na prática'],
   'lista-git': ['trilha-git', 'Git e GitHub na Prática', 'Versionamento do zero ao trabalho em equipe'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Servidores', 'Active Directory e pastas de rede'],
-  'lista-ad-servidores': ['trilha-ad', 'Active Directory e Servidores', 'Servidores, virtualização, SSH e e-mail'],
+  'lista-ad-servidores': ['trilha-ad', 'Active Directory e Servidores', 'Servidores, virtualização, SSH, e-mail e monitoramento'],
 };
 // cabeçalho "Trilha, módulo, aula N de M" e os links de volta de cada aula
 for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {

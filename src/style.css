@@ -549,9 +549,12 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .trilha-card .tc-rod b{color:var(--roxo); font-weight:650}
 .trilha-card .tc-barra{height:6px; background:var(--papel); border:1px solid var(--borda); border-radius:999px; overflow:hidden}
 .trilha-card .tc-barra i{display:block; height:100%; background:var(--verde)}
-.trilha-prog{display:flex; align-items:center; gap:14px; flex-wrap:wrap; max-width:520px; margin:18px 0 8px; padding:10px 14px; background:var(--branco); border:1px solid var(--borda); border-radius:10px; font:600 13px var(--mono); color:var(--tinta-2)}
-.trilha-prog .tp-bar{flex:1 1 160px; height:8px; background:var(--papel); border:1px solid var(--borda); border-radius:999px; overflow:hidden}
+.trilha-prog{display:flex; align-items:center; gap:14px; flex-wrap:wrap; max-width:680px; margin:18px 0 8px; padding:10px 14px; background:var(--branco); border:1.5px solid var(--borda); border-radius:10px; font:600 13px var(--mono); color:var(--tinta-2)}
+.trilha-prog .tp-bar{flex:1 1 140px; height:8px; background:var(--papel); border:1px solid var(--borda); border-radius:999px; overflow:hidden}
 .trilha-prog .tp-bar i{display:block; height:100%; background:var(--verde)}
+.trilha-prog .tp-cta{margin-left:auto; text-decoration:none}
+.trilhas-filtros{display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px}
+.trilhas-filtros button[aria-pressed="true"]{background:var(--tinta); color:#fff; border-color:var(--tinta)}
 .hero-cena{aspect-ratio:16/8.6}
 @media (max-width:700px){ .hero-cena{aspect-ratio:4/3} }
 

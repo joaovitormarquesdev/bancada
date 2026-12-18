@@ -45,13 +45,14 @@ $('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML
 
 // Trilhas separadas, cada uma com sua própria página, na ordem sugerida para iniciantes
 const TRILHAS = [
-  { id: 'bancada', rota: 'trilha-bancada', ordem: '01', nivel: 'Comece por aqui', tag: 'Base', titulo: 'Começando na bancada', resumo: 'Kit mínimo de ferramentas, cuidados com energia estática e o guia visual de peças do dia a dia.', listas: ['lista-base'] },
-  { id: 'manutencao', rota: 'trilha-manutencao', ordem: '02', nivel: 'Nível 1 · Base', tag: 'Na bancada', titulo: 'Manutenção', resumo: 'PC que não liga, tela preta, bipes, notebook sem imagem, carregador, DC jack e botão power na ordem certa.', listas: ['lista-desk', 'lista-note'] },
-  { id: 'sistema', rota: 'trilha-sistema', ordem: '03', nivel: 'Nível 1 · Base', tag: 'Formatação e Segurança', titulo: 'Formatação, Sistema e Segurança', resumo: 'Pendrive bootável (Rufus e Ventoy), simulador de BIOS clássica, backup, pós-formatação, impressoras de rede e segurança no dia a dia.', listas: ['lista-sys', 'lista-sys-dia'] },
-  { id: 'rede', rota: 'trilha-rede', ordem: '04', nivel: 'Nível 2 · Dia a dia', tag: 'Infraestrutura', titulo: 'Rede e infraestrutura', resumo: 'IP/DHCP/DNS/Proxy, Firewall, switch, roteador, access point em 3D, patch panel, nobreak, rack 3D, crimpagem e VLANs.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
-  { id: 'comandos', rota: 'trilha-comandos', ordem: '05', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal ao vivo', titulo: 'Comandos, Linux e Git', resumo: 'Prompt do Windows (cmd), Linux do zero, decifrador de --help, laboratório interativo de terminal e Git/GitHub no dia a dia.', listas: ['lista-cmd', 'lista-linux', 'lista-git'] },
-  { id: 'ad', rota: 'trilha-ad', ordem: '06', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP e e-mail corporativo.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
-  { id: 'eletronica', rota: 'trilha-eletronica', ordem: '07', nivel: 'Nível 3 · Aprofundar', tag: 'Fundamentos', titulo: 'Eletrônica para o diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
+  { id: 'bancada', rota: 'trilha-bancada', ordem: '01', grupo: 'base', nivel: 'Comece por aqui', tag: 'Base', titulo: 'Começando na bancada', resumo: 'Kit mínimo de ferramentas, cuidados com energia estática e o guia visual de peças do dia a dia.', listas: ['lista-base'] },
+  { id: 'manutencao', rota: 'trilha-manutencao', ordem: '02', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Na bancada', titulo: 'Manutenção', resumo: 'Montagem do zero, PC que não liga, tela preta, bipes, notebook sem imagem, carregador, DC jack e botão power.', listas: ['lista-desk', 'lista-note'] },
+  { id: 'sistema', rota: 'trilha-sistema', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Formatação e BIOS', titulo: 'Formatação, BIOS e Backup', resumo: 'Pendrive bootável (Rufus e Ventoy), simulador de BIOS clássica em inglês, backup e pós-formatação com drivers.', listas: ['lista-sys'] },
+  { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Infraestrutura', titulo: 'Rede e infraestrutura', resumo: 'IP/DHCP/DNS/Proxy, Firewall, switch, roteador, access point em 3D, patch panel, nobreak, rack 3D, crimpagem e VLANs.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
+  { id: 'comandos', rota: 'trilha-comandos', ordem: '05', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux'] },
+  { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Escritório e Git', titulo: 'Rotina de TI, Segurança e Git', resumo: 'Impressoras de rede e Spooler, segurança no dia a dia (phishing, 2FA, ransomware) e Git/GitHub básico.', listas: ['lista-rotina-seg', 'lista-git'] },
+  { id: 'ad', rota: 'trilha-ad', ordem: '07', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP e e-mail corporativo.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
+  { id: 'eletronica', rota: 'trilha-eletronica', ordem: '08', grupo: 'empresa', nivel: 'Nível 3 · Aprofundar', tag: 'Fundamentos', titulo: 'Eletrônica para o diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
 ];
 
 // Módulos da página inicial: [rota, rótulo, título, resumo]. As animadas levam o selo de passo a passo.
@@ -128,9 +129,9 @@ const MODULOS = {
     ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS clássica com tela de POST e missões.'],
     ['sys-3', 'Backup, clonagem e pós-formatação', 'Onde as pessoas escondem arquivos, copiar vs clonar SSD, drivers na ordem certa e checklist interativo.'],
   ],
-  'lista-sys-dia': [
+  'lista-rotina-seg': [
     ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
-    ['seg-dia-a-dia', 'Segurança no dia a dia de TI', 'Phishing, senhas fortes, 2FA, ransomware, golpes de suporte falso e cuidados essenciais com o usuário.'],
+    ['seg-dia-a-dia', 'Segurança no dia a dia de TI', 'Phishing, senhas fortes, 2FA, ransomware e os primeiros 5 minutos se alguém clicou num link suspeito.'],
   ],
   'lista-ad-dominio': [
     ['sys-ad-pastas', 'Domínio Windows (AD) e Pastas de Rede (SMB)', 'Conta local vs domínio, OUs, GPOs, porta TCP 445 e a pegadinha de Compartilhamento vs NTFS.'],
@@ -204,10 +205,11 @@ function desenharLista() {
       ? `<li class="breve"><span class="item"><span class="tit">${tit}</span><span class="txt">${txt}</span><span class="tag">em breve</span></span></li>`
       : `<li><a href="#${r}"><span class="tit">${tit}</span><span class="txt">${txt}</span>${anim ? '<span class="tag">animada</span>' : ''}${lidas.has(r) ? '<span class="tag lida">concluída</span>' : ''}</a></li>`).join('');
   }
-  const cardsHTML = TRILHAS.map(t => {
+  const filtroAtivo = $('#trilhas-filtros [aria-pressed="true"]')?.dataset.trilhaFiltro || 'todas';
+  const renderCardTrilha = t => {
     const r = resumoTrilha(t);
     const ehComeco = t.id === 'bancada';
-    return `<a class="trilha-card${ehComeco ? ' destaque-comeco' : ''}" href="#${t.rota}">
+    return `<a class="trilha-card${ehComeco ? ' destaque-comeco' : ''}" data-trilha-grupo="${t.grupo}" href="#${t.rota}">
       <div class="tc-topo">
         <span class="tc-num">${esc(t.ordem)}</span>
         <span class="tc-nivel${ehComeco ? ' inicio' : ''}">${esc(t.nivel)}</span>
@@ -218,12 +220,20 @@ function desenharLista() {
       <div class="tc-barra" aria-hidden="true"><i style="width:${r.pct}%"></i></div>
       <div class="tc-rod"><span>${r.total} ${r.total === 1 ? 'aula' : 'aulas'}${r.feitas ? ` · ${r.feitas} ${r.feitas === 1 ? 'concluída' : 'concluídas'}` : ''}</span><b>Abrir trilha →</b></div>
     </a>`;
-  }).join('');
-  $$('[data-trilhas]').forEach(el => { el.innerHTML = cardsHTML; });
+  };
+  $$('[data-trilhas]').forEach(el => {
+    const lista = el.id === 'grade-trilhas' && filtroAtivo !== 'todas'
+      ? TRILHAS.filter(t => t.grupo === filtroAtivo)
+      : TRILHAS;
+    el.innerHTML = lista.map(renderCardTrilha).join('');
+  });
   for (const t of TRILHAS) {
     const prog = $(`[data-prog="${t.id}"]`); if (!prog) continue;
     const r = resumoTrilha(t);
-    prog.innerHTML = `<span>${r.feitas} de ${r.total} aulas concluídas</span><div class="tp-bar" aria-hidden="true"><i style="width:${r.pct}%"></i></div><span>${r.pct}%</span>`;
+    const aulasTrilha = t.listas.flatMap(id => MODULOS[id]).filter(([rota, , , , breve]) => rota && !breve);
+    const prox = aulasTrilha.find(([rota]) => !lidas.has(rota)) || aulasTrilha[0];
+    const cta = prox ? `<a class="bt peq tp-cta" href="#${esc(prox[0])}">${r.feitas === 0 ? 'Começar trilha →' : r.feitas < r.total ? 'Continuar trilha →' : 'Revisar trilha →'}</a>` : '';
+    prog.innerHTML = `<span>${r.feitas} de ${r.total} aulas concluídas</span><div class="tp-bar" aria-hidden="true"><i style="width:${r.pct}%"></i></div><span>${r.pct}%</span>${cta}`;
   }
   const todasRotas = Object.values(MODULOS).flat().filter(([r, , , , breve]) => r && !breve);
   const ult = ultimaAula && todasRotas.find(([r]) => r === ultimaAula);
@@ -859,11 +869,11 @@ const SECAO_MOD = {
   'lista-infra-eq': ['trilha-rede', 'Rede e infraestrutura', 'Os equipamentos'],
   'lista-infra-junta': ['trilha-rede', 'Rede e infraestrutura', 'Juntando tudo'],
   'lista-infra-real': ['trilha-rede', 'Rede e infraestrutura', 'Na empresa'],
-  'lista-cmd': ['trilha-comandos', 'Comandos, Linux e Git', 'Prompt do Windows e laboratório'],
-  'lista-linux': ['trilha-comandos', 'Comandos, Linux e Git', 'Linux do zero'],
-  'lista-git': ['trilha-comandos', 'Comandos, Linux e Git', 'Git e GitHub'],
-  'lista-sys': ['trilha-sistema', 'Formatação, Sistema e Segurança', 'Da ISO ao sistema pronto'],
-  'lista-sys-dia': ['trilha-sistema', 'Formatação, Sistema e Segurança', 'Impressoras e segurança'],
+  'lista-cmd': ['trilha-comandos', 'Terminal e Linux', 'Prompt do Windows e laboratório'],
+  'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux do zero'],
+  'lista-rotina-seg': ['trilha-rotina', 'Rotina de TI, Segurança e Git', 'Impressoras e segurança'],
+  'lista-git': ['trilha-rotina', 'Rotina de TI, Segurança e Git', 'Git e GitHub'],
+  'lista-sys': ['trilha-sistema', 'Formatação, BIOS e Backup', 'Da ISO ao sistema pronto'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Servidores', 'Active Directory e pastas de rede'],
   'lista-ad-servidores': ['trilha-ad', 'Active Directory e Servidores', 'Servidores, virtualização, SSH e e-mail'],
 };
@@ -877,7 +887,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-base', 'lista-desk', 'lista-note', 'lista-sys', 'lista-sys-dia', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-linux', 'lista-git', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
+  const ordem = ['lista-base', 'lista-desk', 'lista-note', 'lista-sys', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-linux', 'lista-rotina-seg', 'lista-git', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula[data-auto]`); if (!el) return;
@@ -888,10 +898,16 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
   });
 }
 montarBotoesConcluir();
+$('#trilhas-filtros')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-trilha-filtro]');
+  if (!b) return;
+  $$('#trilhas-filtros [data-trilha-filtro]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  desenharLista();
+});
 
 // busca global (Ctrl+K) reunindo trilhas, aulas, prática, peças e glossário
 montarBusca([
-  { tipo: 'Prática', titulo: 'Central de Chamados (GLPI)', sub: 'Investigue pistas, acesse máquinas remotamente e resolva 7 casos reais', rota: 'pratica', prio: 0, destaque: true },
+  { tipo: 'Prática', titulo: 'Central de Chamados (GLPI)', sub: 'Investigue pistas, acesse máquinas remotamente e resolva 10 casos reais', rota: 'pratica', prio: 0, destaque: true },
   { tipo: 'Consulta', titulo: 'Cola rápida do dia a dia', sub: 'Cores T568A, teclas de BIOS, portas TCP, cmd × bash e faixas IP', rota: 'cola', prio: 0, destaque: true },
   ...TRILHAS.map(t => ({ tipo: 'Trilha', titulo: t.titulo, sub: t.resumo, rota: t.rota, prio: 1, destaque: ['manutencao', 'rede', 'comandos', 'sistema'].includes(t.id) })),
   ...Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r, , , , breve]) => r && !breve).map(([r, tit, txt]) => ({

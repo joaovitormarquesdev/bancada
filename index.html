@@ -95,11 +95,11 @@
     <ol class="roteiro-passos">
       <li class="roteiro-item">
         <span class="roteiro-num">1. Base (Semana 1)</span>
-        <p><a href="#trilha-bancada">Começando na bancada</a> → <a href="#trilha-manutencao">Manutenção</a> → <a href="#trilha-sistema">Formatação e Sistema</a></p>
+        <p><a href="#trilha-bancada">Começando na bancada</a> → <a href="#trilha-manutencao">Manutenção</a> → <a href="#trilha-sistema">Formatação, BIOS e Backup</a></p>
       </li>
       <li class="roteiro-item">
         <span class="roteiro-num">2. Dia a dia (Semana 2)</span>
-        <p><a href="#trilha-rede">Rede e infraestrutura</a> → <a href="#trilha-comandos">Comandos, Linux e Git</a></p>
+        <p><a href="#trilha-rede">Rede e Infraestrutura</a> → <a href="#trilha-comandos">Terminal e Linux</a> → <a href="#trilha-rotina">Rotina, Segurança e Git</a></p>
       </li>
       <li class="roteiro-item">
         <span class="roteiro-num">3. Empresa e prática (Semana 3)</span>
@@ -107,6 +107,12 @@
       </li>
     </ol>
   </aside>
+  <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por nível">
+    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (8)</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="base" aria-pressed="false">Comece aqui e Base</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="dia" aria-pressed="false">Dia a dia</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="empresa" aria-pressed="false">Empresa e Aprofundar</button>
+  </div>
   <div class="trilhas-grade grande" id="grade-trilhas" data-trilhas></div>
 </section>
 
@@ -149,26 +155,36 @@
 
 <section data-rota="trilha-comandos" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
-  <p class="onde">Trilha de comandos</p>
-  <h1>Comandos, Linux e Git</h1>
-  <p class="lead">O prompt do Windows, o terminal do Linux e o básico de Git e GitHub sem medo. Cada aula tem exemplos reais e terminal interativo na página para praticar.</p>
+  <p class="onde">Trilha de terminal e Linux</p>
+  <h1>Terminal e Linux</h1>
+  <p class="lead">O prompt do Windows e o Linux sem medo: escolha a distribuição ideal para o seu PC, domine os primeiros comandos, decifre qualquer <code>--help</code> e pratique no terminal interativo.</p>
   <div class="trilha-prog" data-prog="comandos"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Prompt do Windows e laboratório</h3><p>Comandos essenciais do dia a dia no Windows e terminal interativo lado a lado para praticar.</p><ol class="aulas-mod" id="lista-cmd"></ol></div></li>
     <li class="mod"><span class="pad">2</span><div><h3>Linux do zero: escolha, comandos e --help</h3><p>Qual distribuição escolher para migrar, primeiros passos no bash e como decifrar qualquer <code>--help</code>.</p><ol class="aulas-mod" id="lista-linux"></ol></div></li>
-    <li class="mod"><span class="pad">3</span><div><h3>Git e GitHub no dia a dia</h3><p>Versionamento de scripts e documentação: clone, status, add, commit, push, pull e boas práticas sem travar.</p><ol class="aulas-mod" id="lista-git"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-rotina" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de rotina de TI</p>
+  <h1>Rotina de TI, Segurança e Git</h1>
+  <p class="lead">Habilidades práticas que aparecem toda semana no escritório: destravar impressoras e Spooler, proteger usuários contra phishing e ransomware, e usar Git e GitHub para organizar scripts e projetos.</p>
+  <div class="trilha-prog" data-prog="rotina"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Impressoras e segurança no escritório</h3><p>Impressoras de rede (WSD vs IP fixo), Spooler, phishing, 2FA, gerenciador de senhas e reação a ransomware.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Git e GitHub no dia a dia</h3><p>Versionamento sem mistério: clone, status, add, commit, push, pull e <code>.gitignore</code> na prática.</p><ol class="aulas-mod" id="lista-git"></ol></div></li>
   </ol>
 </section>
 
 <section data-rota="trilha-sistema" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
-  <p class="onde">Trilha de sistema</p>
-  <h1>Formatação, Sistema e Segurança</h1>
-  <p class="lead">Tudo o que você precisa dominar antes de reinstalar um computador e manter o ambiente seguro: pendrive bootável, simulador de BIOS clássica, backup, pós-formatação, impressoras de rede e segurança no dia a dia.</p>
+  <p class="onde">Trilha de formatação e sistema</p>
+  <h1>Formatação, BIOS e Backup</h1>
+  <p class="lead">Tudo o que você precisa dominar antes e depois de reinstalar um computador: pendrive bootável com Ventoy, simulador de BIOS clássica, backup sem perder nada e pós-formatação.</p>
   <div class="trilha-prog" data-prog="sistema"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Da ISO ao sistema pronto</h3><p>Sem travar na tela da BIOS nem perder arquivo de ninguém.</p><ol class="aulas-mod" id="lista-sys"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Impressoras e segurança no dia a dia</h3><p>Impressoras de rede, Spooler, senhas, 2FA, phishing e cuidados essenciais para proteger quem usa o computador.</p><ol class="aulas-mod" id="lista-sys-dia"></ol></div></li>
   </ol>
 </section>
 

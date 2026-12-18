@@ -117,42 +117,48 @@ function svgDistro(id) {
   switch (id) {
     case 'mint':
       return `<svg viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#69b53f" stroke="#181b26" stroke-width="2.5"/>
-        <path d="M16 20h10v18c0 5 4 9 9 9h11V29c0-5-4-9-9-9h-3v-4h3c7.2 0 13 5.8 13 13v22H35c-7.2 0-13-5.8-13-13V24h-6v-4z" fill="#ffffff"/>
-        <path d="M29 26h4v12c0 2.2 1.8 4 4 4h5V31c0-1.7-1.3-3-3-3s-3 1.3-3 3v7h-3v-7c0-3.3 2.7-6 6-6s6 2.7 6 6v14h-8c-4.4 0-8-3.6-8-8V26z" fill="#ffffff"/>
+        <path d="M10 10h26c12.2 0 22 9.8 22 22v22H32c-12.2 0-22-9.8-22-22V10z" fill="#69b53f" stroke="#181b26" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M15 15h20c9.9 0 18 8.1 18 18v16H33c-9.9 0-18-8.1-18-18V15z" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M21 21v14c0 4.4 3.6 8 8 8h16V31c0-3.3-2.7-6-6-6-1.9 0-3.6.9-4.7 2.3A5.9 5.9 0 0 0 29.5 25c-1.8 0-3.3.7-4.5 1.9V21h-4zm4 13.8V31c0-1.4 1.1-2.5 2.5-2.5S30 29.6 30 31v7.5h4V31c0-1.4 1.1-2.5 2.5-2.5S39 29.6 39 31v8H29c-2.2 0-4-1.8-4-4.2z" fill="#ffffff"/>
       </svg>`;
     case 'zorin':
       return `<svg viewBox="0 0 64 64" aria-hidden="true">
-        <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#15a6f0" stroke="#181b26" stroke-width="2.5" stroke-linejoin="round"/>
-        <polygon points="21,21 43,21 47,27 25,27" fill="#ffffff"/>
-        <polygon points="17,37 39,37 43,43 21,43" fill="#ffffff"/>
-        <polygon points="39,27 45,27 25,37 19,37" fill="#e6f7ff"/>
+        <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#181b26" stroke-width="2.4"/>
+        <polygon points="18,17 46,17 50,23 14,23" fill="#15a6f0"/>
+        <polygon points="14,41 50,41 46,47 18,47" fill="#15a6f0"/>
+        <polygon points="12,26 24,26 12,38" fill="#15a6f0"/>
+        <polygon points="52,26 52,38 40,38" fill="#15a6f0"/>
+        <polygon points="40,26 52,26 24,38 12,38" fill="#15a6f0"/>
       </svg>`;
     case 'ubuntu':
       return `<svg viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#e95420" stroke="#181b26" stroke-width="2.5"/>
-        <circle cx="32" cy="32" r="14" fill="none" stroke="#ffffff" stroke-width="4.5"/>
-        <circle cx="15" cy="32" r="5" fill="#ffffff" stroke="#e95420" stroke-width="2"/>
-        <circle cx="40.5" cy="17.5" r="5" fill="#ffffff" stroke="#e95420" stroke-width="2"/>
-        <circle cx="40.5" cy="46.5" r="5" fill="#ffffff" stroke="#e95420" stroke-width="2"/>
+        <circle cx="32" cy="32" r="29" fill="#e95420" stroke="#181b26" stroke-width="2.4"/>
+        <circle cx="32" cy="32" r="14.5" fill="none" stroke="#ffffff" stroke-width="5.2"/>
+        <line x1="32" y1="32" x2="10" y2="32" stroke="#e95420" stroke-width="3.2"/>
+        <line x1="32" y1="32" x2="43" y2="13" stroke="#e95420" stroke-width="3.2"/>
+        <line x1="32" y1="32" x2="43" y2="51" stroke="#e95420" stroke-width="3.2"/>
+        <circle cx="15" cy="32" r="5.2" fill="#ffffff" stroke="#e95420" stroke-width="2.6"/>
+        <circle cx="40.5" cy="17.3" r="5.2" fill="#ffffff" stroke="#e95420" stroke-width="2.6"/>
+        <circle cx="40.5" cy="46.7" r="5.2" fill="#ffffff" stroke="#e95420" stroke-width="2.6"/>
       </svg>`;
     case 'fedora':
       return `<svg viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#3c6eb4" stroke="#181b26" stroke-width="2.5"/>
-        <path d="M35 16c-5.5 0-9.5 4-9.5 9.5V31h-4.5c-4.5 0-8 3.5-8 8s3.5 8 8 8 8-3.5 8-8v-3h6.5v-5H29v-5.5c0-2.5 1.8-4.5 4.5-4.5 2.4 0 4.2 1.7 4.5 4h5.2c-.4-5.2-4.6-9-9.7-9zM21 42c-1.7 0-3-1.3-3-3s1.3-3 3-3h3v3c0 1.7-1.3 3-3 3z" fill="#ffffff"/>
+        <path d="M32 4C16.5 4 4 16.5 4 32v20c0 4.4 3.6 8 8 8h20c15.5 0 28-12.5 28-28S47.5 4 32 4z" fill="#294172" stroke="#181b26" stroke-width="2.4"/>
+        <path d="M40.5 14.5c-5.8 0-10.5 4.7-10.5 10.5v5.5h-5.5c-5.8 0-10.5 4.7-10.5 10.5S18.7 51.5 24.5 51.5 35 46.8 35 41v-5.5h5.5c5.8 0 10.5-4.7 10.5-10.5s-4.7-10.5-10.5-10.5zm0 16H35V25c0-3 2.5-5.5 5.5-5.5S46 22 46 25s-2.5 5.5-5.5 5.5zM24.5 46.5c-3 0-5.5-2.5-5.5-5.5s2.5-5.5 5.5-5.5H30V41c0 3-2.5 5.5-5.5 5.5z" fill="#51a2da"/>
+        <path d="M40.5 14.5c-5.8 0-10.5 4.7-10.5 10.5v16c0 3-2.5 5.5-5.5 5.5-2.4 0-4.4-1.5-5.2-3.6h-5.3c.9 5 5.3 8.6 10.5 8.6 5.8 0 10.5-4.7 10.5-10.5v-5.5h5.5v-5H35V25c0-3 2.5-5.5 5.5-5.5 2.4 0 4.4 1.5 5.2 3.6h5.2c-.9-5-5.2-8.6-10.4-8.6z" fill="#ffffff"/>
       </svg>`;
     case 'pop':
       return `<svg viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#48b9c7" stroke="#181b26" stroke-width="2.5"/>
-        <path d="M18 45V19h11c5.5 0 9 3.2 9 8.2S34.5 35.5 29 35.5h-5.2V45H18zm5.8-14.2h4.7c2.4 0 3.9-1.3 3.9-3.5s-1.5-3.4-3.9-3.4h-4.7v6.9z" fill="#ffffff"/>
-        <rect x="42" y="19" width="5.5" height="17" rx="2.5" fill="#ffffff"/>
-        <circle cx="44.7" cy="42.5" r="3.2" fill="#ffffff"/>
-        <rect x="17" y="48.5" width="30" height="3.2" rx="1.6" fill="#ffffff"/>
+        <circle cx="32" cy="32" r="29" fill="#48b9c7" stroke="#181b26" stroke-width="2.4"/>
+        <path d="M19.5 44.5L23.5 17.5h9.2c5.4 0 8.5 3 8 7.8-.5 4.9-4.2 8-9.8 8h-4.4l-1.7 11.2h-5.3zm7.8-15.6h3.5c2.7 0 4.4-1.3 4.6-3.5.2-2.1-1.1-3.3-3.7-3.3h-3.4l-1 6.8z" fill="#ffffff"/>
+        <path d="M45.5 17.5l-3.8 18.2h-4.4l3.8-18.2h4.4z" fill="#ffffff"/>
+        <circle cx="38.5" cy="41.2" r="2.9" fill="#ffffff"/>
+        <rect x="17" y="47.5" width="30" height="3.6" rx="1.8" fill="#ffffff"/>
       </svg>`;
     case 'debian':
       return `<svg viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#a80030" stroke="#181b26" stroke-width="2.5"/>
-        <path d="M35 49c-9.5-1.5-16.5-9-16.5-18.5 0-9.5 7.5-16.5 16.5-16.5 7.5 0 13 5.2 13 11.8 0 5.5-4.2 9.7-9.5 9.7-4.4 0-7.5-3-7.5-6.8 0-3 2.2-5.2 5-5.2 2.2 0 3.7 1.4 3.7 3.2" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
+        <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#181b26" stroke-width="2.4"/>
+        <path d="M36.5 52.5C22.5 51.2 13 40.5 13.5 27.5 14 15.8 23.2 8.5 34.8 9.2c9.5.6 16.2 7.5 15.8 16.2-.4 7.8-6.4 13.4-13.8 13-6.2-.3-10.6-4.8-10.2-10.5.3-4.6 3.8-7.8 8.2-7.5 3.3.2 5.6 2.5 5.4 5.4-.2 2.2-1.8 3.6-3.9 3.5-1.5-.1-2.5-1.1-2.4-2.5" fill="none" stroke="#a80030" stroke-width="4.4" stroke-linecap="round"/>
       </svg>`;
     default:
       return '';

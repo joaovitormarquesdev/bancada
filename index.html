@@ -95,7 +95,7 @@
       </li>
       <li class="roteiro-item">
         <span class="roteiro-num">2. Dia a dia (Semana 2)</span>
-        <p><a href="#trilha-rede">Rede e Infraestrutura</a> → <a href="#trilha-comandos">Terminal e Linux</a> → <a href="#trilha-rotina">Rotina de TI, Segurança e Git</a></p>
+        <p><a href="#trilha-rede">Rede e Infraestrutura</a> → <a href="#trilha-comandos">Terminal e Linux</a> → <a href="#trilha-seguranca">Segurança</a> e <a href="#trilha-git">Git</a></p>
       </li>
       <li class="roteiro-item">
         <span class="roteiro-num">3. Empresa e prática (Semana 3)</span>
@@ -105,7 +105,7 @@
   </aside>
   <div id="perfil-aluno-host"></div>
   <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por nível">
-    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (8)</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (10)</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="base" aria-pressed="false">Comece aqui e Base</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="dia" aria-pressed="false">Dia a dia</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="empresa" aria-pressed="false">Empresa e Aprofundar</button>
@@ -164,12 +164,33 @@
 <section data-rota="trilha-rotina" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de rotina de TI</p>
-  <h1>Rotina de TI, Segurança e Git</h1>
-  <p class="lead">Habilidades práticas que aparecem toda semana no escritório: como funciona o fluxo de chamados no GLPI, destravar impressoras e Spooler, proteger usuários contra phishing e ransomware, e usar Git e GitHub para organizar scripts e projetos.</p>
+  <h1>Rotina de TI e Impressoras</h1>
+  <p class="lead">Habilidades práticas que aparecem toda semana no escritório: fluxo real de chamados no GLPI, prioridade e escalonamento, impressoras de rede (WSD vs IP fixo) e como destravar o Spooler. Para treinar na mão, abra os 10 chamados reais em <a href="#pratica">Prática (GLPI)</a>.</p>
   <div class="trilha-prog" data-prog="rotina"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Chamados, impressoras e segurança no escritório</h3><p>Fluxo real de chamados (GLPI), prioridade e escalonamento, impressoras de rede (WSD vs IP fixo), Spooler, phishing, 2FA e reação a ransomware.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Git e GitHub no dia a dia</h3><p>Versionamento sem mistério: clone, status, add, commit, push, pull e <code>.gitignore</code> na prática.</p><ol class="aulas-mod" id="lista-git"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Chamados e impressoras no escritório</h3><p>Do atendimento organizado no GLPI até impressoras que somem da rede e filas travadas no Spooler.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-seguranca" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de segurança</p>
+  <h1>Segurança no Dia a Dia</h1>
+  <p class="lead">Como proteger usuários e máquinas sem complicação: identificar phishing em segundos, usar senhas fortes e 2FA, reagir nos primeiros 5 minutos de um ransomware e aplicar privilégio mínimo e VPN no escritório.</p>
+  <div class="trilha-prog" data-prog="seguranca"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Proteção na prática</h3><p>Golpes do dia a dia, reação rápida a incidentes, backup 3-2-1, privilégio mínimo e boas práticas de acesso.</p><ol class="aulas-mod" id="lista-seguranca"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-git" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de Git e GitHub</p>
+  <h1>Git e GitHub na Prática</h1>
+  <p class="lead">Versionamento sem mistério para scripts, documentação e código: dos 6 comandos essenciais até branches, merge, Pull Requests, histórico e <code>.gitignore</code> em projetos reais.</p>
+  <div class="trilha-prog" data-prog="git"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Versionamento do zero ao trabalho em equipe</h3><p>Do primeiro clone e commit até branches sem medo, resolução de conflitos e rotina profissional no GitHub.</p><ol class="aulas-mod" id="lista-git"></ol></div></li>
   </ol>
 </section>
 

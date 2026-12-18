@@ -229,6 +229,94 @@ const QUIZZES = {
       explicacao: 'Escalar bem documentado economiza tempo do Nível 2, evita que o usuário tenha que repetir tudo e mostra domínio do processo de diagnóstico.',
     },
   ],
+  'seg-ransomware': [
+    {
+      pergunta: 'Uma empresa faz backup todo dia num HD externo USB que fica plugado 24 horas atrás do servidor. O que acontece se um ransomware atingir esse servidor?',
+      opcoes: [
+        'O HD externo fica protegido automaticamente porque está conectado via USB.',
+        'O ransomware criptografa também o HD externo, pois para o sistema ele é só mais um disco acessível.',
+        'O Windows bloqueia qualquer escrita no HD externo quando detecta ransomware.',
+      ],
+      correta: 1,
+      explicacao: 'Ransomwares varrem discos locais, HDs externos conectados e pastas de rede mapeadas. Por isso a regra 3-2-1 exige pelo menos 1 cópia offline (desconectada) ou imutável na nuvem.',
+    },
+    {
+      pergunta: 'Um usuário avisa que clicou num anexo suspeito e os arquivos da pasta compartilhada começaram a mudar de nome. Qual deve ser a primeira ação imediata?',
+      opcoes: [
+        'Puxar o cabo de rede e desligar o Wi-Fi da máquina na hora para cortar o acesso ao servidor.',
+        'Formatar o computador correndo antes de avisar o time de TI.',
+        'Esperar o processo terminar para ver se o antivírus limpa sozinho.',
+      ],
+      correta: 0,
+      explicacao: 'Isolar a máquina da rede imediatamente trava a criptografia das pastas SMB compartilhadas. Depois, avise a TI sem apagar evidências e troque senhas usando outro aparelho limpo.',
+    },
+  ],
+  'seg-acessos': [
+    {
+      pergunta: 'Por que o Princípio do Privilégio Mínimo recomenda que usuários do dia a dia não tenham permissão de Administrador no Windows?',
+      opcoes: [
+        'Porque contas de administrador deixam a internet do escritório mais lenta.',
+        'Porque sem privilégio de administrador, o UAC barra instalações silenciosas e limita o estrago caso alguém clique num arquivo malicioso.',
+        'Porque contas padrão não conseguem abrir navegador nem planilhas.',
+      ],
+      correta: 1,
+      explicacao: 'Com conta padrão, qualquer tentativa de instalar software ou mexer no sistema esbarra na tela do UAC pedindo credencial da TI, reduzindo muito o risco de infecção.',
+    },
+    {
+      pergunta: 'Você precisa trabalhar de um café usando Wi-Fi público e acessar uma pasta interna do servidor da empresa. Qual é a combinação segura?',
+      opcoes: [
+        'Conectar na VPN corporativa antes de abrir os sistemas internos e travar a tela com Win + L sempre que levantar.',
+        'Desligar o firewall do notebook para o Wi-Fi do café conectar mais rápido.',
+        'Pedir a senha do administrador por telefone caso o acesso bloqueie.',
+      ],
+      correta: 0,
+      explicacao: 'A VPN cria um túnel criptografado protegendo seus dados no Wi-Fi público, e o hábito de apertar Win + L evita acessos físicos indevidos quando você sai da mesa.',
+    },
+  ],
+  'git-branches': [
+    {
+      pergunta: 'Você quer testar uma alteração nova num projeto sem arriscar quebrar a branch principal (main). Qual comando cria e já muda para uma nova branch chamada ajuste-dns?',
+      opcoes: [
+        'git merge ajuste-dns',
+        'git switch -c ajuste-dns',
+        'git push ajuste-dns',
+      ],
+      correta: 1,
+      explicacao: 'O comando git switch -c ajuste-dns (ou git checkout -b ajuste-dns) cria a nova branch e já entra nela para você trabalhar num rascunho seguro.',
+    },
+    {
+      pergunta: 'Durante um merge, o Git colocou os marcadores <<<<<<< HEAD, ======= e >>>>>>> no meio do arquivo. O que isso significa?',
+      opcoes: [
+        'Que o projeto corrompeu e você precisa apagar tudo e clonar do zero.',
+        'Que o GitHub saiu do ar durante o comando.',
+        'Que duas branches editaram a mesma linha e o Git pediu para você escolher qual versão manter, apagar os marcadores e commitar.',
+      ],
+      correta: 2,
+      explicacao: 'Conflito de merge é normal no trabalho em equipe: basta escolher o código certo, remover as linhas de marcação do Git, salvar e rodar git add e git commit.',
+    },
+  ],
+  'git-rotina': [
+    {
+      pergunta: 'Você editou o arquivo script.ps1, quebrou a lógica dele e ainda não deu commit. Como voltar esse arquivo ao estado do último commit sem apagar a pasta do projeto?',
+      opcoes: [
+        'Rodando git restore script.ps1.',
+        'Apagando a pasta .git do projeto.',
+        'Rodando git push --force.',
+      ],
+      correta: 0,
+      explicacao: 'O comando git restore devolve o arquivo para a última versão salva no Git em segundos, sem precisar clonar o repositório de novo.',
+    },
+    {
+      pergunta: 'Qual comando mostra rapidamente a linha do tempo dos últimos commits (um por linha) e qual arquivo protege o repositório de subir senhas locais (.env)?',
+      opcoes: [
+        'git diff e o arquivo README.md.',
+        'git log --oneline e o arquivo .gitignore.',
+        'git status e a pasta node_modules.',
+      ],
+      correta: 1,
+      explicacao: 'O git log --oneline resume o histórico de forma limpa, e o .gitignore impede que arquivos sensíveis como .env ou pastas pesadas entrem nos commits.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

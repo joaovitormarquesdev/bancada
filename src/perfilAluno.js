@@ -43,6 +43,8 @@ const PERGUNTAS = [
       'Linux e Terminal',
       'Active Directory',
       'Rotina e Chamados',
+      'Segurança',
+      'Git e GitHub',
     ],
   },
 ];
@@ -70,8 +72,18 @@ const RECOMENDACOES_FOCO = {
   },
   'Rotina e Chamados': {
     rota: '#trilha-rotina',
-    cta: 'Ir para Rotina, Segurança e Git →',
-    resumo: 'Veja como priorizar incidentes, documentar atendimentos e aplicar boas práticas de segurança no suporte do dia a dia.',
+    cta: 'Ir para Rotina de TI e Impressoras →',
+    resumo: 'Veja como priorizar incidentes no GLPI, documentar atendimentos e resolver impressoras de rede e Spooler no suporte do dia a dia.',
+  },
+  'Segurança': {
+    rota: '#trilha-seguranca',
+    cta: 'Ir para Segurança no Dia a Dia →',
+    resumo: 'Aprenda a identificar phishing em segundos, usar senhas fortes e 2FA, reagir a ransomware com backup 3-2-1 e aplicar privilégio mínimo e VPN.',
+  },
+  'Git e GitHub': {
+    rota: '#trilha-git',
+    cta: 'Ir para Git e GitHub na Prática →',
+    resumo: 'Domine os 6 comandos essenciais, branches, merge, Pull Requests e .gitignore para versionar scripts e projetos sem medo.',
   },
 };
 

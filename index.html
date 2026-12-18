@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bancada: introdução à TI prática para o dia a dia</title>
-<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2">
+<link rel="icon" type="image/png" href="./logo.png?v=3">
+<link rel="apple-touch-icon" href="./logo.png?v=3">
 <meta name="description" content="Introdução à TI prática para o dia a dia: manutenção de computadores e notebooks, peças, rede e eletrônica básica, com aulas passo a passo em 3D.">
 <meta name="theme-color" content="#f6f1e6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +19,7 @@
 <header class="topo">
   <div class="wrap">
     <a class="marca" href="#inicio" aria-label="Bancada, página inicial">
-      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="14" fill="#1d2136"/><rect x="4" y="4" width="56" height="56" rx="12" fill="none" stroke="#5753c9" stroke-width="3.5"/><path d="M16 21 L30 32 L16 43" fill="none" stroke="#f5c84b" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="34" y1="43" x2="49" y2="43" stroke="#4ade80" stroke-width="6.5" stroke-linecap="round"/></svg>
+      <img class="marca-logo" src="./logo.png?v=3" alt="" width="34" height="34">
       <span>bancada</span><small>TI prática</small>
     </a>
     <nav class="menu" aria-label="Principal">
@@ -128,7 +129,8 @@
   <p class="lead">O prompt do Windows e o terminal do Linux sem medo. Cada aula tem um terminal de verdade na página: você digita, ele responde, e as missões vão sendo marcadas.</p>
   <div class="trilha-prog" data-prog="comandos"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Terminal na prática</h3><p>Do primeiro <code>ipconfig</code> ao <code>sudo apt</code>.</p><ol class="aulas-mod" id="lista-cmd"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Prompt do Windows e laboratório</h3><p>Comandos essenciais do dia a dia no Windows e terminal interativo lado a lado para praticar.</p><ol class="aulas-mod" id="lista-cmd"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Linux do zero: escolha, comandos e --help</h3><p>Qual distribuição escolher para migrar, primeiros passos no bash e como decifrar qualquer <code>--help</code>.</p><ol class="aulas-mod" id="lista-linux"></ol></div></li>
   </ol>
 </section>
 
@@ -150,7 +152,8 @@
   <p class="lead">Domínio Windows, contas e grupos, GPOs, permissões de pastas de rede (SMB vs NTFS) com simulador interativo, virtualização para laboratório, SSH e e-mail corporativo.</p>
   <div class="trilha-prog" data-prog="ad"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Domínio, permissões e serviços</h3><p>O que faz a rede de uma empresa funcionar por trás dos panos.</p><ol class="aulas-mod" id="lista-ad"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Active Directory e pastas de rede</h3><p>Domínio Windows, OUs, grupos de segurança, GPOs e permissões SMB vs NTFS com simulador interativo.</p><ol class="aulas-mod" id="lista-ad-dominio"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Servidores, virtualização, SSH e e-mail</h3><p>Laboratório com máquinas virtuais, acesso remoto seguro por SSH/scp e registros DNS de e-mail corporativo.</p><ol class="aulas-mod" id="lista-ad-servidores"></ol></div></li>
   </ol>
 </section>
 

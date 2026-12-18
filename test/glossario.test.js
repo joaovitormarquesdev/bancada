@@ -4,7 +4,7 @@ import { TERMOS, CATEGORIAS } from '../src/glossario.js';
 import { normalizar } from '../src/apoio.js';
 import { FIG, PECAS } from '../src/ilustra.js';
 
-const html = ['../index.html', '../src/paginas/comandos.html', '../src/paginas/linuxHelp.html', '../src/paginas/montagemPc.html', '../src/paginas/redeEmpresa.html', '../src/paginas/sistema.html', '../src/paginas/redeTeoria.html', '../src/paginas/diaAdia.html', '../src/paginas/adModulo.html', '../src/paginas/cola.html', '../src/paginas/pratica.html']
+const html = ['../index.html', '../src/paginas/comandos.html', '../src/paginas/linuxEscolher.html', '../src/paginas/linuxHelp.html', '../src/paginas/montagemPc.html', '../src/paginas/redeEmpresa.html', '../src/paginas/sistema.html', '../src/paginas/redeTeoria.html', '../src/paginas/diaAdia.html', '../src/paginas/adModulo.html', '../src/paginas/cola.html', '../src/paginas/pratica.html']
   .map(p => readFileSync(new URL(p, import.meta.url), 'utf8')).join('\n');
 const pecasIds = new Set(PECAS.map(p => p.id));
 const nomes = new Set();

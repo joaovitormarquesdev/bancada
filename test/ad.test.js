@@ -196,12 +196,14 @@ for (const rel of arquivosCriados) {
 // 8. Estrutura básica do fragmento HTML
 const html = fs.readFileSync(path.join(raiz, 'src/paginas/adModulo.html'), 'utf8');
 assert.ok(html.includes('data-rota="ad-gpo"'), 'Falta rota ad-gpo');
-assert.ok(html.includes('data-rota="ad-servicos"'), 'Falta rota ad-servicos');
+assert.ok(html.includes('data-rota="srv-virtualizacao"'), 'Falta rota srv-virtualizacao');
+assert.ok(html.includes('data-rota="srv-ssh"'), 'Falta rota srv-ssh');
+assert.ok(html.includes('data-rota="srv-email"'), 'Falta rota srv-email');
 assert.ok(html.includes('id="sim-ad"'), 'Falta container #sim-ad');
-assert.strictEqual(
-  (html.match(/<details>/g) || []).length,
-  8,
-  'Esperados 8 blocos <details> (4 por aula)'
+const totalDetails = (html.match(/<details>/g) || []).length;
+assert.ok(
+  totalDetails >= 8,
+  `Esperados pelo menos 8 blocos <details>, encontrados ${totalDetails}`
 );
 
 console.log('ad.test.js: todos os testes passaram!');

@@ -120,16 +120,16 @@
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
-<article data-rota="ad-servicos" class="aula" hidden>
+<article data-rota="srv-virtualizacao" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Virtualização, SSH e E-mail corporativo</h1>
-    <p class="lead">Sair do básico de bancada para entender o que roda nos servidores de verdade abre muitas portas na TI. Aqui você vai ver como criar máquinas virtuais para estudar sem medo de quebrar nada, como acessar servidores Linux via SSH e por que os registros MX, SPF e DKIM no DNS mandam no e-mail da empresa.</p>
+    <h1>Virtualização e laboratório em casa</h1>
+    <p class="lead">Montar um laboratório de TI em casa não exige comprar vários computadores. Com virtualização você cria servidores Linux e Windows dentro do seu próprio PC, testa mudanças arriscadas com snapshots e aprende sem medo de quebrar o sistema principal.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Virtualização e laboratório em casa"><div class="txt">
+    <section data-aba="Como funciona a virtualização"><div class="txt">
       <h2>Um computador físico rodando vários servidores dentro</h2>
       <p>Antigamente, se uma empresa precisava de um servidor de Active Directory, um servidor de arquivos e um servidor de sistema financeiro, ela comprava três gabinetes físicos enormes, gastando o triplo de energia, espaço no rack e manutenção. Com a <strong>virtualização</strong>, você pega uma única máquina forte (o <strong>host</strong>) e divide a memória RAM, os núcleos de CPU e o disco dela em vários computadores independentes rodando ao mesmo tempo: as <strong>Máquinas Virtuais (VMs)</strong>.</p>
       <p>Quem faz essa divisão é um software chamado <strong>Hypervisor</strong>. Pense nele como o síndico de um prédio que entrega apartamentos separados dentro do mesmo terreno: cada apartamento (VM) tem seu próprio sistema operacional (Windows Server, Ubuntu, Debian, pfSense) e acha que está rodando sozinho num computador real.</p>
@@ -151,34 +151,72 @@
         </tbody>
       </table>
 
+      <h2>O que conferir no seu PC antes de começar</h2>
+      <p>Para que as VMs rodem rápido no seu PC de casa, lembre apenas de ativar a opção de virtualização do processador na BIOS (<strong>Intel VT-x</strong> ou <strong>AMD-V</strong>) e não alocar 100% da sua RAM para a VM. Se você tem 16 GB no PC, dê 4 GB ou 6 GB para a VM e deixe o resto para o seu sistema principal respirar.</p>
+    </div></section>
+
+    <section data-aba="Snapshots e rede (NAT vs Bridge)"><div class="txt">
       <h2>Snapshots: o botão "voltar no tempo" para testar sem medo</h2>
       <p>A melhor coisa de estudar em máquina virtual é o recurso de <strong>Snapshot</strong> (instantâneo). Antes de testar uma atualização arriscada, mexer numa regra de firewall ou treinar uma GPO nova no Windows Server, você tira um snapshot em 2 segundos. Se der tudo errado e o sistema nem ligar mais, basta clicar em <strong>Restaurar Snapshot</strong> e a VM volta exatamente ao segundo anterior, como se nada tivesse acontecido.</p>
-      <p>Para que as VMs rodem rápido no seu PC de casa, lembre apenas de ativar a opção de virtualização do processador na BIOS (<strong>Intel VT-x</strong> ou <strong>AMD-V</strong>) e não alocar 100% da sua RAM para a VM (se você tem 16 GB no PC, dê 4 GB ou 6 GB para a VM e deixe o resto para o seu sistema principal respirar).</p>
+
+      <div class="seguranca"><strong>Snapshot não é backup</strong>Em produção, nunca deixe um snapshot aberto por meses achando que ele substitui o backup. O snapshot guarda apenas as diferenças no disco e vai crescendo sem parar até lotar o armazenamento do servidor. Use snapshot para testes curtos e faça backup de verdade em outro disco ou nuvem.</div>
 
       <h2>Rede da VM: NAT vs Bridge (qual escolher?)</h2>
       <dl class="variacoes">
         <dt>NAT (padrão rápido)</dt><dd>A VM pega carona na internet do seu computador, escondida numa rede interna particular. Ela navega na internet normalmente, mas você não consegue dar ping nem abrir SSH nela direto de outros PCs da sua casa ou empresa.</dd>
         <dt>Bridge / Placa em modo ponte (para laboratório real)</dt><dd>A VM entra direto no roteador da sua rede e recebe um IP próprio (ex.: <code>192.168.0.45</code>), como se fosse um computador físico plugado no cabo. Escolha <strong>Bridge</strong> sempre que quiser praticar SSH, acesso a pastas SMB ou testar servidores pela rede.</dd>
       </dl>
+    </div></section>
 
+    <section data-aba="Seu laboratório em 15 minutos"><div class="txt">
       <h2>Como montar seu primeiro laboratório em casa em 15 minutos</h2>
       <ol class="rotina">
         <li>Instale o <strong>VirtualBox</strong> (gratuito) no seu PC e confirme na BIOS que <strong>Intel VT-x</strong> ou <strong>AMD-V</strong> está ligado.</li>
         <li>Baixe uma ISO leve de <strong>Ubuntu Server</strong> (ou <strong>Linux Mint</strong>) e crie uma VM com 2 GB de RAM, 2 núcleos de CPU e 25 GB de disco virtual.</li>
         <li>Nas configurações da VM, mude a placa de rede de <strong>NAT</strong> para <strong>Bridge</strong>, ligue a máquina e conclua a instalação marcando o pacote <strong>OpenSSH Server</strong>.</li>
-        <li>Assim que terminar, tire seu primeiro <strong>Snapshot</strong> ("Instalação limpa"). A partir daí, você tem um servidor Linux de verdade na sua rede para treinar comandos e SSH sem medo de errar.</li>
+        <li>Assim que terminar, tire seu primeiro <strong>Snapshot</strong> ("Instalação limpa"). A partir daí, você tem um servidor Linux de verdade na sua rede para treinar comandos e <a href="#srv-ssh">acesso remoto via SSH</a> sem medo de errar.</li>
       </ol>
-
-      <div class="seguranca"><strong>Snapshot não é backup</strong>Em produção, nunca deixe um snapshot aberto por meses achando que ele substitui o backup. O snapshot guarda apenas as diferenças no disco e vai crescendo sem parar até lotar o armazenamento do servidor. Use snapshot para testes curtos e faça backup de verdade em outro disco ou nuvem.</div>
     </div></section>
 
-    <section data-aba="SSH e cópia segura (scp)"><div class="txt">
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Meu notebook tem 8 GB de RAM. Consigo montar um laboratório com VirtualBox mesmo assim?</summary>
+        <p>Consegue sim, só precisa calibrar o tamanho das VMs. Com 8 GB no notebook, você roda tranquilamente uma VM leve de Linux (Ubuntu Server ou Debian sem interface gráfica usando 1 GB de RAM) ou um Windows Server Core com 2 GB a 3 GB de RAM. Se quiser rodar duas máquinas juntas (um servidor AD e uma estação Windows 10), o ideal para trabalhar sem travar é ter 16 GB de RAM e um SSD.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre rede NAT e placa em modo Bridge na Máquina Virtual?</summary>
+        <p>No modo <strong>NAT</strong>, a VM pega carona na internet do seu PC escondida atrás de uma rede interna particular: ela acessa a internet normal, mas outros computadores do seu escritório não conseguem dar ping nela. No modo <strong>Bridge (Placa em modo ponte)</strong>, a VM entra direto no roteador da sua rede e ganha um IP próprio igual a qualquer outro PC físico na sala, ótimo para testar SSH e acesso a pastas pela rede.</p>
+      </details>
+      <details>
+        <summary>O VirtualBox não mostra opções de 64 bits ou reclama de virtualização desativada. O que fazer?</summary>
+        <p>Entre na BIOS do computador (normalmente com <code>F2</code> ou <code>Del</code> ao ligar) e procure a opção <strong>Intel Virtualization Technology (VT-x)</strong> ou <strong>SVM Mode / AMD-V</strong>, mudando para <strong>Enabled</strong>. No Windows 11, confira também se o recurso <em>Isolamento de Núcleo</em> ou o Hyper-V não estão disputando o controle do processador com o VirtualBox.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="srv-ssh" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>SSH e cópia segura de arquivos (scp)</h1>
+    <p class="lead">Servidores Linux, firewalls e switches gerenciáveis ficam trancados no rack sem monitor nem mouse. Com o SSH você abre um túnel criptografado na porta 22 para administrar tudo pelo terminal e copiar arquivos pela rede com scp.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que é SSH (porta 22)"><div class="txt">
       <h2>Controlando servidores Linux e switches sem tela gráfica</h2>
       <p>Na maioria das empresas, servidores Linux, firewalls e switches gerenciáveis não têm monitor, teclado nem área de trabalho colorida. Eles ficam trancados num rack barulhento e gelado. Em vez de arrastar um monitor até o rack toda vez que precisa reiniciar um serviço ou olhar um log, você conversa com o equipamento pela rede usando o <strong>SSH (Secure Shell)</strong>, na <strong>porta TCP 22</strong>.</p>
       <p>Pense no SSH como abrir um <strong>túnel blindado e secreto</strong> entre o seu teclado e o terminal daquele servidor remoto. Tudo o que você digita (comandos, arquivos e senhas) viaja totalmente embaralhado (criptografado) pela rede. Ele nasceu para aposentar o antigo <strong>Telnet</strong> (porta 23), que mandava sua senha em texto aberto para qualquer pessoa escutando a rede ler.</p>
 
       <figure data-il="sshTunel"></figure>
 
+      <div class="seguranca"><strong>Nunca deixe a porta 22 aberta para a internet inteira</strong>Robôs varrem a internet 24 horas por dia tentando invadir portas 22 expostas. Em empresas, acesse servidores via SSH sempre pela rede interna ou por dentro de uma <strong>VPN</strong>, desative o login direto do usuário <code>root</code> e prefira autenticação por chave SSH.</div>
+    </div></section>
+
+    <section data-aba="Comandos ssh e scp na prática"><div class="txt">
       <h2>Entendendo o comando SSH peça por peça</h2>
       <p>No Windows 10 e Windows 11, o <strong>OpenSSH</strong> já vem instalado de fábrica: basta abrir o <strong>Windows Terminal</strong>, o CMD ou o PowerShell. A estrutura básica do comando é sempre <code>ssh usuario@ip-do-servidor</code>:</p>
 <pre># Conexão padrão na porta 22
@@ -209,7 +247,9 @@ scp suporte@192.168.10.20:/var/log/syslog .
 
 # Copiar uma pasta inteira com tudo dentro (use -r de recursivo)
 scp -r ./meus-scripts suporte@192.168.10.20:/home/suporte/</pre>
+    </div></section>
 
+    <section data-aba="Chaves SSH e ferramentas no Windows"><div class="txt">
       <h2>Chave SSH em vez de senha (o cadeado e a chave)</h2>
       <p>Quando você acessa servidores todo dia, digitar senha toda hora cansa e deixa a porta 22 vulnerável a robôs tentando adivinhar senhas fracas. O padrão profissional é usar um <strong>par de chaves SSH</strong>:</p>
       <ul>
@@ -229,7 +269,9 @@ ssh-copy-id suporte@192.168.10.20</pre>
         <dt>PuTTY</dt><dd>O clássico veterano do Windows. Muito usado para salvar perfis de vários servidores e também para conectar em <strong>cabo console serial (COM)</strong> de switches Cisco, Mikrotik e firewalls.</dd>
         <dt>WinSCP</dt><dd>Perfeito para quem prefere interface visual: abre duas janelas lado a lado (seu PC na esquerda, o servidor Linux na direita) para você arrastar arquivos com o mouse usando o mesmo protocolo seguro do SSH.</dd>
       </dl>
+    </div></section>
 
+    <section data-aba="SSH vs RDP vs AnyDesk e dúvidas comuns"><div class="txt">
       <h2>SSH vs RDP vs AnyDesk: qual usar em cada hora?</h2>
       <table class="tabela">
         <thead>
@@ -247,10 +289,31 @@ ssh-copy-id suporte@192.168.10.20</pre>
         </tbody>
       </table>
 
-      <div class="seguranca"><strong>Nunca deixe a porta 22 aberta para a internet inteira</strong>Robôs varrem a internet 24 horas por dia tentando invadir portas 22 expostas. Em empresas, acesse servidores via SSH sempre pela rede interna ou por dentro de uma <strong>VPN</strong>, desative o login direto do usuário <code>root</code> e prefira autenticação por chave SSH.</div>
+      <h2>Dúvidas comuns</h2>
+      <details>
+        <summary>Tentei conectar por SSH e apareceu "Connection refused" ou "Connection timed out". Qual a diferença?</summary>
+        <p><strong>Connection refused</strong> significa que você chegou até o servidor, mas ninguém atendeu na porta 22 (o serviço SSH está parado ou configurado em outra porta). Já <strong>Connection timed out</strong> significa que seus pacotes sumiram no caminho sem resposta: normalmente o IP está errado, o servidor está desligado ou um firewall está descartando a porta 22 silenciosamente.</p>
+      </details>
+      <details>
+        <summary>Por que não aparece nada quando digito a senha no SSH?</summary>
+        <p>É um comportamento proposital de segurança do Linux e do OpenSSH. Como não aparecem nem asteriscos nem bolinhas, ninguém olhando por cima do seu ombro consegue contar quantos caracteres sua senha tem. Apenas digite a senha normalmente e aperte Enter.</p>
+      </details>
     </div></section>
+  </div>
 
-    <section data-aba="E-mail corporativo no DNS (MX, SPF, DKIM)"><div class="txt">
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="srv-email" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>E-mail corporativo e DNS (MX, SPF, DKIM)</h1>
+    <p class="lead">Quando os e-mails da empresa somem ou caem direto no spam dos clientes, o problema quase sempre está nos registros do DNS público. Entenda como MX, SPF, DKIM e DMARC funcionam juntos e como conferir tudo em segundos com nslookup.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="MX, SPF e DKIM no DNS"><div class="txt">
       <h2>Por que um e-mail some ou cai direto no Spam?</h2>
       <p>Um dos chamados mais tensos da TI é quando o financeiro ou o comercial liga dizendo: <em>"Nossos clientes não estão recebendo nossos e-mails, ou tudo está caindo no lixo eletrônico!"</em>. Quase sempre a culpa não é do Outlook da pessoa, e sim de três registros cadastrados no <strong>DNS público</strong> do domínio da empresa (<code>suaempresa.com.br</code>).</p>
       <p>Pense no envio de e-mail como mandar uma carta registrada pelos Correios. Para a carta chegar no endereço certo e o destinatário confiar que não é golpe, o DNS usa três peças fundamentais:</p>
@@ -271,33 +334,28 @@ ssh-copy-id suporte@192.168.10.20</pre>
           <tr><td><strong>DKIM</strong> (registro TXT / CNAME)</td><td><strong>O lacre de cera com assinatura digital</strong> na carta. Prova que o e-mail saiu mesmo do seu servidor e ninguém alterou o texto no caminho.</td><td>Baixa a reputação do domínio e aumenta muito a chance de bloqueio em bancos e grandes empresas.</td></tr>
         </tbody>
       </table>
+    </div></section>
 
+    <section data-aba="DMARC e diagnóstico com nslookup"><div class="txt">
       <h2>O quarto pilar: DMARC</h2>
       <p>Depois que o <strong>SPF</strong> e o <strong>DKIM</strong> estão certinhos, entra o <strong>DMARC</strong> (também um registro TXT no DNS). Ele é o bilhete de instruções para o destinatário dizendo o que fazer se alguém tentar se passar pela sua empresa sem passar no SPF e no DKIM: apenas monitorar (<code>p=none</code>), mandar para a quarentena/spam (<code>p=quarantine</code>) ou rejeitar na porta (<code>p=reject</code>).</p>
 
       <h2>Como conferir o DNS de e-mail em 10 segundos</h2>
-      <p>Você não precisa adivinhar o que está configurado no domínio. Pelo próprio CMD do Windows, dá para consultar o registro MX e os registros TXT na hora usando <code>nslookup</code>:</p>
+      <p>Você não precisa adivinhar o que está configurado no domínio. Pelo próprio CMD do Windows, dá para consultar o registro MX, o SPF e o DMARC na hora usando <code>nslookup</code>:</p>
 <pre>nslookup -type=mx suaempresa.com.br
-nslookup -type=txt suaempresa.com.br</pre>
+nslookup -type=txt suaempresa.com.br
+nslookup -type=txt _dmarc.suaempresa.com.br</pre>
       <p>No resultado do <code>txt</code>, procure a linha que começa com <code>v=spf1</code>. Se a empresa contratou um sistema novo de envio de boletos ou newsletter e esqueceu de incluir o servidor dele dentro do <code>v=spf1</code>, você acabou de achar o culpado do spam em menos de um minuto.</p>
     </div></section>
 
     <section data-aba="Dúvidas comuns"><div class="txt">
       <details>
-        <summary>Meu notebook tem 8 GB de RAM. Consigo montar um laboratório com VirtualBox mesmo assim?</summary>
-        <p>Consegue sim, só precisa calibrar o tamanho das VMs. Com 8 GB no notebook, você roda tranquilamente uma VM leve de Linux (Ubuntu Server ou Debian sem interface gráfica usando 1 GB de RAM) ou um Windows Server Core com 2 GB a 3 GB de RAM. Se quiser rodar duas máquinas juntas (um servidor AD e uma estação Windows 10), o ideal para trabalhar sem travar é ter 16 GB de RAM e um SSD.</p>
-      </details>
-      <details>
-        <summary>Qual a diferença entre rede NAT e placa em modo Bridge na Máquina Virtual?</summary>
-        <p>No modo <strong>NAT</strong>, a VM pega carona na internet do seu PC escondida atrás de uma rede interna particular: ela acessa a internet normal, mas outros computadores do seu escritório não conseguem dar ping nela. No modo <strong>Bridge (Placa em modo ponte)</strong>, a VM entra direto no roteador da sua rede e ganha um IP próprio igual a qualquer outro PC físico na sala, ótimo para testar SSH e acesso a pastas pela rede.</p>
-      </details>
-      <details>
-        <summary>Tentei conectar por SSH e apareceu "Connection refused" ou "Connection timed out". Qual a diferença?</summary>
-        <p><strong>Connection refused</strong> significa que você chegou até o servidor, mas ninguém atendeu na porta 22 (o serviço SSH está parado ou configurado em outra porta). Já <strong>Connection timed out</strong> significa que seus pacotes sumiram no caminho sem resposta: normalmente o IP está errado, o servidor está desligado ou um firewall está descartando a porta 22 silenciosamente.</p>
-      </details>
-      <details>
         <summary>Troquei o registro MX no painel do domínio agora, por que o e-mail ainda está indo para o servidor antigo?</summary>
         <p>Por causa do cache do DNS, controlado pelo valor de <strong>TTL</strong> (<em>Time to Live</em>). Os servidores DNS pelo mundo guardam a resposta antiga por alguns minutos ou horas antes de consultar de novo. Essa espera é chamada de <strong>propagação de DNS</strong>. Quando for migrar e-mail de empresa, uma dica de ouro é baixar o TTL para 300 segundos (5 minutos) um dia antes da troca.</p>
+      </details>
+      <details>
+        <summary>Posso criar dois registros SPF (v=spf1) separados no DNS do mesmo domínio?</summary>
+        <p>Não. Um domínio só pode ter <strong>um único registro TXT começando com <code>v=spf1</code></strong>. Se você criar dois registros SPF separados, os provedores de e-mail consideram erro de configuração (<em>PermError</em>) e passam a marcar suas mensagens como suspeitas. Sempre junte todos os serviços autorizados dentro da mesma linha usando cláusulas <code>include:</code>.</p>
       </details>
     </div></section>
   </div>

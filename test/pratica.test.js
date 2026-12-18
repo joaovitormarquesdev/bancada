@@ -26,11 +26,15 @@ const ROTAS_VALIDAS = new Set([
   'dcjack',
   'cmd-1',
   'linux-1',
+  'linux-escolher',
+  'linux-help',
   'sys-2',
   'sys-ad-pastas',
   'sys-impressoras',
   'ad-gpo',
-  'ad-servicos'
+  'srv-virtualizacao',
+  'srv-ssh',
+  'srv-email'
 ]);
 
 const DIFICULDADES_VALIDAS = new Set(['Iniciante', 'Intermediário']);

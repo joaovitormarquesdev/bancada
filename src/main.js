@@ -44,9 +44,9 @@ $('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML
 const TRILHAS = [
   { id: 'manutencao', rota: 'trilha-manutencao', tag: 'Na bancada', titulo: 'Manutenção', resumo: 'PC que não liga, tela preta, bipes, notebook sem imagem, carregador, DC jack e botão power na ordem certa.', listas: ['lista-desk', 'lista-note'] },
   { id: 'rede', rota: 'trilha-rede', tag: 'Infraestrutura', titulo: 'Rede e infraestrutura', resumo: 'IP/DHCP/DNS/Proxy, Firewall, switch, roteador, access point em 3D, patch panel, nobreak, rack 3D, crimpagem e VLANs.', listas: ['lista-infra-eq', 'lista-infra-junta', 'lista-infra-real'] },
-  { id: 'comandos', rota: 'trilha-comandos', tag: 'Terminal ao vivo', titulo: 'Comandos e Linux', resumo: 'Prompt do Windows (cmd) e Linux (bash) com laboratório interativo para digitar comandos e cumprir missões.', listas: ['lista-cmd'] },
+  { id: 'comandos', rota: 'trilha-comandos', tag: 'Terminal ao vivo', titulo: 'Comandos e Linux', resumo: 'Qual Linux escolher para migrar, primeiros passos no Linux, decifrador de --help, Prompt do Windows (cmd) e laboratório interativo.', listas: ['lista-cmd', 'lista-linux'] },
   { id: 'sistema', rota: 'trilha-sistema', tag: 'Formatação e BIOS', titulo: 'Formatação, Sistema e Backup', resumo: 'Pendrive bootável (Rufus e Ventoy), simulador de BIOS clássica, backup, pós-formatação e impressoras de rede.', listas: ['lista-sys'] },
-  { id: 'ad', rota: 'trilha-ad', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP e e-mail corporativo.', listas: ['lista-ad'] },
+  { id: 'ad', rota: 'trilha-ad', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP e e-mail corporativo.', listas: ['lista-ad-dominio', 'lista-ad-servidores'] },
   { id: 'bancada', rota: 'trilha-bancada', tag: 'Comece aqui', titulo: 'Começando na bancada', resumo: 'Kit mínimo de ferramentas, cuidados com energia estática e o guia visual de peças do dia a dia.', listas: ['lista-base'] },
   { id: 'eletronica', rota: 'trilha-eletronica', tag: 'Fundamentos', titulo: 'Eletrônica para o diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas'] },
 ];
@@ -110,10 +110,12 @@ const MODULOS = {
   ],
   'lista-cmd': [
     ['cmd-1', 'Comandos essenciais do Windows', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
+    ['lab-terminal', 'Laboratório livre de terminal', 'Prompt do Windows e bash do Linux lado a lado para praticar e comparar comandos sem medo.'],
+  ],
+  'lista-linux': [
     ['linux-escolher', 'Qual Linux escolher para começar e migrar', 'Distros, interfaces gráficas, assistente interativo para seu PC e como testar no pendrive sem apagar o Windows.'],
     ['linux-1', 'Primeiros passos no Linux', 'Pastas do sistema, comandos de arquivos, permissões, sudo, apt e rede no terminal do Linux Mint.'],
     ['linux-help', 'Como o Linux funciona e como decifrar o --help', 'Kernel, bash, distro, anatomia de comandos e decifrador interativo de --help e man.'],
-    ['lab-terminal', 'Laboratório livre de terminal', 'Prompt do Windows e bash do Linux lado a lado para praticar e comparar comandos sem medo.'],
   ],
   'lista-sys': [
     ['sys-1', 'Pendrive bootável, formatação e partições', 'O que é ISO, Rufus vs Ventoy, UEFI/GPT, tela de partições sem medo e o erro do SSD invisível (Intel VMD/IRST).'],
@@ -121,10 +123,14 @@ const MODULOS = {
     ['sys-3', 'Backup, clonagem e pós-formatação', 'Onde as pessoas escondem arquivos, copiar vs clonar SSD, drivers na ordem certa e checklist interativo.'],
     ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
   ],
-  'lista-ad': [
-    ['sys-ad-pastas', 'Active Directory e Pastas de Rede (SMB)', 'Conta local vs domínio, OUs, GPOs e simulador interativo de permissões de Compartilhamento vs NTFS.'],
-    ['ad-gpo', 'Usuários, Grupos, OUs e GPOs na prática', 'Árvore do domínio, regra de ouro dos grupos, GPOs do dia a dia e comandos gpupdate e gpresult.'],
-    ['ad-servicos', 'Virtualização, SSH e E-mail corporativo', 'Laboratório em casa com VirtualBox/Proxmox, acesso remoto por SSH/scp e registros DNS MX, SPF e DKIM.'],
+  'lista-ad-dominio': [
+    ['sys-ad-pastas', 'Domínio Windows (AD) e Pastas de Rede (SMB)', 'Conta local vs domínio, OUs, GPOs, porta TCP 445 e a pegadinha de Compartilhamento vs NTFS.'],
+    ['ad-gpo', 'Usuários, Grupos, OUs e GPOs na prática', 'Árvore do domínio no ADUC, grupos de segurança, simulador interativo de AD, gpupdate e gpresult.'],
+  ],
+  'lista-ad-servidores': [
+    ['srv-virtualizacao', 'Virtualização e laboratório em casa', 'Hypervisor, VirtualBox, Hyper-V, Proxmox, snapshots, rede NAT vs Bridge e como montar seu lab em 15 minutos.'],
+    ['srv-ssh', 'SSH e cópia segura de arquivos (scp)', 'Acesso criptografado na porta 22, comando peça por peça, chaves pública/privada, PuTTY, WinSCP e SSH vs RDP.'],
+    ['srv-email', 'E-mail corporativo e DNS (MX, SPF, DKIM)', 'Por que e-mails caem no spam, como configurar MX, SPF, DKIM e DMARC e diagnosticar com nslookup.'],
   ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
@@ -796,9 +802,11 @@ const SECAO_MOD = {
   'lista-infra-eq': ['trilha-rede', 'Rede e infraestrutura', 'Os equipamentos'],
   'lista-infra-junta': ['trilha-rede', 'Rede e infraestrutura', 'Juntando tudo'],
   'lista-infra-real': ['trilha-rede', 'Rede e infraestrutura', 'Na empresa'],
-  'lista-cmd': ['trilha-comandos', 'Comandos e Linux', 'Terminal na prática'],
+  'lista-cmd': ['trilha-comandos', 'Comandos e Linux', 'Prompt do Windows e laboratório'],
+  'lista-linux': ['trilha-comandos', 'Comandos e Linux', 'Linux do zero'],
   'lista-sys': ['trilha-sistema', 'Formatação, Sistema e Backup', 'Da ISO ao sistema pronto'],
-  'lista-ad': ['trilha-ad', 'Active Directory e Servidores', 'Domínio, permissões e serviços'],
+  'lista-ad-dominio': ['trilha-ad', 'Active Directory e Servidores', 'Active Directory e pastas de rede'],
+  'lista-ad-servidores': ['trilha-ad', 'Active Directory e Servidores', 'Servidores, virtualização, SSH e e-mail'],
 };
 // cabeçalho "Trilha, módulo, aula N de M" e os links de volta de cada aula
 for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {
@@ -810,7 +818,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-desk', 'lista-note', 'lista-base', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-sys', 'lista-ad', 'lista-aulas'];
+  const ordem = ['lista-desk', 'lista-note', 'lista-base', 'lista-infra-eq', 'lista-infra-junta', 'lista-infra-real', 'lista-cmd', 'lista-linux', 'lista-sys', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-aulas'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula[data-auto]`); if (!el) return;

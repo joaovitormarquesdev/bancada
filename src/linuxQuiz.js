@@ -287,7 +287,7 @@ function escolherRecomendacao(resp) {
     passoTexto = 'Baixe a ISO oficial, coloque em um pendrive com Ventoy para testar no Modo Live sem tocar no Windows, ou crie uma máquina virtual no VirtualBox para praticar com risco zero.';
     links = [
       { href: '#sys-1', label: 'Montar pendrive com Ventoy' },
-      { href: '#ad-servicos', label: 'Testar no VirtualBox' },
+      { href: '#srv-virtualizacao', label: 'Testar no VirtualBox' },
       { href: '#linux-1', label: 'Primeiros passos no Linux' },
     ];
   } else if (resp.teste === 'dual') {

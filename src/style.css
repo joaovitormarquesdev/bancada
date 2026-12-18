@@ -30,6 +30,7 @@ p{margin:12px 0}
 header.topo{position:sticky; top:0; z-index:10; background:rgba(246,241,230,.94); backdrop-filter:blur(8px); border-bottom:1.5px solid var(--tinta)}
 header.topo .wrap{display:flex; align-items:center; gap:28px; height:64px}
 .marca{display:flex; align-items:center; gap:9px; font:700 20px var(--texto); letter-spacing:-.03em; color:var(--tinta); text-decoration:none; flex:none}
+.marca-logo{width:34px; height:34px; border-radius:9px; border:1.5px solid var(--tinta); object-fit:cover; display:block; flex:none; background:var(--papel)}
 .marca small{font:600 11px var(--mono); letter-spacing:0; color:var(--roxo); border:1.3px solid var(--roxo); border-radius:4px; padding:1px 6px; margin-left:2px}
 nav.menu{display:flex; gap:4px; flex:1; min-width:0}
 nav.menu a{position:relative; color:var(--tinta-2); text-decoration:none; font-size:15px; font-weight:550; padding:8px 12px; border-radius:7px}

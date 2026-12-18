@@ -207,6 +207,28 @@ const QUIZZES = {
       explicacao: 'Cortar a rede imediatamente impede que o ransomware continue criptografando pastas compartilhadas (SMB) no servidor. Depois, avise o time de TI e troque senhas de outro aparelho limpo.',
     },
   ],
+  'rotina-ti': [
+    {
+      pergunta: 'Dois chamados chegam ao mesmo tempo: o servidor de arquivos caiu e parou 40 pessoas do financeiro, enquanto 1 pessoa marcou "urgente" numa dúvida de formatação de planilha. Qual atender primeiro?',
+      opcoes: [
+        'A dúvida da planilha, porque o usuário colocou a palavra "urgente" no título.',
+        'O servidor de arquivos parado, porque combina alta urgência com alto impacto (40 pessoas paradas), avisando a outra pessoa da previsão.',
+        'Nenhum dos dois até o almoço, para dar tempo de resolver sozinho.',
+      ],
+      correta: 1,
+      explicacao: 'Prioridade na TI cruza Urgência com Impacto: um incidente que para dezenas de pessoas sempre passa na frente de uma dúvida individual, mas avisar o outro usuário da previsão evita frustração.',
+    },
+    {
+      pergunta: 'Você testou cabo, IP e ping de um PC sem acesso a um sistema interno e descobriu que o bloqueio está no firewall (que só o Nível 2 administra). Qual é o jeito certo de escalar o chamado?',
+      opcoes: [
+        'Encaminhar o chamado só com o texto "não funciona, favor verificar".',
+        'Formatar o computador do usuário primeiro para tentar resolver sozinho.',
+        'Registrar no chamado o patrimônio, o IP, a mensagem de erro e os testes já feitos antes de transferir para o Nível 2.',
+      ],
+      correta: 2,
+      explicacao: 'Escalar bem documentado economiza tempo do Nível 2, evita que o usuário tenha que repetir tudo e mostra domínio do processo de diagnóstico.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

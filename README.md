@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bancada-three-ebon.vercel.app">
+  <a href="https://bancadati.vercel.app">
     <img alt="Abrir o site" src="https://img.shields.io/badge/acessar%20a%20bancada-5753c9?style=for-the-badge">
   </a>
 </p>
@@ -29,7 +29,7 @@ A minha ideia aqui é juntar teoria e prática no mesmo lugar, de forma gratuita
 
 ## Quer ajudar no projeto?
 
-A Bancada é um projeto aberto e qualquer pessoa pode ajudar no dia a dia, tanto quem já trabalha na área quanto quem está aprendendo agora. Você pode abrir uma [issue](https://github.com/joaovitormarquesdev/bancada/issues) avisando sobre algum erro, sugerir um assunto novo, melhorar alguma explicação ou mandar um pull request com código. Também deixei a página [Apoie](https://bancada-three-ebon.vercel.app/#apoie) no site com algumas ideias do que ajuda bastante.
+A Bancada é um projeto aberto e qualquer pessoa pode ajudar no dia a dia, tanto quem já trabalha na área quanto quem está aprendendo agora. Você pode abrir uma [issue](https://github.com/joaovitormarquesdev/bancada/issues) avisando sobre algum erro, sugerir um assunto novo, melhorar alguma explicação ou mandar um pull request com código. Também deixei a página [Apoie](https://bancadati.vercel.app/#apoie) no site com algumas ideias do que ajuda bastante.
 
 Toda pessoa que colaborar com o projeto aparece como colaboradora oficial aqui no repositório.
 

@@ -224,3 +224,104 @@ senhas-locais.txt</pre>
   <div class="txt"><div data-quiz="seg-dia-a-dia"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
+
+<article data-rota="rotina-ti" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como funciona o dia a dia real na TI (do chamado à solução)</h1>
+    <p class="lead">Na vida real de suporte e infraestrutura, resolver o problema técnico é só metade do trabalho. A outra metade é entender o que o usuário realmente precisa, priorizar o que para a empresa, registrar o que você testou e saber a hora certa de escalar sem medo.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="1. Do pedido ao chamado (GLPI)"><div class="txt">
+      <h2>Por que tudo precisa virar chamado</h2>
+      <p>No começo, pode parecer burocracia pedir para o colega abrir um chamado no <strong>GLPI</strong> (ou Jira, Freshdesk, Milvus) em vez de resolver "rapidinho pelo WhatsApp". Mas o chamado existe para proteger você e a empresa:</p>
+      <ul>
+        <li><strong>Histórico vivo:</strong> se a impressora do financeiro travou quatro vezes no mesmo mês, o histórico prova que o equipamento precisa de manutenção ou troca.</li>
+        <li><strong>Fila justa:</strong> quem está parado trabalhando não perde a vez para quem gritou mais alto no corredor.</li>
+        <li><strong>Memória da equipe:</strong> se você sair de férias ou trocar de turno, outro técnico continua de onde você parou sem perguntar tudo de novo para o usuário.</li>
+      </ul>
+
+      <h2>Ler o relato sem julgar: sintoma vs causa</h2>
+      <p>O usuário não tem obrigação de saber termos técnicos. Quando alguém escreve <em>"a internet caiu"</em> ou <em>"o sistema quebrou"</em>, isso é o <strong>sintoma</strong> (o que a pessoa está enxergando na tela). O seu papel é traduzir esse sintoma com calma até achar a <strong>causa</strong> real.</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>O que o usuário relata (sintoma)</th>
+            <th>Possíveis causas reais</th>
+            <th>Primeira pergunta ou teste</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>"A internet caiu aqui"</td><td>Cabo solto, Wi-Fi desconectado, DNS falhando ou só um site fora do ar.</td><td>Acontece em outros sites ou só nesse? Os colegas do lado também estão sem acesso?</td></tr>
+          <tr><td>"O computador não liga"</td><td>Monitor desligado, tomada sem energia, cabo frouxo ou fonte queimada.</td><td>Alguma luz acende no gabinete ou na tela? Houve queda de energia antes?</td></tr>
+          <tr><td>"Não consigo imprimir"</td><td>Impressora sem papel, fila do Spooler travada ou porta WSD offline.</td><td>Aparece algum erro na tela da impressora? Outras pessoas conseguem imprimir nela?</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="2. Prioridade na prática (Urgência vs Impacto)"><div class="txt">
+      <h2>Nem tudo que chega gritando é o mais urgente</h2>
+      <p>Numa segunda-feira de manhã, vários chamados chegam ao mesmo tempo e quase todo mundo marca "Urgente". Para decidir quem atender primeiro sem entrar em pânico, a TI usa dois critérios juntos: <strong>Urgência</strong> (quão rápido precisa voltar) e <strong>Impacto</strong> (quantas pessoas ou processos críticos pararam).</p>
+      <p>Exemplo clássico: um <strong>servidor de arquivos fora do ar que trava 40 pessoas</strong> do financeiro sempre vem antes de uma <strong>dúvida de fórmula numa planilha de 1 pessoa</strong>, mesmo que a pessoa da planilha tenha te mandado três mensagens seguidas.</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Prioridade</th>
+            <th>Cenário típico no escritório</th>
+            <th>Como agir</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Crítica</strong></td><td>Servidor parado, link de internet da empresa caiu ou suspeita de ransomware.</td><td>Atendimento imediato. Avise a liderança e concentre a equipe até estabilizar.</td></tr>
+          <tr><td><strong>Alta</strong></td><td>Um setor inteiro sem imprimir notas fiscais ou um colaborador parado sem conseguir trabalhar.</td><td>Atender logo após incidentes críticos, mantendo o usuário informado.</td></tr>
+          <tr><td><strong>Média</strong></td><td>Um programa travando de vez em quando, mas existe alternativa para continuar trabalhando.</td><td>Entra na fila normal do dia, respeitando a ordem de chegada.</td></tr>
+          <tr><td><strong>Baixa</strong></td><td>Dúvida de uso, instalação de software opcional ou pedido de melhoria futura.</td><td>Agendar um horário combinado para não interromper incidentes maiores.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="destaque"><strong>Comunicação evita 90% do estresse</strong>Quando não puder atender um chamado menor na hora, responda em 30 segundos avisando que você viu o pedido e dando uma previsão realista. Silêncio irrita muito mais do que esperar.</div>
+    </div></section>
+
+    <section data-aba="3. Investigar, documentar e escalar"><div class="txt">
+      <h2>Teste do mais simples ao mais complexo</h2>
+      <p>O erro mais comum de quem está começando é pular direto para soluções drásticas (como formatar o PC ou trocar peça cara) antes de checar o básico. Siga sempre a escada do mais simples para o mais complexo:</p>
+      <ol class="rotina">
+        <li><strong>Camada física e básica primeiro:</strong> cabo de energia, cabo de rede, Wi-Fi ligado, botão do monitor, espaço em disco e um reinício limpo quando faz sentido.</li>
+        <li><strong>Isolar o escopo:</strong> o problema acontece só nessa máquina, só com esse usuário ou no setor inteiro? Testar outro cabo, outro navegador ou outro login corta metade dos suspeitos na hora.</li>
+        <li><strong>Testes objetivos:</strong> olhar o IP (<code>ipconfig</code>), testar <code>ping</code>, checar status do serviço ou conferir permissões antes de mexer em configurações grandes.</li>
+      </ol>
+
+      <h2>Documente tudo o que você testou</h2>
+      <p>A cada passo importante, escreva uma nota curta no chamado: patrimônio da máquina, IP, mensagem exata do erro e quais testes já deram certo ou falharam. Uma boa anotação economiza horas de retrabalho e vira referência para a equipe inteira.</p>
+
+      <h2>A hora certa de escalar (sem vergonha nenhuma)</h2>
+      <p>Ninguém sabe tudo na TI, nem quem tem 15 anos de área. Quando você já eliminou o básico e descobriu que o problema exige permissão de firewall, servidor central ou contrato com a operadora, é hora de <strong>escalar para o Nível 2 ou Infraestrutura</strong>.</p>
+      <p>A diferença entre escalar mal e escalar como profissional está no recado que vai junto: em vez de mandar <em>"não funciona, ajuda aí"</em>, mande <em>"PC PAT-0142 (192.168.10.35), cabo e switch testados, ping 8.8.8.8 OK, mas acesso ao sistema interno na porta 443 dá timeout; suspeita de regra de firewall da VLAN 10"</em>.</p>
+
+      <div class="destaque"><strong>Quer treinar isso agora na prática?</strong>Vá para a aba <a href="#pratica">Prática (GLPI)</a> e resolva 10 chamados simulados lendo relatos reais, acessando máquinas remotamente e escolhendo o diagnóstico certo.</div>
+    </div></section>
+
+    <section data-aba="4. Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Um colega me parou no corredor pedindo uma ajuda rapidinha. Atendo ou peço chamado?</summary>
+        <p>Seja educado e parceiro, mas mantenha a regra: se for algo de 1 minuto (como encaixar um cabo), você pode ajudar e abrir o chamado rápido em nome dele logo depois para registrar. Se exigir investigação, explique com simpatia: "Abre rapidinho no GLPI para eu não esquecer e conseguir te atender na fila certinha".</p>
+      </details>
+      <details>
+        <summary>O usuário está irritado e disse que o sistema é um lixo. Como responder?</summary>
+        <p>Não leve para o lado pessoal: na maioria das vezes a pessoa está pressionada por um prazo e descontando na ferramenta. Respire fundo, mostre que vocês estão do mesmo lado ("Entendi, vamos resolver isso juntos para você não atrasar") e foque nos fatos objetivos para destravar o trabalho dela.</p>
+      </details>
+      <details>
+        <summary>Não consegui resolver depois de testar o básico. Vou parecer ruim se escalar o chamado?</summary>
+        <p>Pelo contrário! Segurar um chamado parado por horas tentando adivinhar prejudica o usuário. Escalar cedo, levando as evidências, o IP, o patrimônio e a lista do que você já testou, mostra organização e faz o time de Nível 2 confiar muito mais no seu trabalho.</p>
+      </details>
+      <p>Pronto para colocar a mão na massa? Teste seu olhar de suporte na <a href="#pratica">Prática (GLPI)</a> com casos reais do escritório.</p>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="rotina-ti"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

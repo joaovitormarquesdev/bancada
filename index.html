@@ -82,6 +82,7 @@
   <h1>Escolha por onde começar</h1>
   <p class="lead">As trilhas são independentes. Dá para fazer só a de rede, só a de manutenção ou pular direto para o terminal. Se você está começando do zero, siga a ordem sugerida abaixo.</p>
   <div class="continuar-host" data-continuar hidden></div>
+  <div id="progresso-global"></div>
   <aside class="roteiro-box" aria-label="Roteiro sugerido para iniciantes">
     <div class="roteiro-topo">
       <span class="roteiro-tag">Roteiro sugerido</span>
@@ -90,11 +91,11 @@
     <ol class="roteiro-passos">
       <li class="roteiro-item">
         <span class="roteiro-num">1. Base (Semana 1)</span>
-        <p><a href="#trilha-bancada">Começando na bancada</a> → <a href="#trilha-manutencao">Manutenção</a> → <a href="#trilha-sistema">Formatação, BIOS e Backup</a></p>
+        <p><a href="#trilha-sistema">Fundamentos: Hardware, BIOS e Formatação</a> → <a href="#trilha-manutencao">Diagnóstico de PCs de Mesa</a> → <a href="#trilha-notebooks">Manutenção de Notebooks</a></p>
       </li>
       <li class="roteiro-item">
         <span class="roteiro-num">2. Dia a dia (Semana 2)</span>
-        <p><a href="#trilha-rede">Rede e Infraestrutura</a> → <a href="#trilha-comandos">Terminal e Linux</a> → <a href="#trilha-rotina">Rotina, Segurança e Git</a></p>
+        <p><a href="#trilha-rede">Rede e Infraestrutura</a> → <a href="#trilha-comandos">Terminal e Linux</a> → <a href="#trilha-rotina">Rotina de TI, Segurança e Git</a></p>
       </li>
       <li class="roteiro-item">
         <span class="roteiro-num">3. Empresa e prática (Semana 3)</span>
@@ -102,6 +103,7 @@
       </li>
     </ol>
   </aside>
+  <div id="perfil-aluno-host"></div>
   <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por nível">
     <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (8)</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="base" aria-pressed="false">Comece aqui e Base</button>
@@ -113,31 +115,30 @@
 
 <section data-rota="trilha-manutencao" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
-  <p class="onde">Trilha de manutenção</p>
-  <h1>Manutenção</h1>
-  <p class="lead">O defeito na sua frente e a ordem dos testes, do mais barato ao mais caro. Se é a primeira vez abrindo um computador, passe antes por <a href="#comecando">Ferramentas e segurança</a>.</p>
+  <p class="onde">Trilha de PCs de mesa</p>
+  <h1>Diagnóstico de PCs de Mesa</h1>
+  <p class="lead">O defeito na sua frente e a ordem certa dos testes, do mais barato ao mais caro: fonte, tela preta, bipes, boot, tela azul e aquecimento. Se é a primeira vez abrindo um computador, passe antes por <a href="#comecando">Ferramentas e segurança</a>.</p>
   <div class="trilha-prog" data-prog="manutencao"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Computadores de mesa</h3><p>O gabinete aberto é o melhor lugar para aprender: as peças são grandes, separadas e fáceis de trocar.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Notebooks</h3><p>O mesmo raciocínio num espaço apertado, com carregador, bateria e peças que vêm soldadas.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Computadores de mesa</h3><p>O gabinete aberto é o melhor lugar para aprender: as peças são grandes, separadas e fáceis de testar e trocar.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
   </ol>
 </section>
 
-<section data-rota="trilha-bancada" class="aula trilha-pag" hidden>
+<section data-rota="trilha-notebooks" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
-  <p class="onde">Trilha de base</p>
-  <h1>Começando na bancada</h1>
-  <p class="lead">O que ter na mesa, os cuidados com energia e as peças que você vai pegar na mão toda semana.</p>
-  <div class="trilha-prog" data-prog="bancada"></div>
+  <p class="onde">Trilha de notebooks</p>
+  <h1>Manutenção de Notebooks</h1>
+  <p class="lead">O mesmo raciocínio do diagnóstico de bancada num espaço apertado, com carregador, bateria, DC jack, botão power, tela e sistema.</p>
+  <div class="trilha-prog" data-prog="notebooks"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Ferramentas, segurança e peças</h3><p>Antes de abrir qualquer coisa.</p><ol class="aulas-mod" id="lista-base"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Notebooks passo a passo</h3><p>Do diagnóstico guiado e teste do carregador até entrada de energia, botão power, imagem e boot.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
   </ol>
 </section>
 
 <section data-rota="trilha-rede" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de rede</p>
-  <h1>Rede e infraestrutura</h1>
+  <h1>Rede e Infraestrutura</h1>
   <p class="lead">O que fica fora do gabinete e mantém o computador funcionando: o nobreak, o rack, o switch e o cabo que sai da sala técnica e chega na tomada de rede da mesa.</p>
   <div class="trilha-prog" data-prog="rede"></div>
   <figure class="il trilha-fig" data-il="caminho"></figure>
@@ -164,22 +165,22 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de rotina de TI</p>
   <h1>Rotina de TI, Segurança e Git</h1>
-  <p class="lead">Habilidades práticas que aparecem toda semana no escritório: destravar impressoras e Spooler, proteger usuários contra phishing e ransomware, e usar Git e GitHub para organizar scripts e projetos.</p>
+  <p class="lead">Habilidades práticas que aparecem toda semana no escritório: como funciona o fluxo de chamados no GLPI, destravar impressoras e Spooler, proteger usuários contra phishing e ransomware, e usar Git e GitHub para organizar scripts e projetos.</p>
   <div class="trilha-prog" data-prog="rotina"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Impressoras e segurança no escritório</h3><p>Impressoras de rede (WSD vs IP fixo), Spooler, phishing, 2FA, gerenciador de senhas e reação a ransomware.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Chamados, impressoras e segurança no escritório</h3><p>Fluxo real de chamados (GLPI), prioridade e escalonamento, impressoras de rede (WSD vs IP fixo), Spooler, phishing, 2FA e reação a ransomware.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
     <li class="mod"><span class="pad">2</span><div><h3>Git e GitHub no dia a dia</h3><p>Versionamento sem mistério: clone, status, add, commit, push, pull e <code>.gitignore</code> na prática.</p><ol class="aulas-mod" id="lista-git"></ol></div></li>
   </ol>
 </section>
 
 <section data-rota="trilha-sistema" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
-  <p class="onde">Trilha de formatação e sistema</p>
-  <h1>Formatação, BIOS e Backup</h1>
-  <p class="lead">Tudo o que você precisa dominar antes e depois de reinstalar um computador: pendrive bootável com Ventoy, simulador de BIOS clássica, backup sem perder nada e pós-formatação.</p>
+  <p class="onde">Trilha de fundamentos</p>
+  <h1>Fundamentos: Hardware, BIOS e Formatação</h1>
+  <p class="lead">O ponto de partida completo na bancada: kit mínimo de ferramentas e segurança, montagem de PC do zero, pendrive bootável com Ventoy, simulador de BIOS clássica, backup sem perder nada e pós-formatação.</p>
   <div class="trilha-prog" data-prog="sistema"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Da ISO ao sistema pronto</h3><p>Sem travar na tela da BIOS nem perder arquivo de ninguém.</p><ol class="aulas-mod" id="lista-sys"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Da bancada ao sistema pronto</h3><p>Das ferramentas e montagem do PC até a BIOS configurada, Windows instalado e drivers em dia.</p><ol class="aulas-mod" id="lista-sys"></ol></div></li>
   </ol>
 </section>
 

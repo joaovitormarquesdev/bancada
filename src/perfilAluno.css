@@ -1,0 +1,257 @@
+#perfil-aluno-host {
+  margin: 20px 0 8px;
+}
+
+.perfil-card {
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 5px 5px 0 var(--roxo);
+  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.perfil-card.perfil-plano {
+  box-shadow: 5px 5px 0 var(--verde);
+}
+
+.perfil-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.perfil-titulo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.perfil-badge {
+  display: inline-flex;
+  align-items: center;
+  font: 650 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.3px solid var(--tinta);
+  background: var(--amarelo);
+  color: var(--tinta);
+  white-space: nowrap;
+}
+
+.perfil-badge.plano {
+  background: #bfe3c6;
+}
+
+.perfil-titulo {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--tinta);
+}
+
+.perfil-toggle {
+  flex: none;
+  border-color: var(--tinta);
+}
+
+.perfil-corpo {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linha);
+  animation: perfilRevela 0.18s ease-out;
+}
+
+@keyframes perfilRevela {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.perfil-grade {
+  display: grid;
+  gap: 14px;
+}
+
+.perfil-grupo {
+  display: grid;
+  gap: 8px;
+}
+
+.perfil-pergunta {
+  font-weight: 650;
+  font-size: 14.5px;
+  color: var(--tinta);
+}
+
+.perfil-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.perfil-chip {
+  appearance: none;
+  font: 550 13.5px var(--texto);
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1.3px solid var(--borda);
+  border-radius: 999px;
+  padding: 7px 13px;
+  min-height: 36px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+}
+
+.perfil-chip:hover {
+  background: #fff;
+  border-color: var(--tinta);
+}
+
+.perfil-chip[aria-pressed="true"] {
+  background: var(--roxo);
+  border-color: var(--tinta);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+.perfil-campo-texto {
+  margin-top: 16px;
+  display: grid;
+  gap: 6px;
+}
+
+.perfil-campo-texto label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.perfil-campo-texto input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  font: 450 15px var(--texto);
+  color: var(--tinta);
+  background: #fff;
+  border: 1.3px solid var(--borda);
+  border-radius: 8px;
+}
+
+.perfil-campo-texto input:focus {
+  border-color: var(--roxo);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(87, 83, 201, 0.16);
+}
+
+.perfil-rodape {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+}
+
+.perfil-privacidade {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+  flex: 1 1 260px;
+}
+
+.perfil-enviar {
+  flex: none;
+}
+
+.perfil-enviar:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  background: var(--tinta);
+}
+
+.perfil-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 12px;
+}
+
+.perfil-pill {
+  font: 550 12.5px var(--mono);
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.perfil-sep {
+  color: var(--tinta-2);
+  font-weight: 700;
+}
+
+.perfil-texto {
+  margin: 12px 0 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--tinta);
+  max-width: 54em;
+}
+
+.perfil-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.perfil-editar {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 6px 8px;
+  font: 600 13.5px var(--mono);
+  color: var(--tinta-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.perfil-editar:hover {
+  color: var(--tinta);
+  background: var(--papel);
+}
+
+@media (max-width: 640px) {
+  .perfil-card {
+    padding: 14px 16px;
+  }
+
+  .perfil-titulo {
+    font-size: 16.5px;
+  }
+
+  .perfil-enviar,
+  .perfil-acoes .bt {
+    width: 100%;
+    justify-content: center;
+  }
+}

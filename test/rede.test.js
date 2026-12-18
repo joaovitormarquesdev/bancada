@@ -67,3 +67,15 @@ console.log('OK rede');
   assert.strictEqual(new Set(D.CASOS.map(c => c.resposta)).size, D.CASOS.length, 'dois casos com a mesma resposta');
   console.log('OK desafio', D.CASOS.length);
 }
+
+// desafios das outras trilhas: toda resposta tem opção e todo "Revise" aponta para uma aula que existe
+{
+  const { DESAFIOS } = await import('../src/desafiosTrilhas.js');
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const html = [readFileSync('index.html', 'utf8'), ...readdirSync('src/paginas').map(f => readFileSync('src/paginas/' + f, 'utf8'))].join('');
+  for (const [id, D] of Object.entries(DESAFIOS)) {
+    for (const o of Object.values(D.opcoes)) assert.ok(html.includes(`data-rota="${o.aula[0]}"`), `${id}: aula inexistente ${o.aula[0]}`);
+    assert.ok(html.includes(`data-desafio="${id}"`), `${id}: nenhuma aula mostra este desafio`);
+  }
+  console.log('OK desafios das trilhas', Object.keys(DESAFIOS).length);
+}

@@ -15,8 +15,8 @@ import { montarLinuxQuiz } from './linuxQuiz.js';
 import { montarCrimparSim } from './crimparSim.js';
 import { montarControladora } from './controladoraUI.js';
 import { montarNatSim } from './natSim.js';
-import { montarDesafioRede } from './desafioRede.js';
-import './desafioRede.css';
+import { montarDesafios } from './desafio.js';
+import './desafio.css';
 import { montarBiosSim, montarChecklistPos } from './biosSim.js';
 import { montarAdSim } from './adSim.js';
 import { montarPratica } from './praticaUI.js';
@@ -100,18 +100,18 @@ const MODULOS = {
   'lista-infra-corp': [
     ['infra-firewall', 'Firewall', 'Regras em ordem, firewall no PC e no rack, VLANs, failover, VPN, NAT e as portas mais comuns da rede.'],
     ['infra-nat', 'Portas, NAT e redirecionamento', 'Como vários aparelhos saem por um IP só, abrir porta para câmera ou DVR com segurança, CGNAT e duplo NAT, com painel simulado.'],
+    ['infra-vlan', 'VLANs', 'Uma rede para cada setor, porta access e trunk, VLAN no AP e uma tela de switch para configurar.'],
     ['infra-ap', 'Access point', 'Wi-Fi em 3D: cobertura de 2,4 e 5 GHz, canais, PoE, roaming e controladora.'],
+    ['infra-controladora', 'Controladora de access points', 'Tela simulada para criar a rede da empresa e a de visitantes, ajustar canais e testar.'],
     ['infra-2', 'Nobreak', 'Tipos, nobreak de rack até 10 kVA, placa SNMP, VA, W e fator de potência, com calculadora.'],
     ['infra-5', 'Rack, servidor e sala técnica', 'Monte seu próprio rack 19" em 3D, unidades em U, etiquetadora, servidor e sala técnica.'],
+    ['infra-planejar', 'Planejar a rede de um escritório', 'Da contagem de aparelhos ao switch, ao rack e ao nobreak.'],
   ],
   'lista-infra-junta': [
-    ['infra-1', 'Juntando tudo: do rack até a mesa', 'O escritório em 3D com o caminho do cabo inteiro e o desafio final: ache o defeito usando tudo o que viu na trilha.', true],
+    ['infra-1', 'Juntando tudo: do cabo ao site', 'O escritório em 3D com o caminho de um pedido: cabo, switch, DHCP, DNS e roteador. E o desafio final: ache o defeito usando tudo o que viu na trilha.', true],
   ],
   'lista-infra-real': [
-    ['infra-vlan', 'VLANs', 'Uma rede para cada setor, porta access e trunk, VLAN no AP e uma tela de switch para configurar.'],
-    ['infra-planejar', 'Planejar a rede de um escritório', 'Da contagem de aparelhos ao switch, ao rack e ao nobreak.'],
-    ['infra-andar', 'Um andar de empresa em 3D', 'Setores coloridos por VLAN, APs no teto e o caminho até a sala técnica.'],
-    ['infra-controladora', 'Controladora de access points', 'Tela simulada para criar a rede da empresa e a de visitantes, ajustar canais e testar.'],
+    ['infra-andar', 'Juntando tudo: um andar de empresa', 'O andar em 3D por VLAN, o caminho do rack até a mesa com nobreak e eletrocalha, e o desafio final com 8 problemas de empresa.', true],
   ],
   'lista-note': [
     ['note-1', 'Diagnóstico guiado', 'Uma pergunta por vez, do teste mais barato ao mais caro.'],
@@ -209,7 +209,7 @@ const META_AULAS = {
   'infra-4': { tempo: '~8 min' },
   'infra-vlan': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
   'infra-planejar': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
-  'infra-andar': { tempo: '~6 min', tipo: '3D', classe: 'sim' },
+  'infra-andar': { tempo: '~15 min', tipo: '3D e desafio', classe: 'sim' },
   'infra-controladora': { tempo: '~7 min', tipo: 'Simulador', classe: 'sim' },
   'cmd-1': { tempo: '~7 min' },
   'lab-terminal': { tempo: '~10 min', tipo: 'Terminal', classe: 'sim' },
@@ -813,6 +813,7 @@ const ANIMADAS = {
   power: () => import('./aulas/power.js'),
   fonteatx: () => import('./aulas/fonteatx.js'),
   rede: () => import('./aulas/rede.js'),
+  'rack-mesa': () => import('./aulas/redeRack.js'),
   crimpar: () => import('./aulas/crimpar.js'),
 };
 const H = { bay, grande, dl };
@@ -1060,7 +1061,7 @@ montarVlan();
 montarPlanejar();
 montarControladora();
 montarNatSim();
-montarDesafioRede();
+montarDesafios();
 montarBiosSim();
 montarChecklistPos();
 montarAdSim();
@@ -1106,9 +1107,9 @@ const SECAO_MOD = {
   'lista-note': ['trilha-notebooks', 'Manutenção de Notebooks', 'Notebooks'],
   'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Do zero ao multímetro'],
   'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Uma coisa de cada vez'],
-  'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Os equipamentos da empresa'],
+  'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Uma coisa de cada vez'],
   'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Juntando tudo'],
-  'lista-infra-real': ['trilha-infra', 'Infraestrutura Corporativa', 'Na empresa'],
+  'lista-infra-real': ['trilha-infra', 'Infraestrutura Corporativa', 'Juntando tudo'],
   'lista-cmd': ['trilha-comandos', 'Terminal e Linux', 'Prompt do Windows e laboratório'],
   'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux do zero'],
   'lista-rotina-seg': ['trilha-rotina', 'Rotina de TI e Impressoras', 'Chamados, impressoras e acesso remoto'],

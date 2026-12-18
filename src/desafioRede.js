@@ -61,67 +61,10 @@ export function pistas(p) {
   ];
 }
 
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-
-export function montarDesafioRede(raiz = document) {
-  const host = raiz.querySelector('#desafio-rede');
-  if (!host || host.dataset.montado === '1') return;
-  host.dataset.montado = '1';
-  let n = 0, vistas = 1, erros = [], acertos = 0, feito = false;
-
-  function desenhar(foco) {
-    if (n >= CASOS.length) {
-      host.innerHTML = `<div class="dr"><div class="dr-topo"><span>Desafio final</span><b>${acertos} de ${CASOS.length} de primeira</b></div>
-        <div class="dr-corpo"><h3>Você passou pelos ${CASOS.length} defeitos</h3><p>${acertos === CASOS.length ? 'Acertou todos de primeira. Você já pensa na ordem certa: de perto para longe.' : 'Nos casos que errou, refaça as pistas na ordem: quem, ícone, luz, cabo, ipconfig e os pings. O primeiro teste que falha mostra onde olhar.'}</p>
-        <button type="button" class="bt" data-dr="reiniciar">Jogar de novo</button></div></div>`;
-      host.querySelector('[data-dr]').focus();
-      return;
-    }
-    const caso = CASOS[n], ps = pistas(caso.p);
-    const linhas = ps.slice(0, vistas).map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
-    const opc = Object.entries(OPCOES).map(([id, o]) => `<button type="button" class="dr-op${erros.includes(id) ? ' errado' : ''}${feito && id === caso.resposta ? ' certo' : ''}" data-op="${id}"${feito || erros.includes(id) ? ' disabled' : ''}>${esc(o.nome)}</button>`).join('');
-    const op = OPCOES[caso.resposta];
-    const fisico = ['mesa', 'rack', 'energia'].includes(caso.resposta);
-    host.innerHTML = `<div class="dr">
-      <div class="dr-topo"><span>Desafio final · caso ${n + 1} de ${CASOS.length}</span><b>${acertos} de primeira</b></div>
-      <div class="dr-corpo">
-        <p class="dr-relato" tabindex="-1">${esc(caso.relato)}</p>
-        <table class="dr-pistas"><caption>Pistas, na ordem dos testes</caption><tbody>${linhas}</tbody></table>
-        ${vistas < ps.length && !feito ? `<button type="button" class="bt claro peq" data-dr="pista">Fazer o próximo teste: ${esc(ps[vistas][0])}</button>` : ''}
-        <p class="dr-pergunta">Onde está o problema?</p>
-        <div class="dr-ops">${opc}</div>
-        <div class="dr-retorno" aria-live="polite">${feito
-          ? `<div class="dr-ok"><b>${erros.length ? 'Isso.' : 'Acertou de primeira.'}</b> ${esc(caso.explica)}<p class="dr-acoes">${fisico ? '<button type="button" class="bt claro peq" data-dr="cena">Ver na cena 3D</button>' : ''}<a href="#${op.aula[0]}">Revise: ${esc(op.aula[1])}</a><button type="button" class="bt" data-dr="proximo">${n + 1 < CASOS.length ? 'Próximo caso' : 'Ver resultado'}</button></p></div>`
-          : erros.length ? `<div class="dr-nao"><b>Ainda não.</b> ${vistas < ps.length ? 'Faça mais um teste antes de chutar.' : 'Releia as pistas de cima para baixo: o primeiro teste que falha mostra onde olhar.'}</div>` : ''}</div>
-      </div></div>`;
-    if (foco) host.querySelector(foco)?.focus();
-  }
-
-  host.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const caso = CASOS[n];
-    if (b.dataset.op) {
-      if (b.dataset.op === caso.resposta) { feito = true; vistas = pistas(caso.p).length; if (!erros.length) acertos++; desenhar('[data-dr="proximo"]'); }
-      else { erros.push(b.dataset.op); desenhar(vistas < pistas(caso.p).length ? '[data-dr="pista"]' : '.dr-op:not([disabled])'); }
-    } else if (b.dataset.dr === 'pista') { vistas++; desenhar('[data-dr="pista"]'); }
-    else if (b.dataset.dr === 'proximo') { n++; vistas = 1; erros = []; feito = false; desenhar('.dr-relato'); }
-    else if (b.dataset.dr === 'reiniciar') { n = 0; vistas = 1; erros = []; feito = false; acertos = 0; desenhar('[data-dr="pista"]'); }
-    else if (b.dataset.dr === 'cena') {
-      // o mesmo defeito na bancada 3D da aula, que fica logo acima
-      const lab = document.querySelector('[data-animada="rede"]');
-      if (!lab) return;
-      lab.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      // a cena só carrega quando aparece na tela: espera os casos dela existirem
-      let tentativas = 0;
-      const marcar = () => {
-        const radio = lab.querySelector(`input[value="${caso.resposta}"]`);
-        if (!radio) { if (++tentativas < 30) setTimeout(marcar, 150); return; }
-        radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true }));
-        const irMedida = lab.querySelector('.def-ir');
-        if (irMedida && !irMedida.hidden) irMedida.querySelector('button').click();
-      };
-      marcar();
-    }
-  });
-  desenhar();
-}
+export const DESAFIO = {
+  tituloPistas: 'Pistas, na ordem dos testes',
+  opcoes: OPCOES,
+  casos: CASOS.map(c => ({ ...c, pistas: pistas(c.p) })),
+  cena: { animada: 'rede', respostas: ['mesa', 'rack', 'energia'] },
+  fim: 'Nos casos que errou, refaça as pistas na ordem: quem, ícone, luz, cabo, ipconfig e os pings. O primeiro teste que falha mostra onde olhar.',
+};

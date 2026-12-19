@@ -39,6 +39,7 @@ import vitrineHTML from './paginas/vitrine.html?raw';
 import finaisHTML from './paginas/finais.html?raw';
 import webDadosHTML from './paginas/webDados.html?raw';
 import bancoDadosHTML from './paginas/bancoDados.html?raw';
+import cloudDockerHTML from './paginas/cloudDocker.html?raw';
 import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 import { montarMiniQuizzes } from './miniQuiz.js';
@@ -50,7 +51,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML + webDadosHTML + bancoDadosHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML + webDadosHTML + bancoDadosHTML + cloudDockerHTML);
 
 // Trilhas separadas, cada uma com sua própria página, na ordem sugerida para iniciantes
 const TRILHAS = [
@@ -64,8 +65,9 @@ const TRILHAS = [
   { id: 'git', rota: 'trilha-git', ordem: '08', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e simulador interativo de Git.', listas: ['lista-git', 'lista-git-junta'] },
   { id: 'web', rota: 'trilha-web', ordem: '09', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, APIs REST, JSON, códigos HTTP (401, 403, 404, 500, 502) e diagnóstico no DevTools.', listas: ['lista-web', 'lista-web-junta'] },
   { id: 'dados', rota: 'trilha-dados', ordem: '10', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, Relacional vs NoSQL, SELECT/WHERE/GROUP BY, JOIN sem erro, transações ACID, índices e simulador SQL ao vivo.', listas: ['lista-dados', 'lista-dados-junta'] },
-  { id: 'infra', rota: 'trilha-infra', ordem: '11', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e o planejamento da rede de um escritório.', listas: ['lista-infra-corp', 'lista-infra-real'] },
-  { id: 'ad', rota: 'trilha-ad', ordem: '12', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta'] },
+  { id: 'cloud', rota: 'trilha-cloud', ordem: '11', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Cloud e Docker', titulo: 'Cloud e Contêineres (Docker & Nuvem)', resumo: 'IaaS/PaaS/SaaS, FinOps, Contêiner vs VM, Docker, volumes, Docker Compose, .env, CI/CD, Proxy Reverso e Docker Sandbox ao vivo.', listas: ['lista-cloud', 'lista-cloud-junta'] },
+  { id: 'infra', rota: 'trilha-infra', ordem: '12', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e o planejamento da rede de um escritório.', listas: ['lista-infra-corp', 'lista-infra-real'] },
+  { id: 'ad', rota: 'trilha-ad', ordem: '13', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta'] },
   { id: 'eletronica', rota: 'trilha-eletronica', ordem: 'EX', grupo: 'extra', nivel: 'Opcional · Bancada', tag: 'Eletrônica', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Aprofundamento opcional para medições em placa e fonte: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas', 'lista-aulas-junta'] },
 ];
 
@@ -168,6 +170,15 @@ const MODULOS = {
   ],
   'lista-dados-junta': [
     ['db-junta', 'Juntando tudo: laboratório SQL e incidentes de banco', 'Simulador SQL ao vivo com 3 tabelas interligadas e oito incidentes reais de empresa.'],
+  ],
+  'lista-cloud': [
+    ['cloud-fundamentos', 'Nuvem na prática: IaaS, PaaS, SaaS, Regiões e Custos', 'Aluguel de infraestrutura em nuvem, alta disponibilidade, Security Group e FinOps sem susto na fatura.'],
+    ['cloud-containers', 'Contêineres vs Máquinas Virtuais e Docker essencial', 'Imagem vs contêiner, comandos essenciais, portas (-p) e volumes persistentes (-v).'],
+    ['cloud-compose-env', 'Docker Compose, Dockerfile e variáveis de ambiente (.env)', 'Dockerfile linha por linha, subir API + banco juntos, DNS interno e segredos fora do Git.'],
+    ['cloud-cicd-deploy', 'Deploy moderno, CI/CD, Proxy Reverso e HTTPS', 'Do git push ao ar: pipeline automático, Nginx/Traefik na porta 443, logs e rollback rápido.'],
+  ],
+  'lista-cloud-junta': [
+    ['cloud-junta', 'Juntando tudo: laboratório Docker e incidentes de nuvem', 'Docker Sandbox ao vivo com painel de contêineres e oito incidentes reais de produção.'],
   ],
   'lista-sys': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
@@ -299,6 +310,11 @@ const META_AULAS = {
   'db-joins': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'db-escrita-segura': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
   'db-junta': { tempo: '~14 min', tipo: 'Simulador e desafio', classe: 'sim' },
+  'cloud-fundamentos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'cloud-containers': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
+  'cloud-compose-env': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
+  'cloud-cicd-deploy': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'cloud-junta': { tempo: '~14 min', tipo: 'Simulador e desafio', classe: 'sim' },
   'sys-ad-pastas': { tempo: '~8 min' },
   'ad-smb': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'ad-gpo': { tempo: '~9 min', tipo: 'Simulador', classe: 'sim' },
@@ -1258,6 +1274,8 @@ const SECAO_MOD = {
   'lista-web-junta': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Juntando tudo'],
   'lista-dados': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Modelagem, SQL, JOINs e produção'],
   'lista-dados-junta': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Juntando tudo'],
+  'lista-cloud': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Nuvem, Docker, Compose e CI/CD'],
+  'lista-cloud-junta': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Juntando tudo'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Servidores', 'Active Directory e pastas de rede'],
   'lista-ad-servidores': ['trilha-ad', 'Active Directory e Servidores', 'Servidores, virtualização, SSH, e-mail e monitoramento'],
   'lista-ad-junta': ['trilha-ad', 'Active Directory e Servidores', 'Juntando tudo'],
@@ -1272,7 +1290,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seguranca', 'lista-seg-junta', 'lista-git', 'lista-git-junta', 'lista-web', 'lista-web-junta', 'lista-dados', 'lista-dados-junta', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seguranca', 'lista-seg-junta', 'lista-git', 'lista-git-junta', 'lista-web', 'lista-web-junta', 'lista-dados', 'lista-dados-junta', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;
@@ -1373,11 +1391,13 @@ montarBusca([
 let carregarBancadaDesafio;
 let carregarGitSim;
 let carregarSqlSim;
+let carregarDockerSim;
 const ALIAS_ROTA = {
   manutencoes: 'trilha-manutencao',
   'trilha-bancada': 'trilha-sistema',
   guias: 'trilhas',
   aulas: 'trilhas',
+  laboratorios: '3d',
   'desk-2': 'desk-1',
   'desk-5': 'desk-4',
   boot: 'desk-6',
@@ -1407,6 +1427,9 @@ function rota() {
   }
   if ($('[data-sql-sim]', alvo)) {
     (carregarSqlSim ||= import('./sqlSim.js')).then(m => m.montarSqlSim(alvo));
+  }
+  if ($('[data-docker-sim]', alvo)) {
+    (carregarDockerSim ||= import('./dockerSim.js')).then(m => m.montarDockerSim(alvo));
   }
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }

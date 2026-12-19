@@ -2128,6 +2128,217 @@ export const FIG = {
       o += t(733, 265, 'ROLLBACK (desfaz)', 'b2', 'middle');
       return svg(860, 320, o);
     } },
+  cloudModelos: { legenda: 'Quanto mais você sobe de On-Premise para IaaS, PaaS e SaaS, menos camadas de infraestrutura precisa manter e mais foco sobra para o sistema da empresa.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'QUEM CUIDA DE CADA CAMADA: LOCAL VS IAAS VS PAAS VS SAAS', 'b2', 'middle');
+
+      const camadas = ['Aplicação e Dados', 'Runtime / Docker', 'Sistema Operacional', 'Rede e Virtualização', 'Hardware e Data Center'];
+      const colunas = [
+        { tit: 'Local (Rack)', sub: 'Servidor na empresa', cor: AMB, voce: 5, ex: 'Rack próprio' },
+        { tit: 'IaaS', sub: 'VM na nuvem', cor: IND, voce: 3, ex: 'AWS EC2, Azure VM' },
+        { tit: 'PaaS', sub: 'Plataforma pronta', cor: TEAL, voce: 1, ex: 'Render, Vercel, RDS' },
+        { tit: 'SaaS', sub: 'Software pronto', cor: ROX2, voce: 0, ex: 'M365, Google, GitHub' },
+      ];
+
+      colunas.forEach((col, ci) => {
+        const x = 24 + ci * 206;
+        o += sombra(x, 46, 192, 226, 8);
+        o += `<rect x="${x}" y="46" width="192" height="226" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+        o += `<rect x="${x}" y="46" width="192" height="40" rx="8" fill="${col.cor}" stroke="${BORDA}" stroke-width="1.4"/>`;
+        o += `<rect x="${x + 1}" y="76" width="190" height="10" fill="${col.cor}"/>`;
+        o += t(x + 96, 64, col.tit, 'b2 claro', 'middle');
+        o += t(x + 96, 80, col.sub, 'mini claro', 'middle');
+
+        camadas.forEach((nm, li) => {
+          const y = 94 + li * 30;
+          const ehVoce = li < col.voce;
+          const fill = ehVoce ? '#fffbeb' : '#ecfdf5';
+          const str = ehVoce ? AMB : TEAL;
+          o += `<rect x="${x + 10}" y="${y}" width="172" height="24" rx="4" fill="${fill}" stroke="${str}" stroke-width="1.1"/>`;
+          o += t(x + 96, y + 16, nm, 'mini', 'middle');
+        });
+        o += t(x + 96, 260, col.ex, 'mini', 'middle');
+      });
+
+      // Legenda inferior
+      o += `<rect x="24" y="282" width="812" height="24" rx="6" fill="#ffffff" stroke="${BORDA}" stroke-width="1.2"/>`;
+      o += `<rect x="44" y="288" width="14" height="12" rx="3" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(66, 298, 'Você gerencia (patch, segurança, configuração)', 'mini');
+      o += `<rect x="420" y="288" width="14" height="12" rx="3" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.2"/>`;
+      o += t(442, 298, 'Provedor de nuvem gerencia (AWS, Azure, GCP)', 'mini');
+      return svg(860, 320, o);
+    } },
+  dockerVsVm: { legenda: 'Cada Máquina Virtual carrega um sistema operacional inteiro. Contêineres compartilham o kernel do host via Docker Engine, iniciando em segundos com muito menos RAM.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'MÁQUINAS VIRTUAIS (VM) VS CONTÊINERES (DOCKER)', 'b2', 'middle');
+
+      // Painel Esquerdo: VMs
+      o += sombra(24, 46, 396, 252, 8);
+      o += `<rect x="24" y="46" width="396" height="252" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="24" y="46" width="396" height="32" rx="8" fill="${AMB}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += `<rect x="25" y="68" width="394" height="10" fill="${AMB}"/>`;
+      o += t(40, 67, 'Máquinas Virtuais · 1 SO completo por VM', 'b2 claro');
+
+      ['App A', 'App B'].forEach((app, i) => {
+        const bx = 42 + i * 188;
+        o += `<rect x="${bx}" y="90" width="172" height="104" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.4"/>`;
+        o += `<rect x="${bx + 10}" y="98" width="152" height="26" rx="4" fill="#ffffff" stroke="${BORDA}" stroke-width="1.1"/>`;
+        o += t(bx + 86, 115, `${app} + libs`, 'b2', 'middle');
+        o += `<rect x="${bx + 10}" y="130" width="152" height="54" rx="4" fill="#fef2f2" stroke="${RED}" stroke-width="1.2"/>`;
+        o += t(bx + 86, 152, 'SO Convidado inteiro', 'b2', 'middle');
+        o += t(bx + 86, 170, '(Kernel + GBs de RAM)', 'mini', 'middle');
+      });
+      o += `<rect x="42" y="202" width="360" height="28" rx="5" fill="#e2e8f0" stroke="${BORDA}" stroke-width="1.2"/>`;
+      o += t(222, 220, 'Hypervisor (VMware / Proxmox / Hyper-V)', 'b2', 'middle');
+      o += `<rect x="42" y="236" width="360" height="24" rx="5" fill="#1e1b2e"/>`;
+      o += t(222, 252, 'SO Host + Hardware Físico', 'mini claro', 'middle');
+      o += t(222, 282, 'Liga em minutos · consome gigabytes por VM', 'mini', 'middle');
+
+      // Painel Direito: Contêineres
+      o += sombra(440, 46, 396, 252, 8);
+      o += `<rect x="440" y="46" width="396" height="252" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="440" y="46" width="396" height="32" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += `<rect x="441" y="68" width="394" height="10" fill="${TEAL}"/>`;
+      o += t(456, 67, 'Contêineres · Compartilham o kernel do host', 'b2 claro');
+
+      ['API', 'Nginx', 'Postgres'].forEach((app, i) => {
+        const bx = 456 + i * 124;
+        o += `<rect x="${bx}" y="102" width="114" height="92" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.4"/>`;
+        o += t(bx + 57, 126, app, 'b2', 'middle');
+        o += t(bx + 57, 146, 'código + libs', 'mini', 'middle');
+        o += `<rect x="${bx + 10}" y="160" width="94" height="22" rx="4" fill="#ffffff" stroke="${TEAL}" stroke-width="1"/>`;
+        o += t(bx + 57, 175, 'isolado', 'mini', 'middle');
+      });
+      o += `<rect x="456" y="202" width="364" height="28" rx="5" fill="${IND}" stroke="${BORDA}" stroke-width="1.2"/>`;
+      o += t(638, 220, 'Docker Engine (compartilha o kernel Linux)', 'b2 claro', 'middle');
+      o += `<rect x="456" y="236" width="364" height="24" rx="5" fill="#1e1b2e"/>`;
+      o += t(638, 252, 'SO Host (Linux único) + Hardware Físico', 'mini claro', 'middle');
+      o += t(638, 282, 'Liga em ~1 segundo · ocupa megabytes por serviço', 'mini', 'middle');
+      return svg(860, 320, o);
+    } },
+  dockerComposeRede: { legenda: 'No Docker Compose, apenas o serviço que precisa receber tráfego externo publica porta (-p). Internamente, a API encontra o banco pelo nome do serviço no DNS do Docker, e os dados ficam salvos em volume.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'DOCKER COMPOSE: PORTAS, DNS INTERNO, .ENV E VOLUME PERSISTENTE', 'b2', 'middle');
+
+      // Navegador / Usuário (esquerda)
+      o += sombra(20, 86, 134, 96, 8);
+      o += `<rect x="20" y="86" width="134" height="96" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="20" y="86" width="134" height="28" rx="8" fill="#1e1b2e"/>`;
+      o += `<rect x="21" y="104" width="132" height="10" fill="#1e1b2e"/>`;
+      o += t(87, 105, 'Usuário / Web', 'b2 claro', 'middle');
+      o += t(87, 138, 'localhost:3000', 'b2', 'middle');
+      o += t(87, 158, 'acesso externo', 'mini', 'middle');
+
+      // Seta porta -p
+      o += p('M156 134 H214', 'none', IND, 2.4) + p('M206 129 L216 134 L206 139', 'none', IND, 2.2);
+      o += `<rect x="160" y="106" width="52" height="20" rx="10" fill="${IND}"/>`;
+      o += t(186, 120, '3000:3000', 'mini claro', 'middle');
+
+      // Container grande: Rede interna Docker Compose
+      o += `<rect x="218" y="48" width="618" height="194" rx="10" fill="#f8fafc" stroke="${IND}" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+      o += t(234, 68, 'Rede interna isolada (docker-compose.yml)', 'b2');
+
+      // Serviço API
+      o += sombra(238, 84, 210, 114, 8);
+      o += `<rect x="238" y="84" width="210" height="114" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="238" y="84" width="210" height="28" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="239" y="102" width="208" height="10" fill="${IND}"/>`;
+      o += t(343, 103, 'serviço: api', 'b2 claro', 'middle');
+      o += t(252, 132, 'Node.js · porta 3000', 'b2');
+      o += t(252, 152, 'Lê variáveis do .env', 'mini');
+      o += t(252, 172, 'DB_HOST = banco (não localhost!)', 'mini');
+
+      // Seta DNS interno api -> banco
+      o += p('M450 140 H544', 'none', TEAL, 2.5) + p('M536 135 L546 140 L536 145', 'none', TEAL, 2.2);
+      o += `<rect x="462" y="108" width="76" height="24" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.2"/>`;
+      o += t(500, 124, 'banco:5432', 'mini', 'middle');
+      o += t(500, 160, 'DNS interno', 'mini', 'middle');
+
+      // Serviço Banco
+      o += sombra(548, 84, 268, 114, 8);
+      o += `<rect x="548" y="84" width="268" height="114" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="548" y="84" width="268" height="28" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="549" y="102" width="266" height="10" fill="${TEAL}"/>`;
+      o += t(682, 103, 'serviço: banco (postgres:16)', 'b2 claro', 'middle');
+      o += t(562, 132, 'Porta 5432 só na rede interna', 'b2');
+      o += t(562, 152, 'Fechado para a internet', 'mini');
+      o += t(562, 172, 'Salva em /var/lib/postgresql/data', 'mini');
+
+      // Seta para Volume e .env na parte inferior
+      o += p('M682 198 V254', 'none', AMB, 2.4) + p('M677 246 L682 256 L687 246', 'none', AMB, 2.2);
+      o += `<rect x="548" y="256" width="268" height="44" rx="7" fill="#fffbeb" stroke="${AMB}" stroke-width="1.6"/>`;
+      o += t(682, 275, 'Volume: dados_pg (no disco do host)', 'b2', 'middle');
+      o += t(682, 291, 'Sobrevive ao docker compose down / update', 'mini', 'middle');
+
+      // Card .env à esquerda embaixo
+      o += p('M343 256 V202', 'none', ROX2, 2.2) + p('M338 210 L343 200 L348 210', 'none', ROX2, 2);
+      o += `<rect x="218" y="256" width="250" height="44" rx="7" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.6"/>`;
+      o += t(343, 275, 'Arquivo .env (fora do Git!)', 'b2', 'middle');
+      o += t(343, 291, 'DB_PASS, JWT_SECRET e chaves no servidor', 'mini', 'middle');
+      return svg(860, 320, o);
+    } },
+  cicdPipeline: { legenda: 'No deploy moderno, o CI/CD testa e empacota o código automaticamente; o Proxy Reverso recebe HTTPS na porta 443 e encaminha para a aplicação, que responde ao healthcheck e permite rollback imediato.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'DO GITHUB À PRODUÇÃO: PIPELINE CI/CD, PROXY REVERSO E ROLLBACK', 'b2', 'middle');
+
+      const passos = [
+        { tit: '1. Git Push', sub: 'Pull Request', sub2: 'branch main', cor: '#1e1b2e', bg: '#f1f5f9' },
+        { tit: '2. CI Testes', sub: 'Lint + Testes', sub2: 'trava se falhar', cor: IND, bg: '#eef2ff' },
+        { tit: '3. Build', sub: 'Imagem Docker', sub2: 'tag api:v1.4.2', cor: ROX2, bg: '#f5f3ff' },
+        { tit: '4. Deploy CD', sub: 'Healthcheck OK', sub2: 'GET /health 200', cor: TEAL, bg: '#ecfdf5' },
+        { tit: '5. Produção', sub: 'Proxy 443 TLS', sub2: '-> api:3000', cor: AMB, bg: '#fffbeb' },
+      ];
+
+      passos.forEach((ps, i) => {
+        const x = 22 + i * 166;
+        o += sombra(x, 52, 148, 114, 8);
+        o += `<rect x="${x}" y="52" width="148" height="114" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+        o += `<rect x="${x}" y="52" width="148" height="30" rx="8" fill="${ps.cor}" stroke="${BORDA}" stroke-width="1.4"/>`;
+        o += `<rect x="${x + 1}" y="72" width="146" height="10" fill="${ps.cor}"/>`;
+        o += t(x + 74, 71, ps.tit, 'b2 claro', 'middle');
+        o += `<rect x="${x + 10}" y="92" width="128" height="62" rx="6" fill="${ps.bg}"/>`;
+        o += t(x + 74, 118, ps.sub, 'b2', 'middle');
+        o += t(x + 74, 138, ps.sub2, 'mini', 'middle');
+        if (i < passos.length - 1) {
+          const ax = x + 150;
+          o += p(`M${ax} 109 H${ax + 14}`, 'none', BORDA, 2.2) + p(`M${ax + 9} 104 L${ax + 16} 109 L${ax + 9} 114`, 'none', BORDA, 2.2);
+        }
+      });
+
+      // Barra inferior: Proxy Reverso + Rollback
+      o += sombra(22, 192, 412, 104, 8);
+      o += `<rect x="22" y="192" width="412" height="104" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="22" y="192" width="412" height="28" rx="8" fill="${AMB}"/>`;
+      o += `<rect x="23" y="210" width="410" height="10" fill="${AMB}"/>`;
+      o += t(36, 211, 'Proxy Reverso (Nginx / Traefik) na borda', 'b2 claro');
+      o += `<rect x="34" y="232" width="112" height="48" rx="5" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.2"/>`;
+      o += t(90, 253, 'HTTPS :443', 'b2', 'middle') + t(90, 270, 'cadeado TLS', 'mini', 'middle');
+      o += p('M148 256 H178', 'none', BORDA, 2.2) + p('M172 251 L180 256 L172 261', 'none', BORDA, 2);
+      o += `<rect x="182" y="232" width="106" height="48" rx="5" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(235, 253, 'Nginx Proxy', 'b2', 'middle') + t(235, 270, 'roteia domínio', 'mini', 'middle');
+      o += p('M290 256 H318', 'none', BORDA, 2.2) + p('M312 251 L320 256 L312 261', 'none', BORDA, 2);
+      o += `<rect x="322" y="232" width="100" height="48" rx="5" fill="#eef2ff" stroke="${IND}" stroke-width="1.2"/>`;
+      o += t(372, 253, 'App :3000', 'b2', 'middle') + t(372, 270, 'caiu? 502!', 'mini', 'middle');
+
+      // Card Rollback
+      o += sombra(450, 192, 386, 104, 8);
+      o += `<rect x="450" y="192" width="386" height="104" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="450" y="192" width="386" height="28" rx="8" fill="${RED}"/>`;
+      o += `<rect x="451" y="210" width="384" height="10" fill="${RED}"/>`;
+      o += t(464, 211, 'Versão nova quebrou? Rollback seguro', 'b2 claro');
+      o += t(466, 242, 'v1.4.2 deu erro 500 ou falhou no /health?', 'b2');
+      o += t(466, 262, 'Volte o serviço para a imagem api:v1.4.1 em segundos,', 'mini');
+      o += t(466, 280, 'leia os logs centralizados (stdout) e corrija sem pressa.', 'mini');
+      return svg(860, 320, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

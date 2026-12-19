@@ -1476,6 +1476,106 @@ const QUIZZES = {
       explicacao: 'A chamada /api/relatorios/vendas demorou 6,4 s e voltou 500. Isso prova que o problema está no processamento dessa rota no backend ou na consulta SQL, e não no navegador.',
     },
   ],
+  'cloud-fundamentos': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Você está revisando o Security Group de um servidor web na nuvem. Clique na regra perigosa que precisa ser fechada imediatamente:',
+      tela: 'painel',
+      tituloTela: 'Security Group · Regras de Entrada (Inbound)',
+      linhas: [
+        { rotulo: 'TCP 443 (HTTPS)', texto: 'Origem: 0.0.0.0/0 (Site público)' },
+        { rotulo: 'TCP 22 (SSH)', texto: 'Origem: 200.14.20.10/32 (IP fixo do escritório)' },
+        { rotulo: 'TCP 5432 (PostgreSQL)', texto: 'Origem: 0.0.0.0/0 (Aberto para a internet inteira)', correto: true },
+        { rotulo: 'Saída (Outbound)', texto: 'Liberada para atualizações' },
+      ],
+      explicacao: 'Nunca exponha a porta do banco de dados (5432 ou 3306) para 0.0.0.0/0. O banco deve aceitar conexões apenas da rede privada interna ou do Security Group da aplicação.',
+    },
+    {
+      tipo: 'ache-erro',
+      pergunta: 'A fatura da nuvem veio alta mesmo depois que o estagiário "desligou" o servidor de testes. Clique no item do painel que explica a cobrança:',
+      tela: 'painel',
+      tituloTela: 'Resumo de Recursos · Conta da Nuvem',
+      linhas: [
+        { rotulo: 'Alerta de orçamento', texto: 'Configurado em US$ 50/mês' },
+        { rotulo: 'VM-Teste-ERP', texto: 'Desligada via shutdown no Windows (Status na nuvem: Alocada / Cobrando)', correto: true },
+        { rotulo: 'Região', texto: 'sa-east-1 (São Paulo)' },
+        { rotulo: 'Conta raiz', texto: '2FA ativado' },
+      ],
+      explicacao: 'Dar shutdown dentro do sistema operacional não libera o hardware no provedor e a cobrança continua. Pare/desaloque a VM pelo painel ou CLI da nuvem.',
+    },
+  ],
+  'cloud-containers': [
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte o comando para subir um contêiner Nginx em segundo plano (-d), expondo a porta 8080 do seu PC para a porta 80 interna:',
+      prompt: '$',
+      sequencia: ['docker run', '-d', '-p 8080:80', 'nginx:1.27-alpine'],
+      extras: ['docker stop', '-v 80:8080', 'git push'],
+      saida: '9f3c2a1b8e4d... (Nginx acessível em http://localhost:8080)',
+      explicacao: 'docker run -d sobe em segundo plano e -p 8080:80 mapeia a porta do host (esquerda) para a porta interna do contêiner (direita).',
+    },
+    {
+      tipo: 'ache-erro',
+      pergunta: 'A equipe atualizou a imagem do PostgreSQL e todos os clientes cadastrados sumiram. Clique na linha do comando original que causou a perda:',
+      tela: 'terminal',
+      tituloTela: 'Script que subiu o contêiner do banco',
+      linhas: [
+        { texto: 'docker run -d --name banco-erp \\' },
+        { texto: '  -e POSTGRES_PASSWORD=segredo \\' },
+        { texto: '  # (sem flag -v montando volume em /var/lib/postgresql/data)', correto: true },
+        { texto: '  postgres:16-alpine' },
+      ],
+      explicacao: 'Sem montar um volume (-v dados_pg:/var/lib/postgresql/data), os dados ficam presos na camada temporária do contêiner e desaparecem assim que ele é removido ou recriado.',
+    },
+  ],
+  'cloud-compose-env': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'A API subiu no Docker Compose mas não consegue conectar no serviço "banco" (erro ECONNREFUSED 127.0.0.1:5432). Clique na variável errada no .env:',
+      tela: 'terminal',
+      tituloTela: 'Arquivo .env da aplicação no Docker Compose',
+      linhas: [
+        { rotulo: 'DB_HOST', texto: 'localhost', correto: true },
+        { rotulo: 'DB_PORT', texto: '5432' },
+        { rotulo: 'DB_NAME', texto: 'erp_producao' },
+        { rotulo: 'DB_USER', texto: 'app_user' },
+      ],
+      explicacao: 'Dentro do contêiner da API, localhost aponta para a própria API. No Docker Compose, use o nome do serviço do banco (DB_HOST=banco), resolvido automaticamente pelo DNS interno do Docker.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Você terminou de ajustar o docker-compose.yml e o .env. Monte o comando para subir todos os serviços em segundo plano:',
+      prompt: '$',
+      sequencia: ['docker compose', 'up', '-d'],
+      extras: ['down -v', 'rm -rf', 'docker ps'],
+      saida: '[+] Running 2/2\n ✔ Container app-banco-1  Started\n ✔ Container app-api-1    Started',
+      explicacao: 'docker compose up -d cria a rede interna, monta os volumes e sobe todos os serviços descritos no docker-compose.yml em segundo plano.',
+    },
+  ],
+  'cloud-cicd-deploy': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Após o deploy, os usuários estão vendo "502 Bad Gateway" no navegador. Clique na linha do diagnóstico que explica a causa:',
+      tela: 'painel',
+      tituloTela: 'Diagnóstico do servidor de produção',
+      linhas: [
+        { rotulo: 'DNS e HTTPS (443)', texto: 'Certificado TLS válido e Nginx respondendo' },
+        { rotulo: 'Proxy Reverso (Nginx)', texto: 'proxy_pass http://api:3000 configurado' },
+        { rotulo: 'Contêiner api', texto: 'Exited (1) há 2 minutos · erro ao ler JWT_SECRET', correto: true },
+        { rotulo: 'Banco PostgreSQL', texto: 'Up and healthy' },
+      ],
+      explicacao: '502 Bad Gateway significa que o Proxy Reverso está vivo, mas não conseguiu falar com a aplicação atrás dele porque o contêiner da API caiu.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'A nova versão api:v1.4.2 quebrou o login em produção. Monte o comando para ver os logs em tempo real do contêiner api antes de acionar o rollback:',
+      prompt: '$',
+      sequencia: ['docker logs', '-f', 'api'],
+      extras: ['docker rm', '--force', 'ping'],
+      saida: 'ERROR: Missing JWT_SECRET -> iniciando rollback para api:v1.4.1',
+      explicacao: 'docker logs -f api lê a saída padrão (stdout/stderr) do contêiner em tempo real, mostrando exatamente por que a aplicação falhou antes de voltar para a imagem anterior.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

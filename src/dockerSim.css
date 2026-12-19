@@ -1,0 +1,513 @@
+/* Simulador interativo de Docker (Docker Sandbox) */
+
+.docker-sim {
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 var(--roxo);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  margin: 0 6px 8px 0;
+}
+
+/* Cabecalho */
+.docker-sim-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #fbf8f1;
+  border-bottom: 1.5px solid var(--tinta);
+  flex-wrap: wrap;
+}
+
+.docker-sim-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 15px var(--texto);
+  color: var(--tinta);
+}
+
+.docker-sim-badge {
+  font: 600 11.5px var(--mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.2px solid var(--tinta);
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+.docker-sim-status-topo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.docker-sim-pill {
+  font: 600 11.5px var(--mono);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.2px solid var(--borda);
+  background: var(--branco);
+  color: var(--tinta-2);
+}
+
+.docker-sim-pill.rodando {
+  background: #dff3e4;
+  color: #1f5c31;
+  border-color: var(--verde);
+}
+
+.docker-sim-pill.parado {
+  background: #fbe2e0;
+  color: #8f2620;
+  border-color: rgba(200, 66, 58, 0.6);
+}
+
+.docker-sim-pill.imagens {
+  background: #efedfb;
+  color: var(--roxo);
+  border-color: rgba(87, 83, 201, 0.45);
+}
+
+/* Painel visual ao vivo de conteineres */
+.docker-sim-painel {
+  background: #fcfaf4;
+  border-bottom: 1.5px solid var(--linha);
+  padding: 12px 14px;
+}
+
+.docker-sim-painel-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.docker-sim-sub {
+  font: 700 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tinta-2);
+}
+
+.docker-sim-legenda {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font: 500 11.5px var(--mono);
+  color: var(--tinta-2);
+}
+
+.docker-sim-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.docker-sim-leg-ponto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1.2px solid var(--tinta);
+}
+
+.docker-sim-leg-ponto.running {
+  background: var(--verde);
+}
+
+.docker-sim-leg-ponto.exited {
+  background: var(--vermelho);
+}
+
+.docker-sim-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.docker-sim-card {
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 3px 3px 0 rgba(35, 38, 58, 0.12);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.docker-sim-card.running {
+  border-color: var(--verde);
+  box-shadow: 3px 3px 0 rgba(63, 155, 90, 0.25);
+}
+
+.docker-sim-card.exited {
+  border-color: rgba(200, 66, 58, 0.65);
+  background: #fffaf9;
+}
+
+.docker-sim-card-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.docker-sim-card-nome {
+  font: 700 13.5px var(--mono);
+  color: var(--tinta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docker-sim-estado {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 10.5px var(--mono);
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.docker-sim-estado.running {
+  background: #dff3e4;
+  color: #1f5c31;
+  border: 1px solid rgba(63, 155, 90, 0.6);
+}
+
+.docker-sim-estado.exited {
+  background: #fbe2e0;
+  color: #8f2620;
+  border: 1px solid rgba(200, 66, 58, 0.55);
+}
+
+.docker-sim-estado-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.docker-sim-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 500 11.5px/1.35 var(--mono);
+  color: var(--tinta-2);
+}
+
+.docker-sim-meta-linha {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.docker-sim-meta-k {
+  flex: none;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.docker-sim-meta-v {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docker-sim-meta-v.porta {
+  color: var(--roxo);
+  font-weight: 600;
+}
+
+.docker-sim-meta-v.vol {
+  color: #7a4b00;
+  font-weight: 600;
+}
+
+.docker-sim-meta-v.rede {
+  color: #1f5c31;
+  font-weight: 600;
+}
+
+.docker-sim-vazio {
+  padding: 16px 12px;
+  text-align: center;
+  font: 500 12.5px var(--mono);
+  color: var(--tinta-2);
+  border: 1.2px dashed var(--borda);
+  border-radius: 8px;
+  background: var(--branco);
+}
+
+/* Painel de missoes guiadas */
+.docker-sim-missoes {
+  padding: 12px 14px;
+  border-bottom: 1.5px solid var(--linha);
+  background: var(--branco);
+}
+
+.docker-sim-missoes-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.docker-sim-progresso {
+  font: 600 12px var(--mono);
+  color: var(--roxo);
+  background: #efedfb;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.docker-sim-progresso.completo {
+  background: #dff3e4;
+  color: #1f5c31;
+}
+
+.docker-sim-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.docker-sim-missao {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1.2px solid var(--linha);
+  background: #fcfaf4;
+  color: var(--tinta);
+  font: 500 13.5px/1.35 var(--texto);
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.docker-sim-missao:hover {
+  background: #f3ede0;
+  border-color: var(--tinta);
+}
+
+.docker-sim-missao.feita {
+  background: #edf8f0;
+  border-color: rgba(63, 155, 90, 0.55);
+}
+
+.docker-sim-missao-check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--borda);
+  background: var(--branco);
+  display: grid;
+  place-items: center;
+  font: 700 12px var(--mono);
+  color: var(--tinta-2);
+}
+
+.docker-sim-missao.feita .docker-sim-missao-check {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: #ffffff;
+}
+
+.docker-sim-missao-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.docker-sim-missao-cmd {
+  flex: none;
+  font: 500 11.5px var(--mono);
+  color: var(--roxo);
+  background: #efedfb;
+  padding: 2px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.docker-sim-missao.feita .docker-sim-missao-cmd {
+  color: #1f5c31;
+  background: #d8efde;
+}
+
+@media (max-width: 640px) {
+  .docker-sim-missao {
+    flex-wrap: wrap;
+  }
+  .docker-sim-missao-cmd {
+    margin-left: 32px;
+    white-space: normal;
+    word-break: break-all;
+  }
+}
+
+/* Terminal interativo */
+.docker-sim-term {
+  background: #161922;
+  color: #e6ebf5;
+  display: flex;
+  flex-direction: column;
+}
+
+.docker-sim-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 12px;
+  background: #202533;
+  border-bottom: 1px solid #2e3447;
+}
+
+.docker-sim-atalho {
+  font: 500 11.5px var(--mono);
+  color: #dce3f2;
+  background: #2a3042;
+  border: 1px solid #3c455d;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.docker-sim-atalho:hover {
+  background: #38415a;
+  border-color: #7b86a8;
+  color: #ffffff;
+}
+
+.docker-sim-atalho.reset {
+  background: #3a2329;
+  border-color: #7c3b46;
+  color: #ffd5dc;
+}
+
+.docker-sim-atalho.reset:hover {
+  background: #512c35;
+  border-color: var(--vermelho);
+}
+
+.docker-sim-saida {
+  height: 240px;
+  overflow-y: auto;
+  padding: 12px 14px;
+  font: 400 12.8px/1.55 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: text;
+}
+
+.docker-sim-linha {
+  margin: 0 0 3px;
+}
+
+.docker-sim-linha.cmd {
+  color: #ffffff;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.docker-sim-linha.cmd .docker-sim-ps1 {
+  color: #7ee787;
+}
+
+.docker-sim-linha.cmd .docker-sim-ps1-dir {
+  color: #79c0ff;
+}
+
+.docker-sim-linha.ok {
+  color: #7ee787;
+}
+
+.docker-sim-linha.err {
+  color: #ff8b8b;
+}
+
+.docker-sim-linha.aviso {
+  color: #f5c84b;
+}
+
+.docker-sim-linha.info {
+  color: #b4c2db;
+}
+
+.docker-sim-linha.hdr {
+  color: #79c0ff;
+  font-weight: 600;
+}
+
+.docker-sim-prompt-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-top: 1px solid #2a3042;
+  background: #12151d;
+}
+
+.docker-sim-prompt-label {
+  flex: none;
+  font: 600 12.5px var(--mono);
+  color: #7ee787;
+  white-space: nowrap;
+}
+
+.docker-sim-prompt-label span {
+  color: #79c0ff;
+}
+
+.docker-sim-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font: 500 13.5px var(--mono);
+  outline: none;
+}
+
+.docker-sim-input::placeholder {
+  color: #6c7791;
+}
+
+.docker-sim-enviar {
+  flex: none;
+  font: 600 12px var(--mono);
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #4d5878;
+  background: #272e40;
+  color: #e6ebf5;
+  cursor: pointer;
+}
+
+.docker-sim-enviar:hover {
+  background: var(--roxo);
+  border-color: var(--roxo);
+  color: #ffffff;
+}

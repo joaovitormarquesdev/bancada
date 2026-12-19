@@ -1,0 +1,427 @@
+<!-- ============ TRILHA: CLOUD E CONTÊINERES (DOCKER & NUVEM NA PRÁTICA) ============ -->
+
+<article data-rota="cloud-fundamentos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Nuvem na prática: IaaS, PaaS, SaaS, Regiões e Custos</h1>
+    <p class="lead">Nuvem não é mágica nem um disco flutuando no céu: é alugar servidores, redes e bancos de dados prontos dentro de data centers gigantes de empresas como AWS, Azure e Google Cloud, pagando pelo que você realmente mantém ligado.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que é nuvem e IaaS / PaaS / SaaS"><div class="txt">
+      <h2>Alugar infraestrutura em vez de comprar rack</h2>
+      <p>Montar servidor físico dentro da empresa exige comprar máquina cara, nobreak, ar-condicionado, dois links de internet e ter alguém trocando HD queimado no fim de semana. Na <strong>computação em nuvem</strong>, provedores como <strong>AWS</strong>, <strong>Microsoft Azure</strong> e <strong>Google Cloud (GCP)</strong> cuidam do prédio, da energia e do hardware, e você sobe servidores ou serviços em minutos pelo painel ou terminal.</p>
+      <p>Dependendo de quanto controle (e trabalho de manutenção) você quer assumir, os serviços se dividem em três modelos:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Modelo</th>
+            <th>O que você gerencia</th>
+            <th>O que o provedor cuida</th>
+            <th>Exemplos reais</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>IaaS</strong> (Infraestrutura)</td><td>Sistema operacional, atualizações, firewall interno, Docker e aplicação</td><td>Prédio, energia, rede física, hardware e hypervisor</td><td>AWS EC2, Azure Virtual Machines, Google Compute Engine, DigitalOcean Droplet</td></tr>
+          <tr><td><strong>PaaS</strong> (Plataforma)</td><td>Seu código, variáveis de ambiente e dados da aplicação</td><td>Hardware, sistema operacional, patches, runtime e escala</td><td>Render, Railway, Vercel, AWS RDS (banco gerenciado), Azure App Service</td></tr>
+          <tr><td><strong>SaaS</strong> (Software pronto)</td><td>Apenas usuários, permissões e uso diário da ferramenta</td><td>Tudo: infraestrutura, banco, atualizações e disponibilidade</td><td>Google Workspace, Microsoft 365, GitHub, Slack, Jira</td></tr>
+        </tbody>
+      </table>
+      <p>No dia a dia de uma equipe enxuta, a regra é simples: use <strong>SaaS</strong> para o que já existe pronto (e-mail, chamado, escritório), <strong>PaaS</strong> para subir aplicações e bancos sem perder tempo aplicando patch no Linux toda semana, e <strong>IaaS</strong> quando precisar de controle fino de rede, sistema ou software legado.</p>
+
+      <figure data-il="cloudModelos"></figure>
+    </div></section>
+
+    <section data-aba="Regiões, Zonas e Segurança"><div class="txt">
+      <h2>Onde seus dados moram importa (e muito)</h2>
+      <p>Quando você cria um servidor na nuvem, a primeira pergunta do painel é a <strong>Região</strong> (o lugar geográfico do data center, como <code>sa-east-1</code> em São Paulo ou <code>us-east-1</code> na Virgínia, EUA). Escolher a região certa afeta três coisas:</p>
+      <ul>
+        <li><strong>Latência:</strong> um sistema hospedado em São Paulo responde em ~15 ms para quem está no Brasil; nos EUA, sobe para ~130 ms. Em sistemas internos e ERPs, essa diferença é sentida em cada clique.</li>
+        <li><strong>Preço:</strong> regiões nos EUA costumam ser mais baratas que São Paulo, por isso equipes avaliam o equilíbrio entre velocidade e orçamento.</li>
+        <li><strong>Conformidade e LGPD:</strong> alguns contratos e órgãos exigem que os dados fiquem fisicamente em território brasileiro.</li>
+      </ul>
+      <dl class="variacoes">
+        <dt>Zonas de Disponibilidade (AZs)</dt>
+        <dd>Dentro de uma mesma região existem vários prédios separados por quilômetros, com energia e fibra independentes. Colocar a aplicação e a réplica do banco em <strong>duas AZs diferentes</strong> garante alta disponibilidade: se faltar luz ou romper fibra em um prédio, o outro mantém o sistema no ar.</dd>
+        <dt>Security Group (Firewall da nuvem)</dt>
+        <dd>Toda VM ou banco na nuvem nasce atrás de um firewall virtual. A regra de ouro é <strong>bloquear tudo na entrada por padrão</strong> e abrir só o estritamente necessário: porta <code>443</code> (HTTPS) para a internet no servidor web, e porta <code>22</code> (SSH) ou <code>3389</code> (RDP) restrita ao IP fixo do escritório ou via VPN. Nunca deixe porta de banco (<code>5432</code>, <code>3306</code>) aberta para <code>0.0.0.0/0</code>.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Custos e FinOps básico"><div class="txt">
+      <h2>Como evitar o susto na fatura no fim do mês</h2>
+      <p>Na nuvem o taxímetro roda por hora ou por segundo, inclusive de madrugada e no feriado. Quase toda conta estourada em empresa pequena ou laboratório de estudo acontece por quatro descuidos clássicos:</p>
+      <ul>
+        <li><strong>Desligar pelo sistema em vez do painel:</strong> rodar <code>shutdown</code> dentro do Linux ou Windows desliga o sistema, mas a VM continua alocada no provedor e <strong>continua cobrando</strong> (especialmente em Azure se não estiver em estado "Desalocado"). Pare sempre pelo painel ou CLI da nuvem.</li>
+        <li><strong>Discos e IPs públicos órfãos:</strong> apagar a VM sem marcar para excluir o disco e o IP fixo deixa cobrança mensal invisível rodando por meses.</li>
+        <li><strong>Ambiente de teste esquecido ligado:</strong> criar uma máquina grande ou um banco gerenciado na sexta-feira para testar algo e esquecer ligado o mês inteiro.</li>
+        <li><strong>Tráfego de saída (egress) e logs sem limite:</strong> baixar terabytes da nuvem ou guardar logs sem prazo de expiração encarece a fatura silenciosamente.</li>
+      </ul>
+
+      <div class="seguranca"><strong>Primeira tarefa ao criar qualquer conta na nuvem: Alerta de Orçamento</strong>Antes de subir a primeira máquina na AWS, Azure ou GCP, configure um <strong>Budget Alert</strong> (alerta de orçamento) para enviar e-mail quando o gasto atingir 50%, 80% e 100% do limite combinado (por exemplo, US$ 20 no laboratório). Ative também 2FA na conta raiz e coloque <strong>tags</strong> (etiquetas como <code>ambiente=teste</code> e <code>dono=joao</code>) em todo recurso criado para saber o que pode ser apagado sem medo.</div>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Nuvem é sempre mais barata do que ter servidor local na empresa?</summary>
+        <p>Nem sempre. Se você pegar 10 servidores antigos da empresa e jogar igualzinho como VMs ligadas 24x7 na nuvem (o famoso "lift and shift"), a fatura mensal pode sair mais cara que comprar hardware novo. A nuvem compensa de verdade quando você aproveita escala sob demanda, serviços gerenciados (PaaS), alta disponibilidade e desliga ambientes de teste fora do horário comercial.</p>
+      </details>
+      <details>
+        <summary>Qual provedor devo aprender primeiro: AWS, Azure ou Google Cloud?</summary>
+        <p>Os conceitos são quase idênticos, só mudam os nomes comerciais: uma VM é <code>EC2</code> na AWS, <code>Virtual Machine</code> na Azure e <code>Compute Engine</code> no GCP; armazenamento de arquivos é <code>S3</code>, <code>Blob Storage</code> e <code>Cloud Storage</code>. Aprendendo bem IaaS/PaaS, redes, Security Group e custos em um, você se vira nos outros dois rapidamente.</p>
+      </details>
+      <details>
+        <summary>Se eu parar uma VM na nuvem, a cobrança cai para zero?</summary>
+        <p>Você para de pagar pela CPU e memória RAM da VM, mas continua pagando uma fração pequena pelo disco rígido (volume) guardado e por eventuais IPs públicos reservados. Para zerar de vez um ambiente de teste que não precisa mais, remova a VM, o disco e o IP juntos.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Grande parte dos chamados de "site fora do ar na nuvem" começa no básico: Security Group sem liberar a porta 443, região errada selecionada no painel (achando que o servidor sumiu) ou fatura bloqueada porque ninguém configurou alerta de custo.</p>
+      <ul class="ferramentas">
+        <li><b>Região + AZ</b>: escolha perto dos usuários e use duas zonas para sistemas críticos.</li>
+        <li><b>Security Group</b>: libere apenas 443/80 ao público; SSH e bancos ficam fechados para a internet.</li>
+        <li><b>Budget Alert + Tags</b>: proteção obrigatória contra surpresas no cartão da empresa.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="cloud-fundamentos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="cloud-containers" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Contêineres vs Máquinas Virtuais e Docker essencial</h1>
+    <p class="lead">Todo mundo de TI já ouviu a frase "na minha máquina funciona". Contêineres com Docker resolvem isso empacotando a aplicação junto com suas bibliotecas num ambiente leve, isolado e idêntico do notebook até o servidor de produção.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Contêiner vs Máquina Virtual"><div class="txt">
+      <h2>Por que um contêiner sobe em 1 segundo e uma VM leva minutos?</h2>
+      <p>Uma <strong>Máquina Virtual (VM)</strong> emula um computador inteiro e carrega um <strong>sistema operacional completo</strong> (kernel, drivers, serviços de fundo) para cada VM. Se você subir 4 VMs no mesmo servidor, está pagando 4 vezes o custo de RAM e disco só para manter os sistemas operacionais ligados.</p>
+      <p>Já o <strong>Contêiner</strong> isola apenas os processos, pastas e rede da aplicação, mas <strong>compartilha o mesmo kernel Linux do servidor hospedeiro (host)</strong>. Por isso ele ocupa poucos megabytes, inicia em segundos e permite rodar dezenas de serviços numa mesma máquina.</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>Máquina Virtual (VM)</th>
+            <th>Contêiner (Docker)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Sistema Operacional</td><td>Cada VM traz seu próprio SO e kernel completo</td><td>Compartilha o kernel do host (isolamento por processos)</td></tr>
+          <tr><td>Consumo de memória e disco</td><td>Alto (gigabytes de RAM e disco por VM)</td><td>Baixo (dezenas ou centenas de megabytes)</td></tr>
+          <tr><td>Tempo para ligar</td><td>De 30 segundos a alguns minutos</td><td>Menos de 1 a 3 segundos</td></tr>
+          <tr><td>Quando escolher</td><td>Rodar sistemas diferentes (ex.: Windows Server no Linux) ou isolamento total</td><td>Empacotar APIs, sites, bancos de teste e microsserviços portáteis</td></tr>
+        </tbody>
+      </table>
+
+      <figure data-il="dockerVsVm"></figure>
+    </div></section>
+
+    <section data-aba="Imagem, Contêiner e Comandos"><div class="txt">
+      <h2>Imagem é o molde; Contêiner é o processo rodando</h2>
+      <p>Para não confundir os dois termos mais falados no Docker, pense numa forma de bolo e nos bolos assados:</p>
+      <dl class="variacoes">
+        <dt>Imagem (Image)</dt>
+        <dd>É o pacote pronto e somente leitura com o código e as dependências (por exemplo, <code>nginx:1.27-alpine</code> ou <code>postgres:16</code>). Você baixa imagens oficiais de repositórios como o <strong>Docker Hub</strong> ou constrói a sua própria.</dd>
+        <dt>Contêiner (Container)</dt>
+        <dd>É uma instância viva criada a partir de uma imagem. Você pode subir três contêineres diferentes usando a mesma imagem <code>nginx:1.27-alpine</code>, cada um respondendo em uma porta.</dd>
+      </dl>
+      <p>Os seis comandos que você usa quase todo dia no terminal:</p>
+      <pre><code># 1. Subir um servidor Nginx em segundo plano (-d), com nome e porta exposta
+docker run -d --name site-web -p 8080:80 nginx:1.27-alpine
+
+# 2. Listar contêineres rodando (adicione -a para ver também os parados)
+docker ps
+docker ps -a
+
+# 3. Ver os logs em tempo real (-f) para diagnosticar erro na aplicação
+docker logs -f site-web
+
+# 4. Abrir um terminal dentro do contêiner em execução para investigar
+docker exec -it site-web sh
+
+# 5. Parar e remover o contêiner
+docker stop site-web
+docker rm site-web</code></pre>
+    </div></section>
+
+    <section data-aba="Portas (-p) e Volumes (-v)"><div class="txt">
+      <h2>Os dois parâmetros que mais causam susto em iniciantes</h2>
+      <p>Por padrão, um contêiner é uma caixa fechada e temporária. Para conversar com ele pela rede e não perder arquivos quando ele for recriado, você usa <code>-p</code> e <code>-v</code>:</p>
+      <dl class="variacoes">
+        <dt>Mapeamento de portas (<code>-p HOST:CONTAINER</code>)</dt>
+        <dd>A porta da <strong>esquerda</strong> é a do seu computador ou servidor; a da <strong>direita</strong> é onde o programa escuta dentro do contêiner. Em <code>-p 8080:80</code>, você acessa <code>http://localhost:8080</code> no navegador e o Docker entrega na porta <code>80</code> do Nginx interno. Se esquecer o <code>-p</code>, o serviço sobe sem erro nos logs, mas ninguém de fora consegue conectar.</dd>
+        <dt>Volumes persistentes (<code>-v VOLUME:PASTA_INTERNA</code>)</dt>
+        <dd>Tudo que é gravado dentro da camada temporária do contêiner <strong>morre junto com o contêiner</strong> quando ele é removido ou atualizado. Um volume guarda os dados fora do contêiner, no disco do host, sobrevivendo a recriações e atualizações de versão.</dd>
+      </dl>
+      <pre><code># Exemplo certo: PostgreSQL com volume nomeado "dados_pg"
+docker run -d --name banco-pg \
+  -e POSTGRES_PASSWORD=segredo_local \
+  -p 5432:5432 \
+  -v dados_pg:/var/lib/postgresql/data \
+  postgres:16</code></pre>
+
+      <div class="seguranca"><strong>Nunca rode banco de dados em contêiner sem Volume (-v)</strong>Se você subir um PostgreSQL ou MySQL sem montar um volume na pasta de dados e depois apagar o contêiner para atualizar a imagem, <strong>todos os dados cadastrados somem na hora</strong>. Contêineres são descartáveis; dados precisam morar sempre em volumes gerenciados (e com rotina de backup).</div>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Posso usar Docker no Windows e no Mac, já que ele usa o kernel Linux?</summary>
+        <p>Sim. No Windows, o Docker Desktop (ou Docker Engine dentro do WSL 2) cria automaticamente uma micro-VM Linux transparente por baixo dos panos para fornecer o kernel Linux aos contêineres. No servidor de produção, quase sempre roda direto num Linux nativo sem camada extra.</p>
+      </details>
+      <details>
+        <summary>Se eu der docker stop ou docker restart, eu perco os dados sem volume?</summary>
+        <p>Com <code>stop</code> e <code>restart</code> o mesmo contêiner continua existindo, então os arquivos ainda ficam lá temporariamente. O desastre acontece no <code>docker rm</code> ou ao recriar o contêiner com uma versão nova da imagem: sem volume, tudo desaparece.</p>
+      </details>
+      <details>
+        <summary>Para que serve a tag :alpine em imagens como nginx:1.27-alpine?</summary>
+        <p>Alpine é uma distribuição Linux minúscula (cerca de 5 MB). Imagens baseadas nela baixam muito mais rápido, ocupam menos disco e têm menos pacotes instalados, o que também reduz a superfície de ataque.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Quando um contêiner sobe e morre em 2 segundos (<code>Exited (1)</code> no <code>docker ps -a</code>), não adianta dar <code>docker exec</code> porque ele já parou. O primeiro comando sempre é <code>docker logs nome_do_container</code> para ler o motivo exato da queda.</p>
+      <ul class="ferramentas">
+        <li><b>docker ps -a + docker logs</b>: dupla número 1 para descobrir por que um serviço caiu.</li>
+        <li><b>-p host:container</b>: sem publicar a porta, a aplicação fica trancada dentro do contêiner.</li>
+        <li><b>-v volume:pasta</b>: obrigatório para bancos, uploads e qualquer arquivo que não possa sumir.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="cloud-containers"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="cloud-compose-env" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Docker Compose, Dockerfile e variáveis de ambiente (.env)</h1>
+    <p class="lead">Na prática, nenhum sistema roda sozinho: quase sempre você tem uma API, um banco de dados e às vezes um cache. O Dockerfile ensina a empacotar o seu código, o Docker Compose sobe tudo junto com um comando e o arquivo .env guarda as senhas fora do Git.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Dockerfile linha por linha"><div class="txt">
+      <h2>A receita para transformar seu código em imagem</h2>
+      <p>Quando você precisa rodar uma aplicação feita pela própria equipe, cria um arquivo chamado <code>Dockerfile</code> na raiz do projeto. Cada instrução gera uma <strong>camada</strong> em cache:</p>
+      <pre><code># 1. Imagem base com Node.js 20 enxuto (versão fixada, nada de :latest)
+FROM node:20-alpine
+
+# 2. Pasta de trabalho dentro do contêiner
+WORKDIR /app
+
+# 3. Copia só os arquivos de dependência primeiro (aproveita o cache!)
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# 4. Copia o restante do código-fonte
+COPY . .
+
+# 5. Documenta a porta interna e define o comando principal ao iniciar
+EXPOSE 3000
+CMD ["node", "server.js"]</code></pre>
+      <p>Para gerar a imagem local a partir desse arquivo, rode <code>docker build -t minha-api:1.0 .</code> (o ponto no final indica a pasta atual). Repare no truque do passo 3: copiar o <code>package.json</code> e rodar <code>npm ci</code> <strong>antes</strong> de copiar o código faz o Docker reaproveitar o cache das dependências sempre que você só edita uma linha de código, economizando minutos a cada build.</p>
+    </div></section>
+
+    <section data-aba="Docker Compose e rede interna"><div class="txt">
+      <h2>Subindo API + PostgreSQL com um único arquivo</h2>
+      <p>Digitar comandos <code>docker run</code> gigantes com 10 flags para subir API, banco e rede na mão não escala. O <strong>Docker Compose</strong> descreve toda a pilha num arquivo <code>docker-compose.yml</code> e cria automaticamente uma rede interna isolada entre os serviços:</p>
+      <pre><code>services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - banco
+    restart: unless-stopped
+
+  banco:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes:
+      - dados_pg:/var/lib/postgresql/data
+
+volumes:
+  dados_pg:</code></pre>
+      <p>Com isso pronto, você controla o ambiente inteiro com três comandos curtos: <code>docker compose up -d</code> (sobe tudo em segundo plano), <code>docker compose logs -f api</code> (acompanha os logs) e <code>docker compose down</code> (para e remove os contêineres mantendo o volume salvo).</p>
+      <p><strong>Atenção ao endereço do banco:</strong> dentro do contêiner da <code>api</code>, <code>localhost</code> aponta para o <strong>próprio contêiner da API</strong>, e não para o PostgreSQL! O Docker Compose oferece um DNS interno automático: para a API falar com o banco, configure <code>DB_HOST=banco</code> (exatamente o nome do serviço no YAML), sem precisar decorar nenhum IP.</p>
+
+      <figure data-il="dockerComposeRede"></figure>
+    </div></section>
+
+    <section data-aba="Variáveis de ambiente (.env)"><div class="txt">
+      <h2>Mesmo código, configurações diferentes por ambiente</h2>
+      <p>Uma aplicação séria nunca traz senha de banco, chave de API ou endereço de produção escritos direto no código ou no <code>docker-compose.yml</code>. Tudo que muda entre o notebook do dev, a homologação e a produção vai para variáveis de ambiente num arquivo <code>.env</code>:</p>
+      <pre><code># Arquivo .env (local no servidor, NUNCA vai para o Git)
+DB_HOST=banco
+DB_NAME=erp_producao
+DB_USER=app_user
+DB_PASS=TroquePorSenhaForte94!
+JWT_SECRET=chave_aleatoria_longa_aqui</code></pre>
+      <p>Para ajudar quem clona o repositório pela primeira vez, a equipe versiona no Git apenas um modelo sem senhas chamado <code>.env.example</code> mostrando quais variáveis existem.</p>
+
+      <div class="seguranca"><strong>.env sempre no .gitignore (sem exceção)</strong>Se você colocar senhas hardcoded no <code>docker-compose.yml</code> ou commitar o arquivo <code>.env</code> no GitHub, mesmo que apague no commit seguinte, a credencial continua gravada no histórico do Git. Adicione <code>.env</code> no <code>.gitignore</code> antes do primeiro commit e, se vazar por engano, gire (troque) todas as senhas imediatamente.</div>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Qual a diferença entre docker compose down e docker compose down -v?</summary>
+        <p>O <code>docker compose down</code> para e remove os contêineres e a rede, mas <strong>mantém os volumes intactos</strong> (seu banco de dados continua salvo). Já o <code>docker compose down -v</code> também <strong>apaga todos os volumes</strong> listados no arquivo, zerando o banco. Nunca use <code>-v</code> em produção sem querer.</p>
+      </details>
+      <details>
+        <summary>Por que minha API falha ao conectar no banco mesmo usando depends_on?</summary>
+        <p>O <code>depends_on</code> simples só espera o contêiner do banco iniciar o processo, não espera o PostgreSQL terminar de carregar e abrir a porta 5432. O jeito profissional é adicionar um <code>healthcheck</code> no serviço do banco (com <code>pg_isready</code>) e usar <code>condition: service_healthy</code> no <code>depends_on</code> da API.</p>
+      </details>
+      <details>
+        <summary>Por que evitar a tag :latest em Dockerfile e Compose de produção?</summary>
+        <p>Porque <code>:latest</code> muda sem avisar. Hoje pode ser PostgreSQL 16 e amanhã virar PostgreSQL 17, quebrando o formato dos arquivos do volume no meio de um deploy. Fixe sempre a versão (como <code>postgres:16-alpine</code> ou <code>node:20-alpine</code>).</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>O erro número 1 de quem sobe a primeira pilha no Docker Compose é deixar <code>DB_HOST=localhost</code> no <code>.env</code> e receber <code>ECONNREFUSED 127.0.0.1:5432</code>. Trocar <code>localhost</code> pelo nome do serviço do banco no Compose (ex.: <code>banco</code> ou <code>db</code>) resolve na hora.</p>
+      <ul class="ferramentas">
+        <li><b>DNS interno do Compose</b>: serviços conversam pelo nome (<code>banco:5432</code>), nunca por <code>localhost</code>.</li>
+        <li><b>.env + .env.example</b>: separa segredos do código e documenta o que o projeto precisa para rodar.</li>
+        <li><b>Versões fixas</b>: evite <code>:latest</code> para que o build de amanhã seja igual ao de hoje.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="cloud-compose-env"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="cloud-cicd-deploy" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Deploy moderno, CI/CD, Proxy Reverso e HTTPS</h1>
+    <p class="lead">Subir sistema em produção copiando pasta por FTP na sexta-feira à tarde é receita para derrubar a empresa. Entenda como pipelines de CI/CD, proxy reverso com HTTPS, healthchecks e rollback tornam o deploy previsível e seguro.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Pipeline de CI/CD"><div class="txt">
+      <h2>Do GitHub para produção sem trabalho manual repetitivo</h2>
+      <p><strong>CI/CD</strong> junta duas práticas que rodam automaticamente toda vez que alguém abre um Pull Request ou faz merge na branch <code>main</code> (usando ferramentas como <strong>GitHub Actions</strong> ou <strong>GitLab CI</strong>):</p>
+      <dl class="variacoes">
+        <dt>CI (Integração Contínua)</dt>
+        <dd>A cada push ou PR, um servidor automático baixa o código, roda verificação de estilo (lint), executa os testes automatizados e valida o build. Se algum teste falhar, o merge é barrado antes de chegar nos usuários.</dd>
+        <dt>CD (Entrega ou Deploy Contínuo)</dt>
+        <dd>Com o CI verde, a esteira constrói a imagem Docker versionada (ex.: <code>api:v1.4.2</code>), envia para o registro de imagens e atualiza o servidor de homologação ou produção seguindo sempre os mesmos passos.</dd>
+      </dl>
+      <pre><code># Exemplo enxuto de GitHub Actions (.github/workflows/deploy.yml)
+on:
+  push:
+    branches: [main]
+jobs:
+  build_e_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+      - run: docker build -t minha-api:${{ github.sha }} .
+      - run: echo "Publica imagem e atualiza servidor de produção"</code></pre>
+
+      <figure data-il="cicdPipeline"></figure>
+    </div></section>
+
+    <section data-aba="Proxy Reverso e HTTPS"><div class="txt">
+      <h2>Quem atende na porta 443 e segura o cadeado TLS</h2>
+      <p>Na prática, sua aplicação Node, Python ou Java não fica exposta direto na porta 443 da internet lidando com certificado SSL. Na frente dela entra um <strong>Proxy Reverso</strong> (como <strong>Nginx</strong>, <strong>Traefik</strong>, <strong>Caddy</strong> ou a camada de borda da <strong>Cloudflare/Vercel</strong>):</p>
+      <ul>
+        <li><strong>Termina o HTTPS:</strong> o proxy reverso renova automaticamente o certificado TLS (como Let's Encrypt) na porta <code>443</code> e redireciona <code>http://</code> (porta 80) para <code>https://</code>.</li>
+        <li><strong>Roteia vários sistemas no mesmo servidor:</strong> pedidos para <code>site.empresa.com</code> vão para o contêiner da porta <code>3000</code>; pedidos para <code>api.empresa.com</code> vão para a porta <code>4000</code>.</li>
+        <li><strong>Protege e comprime:</strong> aplica limite de requisições (rate limit), comprime respostas e esconde detalhes internos do servidor.</li>
+      </ul>
+      <pre><code># Exemplo real de bloco Nginx como Proxy Reverso
+server {
+  listen 443 ssl;
+  server_name api.empresa.com;
+  location / {
+    proxy_pass http://api:3000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+  }
+}</code></pre>
+      <p>Se o Nginx estiver no ar, mas o contêiner <code>api:3000</code> cair ou travar, o usuário vê exatamente o famoso <strong><code>502 Bad Gateway</code></strong>: o porteiro (proxy) atendeu a porta, mas não conseguiu falar com a aplicação atrás dele.</p>
+    </div></section>
+
+    <section data-aba="Healthcheck, Logs e Rollback"><div class="txt">
+      <h2>Quando algo quebra em produção: detectar e voltar em segundos</h2>
+      <p>Deploy maduro parte do princípio de que um dia algo vai dar errado. Três peças garantem que um bug não vire uma tarde inteira fora do ar:</p>
+      <dl class="variacoes">
+        <dt>Healthcheck (checagem de saúde)</dt>
+        <dd>Uma rota leve na aplicação, como <code>GET /health</code>, que testa se o app (e o banco) estão respondendo e devolve <code>200 OK</code>. Só depois que a versão nova passa no healthcheck o proxy reverso vira o tráfego para ela.</dd>
+        <dt>Logs centralizados (stdout / stderr)</dt>
+        <dd>Em contêineres, a aplicação deve escrever logs direto na saída padrão (<code>stdout</code>/<code>stderr</code>), e não em arquivos escondidos no disco do contêiner. Assim ferramentas de coleta (Docker logs, Loki, CloudWatch) guardam o histórico mesmo se o contêiner morrer e reiniciar.</dd>
+        <dt>Rollback seguro</dt>
+        <dd>Como cada versão tem uma imagem tagueada (ex.: <code>api:v1.4.1</code> e <code>api:v1.4.2</code>), se a <code>v1.4.2</code> gerar erro 500 após o deploy, você não precisa corrigir código correndo no escuro: basta apontar o serviço de volta para <code>api:v1.4.1</code> (rollback) em menos de 1 minuto, restaurar o ar para os clientes e investigar o bug com calma.</dd>
+      </dl>
+
+      <div class="seguranca"><strong>Cuidado com alterações destrutivas no banco durante rollback</strong>Voltar a imagem da aplicação para a versão anterior é rápido, mas se o deploy novo apagou uma coluna do banco de dados, a versão antiga vai quebrar ao tentar lê-la. Em produção, primeiro adicione colunas novas mantendo as antigas funcionando; só remova colunas velhas num deploy posterior depois de tudo estável.</div>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>CI e CD são a mesma coisa?</summary>
+        <p>Não. <strong>CI (Integração Contínua)</strong> testa e constrói o código automaticamente a cada mudança para garantir que nada quebrou. <strong>CD (Entrega/Deploy Contínuo)</strong> pega esse artefato aprovado e publica no ambiente de homologação ou produção.</p>
+      </details>
+      <details>
+        <summary>Se o Proxy Reverso já usa HTTPS na porta 443, preciso configurar SSL dentro do contêiner da API?</summary>
+        <p>Na maioria das arquiteturas em rede privada interna do Docker, não: o proxy reverso faz a "terminação TLS" na borda (porta 443) e conversa em HTTP puro com o contêiner na rede interna isolada. Isso simplifica muito a renovação automática dos certificados.</p>
+      </details>
+      <details>
+        <summary>Por que não posso simplesmente editar um arquivo direto no servidor de produção via SSH?</summary>
+        <p>Porque essa mudança some na próxima vez que o CI/CD rodar ou o contêiner for recriado, além de deixar o ambiente fora de sincronia com o Git. Toda correção deve passar pelo repositório e pela esteira.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Um bom sinal de maturidade de equipe de TI e DevOps é conseguir responder duas perguntas sem suar frio: "se o deploy de agora quebrar, em quantos segundos voltamos para a versão anterior?" e "onde leio o log do erro sem entrar em 5 servidores?"</p>
+      <ul class="ferramentas">
+        <li><b>CI/CD (GitHub Actions)</b>: testa antes de subir e elimina o deploy manual por FTP.</li>
+        <li><b>Nginx / Traefik / Caddy</b>: proxy reverso na porta 443 com HTTPS automático.</li>
+        <li><b>Healthcheck + Rollback</b>: garante que só versão saudável recebe tráfego e permite voltar rápido.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="cloud-cicd-deploy"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="cloud-junta" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Juntando tudo: laboratório Docker e incidentes de nuvem</h1>
+    <p class="lead">Pratique comandos reais no laboratório Docker e diagnostique oito incidentes clássicos de contêineres, Compose, CI/CD e nuvem em produção.</p>
+  </div>
+
+  <div class="final-unificado">
+    <div class="final-sim"><div data-docker-sim></div></div>
+    <div class="final-desafio">
+      <h2>Desafio final</h2>
+      <div data-desafio="cloud"></div>
+    </div>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

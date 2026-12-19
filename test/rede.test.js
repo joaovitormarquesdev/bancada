@@ -73,9 +73,21 @@ console.log('OK rede');
   const { DESAFIOS } = await import('../src/desafiosTrilhas.js');
   const { readFileSync, readdirSync } = await import('node:fs');
   const html = [readFileSync('index.html', 'utf8'), ...readdirSync('src/paginas').map(f => readFileSync('src/paginas/' + f, 'utf8'))].join('');
+  const SIM_FINAIS = {
+    sys: 'data-sim-bios',
+    rotina: 'data-sim-pratica',
+    git: 'data-git-sim',
+    ad: 'data-sim-ad',
+    db: 'data-sql-sim',
+    cloud: 'data-docker-sim',
+  };
   for (const [id, D] of Object.entries(DESAFIOS)) {
     for (const o of Object.values(D.opcoes)) assert.ok(html.includes(`data-rota="${o.aula[0]}"`), `${id}: aula inexistente ${o.aula[0]}`);
-    assert.ok(html.includes(`data-desafio="${id}"`) || html.includes(`data-bancada-desafio="${id}"`), `${id}: nenhuma aula mostra este desafio`);
+    const simAttr = SIM_FINAIS[id];
+    assert.ok(
+      html.includes(`data-desafio="${id}"`) || html.includes(`data-bancada-desafio="${id}"`) || (simAttr && html.includes(simAttr)),
+      `${id}: nenhuma aula mostra este desafio`
+    );
   }
   console.log('OK desafios das trilhas', Object.keys(DESAFIOS).length);
 }

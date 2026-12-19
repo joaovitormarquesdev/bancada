@@ -152,7 +152,7 @@ const MODULOS = {
     ['git-rotina', 'Histórico, .gitignore e projetos reais', 'git log, git diff, desfazer erros com git restore, proteger senhas no .gitignore e colaborar em open-source.'],
   ],
   'lista-git-junta': [
-    ['git-junta', 'Juntando tudo: Git e GitHub no dia a dia', 'Simulador interativo de Git com grafo de branches e oito situações reais de repositório.'],
+    ['git-junta', 'Juntando tudo: Git Sandbox na prática', 'Resolva missões reais de branch, commit e merge no terminal com grafo ao vivo.'],
   ],
   'lista-web': [
     ['web-como-funciona', 'Como a Web funciona de ponta a ponta', 'Do Enter no navegador até a página abrir: DNS, HTTPS/TLS, cliente e servidor.'],
@@ -169,7 +169,7 @@ const MODULOS = {
     ['db-escrita-segura', 'Escrita segura, Índices, Transações e Backup', 'INSERT, UPDATE, DELETE com WHERE, transações ACID, índices e teste de restore.'],
   ],
   'lista-dados-junta': [
-    ['db-junta', 'Juntando tudo: laboratório SQL e incidentes de banco', 'Simulador SQL ao vivo com 3 tabelas interligadas e oito incidentes reais de empresa.'],
+    ['db-junta', 'Juntando tudo: laboratório SQL na prática', 'Escreva consultas reais no SQL Sandbox usando 3 tabelas relacionais ao vivo.'],
   ],
   'lista-cloud': [
     ['cloud-fundamentos', 'Nuvem na prática: IaaS, PaaS, SaaS, Regiões e Custos', 'Aluguel de infraestrutura em nuvem, alta disponibilidade, Security Group e FinOps sem susto na fatura.'],
@@ -178,7 +178,7 @@ const MODULOS = {
     ['cloud-cicd-deploy', 'Deploy moderno, CI/CD, Proxy Reverso e HTTPS', 'Do git push ao ar: pipeline automático, Nginx/Traefik na porta 443, logs e rollback rápido.'],
   ],
   'lista-cloud-junta': [
-    ['cloud-junta', 'Juntando tudo: laboratório Docker e incidentes de nuvem', 'Docker Sandbox ao vivo com painel de contêineres e oito incidentes reais de produção.'],
+    ['cloud-junta', 'Juntando tudo: laboratório Docker na prática', 'Suba contêineres, leia logs e orquestre serviços com Compose no Docker Sandbox.'],
   ],
   'lista-sys': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
@@ -190,7 +190,7 @@ const MODULOS = {
     ['sys-drivers', 'Drivers e pós-formatação', 'Drivers na ordem certa, sem atualizador milagroso, e o checklist antes de entregar.'],
   ],
   'lista-sys-junta': [
-    ['sys-junta', 'Juntando tudo: do PC montado ao Windows pronto', 'Simulador de BIOS e desafio final com oito problemas de montagem e formatação.'],
+    ['sys-junta', 'Juntando tudo: configurando a BIOS sem cola', 'Complete as missões práticas de inicialização e segurança direto no simulador de BIOS.'],
   ],
   'lista-rotina-seg': [
     ['rotina-ti', 'Dia a dia real na TI (do chamado à solução)', 'Fluxo de chamados no GLPI, prioridade (urgência vs impacto), investigação, documentação e escalonamento.'],
@@ -199,7 +199,7 @@ const MODULOS = {
     ['rotina-inventario', 'Inventário, patrimônio e documentação', 'Etiqueta de patrimônio, inventário automático no GLPI, padrão de nomes (FIN-PC07) e senhas num cofre da equipe.'],
   ],
   'lista-rotina-junta': [
-    ['rotina-junta', 'Juntando tudo: organização e rotina de TI', 'Central GLPI e desafio final com oito situações do dia a dia de TI.'],
+    ['rotina-junta', 'Juntando tudo: organização e rotina de TI', 'Investigue pistas, acesse máquinas remotamente e resolva demandas reais no GLPI.'],
   ],
   'lista-seguranca': [
     ['seg-dia-a-dia', 'Phishing: bater o olho e desconfiar', 'Os sinais que entregam o golpe em segundos e o que fazer quando alguém já clicou.'],
@@ -225,7 +225,7 @@ const MODULOS = {
     ['srv-monitoramento', 'Monitoramento e logs (Event Viewer e Zabbix)', 'IDs de evento que todo técnico usa, monitoramento com Zabbix e SNMP, gatilhos e alertas sem barulho.'],
   ],
   'lista-ad-junta': [
-    ['ad-junta', 'Juntando tudo: domínio e servidores', 'Simulador de Active Directory e desafio final com oito casos de empresa.'],
+    ['ad-junta', 'Juntando tudo: Active Directory na prática', 'Resolva missões de usuários, OUs, grupos e permissões direto no simulador de AD.'],
   ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));

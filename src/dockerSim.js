@@ -46,40 +46,36 @@ const DOCKER_COMPOSE_YML = [
 const MISSOES = [
   {
     id: 'ps',
-    texto: 'Listar todos os contêineres (incluindo os parados)',
-    cmd: 'docker ps -a',
+    texto: 'Descubra quais contêineres existem no servidor, inclusive os que já pararam',
+    dica: 'O comando docker ps sozinho só mostra os ativos; adicione a flag que inclui os parados.',
   },
   {
     id: 'run',
-    texto: 'Subir o servidor web em segundo plano na porta 8080',
-    cmd: 'docker run -d -p 8080:80 --name site nginx:alpine',
+    texto: 'Suba a imagem nginx:alpine em segundo plano, com nome site, respondendo na porta 8080 do host (porta 80 interna)',
+    dica: 'Combine docker run com -d (segundo plano), -p 8080:80 e --name site.',
   },
   {
     id: 'logs',
-    texto: 'Ler os logs do contêiner site',
-    cmd: 'docker logs site',
+    texto: 'Confira a saída de inicialização do contêiner site para validar se subiu sem erro',
+    dica: 'Use o subcomando que lê o stdout de um contêiner pelo nome.',
   },
   {
     id: 'compose',
-    texto: 'Subir a aplicação completa (API + PostgreSQL com volume) via Compose',
-    cmd: 'docker compose up -d',
+    texto: 'Suba toda a pilha definida no docker-compose.yml (API + PostgreSQL) em segundo plano',
+    dica: 'Rode o comando do Docker Compose para levantar os serviços com a flag -d.',
   },
   {
     id: 'stop',
-    texto: 'Parar o contêiner site com segurança',
-    cmd: 'docker stop site',
+    texto: 'Encerre o contêiner site de forma limpa sem apagá-lo',
+    dica: 'Use o subcomando que envia o sinal de parada para um contêiner específico.',
   },
 ];
 
 const ATALHOS = [
-  { rotulo: 'docker ps -a', cmd: 'docker ps -a' },
   { rotulo: 'docker images', cmd: 'docker images' },
-  { rotulo: 'docker run site', cmd: 'docker run -d -p 8080:80 --name site nginx:alpine' },
-  { rotulo: 'docker logs site', cmd: 'docker logs site' },
   { rotulo: 'cat docker-compose.yml', cmd: 'cat docker-compose.yml' },
-  { rotulo: 'docker compose up -d', cmd: 'docker compose up -d' },
-  { rotulo: 'docker stop site', cmd: 'docker stop site' },
-  { rotulo: 'docker compose down', cmd: 'docker compose down' },
+  { rotulo: 'help', cmd: 'help' },
+  { rotulo: 'clear', cmd: 'clear' },
   { rotulo: 'reset', cmd: 'reset', reset: true },
 ];
 
@@ -959,7 +955,7 @@ function montarInstancia(container) {
 
       <div class="docker-sim-missoes">
         <div class="docker-sim-missoes-cab">
-          <span class="docker-sim-sub">Missões guiadas (clique para preencher o comando)</span>
+          <span class="docker-sim-sub">Missões práticas (digite os comandos no terminal abaixo)</span>
           <span class="docker-sim-progresso" data-dk-progresso>0/5 concluídas</span>
         </div>
         <ul class="docker-sim-lista" data-dk-lista></ul>
@@ -1047,11 +1043,13 @@ function montarInstancia(container) {
       const ok = Boolean(estado.missoes[m.id]);
       return `
         <li>
-          <button type="button" class="docker-sim-missao${ok ? ' feita' : ''}" data-missao-cmd="${esc(m.cmd)}">
+          <div class="docker-sim-missao${ok ? ' feita' : ''}">
             <span class="docker-sim-missao-check" aria-hidden="true">${ok ? '✓' : idx + 1}</span>
-            <span class="docker-sim-missao-txt">${esc(m.texto)}</span>
-            <span class="docker-sim-missao-cmd">${esc(m.cmd)}</span>
-          </button>
+            <div class="sim-missao-corpo">
+              <span class="docker-sim-missao-txt">${esc(m.texto)}</span>
+              ${ok ? '' : `<details class="sim-dica-box"><summary>Ver dica</summary><p>${esc(m.dica)}</p></details>`}
+            </div>
+          </div>
         </li>
       `;
     }).join('');

@@ -40,39 +40,36 @@ const LOGIN_FIX = [
 const MISSOES = [
   {
     id: 'status',
-    texto: 'Ver o estado atual do repositório',
-    dica: 'git status',
+    texto: 'Descubra qual arquivo está modificado no repositório antes de mexer em qualquer coisa',
+    dica: 'Use o comando que mostra a branch atual e os arquivos alterados ou não rastreados.',
   },
   {
     id: 'branch',
-    texto: 'Criar e entrar na branch fix/login',
-    dica: 'git checkout -b fix/login',
+    texto: 'Crie uma branch separada chamada fix/login e já mude para ela',
+    dica: 'Você pode criar e entrar numa branch nova com um único comando usando a flag -b (ou switch -c).',
   },
   {
     id: 'commit',
-    texto: 'Preparar e commitar a correção de login.js',
-    dica: 'git add .',
+    texto: 'Prepare a alteração de login.js e salve um commit com mensagem clara',
+    dica: 'São duas etapas: primeiro coloque o arquivo na área de preparação (stage) e depois registre o commit com -m.',
   },
   {
     id: 'voltar',
-    texto: 'Voltar para a branch main',
-    dica: 'git checkout main',
+    texto: 'Volte para a branch principal (main)',
+    dica: 'Troque o HEAD de volta para main sem usar a flag de criar branch.',
   },
   {
     id: 'merge',
-    texto: 'Trazer a correção de fix/login para main',
-    dica: 'git merge fix/login',
+    texto: 'Traga a correção feita em fix/login para dentro da main',
+    dica: 'Estando na branch main, junte o histórico da branch fix/login nela.',
   },
 ];
 
 const ATALHOS = [
-  { rotulo: 'git status', cmd: 'git status' },
-  { rotulo: 'git checkout -b fix/login', cmd: 'git checkout -b fix/login' },
-  { rotulo: 'git add .', cmd: 'git add .' },
-  { rotulo: 'git commit -m "corrige login"', cmd: 'git commit -m "corrige login"' },
-  { rotulo: 'git checkout main', cmd: 'git checkout main' },
-  { rotulo: 'git merge fix/login', cmd: 'git merge fix/login' },
+  { rotulo: 'ls', cmd: 'ls' },
   { rotulo: 'git log --oneline', cmd: 'git log --oneline' },
+  { rotulo: 'help', cmd: 'help' },
+  { rotulo: 'clear', cmd: 'clear' },
   { rotulo: 'reset', cmd: 'reset', reset: true },
 ];
 
@@ -923,7 +920,7 @@ function montarInstancia(container) {
 
       <div class="git-sim-missoes">
         <div class="git-sim-missoes-cab">
-          <span class="git-sim-sub">Missões guiadas (clique para preencher o comando)</span>
+          <span class="git-sim-sub">Missões práticas (digite os comandos no terminal abaixo)</span>
           <span class="git-sim-progresso" data-git-progresso>0/5 concluídas</span>
         </div>
         <ul class="git-sim-lista" data-git-lista></ul>
@@ -1022,15 +1019,15 @@ function montarInstancia(container) {
 
     elLista.innerHTML = MISSOES.map((m, idx) => {
       const ok = Boolean(estado.missoes[m.id]);
-      const dicaAtual =
-        m.id === 'commit' && st.staged.length > 0 ? 'git commit -m "corrige login"' : m.dica;
       return `
         <li>
-          <button type="button" class="git-sim-missao${ok ? ' feita' : ''}" data-missao-cmd="${esc(dicaAtual)}">
+          <div class="git-sim-missao${ok ? ' feita' : ''}">
             <span class="git-sim-missao-check" aria-hidden="true">${ok ? '✓' : idx + 1}</span>
-            <span class="git-sim-missao-txt">${esc(m.texto)}</span>
-            <span class="git-sim-missao-cmd">${esc(dicaAtual)}</span>
-          </button>
+            <div class="sim-missao-corpo">
+              <span class="git-sim-missao-txt">${esc(m.texto)}</span>
+              ${ok ? '' : `<details class="sim-dica-box"><summary>Ver dica</summary><p>${esc(m.dica)}</p></details>`}
+            </div>
+          </div>
         </li>
       `;
     }).join('');

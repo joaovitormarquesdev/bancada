@@ -42,59 +42,42 @@ const ESQUEMA = {
 const MISSOES = [
   {
     id: 'ativos',
-    texto: 'Listar apenas os clientes ativos',
-    dica: 'WHERE ativo = 1',
-    query: 'SELECT id, nome, cidade FROM clientes WHERE ativo = 1;',
+    texto: 'O comercial pediu uma lista só com os clientes ativos (ativo = 1)',
+    dica: 'Consulte a tabela clientes aplicando um filtro na coluna ativo.',
   },
   {
     id: 'valor',
-    texto: 'Ver pedidos com valor acima de 300 ordenados do maior para o menor',
-    dica: 'ORDER BY valor DESC',
-    query: 'SELECT * FROM pedidos WHERE valor > 300 ORDER BY valor DESC;',
+    texto: 'Mostre os pedidos acima de R$ 300, do maior valor para o menor',
+    dica: 'Filtre a tabela pedidos com > 300 e ordene a coluna valor em ordem decrescente.',
   },
   {
     id: 'join',
-    texto: 'Cruzar clientes com pedidos usando INNER JOIN',
-    dica: 'INNER JOIN pedidos',
-    query:
-      'SELECT clientes.nome, pedidos.valor, pedidos.status FROM clientes INNER JOIN pedidos ON clientes.id = pedidos.cliente_id;',
+    texto: 'Traga o nome de cada cliente junto com o valor e o status dos pedidos dele',
+    dica: 'Junte as tabelas clientes e pedidos ligando clientes.id com pedidos.cliente_id.',
   },
   {
     id: 'groupby',
-    texto: 'Contar quantos pedidos existem por status',
-    dica: 'GROUP BY status',
-    query: 'SELECT status, COUNT(*) FROM pedidos GROUP BY status;',
+    texto: 'Conte quantos pedidos existem em cada status (pago, pendente, cancelado)',
+    dica: 'Use COUNT(*) agrupando os registros pela coluna status.',
   },
   {
     id: 'update',
-    texto: "Atualizar com seguranca o status do pedido 3 para 'pago' usando WHERE",
-    dica: 'UPDATE ... WHERE id = 3',
-    query: "UPDATE pedidos SET status = 'pago' WHERE id = 3;",
+    texto: "O pedido 3 foi pago agora. Atualize o status dele para 'pago' sem afetar os outros",
+    dica: 'Use UPDATE na tabela pedidos definindo status e filtrando exatamente o id = 3.',
   },
 ];
 
 const ATALHOS = [
   {
-    rotulo: 'SELECT clientes',
+    rotulo: 'Explorar clientes',
     query: 'SELECT * FROM clientes;',
   },
   {
-    rotulo: 'LEFT JOIN (Elena sem pedido)',
-    query:
-      'SELECT clientes.nome, pedidos.valor, pedidos.status FROM clientes LEFT JOIN pedidos ON clientes.id = pedidos.cliente_id;',
+    rotulo: 'Explorar pedidos',
+    query: 'SELECT * FROM pedidos;',
   },
   {
-    rotulo: 'GROUP BY + SUM/AVG',
-    query:
-      'SELECT status, COUNT(*) AS qtd, SUM(valor) AS total, AVG(valor) AS media FROM pedidos GROUP BY status ORDER BY total DESC;',
-  },
-  {
-    rotulo: 'INSERT cliente',
-    query:
-      "INSERT INTO clientes (nome, cidade, ativo) VALUES ('Felipe Lima', 'Salvador', 1);",
-  },
-  {
-    rotulo: 'DELETE sem WHERE (teste)',
+    rotulo: 'Testar DELETE sem WHERE (alerta)',
     query: 'DELETE FROM pedidos;',
     perigo: true,
   },
@@ -1305,8 +1288,8 @@ function montarInstancia(container) {
 
       <div class="sql-sim-missoes">
         <div class="sql-sim-missoes-cab">
-          <span class="sql-sim-sub">Missoes guiadas (clique para carregar no editor)</span>
-          <span class="sql-sim-progresso" data-sql-progresso>0/5 concluidas</span>
+          <span class="sql-sim-sub">Missões práticas (escreva o SQL no editor abaixo)</span>
+          <span class="sql-sim-progresso" data-sql-progresso>0/5 concluídas</span>
         </div>
         <ul class="sql-sim-lista" data-sql-lista-missoes></ul>
       </div>
@@ -1448,11 +1431,13 @@ function montarInstancia(container) {
       const feita = Boolean(estado.missoes[m.id]);
       return `
         <li>
-          <button type="button" class="sql-sim-missao${feita ? ' feita' : ''}" data-sql-missao="${idx}">
+          <div class="sql-sim-missao${feita ? ' feita' : ''}">
             <span class="sql-sim-missao-check" aria-hidden="true">${feita ? '&#10003;' : idx + 1}</span>
-            <span class="sql-sim-missao-txt">${esc(m.texto)}</span>
-            <span class="sql-sim-missao-dica">${esc(m.dica)}</span>
-          </button>
+            <div class="sim-missao-corpo">
+              <span class="sql-sim-missao-txt">${esc(m.texto)}</span>
+              ${feita ? '' : `<details class="sim-dica-box"><summary>Ver dica</summary><p>${esc(m.dica)}</p></details>`}
+            </div>
+          </div>
         </li>
       `;
     }).join('');

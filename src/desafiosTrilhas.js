@@ -149,14 +149,14 @@ export const DESAFIOS = {
     fim: 'Nos casos que errou, refaça a ordem da trilha: tomada e cabos, fonte, o mínimo de peças, tela, bipes, boot e só depois o Windows. Quem pula etapas troca peça boa.',
     cena: { animada: 'fonteatx', respostas: [] },
     opcoes: {
-      tomada: { nome: 'Tomada, cabo ou chave da fonte', aula: ['desk-2', 'Tomada, cabos e olho'] },
+      tomada: { nome: 'Tomada, cabo ou chave da fonte', aula: ['desk-1', 'Por onde começar: tomada, cabos e inspeção visual'] },
       fonte: { nome: 'Fonte', aula: ['fonteatx', 'Sem sinal de vida: a fonte'] },
       botao: { nome: 'Botão do gabinete ou placa-mãe', aula: ['desk-3', 'Sem sinal de vida: o resto'] },
       memoria: { nome: 'Memória', aula: ['desk-4', 'Liga, mas não dá tela'] },
       boot: { nome: 'Disco ou ordem de boot', aula: ['desk-6', 'O Windows não inicia'] },
       driver: { nome: 'Driver ou atualização', aula: ['desk-7', 'Tela azul'] },
-      calor: { nome: 'Temperatura', aula: ['desk-8', 'Desliga sozinho'] },
-      video: { nome: 'Cabo ou saída de vídeo', aula: ['desk-9', 'Some a imagem, mas continua ligado'] },
+      calor: { nome: 'Temperatura', aula: ['desk-7', 'Tela azul, desligamento e perda de vídeo'] },
+      video: { nome: 'Cabo ou saída de vídeo', aula: ['desk-7', 'Tela azul, desligamento e perda de vídeo'] },
     },
     casos: [
       { relato: 'Depois de uma faxina no escritório, o PC da recepção não liga mais. Nada acontece ao apertar o botão.',

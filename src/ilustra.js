@@ -186,7 +186,7 @@ export const PECAS = [
     svg: () => svg(360, 160, placa(40, 18, 240, 124, 9) + corpo(100, 34, 120, 92, PRETO, 46) + c(160, 80, 40, '#c9ccd3') + `<circle cx="160" cy="80" r="34" fill="none" stroke="#ffffff" stroke-width="1.4" opacity=".6"/>` +
       `<text x="160" y="76" class="gravado" text-anchor="middle">CR2032</text><text x="160" y="94" class="gravado" text-anchor="middle">+  3V</text>` +
       p('M218 58 h16 v44 h-16', 'none', '#e9e9ec', 5) + p('M218 58 h16 v44 h-16', 'none', INK, 1.4) + `<text x="96" y="136" class="mini claro">BAT1</text>` + t(292, 40, 'trava', 'h') + seta(300, 46, 238, 66, -10)) },
-  { id: 'speaker', nome: 'Speaker', aula: ['desk-5', 'O que os bipes dizem'],
+  { id: 'speaker', nome: 'Speaker', aula: ['desk-4', 'Liga, mas não dá tela (e o que os bipes dizem)'],
     texto: 'Alto-falante pequeno ligado em quatro pinos da placa-mãe. É por ele que a placa avisa, com bipes, o que falhou antes de existir imagem.',
     falha: 'Muitos gabinetes vêm sem ele. Sem speaker, você fica sem a pista dos bipes.',
     svg: () => svg(320, 150, sombra(36, 41, 68, 68, 34) + c(70, 75, 34, PRETO) + c(70, 75, 24, '#2b2f36', 1.2) + c(70, 75, 14, '#3a3f4a', 1.2) + c(70, 75, 5, '#5d6070', 1) +
@@ -1830,15 +1830,15 @@ PECAS.push(
     texto: 'A placa onde se ligam processador, memória, discos, placa de vídeo e fonte. O tamanho dela define o gabinete que serve e quantas peças cabem.',
     falha: 'Capacitor estufado, curto causado por parafuso solto embaixo dela e pino torto no soquete do processador são os defeitos que dá para ver no olho.',
     svg: () => svg(320, 260, placaMae(40, 10, 244, 244 * 1.25 > 240 ? 240 : 244, 4, 4)) },
-  { id: 'disco', secao: 'memoria', nome: 'HD e SSD', aula: ['boot', 'Como o PC encontra o Windows'],
+  { id: 'disco', secao: 'memoria', nome: 'HD e SSD', aula: ['desk-6', 'O Windows não inicia (BIOS, UEFI/Legacy e MBR/GPT)'],
     texto: 'Onde ficam o sistema e os arquivos, mesmo com o PC desligado. O HD guarda em discos que giram. O SSD guarda em chips de memória e é bem mais rápido.',
     falha: 'HD com defeito faz barulho de clique e deixa o PC lento. SSD costuma morrer de uma vez e sumir da BIOS. Os dois avisam antes pelo SMART.',
     svg: () => svg(330, 190, disco(20, 20, 120, 160) + l(80, 70, 118, 40, '#5d6070', 4) + ssd25(180, 46, 120, 134) + t(80, 186, 'HD 3,5"', 'b2', 'middle').replace('y="186"', 'y="188"') + t(240, 188, 'SSD 2,5"', 'b2', 'middle')) },
-  { id: 'firmware', secao: 'sistema', nome: 'BIOS e UEFI', aula: ['boot', 'Como o PC encontra o Windows'],
+  { id: 'firmware', secao: 'sistema', nome: 'BIOS e UEFI', aula: ['desk-6', 'O Windows não inicia (BIOS, UEFI/Legacy e MBR/GPT)'],
     texto: 'O programa gravado num chip da placa-mãe que roda antes do Windows: testa as peças e procura um disco para dar a partida. A BIOS é a versão antiga, a UEFI é a atual.',
     falha: 'Configuração errada depois de limpar a CMOS ou atualizar, como o CSM ligado ou a ordem de boot trocada, faz o PC dizer que não há sistema com o disco bom.',
     svg: () => FIG.partida.svg() },
-  { id: 'particao', secao: 'sistema', nome: 'MBR e GPT', aula: ['boot', 'Como o PC encontra o Windows'],
+  { id: 'particao', secao: 'sistema', nome: 'MBR e GPT', aula: ['desk-6', 'O Windows não inicia (BIOS, UEFI/Legacy e MBR/GPT)'],
     texto: 'Os dois formatos da tabela que diz onde cada partição do disco começa e termina. MBR é o antigo, GPT é o atual. O formato precisa combinar com o modo da placa.',
     falha: 'Disco MBR com a placa só em UEFI, ou disco GPT com a placa em Legacy, não dá partida, mesmo com o Windows inteiro no disco.',
     svg: () => FIG.discos.svg() },

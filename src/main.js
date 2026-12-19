@@ -16,7 +16,6 @@ import { montarCrimparSim } from './crimparSim.js';
 import { montarControladora } from './controladoraUI.js';
 import { montarNatSim } from './natSim.js';
 import { montarDesafios } from './desafio.js';
-import { montarBancadasDesafio } from './bancadaDesafio.js';
 import './desafio.css';
 import { montarBiosSim, montarChecklistPos } from './biosSim.js';
 import { montarAdSim } from './adSim.js';
@@ -58,12 +57,12 @@ const TRILHAS = [
   { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note', 'lista-note-junta'] },
   { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Endereço IP, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra, uma coisa por aula. No fim, o escritório em 3D e o desafio final.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', ordem: '05', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux', 'lista-term-junta'] },
-  { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Dia a dia', titulo: 'Rotina de TI e Impressoras', resumo: 'Fluxo de chamados (GLPI), prioridade, impressoras de rede e Spooler, acesso remoto e inventário.', listas: ['lista-rotina-seg', 'lista-rotina-junta'] },
+  { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Dia a dia', titulo: 'Ambiente de Empresa: Impressoras, Remoto e Inventário', resumo: 'Como um setor de TI se organiza no dia a dia: impressoras de rede e Spooler, acesso remoto seguro, inventário e registro de demandas no GLPI.', listas: ['lista-rotina-seg', 'lista-rotina-junta'] },
   { id: 'seguranca', rota: 'trilha-seguranca', ordem: '07', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seguranca', 'lista-seg-junta'] },
   { id: 'git', rota: 'trilha-git', ordem: '08', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e rotina em projetos reais.', listas: ['lista-git', 'lista-git-junta'] },
   { id: 'infra', rota: 'trilha-infra', ordem: '09', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e o planejamento da rede de um escritório.', listas: ['lista-infra-corp', 'lista-infra-real'] },
   { id: 'ad', rota: 'trilha-ad', ordem: '10', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta'] },
-  { id: 'eletronica', rota: 'trilha-eletronica', ordem: '11', grupo: 'empresa', nivel: 'Nível 3 · Aprofundar', tag: 'Fundamentos', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Só a eletrônica que aparece ao medir um PC: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas', 'lista-aulas-junta'] },
+  { id: 'eletronica', rota: 'trilha-eletronica', ordem: 'Extra', grupo: 'extra', nivel: 'Opcional · Bancada', tag: 'Eletrônica', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Aprofundamento opcional para medições em placa e fonte: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas', 'lista-aulas-junta'] },
 ];
 
 // Módulos da página inicial: [rota, rótulo, título, resumo]. As animadas levam o selo de passo a passo.
@@ -79,17 +78,12 @@ const MODULOS = {
     ['ele-junta', 'Juntando tudo: o multímetro no PC de verdade', 'Bancada 3D com multímetro na fonte de PC e sete erros clássicos para diagnosticar.', true],
   ],
   'lista-desk': [
-    ['desk-1', 'Por onde começar', 'Em qual dos cinco casos o PC está e a ordem de testes de cada um.'],
-    ['desk-2', 'Tomada, cabos e olho', 'Os testes sem ferramenta que resolvem boa parte dos casos.'],
+    ['desk-1', 'Por onde começar: tomada, cabos e inspeção visual', 'O mapa dos defeitos e os testes sem ferramenta que resolvem boa parte dos casos.'],
     ['fonteatx', 'Sem sinal de vida: a fonte', 'Medir os pinos do conector de 24 pinos e fazer o jumper.', true],
-    ['desk-3', 'Sem sinal de vida: o resto', 'Botão do gabinete, montagem mínima e processador.'],
-    ['desk-4', 'Liga, mas não dá tela', 'Saída de vídeo certa, memória, CMOS e placa de vídeo.'],
-    ['desk-5', 'O que os bipes dizem', 'Para que serve o speaker e onde achar a tabela dos bipes.'],
-    ['boot', 'Como o PC encontra o Windows', 'Firmware, UEFI e Legacy, discos MBR e GPT, e os casos da bancada.'],
-    ['desk-6', 'O Windows não inicia', 'O disco aparece na BIOS? Ordem de boot e a combinação certa de modo e disco.'],
-    ['desk-7', 'Tela azul', 'Ler o código de parada e separar peça de driver.'],
-    ['desk-8', 'Desliga sozinho', 'Temperatura, fonte fraca e a energia da casa.'],
-    ['desk-9', 'Some a imagem, mas continua ligado', 'Cabo, driver e placa de vídeo, nessa ordem.'],
+    ['desk-3', 'Sem sinal de vida: o resto', 'Botão do gabinete, montagem mínima, curto na placa e processador.'],
+    ['desk-4', 'Liga, mas não dá tela (e o que os bipes dizem)', 'Saída de vídeo certa, memória, CMOS, placa de vídeo e speaker.'],
+    ['desk-6', 'O Windows não inicia (BIOS, UEFI/Legacy e MBR/GPT)', 'Disco na BIOS, ordem de boot, tabela MBR vs GPT e conversão com mbr2gpt.'],
+    ['desk-7', 'Tela azul, desligamento e perda de vídeo', 'Código de parada, temperatura, pasta térmica, fonte sob carga e caminho de vídeo.'],
   ],
   'lista-desk-junta': [
     ['desk-junta', 'Juntando tudo: o PC na bancada', 'Bancada 3D e desafio final com dez PCs com defeito para diagnosticar.', true],
@@ -173,7 +167,7 @@ const MODULOS = {
     ['rotina-inventario', 'Inventário, patrimônio e documentação', 'Etiqueta de patrimônio, inventário automático no GLPI, padrão de nomes (FIN-PC07) e senhas num cofre da equipe.'],
   ],
   'lista-rotina-junta': [
-    ['rotina-junta', 'Juntando tudo: o dia a dia no atendimento', 'Central de Chamados GLPI e desafio final com oito casos de suporte.'],
+    ['rotina-junta', 'Juntando tudo: organização e rotina de TI', 'Central GLPI e desafio final com oito situações do dia a dia de TI.'],
   ],
   'lista-seguranca': [
     ['seg-dia-a-dia', 'Phishing: bater o olho e desconfiar', 'Os sinais que entregam o golpe em segundos e o que fazer quando alguém já clicou.'],
@@ -394,12 +388,19 @@ function desenharLista() {
       <div class="tc-rod"><span>${r.total} ${r.total === 1 ? 'aula' : 'aulas'}${r.feitas ? ` · ${r.feitas} ${r.feitas === 1 ? 'concluída' : 'concluídas'}` : ''}</span><b>Abrir trilha →</b></div>
     </a>`;
   };
+  const trilhasPrincipais = TRILHAS.filter(t => t.grupo !== 'extra');
+  const trilhasExtras = TRILHAS.filter(t => t.grupo === 'extra');
   $$('[data-trilhas]').forEach(el => {
     const lista = el.id === 'grade-trilhas' && filtroAtivo !== 'todas'
-      ? TRILHAS.filter(t => t.grupo === filtroAtivo)
-      : TRILHAS;
+      ? trilhasPrincipais.filter(t => t.grupo === filtroAtivo)
+      : trilhasPrincipais;
     el.innerHTML = lista.map(renderCardTrilha).join('');
   });
+  $$('[data-trilhas-extras]').forEach(el => {
+    el.innerHTML = trilhasExtras.map(renderCardTrilha).join('');
+  });
+  const extrasSec = $('#trilhas-extras-sec');
+  if (extrasSec) extrasSec.hidden = filtroAtivo !== 'todas';
   for (const t of TRILHAS) {
     const prog = $(`[data-prog="${t.id}"]`); if (!prog) continue;
     const r = resumoTrilha(t);
@@ -1114,7 +1115,6 @@ montarPlanejar();
 montarControladora();
 montarNatSim();
 montarDesafios();
-montarBancadasDesafio();
 montarBiosSim();
 montarChecklistPos();
 montarAdSim();
@@ -1170,8 +1170,8 @@ const SECAO_MOD = {
   'lista-cmd': ['trilha-comandos', 'Terminal e Linux', 'Prompt do Windows'],
   'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux do zero'],
   'lista-term-junta': ['trilha-comandos', 'Terminal e Linux', 'Juntando tudo'],
-  'lista-rotina-seg': ['trilha-rotina', 'Rotina de TI e Impressoras', 'Chamados, impressoras e acesso remoto'],
-  'lista-rotina-junta': ['trilha-rotina', 'Rotina de TI e Impressoras', 'Juntando tudo'],
+  'lista-rotina-seg': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Organização, impressoras e acesso remoto'],
+  'lista-rotina-junta': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Juntando tudo'],
   'lista-seguranca': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Proteção na prática'],
   'lista-seg-junta': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Juntando tudo'],
   'lista-git': ['trilha-git', 'Git e GitHub na Prática', 'Versionamento do zero ao trabalho em equipe'],
@@ -1243,7 +1243,18 @@ montarBusca([
 ]);
 
 // ---------- rotas ----------
-const ALIAS_ROTA = { manutencoes: 'trilha-manutencao', 'trilha-bancada': 'trilha-sistema', guias: 'trilhas', aulas: 'trilhas' };
+let carregarBancadaDesafio;
+const ALIAS_ROTA = {
+  manutencoes: 'trilha-manutencao',
+  'trilha-bancada': 'trilha-sistema',
+  guias: 'trilhas',
+  aulas: 'trilhas',
+  'desk-2': 'desk-1',
+  'desk-5': 'desk-4',
+  boot: 'desk-6',
+  'desk-8': 'desk-7',
+  'desk-9': 'desk-7',
+};
 function rota() {
   let h = location.hash.slice(1);
   if (h === '') h = 'inicio';
@@ -1258,6 +1269,9 @@ function rota() {
   if (ROTAS_MOD[h]) salvarUltimaAula(h);
   paginaVista(ehPeca ? 'peca' : h);
   if (h === 'apoie') carregarIssues();
+  if ($('[data-bancada-desafio]', alvo)) {
+    (carregarBancadaDesafio ||= import('./bancadaDesafio.js')).then(m => m.montarBancadasDesafio(alvo));
+  }
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }
   window.scrollTo(0, 0);

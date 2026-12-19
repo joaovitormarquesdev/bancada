@@ -595,7 +595,7 @@ export const CASOS = [
       }
     ],
     aulas: [
-      ['boot', 'BIOS, UEFI e ordem de boot'],
+      ['desk-6', 'BIOS, UEFI e ordem de boot'],
       ['desk-6', 'O Windows não inicia'],
       ['sys-2', 'Sistema e inicialização']
     ]

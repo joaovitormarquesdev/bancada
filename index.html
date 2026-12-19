@@ -106,12 +106,19 @@
   </aside>
   <div id="perfil-aluno-host"></div>
   <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por nível">
-    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (11)</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (10)</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="base" aria-pressed="false">Comece aqui e Base</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="dia" aria-pressed="false">Dia a dia</button>
-    <button type="button" class="bt claro peq" data-trilha-filtro="empresa" aria-pressed="false">Empresa e Aprofundar</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="empresa" aria-pressed="false">Empresa</button>
   </div>
   <div class="trilhas-grade grande" id="grade-trilhas" data-trilhas></div>
+  <div class="trilhas-extras-sec" id="trilhas-extras-sec">
+    <div class="trilhas-extras-cab">
+      <h2>Extras e aprofundamento</h2>
+      <p>Opcional para quem quer ir mais fundo em medições elétricas e bancada de hardware.</p>
+    </div>
+    <div class="trilhas-grade grande" id="grade-trilhas-extras" data-trilhas-extras></div>
+  </div>
 </section>
 
 <section data-rota="trilha-manutencao" class="aula trilha-pag" hidden>
@@ -179,13 +186,13 @@
 
 <section data-rota="trilha-rotina" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
-  <p class="onde">Trilha de rotina de TI</p>
-  <h1>Rotina de TI e Impressoras</h1>
-  <p class="lead">Chamados no GLPI, prioridade, impressoras de rede, Spooler, acesso remoto seguro e inventário. Para treinar mais, abra os 10 casos em <a href="#pratica">Prática (GLPI)</a>.</p>
+  <p class="onde">Trilha de ambiente corporativo</p>
+  <h1>Ambiente de Empresa: Impressoras, Remoto e Inventário</h1>
+  <p class="lead">Como um setor de TI se organiza no dia a dia: impressoras de rede e Spooler, acesso remoto seguro, inventário de máquinas e registro de demandas no GLPI. Para praticar casos reais, abra <a href="#pratica">Prática (GLPI)</a>.</p>
   <div class="trilha-prog" data-prog="rotina"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Chamados, impressoras e acesso remoto</h3><p>Atendimento no GLPI, impressoras offline, acesso remoto seguro e inventário.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Central de chamados GLPI e desafio final com oito casos de suporte.</p><ol class="aulas-mod" id="lista-rotina-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Organização, impressoras e acesso remoto</h3><p>Fluxo no GLPI, impressoras de rede, acesso remoto seguro e inventário de equipamentos.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Central GLPI e desafio final com oito situações do dia a dia de TI.</p><ol class="aulas-mod" id="lista-rotina-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -633,42 +640,29 @@
 <article data-rota="desk-1" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 3, aula 1 de 10</p>
-    <h1>Por onde começar</h1>
-    <p class="lead">Um PC com defeito quase sempre cai em um de poucos casos. Descobrir em qual deles você está economiza horas, porque cada caso tem a sua ordem de testes.</p>
+    <p class="onde"></p>
+    <h1>Por onde começar: tomada, cabos e inspeção visual</h1>
+    <p class="lead">Um PC com defeito quase sempre cai em poucos casos. Muitos que chegam "sem ligar" voltam a funcionar em cinco minutos sem ferramenta nenhuma, antes mesmo do multímetro.</p>
     <h2>Pergunte antes de abrir</h2>
     <p>O que aconteceu antes de parar? Queda de energia, limpeza, troca de peça, atualização do Windows e mudança de lugar contam histórias diferentes. Pergunte também se o PC dava algum aviso antes, como travamento, barulho ou cheiro de queimado.</p>
-    <h2>O mapa</h2>
+    <h2>O mapa de diagnóstico</h2>
     <figure data-il="mapaDefeito"></figure>
     <ol class="mapa-desk">
-      <li><strong>Nada acontece ao apertar o botão.</strong> Sem ventoinha, sem luz. Comece por <a href="#desk-2">tomada e cabos</a>, depois <a href="#fonteatx">teste a fonte</a> e só então <a href="#desk-3">o resto</a>.</li>
-      <li><strong>Liga, as ventoinhas giram, mas a tela fica preta.</strong> Vá para <a href="#desk-4">liga, mas não dá tela</a> e escute <a href="#desk-5">os bipes</a>.</li>
+      <li><strong>Nada acontece ao apertar o botão.</strong> Sem ventoinha, sem luz. Confira tomada, cabos e chave da fonte abaixo, depois <a href="#fonteatx">teste a fonte</a> e só então <a href="#desk-3">o resto</a>.</li>
+      <li><strong>Liga, as ventoinhas giram, mas a tela fica preta.</strong> Vá para <a href="#desk-4">liga, mas não dá tela e os bipes</a>.</li>
       <li><strong>Aparece imagem, mas o Windows não carrega.</strong> Veja <a href="#desk-6">o Windows não inicia</a>.</li>
-      <li><strong>O Windows carrega e depois dá erro.</strong> Tela azul vai para <a href="#desk-7">tela azul</a>. Desligar sem aviso vai para <a href="#desk-8">desliga sozinho</a>.</li>
-      <li><strong>A imagem some e o PC continua ligado.</strong> Veja <a href="#desk-9">some a imagem</a>.</li>
+      <li><strong>O Windows carrega e depois dá tela azul, desliga ou some o vídeo.</strong> Vá para <a href="#desk-7">tela azul, desligamento e perda de vídeo</a>.</li>
     </ol>
-    <h2>Uma mudança por vez</h2>
-    <p>Troque ou teste uma peça, ligue, anote o resultado. Se você mexer em três coisas juntas e o PC voltar, não vai saber qual delas resolveu, e o defeito pode voltar sem você ter aprendido nada.</p>
-    <div class="rodape-aula"><a href="#aula-5">Anterior: multímetro na prática</a><a class="bt" href="#desk-2">Próxima: tomada, cabos e olho</a></div>
-  </div>
-</article>
-<article data-rota="desk-2" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 3, aula 2 de 10</p>
-    <h1>Tomada, cabos e olho</h1>
-    <p class="lead">Muitos PCs que chegam "sem ligar" voltam a funcionar sem ferramenta nenhuma. Estes testes levam cinco minutos e vêm antes do multímetro.</p>
-    <h2>A tomada e o cabo de força</h2>
+    <h2>A tomada, o cabo e a chave da fonte</h2>
     <p>Ligue outro aparelho na mesma tomada. Filtro de linha e estabilizador também queimam, então teste o PC direto na parede. Troque o cabo de força por outro, de preferência de um monitor que esteja funcionando.</p>
-    <h2>A chave atrás da fonte</h2>
     <p>Muitas fontes têm uma chave I/O atrás, e ela desliga com um esbarrão. Fontes antigas podem ter também a chave seletora 127/220 V. Se ela estiver em 220 numa tomada de 127, a fonte não liga. O contrário, 127 numa tomada de 220, queima a fonte.</p>
     <figure data-il="chaveFonte"></figure>
-    <h2>Abra e olhe</h2>
+    <h2>Abra e olhe com calma</h2>
     <p>Com o PC fora da tomada, tire a lateral e olhe com uma lanterna. Procure capacitor estufado na placa-mãe, marca de queimado, parafuso solto embaixo da placa e cabo desencaixado. Confira os dois conectores de energia da placa: o grande de 24 pinos e o de 4 ou 8 pinos perto do processador. Sem o segundo, a placa recebe energia mas o processador não.</p>
     <figure data-il="eps"></figure>
-    <h2>Poeira</h2>
-    <p>Poeira grossa no cooler e na fonte não impede o PC de ligar, mas explica desligamentos. Anote, porque isso volta na <a href="#desk-8">aula de desligamento</a>.</p>
-    <div class="rodape-aula"><a href="#desk-1">Anterior</a><a class="bt" href="#fonteatx">Próxima: testar a fonte</a></div>
+    <h2>Uma mudança por vez</h2>
+    <p>Troque ou teste uma peça, ligue, anote o resultado. Se você mexer em três coisas juntas e o PC voltar, não vai saber qual delas resolveu, e o defeito pode voltar sem você ter aprendido nada. Poeira grossa no cooler e na fonte não impede o PC de ligar, mas explica desligamentos na <a href="#desk-7">aula de temperatura e tela azul</a>.</p>
+    <div class="rodape-aula" data-auto></div>
   </div>
 </article>
 <article data-rota="fonteatx" class="aula" hidden>
@@ -714,63 +708,45 @@
 <article data-rota="desk-4" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 3, aula 5 de 10</p>
-    <h1>Liga, mas não dá tela</h1>
+    <p class="onde"></p>
+    <h1>Liga, mas não dá tela (e o que os bipes dizem)</h1>
     <p class="lead">As ventoinhas giram, as luzes acendem e o monitor diz que não há sinal. Aqui a causa costuma ser simples, mas a ordem dos testes importa.</p>
     <h2>O cabo está na saída certa?</h2>
     <p>Com placa de vídeo instalada, o cabo do monitor vai na placa de vídeo, nas saídas de baixo do gabinete. As saídas da placa-mãe ficam desativadas na maioria dos casos. Confira também a entrada escolhida no próprio monitor, HDMI ou DisplayPort.</p>
     <figure data-il="saidas"></figure>
-    <h2>Memória</h2>
+    <h2>Memória RAM</h2>
     <p>Memória mal encaixada é a causa mais comum de tela preta. Tire os pentes, limpe os contatos dourados com borracha branca e encaixe até as travas fecharem sozinhas. Teste com um pente só, em cada slot, e depois com cada pente.</p>
     <ol data-passos="memoria"></ol>
     <h2>Limpar a CMOS</h2>
     <p>Uma configuração errada na BIOS, como um overclock de memória, pode impedir o vídeo de aparecer. Com o PC fora da tomada, tire a bateria redonda da placa por um minuto, ou use o jumper CLR_CMOS se a placa tiver. A BIOS volta ao padrão.</p>
     <ol data-passos="cmos"></ol>
-    <h2>Placa de vídeo</h2>
+    <h2>Placa de vídeo e LEDs de diagnóstico</h2>
     <p>Se o processador tem vídeo integrado, tire a placa de vídeo e ligue o monitor na placa-mãe. Se aparecer imagem, a suspeita passa para a placa de vídeo ou para os cabos de energia de 6 ou 8 pinos dela.</p>
     <p>Placas mais novas têm luzes de diagnóstico perto do conector de 24 pinos, marcadas CPU, DRAM, VGA e BOOT. A luz que fica acesa aponta onde o teste parou.</p>
-    <div data-quiz="desk-4"></div>
-    <div class="rodape-aula"><a href="#desk-3">Anterior</a><a class="bt" href="#desk-5">Próxima: os bipes</a></div>
-  </div>
-</article>
-<article data-rota="desk-5" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 3, aula 6 de 10</p>
-    <h1>O que os bipes dizem</h1>
-    <p class="lead">Ao ligar, a placa-mãe faz uma checagem rápida chamada POST. Quando algo falha antes de existir imagem, ela avisa pelo speaker, um alto-falante pequeno ligado à placa.</p>
-    <h2>Tem speaker?</h2>
-    <p>Muitos gabinetes vêm sem speaker. Ele é uma pecinha preta, ligada em quatro pinos da placa marcados SPEAKER ou SPK, e custa pouco. Vale ter um na bancada só para diagnóstico.</p>
+    <h2>O que os bipes do speaker dizem</h2>
+    <p>Ao ligar, a placa-mãe faz uma checagem rápida chamada POST. Quando algo falha antes de existir imagem, ela avisa pelo speaker, uma pecinha preta ligada nos pinos SPEAKER ou SPK da placa.</p>
     <figure data-il="speaker"></figure>
-    <h2>Os códigos mudam com o fabricante da BIOS</h2>
-    <p>Um bipe curto quase sempre quer dizer que o POST passou. O resto depende da BIOS. Na AMI, bipes longos repetidos costumam indicar memória. Na Award e na Phoenix, a sequência é outra. Procure o manual da placa-mãe pelo modelo, que está escrito na própria placa, entre os slots.</p>
-    <h2>Silêncio também é resposta</h2>
-    <p>Speaker ligado e nenhum bipe significa que a placa nem chegou a testar a memória. Volte para o <a href="#desk-3">teste com o mínimo de peças</a> e confira processador e placa-mãe.</p>
-    <div class="rodape-aula"><a href="#desk-4">Anterior</a><a class="bt" href="#boot">Próxima: como o PC encontra o Windows</a></div>
+    <p>Um bipe curto quase sempre quer dizer que o POST passou. O resto muda conforme o fabricante da BIOS: na AMI, bipes longos repetidos costumam indicar memória; na Award e Phoenix, a sequência é outra. Speaker ligado e silêncio total significa que a placa nem chegou a testar a memória, então volte para o <a href="#desk-3">teste com o mínimo de peças</a>.</p>
+    <div data-quiz="desk-4"></div>
+    <div class="rodape-aula" data-auto></div>
   </div>
 </article>
-<article data-rota="boot" class="aula" hidden>
+<article data-rota="desk-6" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Como o PC encontra o Windows</h1>
-    <p class="lead">Antes de consertar um "não inicia", você precisa saber o que acontece entre apertar o botão e aparecer o logo do Windows. Esta aula explica UEFI, Legacy, MBR e GPT, e depois mostra os casos que aparecem na bancada.</p>
-
-    <h2>Primeiro o firmware, depois o sistema</h2>
-    <p>Todo computador tem um programa gravado num chip da placa-mãe, o firmware. É ele que roda quando você liga: testa processador, memória e vídeo, procura um disco que saiba dar a partida e passa o controle para o sistema. A tela de configuração que abre com Del ou F2 é desse programa.</p>
-    <p>Por muitos anos esse firmware foi a BIOS. As placas de hoje usam UEFI, que faz o mesmo trabalho de um jeito diferente. Muita gente continua chamando tudo de BIOS, e não tem problema, desde que você saiba em qual modo a placa está funcionando.</p>
-
-    <h2>Legacy e UEFI: dois jeitos de dar a partida</h2>
-    <p>No modo Legacy, o firmware lê o primeiro setor do disco, um pedaço de 512 bytes, e executa o código que está ali. Esse código chama o gerenciador do Windows. No modo UEFI, o firmware procura uma partição pequena, formatada em FAT32, chamada partição de sistema EFI, e abre um arquivo dentro dela. No caso do Windows, o arquivo é o <code>bootmgfw.efi</code>.</p>
+    <h1>O Windows não inicia (BIOS, UEFI/Legacy e MBR/GPT)</h1>
+    <p class="lead">Aparece o logo da placa-mãe e depois uma mensagem de que não há sistema, ou a tela fica presa. Antes de reinstalar qualquer coisa, entre na BIOS e confira disco, ordem de boot e modo do firmware.</p>
+    <h2>1. O disco aparece na BIOS?</h2>
+    <p>Aperte Del ou F2 logo ao ligar para entrar na BIOS. Procure a lista de discos ou a ordem de boot. Se o SSD não aparece, o problema é físico: cabo SATA, cabo de energia do disco ou o próprio SSD. Troque o cabo SATA e a porta na placa antes de condenar o disco.</p>
+    <figure data-il="sata"></figure>
+    <h2>2. A ordem de boot</h2>
+    <p>Um pendrive esquecido na USB ou uma ordem de boot trocada depois de limpar a CMOS faz o PC procurar o sistema no lugar errado. Coloque o SSD do sistema, ou o Windows Boot Manager, em primeiro.</p>
+    <figure data-il="bios"></figure>
+    <h2>3. O modo do firmware combina com o disco?</h2>
+    <p>No modo Legacy, o firmware lê o primeiro setor do disco (MBR). No modo UEFI, ele procura a partição EFI (FAT32) num disco GPT e carrega o <code>bootmgfw.efi</code>. Para o Windows iniciar, os dois lados precisam combinar:</p>
     <figure data-il="partida"></figure>
-    <p>Placas UEFI costumam ter uma opção para imitar o modo antigo, chamada CSM ou Legacy. Com o CSM ligado, a placa aceita os dois caminhos. Com ele desligado, só o UEFI funciona. Várias placas novas já nem têm mais o CSM.</p>
-
-    <h2>MBR e GPT: como o disco anota as partições</h2>
-    <p>Um disco precisa de uma tabela que diga onde cada partição começa e termina. Existem dois formatos dessa tabela. O MBR é o antigo: aceita até quatro partições principais e não enxerga mais que 2 TB. O GPT é o atual: no Windows aceita até 128 partições, funciona com discos bem maiores e guarda uma cópia da tabela no fim do disco, para o caso de o começo estragar.</p>
     <figure data-il="discos"></figure>
-
-    <h2>A regra que resolve a maioria dos casos</h2>
-    <p>Para dar a partida no Windows, o formato do disco precisa combinar com o modo do firmware:</p>
     <table class="tabela">
       <thead><tr><th>Firmware</th><th>Disco MBR</th><th>Disco GPT</th></tr></thead>
       <tbody>
@@ -778,100 +754,37 @@
         <tr><th>UEFI (CSM desligado)</th><td class="nao">Não inicia</td><td class="sim">Inicia</td></tr>
       </tbody>
     </table>
-    <p>Isso vale para o disco do sistema. Um segundo disco, só com arquivos, pode ter qualquer formato. O Windows 11 exige UEFI, então na prática ele está sempre num disco GPT.</p>
-
-    <h2>Como descobrir o que você tem</h2>
-    <p>Com o Windows funcionando, aperte Windows + R, digite <code>msinfo32</code> e procure a linha "Modo da BIOS" no resumo do sistema. Ela mostra UEFI ou Herdado, que é o Legacy.</p>
-    <p>Para ver o formato do disco, abra o Gerenciamento de disco, clique com o botão direito no "Disco 0", vá em Propriedades, aba Volumes, e leia o "Estilo de partição". No prompt, o <code>diskpart</code> com o comando <code>list disk</code> mostra um asterisco na coluna Gpt dos discos GPT.</p>
+    <p>Com o Windows rodando, <code>msinfo32</code> mostra o "Modo da BIOS" (UEFI ou Herdado) e <code>diskpart</code> com <code>list disk</code> mostra um asterisco na coluna Gpt. Se precisar revisar a criação do pendrive e as partições, veja a <a href="#sys-particoes">aula de partições na Trilha 01</a>.</p>
     <figure data-cmd="listDisk"></figure>
-    <p>Com o PC sem sistema, entre no firmware e procure as opções Boot Mode, CSM ou Legacy. A lista de boot também dá uma pista: quando aparece "Windows Boot Manager", aquele disco está instalado em UEFI.</p>
-
-    <h2>Na bancada: casos reais</h2>
-    <h3>SSD clonado que não dá partida no PC novo</h3>
-    <p>Você clonou o SSD de um PC antigo, que usava Legacy e disco MBR, para um PC novo com CSM desligado. O PC novo diz que não encontrou dispositivo de boot. O SSD está bom: o firmware procura a partição EFI e ela não existe num disco MBR. Ou você liga o CSM, se a placa tiver, ou converte o disco para GPT e deixa a placa em UEFI.</p>
-    <h3>Parou de iniciar depois de limpar a CMOS</h3>
-    <p>Limpar a CMOS ou atualizar a BIOS devolve as configurações de fábrica. Em algumas placas isso liga o CSM ou muda a ordem de boot. O Windows estava em UEFI, num disco GPT, e some da lista. Volte para UEFI e coloque o Windows Boot Manager em primeiro.</p>
-    <h3>A instalação do Windows recusa o disco</h3>
-    <p>Você deu a partida pelo pendrive em modo UEFI e a instalação avisa que o disco tem tabela MBR e que, em sistemas EFI, só instala em GPT. Se o disco não tem nada importante, apague as partições na própria tela de instalação e escolha o espaço não alocado: o instalador cria o disco em GPT sozinho. Se tem arquivos, salve antes. Apagar partições apaga os dados.</p>
-    <h3>HD de 4 TB aparecendo com 2 TB</h3>
-    <p>O disco foi iniciado como MBR, que não enxerga além de 2 TB. A solução é convertê-lo para GPT no Gerenciamento de disco, com o disco vazio. A conversão por ali apaga o conteúdo, então copie os arquivos antes.</p>
-
-    <h2>Converter o disco do sistema sem perder os dados</h2>
-    <p>O próprio Windows 10 e 11 tem uma ferramenta para passar o disco do sistema de MBR para GPT sem formatar, o <code>mbr2gpt</code>. Ela funciona só no disco onde o Windows está instalado. Abra o prompt como administrador e teste primeiro:</p>
-    <pre><code>mbr2gpt /validate /disk:0 /allowFullOS</code></pre>
-    <p>Se a validação passar, converta com <code>mbr2gpt /convert /disk:0 /allowFullOS</code>, reinicie, entre no firmware e mude para UEFI. Sem essa última troca o PC não dá partida, porque o disco já virou GPT. Faça uma cópia dos arquivos importantes antes, mesmo a ferramenta não apagando nada quando funciona.</p>
-    <div class="rodape-aula"><a href="#desk-5">Anterior: os bipes</a><a class="bt" href="#desk-6">Próxima: o Windows não inicia</a></div>
-  </div>
-</article>
-<article data-rota="desk-6" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 3, aula 7 de 10</p>
-    <h1>O Windows não inicia</h1>
-    <p class="lead">Aparece o logo da placa-mãe e depois uma mensagem de que não há sistema, ou a tela fica presa. Antes de reinstalar qualquer coisa, entre na BIOS.</p>
-    <h2>O disco aparece?</h2>
-    <p>Aperte Del ou F2 logo ao ligar para entrar na BIOS. Procure a lista de discos ou a ordem de boot. Se o SSD não aparece, o problema é físico: cabo SATA, cabo de energia do disco ou o próprio SSD. Troque o cabo SATA e a porta na placa antes de condenar o disco.</p>
-    <figure data-il="sata"></figure>
-    <h2>A ordem de boot</h2>
-    <p>Um pendrive esquecido na USB ou uma ordem de boot trocada depois de limpar a CMOS faz o PC procurar o sistema no lugar errado. Coloque o SSD do sistema, ou o Windows Boot Manager, em primeiro.</p>
-    <figure data-il="bios"></figure>
-    <h2>O modo do firmware combina com o disco?</h2>
-    <p>Disco GPT precisa da placa em UEFI, disco MBR precisa do modo Legacy. Se o disco aparece na lista mas o PC diz que não há sistema, confira essa combinação antes de qualquer outra coisa. A <a href="#boot">aula anterior</a> explica como descobrir o formato do disco e o modo da placa, com os casos mais comuns.</p>
-    <h2>O disco aparece e mesmo assim não inicia</h2>
-    <p>Aí o defeito pode estar no sistema. Inicie por um pendrive de instalação do Windows e use a opção de reparo de inicialização. Se for reinstalar, salve antes os arquivos da pessoa.</p>
+    <h2>Casos reais e conversão sem perder dados</h2>
+    <p>Se você clonou um SSD antigo (MBR) para um PC novo em UEFI, ou limpou a CMOS e o Windows sumiu, verifique se o CSM/UEFI voltou ao padrão. Quando o Windows precisa migrar de MBR para GPT sem formatar, o próprio sistema traz o <code>mbr2gpt</code> (faça backup antes):</p>
+    <pre><code>mbr2gpt /validate /disk:0 /allowFullOS
+mbr2gpt /convert /disk:0 /allowFullOS</code></pre>
+    <p>Depois da conversão, entre na BIOS e mude o modo para UEFI. Se o disco aparece, o modo está certo e mesmo assim não inicia, use um pendrive do Windows para o reparo de inicialização.</p>
     <div data-quiz="desk-6"></div>
-    <div class="rodape-aula"><a href="#boot">Anterior: como o PC encontra o Windows</a><a class="bt" href="#desk-7">Próxima: tela azul</a></div>
+    <div class="rodape-aula" data-auto></div>
   </div>
 </article>
 <article data-rota="desk-7" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 3, aula 8 de 10</p>
-    <h1>Tela azul</h1>
-    <p class="lead">A tela azul é o Windows parando porque algo deu errado demais para continuar. Ela mostra um código de parada, e é esse código que diz por onde começar.</p>
-    <h2>Anote o código</h2>
-    <p>O código aparece em letras maiúsculas, como MEMORY_MANAGEMENT ou CRITICAL_PROCESS_DIED. Tire uma foto da tela. Se o PC reinicia rápido demais, desative a reinicialização automática nas configurações avançadas do sistema.</p>
+    <p class="onde"></p>
+    <h1>Tela azul, desligamento e perda de vídeo</h1>
+    <p class="lead">O Windows carrega normalmente e depois trava com tela azul, apaga de repente ou perde o vídeo mantendo o PC ligado. Cada comportamento aponta para um suspeito diferente.</p>
+    <h2>Tela azul (BSOD): anote o código</h2>
+    <p>A tela azul mostra um código de parada em maiúsculas, como <code>MEMORY_MANAGEMENT</code> ou <code>CRITICAL_PROCESS_DIED</code>. Tire uma foto. Telas azuis em momentos aleatórios com códigos diferentes apontam para hardware (memória, disco ou temperatura). Telas que sempre acontecem na mesma ação apontam para driver.</p>
     <figure data-il="telaAzul"></figure>
-    <h2>Peça ou software?</h2>
-    <p>Telas azuis que acontecem em momentos aleatórios, com códigos diferentes a cada vez, apontam para peça: memória, disco ou temperatura. Telas que acontecem sempre na mesma ação, como abrir um jogo ou plugar um aparelho, apontam para driver.</p>
-    <h2>Testes que ajudam</h2>
-    <p>Rode o Diagnóstico de Memória do Windows ou o MemTest86 a partir de um pendrive. Confira a saúde do SSD com um programa que leia o SMART, como o CrystalDiskInfo. Se a tela azul começou depois de uma atualização ou de um driver novo, desfaça a mudança pelo modo de segurança.</p>
-    <div data-quiz="desk-7"></div>
-    <div class="rodape-aula"><a href="#desk-6">Anterior</a><a class="bt" href="#desk-8">Próxima: desliga sozinho</a></div>
-  </div>
-</article>
-<article data-rota="desk-8" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 3, aula 9 de 10</p>
-    <h1>Desliga sozinho</h1>
-    <p class="lead">O PC funciona e, do nada, apaga como se tivessem tirado da tomada. Os dois suspeitos principais são temperatura e fonte.</p>
-    <h2>Temperatura</h2>
+    <p>Rode o Diagnóstico de Memória do Windows ou MemTest86 e confira a saúde (SMART) do SSD com CrystalDiskInfo. Se começou após uma atualização ou driver novo, desfaça pelo modo de segurança.</p>
+    <h2>Desliga sozinho: temperatura ou fonte</h2>
     <figure data-il="temperaturaCpu"></figure>
-    <p>Processador quente demais faz a placa cortar a energia para se proteger. Veja a temperatura na BIOS ou com um programa como o HWMonitor. Em repouso, a maioria dos processadores fica abaixo de 50 °C. Se passar de 90 °C em uso, limpe o cooler, confira se ele está bem preso e troque a pasta térmica.</p>
+    <p>Processador quente demais faz a placa cortar a energia para se proteger. Em repouso, a maioria fica abaixo de 50 °C. Se passar de 90 °C em uso, limpe o cooler, confira o encaixe e troque a pasta térmica.</p>
     <ol data-passos="pasta"></ol>
-    <h2>Fonte</h2>
-    <p>Se o PC apaga quando você abre um jogo ou um programa pesado, a fonte pode não aguentar a carga. Meça os 12 V com o PC em uso, pelo conector de 24 pinos, e compare com a <a href="#fonteatx">faixa da norma</a>. Tensão caindo abaixo de 11,40 V sob carga é sinal de fonte fraca.</p>
-    <h2>Energia da tomada</h2>
-    <p>Desligamentos que acontecem junto com a geladeira ligando ou com quedas de luz na casa apontam para a rede elétrica. Um nobreak resolve, e um estabilizador barato às vezes piora.</p>
-    <div data-quiz="desk-8"></div>
-    <div class="rodape-aula"><a href="#desk-7">Anterior</a><a class="bt" href="#desk-9">Próxima: some a imagem</a></div>
-  </div>
-</article>
-<article data-rota="desk-9" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 3, aula 10 de 10</p>
-    <h1>Some a imagem, mas continua ligado</h1>
-    <p class="lead">O monitor apaga ou fica sem sinal enquanto o PC segue ligado, com as ventoinhas girando e às vezes até com som. O defeito está no caminho do vídeo.</p>
+    <p>Se o PC apaga só ao abrir algo pesado, a fonte pode estar fraca: meça os 12 V sob carga (abaixo de 11,40 V já indica queda). Desligamentos junto com queda de energia na casa apontam para a rede elétrica.</p>
+    <h2>Some a imagem, mas o PC continua ligado</h2>
     <figure data-il="caminhoVideo"></figure>
-    <h2>Comece pelo mais barato</h2>
-    <p>Troque o cabo do monitor e teste outra saída da placa de vídeo. Se possível, ligue o PC em outro monitor ou numa TV. Cabo HDMI barato e DisplayPort mal encaixado causam mais quedas de imagem do que placa com defeito.</p>
-    <h2>Driver</h2>
-    <p>Se a imagem volta sozinha depois de alguns segundos, o Windows reiniciou o driver de vídeo. Instale o driver mais recente do site do fabricante da placa. Se o problema começou depois de uma atualização, volte para a versão anterior.</p>
-    <h2>Placa de vídeo</h2>
-    <p>Imagem que some só em jogos, com a placa de vídeo quente, aponta para temperatura ou energia da placa. Limpe as ventoinhas dela e confira os cabos de 6 ou 8 pinos. Se o processador tem vídeo integrado, teste por um dia ligado na placa-mãe: se o defeito some, a placa de vídeo é a culpada.</p>
-    <div class="rodape-aula"><a href="#desk-8">Anterior</a><a class="bt" href="#note-1">Próximo módulo: notebooks</a></div>
+    <p>Comece pelo mais barato: troque o cabo HDMI/DisplayPort e teste outra saída ou outro monitor. Se a imagem volta sozinha após segundos, o Windows reiniciou o driver de vídeo: atualize ou volte para a versão anterior. Se só apaga em jogos com a placa de vídeo quente, limpe as ventoinhas, confira os cabos de 6 ou 8 pinos e, se o processador tiver vídeo integrado, teste direto na placa-mãe para isolar a GPU.</p>
+    <div data-quiz="desk-7"></div>
+    <div class="rodape-aula" data-auto></div>
   </div>
 </article>
 <article data-rota="infra-1" class="aula" hidden>

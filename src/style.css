@@ -730,3 +730,22 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .vida-real p{margin:0 0 10px}
 .ferramentas{margin:0; padding-left:20px}
 .ferramentas li{margin-bottom:6px}
+
+/* Prateleira de extras / aprofundamento abaixo das trilhas principais */
+.trilhas-extras-sec {
+  margin-top: 2.6rem;
+  padding-top: 1.8rem;
+  border-top: 1.5px dashed var(--borda-suave, #d8d1c2);
+}
+.trilhas-extras-cab {
+  margin-bottom: 1rem;
+}
+.trilhas-extras-cab h2 {
+  margin: 0 0 .25rem;
+  font-size: 1.15rem;
+}
+.trilhas-extras-cab p {
+  margin: 0;
+  color: var(--mutado, #5f5b52);
+  font-size: .95rem;
+}

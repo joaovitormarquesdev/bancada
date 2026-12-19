@@ -1,0 +1,373 @@
+<!-- ============ TRILHA: WEB, HTTP E BANCOS DE DADOS NA PRÁTICA ============ -->
+
+<article data-rota="web-como-funciona" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como a Web funciona de ponta a ponta</h1>
+    <p class="lead">Você digita um endereço, aperta Enter e em menos de um segundo o sistema aparece na tela. Por baixo dos panos acontecem cinco etapas rápidas, e saber qual delas falhou faz você diagnosticar qualquer site ou sistema web sem chute.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Do Enter até a tela"><div class="txt">
+      <h2>A viagem de menos de um segundo</h2>
+      <p>Quando alguém reclama que "o sistema não abre", muita gente já reinicia o computador ou culpa a internet. Só que entre apertar Enter e a página aparecer na tela existe uma linha de montagem bem clara. Pense nisso como fazer um pedido numa loja por telefone:</p>
+      <ol>
+        <li><strong>DNS (descobrir o endereço):</strong> o navegador só entende números IP, mas você digitou um nome como <code>erp.empresa.com.br</code>. Primeiro ele consulta o <a href="#infra-dns">DNS</a> para descobrir o IP do servidor. Se falhar aqui, aparece <code>ERR_NAME_NOT_RESOLVED</code>.</li>
+        <li><strong>Conexão TCP (ligar para o servidor):</strong> com o IP na mão, o navegador abre uma conversa confiável via <a href="#infra-osi-tcp">TCP</a> na porta <code>443</code> (HTTPS) ou <code>80</code> (HTTP). Se o servidor estiver desligado ou o firewall barrar a porta, a tela trava em <code>ERR_CONNECTION_TIMED_OUT</code> ou <code>ERR_CONNECTION_REFUSED</code>.</li>
+        <li><strong>TLS / HTTPS (trancar o envelope):</strong> antes de mandar qualquer senha ou dado, navegador e servidor conferem o certificado digital e criam um túnel criptografado. É isso que acende o cadeado do navegador. Se o certificado venceu, aparece o alerta vermelho de conexão não segura.</li>
+        <li><strong>Requisição e resposta HTTP (pedir e receber):</strong> com o túnel aberto, o navegador pede a página ou os dados. O servidor processa o pedido (muitas vezes consultando o banco de dados) e devolve HTML, CSS, JavaScript, imagens ou um JSON.</li>
+        <li><strong>Renderização (montar a tela):</strong> o navegador pega esse código e desenha os botões, tabelas e gráficos para você usar.</li>
+      </ol>
+
+      <figure data-il="webFluxo"></figure>
+
+      <h2>Por que o cadeado (HTTPS) importa tanto?</h2>
+      <p>No <strong>HTTP</strong> puro (porta <code>80</code>), tudo viaja em texto aberto pela rede, como um cartão-postal: qualquer roteador, proxy ou pessoa no mesmo Wi-Fi público consegue ler senhas, cookies e dados enviados. No <strong>HTTPS</strong> (porta <code>443</code>), a mesma conversa viaja dentro de um envelope lacrado pelo protocolo <strong>TLS</strong>.</p>
+      <p>O certificado TLS faz duas coisas ao mesmo tempo: <strong>criptografa</strong> o conteúdo no caminho e <strong>comprova a identidade</strong> do servidor (garantindo que <code>banco.com.br</code> é mesmo o servidor oficial). Hoje, navegadores modernos marcam sites só em HTTP como "Não seguro" e bloqueiam vários recursos neles.</p>
+    </div></section>
+
+    <section data-aba="Cliente, servidor, front e back"><div class="txt">
+      <h2>Cliente vs Servidor</h2>
+      <p>Toda a web funciona na lógica de <strong>quem pede</strong> e <strong>quem atende</strong>:</p>
+      <dl class="variacoes">
+        <dt>Cliente (Client)</dt>
+        <dd>É quem inicia o pedido. Pode ser o navegador no seu computador (Chrome, Edge, Firefox), um aplicativo no celular ou até o comando <code>curl</code> rodando no terminal.</dd>
+        <dt>Servidor (Server)</dt>
+        <dd>É o computador (local ou na nuvem) que fica ligado 24 horas escutando numa porta e respondendo aos pedidos. Ele valida login, aplica regras de negócio e conversa com o banco de dados.</dd>
+      </dl>
+
+      <h2>Frontend vs Backend no dia a dia</h2>
+      <p>Em equipes de TI e desenvolvimento, você vai ouvir esses dois nomes o tempo todo. Imagine um restaurante: o <strong>Frontend</strong> é o salão com o cardápio, as mesas e o visual que o cliente vê e toca. O <strong>Backend</strong> é a cozinha e o estoque, onde o pedido é conferido, preparado e salvo.</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>Frontend (lado do cliente)</th>
+            <th>Backend (lado do servidor)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Onde roda</td><td>Dentro do navegador do usuário (Chrome, Edge, Firefox)</td><td>No servidor da empresa ou na nuvem (Linux, Windows Server, containers)</td></tr>
+          <tr><td>Tecnologias comuns</td><td>HTML, CSS, JavaScript, React, Vue</td><td>Node.js, Python, Java, C#, PHP, Go + banco de dados</td></tr>
+          <tr><td>O que faz</td><td>Desenha telas, valida formulários básicos e chama APIs</td><td>Autentica usuários, verifica permissões, calcula regras e grava no banco</td></tr>
+          <tr><td>Sintoma típico de erro</td><td>Botão que não clica, layout quebrado, erro vermelho no Console do F12</td><td>Erro 500 ou 502, lentidão ao salvar, sistema fora do ar para todo mundo</td></tr>
+        </tbody>
+      </table>
+      <p>Uma regra de ouro de segurança: <strong>nunca confie apenas no frontend</strong>. Como o código do frontend roda no computador do usuário, qualquer pessoa pode abrir o F12 e alterar um campo bloqueado na tela. Toda verificação séria de permissão e preço precisa acontecer no backend.</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Se o site tem cadeado HTTPS, significa que ele é 100% confiável e não pode ser golpe?</summary>
+        <p>Não. O cadeado garante apenas que a conexão entre o seu navegador e aquele servidor está criptografada e que o certificado pertence àquele domínio. Golpistas também criam sites falsos com certificado HTTPS gratuito (como <code>banc0-seguro.com</code>). O cadeado protege o caminho, mas você ainda precisa conferir se o domínio é o verdadeiro.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre "a internet caiu" e "o servidor do sistema caiu"?</summary>
+        <p>Se outros sites abrem normalmente e apenas um sistema dá <code>ERR_CONNECTION_TIMED_OUT</code> ou erro 502/503, a sua internet está funcionando perfeitamente: o problema está no servidor daquele sistema (ou na rota/firewall até ele).</p>
+      </details>
+      <details>
+        <summary>Por que às vezes o mesmo sistema funciona no celular (4G) e não abre no Wi-Fi da empresa?</summary>
+        <p>Quase sempre é <a href="#infra-dns">DNS interno</a> desatualizado ou uma regra no <a href="#infra-firewall">firewall / proxy</a> da empresa bloqueando aquele domínio ou porta. Testar no 4G é um dos jeitos mais rápidos de separar problema da rede local de problema no servidor externo.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Antes de abrir chamado no fornecedor dizendo "o sistema não abre", confira a mensagem exata do navegador: ela já aponta qual das 5 etapas quebrou.</p>
+      <ul class="ferramentas">
+        <li><b>ERR_NAME_NOT_RESOLVED</b>: falha no passo 1 (DNS não achou o endereço).</li>
+        <li><b>ERR_CONNECTION_REFUSED / TIMED_OUT</b>: falha no passo 2 (servidor parado ou firewall barrando a porta).</li>
+        <li><b>ERR_CERT_DATE_INVALID</b>: falha no passo 3 (certificado HTTPS vencido ou relógio do PC errado).</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="web-como-funciona"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="web-http-apis" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>HTTP, APIs REST, JSON e códigos de status</h1>
+    <p class="lead">Todo sistema moderno conversa por meio de pedidos HTTP trocando mensagens em JSON. Aprender os quatro verbos principais e os códigos de status transforma mensagens misteriosas como 401, 403 e 502 em pistas claras de diagnóstico.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="HTTP e APIs REST"><div class="txt">
+      <h2>O garçom entre o navegador e o sistema</h2>
+      <p>Uma <strong>API REST</strong> funciona como um garçom padronizado. Em vez de o navegador ou o aplicativo do celular entrar direto na cozinha (o banco de dados), ele faz um pedido HTTP para um endereço específico (chamado de <em>endpoint</em>, como <code>/api/clientes/42</code>) dizendo exatamente qual ação quer realizar.</p>
+      <p>Essa ação é definida pelo <strong>método HTTP</strong> (ou verbo). Quatro métodos resolvem quase tudo o que você vê na prática:</p>
+      <dl class="variacoes">
+        <dt><code>GET</code> (Buscar / Ler)</dt>
+        <dd>Pede uma informação sem alterar nada no servidor. Ex.: <code>GET /api/clientes</code> lista os clientes; abrir uma página no navegador também é um <code>GET</code>.</dd>
+        <dt><code>POST</code> (Criar / Enviar)</dt>
+        <dd>Manda dados novos para o servidor criar um registro ou executar uma ação. Ex.: <code>POST /api/login</code> envia usuário e senha; <code>POST /api/pedidos</code> cria um pedido novo.</dd>
+        <dt><code>PUT</code> ou <code>PATCH</code> (Atualizar)</dt>
+        <dd>Altera um registro que já existe. <code>PUT</code> costuma substituir o cadastro inteiro, enquanto <code>PATCH</code> muda só um campo (como o telefone do cliente).</dd>
+        <dt><code>DELETE</code> (Apagar)</dt>
+        <dd>Remove um registro específico, como <code>DELETE /api/clientes/42</code>.</dd>
+      </dl>
+
+      <h2>Cabeçalhos (Headers): a etiqueta do envelope</h2>
+      <p>Além do endereço e do método, toda requisição e toda resposta carregam <strong>cabeçalhos HTTP</strong>. Eles são como as etiquetas coladas fora do envelope, trazendo metadados importantes:</p>
+      <ul>
+        <li><code>Authorization</code>: carrega o crachá digital da sessão (por exemplo, <code>Bearer eyJhbG...</code>) provando quem está fazendo o pedido.</li>
+        <li><code>Content-Type</code>: avisa qual formato está indo no corpo do pedido, quase sempre <code>application/json</code>.</li>
+        <li><code>Cookie</code>: envia informações salvas pelo navegador para manter o usuário logado.</li>
+        <li><code>User-Agent</code>: identifica qual navegador ou programa fez o pedido.</li>
+      </ul>
+    </div></section>
+
+    <section data-aba="Lendo JSON sem medo"><div class="txt">
+      <h2>JSON é só uma ficha organizada em texto</h2>
+      <p>Quando você abre a aba Network do navegador ou testa uma API, a resposta quase sempre vem em <strong>JSON</strong> (JavaScript Object Notation). Apesar do nome técnico, ler JSON é simples porque ele usa só duas estruturas:</p>
+      <ul>
+        <li><strong>Chaves <code>{ }</code></strong> guardam um objeto com pares de <code>"campo": valor</code>.</li>
+        <li><strong>Colchetes <code>[ ]</code></strong> guardam uma lista de vários itens separados por vírgula.</li>
+      </ul>
+      <pre><code>{
+  "id": 42,
+  "nome": "Oficina Central",
+  "ativo": true,
+  "telefone": null,
+  "perfis": ["suporte", "financeiro"]
+}</code></pre>
+      <p>Repare nos tipos de valor: texto fica entre aspas duplas (<code>"Oficina Central"</code>), números vão soltos (<code>42</code>), verdadeiro/falso vira <code>true</code> ou <code>false</code>, e campo vazio aparece como <code>null</code>. Só isso já permite ler qualquer retorno de API, erro de integração ou arquivo de configuração moderno.</p>
+    </div></section>
+
+    <section data-aba="Códigos de status HTTP"><div class="txt">
+      <h2>Os números que entregam quem errou</h2>
+      <p>Toda resposta HTTP começa com um número de 3 dígitos chamado <strong>código de status</strong>. Você não precisa decorar todos os 60 códigos da especificação: basta entender as 4 famílias principais e os 10 códigos que aparecem toda semana na TI.</p>
+
+      <figure data-il="httpStatusMapa"></figure>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nome</th>
+            <th>O que significa na prática</th>
+            <th>Onde investigar primeiro</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>200</code></td><td>OK</td><td>Pedido atendido com sucesso</td><td>Tudo certo; se a tela quebrou, o bug pode estar no frontend</td></tr>
+          <tr><td><code>201</code></td><td>Created</td><td>Recurso novo criado com sucesso (comum em <code>POST</code>)</td><td>Cadastro salvo corretamente no servidor</td></tr>
+          <tr><td><code>301</code></td><td>Moved Permanently</td><td>O endereço mudou de vez para outra URL (ex.: HTTP para HTTPS)</td><td>Normal em redirecionamentos; se ficar em loop, revisar proxy/nginx</td></tr>
+          <tr><td><code>400</code></td><td>Bad Request</td><td>O pedido chegou malformado ou faltando campo obrigatório</td><td>Conferir o JSON ou formulário enviado pelo cliente</td></tr>
+          <tr><td><code>401</code></td><td>Unauthorized</td><td>Falta autenticação ou o token/login expirou</td><td>Fazer login novamente ou checar o cabeçalho <code>Authorization</code></td></tr>
+          <tr><td><code>403</code></td><td>Forbidden</td><td>O servidor sabe quem você é, mas seu perfil não tem permissão</td><td>Revisar grupo/permissão do usuário no sistema ou firewall/WAF</td></tr>
+          <tr><td><code>404</code></td><td>Not Found</td><td>A página ou rota pedida não existe naquele servidor</td><td>Conferir erro de digitação na URL ou se o endpoint mudou de nome</td></tr>
+          <tr><td><code>500</code></td><td>Internal Server Error</td><td>O código do servidor quebrou ao tentar responder</td><td>Abrir os logs da aplicação no backend e checar o banco de dados</td></tr>
+          <tr><td><code>502</code></td><td>Bad Gateway</td><td>O proxy/nginx respondeu, mas o serviço atrás dele está fora do ar</td><td>Verificar se o serviço backend (Node, Python, PHP, Docker) caiu</td></tr>
+          <tr><td><code>503</code></td><td>Service Unavailable</td><td>Servidor sobrecarregado ou em manutenção temporária</td><td>Checar CPU, memória, limite de conexões ou janela de manutenção</td></tr>
+        </tbody>
+      </table>
+      <p>Macete rápido para nunca confundir: <strong>4xx</strong> costuma ser problema no pedido, na URL ou na permissão de quem chamou; <strong>5xx</strong> é problema do lado do servidor ou da infraestrutura.</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Qual é a diferença exata entre 401 e 403?</summary>
+        <p>Pense na portaria de um prédio. <strong>401 (Unauthorized)</strong> é o porteiro dizendo: "Cadê o seu crachá? Não sei quem você é" (sessão expirada ou sem login). <strong>403 (Forbidden)</strong> é o porteiro olhando seu crachá válido e dizendo: "Sei quem você é, mas o seu crachá não entra na sala do Financeiro" (sem permissão).</p>
+      </details>
+      <details>
+        <summary>Por que um erro 502 Bad Gateway aparece no nginx mesmo com o servidor Linux ligado?</summary>
+        <p>Porque o nginx (proxy reverso) está vivo e atendendo a porta 443, mas quando ele repassa o pedido para a aplicação atrás dele (por exemplo, na porta interna <code>3000</code> ou <code>8000</code>), a aplicação está parada ou travada. O nginx devolve <code>502</code> para avisar que o serviço de trás não respondeu.</p>
+      </details>
+      <details>
+        <summary>Posso testar uma API direto pelo terminal sem abrir o navegador?</summary>
+        <p>Sim. O comando <code>curl -I https://site.com</code> mostra apenas os cabeçalhos e o código de status HTTP. Já <code>curl https://api.exemplo.com/status</code> exibe o corpo JSON devolvido pelo servidor, ótimo para testar servidores Linux via SSH.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="web-http-apis"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="web-sql" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Bancos de dados e SQL na prática</h1>
+    <p class="lead">Por trás de quase todo sistema corporativo, ERP, GLPI ou loja virtual existe um banco de dados guardando clientes, chamados e notas fiscais. Entender tabelas, chaves e os comandos essenciais de SQL evita desastres e ajuda você a consultar dados com segurança.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Relacional vs NoSQL"><div class="txt">
+      <h2>Dois jeitos de guardar informações</h2>
+      <p>Na prática de TI você vai encontrar dois grandes grupos de bancos de dados. Nenhum substitui totalmente o outro: cada um resolve um cenário melhor.</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>Banco Relacional (SQL)</th>
+            <th>Banco NoSQL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Como organiza os dados</td><td>Tabelas com linhas e colunas fixas, ligadas por chaves</td><td>Documentos JSON flexíveis, chave-valor ou grafos</td></tr>
+          <tr><td>Exemplos famosos</td><td>PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite</td><td>MongoDB, Redis, DynamoDB, Cassandra</td></tr>
+          <tr><td>Ponto forte</td><td>Consistência rígida, relatórios complexos e relações claras entre dados</td><td>Flexibilidade de estrutura, cache ultrarrápido e escala horizontal</td></tr>
+          <tr><td>Onde costuma aparecer</td><td>ERPs, sistemas financeiros, GLPI, cadastros e maioria dos sistemas web</td><td>Cache de sessão (Redis), logs em alto volume, catálogos flexíveis</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Anatomia de uma tabela relacional</h2>
+      <p>Imagine um fichário super organizado, parecido com abas de uma planilha do Excel, só que com regras rígidas para não virar bagunça:</p>
+      <dl class="variacoes">
+        <dt>Tabela</dt>
+        <dd>Guarda um tipo de coisa: uma tabela <code>clientes</code>, outra <code>pedidos</code>, outra <code>chamados</code>.</dd>
+        <dt>Linha (registro) e Coluna (campo)</dt>
+        <dd>Cada linha é um item real (por exemplo, a cliente Ana). Cada coluna é um dado daquele item (<code>id</code>, <code>nome</code>, <code>email</code>, <code>ativo</code>).</dd>
+        <dt>Chave Primária (PK - Primary Key)</dt>
+        <dd>É o CPF único da linha dentro da tabela, quase sempre a coluna <code>id</code>. Nunca pode se repetir nem ficar vazia.</dd>
+        <dt>Chave Estrangeira (FK - Foreign Key)</dt>
+        <dd>É uma coluna numa tabela que aponta para a chave primária de outra. Na tabela <code>pedidos</code>, a coluna <code>cliente_id</code> guarda o <code>id</code> de quem comprou, evitando repetir nome e endereço do cliente em todo pedido.</dd>
+      </dl>
+
+      <figure data-il="sqlTabelasJoin"></figure>
+    </div></section>
+
+    <section data-aba="Comandos SQL essenciais"><div class="txt">
+      <h2>Consultar dados com SELECT, WHERE e ORDER BY</h2>
+      <p><strong>SQL</strong> (Structured Query Language) é a linguagem usada para conversar com bancos relacionais. Mesmo que você não seja desenvolvedor, saber ler e montar consultas simples já resolve relatórios, conferências e investigações de chamados:</p>
+      <pre><code>-- Busca nome e email apenas dos clientes ativos, em ordem alfabética
+SELECT nome, email
+FROM clientes
+WHERE ativo = 1
+ORDER BY nome ASC
+LIMIT 20;</code></pre>
+      <ul>
+        <li><code>SELECT</code> escolhe quais colunas você quer ver (evite <code>SELECT *</code> em tabelas gigantes de produção sem limite).</li>
+        <li><code>FROM</code> diz em qual tabela procurar.</li>
+        <li><code>WHERE</code> filtra só as linhas que interessam.</li>
+        <li><code>ORDER BY</code> ordena o resultado (<code>ASC</code> crescente, <code>DESC</code> decrescente).</li>
+        <li><code>LIMIT</code> trava quantas linhas voltar (no SQL Server, usa-se <code>SELECT TOP 20</code>).</li>
+      </ul>
+
+      <h2>Juntando duas tabelas com JOIN</h2>
+      <p>Como o pedido guarda só o <code>cliente_id</code>, usamos <code>JOIN</code> para cruzar as duas tabelas e mostrar o nome do cliente ao lado do valor do pedido:</p>
+      <pre><code>SELECT c.nome, p.id AS pedido_id, p.valor
+FROM pedidos p
+JOIN clientes c ON c.id = p.cliente_id
+WHERE p.valor > 500
+ORDER BY p.valor DESC;</code></pre>
+      <p>Repare nos apelidos curtos <code>p</code> (para <code>pedidos</code>) e <code>c</code> (para <code>clientes</code>). A parte <code>ON c.id = p.cliente_id</code> explica ao banco qual chave liga uma tabela na outra.</p>
+
+      <div class="seguranca"><strong>O clássico desastre do UPDATE e DELETE sem WHERE</strong>Rodar <code>DELETE FROM clientes;</code> ou <code>UPDATE usuarios SET ativo = 0;</code> sem a cláusula <code>WHERE</code> altera ou apaga <strong>todas as linhas da tabela inteira</strong> em milissegundos, sem pedir confirmação. Em produção, siga dois hábitos que salvam empregos: 1) rode primeiro um <code>SELECT</code> com exatamente o mesmo <code>WHERE</code> para conferir quantas linhas serão afetadas; 2) tenha sempre um <a href="#sys-3">backup</a> recente e testado antes de mexer direto no banco.</div>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Por que não guardar tudo numa única tabela gigante em vez de usar PK, FK e JOIN?</summary>
+        <p>Se você repetir o nome, CNPJ e endereço do cliente em cada um dos 500 pedidos dele, na hora em que o cliente mudar de endereço você teria que atualizar 500 linhas e correria risco de deixar dados diferentes espalhados. Separando em tabelas ligadas por PK e FK, você altera o endereço num único lugar.</p>
+      </details>
+      <details>
+        <summary>Quais ferramentas as equipes usam para abrir e consultar bancos no dia a dia?</summary>
+        <p>Para consultar visualmente vários bancos (PostgreSQL, MySQL, SQL Server, SQLite), o <strong>DBeaver</strong> gratuito é o canivete suíço mais popular. Em ambientes Microsoft também é muito comum o <strong>SSMS</strong> (SQL Server Management Studio), e em servidores Linux o acesso rápido pelo terminal com <code>psql</code> ou <code>mysql</code>.</p>
+      </details>
+      <details>
+        <summary>O que fazer se o sistema estiver muito lento na hora de abrir um relatório?</summary>
+        <p>Muitas vezes o culpado é uma consulta SQL pesada lendo milhões de linhas sem <strong>índice</strong> na coluna usada no <code>WHERE</code> ou no <code>JOIN</code>. Um índice no banco funciona como o índice remissivo de um livro: em vez de folhear página por página, o banco vai direto na linha certa.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="web-sql"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="web-devtools" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Investigando problemas no navegador (DevTools)</h1>
+    <p class="lead">O botão F12 do navegador não é exclusivo de programadores. Para quem trabalha com suporte, redes ou sistemas, o DevTools é o raio-X que mostra em segundos se um sistema quebrou no PC do usuário, na permissão ou no servidor.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Aba Network (Rede)"><div class="txt">
+      <h2>Enxergando cada pedido que o site faz</h2>
+      <p>Quando um usuário diz "eu clico em Salvar e não acontece nada", aperte <strong>F12</strong> (ou clique com o botão direito e escolha <em>Inspecionar</em>), vá na aba <strong>Network (Rede)</strong> e clique no botão de novo. Tudo o que o navegador pede ao servidor aparece listado em tempo real.</p>
+      <p>Dica prática: marque o filtro <strong>Fetch/XHR</strong> para esconder imagens e fontes e ver apenas as chamadas para a API do sistema. Olhe para quatro colunas principais:</p>
+      <ul>
+        <li><strong>Name:</strong> qual rota foi chamada (ex.: <code>/api/pedidos</code>).</li>
+        <li><strong>Status:</strong> o código HTTP devolvido. Linhas vermelhas com <code>401</code>, <code>403</code>, <code>404</code>, <code>500</code> ou <code>502</code> entregam na hora o que aconteceu.</li>
+        <li><strong>Time:</strong> quanto tempo o servidor demorou para responder. Se uma chamada levou <code>12.4 s</code>, o gargalo está naquela rota ou no banco de dados.</li>
+        <li><strong>Payload e Response:</strong> clicando na linha vermelha, a aba <em>Payload</em> mostra o que o navegador enviou e a aba <em>Response</em> mostra a mensagem exata de erro devolvida pelo servidor.</li>
+      </ul>
+
+      <figure data-il="devtoolsNetwork"></figure>
+
+      <p>Se você precisar enviar evidência para a equipe de desenvolvimento ou para o suporte do fornecedor, um print da aba Network mostrando a URL, o código de status e o texto da aba <em>Response</em> vale mais do que dez parágrafos descrevendo o problema.</p>
+    </div></section>
+
+    <section data-aba="Console e CORS"><div class="txt">
+      <h2>Lendo erros na aba Console</h2>
+      <p>A aba <strong>Console</strong> é o diário de bordo do navegador. Quando um botão trava ou a tela fica branca, quase sempre aparece uma linha vermelha ali explicando o motivo. Dois erros são figurinhas carimbadas:</p>
+      <dl class="variacoes">
+        <dt>Erros de JavaScript (ex.: <code>TypeError: Cannot read properties of undefined</code>)</dt>
+        <dd>Significa que o código do frontend tentou usar um dado que não veio como esperado (ou quebrou após uma atualização). Copie a mensagem vermelha e encaminhe para o time do sistema.</dd>
+        <dt>Erro de CORS (<code>blocked by CORS policy</code>)</dt>
+        <dd><strong>CORS</strong> (Cross-Origin Resource Sharing) é uma trava de segurança do navegador. Ele impede que um site num endereço (ex.: <code>https://app.empresa.com</code>) leia respostas de uma API em outro endereço (ex.: <code>https://api.empresa.com</code>) sem que a API autorize explicitamente isso no cabeçalho <code>Access-Control-Allow-Origin</code>.</dd>
+      </dl>
+      <p>A pegadinha do CORS: muita gente vê o erro no navegador e acha que a internet ou o PC está bloqueando, mas quem precisa liberar a origem permitida é o <strong>servidor da API (backend)</strong>, não o navegador do usuário.</p>
+    </div></section>
+
+    <section data-aba="Application, Cache e Cookies"><div class="txt">
+      <h2>Quando o problema é só num computador</h2>
+      <p>Você já viu um sistema abrir perfeitamente para todo o escritório, menos para uma pessoa? Antes de reinstalar navegador ou formatar o PC, teste abrir o sistema numa <strong>Janela Anônima (Ctrl + Shift + N)</strong>. A janela anônima ignora cache antigo, cookies velhos e extensões.</p>
+      <p>Se funcionou na aba anônima, o defeito está nos dados guardados dentro do navegador daquela máquina. Na aba <strong>Application (Aplicativo)</strong> do DevTools você encontra exatamente o que limpar sem apagar o histórico inteiro do usuário:</p>
+      <ul>
+        <li><strong>Cookies:</strong> guardam a sessão de login. Um cookie corrompido ou de uma versão antiga pode deixar o sistema preso em loop de login.</li>
+        <li><strong>LocalStorage / SessionStorage:</strong> guardam preferências, tokens e rascunhos do sistema web.</li>
+        <li><strong>Clear site data (Limpar dados do site):</strong> dentro da opção <em>Storage</em>, apaga cache, cookies e storage <strong>apenas daquele site</strong>, preservando todas as outras senhas e abas do usuário.</li>
+      </ul>
+      <p>E na aba Network existe também a caixinha <strong>Disable cache</strong>: enquanto o F12 estiver aberto, ela força o navegador a baixar tudo novo do servidor, ótimo para conferir se uma correção já entrou no ar (ou use <strong>Ctrl + Shift + R</strong> para recarregar ignorando o cache).</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Abri a aba Network, mas ela está vazia. O que faltou?</summary>
+        <p>O DevTools só começa a gravar as requisições depois que você abre o F12. Recarregue a página (F5) ou clique novamente no botão que dá erro com a aba Network já aberta. Se a página redireciona rápido e apaga a lista, marque a opção <strong>Preserve log</strong> no topo da aba Network.</p>
+      </details>
+      <details>
+        <summary>Se eu alterar um texto ou valor no DevTools, eu mudo o site de verdade para todo mundo?</summary>
+        <p>Não. Tudo o que você edita na aba Elements ou no Console muda apenas a cópia temporária na memória do seu navegador. Assim que apertar F5, o site volta exatamente como veio do servidor.</p>
+      </details>
+      <details>
+        <summary>Por que a extensão de bloqueio de anúncios às vezes quebra sistemas internos?</summary>
+        <p>Extensões podem bloquear scripts ou cookies necessários para o sistema funcionar. Na aba Network, requisições bloqueadas por extensão aparecem com status <code>(blocked:other)</code> ou <code>ERR_BLOCKED_BY_CLIENT</code>. Testar na aba anônima confirma isso em segundos.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Em suporte técnico, combinar <strong>Aba Anônima + F12 (Network e Console)</strong> resolve metade dos chamados de "sistema web com erro" em menos de dois minutos.</p>
+      <ul class="ferramentas">
+        <li><b>Ctrl + Shift + N</b>: abre aba anônima para isolar cache, cookies e extensões.</li>
+        <li><b>Ctrl + Shift + R</b>: força recarregamento ignorando o cache antigo do site.</li>
+        <li><b>F12 -> Network -> Fetch/XHR</b>: mostra o status HTTP exato e a resposta da API.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="web-devtools"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="web-junta" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Juntando tudo: sistema fora do ar</h1>
+    <p class="lead">Diagnostique oito incidentes reais de sistemas web, APIs, bancos de dados e navegador usando as pistas certas.</p>
+    <div data-desafio="web"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>

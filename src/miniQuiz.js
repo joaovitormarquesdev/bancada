@@ -1296,6 +1296,110 @@ const QUIZZES = {
       "explicacao": "Pelo cabo ou pela ancoragem USB do celular, o Windows Update ou o site do fabricante entregam o driver do Wi-Fi."
     }
   ],
+  'web-como-funciona': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O sistema interno não abre no navegador. Você conferiu as etapas do Enter até a tela. Clique na etapa que falhou:',
+      tela: 'painel',
+      tituloTela: 'Diagnóstico da conexão · https://erp.empresa.com.br',
+      linhas: [
+        { rotulo: '1. DNS', texto: 'erp.empresa.com.br -> 200.10.20.30 (OK)' },
+        { rotulo: '2. TCP', texto: 'Conexão na porta 443 estabelecida (OK)' },
+        { rotulo: '3. TLS / HTTPS', texto: 'ERR_CERT_DATE_INVALID (certificado expirou ontem)', correto: true },
+        { rotulo: '4. Navegador', texto: 'Bloqueou a página com aviso de conexão não segura' },
+      ],
+      explicacao: 'DNS e porta 443 responderam normal, mas o certificado TLS venceu. Renovar o certificado no servidor (e conferir se a data do PC está certa) resolve o erro.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte o comando para testar no terminal apenas os cabeçalhos e o status HTTP do site:',
+      prompt: '$',
+      sequencia: ['curl', '-I', 'https://erp.empresa.com.br'],
+      extras: ['ping', '-r', 'http://localhost:22'],
+      saida: 'HTTP/2 200\ncontent-type: text/html; charset=utf-8',
+      explicacao: 'curl -I faz um pedido buscando apenas os cabeçalhos HTTP e o código de status, sem baixar a página inteira.',
+    },
+  ],
+  'web-http-apis': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O sistema web caiu para todo o escritório. Você rodou curl -I no servidor. Clique na linha que entrega a causa:',
+      tela: 'terminal',
+      tituloTela: '$ curl -I https://api.empresa.com.br/pedidos',
+      linhas: [
+        { texto: 'HTTP/1.1 502 Bad Gateway', correto: true },
+        { rotulo: 'Server', texto: 'nginx/1.24.0 (Ubuntu)' },
+        { rotulo: 'Content-Type', texto: 'text/html' },
+        { rotulo: 'Connection', texto: 'keep-alive' },
+      ],
+      explicacao: '502 Bad Gateway mostra que o nginx está no ar, mas a aplicação backend atrás dele caiu ou travou. O próximo passo é checar o serviço da aplicação no servidor.',
+    },
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Uma analista já está logada no sistema, mas não consegue abrir a tela de relatórios. Clique na resposta que explica o bloqueio:',
+      tela: 'painel',
+      tituloTela: 'Resposta da API · GET /api/relatorios/faturamento',
+      linhas: [
+        { rotulo: 'Authorization', texto: 'Bearer token_valido_ana (sessão ativa)' },
+        { rotulo: 'Status HTTP', texto: '403 Forbidden', correto: true },
+        { rotulo: 'Content-Type', texto: 'application/json' },
+        { rotulo: 'Body', texto: '{"erro": "Perfil sem acesso ao módulo financeiro"}' },
+      ],
+      explicacao: '403 Forbidden significa que o servidor reconheceu o login, mas o perfil da usuária não tem permissão para aquela rota. Não adianta limpar cache nem relogar: precisa ajustar o perfil de acesso.',
+    },
+  ],
+  'web-sql': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Um técnico preparou quatro comandos SQL para rodar em produção. Clique na linha perigosa que apagaria a tabela inteira:',
+      tela: 'terminal',
+      tituloTela: 'Script SQL · banco producao_erp',
+      linhas: [
+        { texto: 'SELECT id, nome FROM clientes WHERE ativo = 0 LIMIT 10;' },
+        { texto: 'UPDATE clientes SET ativo = 0 WHERE id = 842;' },
+        { texto: 'DELETE FROM pedidos;', correto: true },
+        { texto: 'SELECT COUNT(*) FROM pedidos WHERE status = \'cancelado\';' },
+      ],
+      explicacao: 'DELETE FROM pedidos; sem cláusula WHERE apaga todas as linhas da tabela inteira de uma vez. Sempre filtre com WHERE e teste antes com um SELECT.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte a consulta SQL para listar nome e email apenas dos clientes ativos:',
+      prompt: 'sql>',
+      sequencia: ['SELECT nome, email', 'FROM clientes', 'WHERE ativo = 1;'],
+      extras: ['DELETE', 'DROP TABLE', 'ORDER BY'],
+      saida: 'nome         | email\nAna Silva    | ana@empresa.com\nCarlos Lima  | carlos@empresa.com',
+      explicacao: 'SELECT escolhe as colunas, FROM indica a tabela e WHERE filtra apenas os registros desejados.',
+    },
+  ],
+  'web-devtools': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'A tela de cadastro abriu em branco. Você abriu o F12 na aba Console. Clique na linha que mostra o bloqueio real:',
+      tela: 'terminal',
+      tituloTela: 'DevTools · Console',
+      linhas: [
+        { texto: '[Info] App carregado em 180 ms' },
+        { texto: 'Access to fetch at \'https://api.empresa.com/clientes\' blocked by CORS policy', correto: true },
+        { texto: '[Info] Versão do frontend: 2.4.1' },
+        { texto: 'DevTools conectado ao navegador' },
+      ],
+      explicacao: 'O erro de CORS indica que a API (backend) não autorizou o domínio do frontend no cabeçalho Access-Control-Allow-Origin. O ajuste é no servidor da API, não no PC do usuário.',
+    },
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O usuário clica em "Gerar Relatório" e a tela fica girando até dar erro. Clique na linha da aba Network que aponta o gargalo no servidor:',
+      tela: 'painel',
+      tituloTela: 'DevTools · Network (Filtro: Fetch/XHR)',
+      linhas: [
+        { rotulo: '/api/usuario', texto: 'GET · 200 OK · 85 ms' },
+        { rotulo: '/api/menu', texto: 'GET · 200 OK · 60 ms' },
+        { rotulo: '/api/relatorios/vendas', texto: 'GET · 500 Internal Server Error · 6.4 s', correto: true },
+        { rotulo: '/api/notificacoes', texto: 'GET · 200 OK · 92 ms' },
+      ],
+      explicacao: 'A chamada /api/relatorios/vendas demorou 6,4 s e voltou 500. Isso prova que o problema está no processamento dessa rota no backend ou na consulta SQL, e não no navegador.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

@@ -1703,6 +1703,186 @@ export const FIG = {
       o += r(328, 226, 238, 22, '#f8f4ea', 4, 1) + t(447, 241, 'Jogos · Vídeo chamada · Streaming · DNS', 'mini', 'middle');
       return svg(600, 276, o);
     } },
+  webFluxo: { legenda: 'Do Enter até a tela: DNS descobre o IP, TCP e TLS abrem o túnel HTTPS com cadeado, o servidor processa o pedido no backend/banco e devolve HTML, CSS, JS ou JSON para o navegador desenhar.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'DO ENTER NO NAVEGADOR ATÉ A PÁGINA NA TELA (5 ETAPAS)', 'b2', 'middle');
+      const etapas = [
+        { x: 24, n: '1', cor: IND, fundo: '#eef2ff', tit: 'Navegador', l1: 'Usuário digita', l2: 'erp.empresa.com', erro: 'URL errada' },
+        { x: 188, n: '2', cor: TEAL, fundo: '#ecfdf5', tit: 'DNS', l1: 'Traduz nome', l2: 'em IP 200.10.2.5', erro: 'NAME_NOT_RESOLVED' },
+        { x: 352, n: '3', cor: AMB, fundo: '#fffbeb', tit: 'TCP + TLS', l1: 'Porta 443 +', l2: 'Cadeado HTTPS', erro: 'TIMED_OUT / CERT' },
+        { x: 516, n: '4', cor: IND, fundo: '#eef2ff', tit: 'Servidor', l1: 'Backend + API', l2: 'Consulta banco', erro: 'Erro 500 / 502' },
+        { x: 680, n: '5', cor: TEAL, fundo: '#ecfdf5', tit: 'Renderização', l1: 'HTML, CSS, JS', l2: 'e JSON na tela', erro: 'Erro no Console' },
+      ];
+      etapas.forEach((e, i) => {
+        o += sombra(e.x, 50, 146, 152, 8);
+        o += `<rect x="${e.x}" y="50" width="146" height="152" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+        o += `<rect x="${e.x}" y="50" width="146" height="32" rx="8" fill="${e.cor}" stroke="${BORDA}" stroke-width="1.6"/>`;
+        o += `<rect x="${e.x + 1}" y="72" width="144" height="10" fill="${e.cor}"/>`;
+        o += `<circle cx="${e.x + 20}" cy="66" r="10" fill="#ffffff"/>`;
+        o += `<text x="${e.x + 20}" y="70" class="mini" text-anchor="middle" fill="${BORDA}">${e.n}</text>`;
+        o += t(e.x + 38, 70, e.tit, 'b2 claro');
+        o += `<rect x="${e.x + 10}" y="94" width="126" height="46" rx="5" fill="${e.fundo}" stroke="${e.cor}" stroke-width="1"/>`;
+        o += t(e.x + 73, 113, e.l1, 'mini', 'middle');
+        o += t(e.x + 73, 130, e.l2, 'mini', 'middle');
+        o += `<rect x="${e.x + 10}" y="152" width="126" height="38" rx="5" fill="#fef2f2" stroke="${RED}" stroke-width="1"/>`;
+        o += t(e.x + 73, 168, 'Se falhar aqui:', 'mini', 'middle');
+        o += t(e.x + 73, 183, e.erro, 'mini', 'middle');
+        if (i < etapas.length - 1) {
+          const sx = e.x + 148;
+          o += l(sx, 124, sx + 14, 124, BORDA, 2.2) + p(`M${sx + 9} 119 L${sx + 16} 124 L${sx + 9} 129`, 'none', BORDA, 2.2);
+        }
+      });
+      // Faixas inferiores: Frontend vs Backend
+      o += `<rect x="24" y="222" width="396" height="74" rx="8" fill="#eef2ff" stroke="${IND}" stroke-width="1.6"/>`;
+      o += t(40, 245, 'LADO DO CLIENTE (FRONTEND)', 'b2');
+      o += t(40, 265, 'Roda no navegador do usuário (Chrome, Edge, celular).', 'mini');
+      o += t(40, 282, 'Desenha telas, envia pedidos HTTP e mostra resultados.', 'mini');
+
+      o += `<rect x="440" y="222" width="396" height="74" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.6"/>`;
+      o += t(456, 245, 'LADO DO SERVIDOR (BACKEND + BANCO)', 'b2');
+      o += t(456, 265, 'Roda no servidor ou nuvem. Valida login e permissões.', 'mini');
+      o += t(456, 282, 'Processa regras de negócio, consulta SQL e devolve JSON.', 'mini');
+      return svg(860, 320, o);
+    } },
+  httpStatusMapa: { legenda: 'Os códigos de status HTTP dividem o diagnóstico em 4 famílias: 2xx (sucesso), 3xx (redirecionamento), 4xx (erro no pedido, URL ou permissão) e 5xx (falha no servidor ou serviço de trás).',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'MAPA RÁPIDO DOS CÓDIGOS DE STATUS HTTP', 'b2', 'middle');
+      const cols = [
+        { x: 24, cor: TEAL, fundo: '#ecfdf5', fam: '2xx · Sucesso', sub: 'Pedido atendido', itens: [['200 OK', 'Resposta normal'], ['201 Created', 'Registro criado'], ['204 No Content', 'OK sem corpo']], quem: 'Servidor respondeu bem' },
+        { x: 230, cor: IND, fundo: '#eef2ff', fam: '3xx · Redireciona', sub: 'Mudou de endereço', itens: [['301 Moved', 'Mudança definitiva'], ['302 Found', 'Desvio temporário'], ['304 Not Modified', 'Usa cópia em cache']], quem: 'Navegador segue a rota' },
+        { x: 436, cor: AMB, fundo: '#fffbeb', fam: '4xx · Erro no pedido', sub: 'URL, login ou perfil', itens: [['400 Bad Request', 'JSON/campo inválido'], ['401 Unauthorized', 'Falta login / token'], ['403 Forbidden', 'Sem permissão'], ['404 Not Found', 'Rota não existe']], quem: 'Olhe URL, login e perfil' },
+        { x: 642, cor: RED, fundo: '#fef2f2', fam: '5xx · Erro no servidor', sub: 'Backend ou infra caiu', itens: [['500 Internal', 'Código/SQL quebrou'], ['502 Bad Gateway', 'App atrás do proxy caiu'], ['503 Unavailable', 'Fora ou sobrecarregado']], quem: 'Olhe logs e serviços' },
+      ];
+      cols.forEach((col) => {
+        o += sombra(col.x, 48, 194, 248, 8);
+        o += `<rect x="${col.x}" y="48" width="194" height="248" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+        o += `<rect x="${col.x}" y="48" width="194" height="44" rx="8" fill="${col.cor}" stroke="${BORDA}" stroke-width="1.6"/>`;
+        o += `<rect x="${col.x + 1}" y="80" width="192" height="12" fill="${col.cor}"/>`;
+        o += t(col.x + 97, 68, col.fam, 'b2 claro', 'middle');
+        o += t(col.x + 97, 84, col.sub, 'mini claro', 'middle');
+        col.itens.forEach(([cod, desc], idx) => {
+          const y = 104 + idx * 36;
+          o += `<rect x="${col.x + 10}" y="${y}" width="174" height="30" rx="5" fill="${col.fundo}" stroke="${col.cor}" stroke-width="1"/>`;
+          o += t(col.x + 18, y + 13, cod, 'b2');
+          o += t(col.x + 18, y + 25, desc, 'mini');
+        });
+        o += `<rect x="${col.x + 10}" y="256" width="174" height="28" rx="5" fill="#f8f4ea" stroke="${BORDA}" stroke-width="1"/>`;
+        o += t(col.x + 97, 274, col.quem, 'mini', 'middle');
+      });
+      return svg(860, 320, o);
+    } },
+  sqlTabelasJoin: { legenda: 'Em bancos relacionais, cada tabela guarda um assunto com sua chave primária (PK). A chave estrangeira (FK) liga um pedido ao cliente certo para o JOIN cruzar os dados sem duplicar cadastros.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'TABELAS RELACIONAIS: CHAVE PRIMÁRIA (PK), ESTRANGEIRA (FK) E JOIN', 'b2', 'middle');
+
+      // Tabela clientes (esquerda)
+      o += sombra(28, 48, 340, 146, 8);
+      o += `<rect x="28" y="48" width="340" height="146" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="28" y="48" width="340" height="30" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="29" y="68" width="338" height="10" fill="${IND}"/>`;
+      o += t(44, 68, 'Tabela: clientes', 'b2 claro');
+      o += `<rect x="38" y="86" width="320" height="24" rx="4" fill="#eef2ff"/>`;
+      o += t(50, 102, 'id (PK)', 'b2') + t(130, 102, 'nome', 'b2') + t(246, 102, 'ativo', 'b2');
+      o += `<rect x="38" y="114" width="320" height="22" rx="3" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(50, 129, '10', 'b2') + t(130, 129, 'Ana Silva', 'mini') + t(246, 129, '1 (sim)', 'mini');
+      o += t(50, 155, '11', 'b2') + t(130, 155, 'Carlos Lima', 'mini') + t(246, 155, '1 (sim)', 'mini');
+      o += t(50, 179, '12', 'b2') + t(130, 179, 'Loja Sul', 'mini') + t(246, 179, '0 (não)', 'mini');
+
+      // Tabela pedidos (direita)
+      o += sombra(492, 48, 340, 146, 8);
+      o += `<rect x="492" y="48" width="340" height="146" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="492" y="48" width="340" height="30" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="493" y="68" width="338" height="10" fill="${TEAL}"/>`;
+      o += t(508, 68, 'Tabela: pedidos', 'b2 claro');
+      o += `<rect x="502" y="86" width="320" height="24" rx="4" fill="#ecfdf5"/>`;
+      o += t(514, 102, 'id (PK)', 'b2') + t(590, 102, 'cliente_id (FK)', 'b2') + t(728, 102, 'valor', 'b2');
+      o += `<rect x="502" y="114" width="320" height="22" rx="3" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(514, 129, '501', 'b2') + t(614, 129, '10', 'b2') + t(728, 129, 'R$ 890,00', 'mini');
+      o += t(514, 155, '502', 'b2') + t(614, 155, '11', 'b2') + t(728, 155, 'R$ 240,00', 'mini');
+      o += `<rect x="502" y="164" width="320" height="22" rx="3" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(514, 179, '503', 'b2') + t(614, 179, '10', 'b2') + t(728, 179, 'R$ 610,00', 'mini');
+
+      // Conexão PK -> FK (JOIN)
+      o += p('M368 125 C418 125, 442 125, 490 125', 'none', AMB, 2.6);
+      o += p('M482 119 L492 125 L482 131', 'none', AMB, 2.4);
+      o += p('M368 125 C425 125, 435 175, 490 175', 'none', AMB, 2.2);
+      o += p('M482 169 L492 175 L482 181', 'none', AMB, 2.2);
+      o += `<rect x="388" y="88" width="84" height="24" rx="12" fill="${AMB}" stroke="${BORDA}" stroke-width="1.2"/>`;
+      o += t(430, 104, 'JOIN ON', 'mini claro', 'middle');
+
+      // Resultado combinado embaixo
+      o += `<rect x="28" y="212" width="804" height="86" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="28" y="212" width="804" height="28" rx="8" fill="#1e1b2e"/>`;
+      o += `<rect x="29" y="230" width="802" height="10" fill="#1e1b2e"/>`;
+      o += t(44, 231, 'SELECT c.nome, p.id AS pedido, p.valor FROM pedidos p JOIN clientes c ON c.id = p.cliente_id WHERE c.id = 10;', 'mini claro');
+      o += `<rect x="44" y="248" width="366" height="38" rx="5" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1"/>`;
+      o += t(58, 265, 'Ana Silva  |  pedido 501  |  R$ 890,00', 'mini');
+      o += t(58, 280, 'Ana Silva  |  pedido 503  |  R$ 610,00', 'mini');
+      o += `<rect x="428" y="248" width="388" height="38" rx="5" fill="#eef2ff" stroke="${IND}" stroke-width="1"/>`;
+      o += t(442, 265, 'Sem repetir o cadastro da Ana em cada pedido:', 'b2');
+      o += t(442, 280, 'O banco cruza clientes.id = pedidos.cliente_id na hora.', 'mini');
+      return svg(860, 320, o);
+    } },
+  devtoolsNetwork: { legenda: 'Na aba Network (F12), cada chamada do site aparece com o código HTTP, o tempo de resposta e o corpo da resposta, permitindo separar erro de permissão, rota errada e falha no servidor.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += sombra(20, 20, 820, 278, 8);
+      o += `<rect x="20" y="20" width="820" height="278" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      // Topo do DevTools
+      o += `<rect x="20" y="20" width="820" height="34" rx="8" fill="#1e1b2e"/>`;
+      o += `<rect x="21" y="44" width="818" height="10" fill="#1e1b2e"/>`;
+      o += c(38, 37, 5, '#ef4444', 0) + c(54, 37, 5, '#f59e0b', 0) + c(70, 37, 5, '#22c55e', 0);
+      o += t(96, 41, 'Elements', 'mini claro') + t(164, 41, 'Console', 'mini claro');
+      o += `<rect x="220" y="25" width="76" height="29" rx="4" fill="#ffffff"/>`;
+      o += t(258, 43, 'Network', 'b2', 'middle');
+      o += t(312, 41, 'Application', 'mini claro');
+      o += `<rect x="690" y="28" width="136" height="18" rx="4" fill="${IND}"/>`;
+      o += t(758, 40, 'Filtro: Fetch/XHR', 'mini claro', 'middle');
+
+      // Cabeçalho da tabela esquerda
+      o += `<rect x="30" y="64" width="494" height="24" rx="4" fill="#f3f0e6"/>`;
+      o += t(42, 80, 'Name (rota)', 'b2') + t(258, 80, 'Method', 'b2') + t(332, 80, 'Status', 'b2') + t(434, 80, 'Time', 'b2');
+
+      const linhas = [
+        { rota: '/api/login', met: 'POST', st: '200 OK', tm: '140 ms', cor: TEAL, bg: '#ecfdf5', sel: false },
+        { rota: '/api/pedidos', met: 'GET', st: '500 Error', tm: '4.2 s', cor: RED, bg: '#fef2f2', sel: true },
+        { rota: '/api/admin/users', met: 'GET', st: '403 Forbidden', tm: '65 ms', cor: AMB, bg: '#fffbeb', sel: false },
+        { rota: '/api/cliente/999', met: 'GET', st: '404 Not Found', tm: '52 ms', cor: AMB, bg: '#fffbeb', sel: false },
+      ];
+      linhas.forEach((ln, i) => {
+        const y = 96 + i * 44;
+        o += `<rect x="30" y="${y}" width="494" height="36" rx="5" fill="${ln.sel ? '#fee2e2' : '#ffffff'}" stroke="${ln.sel ? RED : '#d9d4c7'}" stroke-width="${ln.sel ? 1.8 : 1.1}"/>`;
+        o += t(42, y + 22, ln.rota, 'b2');
+        o += t(258, y + 22, ln.met, 'mini');
+        o += `<rect x="326" y="${y + 8}" width="94" height="20" rx="4" fill="${ln.bg}" stroke="${ln.cor}" stroke-width="1"/>`;
+        o += t(373, y + 22, ln.st, 'mini', 'middle');
+        o += t(434, y + 22, ln.tm, 'mini');
+      });
+
+      // Painel lateral de detalhes (direita)
+      o += `<rect x="538" y="64" width="290" height="222" rx="6" fill="#fcfaf5" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="538" y="64" width="290" height="26" rx="6" fill="#eef2ff"/>`;
+      o += t(550, 81, 'Headers', 'mini') + t(610, 81, 'Payload', 'mini') + t(674, 81, 'Response (ativa)', 'b2');
+      o += t(550, 110, 'Rota selecionada: GET /api/pedidos', 'b2');
+      o += t(550, 128, 'Status: 500 Internal Server Error', 'mini');
+      o += `<rect x="548" y="140" width="270" height="78" rx="5" fill="#1e1b2e"/>`;
+      o += t(558, 158, '{', 'mini claro');
+      o += t(568, 174, '"erro": "Falha ao conectar', 'mini claro');
+      o += t(578, 189, 'no banco PostgreSQL",', 'mini claro');
+      o += t(568, 205, '"codigo": "DB_TIMEOUT"', 'mini claro');
+      o += t(558, 216, '}', 'mini claro');
+      o += `<rect x="548" y="228" width="270" height="48" rx="5" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1"/>`;
+      o += t(558, 247, 'Diagnóstico imediato:', 'b2');
+      o += t(558, 264, 'Não é o PC do usuário: o backend caiu no SQL.', 'mini');
+      return svg(860, 320, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

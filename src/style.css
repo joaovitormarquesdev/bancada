@@ -792,3 +792,132 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
     gap: 20px;
   }
 }
+
+/* Exportar / importar progresso sem login */
+.pg-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.pg-sync-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--mutado, #5f5b52);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pg-sync-btn:hover { color: var(--roxo, #5346d6); }
+.pg-sync-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--branco, #fff);
+  border: 1.5px solid var(--tinta, #1e1b2e);
+  border-radius: 10px;
+}
+.pg-sync-desc {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--mutado, #5f5b52);
+}
+.pg-sync-acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pg-sync-input {
+  flex: 1 1 240px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--borda-suave, #cfc8b8);
+  border-radius: 8px;
+  font-family: var(--mono, monospace);
+  font-size: 12.5px;
+  background: #fbf8f1;
+}
+.pg-sync-msg {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--roxo, #5346d6);
+  min-height: 1.2em;
+}
+
+/* Caminho sugerido personalizado pelo perfil */
+.caminho-sug {
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  background: #f5f3ff;
+  border: 1.5px solid var(--tinta, #1e1b2e);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--roxo, #5346d6);
+}
+.caminho-sug .cs-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+.cs-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--amarelo, #f4c44e);
+  border: 1.5px solid var(--tinta, #1e1b2e);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.cs-meta {
+  font-size: 13.5px;
+  color: var(--mutado, #4c4a55);
+}
+.cs-passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+.cs-passos a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  background: var(--branco, #fff);
+  border: 1.5px solid var(--tinta, #1e1b2e);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--tinta, #1e1b2e);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.cs-passos a:hover { background: #fff9e6; }
+.cs-n {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tinta, #1e1b2e);
+  color: #fff;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cs-t { flex: 1; line-height: 1.25; }
+.cs-p {
+  font-family: var(--mono, monospace);
+  font-size: 12px;
+  color: var(--roxo, #5346d6);
+}

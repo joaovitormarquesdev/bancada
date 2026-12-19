@@ -1,6 +1,6 @@
 // Partes interativas das aulas de rede: abas, calculadora de nobreak, simulador de VLAN e planejamento.
 import './redeWidgets.css';
-import { CONSUMO, dimensionarNobreak, autonomiaMin, alcanca, vlanDe, planejarRede } from './calcRede.js';
+import { CONSUMO, dimensionarNobreak, autonomiaMin, alcanca, vlanDe, planejarRede, calcularSubrede } from './calcRede.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -714,4 +714,81 @@ export function montarPlanejar() {
   };
   host.addEventListener('input', calcular);
   calcular();
+}
+
+// ---------- Calculadora visual de Sub-rede / CIDR ("Curral de IPs") ----------
+export function montarCalcSubrede() {
+  document.querySelectorAll('[data-calc-subrede]').forEach(el => {
+    if (el.dataset.csMontado) return;
+    el.dataset.csMontado = '1';
+    const estado = { ip: '192.168.0.27', cidr: 24 };
+    const PRESETS = [
+      ['192.168.0.27', 24, 'Escritório (/24 · 254 PCs)'],
+      ['192.168.0.10', 23, 'Auditório (/23 · 510 PCs)'],
+      ['10.10.20.5', 26, 'Setor pequeno (/26 · 62 PCs)'],
+      ['172.16.1.1', 30, 'Link ponto a ponto (/30 · 2 IPs)'],
+    ];
+    el.className = 'calc-subrede';
+    el.innerHTML = `<div class="cs-cab">
+        <div>
+          <span class="cs-tag">Interativo · Curral de IPs</span>
+          <h3>Calculadora visual de Sub-rede (CIDR)</h3>
+        </div>
+        <div class="cs-presets">${PRESETS.map(([ip, c, rot]) => `<button type="button" class="bt claro peq" data-cs-preset="${ip}/${c}">${rot}</button>`).join('')}</div>
+      </div>
+      <div class="cs-entradas">
+        <label>Endereço IPv4
+          <input type="text" data-cs-ip value="${estado.ip}" inputmode="decimal" spellcheck="false" autocomplete="off">
+        </label>
+        <label>Máscara (CIDR): <strong data-cs-cidr-val>/${estado.cidr}</strong>
+          <input type="range" data-cs-cidr min="16" max="30" step="1" value="${estado.cidr}">
+        </label>
+      </div>
+      <div class="cs-bits" data-cs-bits aria-live="polite"></div>
+      <div class="cs-grade" data-cs-grade aria-live="polite"></div>`;
+
+    const inpIp = el.querySelector('[data-cs-ip]');
+    const inpCidr = el.querySelector('[data-cs-cidr]');
+    const lblCidr = el.querySelector('[data-cs-cidr-val]');
+    const bitsEl = el.querySelector('[data-cs-bits]');
+    const gradeEl = el.querySelector('[data-cs-grade]');
+
+    const render = () => {
+      lblCidr.textContent = '/' + estado.cidr;
+      const r = calcularSubrede(estado.ip, estado.cidr);
+      if (!r) {
+        bitsEl.innerHTML = '';
+        gradeEl.innerHTML = '<p class="cs-erro">Digite um IPv4 válido com 4 números entre 0 e 255 (ex.: <code>192.168.0.27</code>).</p>';
+        return;
+      }
+      const pctRede = Math.round((r.prefixo / 32) * 100);
+      bitsEl.innerHTML = `<div class="cs-barra-cab">
+          <span><strong>${r.prefixo} bits</strong> de rede (nome da rua)</span>
+          <span><strong>${r.bitsHost} bits</strong> de host (casas no curral)</span>
+        </div>
+        <div class="cs-barra" aria-hidden="true">
+          <i class="cs-b-rede" style="width:${pctRede}%"></i>
+          <i class="cs-b-host" style="width:${100 - pctRede}%"></i>
+        </div>`;
+      gradeEl.innerHTML = `<div class="cs-card"><span>Máscara decimal</span><code>${r.mascara}</code></div>
+        <div class="cs-card destaque"><span>Máquinas úteis no curral</span><strong>${r.uteis.toLocaleString('pt-BR')}</strong></div>
+        <div class="cs-card"><span>Endereço de rede (placa)</span><code>${r.rede}/${r.prefixo}</code></div>
+        <div class="cs-card"><span>Broadcast (grito geral)</span><code>${r.broadcast}</code></div>
+        <div class="cs-card largo"><span>Faixa útil (primeiro ao último aparelho)</span><code>${r.primeiroHost} até ${r.ultimoHost}</code></div>`;
+    };
+
+    inpIp.addEventListener('input', () => { estado.ip = inpIp.value; render(); });
+    inpCidr.addEventListener('input', () => { estado.cidr = Number(inpCidr.value); render(); });
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-cs-preset]');
+      if (!b) return;
+      const [ip, c] = b.dataset.csPreset.split('/');
+      estado.ip = ip;
+      estado.cidr = Number(c);
+      inpIp.value = ip;
+      inpCidr.value = String(estado.cidr);
+      render();
+    });
+    render();
+  });
 }

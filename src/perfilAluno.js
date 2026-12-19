@@ -46,6 +46,7 @@ const PERGUNTAS = [
       'Rotina e Chamados',
       'Segurança',
       'Git e GitHub',
+      'Web, HTTP e Bancos de Dados',
     ],
   },
 ];
@@ -85,6 +86,11 @@ const RECOMENDACOES_FOCO = {
     rota: '#trilha-git',
     cta: 'Ir para Git e GitHub na Prática →',
     resumo: 'Domine os 6 comandos essenciais, branches, merge, Pull Requests e .gitignore para versionar scripts e projetos sem medo.',
+  },
+  'Web, HTTP e Bancos de Dados': {
+    rota: '#trilha-web',
+    cta: 'Ir para Web, HTTP e Bancos de Dados →',
+    resumo: 'Entenda como a Web funciona, leia JSON e códigos HTTP (401, 403, 404, 500), consulte bancos com SQL e investigue tudo no DevTools.',
   },
 };
 
@@ -358,6 +364,7 @@ export function montarPerfilAluno(raiz = document) {
       salvarPerfilLocal({ ...dadosFinais, sugestao: sugestaoLimpa });
       enviarPerfilServidor(dadosFinais);
       evento('Perfil', { nivel: dadosFinais.nivel, faculdade: dadosFinais.faculdade, estagio: dadosFinais.estagio, foco: dadosFinais.foco });
+      window.dispatchEvent(new CustomEvent('bancada:perfil-salvo', { detail: dadosFinais }));
 
       salvo = { ...dadosFinais, sugestao: sugestaoLimpa };
       editando = false;

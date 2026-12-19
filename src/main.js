@@ -6,7 +6,7 @@ import { desenharFluxo } from './fluxograma.js';
 import { montarIlustracoes, montarDetalhe, FIG, PECAS } from './ilustra.js';
 import { montarCmd, cmdHTML } from './cmd.js';
 import { DETALHE } from './pecasDetalhe.js';
-import { montarAbas, montarNobreak, montarVlan, montarPlanejar } from './redeUI.js';
+import { montarAbas, montarNobreak, montarVlan, montarPlanejar, montarCalcSubrede } from './redeUI.js';
 import { montarGlossario, montarApoie, carregarIssues } from './apoio.js';
 import { montarGlossarioInline, anotarElemento } from './glossarioInline.js';
 import { montarTerminais } from './terminal.js';
@@ -442,9 +442,56 @@ function desenharLista() {
       <div class="pg-item">
         <div class="pg-topo"><strong>Chamados GLPI resolvidos</strong><span>${resolvidosGlpi} de ${totalGlpi}</span></div>
         <div class="pg-barra" aria-hidden="true"><i style="width:${pctGlpi}%"></i></div>
-        <a class="pg-link" href="#pratica">Ir para Prática →</a>
+        <div class="pg-links">
+          <a class="pg-link" href="#pratica">Ir para Prática →</a>
+          <button type="button" class="pg-sync-btn" data-sync-toggle>Exportar / importar progresso</button>
+        </div>
       </div>
+    </div>
+    <div class="pg-sync-box" data-sync-box hidden>
+      <p class="pg-sync-desc">Sem login: copie seu código para continuar em outro computador, ou cole um código salvo abaixo.</p>
+      <div class="pg-sync-acoes">
+        <button type="button" class="bt claro peq" data-sync-copiar>Copiar meu código</button>
+        <input type="text" class="pg-sync-input" data-sync-input placeholder="Cole o código de progresso aqui..." aria-label="Código de progresso para importar">
+        <button type="button" class="bt peq" data-sync-importar>Importar</button>
+      </div>
+      <p class="pg-sync-msg" data-sync-msg aria-live="polite"></p>
     </div>`;
+  }
+  const caminhoHost = $('#caminho-sugerido-host');
+  if (caminhoHost) {
+    let perfil = null;
+    try { perfil = JSON.parse(localStorage.getItem('bancada-perfil-aluno-v1') || 'null'); } catch { perfil = null; }
+    const ROTAS_PERFIL = {
+      'Hardware e BIOS': ['sistema', 'manutencao', 'notebooks', 'eletronica'],
+      'Redes e Infra': ['rede', 'comandos', 'infra', 'ad'],
+      'Linux e Terminal': ['comandos', 'rede', 'git', 'ad'],
+      'Active Directory': ['rede', 'comandos', 'ad', 'seguranca'],
+      'Rotina e Chamados': ['sistema', 'rotina', 'rede', 'seguranca'],
+      'Segurança': ['rede', 'seguranca', 'comandos', 'web'],
+      'Git e GitHub': ['comandos', 'git', 'web', 'seguranca'],
+      'Web, HTTP e Bancos de Dados': ['rede', 'git', 'web', 'comandos'],
+    };
+    if (perfil && perfil.foco && ROTAS_PERFIL[perfil.foco]) {
+      const ids = perfil.nivel === 'Começando do zero' && !ROTAS_PERFIL[perfil.foco].includes('sistema')
+        ? ['sistema', ...ROTAS_PERFIL[perfil.foco].slice(0, 3)]
+        : ROTAS_PERFIL[perfil.foco];
+      const itens = ids.map(id => TRILHAS.find(t => t.id === id)).filter(Boolean);
+      caminhoHost.hidden = false;
+      caminhoHost.innerHTML = `<div class="caminho-sug">
+        <div class="cs-topo">
+          <span class="cs-badge">Seu caminho sugerido</span>
+          <span class="cs-meta">Baseado no seu foco em <strong>${esc(perfil.foco)}</strong>${perfil.nivel ? ` (${esc(perfil.nivel)})` : ''}</span>
+        </div>
+        <ol class="cs-passos">${itens.map((t, idx) => {
+          const r = resumoTrilha(t);
+          return `<li><a href="#${esc(t.rota)}"><span class="cs-n">${idx + 1}</span><span class="cs-t">${esc(t.titulo)}</span><span class="cs-p">${r.pct}%</span></a></li>`;
+        }).join('')}</ol>
+      </div>`;
+    } else {
+      caminhoHost.hidden = true;
+      caminhoHost.innerHTML = '';
+    }
   }
   const ult = ultimaAula && todasRotas.find(([r]) => r === ultimaAula);
   $$('[data-continuar]').forEach(el => {
@@ -1128,6 +1175,7 @@ montarAbas();
 montarNobreak();
 montarVlan();
 montarPlanejar();
+montarCalcSubrede();
 montarControladora();
 montarNatSim();
 montarDesafios();
@@ -1236,6 +1284,51 @@ for (const art of $$('article.aula')) {
   if (sobra && sobra !== art && !sobra.children.length && !sobra.textContent.trim()) sobra.remove();
   fim.addEventListener('quiz-fim', () => { fim.classList.add('quiz-feito'); const d = $('.fa-dica', fim); if (d) d.textContent = 'Teste feito. Marque a aula como concluída e siga.'; });
 }
+window.addEventListener('bancada:perfil-salvo', () => desenharLista());
+document.addEventListener('click', async e => {
+  const tog = e.target.closest?.('[data-sync-toggle]');
+  if (tog) {
+    const box = $('#progresso-global [data-sync-box]');
+    if (box) box.hidden = !box.hidden;
+    return;
+  }
+  const cop = e.target.closest?.('[data-sync-copiar]');
+  if (cop) {
+    const msg = $('#progresso-global [data-sync-msg]');
+    const inp = $('#progresso-global [data-sync-input]');
+    let pratica = [];
+    try { pratica = JSON.parse(localStorage.getItem('bancada-pratica') || '[]'); } catch { pratica = []; }
+    const payload = { v: 1, l: [...lidas], p: pratica };
+    const code = 'BNC1:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    if (inp) inp.value = code;
+    try { await navigator.clipboard.writeText(code); if (msg) msg.textContent = 'Código copiado! Guarde ou cole em outro computador para restaurar.'; }
+    catch { if (msg) msg.textContent = 'Código gerado no campo ao lado. Selecione e copie.'; }
+    return;
+  }
+  const imp = e.target.closest?.('[data-sync-importar]');
+  if (imp) {
+    const msg = $('#progresso-global [data-sync-msg]');
+    const inp = $('#progresso-global [data-sync-input]');
+    const raw = (inp?.value || '').trim();
+    try {
+      if (!raw.startsWith('BNC1:')) throw new Error('formato');
+      const dados = JSON.parse(decodeURIComponent(escape(atob(raw.slice(5)))));
+      if (!Array.isArray(dados.l)) throw new Error('invalido');
+      dados.l.forEach(r => { if (typeof r === 'string') lidas.add(r); });
+      salvarLidas();
+      if (Array.isArray(dados.p) && dados.p.length) {
+        let atual = [];
+        try { atual = JSON.parse(localStorage.getItem('bancada-pratica') || '[]'); } catch { atual = []; }
+        const merged = [...new Set([...(Array.isArray(atual) ? atual : []), ...dados.p])];
+        try { localStorage.setItem('bancada-pratica', JSON.stringify(merged)); } catch {}
+      }
+      desenharLista();
+      if (msg) msg.textContent = `Progresso importado (${lidas.size} aulas concluídas).`;
+    } catch {
+      if (msg) msg.textContent = 'Código inválido. Confira se copiou a linha completa começando com BNC1:.';
+    }
+  }
+});
 $('#trilhas-filtros')?.addEventListener('click', e => {
   const b = e.target.closest('[data-trilha-filtro]');
   if (!b) return;

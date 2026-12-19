@@ -798,7 +798,7 @@ function renderizarGrafoSvg(estado) {
   const passoX = 126;
   const margemEsq = 58;
   const passoY = 66;
-  const baseY = 48;
+  const baseY = 66;
 
   const largura = Math.max(460, margemEsq * 2 + Math.max(estado.commits.length - 1, 1) * passoX + 46);
   const altura = baseY + (totalLanes - 1) * passoY + 58;

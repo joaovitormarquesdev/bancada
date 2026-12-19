@@ -87,3 +87,31 @@ export function acessoExterno({ regras, porta, dispositivos, cgnat = false }) {
   if (!disp.portas.includes(+regra.interna)) return { chega: false, motivo: 'porta-interna', regra, disp };
   return { chega: true, motivo: 'ok', regra, disp };
 }
+
+// ---------- calculadora visual de sub-rede / CIDR ----------
+export function calcularSubrede(ipStr, cidr) {
+  const m = String(ipStr || '').trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return null;
+  const oct = m.slice(1).map(Number);
+  if (oct.some(n => n < 0 || n > 255)) return null;
+  const prefixo = Math.max(8, Math.min(30, Math.floor(Number(cidr) || 24)));
+  const ipNum = ((oct[0] << 24) | (oct[1] << 16) | (oct[2] << 8) | oct[3]) >>> 0;
+  const maskNum = (prefixo === 0 ? 0 : (0xffffffff << (32 - prefixo))) >>> 0;
+  const redeNum = (ipNum & maskNum) >>> 0;
+  const bcastNum = (redeNum | (~maskNum >>> 0)) >>> 0;
+  const paraIp = n => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+  const total = Math.pow(2, 32 - prefixo);
+  const uteis = Math.max(0, total - 2);
+  return {
+    ip: oct.join('.'),
+    prefixo,
+    bitsHost: 32 - prefixo,
+    mascara: paraIp(maskNum),
+    rede: paraIp(redeNum),
+    primeiroHost: paraIp((redeNum + 1) >>> 0),
+    ultimoHost: paraIp((bcastNum - 1) >>> 0),
+    broadcast: paraIp(bcastNum),
+    total,
+    uteis,
+  };
+}

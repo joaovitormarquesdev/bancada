@@ -1883,6 +1883,251 @@ export const FIG = {
       o += t(558, 264, 'Não é o PC do usuário: o backend caiu no SQL.', 'mini');
       return svg(860, 320, o);
     } },
+  dbChavesRelacionamentos: { legenda: 'Cada tabela tem sua chave primária (PK) única. A chave estrangeira (FK) liga um cliente a vários pedidos (1:N) e conecta produtos, evitando duplicar cadastros e impedindo dados órfãos.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'CHAVES E RELACIONAMENTOS: PK, FK, 1:N E TABELAS CONECTADAS', 'b2', 'middle');
+
+      // Tabela clientes (esquerda)
+      o += sombra(24, 48, 224, 180, 8);
+      o += `<rect x="24" y="48" width="224" height="180" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="24" y="48" width="224" height="28" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += `<rect x="25" y="66" width="222" height="10" fill="${IND}"/>`;
+      o += t(38, 67, 'clientes', 'b2 claro');
+      o += `<rect x="34" y="84" width="204" height="22" rx="4" fill="#eef2ff"/>`;
+      o += t(42, 99, 'id (PK)', 'b2') + t(110, 99, 'nome', 'b2');
+      o += `<rect x="34" y="112" width="204" height="24" rx="4" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(44, 128, '10', 'b2') + t(110, 128, 'Ana Silva', 'mini');
+      o += t(44, 156, '11', 'b2') + t(110, 156, 'Carlos Lima', 'mini');
+      o += t(44, 182, '12', 'b2') + t(110, 182, 'Loja Sul', 'mini');
+      o += t(36, 214, 'PK nunca repete nem fica vazia', 'mini');
+
+      // Tabela pedidos (centro)
+      o += sombra(308, 48, 244, 180, 8);
+      o += `<rect x="308" y="48" width="244" height="180" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="308" y="48" width="244" height="28" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += `<rect x="309" y="66" width="242" height="10" fill="${TEAL}"/>`;
+      o += t(322, 67, 'pedidos', 'b2 claro');
+      o += `<rect x="318" y="84" width="224" height="22" rx="4" fill="#ecfdf5"/>`;
+      o += t(324, 99, 'id (PK)', 'mini') + t(378, 99, 'cliente_id', 'mini') + t(454, 99, 'produto_id', 'mini');
+      o += `<rect x="318" y="112" width="224" height="24" rx="4" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(328, 128, '501', 'b2') + t(394, 128, '10 (FK)', 'b2') + t(468, 128, '7 (FK)', 'b2');
+      o += `<rect x="318" y="140" width="224" height="24" rx="4" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(328, 156, '502', 'b2') + t(394, 156, '10 (FK)', 'b2') + t(468, 156, '8 (FK)', 'b2');
+      o += t(328, 184, '503', 'b2') + t(394, 184, '11 (FK)', 'mini') + t(468, 184, '7 (FK)', 'mini');
+      o += t(320, 214, 'FK aponta para PK existente', 'mini');
+
+      // Tabela produtos (direita)
+      o += sombra(612, 48, 224, 180, 8);
+      o += `<rect x="612" y="48" width="224" height="180" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="612" y="48" width="224" height="28" rx="8" fill="${ROX2}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += `<rect x="613" y="66" width="222" height="10" fill="${ROX2}"/>`;
+      o += t(626, 67, 'produtos', 'b2 claro');
+      o += `<rect x="622" y="84" width="204" height="22" rx="4" fill="#f5f3ff"/>`;
+      o += t(630, 99, 'id (PK)', 'b2') + t(700, 99, 'nome', 'b2');
+      o += `<rect x="622" y="112" width="204" height="24" rx="4" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.2"/>`;
+      o += t(632, 128, '7', 'b2') + t(700, 128, 'SSD NVMe 1TB', 'mini');
+      o += `<rect x="622" y="140" width="204" height="24" rx="4" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.2"/>`;
+      o += t(632, 156, '8', 'b2') + t(700, 156, 'Monitor 24"', 'mini');
+      o += t(632, 184, '9', 'b2') + t(700, 184, 'Teclado USB', 'mini');
+      o += t(624, 214, 'Um cadastro central de itens', 'mini');
+
+      // Ligações 1:N esquerda -> centro
+      o += p('M248 124 C272 124, 282 124, 306 124', 'none', AMB, 2.4);
+      o += p('M298 119 L307 124 L298 129', 'none', AMB, 2.2);
+      o += p('M248 124 C276 124, 280 152, 306 152', 'none', AMB, 2.2);
+      o += p('M298 147 L307 152 L298 157', 'none', AMB, 2.2);
+      o += `<rect x="256" y="84" width="44" height="22" rx="11" fill="${AMB}" stroke="${BORDA}" stroke-width="1.1"/>`;
+      o += t(278, 99, '1 : N', 'mini claro', 'middle');
+
+      // Ligações 1:N direita -> centro
+      o += p('M612 124 C588 124, 578 124, 554 124', 'none', ROX2, 2.4);
+      o += p('M562 119 L553 124 L562 129', 'none', ROX2, 2.2);
+      o += p('M612 152 C588 152, 578 152, 554 152', 'none', ROX2, 2.2);
+      o += p('M562 147 L553 152 L562 157', 'none', ROX2, 2.2);
+      o += `<rect x="560" y="84" width="44" height="22" rx="11" fill="${ROX2}" stroke="${BORDA}" stroke-width="1.1"/>`;
+      o += t(582, 99, '1 : N', 'mini claro', 'middle');
+
+      // Barra resumo inferior
+      o += `<rect x="24" y="246" width="812" height="52" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="36" y="256" width="248" height="32" rx="5" fill="#eef2ff" stroke="${IND}" stroke-width="1"/>`;
+      o += t(46, 276, '1:N = 1 cliente tem vários pedidos', 'mini');
+      o += `<rect x="296" y="256" width="268" height="32" rx="5" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1"/>`;
+      o += t(306, 276, 'N:N = tabela itens_pedido liga os dois', 'mini');
+      o += `<rect x="576" y="256" width="248" height="32" rx="5" fill="#fffbeb" stroke="${AMB}" stroke-width="1"/>`;
+      o += t(586, 276, 'FK impede apagar cliente com pedido', 'mini');
+      return svg(860, 320, o);
+    } },
+  dbRelacionalNosql: { legenda: 'Bancos relacionais organizam dados em tabelas rígidas com SQL e chaves. Bancos NoSQL guardam documentos JSON (MongoDB) ou pares chave-valor em memória RAM (Redis) para flexibilidade e velocidade.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'BANCO RELACIONAL (SQL) VS NOSQL NA PRÁTICA', 'b2', 'middle');
+
+      // Painel Esquerdo: Relacional (SQL)
+      o += sombra(24, 46, 396, 252, 8);
+      o += `<rect x="24" y="46" width="396" height="252" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="24" y="46" width="396" height="32" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += `<rect x="25" y="68" width="394" height="10" fill="${IND}"/>`;
+      o += t(40, 67, 'Relacional (SQL) · Tabelas + Chaves', 'b2 claro');
+
+      // Mini tabela clientes
+      o += `<rect x="40" y="92" width="364" height="92" rx="6" fill="#f8fafc" stroke="${IND}" stroke-width="1.2"/>`;
+      o += `<rect x="40" y="92" width="364" height="24" rx="6" fill="#eef2ff"/>`;
+      o += t(54, 108, 'id (PK)', 'b2') + t(130, 108, 'nome', 'b2') + t(258, 108, 'saldo', 'b2') + t(342, 108, 'ativo', 'b2');
+      o += l(40, 138, 404, 138, '#d9d4c7', 1);
+      o += t(54, 132, '10', 'mini') + t(130, 132, 'Ana Silva', 'mini') + t(258, 132, '1250.00', 'mini') + t(342, 132, 'true', 'mini');
+      o += l(40, 160, 404, 160, '#d9d4c7', 1);
+      o += t(54, 154, '11', 'mini') + t(130, 154, 'Carlos Lima', 'mini') + t(258, 154, '840.50', 'mini') + t(342, 154, 'true', 'mini');
+      o += t(54, 176, '12', 'mini') + t(130, 176, 'Loja Sul', 'mini') + t(258, 176, '0.00', 'mini') + t(342, 176, 'false', 'mini');
+
+      // Badges SQL
+      const sqls = [['PostgreSQL', 40], ['MySQL', 136], ['SQL Server', 206], ['SQLite', 302]];
+      sqls.forEach(([nm, x]) => {
+        const w = nm.length * 7.2 + 18;
+        o += `<rect x="${x}" y="198" width="${w}" height="22" rx="11" fill="#eef2ff" stroke="${IND}" stroke-width="1"/>`;
+        o += t(x + w / 2, 213, nm, 'mini', 'middle');
+      });
+      o += `<rect x="40" y="232" width="364" height="52" rx="6" fill="#f3f0e6"/>`;
+      o += t(52, 252, 'Quando escolher: ERP, financeiro, notas fiscais e', 'mini');
+      o += t(52, 270, 'relatórios com JOIN e transações ACID rigorosas.', 'mini');
+
+      // Painel Direito: NoSQL
+      o += sombra(440, 46, 396, 252, 8);
+      o += `<rect x="440" y="46" width="396" height="252" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="440" y="46" width="396" height="32" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += `<rect x="441" y="68" width="394" height="10" fill="${TEAL}"/>`;
+      o += t(456, 67, 'NoSQL · Documentos JSON e Cache', 'b2 claro');
+
+      // MongoDB sub-card
+      o += `<rect x="456" y="92" width="364" height="78" rx="6" fill="#1e1b2e"/>`;
+      o += t(468, 110, 'MongoDB (documento flexível)', 'b2 claro');
+      o += t(468, 128, '{ "id": 10, "nome": "Ana",', 'mini claro');
+      o += t(478, 144, '"perfis": ["vip", "b2b"], "extra": true }', 'mini claro');
+      o += t(468, 161, 'Cada registro pode ter campos diferentes', 'mini claro');
+
+      // Redis sub-card
+      o += `<rect x="456" y="180" width="364" height="44" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(468, 198, 'Redis (chave-valor em memória RAM < 1 ms)', 'b2');
+      o += t(468, 215, 'sessao:ana_silva  ->  "token_jwt_ok"  (expira 30m)', 'mini');
+
+      // Resumo NoSQL
+      o += `<rect x="456" y="232" width="364" height="52" rx="6" fill="#ecfdf5"/>`;
+      o += t(468, 252, 'Quando escolher: cache de sessão/login (Redis),', 'mini');
+      o += t(468, 270, 'logs em alto volume e catálogos de estrutura livre.', 'mini');
+      return svg(860, 320, o);
+    } },
+  sqlOrdemExecucao: { legenda: 'Você escreve SELECT na primeira linha, mas o banco executa FROM/JOIN e WHERE primeiro. Entender essa sequência explica por que apelidos do SELECT funcionam no ORDER BY e falham no WHERE.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', CORAL = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'COMO O BANCO PROCESSA UMA CONSULTA SQL (ORDEM REAL DE EXECUÇÃO)', 'b2', 'middle');
+
+      const etapas = [
+        { n: '1', tit: 'FROM / JOIN', sub: 'Acha e cruza', sub2: 'as tabelas', cor: IND, bg: '#eef2ff' },
+        { n: '2', tit: 'WHERE', sub: 'Descarta linhas', sub2: 'fora do filtro', cor: CORAL, bg: '#fef2f2' },
+        { n: '3', tit: 'GROUP BY', sub: 'Agrupa para', sub2: 'COUNT e SUM', cor: AMB, bg: '#fffbeb' },
+        { n: '4', tit: 'SELECT', sub: 'Pega colunas', sub2: 'e apelidos AS', cor: TEAL, bg: '#ecfdf5' },
+        { n: '5', tit: 'ORDER / LIMIT', sub: 'Ordena e corta', sub2: 'o resultado', cor: ROX2, bg: '#f5f3ff' },
+      ];
+      etapas.forEach((e, i) => {
+        const x = 26 + i * 165;
+        o += sombra(x, 54, 144, 120, 8);
+        o += `<rect x="${x}" y="54" width="144" height="120" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+        o += `<rect x="${x}" y="54" width="144" height="32" rx="8" fill="${e.cor}" stroke="${BORDA}" stroke-width="1.4"/>`;
+        o += `<rect x="${x + 1}" y="76" width="142" height="10" fill="${e.cor}"/>`;
+        o += t(x + 72, 75, `${e.n}. ${e.tit}`, 'b2 claro', 'middle');
+        o += `<rect x="${x + 10}" y="98" width="124" height="62" rx="6" fill="${e.bg}"/>`;
+        o += t(x + 72, 124, e.sub, 'b2', 'middle');
+        o += t(x + 72, 144, e.sub2, 'mini', 'middle');
+        if (i < etapas.length - 1) {
+          const ax = x + 146;
+          o += p(`M${ax} 114 H${ax + 15}`, 'none', BORDA, 2.2);
+          o += p(`M${ax + 10} 109 L${ax + 17} 114 L${ax + 10} 119`, 'none', BORDA, 2.2);
+        }
+      });
+
+      // Painel inferior comparativo
+      o += `<rect x="26" y="196" width="424" height="102" rx="8" fill="#1e1b2e"/>`;
+      o += t(42, 216, 'Ordem em que VOCÊ escreve:', 'b2 claro');
+      o += t(42, 236, 'SELECT status, SUM(valor) AS total', 'mini claro');
+      o += t(42, 252, 'FROM pedidos WHERE ativo = 1', 'mini claro');
+      o += t(42, 268, 'GROUP BY status', 'mini claro');
+      o += t(42, 284, 'ORDER BY total DESC LIMIT 10;', 'mini claro');
+
+      o += `<rect x="466" y="196" width="368" height="102" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="466" y="196" width="368" height="28" rx="8" fill="#fffbeb"/>`;
+      o += t(480, 215, 'Consequência prática no dia a dia:', 'b2');
+      o += t(480, 242, 'OK: ORDER BY total (etapa 5 já conhece o SELECT)', 'mini');
+      o += t(480, 262, 'ERRO: WHERE total > 500 (etapa 2 roda antes!)', 'mini');
+      o += t(480, 282, 'Para filtrar soma/contagem, use HAVING.', 'b2');
+      return svg(860, 320, o);
+    } },
+  dbIndiceTransacao: { legenda: 'Um índice evita o Full Table Scan e reduz consultas de segundos para milissegundos. Já a transação ACID garante que operações de várias etapas ou terminam por inteiro (COMMIT) ou voltam ao estado anterior (ROLLBACK).',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 30, 'ÍNDICES (VELOCIDADE) E TRANSAÇÕES ACID (SEGURANÇA)', 'b2', 'middle');
+
+      // Painel Esquerdo: Índices
+      o += sombra(24, 46, 396, 252, 8);
+      o += `<rect x="24" y="46" width="396" height="252" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="24" y="46" width="396" height="32" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += `<rect x="25" y="68" width="394" height="10" fill="${IND}"/>`;
+      o += t(40, 67, '1. Sem Índice vs Com Índice', 'b2 claro');
+
+      // Full Table Scan
+      o += `<rect x="40" y="92" width="364" height="84" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.4"/>`;
+      o += t(52, 112, 'Sem índice: Full Table Scan (folheia o livro todo)', 'b2');
+      for (let i = 0; i < 8; i++) {
+        o += `<rect x="${52 + i * 42}" y="122" width="34" height="18" rx="3" fill="${i === 6 ? RED : '#fecaca'}" stroke="${RED}" stroke-width="1"/>`;
+        o += t(69 + i * 42, 135, i === 6 ? 'OK' : `${i + 1}`, i === 6 ? 'mini claro' : 'mini', 'middle');
+      }
+      o += t(52, 162, 'Lê 2.000.000 de linhas  ->  8,4 s · CPU em 98%', 'mini');
+
+      // Com Índice
+      o += `<rect x="40" y="190" width="364" height="92" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.4"/>`;
+      o += t(52, 210, 'Com índice: vai direto na página certa', 'b2');
+      o += `<rect x="52" y="222" width="128" height="28" rx="5" fill="#ffffff" stroke="${TEAL}" stroke-width="1.2"/>`;
+      o += t(116, 240, 'idx_cliente_id = 10', 'mini', 'middle');
+      o += p('M184 236 H232', 'none', TEAL, 2.4) + p('M224 231 L234 236 L224 241', 'none', TEAL, 2.2);
+      o += `<rect x="238" y="222" width="152" height="28" rx="5" fill="${TEAL}"/>`;
+      o += t(314, 240, 'Linha #842.110 (direto)', 'mini claro', 'middle');
+      o += t(52, 270, 'Lê só 3 blocos  ->  4 ms · CPU em 3%', 'mini');
+
+      // Painel Direito: Transação ACID
+      o += sombra(440, 46, 396, 252, 8);
+      o += `<rect x="440" y="46" width="396" height="252" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="440" y="46" width="396" height="32" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += `<rect x="441" y="68" width="394" height="10" fill="${TEAL}"/>`;
+      o += t(456, 67, '2. Transação ACID (Transferência PIX)', 'b2 claro');
+
+      // Passos da transação
+      o += `<rect x="456" y="92" width="364" height="28" rx="5" fill="#eef2ff" stroke="${IND}" stroke-width="1.2"/>`;
+      o += t(638, 110, 'BEGIN;  (abre o pacote tudo-ou-nada)', 'b2', 'middle');
+      o += p('M638 120 V132', 'none', BORDA, 2);
+
+      o += `<rect x="456" y="132" width="364" height="28" rx="5" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(638, 150, '1. Debita R$ 500 da conta Ana (id 10)', 'mini', 'middle');
+      o += p('M638 160 V172', 'none', BORDA, 2);
+
+      o += `<rect x="456" y="172" width="364" height="28" rx="5" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(638, 190, '2. Credita R$ 500 na conta Carlos (id 11)', 'mini', 'middle');
+
+      // Bifurcação COMMIT vs ROLLBACK
+      o += p('M556 200 V220', 'none', TEAL, 2.2) + p('M551 214 L556 222 L561 214', 'none', TEAL, 2);
+      o += p('M720 200 V220', 'none', RED, 2.2) + p('M715 214 L720 222 L725 214', 'none', RED, 2);
+
+      o += `<rect x="456" y="224" width="174" height="58" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.5"/>`;
+      o += t(543, 245, 'Tudo deu certo?', 'mini', 'middle');
+      o += t(543, 265, 'COMMIT (grava tudo)', 'b2', 'middle');
+
+      o += `<rect x="646" y="224" width="174" height="58" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.5"/>`;
+      o += t(733, 245, 'Faltou luz ou erro?', 'mini', 'middle');
+      o += t(733, 265, 'ROLLBACK (desfaz)', 'b2', 'middle');
+      return svg(860, 320, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

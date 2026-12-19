@@ -1,0 +1,1630 @@
+import './sqlSim.css';
+
+const esc = (t) =>
+  String(t).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[c]));
+
+const ORDEM_TABELAS = ['clientes', 'pedidos', 'produtos'];
+
+const ESQUEMA = {
+  clientes: {
+    colunas: [
+      { nome: 'id', tipo: 'INT', pk: true },
+      { nome: 'nome', tipo: 'TEXT' },
+      { nome: 'cidade', tipo: 'TEXT' },
+      { nome: 'ativo', tipo: 'INT' },
+    ],
+  },
+  pedidos: {
+    colunas: [
+      { nome: 'id', tipo: 'INT', pk: true },
+      { nome: 'cliente_id', tipo: 'INT', fk: 'clientes.id' },
+      { nome: 'produto_id', tipo: 'INT', fk: 'produtos.id' },
+      { nome: 'valor', tipo: 'NUM' },
+      { nome: 'status', tipo: 'TEXT' },
+    ],
+  },
+  produtos: {
+    colunas: [
+      { nome: 'id', tipo: 'INT', pk: true },
+      { nome: 'nome', tipo: 'TEXT' },
+      { nome: 'preco', tipo: 'NUM' },
+      { nome: 'estoque', tipo: 'INT' },
+    ],
+  },
+};
+
+const MISSOES = [
+  {
+    id: 'ativos',
+    texto: 'Listar apenas os clientes ativos',
+    dica: 'WHERE ativo = 1',
+    query: 'SELECT id, nome, cidade FROM clientes WHERE ativo = 1;',
+  },
+  {
+    id: 'valor',
+    texto: 'Ver pedidos com valor acima de 300 ordenados do maior para o menor',
+    dica: 'ORDER BY valor DESC',
+    query: 'SELECT * FROM pedidos WHERE valor > 300 ORDER BY valor DESC;',
+  },
+  {
+    id: 'join',
+    texto: 'Cruzar clientes com pedidos usando INNER JOIN',
+    dica: 'INNER JOIN pedidos',
+    query:
+      'SELECT clientes.nome, pedidos.valor, pedidos.status FROM clientes INNER JOIN pedidos ON clientes.id = pedidos.cliente_id;',
+  },
+  {
+    id: 'groupby',
+    texto: 'Contar quantos pedidos existem por status',
+    dica: 'GROUP BY status',
+    query: 'SELECT status, COUNT(*) FROM pedidos GROUP BY status;',
+  },
+  {
+    id: 'update',
+    texto: "Atualizar com seguranca o status do pedido 3 para 'pago' usando WHERE",
+    dica: 'UPDATE ... WHERE id = 3',
+    query: "UPDATE pedidos SET status = 'pago' WHERE id = 3;",
+  },
+];
+
+const ATALHOS = [
+  {
+    rotulo: 'SELECT clientes',
+    query: 'SELECT * FROM clientes;',
+  },
+  {
+    rotulo: 'LEFT JOIN (Elena sem pedido)',
+    query:
+      'SELECT clientes.nome, pedidos.valor, pedidos.status FROM clientes LEFT JOIN pedidos ON clientes.id = pedidos.cliente_id;',
+  },
+  {
+    rotulo: 'GROUP BY + SUM/AVG',
+    query:
+      'SELECT status, COUNT(*) AS qtd, SUM(valor) AS total, AVG(valor) AS media FROM pedidos GROUP BY status ORDER BY total DESC;',
+  },
+  {
+    rotulo: 'INSERT cliente',
+    query:
+      "INSERT INTO clientes (nome, cidade, ativo) VALUES ('Felipe Lima', 'Salvador', 1);",
+  },
+  {
+    rotulo: 'DELETE sem WHERE (teste)',
+    query: 'DELETE FROM pedidos;',
+    perigo: true,
+  },
+];
+
+function criarBancoInicial() {
+  return {
+    clientes: [
+      { id: 1, nome: 'Ana Silva', cidade: 'Sao Paulo', ativo: 1 },
+      { id: 2, nome: 'Bruno Costa', cidade: 'Curitiba', ativo: 1 },
+      { id: 3, nome: 'Carla Mendes', cidade: 'Belo Horizonte', ativo: 0 },
+      { id: 4, nome: 'Diego Rocha', cidade: 'Recife', ativo: 1 },
+      { id: 5, nome: 'Elena Souza', cidade: 'Porto Alegre', ativo: 1 },
+    ],
+    produtos: [
+      { id: 1, nome: 'Teclado Mecanico', preco: 320, estoque: 14 },
+      { id: 2, nome: 'Mouse Sem Fio', preco: 140, estoque: 28 },
+      { id: 3, nome: 'Monitor 24', preco: 890, estoque: 6 },
+      { id: 4, nome: 'Headset USB', preco: 210, estoque: 19 },
+    ],
+    pedidos: [
+      { id: 1, cliente_id: 1, produto_id: 1, valor: 320, status: 'pago' },
+      { id: 2, cliente_id: 1, produto_id: 2, valor: 140, status: 'pago' },
+      { id: 3, cliente_id: 2, produto_id: 3, valor: 890, status: 'pendente' },
+      { id: 4, cliente_id: 3, produto_id: 4, valor: 210, status: 'cancelado' },
+      { id: 5, cliente_id: 4, produto_id: 3, valor: 890, status: 'pago' },
+      { id: 6, cliente_id: 2, produto_id: 1, valor: 320, status: 'pendente' },
+    ],
+  };
+}
+
+// ---------- Motor SQL (Tokenizer, Parser e Executor) ----------
+
+const KEYWORDS = new Set([
+  'SELECT', 'FROM', 'WHERE', 'INNER', 'LEFT', 'OUTER', 'JOIN', 'ON',
+  'AND', 'OR', 'NOT', 'LIKE', 'IS', 'NULL', 'AS',
+  'GROUP', 'BY', 'ORDER', 'ASC', 'DESC', 'LIMIT',
+  'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE',
+]);
+
+const AGG_FUNCS = new Set(['COUNT', 'SUM', 'AVG', 'MIN', 'MAX']);
+
+function tokenizarSQL(sql) {
+  const tokens = [];
+  let i = 0;
+  const n = sql.length;
+
+  while (i < n) {
+    const ch = sql[i];
+
+    // Espacos
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+
+    // Comentario de linha --
+    if (ch === '-' && sql[i + 1] === '-') {
+      while (i < n && sql[i] !== '\n') i++;
+      continue;
+    }
+
+    // Strings com aspas simples ou duplas
+    if (ch === "'" || ch === '"') {
+      const aspa = ch;
+      i++;
+      let val = '';
+      let fechou = false;
+      while (i < n) {
+        if (sql[i] === aspa) {
+          if (sql[i + 1] === aspa) {
+            val += aspa;
+            i += 2;
+          } else {
+            fechou = true;
+            i++;
+            break;
+          }
+        } else {
+          val += sql[i];
+          i++;
+        }
+      }
+      if (!fechou) {
+        throw new Error('String nao fechada na consulta SQL.');
+      }
+      tokens.push({ tipo: 'STRING', valor: val });
+      continue;
+    }
+
+    // Numeros (incluindo decimais)
+    if (/[0-9]/.test(ch)) {
+      let num = '';
+      while (i < n && /[0-9.]/.test(sql[i])) {
+        num += sql[i++];
+      }
+      if (Number.isNaN(Number(num))) {
+        throw new Error(`Numero invalido: ${num}`);
+      }
+      tokens.push({ tipo: 'NUMBER', valor: Number(num) });
+      continue;
+    }
+
+    // Operadores de dois caracteres
+    const par = sql.slice(i, i + 2);
+    if (par === '!=' || par === '<>' || par === '>=' || par === '<=') {
+      tokens.push({ tipo: 'OP', valor: par });
+      i += 2;
+      continue;
+    }
+
+    // Operadores de um caractere
+    if (ch === '=' || ch === '>' || ch === '<') {
+      tokens.push({ tipo: 'OP', valor: ch });
+      i++;
+      continue;
+    }
+
+    // Pontuacao
+    if ('(),.*;-'.includes(ch)) {
+      tokens.push({ tipo: 'PUNCT', valor: ch });
+      i++;
+      continue;
+    }
+
+    // Identificadores e palavras-chave
+    if (/[A-Za-zÀ-ÿ_]/.test(ch)) {
+      let ident = '';
+      while (i < n && /[A-Za-zÀ-ÿ0-9_]/.test(sql[i])) {
+        ident += sql[i++];
+      }
+      const upper = ident.toUpperCase();
+      if (KEYWORDS.has(upper)) {
+        tokens.push({ tipo: 'KW', valor: upper, raw: ident });
+      } else {
+        tokens.push({ tipo: 'IDENT', valor: ident, upper });
+      }
+      continue;
+    }
+
+    throw new Error(`Caractere inesperado no SQL: "${ch}"`);
+  }
+
+  return tokens;
+}
+
+class LeitorTokens {
+  constructor(tokens) {
+    this.tokens = tokens;
+    this.pos = 0;
+  }
+
+  peek(offset = 0) {
+    return this.tokens[this.pos + offset] || null;
+  }
+
+  next() {
+    return this.tokens[this.pos++] || null;
+  }
+
+  eof() {
+    return this.pos >= this.tokens.length;
+  }
+
+  isKw(kw, offset = 0) {
+    const t = this.peek(offset);
+    return Boolean(t && t.tipo === 'KW' && t.valor === kw);
+  }
+
+  isPunct(ch, offset = 0) {
+    const t = this.peek(offset);
+    return Boolean(t && t.tipo === 'PUNCT' && t.valor === ch);
+  }
+
+  expectKw(kw) {
+    const t = this.next();
+    if (!t || t.tipo !== 'KW' || t.valor !== kw) {
+      throw new Error(`Esperado "${kw}", encontrado "${t ? t.valor : 'fim da consulta'}".`);
+    }
+    return t;
+  }
+
+  expectPunct(ch) {
+    const t = this.next();
+    if (!t || t.tipo !== 'PUNCT' || t.valor !== ch) {
+      throw new Error(`Esperado "${ch}", encontrado "${t ? t.valor : 'fim da consulta'}".`);
+    }
+    return t;
+  }
+
+  expectIdent(rotulo = 'identificador') {
+    const t = this.next();
+    if (!t || (t.tipo !== 'IDENT' && t.tipo !== 'KW')) {
+      throw new Error(`Esperado ${rotulo}, encontrado "${t ? t.valor : 'fim da consulta'}".`);
+    }
+    return t.raw || t.valor;
+  }
+}
+
+function parseColRef(leitor) {
+  const primeiro = leitor.expectIdent('nome de coluna');
+  if (leitor.isPunct('.')) {
+    leitor.next();
+    if (leitor.isPunct('*')) {
+      leitor.next();
+      return { tipo: 'STAR', tabela: primeiro.toLowerCase() };
+    }
+    const segundo = leitor.expectIdent('nome de coluna');
+    return {
+      tipo: 'COL',
+      tabela: primeiro.toLowerCase(),
+      coluna: segundo.toLowerCase(),
+      rotuloOriginal: `${primeiro}.${segundo}`,
+    };
+  }
+  return {
+    tipo: 'COL',
+    tabela: null,
+    coluna: primeiro.toLowerCase(),
+    rotuloOriginal: primeiro,
+  };
+}
+
+function parseLiteralOuCol(leitor) {
+  const t = leitor.peek();
+  if (!t) throw new Error('Expressao incompleta.');
+
+  if (t.tipo === 'STRING') {
+    leitor.next();
+    return { tipo: 'LIT', valor: t.valor };
+  }
+  if (t.tipo === 'NUMBER') {
+    leitor.next();
+    return { tipo: 'LIT', valor: t.valor };
+  }
+  if (t.tipo === 'PUNCT' && t.valor === '-') {
+    leitor.next();
+    const num = leitor.next();
+    if (!num || num.tipo !== 'NUMBER') {
+      throw new Error('Esperado numero apos "-".');
+    }
+    return { tipo: 'LIT', valor: -num.valor };
+  }
+  if (t.tipo === 'KW' && t.valor === 'NULL') {
+    leitor.next();
+    return { tipo: 'LIT', valor: null };
+  }
+  if (t.tipo === 'IDENT' || t.tipo === 'KW') {
+    return parseColRef(leitor);
+  }
+  throw new Error(`Token inesperado na expressao: "${t.valor}".`);
+}
+
+function parseLiteral(leitor) {
+  const t = leitor.peek();
+  if (!t) throw new Error('Valor literal esperado.');
+
+  if (t.tipo === 'STRING') {
+    leitor.next();
+    return t.valor;
+  }
+  if (t.tipo === 'NUMBER') {
+    leitor.next();
+    return t.valor;
+  }
+  if (t.tipo === 'PUNCT' && t.valor === '-') {
+    leitor.next();
+    const num = leitor.next();
+    if (!num || num.tipo !== 'NUMBER') {
+      throw new Error('Esperado numero apos "-".');
+    }
+    return -num.valor;
+  }
+  if (t.tipo === 'KW' && t.valor === 'NULL') {
+    leitor.next();
+    return null;
+  }
+  throw new Error(`Valor invalido: "${t.valor}". Use aspas simples para textos.`);
+}
+
+function parseWhere(leitor) {
+  return parseOr(leitor);
+}
+
+function parseOr(leitor) {
+  let left = parseAnd(leitor);
+  while (leitor.isKw('OR')) {
+    leitor.next();
+    const right = parseAnd(leitor);
+    left = { tipo: 'OR', left, right };
+  }
+  return left;
+}
+
+function parseAnd(leitor) {
+  let left = parseNot(leitor);
+  while (leitor.isKw('AND')) {
+    leitor.next();
+    const right = parseNot(leitor);
+    left = { tipo: 'AND', left, right };
+  }
+  return left;
+}
+
+function parseNot(leitor) {
+  if (leitor.isKw('NOT')) {
+    leitor.next();
+    return { tipo: 'NOT', expr: parseNot(leitor) };
+  }
+  return parsePrimary(leitor);
+}
+
+function parsePrimary(leitor) {
+  if (leitor.isPunct('(')) {
+    leitor.next();
+    const inner = parseOr(leitor);
+    leitor.expectPunct(')');
+    return inner;
+  }
+
+  const left = parseLiteralOuCol(leitor);
+
+  // IS [NOT] NULL
+  if (leitor.isKw('IS')) {
+    leitor.next();
+    let negated = false;
+    if (leitor.isKw('NOT')) {
+      leitor.next();
+      negated = true;
+    }
+    leitor.expectKw('NULL');
+    return { tipo: 'IS_NULL', left, negated };
+  }
+
+  // [NOT] LIKE
+  if (leitor.isKw('NOT') && leitor.isKw('LIKE', 1)) {
+    leitor.next();
+    leitor.next();
+    const right = parseLiteralOuCol(leitor);
+    return { tipo: 'LIKE', left, right, negated: true };
+  }
+  if (leitor.isKw('LIKE')) {
+    leitor.next();
+    const right = parseLiteralOuCol(leitor);
+    return { tipo: 'LIKE', left, right, negated: false };
+  }
+
+  // Operador de comparacao
+  const op = leitor.next();
+  if (!op || op.tipo !== 'OP') {
+    throw new Error(`Esperado operador (=, !=, >, <, >=, <=, LIKE ou IS NULL), encontrado "${op ? op.valor : 'fim'}".`);
+  }
+  const right = parseLiteralOuCol(leitor);
+  return { tipo: 'CMP', op: op.valor, left, right };
+}
+
+function parseAliasOpcional(leitor) {
+  if (leitor.isKw('AS')) {
+    leitor.next();
+    const t = leitor.peek();
+    if (t && t.tipo === 'STRING') {
+      leitor.next();
+      return t.valor;
+    }
+    return leitor.expectIdent('alias');
+  }
+  const prox = leitor.peek();
+  if (prox && prox.tipo === 'IDENT') {
+    leitor.next();
+    return prox.valor;
+  }
+  return null;
+}
+
+function parseSelect(leitor) {
+  leitor.expectKw('SELECT');
+
+  const colunas = [];
+  do {
+    if (leitor.isPunct('*')) {
+      leitor.next();
+      colunas.push({ tipo: 'STAR', tabela: null });
+    } else {
+      const t = leitor.peek();
+      if (t && t.tipo === 'IDENT' && AGG_FUNCS.has(t.upper) && leitor.isPunct('(', 1)) {
+        const fn = t.upper;
+        leitor.next();
+        leitor.expectPunct('(');
+        let arg = null;
+        if (leitor.isPunct('*')) {
+          leitor.next();
+          arg = { tipo: 'STAR', tabela: null };
+        } else {
+          arg = parseColRef(leitor);
+        }
+        leitor.expectPunct(')');
+        const alias = parseAliasOpcional(leitor);
+        const padrao =
+          arg.tipo === 'STAR'
+            ? `${fn}(*)`
+            : `${fn}(${arg.rotuloOriginal})`;
+        colunas.push({ tipo: 'AGG', fn, arg, alias, padrao });
+      } else {
+        const ref = parseColRef(leitor);
+        if (ref.tipo === 'STAR') {
+          colunas.push(ref);
+        } else {
+          const alias = parseAliasOpcional(leitor);
+          colunas.push({ ...ref, alias });
+        }
+      }
+    }
+    if (leitor.isPunct(',')) {
+      leitor.next();
+    } else {
+      break;
+    }
+  } while (true);
+
+  leitor.expectKw('FROM');
+  const tabelaBase = leitor.expectIdent('nome da tabela').toLowerCase();
+  const aliasBase = parseAliasOpcional(leitor);
+
+  const joins = [];
+  while (leitor.isKw('INNER') || leitor.isKw('LEFT') || leitor.isKw('JOIN')) {
+    let tipoJoin = 'INNER';
+    if (leitor.isKw('INNER')) {
+      leitor.next();
+      leitor.expectKw('JOIN');
+    } else if (leitor.isKw('LEFT')) {
+      leitor.next();
+      if (leitor.isKw('OUTER')) leitor.next();
+      leitor.expectKw('JOIN');
+      tipoJoin = 'LEFT';
+    } else {
+      leitor.expectKw('JOIN');
+    }
+
+    const tabelaJoin = leitor.expectIdent('nome da tabela no JOIN').toLowerCase();
+    const aliasJoin = parseAliasOpcional(leitor);
+    leitor.expectKw('ON');
+    const condicao = parseWhere(leitor);
+    joins.push({
+      tipo: tipoJoin,
+      tabela: tabelaJoin,
+      alias: aliasJoin ? aliasJoin.toLowerCase() : tabelaJoin,
+      on: condicao,
+    });
+  }
+
+  let where = null;
+  if (leitor.isKw('WHERE')) {
+    leitor.next();
+    where = parseWhere(leitor);
+  }
+
+  let groupBy = null;
+  if (leitor.isKw('GROUP')) {
+    leitor.next();
+    leitor.expectKw('BY');
+    groupBy = [];
+    do {
+      groupBy.push(parseColRef(leitor));
+      if (leitor.isPunct(',')) {
+        leitor.next();
+      } else {
+        break;
+      }
+    } while (true);
+  }
+
+  let orderBy = null;
+  if (leitor.isKw('ORDER')) {
+    leitor.next();
+    leitor.expectKw('BY');
+    orderBy = [];
+    do {
+      const ref = parseColRef(leitor);
+      let dir = 'ASC';
+      if (leitor.isKw('ASC')) {
+        leitor.next();
+        dir = 'ASC';
+      } else if (leitor.isKw('DESC')) {
+        leitor.next();
+        dir = 'DESC';
+      }
+      orderBy.push({ ref, dir });
+      if (leitor.isPunct(',')) {
+        leitor.next();
+      } else {
+        break;
+      }
+    } while (true);
+  }
+
+  let limit = null;
+  if (leitor.isKw('LIMIT')) {
+    leitor.next();
+    const nTok = leitor.next();
+    if (!nTok || nTok.tipo !== 'NUMBER' || !Number.isInteger(nTok.valor) || nTok.valor < 0) {
+      throw new Error('LIMIT exige um numero inteiro maior ou igual a zero.');
+    }
+    limit = nTok.valor;
+  }
+
+  return {
+    tipo: 'SELECT',
+    colunas,
+    from: { tabela: tabelaBase, alias: aliasBase ? aliasBase.toLowerCase() : tabelaBase },
+    joins,
+    where,
+    groupBy,
+    orderBy,
+    limit,
+  };
+}
+
+function parseInsert(leitor) {
+  leitor.expectKw('INSERT');
+  leitor.expectKw('INTO');
+  const tabela = leitor.expectIdent('nome da tabela').toLowerCase();
+
+  let colunas = null;
+  if (leitor.isPunct('(')) {
+    leitor.next();
+    colunas = [];
+    do {
+      colunas.push(leitor.expectIdent('nome de coluna').toLowerCase());
+      if (leitor.isPunct(',')) {
+        leitor.next();
+      } else {
+        break;
+      }
+    } while (true);
+    leitor.expectPunct(')');
+  }
+
+  leitor.expectKw('VALUES');
+  leitor.expectPunct('(');
+  const valores = [];
+  do {
+    valores.push(parseLiteral(leitor));
+    if (leitor.isPunct(',')) {
+      leitor.next();
+    } else {
+      break;
+    }
+  } while (true);
+  leitor.expectPunct(')');
+
+  return { tipo: 'INSERT', tabela, colunas, valores };
+}
+
+function parseUpdate(leitor) {
+  leitor.expectKw('UPDATE');
+  const tabela = leitor.expectIdent('nome da tabela').toLowerCase();
+  leitor.expectKw('SET');
+
+  const atribuicoes = [];
+  do {
+    const coluna = leitor.expectIdent('nome de coluna').toLowerCase();
+    const eq = leitor.next();
+    if (!eq || eq.tipo !== 'OP' || eq.valor !== '=') {
+      throw new Error(`Esperado "=" apos coluna "${coluna}".`);
+    }
+    const valor = parseLiteral(leitor);
+    atribuicoes.push({ coluna, valor });
+    if (leitor.isPunct(',')) {
+      leitor.next();
+    } else {
+      break;
+    }
+  } while (true);
+
+  let where = null;
+  if (leitor.isKw('WHERE')) {
+    leitor.next();
+    where = parseWhere(leitor);
+  }
+
+  return { tipo: 'UPDATE', tabela, atribuicoes, where };
+}
+
+function parseDelete(leitor) {
+  leitor.expectKw('DELETE');
+  leitor.expectKw('FROM');
+  const tabela = leitor.expectIdent('nome da tabela').toLowerCase();
+
+  let where = null;
+  if (leitor.isKw('WHERE')) {
+    leitor.next();
+    where = parseWhere(leitor);
+  }
+
+  return { tipo: 'DELETE', tabela, where };
+}
+
+function parseSQL(sql) {
+  const tokens = tokenizarSQL(sql);
+  if (!tokens.length) {
+    throw new Error('Digite uma consulta SQL antes de executar.');
+  }
+
+  const leitor = new LeitorTokens(tokens);
+  const primeiro = leitor.peek();
+  let ast;
+
+  if (primeiro.tipo === 'KW' && primeiro.valor === 'SELECT') {
+    ast = parseSelect(leitor);
+  } else if (primeiro.tipo === 'KW' && primeiro.valor === 'INSERT') {
+    ast = parseInsert(leitor);
+  } else if (primeiro.tipo === 'KW' && primeiro.valor === 'UPDATE') {
+    ast = parseUpdate(leitor);
+  } else if (primeiro.tipo === 'KW' && primeiro.valor === 'DELETE') {
+    ast = parseDelete(leitor);
+  } else {
+    throw new Error(
+      `Comando "${primeiro.valor}" nao suportado. Use SELECT, INSERT, UPDATE ou DELETE.`
+    );
+  }
+
+  if (leitor.isPunct(';')) {
+    leitor.next();
+  }
+  if (!leitor.eof()) {
+    const extra = leitor.peek();
+    throw new Error(`Trecho inesperado apos a consulta: "${extra.valor}". Execute uma instrucao por vez.`);
+  }
+
+  return ast;
+}
+
+function validarTabela(banco, nome) {
+  if (!Object.prototype.hasOwnProperty.call(banco, nome)) {
+    throw new Error(
+      `Tabela "${nome}" nao existe. Tabelas disponiveis: ${ORDEM_TABELAS.join(', ')}.`
+    );
+  }
+}
+
+function obterColunasEsquema(tabela) {
+  return ESQUEMA[tabela].colunas.map((c) => c.nome);
+}
+
+function resolverColunaEmLinha(linhaCombinada, refs, colRef) {
+  if (colRef.tabela) {
+    const ref = refs.find((r) => r.alias === colRef.tabela || r.tabela === colRef.tabela);
+    if (!ref) {
+      throw new Error(`Tabela ou alias "${colRef.tabela}" nao foi incluida na consulta.`);
+    }
+    const colsTabela = obterColunasEsquema(ref.tabela);
+    if (!colsTabela.includes(colRef.coluna)) {
+      throw new Error(`Coluna "${colRef.coluna}" nao existe em "${ref.tabela}".`);
+    }
+    const obj = linhaCombinada[ref.alias];
+    return obj ? obj[colRef.coluna] : null;
+  }
+
+  for (const ref of refs) {
+    const colsTabela = obterColunasEsquema(ref.tabela);
+    if (colsTabela.includes(colRef.coluna)) {
+      const obj = linhaCombinada[ref.alias];
+      return obj ? obj[colRef.coluna] : null;
+    }
+  }
+  const disponiveis = refs.map((r) => `${r.tabela}(${obterColunasEsquema(r.tabela).join(', ')})`).join('; ');
+  throw new Error(`Coluna "${colRef.coluna}" nao encontrada. Disponiveis: ${disponiveis}.`);
+}
+
+function avaliarOperando(expr, linhaCombinada, refs) {
+  if (expr.tipo === 'LIT') return expr.valor;
+  return resolverColunaEmLinha(linhaCombinada, refs, expr);
+}
+
+function likeMatch(valor, padrao) {
+  if (valor === null || valor === undefined || padrao === null || padrao === undefined) {
+    return false;
+  }
+  const escaped = String(padrao).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regexStr = '^' + escaped.replace(/%/g, '.*').replace(/_/g, '.') + '$';
+  return new RegExp(regexStr, 'i').test(String(valor));
+}
+
+function avaliarExpr(expr, linhaCombinada, refs) {
+  if (!expr) return true;
+
+  switch (expr.tipo) {
+    case 'OR':
+      return avaliarExpr(expr.left, linhaCombinada, refs) || avaliarExpr(expr.right, linhaCombinada, refs);
+    case 'AND':
+      return avaliarExpr(expr.left, linhaCombinada, refs) && avaliarExpr(expr.right, linhaCombinada, refs);
+    case 'NOT':
+      return !avaliarExpr(expr.expr, linhaCombinada, refs);
+    case 'IS_NULL': {
+      const v = avaliarOperando(expr.left, linhaCombinada, refs);
+      const isNull = v === null || v === undefined;
+      return expr.negated ? !isNull : isNull;
+    }
+    case 'LIKE': {
+      const v = avaliarOperando(expr.left, linhaCombinada, refs);
+      const p = avaliarOperando(expr.right, linhaCombinada, refs);
+      const ok = likeMatch(v, p);
+      return expr.negated ? !ok : ok;
+    }
+    case 'CMP': {
+      const a = avaliarOperando(expr.left, linhaCombinada, refs);
+      const b = avaliarOperando(expr.right, linhaCombinada, refs);
+      if (a === null || a === undefined || b === null || b === undefined) {
+        return false;
+      }
+      const na = typeof a === 'number';
+      const nb = typeof b === 'number';
+      const va = na && nb ? a : String(a);
+      const vb = na && nb ? b : String(b);
+
+      switch (expr.op) {
+        case '=':
+          return va === vb;
+        case '!=':
+        case '<>':
+          return va !== vb;
+        case '>':
+          return va > vb;
+        case '<':
+          return va < vb;
+        case '>=':
+          return va >= vb;
+        case '<=':
+          return va <= vb;
+        default:
+          return false;
+      }
+    }
+    default:
+      return false;
+  }
+}
+
+function calcularAgregado(fn, arg, grupoLinhas, refs) {
+  if (fn === 'COUNT') {
+    if (arg.tipo === 'STAR') return grupoLinhas.length;
+    let c = 0;
+    for (const l of grupoLinhas) {
+      const v = resolverColunaEmLinha(l, refs, arg);
+      if (v !== null && v !== undefined) c++;
+    }
+    return c;
+  }
+
+  const valores = [];
+  for (const l of grupoLinhas) {
+    const v = resolverColunaEmLinha(l, refs, arg);
+    if (v !== null && v !== undefined) valores.push(v);
+  }
+  if (!valores.length) return null;
+
+  if (fn === 'SUM') {
+    const soma = valores.reduce((acc, v) => acc + Number(v), 0);
+    return Math.round(soma * 100) / 100;
+  }
+  if (fn === 'AVG') {
+    const soma = valores.reduce((acc, v) => acc + Number(v), 0);
+    return Math.round((soma / valores.length) * 100) / 100;
+  }
+  if (fn === 'MIN') {
+    return valores.reduce((min, v) => (v < min ? v : min), valores[0]);
+  }
+  if (fn === 'MAX') {
+    return valores.reduce((max, v) => (v > max ? v : max), valores[0]);
+  }
+  return null;
+}
+
+function compararValores(a, b, dir) {
+  const mult = dir === 'DESC' ? -1 : 1;
+  const aNull = a === null || a === undefined;
+  const bNull = b === null || b === undefined;
+  if (aNull && bNull) return 0;
+  if (aNull) return 1;
+  if (bNull) return -1;
+  if (typeof a === 'number' && typeof b === 'number') {
+    return (a - b) * mult;
+  }
+  return String(a).localeCompare(String(b), 'pt-BR') * mult;
+}
+
+function executarSelect(banco, ast) {
+  validarTabela(banco, ast.from.tabela);
+
+  const refs = [{ tabela: ast.from.tabela, alias: ast.from.alias }];
+  let linhas = banco[ast.from.tabela].map((r) => ({ [ast.from.alias]: r }));
+
+  for (const j of ast.joins) {
+    validarTabela(banco, j.tabela);
+    const refDireita = { tabela: j.tabela, alias: j.alias };
+    const refsAteAqui = [...refs, refDireita];
+    const proximas = [];
+
+    for (const esq of linhas) {
+      let encontrou = false;
+      for (const dirRow of banco[j.tabela]) {
+        const combinada = { ...esq, [j.alias]: dirRow };
+        if (avaliarExpr(j.on, combinada, refsAteAqui)) {
+          proximas.push(combinada);
+          encontrou = true;
+        }
+      }
+      if (!encontrou && j.tipo === 'LEFT') {
+        proximas.push({ ...esq, [j.alias]: null });
+      }
+    }
+
+    refs.push(refDireita);
+    linhas = proximas;
+  }
+
+  if (ast.where) {
+    linhas = linhas.filter((l) => avaliarExpr(ast.where, l, refs));
+  }
+
+  const temAgg = ast.colunas.some((c) => c.tipo === 'AGG');
+  const usaGrupo = Boolean(ast.groupBy && ast.groupBy.length) || temAgg;
+
+  // Expandir * quando nao e agrupado
+  const projecao = [];
+  if (usaGrupo) {
+    for (const c of ast.colunas) {
+      if (c.tipo === 'STAR') {
+        throw new Error('Nao use "*" diretamente junto com GROUP BY ou funcoes de agregacao.');
+      }
+      const rotulo =
+        c.tipo === 'AGG'
+          ? c.alias || c.padrao
+          : c.alias || c.coluna;
+      projecao.push({ spec: c, rotulo });
+    }
+  } else {
+    // Contar nomes de colunas repetidos para qualificar quando houver JOIN
+    const expandirColunas = [];
+    for (const c of ast.colunas) {
+      if (c.tipo === 'STAR') {
+        const alvoRefs = c.tabela
+          ? refs.filter((r) => r.alias === c.tabela || r.tabela === c.tabela)
+          : refs;
+        if (!alvoRefs.length) {
+          throw new Error(`Tabela ou alias "${c.tabela}" nao encontrada no SELECT.`);
+        }
+        for (const r of alvoRefs) {
+          for (const colNome of obterColunasEsquema(r.tabela)) {
+            expandirColunas.push({
+              tipo: 'COL',
+              tabela: r.alias,
+              coluna: colNome,
+              alias: null,
+            });
+          }
+        }
+      } else {
+        expandirColunas.push(c);
+      }
+    }
+
+    const contagem = {};
+    for (const c of expandirColunas) {
+      const base = c.alias || c.coluna;
+      contagem[base] = (contagem[base] || 0) + 1;
+    }
+
+    for (const c of expandirColunas) {
+      const base = c.alias || c.coluna;
+      const rotulo =
+        !c.alias && contagem[base] > 1 && c.tabela
+          ? `${c.tabela}.${c.coluna}`
+          : base;
+      projecao.push({ spec: c, rotulo });
+    }
+  }
+
+  const headers = projecao.map((p) => p.rotulo);
+  let registros = [];
+
+  if (usaGrupo) {
+    const mapaGrupos = new Map();
+    if (ast.groupBy && ast.groupBy.length) {
+      for (const l of linhas) {
+        const chaves = ast.groupBy.map((g) => resolverColunaEmLinha(l, refs, g));
+        const keyStr = JSON.stringify(chaves);
+        if (!mapaGrupos.has(keyStr)) {
+          mapaGrupos.set(keyStr, []);
+        }
+        mapaGrupos.get(keyStr).push(l);
+      }
+    } else {
+      mapaGrupos.set('__todos__', linhas);
+    }
+
+    for (const grupo of mapaGrupos.values()) {
+      const valores = [];
+      const mapaBusca = {};
+      for (const p of projecao) {
+        let val;
+        if (p.spec.tipo === 'AGG') {
+          val = calcularAgregado(p.spec.fn, p.spec.arg, grupo, refs);
+        } else {
+          val = grupo.length ? resolverColunaEmLinha(grupo[0], refs, p.spec) : null;
+        }
+        valores.push(val);
+        mapaBusca[p.rotulo.toLowerCase()] = val;
+        if (p.spec.coluna) mapaBusca[p.spec.coluna] = val;
+        if (p.spec.alias) mapaBusca[p.spec.alias.toLowerCase()] = val;
+      }
+      registros.push({ valores, mapaBusca, origem: grupo[0] || null });
+    }
+  } else {
+    for (const l of linhas) {
+      const valores = [];
+      const mapaBusca = {};
+      for (const p of projecao) {
+        const val = resolverColunaEmLinha(l, refs, p.spec);
+        valores.push(val);
+        mapaBusca[p.rotulo.toLowerCase()] = val;
+        if (p.spec.alias) mapaBusca[p.spec.alias.toLowerCase()] = val;
+      }
+      registros.push({ valores, mapaBusca, origem: l });
+    }
+  }
+
+  if (ast.orderBy && ast.orderBy.length) {
+    registros.sort((a, b) => {
+      for (const ord of ast.orderBy) {
+        const chave = ord.ref.tabela
+          ? `${ord.ref.tabela}.${ord.ref.coluna}`
+          : ord.ref.coluna;
+        let va;
+        let vb;
+        if (Object.prototype.hasOwnProperty.call(a.mapaBusca, chave)) {
+          va = a.mapaBusca[chave];
+          vb = b.mapaBusca[chave];
+        } else if (a.origem && b.origem) {
+          va = resolverColunaEmLinha(a.origem, refs, ord.ref);
+          vb = resolverColunaEmLinha(b.origem, refs, ord.ref);
+        } else {
+          throw new Error(`Coluna "${ord.ref.rotuloOriginal}" nao disponivel no ORDER BY.`);
+        }
+        const cmp = compararValores(va, vb, ord.dir);
+        if (cmp !== 0) return cmp;
+      }
+      return 0;
+    });
+  }
+
+  if (ast.limit !== null) {
+    registros = registros.slice(0, ast.limit);
+  }
+
+  return {
+    tipo: 'SELECT',
+    colunas: headers,
+    linhas: registros.map((r) => r.valores),
+    ast,
+  };
+}
+
+function executarInsert(banco, ast) {
+  validarTabela(banco, ast.tabela);
+  const colsEsquema = obterColunasEsquema(ast.tabela);
+  const colsAlvo = ast.colunas || colsEsquema;
+
+  for (const c of colsAlvo) {
+    if (!colsEsquema.includes(c)) {
+      throw new Error(`Coluna "${c}" nao existe na tabela "${ast.tabela}".`);
+    }
+  }
+  if (colsAlvo.length !== ast.valores.length) {
+    throw new Error(
+      `Numero de valores (${ast.valores.length}) diferente do numero de colunas (${colsAlvo.length}).`
+    );
+  }
+
+  const novaLinha = {};
+  for (const c of colsEsquema) {
+    novaLinha[c] = null;
+  }
+  colsAlvo.forEach((c, idx) => {
+    novaLinha[c] = ast.valores[idx];
+  });
+
+  if (novaLinha.id === null || novaLinha.id === undefined) {
+    const maiorId = banco[ast.tabela].reduce((m, r) => Math.max(m, Number(r.id) || 0), 0);
+    novaLinha.id = maiorId + 1;
+  } else {
+    const existe = banco[ast.tabela].some((r) => r.id === novaLinha.id);
+    if (existe) {
+      throw new Error(`Violacao de chave primaria (PK): ja existe id = ${novaLinha.id} em "${ast.tabela}".`);
+    }
+  }
+
+  banco[ast.tabela].push(novaLinha);
+
+  return {
+    tipo: 'DML',
+    acao: 'INSERT',
+    tabela: ast.tabela,
+    afetadas: 1,
+    perigoProducao: false,
+    mensagem: `1 linha inserida em "${ast.tabela}" (id = ${novaLinha.id}).`,
+    ast,
+  };
+}
+
+function executarUpdate(banco, ast) {
+  validarTabela(banco, ast.tabela);
+  const colsEsquema = obterColunasEsquema(ast.tabela);
+  for (const atr of ast.atribuicoes) {
+    if (!colsEsquema.includes(atr.coluna)) {
+      throw new Error(`Coluna "${atr.coluna}" nao existe na tabela "${ast.tabela}".`);
+    }
+  }
+
+  const refs = [{ tabela: ast.tabela, alias: ast.tabela }];
+  const semWhere = !ast.where;
+  let afetadas = 0;
+
+  for (const row of banco[ast.tabela]) {
+    const combinada = { [ast.tabela]: row };
+    if (semWhere || avaliarExpr(ast.where, combinada, refs)) {
+      for (const atr of ast.atribuicoes) {
+        row[atr.coluna] = atr.valor;
+      }
+      afetadas++;
+    }
+  }
+
+  return {
+    tipo: 'DML',
+    acao: 'UPDATE',
+    tabela: ast.tabela,
+    afetadas,
+    perigoProducao: semWhere && afetadas > 0,
+    mensagem: `${afetadas} ${afetadas === 1 ? 'linha atualizada' : 'linhas atualizadas'} em "${ast.tabela}".`,
+    ast,
+  };
+}
+
+function executarDelete(banco, ast) {
+  validarTabela(banco, ast.tabela);
+  const refs = [{ tabela: ast.tabela, alias: ast.tabela }];
+  const semWhere = !ast.where;
+  const totalAntes = banco[ast.tabela].length;
+
+  if (semWhere) {
+    banco[ast.tabela] = [];
+  } else {
+    banco[ast.tabela] = banco[ast.tabela].filter((row) => !avaliarExpr(ast.where, { [ast.tabela]: row }, refs));
+  }
+
+  const afetadas = totalAntes - banco[ast.tabela].length;
+
+  return {
+    tipo: 'DML',
+    acao: 'DELETE',
+    tabela: ast.tabela,
+    afetadas,
+    perigoProducao: semWhere && afetadas > 0,
+    mensagem: `${afetadas} ${afetadas === 1 ? 'linha removida' : 'linhas removidas'} de "${ast.tabela}".`,
+    ast,
+  };
+}
+
+function executarSQL(banco, sql) {
+  const ast = parseSQL(sql);
+  if (ast.tipo === 'SELECT') return executarSelect(banco, ast);
+  if (ast.tipo === 'INSERT') return executarInsert(banco, ast);
+  if (ast.tipo === 'UPDATE') return executarUpdate(banco, ast);
+  if (ast.tipo === 'DELETE') return executarDelete(banco, ast);
+  throw new Error('Instrucao SQL nao suportada.');
+}
+
+// ---------- Verificacao semantica das missoes ----------
+
+function exprUsaColuna(expr, nomeCol) {
+  if (!expr) return false;
+  if (expr.tipo === 'COL') return expr.coluna === nomeCol;
+  if (expr.left && exprUsaColuna(expr.left, nomeCol)) return true;
+  if (expr.right && exprUsaColuna(expr.right, nomeCol)) return true;
+  if (expr.expr && exprUsaColuna(expr.expr, nomeCol)) return true;
+  return false;
+}
+
+function verificarMissoes(estado, res) {
+  const { ast } = res;
+  if (!ast) return;
+
+  // Missao 1: SELECT clientes ativos
+  if (
+    ast.tipo === 'SELECT' &&
+    ast.from.tabela === 'clientes' &&
+    ast.where &&
+    exprUsaColuna(ast.where, 'ativo') &&
+    res.linhas.length > 0 &&
+    res.linhas.length <= estado.banco.clientes.filter((c) => c.ativo === 1).length
+  ) {
+    estado.missoes.ativos = true;
+  }
+
+  // Missao 2: pedidos valor > 300 ORDER BY valor DESC
+  if (
+    ast.tipo === 'SELECT' &&
+    ast.from.tabela === 'pedidos' &&
+    ast.where &&
+    exprUsaColuna(ast.where, 'valor') &&
+    ast.orderBy &&
+    ast.orderBy.some((o) => o.ref.coluna === 'valor' && o.dir === 'DESC')
+  ) {
+    estado.missoes.valor = true;
+  }
+
+  // Missao 3: INNER JOIN entre clientes e pedidos
+  if (ast.tipo === 'SELECT' && ast.joins.length > 0) {
+    const tabelasEnvolvidas = new Set([ast.from.tabela, ...ast.joins.map((j) => j.tabela)]);
+    const temInner = ast.joins.some((j) => j.tipo === 'INNER');
+    if (temInner && tabelasEnvolvidas.has('clientes') && tabelasEnvolvidas.has('pedidos')) {
+      estado.missoes.join = true;
+    }
+  }
+
+  // Missao 4: Contar pedidos por status com GROUP BY
+  if (
+    ast.tipo === 'SELECT' &&
+    ast.from.tabela === 'pedidos' &&
+    ast.groupBy &&
+    ast.groupBy.some((g) => g.coluna === 'status') &&
+    ast.colunas.some((c) => c.tipo === 'AGG' && c.fn === 'COUNT')
+  ) {
+    estado.missoes.groupby = true;
+  }
+
+  // Missao 5: UPDATE seguro do pedido 3 para 'pago' com WHERE
+  if (
+    ast.tipo === 'UPDATE' &&
+    ast.tabela === 'pedidos' &&
+    !res.perigoProducao &&
+    ast.where
+  ) {
+    const pedido3 = estado.banco.pedidos.find((p) => p.id === 3);
+    if (pedido3 && pedido3.status === 'pago') {
+      estado.missoes.update = true;
+    }
+  }
+}
+
+// ---------- Renderizacao de celulas ----------
+
+function renderCelula(colNome, val) {
+  if (val === null || val === undefined) {
+    return '<span class="sql-sim-null">NULL</span>';
+  }
+  const col = String(colNome || '').toLowerCase();
+  if (col === 'status' || col.endsWith('.status')) {
+    const s = String(val).toLowerCase();
+    if (s === 'pago' || s === 'pendente' || s === 'cancelado') {
+      return `<span class="sql-sim-status ${s}">${esc(val)}</span>`;
+    }
+  }
+  return esc(val);
+}
+
+// ---------- Montagem da interface ----------
+
+function montarInstancia(container) {
+  const estado = {
+    banco: criarBancoInicial(),
+    abaAtiva: 'clientes',
+    alertaProd: null,
+    ultimoResultado: null,
+    missoes: {
+      ativos: false,
+      valor: false,
+      join: false,
+      groupby: false,
+      update: false,
+    },
+  };
+
+  container.innerHTML = `
+    <div class="sql-sim" role="region" aria-label="Simulador interativo de SQL">
+      <div class="sql-sim-topo">
+        <div class="sql-sim-titulo">
+          <span>SQL Sandbox</span>
+          <span class="sql-sim-badge">Banco em memoria</span>
+        </div>
+        <div class="sql-sim-topo-acoes">
+          <span class="sql-sim-pill-engine">3 tabelas relacionais</span>
+          <button type="button" class="sql-sim-btn-reset-topo" data-sql-reset>Restaurar backup (Reset)</button>
+        </div>
+      </div>
+
+      <div class="sql-sim-tabelas-box">
+        <div class="sql-sim-tabelas-cab">
+          <div class="sql-sim-abas" role="tablist" aria-label="Tabelas do banco" data-sql-abas></div>
+          <div class="sql-sim-legenda-chaves">
+            <span><span class="sql-sim-chave pk">PK</span> Chave primaria</span>
+            <span><span class="sql-sim-chave fk">FK</span> Chave estrangeira</span>
+          </div>
+        </div>
+        <div class="sql-sim-grade-scroll" data-sql-tabela-live></div>
+      </div>
+
+      <div class="sql-sim-missoes">
+        <div class="sql-sim-missoes-cab">
+          <span class="sql-sim-sub">Missoes guiadas (clique para carregar no editor)</span>
+          <span class="sql-sim-progresso" data-sql-progresso>0/5 concluidas</span>
+        </div>
+        <ul class="sql-sim-lista" data-sql-lista-missoes></ul>
+      </div>
+
+      <div class="sql-sim-editor-box">
+        <div class="sql-sim-atalhos" data-sql-atalhos>
+          ${ATALHOS.map(
+            (a, idx) =>
+              `<button type="button" class="sql-sim-atalho${a.perigo ? ' perigo' : ''}" data-sql-atalho="${idx}">${esc(a.rotulo)}</button>`
+          ).join('')}
+        </div>
+
+        <div class="sql-sim-textarea-wrap">
+          <div class="sql-sim-label-editor">
+            <span>Editor SQL</span>
+            <span>Ctrl+Enter para executar</span>
+          </div>
+          <textarea
+            class="sql-sim-textarea"
+            data-sql-editor
+            rows="3"
+            spellcheck="false"
+            aria-label="Editor de consultas SQL"
+            placeholder="Escreva uma consulta SQL, por exemplo: SELECT * FROM clientes WHERE ativo = 1;"
+          >${esc(MISSOES[0].query)}</textarea>
+        </div>
+
+        <div class="sql-sim-controles">
+          <div class="sql-sim-controles-esq">
+            <button type="button" class="sql-sim-btn-rodar" data-sql-executar>Executar (Ctrl+Enter)</button>
+            <button type="button" class="sql-sim-btn-sec" data-sql-reset-editor>Restaurar backup</button>
+          </div>
+          <div class="sql-sim-controles-dir">
+            <span class="sql-sim-dica-atalho">Suporta SELECT, JOIN, WHERE, GROUP BY, ORDER BY, LIMIT, INSERT, UPDATE e DELETE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sql-sim-alerta-prod" data-sql-alerta-prod hidden>
+        <div class="sql-sim-alerta-prod-txt" data-sql-alerta-txt></div>
+        <button type="button" class="sql-sim-btn-backup" data-sql-reset-alerta>Restaurar backup (Reset)</button>
+      </div>
+
+      <div class="sql-sim-resultado-box">
+        <div class="sql-sim-resultado-cab">
+          <span class="sql-sim-sub">Resultado da consulta</span>
+          <span class="sql-sim-meta" data-sql-meta>Pronto para executar</span>
+        </div>
+        <div data-sql-resultado>
+          <div class="sql-sim-msg info">Clique em "Executar (Ctrl+Enter)" ou escolha uma missao acima para testar sua primeira consulta SQL.</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const elAbas = container.querySelector('[data-sql-abas]');
+  const elTabelaLive = container.querySelector('[data-sql-tabela-live]');
+  const elProgresso = container.querySelector('[data-sql-progresso]');
+  const elListaMissoes = container.querySelector('[data-sql-lista-missoes]');
+  const elAtalhos = container.querySelector('[data-sql-atalhos]');
+  const elEditor = container.querySelector('[data-sql-editor]');
+  const elBtnExecutar = container.querySelector('[data-sql-executar]');
+  const elBtnResetTopo = container.querySelector('[data-sql-reset]');
+  const elBtnResetEditor = container.querySelector('[data-sql-reset-editor]');
+  const elBtnResetAlerta = container.querySelector('[data-sql-reset-alerta]');
+  const elAlertaProd = container.querySelector('[data-sql-alerta-prod]');
+  const elAlertaTxt = container.querySelector('[data-sql-alerta-txt]');
+  const elMeta = container.querySelector('[data-sql-meta]');
+  const elResultado = container.querySelector('[data-sql-resultado]');
+
+  function renderAbasETabela() {
+    elAbas.innerHTML = ORDEM_TABELAS.map((nome) => {
+      const selecionada = estado.abaAtiva === nome;
+      const qtd = estado.banco[nome].length;
+      return `
+        <button
+          type="button"
+          role="tab"
+          class="sql-sim-aba"
+          aria-selected="${selecionada ? 'true' : 'false'}"
+          data-sql-aba="${nome}"
+        >
+          <span>${esc(nome)}</span>
+          <span class="sql-sim-aba-cont">(${qtd})</span>
+        </button>
+      `;
+    }).join('');
+
+    const nomeTabela = estado.abaAtiva;
+    const cols = ESQUEMA[nomeTabela].colunas;
+    const rows = estado.banco[nomeTabela];
+
+    const thead = `
+      <thead>
+        <tr>
+          ${cols
+            .map((c) => {
+              let badge = '';
+              if (c.pk) {
+                badge = '<span class="sql-sim-chave pk" title="Chave primaria">PK</span>';
+              } else if (c.fk) {
+                badge = `<span class="sql-sim-chave fk" title="Chave estrangeira -> ${esc(c.fk)}">FK</span>`;
+              }
+              return `<th><span class="sql-sim-th-wrap">${esc(c.nome)}${badge}</span></th>`;
+            })
+            .join('')}
+        </tr>
+      </thead>
+    `;
+
+    if (!rows.length) {
+      elTabelaLive.innerHTML = `
+        <table class="sql-sim-tabela">${thead}</table>
+        <div class="sql-sim-tabela-vazia">Tabela "${esc(nomeTabela)}" esta vazia (0 registros). Use "Restaurar backup (Reset)" para recuperar os dados iniciais.</div>
+      `;
+      return;
+    }
+
+    const tbody = `
+      <tbody>
+        ${rows
+          .map(
+            (r) =>
+              `<tr>${cols.map((c) => `<td>${renderCelula(c.nome, r[c.nome])}</td>`).join('')}</tr>`
+          )
+          .join('')}
+      </tbody>
+    `;
+
+    elTabelaLive.innerHTML = `<table class="sql-sim-tabela">${thead}${tbody}</table>`;
+  }
+
+  function renderMissoes() {
+    const concluidas = Object.values(estado.missoes).filter(Boolean).length;
+    elProgresso.textContent = `${concluidas}/${MISSOES.length} concluidas`;
+    elProgresso.classList.toggle('completo', concluidas === MISSOES.length);
+
+    elListaMissoes.innerHTML = MISSOES.map((m, idx) => {
+      const feita = Boolean(estado.missoes[m.id]);
+      return `
+        <li>
+          <button type="button" class="sql-sim-missao${feita ? ' feita' : ''}" data-sql-missao="${idx}">
+            <span class="sql-sim-missao-check" aria-hidden="true">${feita ? '&#10003;' : idx + 1}</span>
+            <span class="sql-sim-missao-txt">${esc(m.texto)}</span>
+            <span class="sql-sim-missao-dica">${esc(m.dica)}</span>
+          </button>
+        </li>
+      `;
+    }).join('');
+  }
+
+  function renderAlertaProd() {
+    const ativo = Boolean(estado.alertaProd);
+    elAlertaProd.hidden = !ativo;
+    elBtnResetTopo.classList.toggle('destaque', ativo);
+    elBtnResetEditor.classList.toggle('destaque', ativo);
+
+    if (ativo) {
+      elAlertaTxt.innerHTML = `
+        <strong>ALERTA DE PRODUCAO: ${esc(estado.alertaProd.acao)} sem WHERE!</strong>
+        Todas as ${estado.alertaProd.afetadas} linhas da tabela <code>${esc(estado.alertaProd.tabela)}</code> foram afetadas de uma vez. Em producao, sempre teste o filtro com <code>SELECT</code> antes de rodar <code>UPDATE</code> ou <code>DELETE</code>. Clique em "Restaurar backup (Reset)" para desfazer.
+      `;
+    }
+  }
+
+  function renderResultado() {
+    const res = estado.ultimoResultado;
+    if (!res) return;
+
+    if (res.erro) {
+      elMeta.textContent = `Erro de execucao (${res.tempoMs} ms)`;
+      elMeta.className = 'sql-sim-meta erro';
+      elResultado.innerHTML = `<div class="sql-sim-msg erro">${esc(res.erro)}</div>`;
+      return;
+    }
+
+    if (res.tipo === 'SELECT') {
+      const qtd = res.linhas.length;
+      elMeta.textContent = `${qtd} ${qtd === 1 ? 'linha retornada' : 'linhas retornadas'} em ${res.tempoMs} ms`;
+      elMeta.className = 'sql-sim-meta ok';
+
+      if (!qtd) {
+        elResultado.innerHTML = `<div class="sql-sim-msg info">Consulta executada com sucesso, mas nenhuma linha correspondeu ao filtro (0 linhas).</div>`;
+        return;
+      }
+
+      const thead = `<thead><tr>${res.colunas.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>`;
+      const tbody = `
+        <tbody>
+          ${res.linhas
+            .map(
+              (linha) =>
+                `<tr>${linha.map((v, i) => `<td>${renderCelula(res.colunas[i], v)}</td>`).join('')}</tr>`
+            )
+            .join('')}
+        </tbody>
+      `;
+      elResultado.innerHTML = `<div class="sql-sim-grade-scroll"><table class="sql-sim-tabela">${thead}${tbody}</table></div>`;
+      return;
+    }
+
+    if (res.tipo === 'DML') {
+      elMeta.textContent = `${res.afetadas} ${res.afetadas === 1 ? 'linha afetada' : 'linhas afetadas'} em ${res.tempoMs} ms`;
+      elMeta.className = res.perigoProducao ? 'sql-sim-meta erro' : 'sql-sim-meta ok';
+      elResultado.innerHTML = `<div class="sql-sim-msg ${res.perigoProducao ? 'erro' : 'ok'}">${esc(res.mensagem)}</div>`;
+    }
+  }
+
+  function executarConsultaAtual() {
+    const sql = elEditor.value.trim();
+    const inicio = performance.now();
+
+    try {
+      const res = executarSQL(estado.banco, sql);
+      const decorrido = Math.max(1, Math.round(performance.now() - inicio) + 2);
+      res.tempoMs = decorrido;
+      estado.ultimoResultado = res;
+
+      if (res.tipo === 'DML') {
+        estado.abaAtiva = res.tabela;
+        if (res.perigoProducao) {
+          estado.alertaProd = {
+            acao: res.acao,
+            tabela: res.tabela,
+            afetadas: res.afetadas,
+          };
+        } else {
+          estado.alertaProd = null;
+        }
+      }
+
+      verificarMissoes(estado, res);
+    } catch (err) {
+      const decorrido = Math.max(1, Math.round(performance.now() - inicio) + 1);
+      estado.ultimoResultado = {
+        erro: err instanceof Error ? err.message : String(err),
+        tempoMs: decorrido,
+      };
+    }
+
+    renderAbasETabela();
+    renderMissoes();
+    renderAlertaProd();
+    renderResultado();
+  }
+
+  function restaurarBackup() {
+    estado.banco = criarBancoInicial();
+    estado.alertaProd = null;
+    estado.ultimoResultado = {
+      tipo: 'DML',
+      acao: 'RESET',
+      tabela: estado.abaAtiva,
+      afetadas: 15,
+      perigoProducao: false,
+      mensagem: 'Backup restaurado: tabelas clientes (5), pedidos (6) e produtos (4) voltaram ao estado original.',
+      tempoMs: 2,
+    };
+    renderAbasETabela();
+    renderAlertaProd();
+    renderResultado();
+  }
+
+  elAbas.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-sql-aba]');
+    if (!btn) return;
+    estado.abaAtiva = btn.dataset.sqlAba;
+    renderAbasETabela();
+  });
+
+  elListaMissoes.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-sql-missao]');
+    if (!btn) return;
+    const missao = MISSOES[Number(btn.dataset.sqlMissao)];
+    if (!missao) return;
+    elEditor.value = missao.query;
+    elEditor.focus();
+    elEditor.setSelectionRange(elEditor.value.length, elEditor.value.length);
+  });
+
+  elAtalhos.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-sql-atalho]');
+    if (!btn) return;
+    const atalho = ATALHOS[Number(btn.dataset.sqlAtalho)];
+    if (!atalho) return;
+    elEditor.value = atalho.query;
+    elEditor.focus();
+    executarConsultaAtual();
+  });
+
+  elBtnExecutar.addEventListener('click', executarConsultaAtual);
+  elBtnResetTopo.addEventListener('click', restaurarBackup);
+  elBtnResetEditor.addEventListener('click', restaurarBackup);
+  elBtnResetAlerta.addEventListener('click', restaurarBackup);
+
+  elEditor.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      executarConsultaAtual();
+    }
+  });
+
+  renderAbasETabela();
+  renderMissoes();
+  renderAlertaProd();
+}
+
+export function montarSqlSim(raiz = document) {
+  const alvos = [];
+  if (raiz instanceof Element && raiz.matches('[data-sql-sim]')) {
+    alvos.push(raiz);
+  } else if (raiz && typeof raiz.querySelectorAll === 'function') {
+    alvos.push(...raiz.querySelectorAll('[data-sql-sim]'));
+  }
+
+  for (const el of alvos) {
+    if (el.dataset.sqlSimMontado === '1') continue;
+    el.dataset.sqlSimMontado = '1';
+    montarInstancia(el);
+  }
+}

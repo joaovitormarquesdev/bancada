@@ -38,6 +38,7 @@ import extrasAuditoriaHTML from './paginas/extrasAuditoria.html?raw';
 import vitrineHTML from './paginas/vitrine.html?raw';
 import finaisHTML from './paginas/finais.html?raw';
 import webDadosHTML from './paginas/webDados.html?raw';
+import bancoDadosHTML from './paginas/bancoDados.html?raw';
 import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 import { montarMiniQuizzes } from './miniQuiz.js';
@@ -49,7 +50,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML + webDadosHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML + webDadosHTML + bancoDadosHTML);
 
 // Trilhas separadas, cada uma com sua própria página, na ordem sugerida para iniciantes
 const TRILHAS = [
@@ -61,9 +62,10 @@ const TRILHAS = [
   { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Dia a dia', titulo: 'Ambiente de Empresa: Impressoras, Remoto e Inventário', resumo: 'Como um setor de TI se organiza no dia a dia: impressoras de rede e Spooler, acesso remoto seguro, inventário e registro de demandas no GLPI.', listas: ['lista-rotina-seg', 'lista-rotina-junta'] },
   { id: 'seguranca', rota: 'trilha-seguranca', ordem: '07', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seguranca', 'lista-seg-junta'] },
   { id: 'git', rota: 'trilha-git', ordem: '08', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e simulador interativo de Git.', listas: ['lista-git', 'lista-git-junta'] },
-  { id: 'web', rota: 'trilha-web', ordem: '09', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Web e Dados', titulo: 'Web, HTTP e Bancos de Dados na Prática', resumo: 'Como a web funciona, APIs REST, JSON, códigos HTTP (401, 403, 404, 500, 502), SQL essencial e DevTools no dia a dia.', listas: ['lista-web', 'lista-web-junta'] },
-  { id: 'infra', rota: 'trilha-infra', ordem: '10', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e o planejamento da rede de um escritório.', listas: ['lista-infra-corp', 'lista-infra-real'] },
-  { id: 'ad', rota: 'trilha-ad', ordem: '11', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta'] },
+  { id: 'web', rota: 'trilha-web', ordem: '09', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, APIs REST, JSON, códigos HTTP (401, 403, 404, 500, 502) e diagnóstico no DevTools.', listas: ['lista-web', 'lista-web-junta'] },
+  { id: 'dados', rota: 'trilha-dados', ordem: '10', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, Relacional vs NoSQL, SELECT/WHERE/GROUP BY, JOIN sem erro, transações ACID, índices e simulador SQL ao vivo.', listas: ['lista-dados', 'lista-dados-junta'] },
+  { id: 'infra', rota: 'trilha-infra', ordem: '11', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e o planejamento da rede de um escritório.', listas: ['lista-infra-corp', 'lista-infra-real'] },
+  { id: 'ad', rota: 'trilha-ad', ordem: '12', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta'] },
   { id: 'eletronica', rota: 'trilha-eletronica', ordem: 'EX', grupo: 'extra', nivel: 'Opcional · Bancada', tag: 'Eletrônica', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Aprofundamento opcional para medições em placa e fonte: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas', 'lista-aulas-junta'] },
 ];
 
@@ -153,11 +155,19 @@ const MODULOS = {
   'lista-web': [
     ['web-como-funciona', 'Como a Web funciona de ponta a ponta', 'Do Enter no navegador até a página abrir: DNS, HTTPS/TLS, cliente e servidor.'],
     ['web-http-apis', 'HTTP, APIs REST, JSON e códigos de status', 'GET, POST, JSON sem medo e os códigos 200, 401, 403, 404, 500 e 502.'],
-    ['web-sql', 'Bancos de dados e SQL na prática', 'Tabelas, chaves, SELECT, WHERE, JOIN e o cuidado com UPDATE/DELETE sem WHERE.'],
     ['web-devtools', 'Investigando problemas no navegador (DevTools)', 'Aba Network, Console, CORS, cache e cookies para isolar falhas em segundos.'],
   ],
   'lista-web-junta': [
-    ['web-junta', 'Juntando tudo: sistema fora do ar', 'Desafio final com oito falhas reais de Web, API, CORS, cache e banco de dados.'],
+    ['web-junta', 'Juntando tudo: sistema fora do ar', 'Desafio final com oito falhas reais de Web, HTTP, API, CORS e cache.'],
+  ],
+  'lista-dados': [
+    ['db-fundamentos', 'Como um banco de dados funciona (Tabelas, Chaves e NoSQL)', 'Tabelas, PK e FK, relacionamentos 1:N e quando usar Relacional vs NoSQL.'],
+    ['db-consultas', 'Consultando dados com SQL (SELECT, WHERE e GROUP BY)', 'Ordem de execução, filtros seguros, ORDER BY, LIMIT e resumos com COUNT/SUM.'],
+    ['db-joins', 'Cruzando tabelas com JOIN (sem multiplicar linhas)', 'INNER JOIN vs LEFT JOIN na prática, apelidos e como evitar produto cartesiano.'],
+    ['db-escrita-segura', 'Escrita segura, Índices, Transações e Backup', 'INSERT, UPDATE, DELETE com WHERE, transações ACID, índices e teste de restore.'],
+  ],
+  'lista-dados-junta': [
+    ['db-junta', 'Juntando tudo: laboratório SQL e incidentes de banco', 'Simulador SQL ao vivo com 3 tabelas interligadas e oito incidentes reais de empresa.'],
   ],
   'lista-sys': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
@@ -282,9 +292,13 @@ const META_AULAS = {
   'git-junta': { tempo: '~12 min', tipo: 'Simulador e desafio', classe: 'sim' },
   'web-como-funciona': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
   'web-http-apis': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
-  'web-sql': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
   'web-devtools': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'web-junta': { tempo: '~10 min', tipo: 'Desafio final', classe: 'sim' },
+  'db-fundamentos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'db-consultas': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
+  'db-joins': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'db-escrita-segura': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
+  'db-junta': { tempo: '~14 min', tipo: 'Simulador e desafio', classe: 'sim' },
   'sys-ad-pastas': { tempo: '~8 min' },
   'ad-smb': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'ad-gpo': { tempo: '~9 min', tipo: 'Simulador', classe: 'sim' },
@@ -469,8 +483,8 @@ function desenharLista() {
       'Active Directory': ['rede', 'comandos', 'ad', 'seguranca'],
       'Rotina e Chamados': ['sistema', 'rotina', 'rede', 'seguranca'],
       'Segurança': ['rede', 'seguranca', 'comandos', 'web'],
-      'Git e GitHub': ['comandos', 'git', 'web', 'seguranca'],
-      'Web, HTTP e Bancos de Dados': ['rede', 'git', 'web', 'comandos'],
+      'Git e GitHub': ['comandos', 'git', 'web', 'dados'],
+      'Web, HTTP e Bancos de Dados': ['rede', 'git', 'web', 'dados'],
     };
     if (perfil && perfil.foco && ROTAS_PERFIL[perfil.foco]) {
       const ids = perfil.nivel === 'Começando do zero' && !ROTAS_PERFIL[perfil.foco].includes('sistema')
@@ -1240,8 +1254,10 @@ const SECAO_MOD = {
   'lista-seg-junta': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Juntando tudo'],
   'lista-git': ['trilha-git', 'Git e GitHub na Prática', 'Versionamento do zero ao trabalho em equipe'],
   'lista-git-junta': ['trilha-git', 'Git e GitHub na Prática', 'Juntando tudo'],
-  'lista-web': ['trilha-web', 'Web, HTTP e Bancos de Dados na Prática', 'Web, APIs, SQL e DevTools'],
-  'lista-web-junta': ['trilha-web', 'Web, HTTP e Bancos de Dados na Prática', 'Juntando tudo'],
+  'lista-web': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Web, APIs e DevTools'],
+  'lista-web-junta': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Juntando tudo'],
+  'lista-dados': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Modelagem, SQL, JOINs e produção'],
+  'lista-dados-junta': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Juntando tudo'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Servidores', 'Active Directory e pastas de rede'],
   'lista-ad-servidores': ['trilha-ad', 'Active Directory e Servidores', 'Servidores, virtualização, SSH, e-mail e monitoramento'],
   'lista-ad-junta': ['trilha-ad', 'Active Directory e Servidores', 'Juntando tudo'],
@@ -1256,7 +1272,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seguranca', 'lista-seg-junta', 'lista-git', 'lista-git-junta', 'lista-web', 'lista-web-junta', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seguranca', 'lista-seg-junta', 'lista-git', 'lista-git-junta', 'lista-web', 'lista-web-junta', 'lista-dados', 'lista-dados-junta', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;
@@ -1356,6 +1372,7 @@ montarBusca([
 // ---------- rotas ----------
 let carregarBancadaDesafio;
 let carregarGitSim;
+let carregarSqlSim;
 const ALIAS_ROTA = {
   manutencoes: 'trilha-manutencao',
   'trilha-bancada': 'trilha-sistema',
@@ -1366,6 +1383,7 @@ const ALIAS_ROTA = {
   boot: 'desk-6',
   'desk-8': 'desk-7',
   'desk-9': 'desk-7',
+  'web-sql': 'db-consultas',
 };
 function rota() {
   let h = location.hash.slice(1);
@@ -1386,6 +1404,9 @@ function rota() {
   }
   if ($('[data-git-sim]', alvo)) {
     (carregarGitSim ||= import('./gitSim.js')).then(m => m.montarGitSim(alvo));
+  }
+  if ($('[data-sql-sim]', alvo)) {
+    (carregarSqlSim ||= import('./sqlSim.js')).then(m => m.montarSqlSim(alvo));
   }
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }

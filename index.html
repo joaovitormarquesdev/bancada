@@ -107,7 +107,7 @@
   <div id="perfil-aluno-host"></div>
   <div id="caminho-sugerido-host" hidden></div>
   <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por nível">
-    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (11)</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (12)</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="base" aria-pressed="false">Comece aqui e Base</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="dia" aria-pressed="false">Dia a dia</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="empresa" aria-pressed="false">Empresa</button>
@@ -223,13 +223,25 @@
 
 <section data-rota="trilha-web" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
-  <p class="onde">Trilha de Web e bancos de dados</p>
-  <h1>Web, HTTP e Bancos de Dados na Prática</h1>
-  <p class="lead">Como a Web funciona de ponta a ponta, APIs REST, JSON, códigos HTTP (200, 401, 403, 404, 500, 502), SQL essencial e diagnóstico com DevTools.</p>
+  <p class="onde">Trilha de Web e APIs</p>
+  <h1>Web, HTTP e APIs na Prática</h1>
+  <p class="lead">Como a Web funciona de ponta a ponta, APIs REST, JSON, códigos HTTP (200, 401, 403, 404, 500, 502) e diagnóstico com DevTools.</p>
   <div class="trilha-prog" data-prog="web"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Web, APIs, SQL e DevTools</h3><p>Da requisição no navegador até a consulta no banco de dados.</p><ol class="aulas-mod" id="lista-web"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Web, APIs e DevTools</h3><p>Da requisição no navegador até ler respostas JSON e investigar erros na aba Network.</p><ol class="aulas-mod" id="lista-web"></ol></div></li>
     <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Desafio final com oito casos reais de sistema fora do ar.</p><ol class="aulas-mod" id="lista-web-junta"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-dados" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de bancos de dados</p>
+  <h1>Bancos de Dados e SQL na Prática</h1>
+  <p class="lead">Tabelas, chaves PK e FK, Relacional vs NoSQL, consultas SQL, JOINs sem erro, transações ACID, índices e um simulador SQL ao vivo para praticar de verdade.</p>
+  <div class="trilha-prog" data-prog="dados"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Modelagem, SQL, JOINs e produção</h3><p>Do básico de tabelas e chaves até consultas, cruzamentos e proteção contra erros em produção.</p><ol class="aulas-mod" id="lista-dados"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Laboratório SQL interativo com 3 tabelas ao vivo e oito incidentes reais de banco de dados.</p><ol class="aulas-mod" id="lista-dados-junta"></ol></div></li>
   </ol>
 </section>
 

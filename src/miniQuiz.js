@@ -1348,7 +1348,83 @@ const QUIZZES = {
       explicacao: '403 Forbidden significa que o servidor reconheceu o login, mas o perfil da usuária não tem permissão para aquela rota. Não adianta limpar cache nem relogar: precisa ajustar o perfil de acesso.',
     },
   ],
-  'web-sql': [
+  'db-fundamentos': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Você está revisando uma tabela de pedidos antes de subir o sistema. Clique na linha que quebra a integridade da Chave Estrangeira (FK):',
+      tela: 'painel',
+      tituloTela: 'Tabela pedidos (clientes cadastrados: id 10, 11 e 12)',
+      linhas: [
+        { rotulo: 'Pedido 501', texto: 'cliente_id: 10 | valor: R$ 890,00 | status: pago' },
+        { rotulo: 'Pedido 502', texto: 'cliente_id: 11 | valor: R$ 240,00 | status: aberto' },
+        { rotulo: 'Pedido 503', texto: 'cliente_id: 999 | valor: R$ 450,00 | status: pago', correto: true },
+        { rotulo: 'Pedido 504', texto: 'cliente_id: 12 | valor: R$ 180,00 | status: pago' },
+      ],
+      explicacao: 'A chave estrangeira cliente_id = 999 aponta para um cliente que não existe na tabela clientes. O banco relacional bloqueia isso para impedir pedidos órfãos.',
+    },
+    {
+      tipo: 'ache-erro',
+      pergunta: 'A equipe escolheu qual banco usar para cada tarefa do sistema. Clique na escolha inadequada para o cenário:',
+      tela: 'painel',
+      tituloTela: 'Arquitetura de bancos do ERP',
+      linhas: [
+        { rotulo: 'Notas fiscais e contas a pagar', texto: 'PostgreSQL (Relacional com transações ACID)' },
+        { rotulo: 'Cache de sessão de login', texto: 'Redis (Chave-valor em memória RAM)' },
+        { rotulo: 'Controle financeiro de 50 mil pedidos', texto: 'Planilha de Excel na pasta compartilhada da rede', correto: true },
+        { rotulo: 'Catálogo flexível de eventos', texto: 'MongoDB (Documentos JSON)' },
+      ],
+      explicacao: 'Planilha compartilhada não aguenta dezenas de acessos simultâneos, trava na rede e não garante tipos de dados nem chaves. Para 50 mil pedidos financeiros, use um banco relacional (PostgreSQL, MySQL ou SQL Server).',
+    },
+  ],
+  'db-consultas': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O suporte rodou uma consulta para achar clientes sem telefone cadastrado, mas não voltou nenhuma linha mesmo existindo vários. Clique na linha com o erro:',
+      tela: 'terminal',
+      tituloTela: 'Consulta SQL · clientes sem telefone',
+      linhas: [
+        { texto: 'SELECT id, nome, email' },
+        { texto: 'FROM clientes' },
+        { texto: 'WHERE telefone = NULL', correto: true },
+        { texto: 'ORDER BY nome ASC LIMIT 20;' },
+      ],
+      explicacao: 'No SQL, nada é "igual" a NULL. Para filtrar campos vazios, use sempre WHERE telefone IS NULL (ou IS NOT NULL).',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte a consulta SQL para listar nome e email apenas dos clientes ativos, limitando a 20 linhas:',
+      prompt: 'sql>',
+      sequencia: ['SELECT nome, email', 'FROM clientes', 'WHERE ativo = 1', 'LIMIT 20;'],
+      extras: ['DELETE', 'DROP TABLE', 'GROUP BY'],
+      saida: 'nome         | email\nAna Silva    | ana@empresa.com\nCarlos Lima  | carlos@empresa.com',
+      explicacao: 'SELECT escolhe as colunas, FROM indica a tabela, WHERE filtra apenas os ativos e LIMIT 20 evita puxar linhas demais em produção.',
+    },
+  ],
+  'db-joins': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O relatório de pedidos multiplicou o faturamento e trouxe clientes trocados. Clique na linha onde o JOIN foi escrito errado:',
+      tela: 'terminal',
+      tituloTela: 'Consulta SQL · pedidos com nome do cliente',
+      linhas: [
+        { texto: 'SELECT c.nome, p.id, p.valor' },
+        { texto: 'FROM pedidos AS p' },
+        { texto: 'INNER JOIN clientes AS c ON c.id = p.id', correto: true },
+        { texto: 'ORDER BY p.valor DESC;' },
+      ],
+      explicacao: 'O JOIN ligou c.id com p.id (número do pedido) em vez da chave estrangeira p.cliente_id. O certo é ON c.id = p.cliente_id.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte a consulta para listar TODOS os clientes e seus pedidos, mantendo inclusive quem nunca comprou (NULL):',
+      prompt: 'sql>',
+      sequencia: ['SELECT c.nome, p.valor', 'FROM clientes AS c', 'LEFT JOIN pedidos AS p', 'ON p.cliente_id = c.id;'],
+      extras: ['INNER JOIN', 'DELETE FROM', 'ON c.id = p.id'],
+      saida: 'nome         | valor\nAna Silva    | 890.00\nLoja Sul     | NULL',
+      explicacao: 'LEFT JOIN mantém todas as linhas da tabela da esquerda (clientes) mesmo quando não há correspondência em pedidos, preenchendo o lado direito com NULL.',
+    },
+  ],
+  'db-escrita-segura': [
     {
       tipo: 'ache-erro',
       pergunta: 'Um técnico preparou quatro comandos SQL para rodar em produção. Clique na linha perigosa que apagaria a tabela inteira:',
@@ -1364,12 +1440,12 @@ const QUIZZES = {
     },
     {
       tipo: 'montar-cmd',
-      pergunta: 'Monte a consulta SQL para listar nome e email apenas dos clientes ativos:',
+      pergunta: 'Você abriu um BEGIN;, rodou um UPDATE e viu que alterou 500 linhas em vez de 1. Monte o comando para desfazer tudo na hora:',
       prompt: 'sql>',
-      sequencia: ['SELECT nome, email', 'FROM clientes', 'WHERE ativo = 1;'],
-      extras: ['DELETE', 'DROP TABLE', 'ORDER BY'],
-      saida: 'nome         | email\nAna Silva    | ana@empresa.com\nCarlos Lima  | carlos@empresa.com',
-      explicacao: 'SELECT escolhe as colunas, FROM indica a tabela e WHERE filtra apenas os registros desejados.',
+      sequencia: ['ROLLBACK;'],
+      extras: ['COMMIT;', 'DROP TABLE;', 'TRUNCATE;'],
+      saida: 'ROLLBACK (0 linhas alteradas na tabela)',
+      explicacao: 'Antes do COMMIT, o comando ROLLBACK desfaz todas as alterações feitas dentro da transação, devolvendo o banco ao estado exato de antes do BEGIN.',
     },
   ],
   'web-devtools': [

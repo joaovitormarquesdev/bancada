@@ -758,18 +758,18 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
   align-items: start;
   margin: 22px 0 32px;
 }
-.final-unificado:has([data-git-sim]) {
-  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+.final-unificado:has([data-git-sim], [data-sql-sim]) {
+  grid-template-columns: minmax(0, 1.18fr) minmax(340px, 0.82fr);
 }
-.final-unificado:has([data-git-sim]) .final-desafio .dr-corpo {
+.final-unificado:has([data-git-sim], [data-sql-sim]) .final-desafio .dr-corpo {
   display: block;
   padding: 16px 18px 18px;
 }
-.final-unificado:has([data-git-sim]) .final-desafio .dr-dir {
+.final-unificado:has([data-git-sim], [data-sql-sim]) .final-desafio .dr-dir {
   position: static;
   margin-top: 14px;
 }
-.final-unificado:has([data-git-sim]) .final-desafio .dr-ops {
+.final-unificado:has([data-git-sim], [data-sql-sim]) .final-desafio .dr-ops {
   grid-template-columns: 1fr;
 }
 .final-unificado > .final-sim,
@@ -781,13 +781,14 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
   margin: 0 0 12px;
 }
 .final-unificado .git-sim,
+.final-unificado .sql-sim,
 .final-unificado [data-sim-bios],
 .final-unificado [data-sim-ad],
 .final-unificado [data-sim-pratica] {
   margin-top: 0;
 }
 @media (max-width: 1080px) {
-  .final-unificado:has([data-git-sim]) {
+  .final-unificado:has([data-git-sim], [data-sql-sim]) {
     grid-template-columns: 1fr;
     gap: 20px;
   }

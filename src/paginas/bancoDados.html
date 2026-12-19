@@ -1,0 +1,396 @@
+<!-- ============ TRILHA: BANCOS DE DADOS E SQL NA PRÁTICA ============ -->
+
+<article data-rota="db-fundamentos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como um banco de dados funciona (Tabelas, Chaves e Relacional vs NoSQL)</h1>
+    <p class="lead">Por trás de quase todo ERP, GLPI, e-commerce ou sistema interno existe um banco de dados guardando clientes, pedidos e notas fiscais. Entender tabelas, chaves e quando usar Relacional ou NoSQL tira o mistério do assunto de uma vez.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Planilha vs Banco de Dados"><div class="txt">
+      <h2>Por que a empresa não guarda 50 mil pedidos no Excel?</h2>
+      <p>Muita empresa pequena começa controlando vendas numa planilha compartilhada. Até 300 linhas, funciona bem. O problema começa quando 15 pessoas precisam lançar pedidos ao mesmo tempo, alguém digita "mil reais" numa coluna de número ou fecha o arquivo travado na rede e corrompe tudo.</p>
+      <p>Um <strong>Sistema Gerenciador de Banco de Dados (SGBD)</strong> existe justamente para resolver isso: ele aguenta milhares de acessos simultâneos, trava o tipo certo em cada coluna, garante regras de segurança e busca um pedido específico em milissegundos.</p>
+      <dl class="variacoes">
+        <dt>Tabela</dt>
+        <dd>Guarda um assunto específico, como uma aba super organizada: uma tabela <code>clientes</code>, outra <code>pedidos</code>, outra <code>produtos</code>.</dd>
+        <dt>Linha (registro) e Coluna (campo)</dt>
+        <dd>Cada linha representa um item real (por exemplo, a cliente Ana Silva). Cada coluna guarda uma característica desse item (<code>id</code>, <code>nome</code>, <code>email</code>, <code>ativo</code>).</dd>
+        <dt>Tipos de dados</dt>
+        <dd>Cada coluna tem um tipo fixo: <code>INT</code> (número inteiro), <code>VARCHAR</code> (texto), <code>DECIMAL</code> (dinheiro com centavos exatos), <code>BOOLEAN</code> (verdadeiro/falso) e <code>DATE</code>/<code>TIMESTAMP</code> (data e hora). Assim ninguém consegue gravar texto onde deveria entrar preço.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Chaves e Relacionamentos"><div class="txt">
+      <h2>PK e FK: o jeito certo de ligar informações</h2>
+      <p>Em vez de repetir o nome, CNPJ e endereço da Ana em cada um dos 400 pedidos dela, o banco relacional separa os assuntos em tabelas diferentes e conecta tudo com duas chaves:</p>
+      <dl class="variacoes">
+        <dt>Chave Primária (PK, Primary Key)</dt>
+        <dd>É o identificador único da linha dentro da própria tabela, quase sempre a coluna <code>id</code>. Ela nunca pode se repetir nem ficar vazia (<code>NULL</code>).</dd>
+        <dt>Chave Estrangeira (FK, Foreign Key)</dt>
+        <dd>É uma coluna numa tabela que aponta para a chave primária de outra. Na tabela <code>pedidos</code>, a coluna <code>cliente_id</code> guarda o <code>id</code> de quem comprou. Se alguém tentar gravar um pedido para um cliente que não existe, o banco bloqueia na hora.</dd>
+      </dl>
+      <p>Com PK e FK você representa os dois relacionamentos que mais aparecem em sistemas reais:</p>
+      <ul>
+        <li><strong>1:N (Um para Muitos):</strong> um cliente pode fazer vários pedidos, mas cada pedido pertence a um único cliente. Basta colocar <code>cliente_id (FK)</code> dentro da tabela <code>pedidos</code>.</li>
+        <li><strong>N:N (Muitos para Muitos):</strong> um pedido pode ter vários produtos, e o mesmo produto aparece em vários pedidos. Nesse caso cria-se uma tabela intermediária (como <code>itens_pedido</code>) com duas FKs: <code>pedido_id</code> e <code>produto_id</code>.</li>
+      </ul>
+
+      <figure data-il="dbChavesRelacionamentos"></figure>
+    </div></section>
+
+    <section data-aba="Relacional vs NoSQL"><div class="txt">
+      <h2>Quando usar Banco Relacional e quando usar NoSQL</h2>
+      <p>Na prática de TI você vai cruzar com esses dois grandes grupos. Um não matou o outro: cada um brilha num tipo de trabalho.</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>Banco Relacional (SQL)</th>
+            <th>Banco NoSQL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Como organiza os dados</td><td>Tabelas com colunas fixas ligadas por PK e FK</td><td>Documentos JSON flexíveis, chave-valor ou grafos</td></tr>
+          <tr><td>Exemplos famosos</td><td>PostgreSQL, MySQL, MariaDB, SQL Server, SQLite</td><td>MongoDB (documentos), Redis (chave-valor em memória)</td></tr>
+          <tr><td>Ponto forte</td><td>Consistência rígida, transações seguras e relatórios com cruzamento de tabelas</td><td>Estrutura flexível, altíssima velocidade em cache e escala horizontal</td></tr>
+          <tr><td>Onde costuma aparecer</td><td>ERPs, financeiro, GLPI, estoque, cadastros e maioria dos sistemas corporativos</td><td>Cache de sessão/login (Redis), filas, logs em alto volume e catálogos variados</td></tr>
+        </tbody>
+      </table>
+
+      <figure data-il="dbRelacionalNosql"></figure>
+
+      <p>Na dúvida em projetos de empresa, o banco relacional (como PostgreSQL ou MySQL) costuma ser a base principal, e o Redis entra ao lado como turbo de cache para não sobrecarregar o banco principal com consultas repetidas.</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Por que o banco não deixa apagar um cliente que já tem pedidos cadastrados?</summary>
+        <p>Por causa da integridade da <strong>Chave Estrangeira (FK)</strong>. Se o banco deixasse apagar o cliente <code>id = 10</code>, todos os pedidos com <code>cliente_id = 10</code> ficariam órfãos sem dono, quebrando notas fiscais e relatórios. Por isso, em sistemas reais quase nunca se apaga cadastro antigo: marca-se <code>ativo = 0</code> (exclusão lógica).</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre PostgreSQL, MySQL, SQL Server e SQLite?</summary>
+        <p>Todos falam SQL, mudando poucos detalhes de sintaxe. <strong>PostgreSQL</strong> e <strong>MySQL/MariaDB</strong> dominam servidores Linux e aplicações web; <strong>SQL Server</strong> é padrão em ambientes Microsoft/Windows Server; <strong>SQLite</strong> guarda o banco inteiro num único arquivo local, ótimo para apps pequenos, celulares e testes.</p>
+      </details>
+      <details>
+        <summary>Quais programas a equipe de TI usa para abrir e consultar bancos?</summary>
+        <p>O <strong>DBeaver</strong> (gratuito) conecta em praticamente qualquer banco (PostgreSQL, MySQL, SQL Server, SQLite). Em empresas Windows também é muito comum o <strong>SSMS</strong> (SQL Server Management Studio), e em servidores Linux o acesso direto pelo terminal com <code>psql</code> ou <code>mysql</code>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Antes de sair escrevendo consulta num banco novo, abra o diagrama de tabelas (ou rode um comando para listar colunas) e procure onde estão as chaves <code>id</code> e <code>*_id</code>: elas são o mapa completo de como o sistema se conecta.</p>
+      <ul class="ferramentas">
+        <li><b>PostgreSQL / MySQL / SQL Server</b>: base principal para dados financeiros, cadastros e regras rígidas.</li>
+        <li><b>Redis</b>: guarda sessões de login, tokens e cache em memória RAM em menos de 1 ms.</li>
+        <li><b>MongoDB</b>: útil quando cada registro tem campos diferentes (ex.: catálogo de produtos variados ou eventos).</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="db-fundamentos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="db-consultas" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Consultando dados com SQL (SELECT, WHERE, ORDER BY, GROUP BY)</h1>
+    <p class="lead">Ler dados com segurança é a habilidade de SQL que mais salva tempo na TI. Saber filtrar, ordenar, limitar resultados e resumir números resolve conferências, auditorias e chamados de relatório sem depender de ninguém.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="SELECT, WHERE e LIMIT"><div class="txt">
+      <h2>A estrutura básica de uma consulta limpa</h2>
+      <p>Toda consulta de leitura começa escolhendo <strong>quais colunas</strong> você quer ver (<code>SELECT</code>), <strong>de qual tabela</strong> (<code>FROM</code>) e <strong>quais linhas interessam</strong> (<code>WHERE</code>):</p>
+      <pre><code>-- Lista nome, email e cidade dos clientes ativos de SP, do mais recente para o antigo
+SELECT nome, email, cidade
+FROM clientes
+WHERE ativo = 1
+  AND cidade = 'São Paulo'
+ORDER BY id DESC
+LIMIT 20;</code></pre>
+      <ul>
+        <li><strong>Operadores de filtro no <code>WHERE</code>:</strong> use <code>=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;&gt;</code> (diferente), <code>AND</code> / <code>OR</code>, <code>IN ('pago', 'enviado')</code> para vários valores e <code>LIKE 'Ana%'</code> para buscar texto que começa com "Ana".</li>
+        <li><strong>A pegadinha do <code>NULL</code>:</strong> vazio no banco não é igual a zero nem a texto vazio. Nunca escreva <code>WHERE telefone = NULL</code> (não volta nada!). Use sempre <code>WHERE telefone IS NULL</code> ou <code>IS NOT NULL</code>.</li>
+        <li><strong><code>ORDER BY</code> + <code>LIMIT</code>:</strong> ordena o resultado (<code>ASC</code> crescente, <code>DESC</code> decrescente) e trava quantas linhas voltar. Em produção, sempre coloque <code>LIMIT</code> (ou <code>SELECT TOP 20</code> no SQL Server) para não puxar 1 milhão de linhas e travar sua tela.</li>
+      </ul>
+    </div></section>
+
+    <section data-aba="Ordem real de execução"><div class="txt">
+      <h2>A ordem que você escreve não é a ordem que o banco executa</h2>
+      <p>Você escreve <code>SELECT</code> na primeira linha, mas o banco só monta o <code>SELECT</code> quase no final. Entender essa ordem evita vários erros que confundem quem está começando:</p>
+      <ol>
+        <li><strong>1. <code>FROM</code> e <code>JOIN</code>:</strong> o banco localiza as tabelas e junta as linhas.</li>
+        <li><strong>2. <code>WHERE</code>:</strong> descarta logo cedo as linhas que não batem com o filtro.</li>
+        <li><strong>3. <code>GROUP BY</code> e <code>HAVING</code>:</strong> agrupa as linhas restantes para fazer somas ou contagens.</li>
+        <li><strong>4. <code>SELECT</code>:</strong> escolhe as colunas finais e cria os apelidos (<code>AS</code>).</li>
+        <li><strong>5. <code>ORDER BY</code> e <code>LIMIT</code>:</strong> ordena o resultado pronto e corta na quantidade pedida.</li>
+      </ol>
+
+      <figure data-il="sqlOrdemExecucao"></figure>
+
+      <p>Por isso, se você criar um apelido como <code>SELECT valor * 0.9 AS com_desconto</code>, consegue usar <code>com_desconto</code> no <code>ORDER BY</code> (que roda depois), mas recebe erro se tentar usar <code>com_desconto</code> no <code>WHERE</code> (que rodou antes do <code>SELECT</code> existir).</p>
+    </div></section>
+
+    <section data-aba="Resumos com GROUP BY"><div class="txt">
+      <h2>Contando e somando dados sem exportar para o Excel</h2>
+      <p>Quando o gerente pede "quantos pedidos temos por status e qual o valor total de cada um?", você não precisa baixar 100 mil linhas para uma planilha. As funções de agregação fazem a conta direto no banco:</p>
+      <pre><code>SELECT status,
+       COUNT(*) AS qtd_pedidos,
+       SUM(valor) AS total_reais,
+       AVG(valor) AS ticket_medio
+FROM pedidos
+WHERE data_pedido &gt;= '2026-01-01'
+GROUP BY status
+HAVING COUNT(*) &gt;= 5
+ORDER BY total_reais DESC;</code></pre>
+      <dl class="variacoes">
+        <dt><code>COUNT(*)</code>, <code>SUM()</code>, <code>AVG()</code></dt>
+        <dd>Contam linhas, somam valores e calculam a média de cada grupo. Também existem <code>MIN()</code> e <code>MAX()</code> para menor e maior valor.</dd>
+        <dt><code>GROUP BY</code></dt>
+        <dd>Diz ao banco em quais "baldes" agrupar as linhas (no exemplo acima, um balde para cada <code>status</code>). Toda coluna solta no <code>SELECT</code> que não está dentro de <code>COUNT/SUM/AVG</code> precisa aparecer no <code>GROUP BY</code>.</dd>
+        <dt><code>HAVING</code></dt>
+        <dd>Filtra os grupos <strong>depois</strong> que a conta foi feita (ex.: mostrar só status com 5 ou mais pedidos). Já o <code>WHERE</code> filtra linhas individuais <strong>antes</strong> de agrupar.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Por que tanta gente pede para evitar SELECT * em sistemas de produção?</summary>
+        <p>Porque <code>SELECT *</code> traz todas as colunas da tabela, inclusive campos gigantes de texto, observações ou arquivos que você nem vai usar. Isso gasta rede, memória e impede o banco de aproveitar alguns índices. Para testar com <code>LIMIT 10</code> tudo bem, mas em relatórios e código de sistema, liste só as colunas necessárias.</p>
+      </details>
+      <details>
+        <summary>Textos no SQL usam aspas simples ou aspas duplas?</summary>
+        <p>No padrão SQL (e no PostgreSQL), valores de texto usam sempre <strong>aspas simples</strong>: <code>WHERE status = 'pago'</code>. Aspas duplas servem para nomes de tabelas ou colunas com espaços ou maiúsculas.</p>
+      </details>
+      <details>
+        <summary>Quando devo colocar parênteses usando AND e OR juntos?</summary>
+        <p>Sempre! O <code>AND</code> tem prioridade sobre o <code>OR</code>. Escrever <code>WHERE ativo = 1 AND cidade = 'SP' OR cidade = 'RJ'</code> pode trazer clientes inativos do RJ. O jeito seguro é isolar com parênteses: <code>WHERE ativo = 1 AND (cidade = 'SP' OR cidade = 'RJ')</code>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Ao investigar um incidente num banco grande, comece sempre pequeno: filtre por data ou ID, liste poucas colunas e termine com <code>LIMIT 20</code> para inspecionar o formato real dos dados antes de rodar qualquer agregação pesada.</p>
+      <ul class="ferramentas">
+        <li><b>IS NULL / IS NOT NULL</b>: único jeito certo de filtrar campos vazios no SQL.</li>
+        <li><b>Parênteses no AND/OR</b>: evita filtros traiçoeiros em relatórios financeiros.</li>
+        <li><b>LIMIT (ou TOP)</b>: protege sua máquina e o servidor de puxar milhões de linhas sem querer.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="db-consultas"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="db-joins" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Cruzando tabelas com JOIN (sem multiplicar linhas)</h1>
+    <p class="lead">Como os dados ficam separados em várias tabelas, o JOIN é a ponte que junta tudo na hora da consulta. Entender a diferença entre INNER JOIN e LEFT JOIN evita relatórios com clientes sumidos ou valores duplicados.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="INNER JOIN na prática"><div class="txt">
+      <h2>Juntando pedidos com o nome do cliente</h2>
+      <p>Na tabela <code>pedidos</code> existe apenas a coluna <code>cliente_id</code>. Se você precisa mostrar o nome do cliente ao lado de cada pedido, usa o <code>INNER JOIN</code> (ou simplesmente <code>JOIN</code>) ligando a chave primária de uma tabela à chave estrangeira da outra:</p>
+      <pre><code>SELECT c.nome, p.id AS pedido_id, p.valor
+FROM pedidos AS p
+INNER JOIN clientes AS c ON c.id = p.cliente_id
+WHERE p.valor &gt; 500
+ORDER BY p.valor DESC;</code></pre>
+      <p>Repare nos apelidos curtos <code>p</code> (para <code>pedidos</code>) e <code>c</code> (para <code>clientes</code>). Eles deixam o SQL limpo e evitam erro de ambiguidade quando as duas tabelas têm uma coluna chamada <code>id</code>.</p>
+      <p>A regra do <strong><code>INNER JOIN</code></strong> é direta: só aparece no resultado quem tiver correspondência nos <strong>dois lados</strong>. Se a cliente Loja Sul nunca fez um pedido, ela simplesmente não entra nessa lista.</p>
+
+      <figure data-il="sqlTabelasJoin"></figure>
+    </div></section>
+
+    <section data-aba="LEFT JOIN e o cliente sem pedido"><div class="txt">
+      <h2>Quando você NÃO pode esconder quem não tem par</h2>
+      <p>Imagine que o diretor comercial pediu: "Liste todos os clientes cadastrados e quanto cada um comprou neste mês". Se você usar <code>INNER JOIN</code>, os clientes que compraram zero reais somem do relatório e o time acha que todos compraram.</p>
+      <p>Para manter <strong>todas as linhas da tabela da esquerda</strong> (<code>clientes</code>), mesmo quando não existe pedido correspondente, use <strong><code>LEFT JOIN</code></strong>:</p>
+      <pre><code>-- Traz todos os clientes; quem não tem pedido aparece com pedido_id e valor como NULL
+SELECT c.id, c.nome, p.id AS pedido_id, p.valor
+FROM clientes AS c
+LEFT JOIN pedidos AS p ON p.cliente_id = c.id;</code></pre>
+      <p>Truque clássico de suporte e vendas: quer descobrir exatamente <strong>quais clientes nunca fizeram nenhum pedido</strong>? Basta usar <code>LEFT JOIN</code> e filtrar onde o lado direito ficou vazio:</p>
+      <pre><code>SELECT c.id, c.nome
+FROM clientes AS c
+LEFT JOIN pedidos AS p ON p.cliente_id = c.id
+WHERE p.id IS NULL;</code></pre>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Tipo de JOIN</th>
+            <th>O que retorna</th>
+            <th>Quando usar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>INNER JOIN</code></td><td>Apenas linhas que têm par nas duas tabelas</td><td>Listar pedidos com o nome do cliente, notas fiscais com itens</td></tr>
+          <tr><td><code>LEFT JOIN</code></td><td>Todas as linhas da tabela da esquerda + dados da direita (ou <code>NULL</code> se não houver par)</td><td>Listar todos os clientes (mesmo sem pedido) ou achar cadastros órfãos</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Erros clássicos de JOIN"><div class="txt">
+      <h2>Como um JOIN errado multiplica linhas e faturamento</h2>
+      <p>Dois deslizes muito comuns derrubam relatórios em produção:</p>
+      <dl class="variacoes">
+        <dt>Esquecer o <code>ON</code> ou ligar pela coluna errada</dt>
+        <dd>Se você cruzar 1.000 clientes com 5.000 pedidos sem a condição certa no <code>ON</code> (ou usando <code>ON c.id = p.id</code> em vez de <code>c.id = p.cliente_id</code>), o banco combina linhas que não têm nada a ver ou gera um produto cartesiano de 5 milhões de linhas.</dd>
+        <dt>Somar valores depois de um JOIN 1:N</dt>
+        <dd>Se um pedido de R$ 1.000 tem 4 itens na tabela <code>itens_pedido</code> e você faz <code>JOIN</code> com os itens e roda <code>SUM(p.valor)</code>, o valor do pedido vai ser somado 4 vezes (dando R$ 4.000!). Antes de somar, confira sempre se o <code>JOIN</code> aumentou o número de linhas.</dd>
+      </dl>
+      <p>Hábito que evita erro bobo: antes de mandar o número final para alguém, rode um <code>SELECT COUNT(*)</code> na tabela principal e compare com a quantidade de linhas após o <code>JOIN</code>. Se multiplicou sem explicação, revise a cláusula <code>ON</code>.</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Escrever apenas JOIN sem nada na frente é a mesma coisa que INNER JOIN?</summary>
+        <p>Sim. No SQL padrão, <code>JOIN</code> sozinho sempre significa <code>INNER JOIN</code>. Mesmo assim, escrever <code>INNER JOIN</code> ou <code>LEFT JOIN</code> deixa sua intenção explícita para quem for ler o código depois.</p>
+      </details>
+      <details>
+        <summary>E o RIGHT JOIN? Preciso usar?</summary>
+        <p>O <code>RIGHT JOIN</code> faz o espelho do <code>LEFT JOIN</code> (mantém tudo da tabela da direita). Na prática, quase toda equipe prefere colocar a tabela principal primeiro e usar sempre <code>LEFT JOIN</code>, porque fica muito mais fácil de ler de cima para baixo.</p>
+      </details>
+      <details>
+        <summary>Posso fazer JOIN com 3 ou mais tabelas na mesma consulta?</summary>
+        <p>Pode sim. Basta encadear um <code>JOIN</code> embaixo do outro, sempre informando o <code>ON</code> correto de cada ligação (por exemplo, <code>pedidos</code> ligado em <code>clientes</code> e também em <code>itens_pedido</code> e <code>produtos</code>).</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Quando alguém reclamar que "o relatório sumiu com clientes novos" ou "o faturamento dobrou do nada", olhe direto para o <code>JOIN</code>: sumiu gente costuma ser <code>INNER JOIN</code> onde deveria ser <code>LEFT JOIN</code>; dobrou valor costuma ser chave repetida multiplicando linhas.</p>
+      <ul class="ferramentas">
+        <li><b>LEFT JOIN + WHERE b.id IS NULL</b>: receita rápida para achar registros sem correspondência.</li>
+        <li><b>Apelidos curtos (c, p, i)</b>: deixam consultas com várias tabelas legíveis e sem ambiguidade.</li>
+        <li><b>Conferir COUNT(*)</b>: garante que o cruzamento não multiplicou linhas por engano.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="db-joins"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="db-escrita-segura" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Escrita segura, Índices, Transações e Backup</h1>
+    <p class="lead">Ler dados raramente causa prejuízo, mas alterar, apagar ou rodar consultas pesadas em produção exige disciplina. Aqui estão os quatro pilares que protegem o banco da empresa: escrita com trava, transações ACID, índices e backup testado.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="INSERT, UPDATE e DELETE"><div class="txt">
+      <h2>Alterando dados sem susto</h2>
+      <p>Além do <code>SELECT</code>, três comandos gravam ou removem informações no banco:</p>
+      <pre><code>-- 1. Inserir um registro novo
+INSERT INTO clientes (nome, email, ativo)
+VALUES ('Oficina Central', 'contato@oficina.com', 1);
+
+-- 2. Atualizar um registro específico
+UPDATE clientes
+SET email = 'financeiro@oficina.com'
+WHERE id = 42;
+
+-- 3. Apagar um registro específico
+DELETE FROM pedidos
+WHERE id = 509;</code></pre>
+
+      <div class="seguranca"><strong>Regra de ouro: nunca rode UPDATE ou DELETE sem testar o WHERE antes</strong>Executar <code>DELETE FROM clientes;</code> ou <code>UPDATE usuarios SET ativo = 0;</code> sem a cláusula <code>WHERE</code> apaga ou altera <strong>todas as linhas da tabela inteira</strong> em milissegundos, sem pedir confirmação. Em produção, siga sempre o ritual de dois passos: primeiro rode <code>SELECT * FROM clientes WHERE id = 42;</code> para conferir exatamente quantas e quais linhas aparecem; só depois troque <code>SELECT *</code> por <code>UPDATE</code> ou <code>DELETE</code> usando o mesmo <code>WHERE</code>.</div>
+    </div></section>
+
+    <section data-aba="Transações e ACID"><div class="txt">
+      <h2>Tudo ou nada: o exemplo do PIX</h2>
+      <p>Imagine uma transferência PIX de R$ 500 da conta da Ana para a conta do Carlos. São dois comandos <code>UPDATE</code> separados: primeiro tira R$ 500 da Ana, depois soma R$ 500 no Carlos. E se faltar luz no servidor exatamente entre o primeiro e o segundo comando? O dinheiro sumiria da Ana e nunca chegaria no Carlos.</p>
+      <p>Para impedir operações pela metade, o banco usa <strong>Transações</strong>:</p>
+      <pre><code>BEGIN;
+  UPDATE contas SET saldo = saldo - 500 WHERE id = 10;
+  UPDATE contas SET saldo = saldo + 500 WHERE id = 11;
+COMMIT;
+-- Se qualquer passo der erro ou você perceber um engano antes do COMMIT:
+-- ROLLBACK;  (desfaz tudo como se nunca tivesse acontecido)</code></pre>
+      <p>Esse comportamento seguro segue as quatro garantias conhecidas como <strong>ACID</strong>:</p>
+      <ul>
+        <li><strong>A (Atomicidade):</strong> tudo ou nada. Ou todas as etapas da transação dão certo (<code>COMMIT</code>), ou todas são desfeitas (<code>ROLLBACK</code>).</li>
+        <li><strong>C (Consistência):</strong> o banco nunca termina uma transação quebrando regras (como FK inválida ou saldo abaixo do permitido).</li>
+        <li><strong>I (Isolamento):</strong> duas transações acontecendo ao mesmo tempo não atropelam os dados uma da outra.</li>
+        <li><strong>D (Durabilidade):</strong> depois que o banco confirmou o <code>COMMIT</code>, o dado está gravado em disco e sobrevive até a uma queda de energia.</li>
+      </ul>
+    </div></section>
+
+    <section data-aba="Índices e Backup"><div class="txt">
+      <h2>Por que um relatório trava o servidor inteiro?</h2>
+      <p>Imagine procurar o capítulo sobre "VLAN" num livro de 800 páginas sem índice: você teria que folhear página por página do começo ao fim. No banco de dados isso se chama <strong>Full Table Scan</strong> (leitura completa da tabela). Numa tabela com 2 milhões de pedidos, fazer isso várias vezes por minuto joga a CPU e o disco do servidor em 100%.</p>
+      <p>Criar um <strong>Índice</strong> numa coluna muito usada no <code>WHERE</code> ou no <code>JOIN</code> (como <code>cliente_id</code> ou <code>data_pedido</code>) funciona como o índice remissivo no final do livro: o banco vai direto na linha certa em poucos milissegundos.</p>
+      <pre><code>CREATE INDEX idx_pedidos_cliente ON pedidos (cliente_id);</code></pre>
+
+      <figure data-il="dbIndiceTransacao"></figure>
+
+      <h2>Backup de banco só existe depois que você testa o restore</h2>
+      <p>Copiar a pasta de arquivos do banco com o serviço rodando costuma gerar backup corrompido, porque o banco está escrevendo no disco naquele segundo. O jeito certo é usar as ferramentas oficiais de dump:</p>
+      <ul>
+        <li><strong>PostgreSQL:</strong> <code>pg_dump -U postgres producao_erp &gt; backup_erp.sql</code></li>
+        <li><strong>MySQL / MariaDB:</strong> <code>mysqldump -u root -p producao_erp &gt; backup_erp.sql</code></li>
+      </ul>
+      <p>E a regra mais ignorada nas empresas: <strong>teste a restauração periodicamente</strong> num banco de homologação. Backup que nunca foi restaurado é só um arquivo ocupando espaço até o dia em que você descobre que ele estava vazio ou corrompido.</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Se índice deixa a consulta rápida, por que não criar índice em todas as colunas?</summary>
+        <p>Porque todo índice precisa ser atualizado cada vez que alguém faz <code>INSERT</code>, <code>UPDATE</code> ou <code>DELETE</code> na tabela, além de ocupar espaço em disco e memória. Crie índices apenas nas colunas realmente usadas em filtros frequentes (<code>WHERE</code>), ordenações e chaves de <code>JOIN</code>.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre DELETE e TRUNCATE?</summary>
+        <p><code>DELETE</code> apaga linha por linha, aceita <code>WHERE</code> e registra cada linha no log de transação (mais seguro). <code>TRUNCATE TABLE</code> zera a tabela inteira de uma vez, sem <code>WHERE</code>, quase instantaneamente e com risco enorme se rodado no banco errado.</p>
+      </details>
+      <details>
+        <summary>Posso usar BEGIN e ROLLBACK para testar um UPDATE perigoso?</summary>
+        <p>Sim! Abrir um <code>BEGIN;</code>, rodar o <code>UPDATE</code>, conferir o resultado com <code>SELECT</code> e só dar <code>COMMIT;</code> se o número de linhas afetadas bater (ou <code>ROLLBACK;</code> se algo saiu errado) é um ótimo cinto de segurança. Só não esqueça de fechar a transação para não deixar a tabela travada para os outros usuários.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Quase todo grande incidente de banco de dados em empresas cai em um de três casos: <code>UPDATE/DELETE</code> sem <code>WHERE</code>, consulta lenta sem índice derrubando a CPU, ou descoberta tardia de que o backup nunca foi testado.</p>
+      <ul class="ferramentas">
+        <li><b>SELECT antes do UPDATE/DELETE</b>: valida o filtro antes de mexer nos dados reais.</li>
+        <li><b>BEGIN / COMMIT / ROLLBACK</b>: garante operações de várias etapas sem deixar dados pela metade.</li>
+        <li><b>pg_dump / mysqldump + teste de restore</b>: sua apólice de seguro real em caso de erro humano ou ransomware.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="db-escrita-segura"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="db-junta" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Juntando tudo: laboratório SQL e incidentes de banco</h1>
+    <p class="lead">Pratique consultas reais direto no laboratório SQL e diagnostique oito incidentes clássicos de bancos de dados em produção.</p>
+  </div>
+
+  <div class="final-unificado">
+    <div class="final-sim"><div data-sql-sim></div></div>
+    <div class="final-desafio">
+      <h2>Desafio final</h2>
+      <div data-desafio="db"></div>
+    </div>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

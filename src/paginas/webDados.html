@@ -1,4 +1,4 @@
-<!-- ============ TRILHA: WEB, HTTP E BANCOS DE DADOS NA PRÁTICA ============ -->
+<!-- ============ TRILHA: WEB, HTTP E APIS NA PRÁTICA ============ -->
 
 <article data-rota="web-como-funciona" class="aula" hidden>
   <div class="txt">
@@ -189,99 +189,6 @@
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
-<article data-rota="web-sql" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde"></p>
-    <h1>Bancos de dados e SQL na prática</h1>
-    <p class="lead">Por trás de quase todo sistema corporativo, ERP, GLPI ou loja virtual existe um banco de dados guardando clientes, chamados e notas fiscais. Entender tabelas, chaves e os comandos essenciais de SQL evita desastres e ajuda você a consultar dados com segurança.</p>
-  </div>
-
-  <div class="abas-host" data-abas>
-    <section data-aba="Relacional vs NoSQL"><div class="txt">
-      <h2>Dois jeitos de guardar informações</h2>
-      <p>Na prática de TI você vai encontrar dois grandes grupos de bancos de dados. Nenhum substitui totalmente o outro: cada um resolve um cenário melhor.</p>
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Critério</th>
-            <th>Banco Relacional (SQL)</th>
-            <th>Banco NoSQL</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Como organiza os dados</td><td>Tabelas com linhas e colunas fixas, ligadas por chaves</td><td>Documentos JSON flexíveis, chave-valor ou grafos</td></tr>
-          <tr><td>Exemplos famosos</td><td>PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, SQLite</td><td>MongoDB, Redis, DynamoDB, Cassandra</td></tr>
-          <tr><td>Ponto forte</td><td>Consistência rígida, relatórios complexos e relações claras entre dados</td><td>Flexibilidade de estrutura, cache ultrarrápido e escala horizontal</td></tr>
-          <tr><td>Onde costuma aparecer</td><td>ERPs, sistemas financeiros, GLPI, cadastros e maioria dos sistemas web</td><td>Cache de sessão (Redis), logs em alto volume, catálogos flexíveis</td></tr>
-        </tbody>
-      </table>
-
-      <h2>Anatomia de uma tabela relacional</h2>
-      <p>Imagine um fichário super organizado, parecido com abas de uma planilha do Excel, só que com regras rígidas para não virar bagunça:</p>
-      <dl class="variacoes">
-        <dt>Tabela</dt>
-        <dd>Guarda um tipo de coisa: uma tabela <code>clientes</code>, outra <code>pedidos</code>, outra <code>chamados</code>.</dd>
-        <dt>Linha (registro) e Coluna (campo)</dt>
-        <dd>Cada linha é um item real (por exemplo, a cliente Ana). Cada coluna é um dado daquele item (<code>id</code>, <code>nome</code>, <code>email</code>, <code>ativo</code>).</dd>
-        <dt>Chave Primária (PK - Primary Key)</dt>
-        <dd>É o CPF único da linha dentro da tabela, quase sempre a coluna <code>id</code>. Nunca pode se repetir nem ficar vazia.</dd>
-        <dt>Chave Estrangeira (FK - Foreign Key)</dt>
-        <dd>É uma coluna numa tabela que aponta para a chave primária de outra. Na tabela <code>pedidos</code>, a coluna <code>cliente_id</code> guarda o <code>id</code> de quem comprou, evitando repetir nome e endereço do cliente em todo pedido.</dd>
-      </dl>
-
-      <figure data-il="sqlTabelasJoin"></figure>
-    </div></section>
-
-    <section data-aba="Comandos SQL essenciais"><div class="txt">
-      <h2>Consultar dados com SELECT, WHERE e ORDER BY</h2>
-      <p><strong>SQL</strong> (Structured Query Language) é a linguagem usada para conversar com bancos relacionais. Mesmo que você não seja desenvolvedor, saber ler e montar consultas simples já resolve relatórios, conferências e investigações de chamados:</p>
-      <pre><code>-- Busca nome e email apenas dos clientes ativos, em ordem alfabética
-SELECT nome, email
-FROM clientes
-WHERE ativo = 1
-ORDER BY nome ASC
-LIMIT 20;</code></pre>
-      <ul>
-        <li><code>SELECT</code> escolhe quais colunas você quer ver (evite <code>SELECT *</code> em tabelas gigantes de produção sem limite).</li>
-        <li><code>FROM</code> diz em qual tabela procurar.</li>
-        <li><code>WHERE</code> filtra só as linhas que interessam.</li>
-        <li><code>ORDER BY</code> ordena o resultado (<code>ASC</code> crescente, <code>DESC</code> decrescente).</li>
-        <li><code>LIMIT</code> trava quantas linhas voltar (no SQL Server, usa-se <code>SELECT TOP 20</code>).</li>
-      </ul>
-
-      <h2>Juntando duas tabelas com JOIN</h2>
-      <p>Como o pedido guarda só o <code>cliente_id</code>, usamos <code>JOIN</code> para cruzar as duas tabelas e mostrar o nome do cliente ao lado do valor do pedido:</p>
-      <pre><code>SELECT c.nome, p.id AS pedido_id, p.valor
-FROM pedidos p
-JOIN clientes c ON c.id = p.cliente_id
-WHERE p.valor > 500
-ORDER BY p.valor DESC;</code></pre>
-      <p>Repare nos apelidos curtos <code>p</code> (para <code>pedidos</code>) e <code>c</code> (para <code>clientes</code>). A parte <code>ON c.id = p.cliente_id</code> explica ao banco qual chave liga uma tabela na outra.</p>
-
-      <div class="seguranca"><strong>O clássico desastre do UPDATE e DELETE sem WHERE</strong>Rodar <code>DELETE FROM clientes;</code> ou <code>UPDATE usuarios SET ativo = 0;</code> sem a cláusula <code>WHERE</code> altera ou apaga <strong>todas as linhas da tabela inteira</strong> em milissegundos, sem pedir confirmação. Em produção, siga dois hábitos que salvam empregos: 1) rode primeiro um <code>SELECT</code> com exatamente o mesmo <code>WHERE</code> para conferir quantas linhas serão afetadas; 2) tenha sempre um <a href="#sys-3">backup</a> recente e testado antes de mexer direto no banco.</div>
-    </div></section>
-
-    <section data-aba="Dúvidas comuns"><div class="txt">
-      <details>
-        <summary>Por que não guardar tudo numa única tabela gigante em vez de usar PK, FK e JOIN?</summary>
-        <p>Se você repetir o nome, CNPJ e endereço do cliente em cada um dos 500 pedidos dele, na hora em que o cliente mudar de endereço você teria que atualizar 500 linhas e correria risco de deixar dados diferentes espalhados. Separando em tabelas ligadas por PK e FK, você altera o endereço num único lugar.</p>
-      </details>
-      <details>
-        <summary>Quais ferramentas as equipes usam para abrir e consultar bancos no dia a dia?</summary>
-        <p>Para consultar visualmente vários bancos (PostgreSQL, MySQL, SQL Server, SQLite), o <strong>DBeaver</strong> gratuito é o canivete suíço mais popular. Em ambientes Microsoft também é muito comum o <strong>SSMS</strong> (SQL Server Management Studio), e em servidores Linux o acesso rápido pelo terminal com <code>psql</code> ou <code>mysql</code>.</p>
-      </details>
-      <details>
-        <summary>O que fazer se o sistema estiver muito lento na hora de abrir um relatório?</summary>
-        <p>Muitas vezes o culpado é uma consulta SQL pesada lendo milhões de linhas sem <strong>índice</strong> na coluna usada no <code>WHERE</code> ou no <code>JOIN</code>. Um índice no banco funciona como o índice remissivo de um livro: em vez de folhear página por página, o banco vai direto na linha certa.</p>
-      </details>
-    </div></section>
-  </div>
-
-  <div class="txt"><div data-quiz="web-sql"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
-</article>
-
 <article data-rota="web-devtools" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -366,7 +273,7 @@ ORDER BY p.valor DESC;</code></pre>
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Juntando tudo: sistema fora do ar</h1>
-    <p class="lead">Diagnostique oito incidentes reais de sistemas web, APIs, bancos de dados e navegador usando as pistas certas.</p>
+    <p class="lead">Diagnostique oito incidentes reais de sistemas web, APIs, servidores e navegador usando as pistas certas.</p>
     <div data-desafio="web"></div>
     <div class="rodape-aula" data-auto></div>
   </div>

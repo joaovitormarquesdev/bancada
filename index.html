@@ -154,7 +154,6 @@
   <h1>Redes: Fundamentos e Cabeamento</h1>
   <p class="lead">IP, DHCP, DNS, switch, roteador e cabeamento do rack até a tomada. Depois, siga para <a href="#trilha-infra">Infraestrutura Corporativa</a>.</p>
   <div class="trilha-prog" data-prog="rede"></div>
-  <figure class="il trilha-fig" data-il="caminho"></figure>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Protocolos e endereçamento</h3><p>Modelo OSI, TCP vs UDP, endereço IP com calculadora CIDR, DHCP, gateway e DNS.</p><ol class="aulas-mod" id="lista-infra-proto"></ol></div></li>
     <li class="mod"><span class="pad">2</span><div><h3>Equipamentos, cabeamento e diagnóstico</h3><p>Switch, roteador, patch panel, crimpagem 3D, fibra óptica e roteiro de testes quando a rede cai.</p><ol class="aulas-mod" id="lista-infra-eq"></ol></div></li>
@@ -168,7 +167,6 @@
   <h1>Infraestrutura Corporativa</h1>
   <p class="lead">Firewall, Wi-Fi corporativo, nobreak, rack e VLANs por setor. Vale fazer depois de <a href="#trilha-rede">Redes: Fundamentos e Cabeamento</a>.</p>
   <div class="trilha-prog" data-prog="infra"></div>
-  <figure class="il trilha-fig" data-il="vlanSwitch"></figure>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Segurança de rede e segmentação</h3><p>Firewall, portas com NAT/redirecionamento e segmentação de setores por VLAN no switch.</p><ol class="aulas-mod" id="lista-infra-seg"></ol></div></li>
     <li class="mod"><span class="pad">2</span><div><h3>Wi-Fi, energia e sala técnica</h3><p>Access point em 3D, controladora Wi-Fi, nobreak até 10 kVA, rack 3D e planejamento de escritório.</p><ol class="aulas-mod" id="lista-infra-corp"></ol></div></li>
@@ -183,8 +181,8 @@
   <p class="lead">Prompt do Windows e Linux sem medo: escolha sua distro, pratique comandos no terminal e decifre qualquer <code>--help</code>.</p>
   <div class="trilha-prog" data-prog="comandos"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Prompt do Windows</h3><p>Os comandos essenciais do dia a dia no Windows, com um terminal para praticar.</p><ol class="aulas-mod" id="lista-cmd"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Linux do zero: escolha, comandos e --help</h3><p>Qual distribuição escolher para migrar, primeiros passos no bash, como decifrar qualquer <code>--help</code> e cuidar de serviços.</p><ol class="aulas-mod" id="lista-linux"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Windows: Prompt (CMD) e PowerShell</h3><p>Os comandos essenciais do Prompt e a base do PowerShell moderno (<code>Get-Process</code>, <code>Get-Service</code>, <code>Test-NetConnection</code>).</p><ol class="aulas-mod" id="lista-cmd"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Linux do zero: distros, arquivos, pipes e serviços</h3><p>Qual distribuição escolher, como o Linux funciona, comandos, permissões e pipes, <code>--help</code> e serviços com <code>systemctl</code>.</p><ol class="aulas-mod" id="lista-linux"></ol></div></li>
     <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Missões no Prompt e no Linux e o desafio de qual comando usar primeiro.</p><ol class="aulas-mod" id="lista-term-junta"></ol></div></li>
   </ol>
 </section>
@@ -221,8 +219,9 @@
   <p class="lead">Versionamento sem mistério: dos 6 comandos essenciais até branches, merge, Pull Requests, <code>.gitignore</code> e simulador interativo.</p>
   <div class="trilha-prog" data-prog="git"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Versionamento do zero ao trabalho em equipe</h3><p>Clone, commit, branches, resolução de conflitos e rotina no GitHub.</p><ol class="aulas-mod" id="lista-git"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Laboratório prático</h3><p>Git Sandbox interativo com grafo de commits ao vivo e oito missões progressivas.</p><ol class="aulas-mod" id="lista-git-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Fundamentos do dia a dia</h3><p>Git vs GitHub, os 6 comandos essenciais, histórico com log/diff, desfazer erros e <code>.gitignore</code>.</p><ol class="aulas-mod" id="lista-git-base"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Branches, conflitos e trabalho em equipe</h3><p>Branches, merge, resolução de conflitos, <code>git stash</code>, <code>reset</code> vs <code>revert</code> e Pull Requests.</p><ol class="aulas-mod" id="lista-git"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Git Sandbox interativo com grafo de commits ao vivo e oito missões progressivas.</p><ol class="aulas-mod" id="lista-git-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -233,8 +232,9 @@
   <p class="lead">Como a Web funciona de ponta a ponta, APIs REST, JSON, códigos HTTP (200, 401, 403, 404, 500, 502) e diagnóstico com DevTools.</p>
   <div class="trilha-prog" data-prog="web"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Web, APIs e DevTools</h3><p>Da requisição no navegador até ler respostas JSON e investigar erros na aba Network.</p><ol class="aulas-mod" id="lista-web"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Laboratório prático</h3><p>API & HTTP Inspector ao vivo com sete missões progressivas (401, 403, 404, 502 e CORS).</p><ol class="aulas-mod" id="lista-web-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Como a Web, o HTTP e a Autenticação funcionam</h3><p>Do DNS/TLS até APIs REST, JSON, códigos HTTP, Headers, Cookies, Sessions e JWT.</p><ol class="aulas-mod" id="lista-web-base"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Diagnóstico em produção (DevTools)</h3><p>Aba Network, Console, CORS, cache e cookies para isolar falhas no navegador em segundos.</p><ol class="aulas-mod" id="lista-web"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>API & HTTP Inspector ao vivo com sete missões progressivas (401, 403, 404, 502 e CORS).</p><ol class="aulas-mod" id="lista-web-junta"></ol></div></li>
   </ol>
 </section>
 

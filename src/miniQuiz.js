@@ -1869,6 +1869,69 @@ const QUIZZES = {
       explicacao: 'Segregação de Interfaces (ISP) ensina que nenhuma classe deve ser forçada a implementar métodos que não usa.',
     },
   ],
+  'git-conflitos': [
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Você está no meio de uma alteração inacabada e precisa guardar tudo na gaveta temporária antes de trocar para a branch main:',
+      prompt: '$',
+      sequencia: ['git', 'stash'],
+      extras: ['reset --hard', 'push', 'merge --abort'],
+      saida: 'Saved working directory and index state WIP on feature/tela',
+      explicacao: 'git stash guarda as alterações em aberto numa pilha temporária; quando voltar para a branch, rode git stash pop para recuperá-las.',
+    },
+  ],
+  'web-auth-headers': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Clique na prática insegura ao trabalhar com autenticação na Web:',
+      tela: 'painel',
+      tituloTela: 'Auditoria de Autenticação HTTP',
+      linhas: [
+        { rotulo: 'Cookie de sessão', texto: 'Set-Cookie com flags HttpOnly, Secure e SameSite=Lax' },
+        { rotulo: 'Header API', texto: 'Authorization: Bearer <token JWT com expiração curta>' },
+        { rotulo: 'Payload JWT', texto: 'Guardar senha do usuário e chave secreta dentro do payload Base64 do JWT', correto: true },
+        { rotulo: 'Erro 401 vs 403', texto: 'Retornar 401 quando falta login e 403 quando falta permissão de perfil' },
+      ],
+      explicacao: 'O payload do JWT é apenas Base64 legível por qualquer pessoa. Nunca coloque senhas ou segredos dentro dele.',
+    },
+  ],
+  'cmd-powershell': [
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte o comando PowerShell para testar se a porta TCP 443 está aberta no servidor 192.168.1.10:',
+      prompt: 'PS>',
+      sequencia: ['Test-NetConnection', '-ComputerName 192.168.1.10', '-Port 443'],
+      extras: ['Get-Service', 'ipconfig', '-Force'],
+      saida: 'TcpTestSucceeded : True',
+      explicacao: 'Test-NetConnection testa conectividade em uma porta TCP específica, provando se o serviço ou firewall está respondendo.',
+    },
+  ],
+  'linux-pipes-permissoes': [
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'O SSH recusou sua chave privada por permissão aberta demais. Monte o comando para deixá-la legível apenas pelo dono:',
+      prompt: '$',
+      sequencia: ['chmod', '600', '~/.ssh/id_ed25519'],
+      extras: ['777', 'chown', 'grep'],
+      saida: '-rw------- 1 usuario usuario 411 id_ed25519',
+      explicacao: 'chmod 600 (rw-------) garante leitura e escrita apenas para o dono do arquivo, requisito obrigatório do cliente SSH.',
+    },
+  ],
+  'db-ctes-case': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Clique na afirmação INCORRETA sobre CTEs (WITH) e CASE WHEN no SQL:',
+      tela: 'painel',
+      tituloTela: 'Revisão de SQL Intermediário',
+      linhas: [
+        { rotulo: 'CTE (WITH)', texto: 'Quebra consultas complexas em blocos nomeados lidos de cima para baixo' },
+        { rotulo: 'Persistência', texto: 'A tabela criada no WITH fica gravada permanentemente no disco do banco', correto: true },
+        { rotulo: 'CASE WHEN', texto: 'Permite classificar linhas em rótulos como VIP, Recorrente ou Iniciante direto no SELECT' },
+        { rotulo: 'Múltiplas CTEs', texto: 'Você pode encadear várias CTEs separadas por vírgula após um único WITH' },
+      ],
+      explicacao: 'A CTE existe apenas durante a execução da consulta e some logo em seguida; ela não cria nenhuma tabela fixa no banco.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

@@ -923,6 +923,8 @@ class PedidoService {
     <section data-aba="Testando sem banco (Mocks e Stubs)"><div class="txt">
       <h2>O superpoder do princípio D: testes unitários em 1 milissegundo</h2>
       <p>Sem Inversão de Dependência, testar <code>PedidoService</code> exige subir um banco PostgreSQL real, criar tabelas, limpar dados depois de cada teste e ainda arriscar disparar e-mails verdadeiros para clientes. Com o princípio D, você pluga <strong>dublês de teste</strong> no construtor:</p>
+
+      <figure data-il="pooDipMockTeste"></figure>
       <dl class="variacoes">
         <dt>Fake / Stub (implementação simples em memória)</dt>
         <dd>Finge ser o banco ou API externa devolvendo respostas prontas ou guardando dados num array simples na RAM. Rápido, previsível e zero internet.</dd>

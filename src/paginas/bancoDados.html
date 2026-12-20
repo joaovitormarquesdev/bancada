@@ -587,6 +587,74 @@ INNER JOIN pedidos p ON p.cliente_id = c.id;</code></pre>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
+<article data-rota="db-ctes-case" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>SQL Intermediário: Subqueries, CTEs (WITH) e CASE WHEN</h1>
+    <p class="lead">Quando um relatório exige primeiro somar por cliente e depois filtrar só quem gastou acima da média, enfiar uma consulta dentro da outra vira um nó. CTEs (WITH) e CASE WHEN deixam SQL complexo limpo e fácil de manter.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="CTEs (WITH) vs Subqueries"><div class="txt">
+      <h2>Quebrando consultas grandes em blocos legíveis</h2>
+      <p>Uma <strong>Subquery</strong> é um <code>SELECT</code> escrito dentro de outro <code>SELECT</code>. Para algo bem curto funciona, mas com 2 ou 3 níveis fica difícil ler de dentro para fora. Já a <strong>CTE (Common Table Expression)</strong>, escrita com a palavra <code>WITH</code>, cria uma "tabela temporária com nome" no topo da consulta para você ler tudo de cima para baixo:</p>
+
+      <figure data-il="sqlCteCase"></figure>
+
+      <pre><code>-- Exemplo real: listar clientes cujo total pago passa de R$ 500
+WITH totais_por_cliente AS (
+  SELECT cliente_id,
+         COUNT(*) AS qtd_pedidos,
+         SUM(valor) AS total_gasto
+  FROM pedidos
+  WHERE status = 'pago'
+  GROUP BY cliente_id
+)
+SELECT c.nome, t.qtd_pedidos, t.total_gasto
+FROM totais_por_cliente AS t
+INNER JOIN clientes AS c ON c.id = t.cliente_id
+WHERE t.total_gasto &gt; 500
+ORDER BY t.total_gasto DESC;</code></pre>
+      <p>Percebeu a clareza? O bloco <code>totais_por_cliente</code> faz a soma limpa primeiro; depois o <code>SELECT</code> principal só junta com <code>clientes</code> e filtra quem passou de R$ 500.</p>
+    </div></section>
+
+    <section data-aba="CASE WHEN na prática"><div class="txt">
+      <h2>Criando rótulos e faixas direto no banco</h2>
+      <p>O <code>CASE WHEN</code> funciona como um <code>if / else if / else</code> dentro do <code>SELECT</code>. Ele permite classificar pedidos, clientes ou chamados por faixa sem precisar exportar para o Excel:</p>
+      <pre><code>SELECT id,
+       valor,
+       CASE
+         WHEN valor &gt;= 1000 THEN 'Pedido Alto'
+         WHEN valor &gt;= 300  THEN 'Pedido Medio'
+         ELSE 'Pedido Basico'
+       END AS faixa_valor
+FROM pedidos
+ORDER BY valor DESC;</code></pre>
+      <p>Também é muito usado junto com <code>SUM()</code> para contar cenários diferentes na mesma linha de relatório (por exemplo, quantos pedidos estão pagos versus cancelados no mesmo mês).</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>A tabela criada pelo WITH fica gravada no banco de dados?</summary>
+        <p>Não. A CTE existe apenas durante os milissegundos em que aquela consulta está rodando e desaparece assim que o resultado é devolvido. Ela não altera nada no banco e não precisa de permissão de escrita.</p>
+      </details>
+      <details>
+        <summary>Posso encadear mais de uma CTE na mesma consulta?</summary>
+        <p>Sim! Basta separar cada bloco com vírgula após o único <code>WITH</code> no topo: <code>WITH bloco1 AS (...), bloco2 AS (SELECT ... FROM bloco1) SELECT ... FROM bloco2;</code>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Sempre que uma consulta SQL passar de 15 linhas ou exigir dois níveis de agregação (por exemplo, "média do total gasto por cliente"), escreva uma <strong>CTE com <code>WITH</code></strong>. Quem for revisar ou dar manutenção no relatório daqui a 6 meses vai te agradecer.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="db-ctes-case"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
 <article data-rota="db-escrita-segura" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>

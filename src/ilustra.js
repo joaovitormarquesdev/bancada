@@ -4307,6 +4307,484 @@ export const FIG = {
       o += t(474, 278, 'Mudar 1 estacao nao quebra as outras duas.', 'b2');
       return svg(860, 320, o);
     } },
+  gitFluxoBasico: { legenda: 'No Git, seus arquivos passam por três áreas locais (Pasta -> Staging -> Commit) antes de subir para o GitHub com git push.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'AS 4 ÁREAS DO GIT: DO SEU COMPUTADOR ATÉ O GITHUB', 'b2', 'middle');
+      const cols = [
+        { x: 20, cor: AMB, bg: '#fffbeb', tit: '1. Pasta de Trabalho', l1: 'Arquivos editados', l2: 'no seu editor', l3: 'git status mostra' },
+        { x: 230, cor: IND, bg: '#eef2ff', tit: '2. Staging (Caixa)', l1: 'O que voce separou', l2: 'para entrar na foto', l3: 'git add arquivo' },
+        { x: 440, cor: TEAL, bg: '#ecfdf5', tit: '3. Repo Local (.git)', l1: 'Historico salvo no PC', l2: 'com hash e mensagem', l3: 'git commit -m "..."' },
+        { x: 650, cor: ROX2, bg: '#f5f3ff', tit: '4. GitHub (Remoto)', l1: 'Copia na nuvem para', l2: 'equipe e Pull Request', l3: 'git push / git pull' }
+      ];
+      cols.forEach((c, i) => {
+        o += sombra(c.x, 54, 188, 174, 8);
+        o += `<rect x="${c.x}" y="54" width="188" height="174" rx="8" fill="${c.bg}" stroke="${c.cor}" stroke-width="1.8"/>`;
+        o += `<rect x="${c.x}" y="54" width="188" height="28" rx="8" fill="${c.cor}"/>`;
+        o += `<rect x="${c.x + 1}" y="72" width="186" height="10" fill="${c.cor}"/>`;
+        o += t(c.x + 94, 72, c.tit, 'mini claro', 'middle');
+        o += t(c.x + 94, 114, c.l1, 'b2', 'middle');
+        o += t(c.x + 94, 136, c.l2, 'mini', 'middle');
+        o += `<rect x="${c.x + 14}" y="168" width="160" height="36" rx="6" fill="#ffffff" stroke="${c.cor}" stroke-width="1.2"/>`;
+        o += t(c.x + 94, 190, c.l3, 'mini', 'middle');
+        if (i < 3) {
+          o += p(`M${c.x + 190} 140 H${c.x + 224}`, 'none', BORDA, 2.2) + p(`M${c.x + 218} 135 L${c.x + 226} 140 L${c.x + 218} 145`, 'none', BORDA, 2);
+        }
+      });
+      o += `<rect x="20" y="248" width="818" height="44" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.3"/>`;
+      o += t(429, 274, 'Volta para casa: git pull traz os commits da equipe do GitHub para o seu Repo Local e atualiza sua pasta.', 'b2', 'middle');
+      return svg(860, 320, o);
+    } },
+  gitConflitoMerge: { legenda: 'Conflito de merge acontece quando duas branches alteraram a mesma linha. Você escolhe o texto final, remove os marcadores <<< === >>> e faz git add + git commit.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'COMO LER E RESOLVER UM CONFLITO DE MERGE NO GIT', 'b2', 'middle');
+      // Esquerda: Arquivo com marcadores
+      o += sombra(20, 46, 412, 248, 8);
+      o += `<rect x="20" y="46" width="412" height="248" rx="8" fill="#1e1b2e" stroke="${RED}" stroke-width="1.8"/>`;
+      o += `<rect x="20" y="46" width="412" height="28" rx="8" fill="${RED}"/>`;
+      o += `<rect x="21" y="64" width="410" height="10" fill="${RED}"/>`;
+      o += t(34, 65, '1. O que o Git escreve no arquivo em conflito', 'b2 claro');
+      o += `<rect x="34" y="88" width="384" height="46" rx="4" fill="#312e81"/>`;
+      o += t(44, 106, '<<<<<<< HEAD (sua branch atual)', 'mini claro');
+      o += t(44, 124, 'const taxaEntrega = 12;', 'b2 claro');
+      o += t(44, 152, '=======', 'b2 claro');
+      o += `<rect x="34" y="164" width="384" height="46" rx="4" fill="#064e3b"/>`;
+      o += t(44, 182, 'const taxaEntrega = 15;', 'b2 claro');
+      o += t(44, 200, '>>>>>>> feature/novo-frete (branch que chegou)', 'mini claro');
+      o += `<rect x="34" y="224" width="384" height="54" rx="5" fill="#fef2f2"/>`;
+      o += t(44, 244, 'O Git nao adivinha qual valor e o certo.', 'b2');
+      o += t(44, 264, 'Ele pausa o merge e pede para voce decidir.', 'mini');
+      // Seta
+      o += p('M436 170 H464', 'none', TEAL, 2.4) + p('M458 165 L466 170 L458 175', 'none', TEAL, 2);
+      // Direita: Resolução em 3 passos
+      o += sombra(470, 46, 370, 248, 8);
+      o += `<rect x="470" y="46" width="370" height="248" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += `<rect x="470" y="46" width="370" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="471" y="64" width="368" height="10" fill="${TEAL}"/>`;
+      o += t(484, 65, '2. Como resolver em 3 passos limpos', 'b2 claro');
+      const passos = [
+        { y: 88, tit: 'Passo 1: Edite o arquivo', desc: 'Deixe so a linha final (const taxaEntrega = 15;) e apague <<< === >>>.' },
+        { y: 152, tit: 'Passo 2: Marque como resolvido', desc: 'Rode: git add frete.js' },
+        { y: 216, tit: 'Passo 3: Conclua o merge', desc: 'Rode: git commit (ou git merge --abort se quiser cancelar).' }
+      ];
+      passos.forEach(ps => {
+        o += `<rect x="484" y="${ps.y}" width="342" height="52" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="1.3"/>`;
+        o += t(496, ps.y + 20, ps.tit, 'b2');
+        o += t(496, ps.y + 39, ps.desc, 'mini');
+      });
+      return svg(860, 320, o);
+    } },
+  webAuthJwtCookies: { legenda: 'Cookie + Session guarda o estado do login no servidor/Redis (ótimo para sites tradicionais). Token JWT vai no Header Authorization: Bearer (padrão em APIs e apps mobile).',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'AUTENTICAÇÃO NA WEB: COOKIE + SESSION VS TOKEN JWT (BEARER)', 'b2', 'middle');
+      // Esquerda: Cookie + Session
+      o += sombra(20, 46, 398, 248, 8);
+      o += `<rect x="20" y="46" width="398" height="248" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.8"/>`;
+      o += `<rect x="20" y="46" width="398" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="21" y="64" width="396" height="10" fill="${IND}"/>`;
+      o += t(34, 65, '1. Cookie + Session (estado no servidor)', 'b2 claro');
+      o += `<rect x="34" y="88" width="370" height="46" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.2"/>`;
+      o += t(46, 107, 'Login OK -> Servidor cria sessao no Redis/Banco', 'b2');
+      o += t(46, 125, 'Devolve header: Set-Cookie: sid=9f2a; HttpOnly; Secure', 'mini');
+      o += `<rect x="34" y="146" width="370" height="52" rx="6" fill="#f8fafc" stroke="${BORDA}" stroke-width="1.1"/>`;
+      o += t(46, 166, 'Proximos cliques: navegador envia o Cookie sozinho', 'b2');
+      o += t(46, 184, 'Servidor consulta sid=9f2a no Redis para saber quem e.', 'mini');
+      o += ok(48, 242);
+      o += t(68, 236, 'Facil derrubar sessao na hora (basta apagar no Redis).', 'b2');
+      o += t(68, 254, 'HttpOnly impede JavaScript (XSS) de roubar o cookie.', 'mini');
+      // Direita: JWT Bearer
+      o += sombra(442, 46, 398, 248, 8);
+      o += `<rect x="442" y="46" width="398" height="248" rx="8" fill="#ffffff" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += `<rect x="442" y="46" width="398" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="443" y="64" width="396" height="10" fill="${TEAL}"/>`;
+      o += t(456, 65, '2. Token JWT no Header (stateless para APIs)', 'b2 claro');
+      o += `<rect x="456" y="88" width="370" height="46" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.2"/>`;
+      o += t(468, 107, 'Login OK -> API devolve token assinado (3 partes)', 'b2');
+      o += t(468, 125, 'Header.Payload(user_id, exp).AssinaturaSecreta', 'mini');
+      o += `<rect x="456" y="146" width="370" height="52" rx="6" fill="#f8fafc" stroke="${BORDA}" stroke-width="1.1"/>`;
+      o += t(468, 166, 'App/Front envia: Authorization: Bearer eyJhbG...', 'b2');
+      o += t(468, 184, 'API valida a assinatura matematica sem ir ao banco.', 'mini');
+      o += `<rect x="456" y="212" width="370" height="66" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(468, 234, 'Cuidado: o Payload do JWT e legivel (Base64)!', 'b2');
+      o += t(468, 254, 'Nunca coloque senha no JWT e use validade curta (15 min).', 'mini');
+      return svg(860, 320, o);
+    } },
+  linuxPermissoesPipes: { legenda: 'No Linux, o pipe (|) liga a saída de um comando na entrada do próximo. Já as permissões rwx (4+2+1) controlam dono, grupo e outros sem precisar usar chmod 777.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'LINUX PRODUTIVO: PIPES EM CADEIA (|) E ANATOMIA DO CHMOD', 'b2', 'middle');
+      // Topo: Fluxo de Pipe
+      o += sombra(20, 44, 820, 106, 8);
+      o += `<rect x="20" y="44" width="820" height="106" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
+      o += t(34, 65, '1. Pipe (|): transforma 50.000 linhas de log em 5 linhas uteis em 1 segundo', 'b2');
+      const etapas = [
+        { x: 34, w: 224, cor: IND, bg: '#eef2ff', cmd: 'cat /var/log/auth.log', sub: 'Joga 50.000 linhas na saida' },
+        { x: 306, w: 234, cor: AMB, bg: '#fffbeb', cmd: 'grep "Failed password"', sub: 'Filtra so linhas de erro de login' },
+        { x: 588, w: 236, cor: TEAL, bg: '#ecfdf5', cmd: 'tail -n 5', sub: 'Mostra so as 5 ultimas tentativas' }
+      ];
+      etapas.forEach((et, i) => {
+        o += `<rect x="${et.x}" y="80" width="${et.w}" height="56" rx="6" fill="${et.bg}" stroke="${et.cor}" stroke-width="1.4"/>`;
+        o += t(et.x + et.w / 2, 103, et.cmd, 'b2', 'middle');
+        o += t(et.x + et.w / 2, 123, et.sub, 'mini', 'middle');
+        if (i < 2) {
+          const px = et.x + et.w + 24;
+          o += `<rect x="${px - 14}" y="94" width="28" height="28" rx="6" fill="${BORDA}"/>`;
+          o += t(px, 113, '|', 'b2 claro', 'middle');
+        }
+      });
+      // Base: Permissões chmod
+      o += sombra(20, 166, 820, 132, 8);
+      o += `<rect x="20" y="166" width="820" height="132" rx="8" fill="#ffffff" stroke="${TEAL}" stroke-width="1.7"/>`;
+      o += t(34, 188, '2. Lendo ls -l e chmod (r = 4 leitura, w = 2 escrita, x = 1 execucao)', 'b2');
+      const grupos = [
+        { x: 34, cor: IND, bg: '#eef2ff', bits: 'rwx (4+2+1 = 7)', quem: 'Dono (user)', desc: 'Le, edita e executa' },
+        { x: 256, cor: TEAL, bg: '#ecfdf5', bits: 'r-x (4+0+1 = 5)', quem: 'Grupo (group)', desc: 'Le e executa (nao apaga)' },
+        { x: 478, cor: AMB, bg: '#fffbeb', bits: 'r-x (4+0+1 = 5)', quem: 'Outros (others)', desc: 'So leitura e execucao' }
+      ];
+      grupos.forEach(g => {
+        o += `<rect x="${g.x}" y="202" width="206" height="78" rx="6" fill="${g.bg}" stroke="${g.cor}" stroke-width="1.4"/>`;
+        o += t(g.x + 103, 224, g.bits, 'b2', 'middle');
+        o += t(g.x + 103, 246, g.quem, 'mini', 'middle');
+        o += t(g.x + 103, 266, g.desc, 'mini', 'middle');
+      });
+      o += `<rect x="700" y="202" width="126" height="78" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.4"/>`;
+      o += t(763, 226, 'chmod 755', 'b2', 'middle');
+      o += t(763, 246, 'Scripts / Pastas', 'mini', 'middle');
+      o += t(763, 266, 'Evite 777!', 'b2', 'middle');
+      return svg(860, 320, o);
+    } },
+  sqlCteCase: { legenda: 'Uma CTE (WITH) divide uma consulta complexa em blocos legíveis de cima para baixo, enquanto CASE WHEN classifica cada linha em rótulos sem precisar exportar para o Excel.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'SQL INTERMEDIÁRIO: CTE (WITH) EM BLOCOS + CLASSIFICAÇÃO CASE WHEN', 'b2', 'middle');
+      // Esquerda: CTE em 2 blocos
+      o += sombra(20, 46, 444, 248, 8);
+      o += `<rect x="20" y="46" width="444" height="248" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.8"/>`;
+      o += `<rect x="20" y="46" width="444" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="21" y="64" width="442" height="10" fill="${IND}"/>`;
+      o += t(34, 65, '1. CTE (WITH): tabela temporaria legivel de cima para baixo', 'b2 claro');
+      o += `<rect x="34" y="88" width="416" height="78" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.4"/>`;
+      o += t(46, 108, 'Bloco 1: WITH totais_cliente AS (...)', 'b2');
+      o += t(46, 128, 'SELECT cliente_id, SUM(valor) AS gasto FROM pedidos', 'mini');
+      o += t(46, 146, 'WHERE status = "pago" GROUP BY cliente_id', 'mini');
+      o += p('M242 168 V188', 'none', IND, 2.2) + p('M237 182 L242 190 L247 182', 'none', IND, 2);
+      o += `<rect x="34" y="192" width="416" height="86" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.4"/>`;
+      o += t(46, 212, 'Bloco 2: Consulta final limpa usando o Bloco 1', 'b2');
+      o += t(46, 232, 'SELECT c.nome, t.gasto FROM totais_cliente t', 'mini');
+      o += t(46, 250, 'JOIN clientes c ON c.id = t.cliente_id ORDER BY gasto DESC;', 'mini');
+      o += t(46, 268, 'Muito mais facil de ler do que subquery dentro de subquery!', 'mini');
+      // Direita: CASE WHEN
+      o += sombra(482, 46, 358, 248, 8);
+      o += `<rect x="482" y="46" width="358" height="248" rx="8" fill="#ffffff" stroke="${AMB}" stroke-width="1.8"/>`;
+      o += `<rect x="482" y="46" width="358" height="28" rx="8" fill="${AMB}"/>`;
+      o += `<rect x="483" y="64" width="356" height="10" fill="${AMB}"/>`;
+      o += t(496, 65, '2. CASE WHEN: rotula faixas direto no SQL', 'b2 claro');
+      const faixas = [
+        { y: 90, reg: 'WHEN gasto >= 1000', res: '-> "Cliente VIP"', bg: '#ecfdf5', cor: TEAL },
+        { y: 146, reg: 'WHEN gasto >= 300', res: '-> "Recorrente"', bg: '#eef2ff', cor: IND },
+        { y: 202, reg: 'ELSE', res: '-> "Iniciante"', bg: '#fffbeb', cor: AMB }
+      ];
+      faixas.forEach(fx => {
+        o += `<rect x="496" y="${fx.y}" width="330" height="44" rx="6" fill="${fx.bg}" stroke="${fx.cor}" stroke-width="1.3"/>`;
+        o += t(508, fx.y + 26, fx.reg, 'mini') + t(696, fx.y + 26, fx.res, 'b2');
+      });
+      o += t(661, 274, 'Sai pronto para o painel, sem mexer no Excel.', 'mini', 'middle');
+      return svg(860, 320, o);
+    } },
+  deskMontagemPlaca: { legenda: 'Mapa dos pontos críticos na montagem de PC: espaçadores sob a placa, CPU sem entortar pinos, RAM em Dual-Channel (A2/B2), cabos ATX 24p + EPS 8p e painel frontal.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'MAPA DA PLACA-MÃE: OS 6 PONTOS CRÍTICOS DA MONTAGEM', 'b2', 'middle');
+      // Placa mãe esquerda
+      o += sombra(24, 46, 420, 248, 8);
+      o += `<rect x="24" y="46" width="420" height="248" rx="8" fill="#1e293b" stroke="${BORDA}" stroke-width="2"/>`;
+      // EPS 8p
+      o += `<rect x="44" y="58" width="76" height="24" rx="4" fill="${RED}"/>`;
+      o += t(82, 74, '1. EPS 8p', 'mini claro', 'middle');
+      // Soquete CPU
+      o += `<rect x="138" y="76" width="96" height="84" rx="6" fill="#334155" stroke="${AMB}" stroke-width="2"/>`;
+      o += t(186, 114, '2. CPU', 'b2 claro', 'middle');
+      o += t(186, 134, 'Triangulo', 'mini claro', 'middle');
+      // Slots RAM (4 slots, destacando 2 e 4)
+      [0, 1, 2, 3].forEach(i => {
+        const ativo = i === 1 || i === 3;
+        o += `<rect x="${260 + i * 22}" y="66" width="14" height="106" rx="2" fill="${ativo ? TEAL : '#475569'}" stroke="#ffffff" stroke-width="0.8"/>`;
+      });
+      o += t(298, 186, '3. RAM (A2/B2)', 'mini claro', 'middle');
+      // ATX 24 pinos
+      o += `<rect x="382" y="78" width="44" height="96" rx="4" fill="${IND}"/>`;
+      o += t(404, 130, '4. 24p', 'mini claro', 'middle');
+      // Slot M.2 + PCIe GPU
+      o += `<rect x="76" y="196" width="146" height="22" rx="3" fill="${AMB}"/>`;
+      o += t(149, 211, '5. SSD M.2 NVMe', 'mini claro', 'middle');
+      o += `<rect x="76" y="228" width="210" height="18" rx="3" fill="#64748b"/>`;
+      o += t(181, 241, 'Slot PCIe x16 (Placa de Video)', 'mini claro', 'middle');
+      // Painel frontal
+      o += `<rect x="306" y="256" width="120" height="26" rx="4" fill="${TEAL}"/>`;
+      o += t(366, 273, '6. F_PANEL', 'mini claro', 'middle');
+      // Direita: Checklist dos 6 pontos
+      o += sombra(466, 46, 372, 248, 8);
+      o += `<rect x="466" y="46" width="372" height="248" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="466" y="46" width="372" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="467" y="64" width="370" height="10" fill="${IND}"/>`;
+      o += t(480, 65, 'Checklist antes de apertar o botao Power', 'b2 claro');
+      const chk = [
+        '1. EPS 8 pinos (CPU) ligado no topo (nao confundir com PCIe).',
+        '2. Triangulo dourado da CPU alinhado + pasta termica fina.',
+        '3. 2 pentes de RAM nos slots A2 e B2 (Dual-Channel).',
+        '4. Cabo ATX 24 pinos travado ate o clique na placa.',
+        '5. Espacadores so nos furos certos (evita curto na chapa).',
+        '6. F_PANEL: Power SW e Reset SW conforme manual da placa.'
+      ];
+      chk.forEach((c, i) => {
+        o += t(480, 98 + i * 32, c, 'mini');
+      });
+      return svg(860, 320, o);
+    } },
+  infraFibraConectores: { legenda: 'Fibra Monomodo (amarela) leva sinal por quilômetros; Multimodo (aqua/laranja) liga salas e andares. Na ponta, APC (verde, polimento angular) nunca deve ser misturada com UPC (azul, reto).',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'FIBRA ÓPTICA NA PRÁTICA: CABOS, CONECTORES SC/LC E POLIMENTO APC VS UPC', 'b2', 'middle');
+      // Esquerda: Monomodo vs Multimodo
+      o += sombra(20, 46, 404, 248, 8);
+      o += `<rect x="20" y="46" width="404" height="248" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
+      o += `<rect x="20" y="46" width="404" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="21" y="64" width="402" height="10" fill="${IND}"/>`;
+      o += t(34, 65, '1. Cor da capa: Monomodo vs Multimodo', 'b2 claro');
+      o += `<rect x="34" y="88" width="376" height="82" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.6"/>`;
+      o += `<rect x="46" y="102" width="76" height="16" rx="8" fill="#eab308" stroke="${BORDA}" stroke-width="1"/>`;
+      o += t(134, 114, 'Monomodo (OS2 - Amarela)', 'b2');
+      o += t(46, 138, 'Nucleo fino (9 um): 1 feixe de laser reto.', 'mini');
+      o += t(46, 156, 'Longas distancias (rua, ISP, campus ate 40+ km).', 'mini');
+      o += `<rect x="34" y="184" width="376" height="94" rx="6" fill="#ecfeff" stroke="#0891b2" stroke-width="1.6"/>`;
+      o += `<rect x="46" y="198" width="76" height="16" rx="8" fill="#06b6d4" stroke="${BORDA}" stroke-width="1"/>`;
+      o += t(134, 210, 'Multimodo (OM3/OM4 - Aqua)', 'b2');
+      o += t(46, 234, 'Nucleo largo (50 um): varios feixes refletidos.', 'mini');
+      o += t(46, 252, 'Curta distancia dentro do predio/rack (ate 300-550m).', 'mini');
+      // Direita: APC vs UPC + SC/LC
+      o += sombra(442, 46, 398, 248, 8);
+      o += `<rect x="442" y="46" width="398" height="248" rx="8" fill="#ffffff" stroke="${TEAL}" stroke-width="1.7"/>`;
+      o += `<rect x="442" y="46" width="398" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="443" y="64" width="396" height="10" fill="${TEAL}"/>`;
+      o += t(456, 65, '2. Conectores SC / LC e Polimento (Verde x Azul)', 'b2 claro');
+      o += `<rect x="456" y="88" width="178" height="102" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.5"/>`;
+      o += t(545, 110, 'APC (Verde)', 'b2', 'middle');
+      o += t(545, 130, 'Ponta inclinada 8°', 'mini', 'middle');
+      o += t(545, 148, 'Menor reflexo de luz', 'mini', 'middle');
+      o += t(545, 168, 'Padrao ONU / Provedor', 'mini', 'middle');
+      o += `<rect x="646" y="88" width="178" height="102" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.5"/>`;
+      o += t(735, 110, 'UPC (Azul)', 'b2', 'middle');
+      o += t(735, 130, 'Ponta reta (0°)', 'mini', 'middle');
+      o += t(735, 148, 'Comum em switches', 'mini', 'middle');
+      o += t(735, 168, 'e modulos SFP (LC)', 'mini', 'middle');
+      o += `<rect x="456" y="204" width="368" height="74" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.4"/>`;
+      o += xis(476, 241, 7);
+      o += t(494, 232, 'Regra de ouro: nunca encaixe Verde em Azul!', 'b2');
+      o += t(494, 250, 'Perde sinal (atenuacao alta) e pode riscar o vidro.', 'mini');
+      o += t(494, 266, 'SC = quadrado grande (ONU) | LC = compacto duplo (SFP).', 'mini');
+      return svg(860, 320, o);
+    } },
+  rotinaImpressoraSpooler: { legenda: 'Impressora que some toda semana quase sempre está em porta WSD (IP dinâmico). Fixar o IP no roteador/DHCP e usar porta Standard TCP/IP resolve na raiz.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'IMPRESSORA DE REDE: POR QUE FICA OFFLINE E COMO DESTRAVAR O SPOOLER', 'b2', 'middle');
+      // Esquerda: WSD (problema)
+      o += sombra(20, 46, 396, 248, 8);
+      o += `<rect x="20" y="46" width="396" height="248" rx="8" fill="#fef2f2" stroke="${RED}" stroke-width="1.7"/>`;
+      o += `<rect x="20" y="46" width="396" height="28" rx="8" fill="${RED}"/>`;
+      o += `<rect x="21" y="64" width="394" height="10" fill="${RED}"/>`;
+      o += t(34, 65, 'Cenario fragil: Porta WSD + DHCP solto', 'b2 claro');
+      o += `<rect x="34" y="88" width="368" height="66" rx="6" fill="#ffffff" stroke="${RED}" stroke-width="1.3"/>`;
+      o += t(46, 110, '1. Impressora reiniciou -> DHCP deu outro IP (.84)', 'b2');
+      o += t(46, 130, '2. Windows em porta WSD continua procurando o IP antigo', 'mini');
+      o += `<rect x="34" y="168" width="368" height="54" rx="6" fill="#fee2e2" stroke="${RED}" stroke-width="1.2"/>`;
+      o += xis(52, 195, 7);
+      o += t(70, 190, 'Status no PC: "Offline" + fila travada', 'b2');
+      o += t(70, 208, 'Usuario manda 10 vezes e o Spooler congela.', 'mini');
+      o += t(218, 258, 'Reiniciar o PC nao resolve na raiz!', 'b2', 'middle');
+      // Direita: IP fixo + Spooler
+      o += sombra(442, 46, 398, 248, 8);
+      o += `<rect x="442" y="46" width="398" height="248" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.7"/>`;
+      o += `<rect x="442" y="46" width="398" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="443" y="64" width="396" height="10" fill="${TEAL}"/>`;
+      o += t(456, 65, 'Solucao definitiva: IP Fixo + Standard TCP/IP', 'b2 claro');
+      o += `<rect x="456" y="88" width="370" height="72" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="1.3"/>`;
+      o += ok(474, 110);
+      o += t(492, 114, '1. Reserve o IP da impressora (ex: 192.168.1.250)', 'b2');
+      o += t(492, 134, '2. Instale usando porta Standard TCP/IP + driver oficial.', 'mini');
+      o += `<rect x="456" y="174" width="370" height="104" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.3"/>`;
+      o += t(468, 196, 'Fila travou agora? Destrave o Spooler em 3 comandos:', 'b2');
+      o += t(468, 218, '1) net stop spooler', 'mini');
+      o += t(468, 236, '2) Limpe C:\\Windows\\System32\\spool\\PRINTERS', 'mini');
+      o += t(468, 254, '3) net start spooler', 'mini');
+      return svg(860, 320, o);
+    } },
+  segRansomwareFluxo: { legenda: 'Num ataque de ransomware, cada minuto conta: desconectar a máquina da rede/Wi-Fi impede que a criptografia se espalhe pelas pastas compartilhadas do servidor.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'ANATOMIA DE UM RANSOMWARE E OS PRIMEIROS 5 MINUTOS DE REAÇÃO', 'b2', 'middle');
+      const passos = [
+        { x: 20, cor: AMB, bg: '#fffbeb', tit: '1. Entrada', l1: 'Anexo falso / RDP', l2: 'exposto na internet' },
+        { x: 230, cor: RED, bg: '#fef2f2', tit: '2. Execucao', l1: 'Criptografa disco', l2: 'local (.locked)' },
+        { x: 440, cor: RED, bg: '#fee2e2', tit: '3. Movimento Lateral', l1: 'Busca pastas SMB', l2: 'e backups na rede' },
+        { x: 650, cor: BORDA, bg: '#f1f5f9', tit: '4. Resgate', l1: 'Tela pedindo', l2: 'criptomoeda' }
+      ];
+      passos.forEach((ps, i) => {
+        o += sombra(ps.x, 46, 188, 102, 8);
+        o += `<rect x="${ps.x}" y="46" width="188" height="102" rx="8" fill="${ps.bg}" stroke="${ps.cor}" stroke-width="1.6"/>`;
+        o += `<rect x="${ps.x}" y="46" width="188" height="24" rx="8" fill="${ps.cor}"/>`;
+        o += `<rect x="${ps.x + 1}" y="60" width="186" height="10" fill="${ps.cor}"/>`;
+        o += t(ps.x + 94, 62, ps.tit, 'mini claro', 'middle');
+        o += t(ps.x + 94, 98, ps.l1, 'b2', 'middle');
+        o += t(ps.x + 94, 120, ps.l2, 'mini', 'middle');
+        if (i < 3) {
+          o += p(`M${ps.x + 190} 97 H${ps.x + 224}`, 'none', RED, 2.2) + p(`M${ps.x + 218} 92 L${ps.x + 226} 97 L${ps.x + 218} 102`, 'none', RED, 2);
+        }
+      });
+      // Base: Contenção
+      o += sombra(20, 168, 818, 128, 8);
+      o += `<rect x="20" y="168" width="818" height="128" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += `<rect x="20" y="168" width="818" height="26" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="21" y="184" width="816" height="10" fill="${TEAL}"/>`;
+      o += t(34, 185, 'Protocolo dos primeiros 5 minutos (o que salva a empresa)', 'b2 claro');
+      const acoes = [
+        { x: 34, tit: '1. Puxe o cabo / Desligue Wi-Fi', desc: 'Isole a maquina NA HORA para cortar o movimento lateral.' },
+        { x: 304, tit: '2. Nao desligue nem pague', desc: 'Chaves ou evidencias podem estar na RAM; pagar nao garante volta.' },
+        { x: 574, tit: '3. Limpe e volte Backup 3-2-1', desc: 'Formate a maquina e restaure da copia offline/imutavel.' }
+      ];
+      acoes.forEach(a => {
+        o += `<rect x="${a.x}" y="206" width="250" height="74" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="1.3"/>`;
+        o += t(a.x + 12, 228, a.tit, 'b2');
+        o += t(a.x + 12, 248, a.desc.slice(0, 36), 'mini');
+        o += t(a.x + 12, 264, a.desc.slice(36).trim(), 'mini');
+      });
+      return svg(860, 320, o);
+    } },
+  umlRequisitosMapa: { legenda: 'Uma única frase do cliente quase sempre mistura Requisito Funcional (o que faz), Requisito Não Funcional (desempenho/segurança) e Regra de Negócio (política da empresa).',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'SEPARANDO UM PEDIDO REAL DO CLIENTE EM RF, RNF E REGRA DE NEGÓCIO', 'b2', 'middle');
+      o += sombra(20, 44, 820, 56, 8);
+      o += `<rect x="20" y="44" width="820" height="56" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += t(430, 68, 'Pedido do cliente: "Quero emitir boleto rapido em ate 2 segundos, mas clientes bloqueados nao podem comprar."', 'b2', 'middle');
+      o += t(430, 88, 'Como o analista quebra essa frase antes de abrir o editor de codigo:', 'mini', 'middle');
+      const cols = [
+        { x: 20, cor: IND, bg: '#eef2ff', tit: 'RF (Funcional)', pergunta: 'O QUE o sistema faz?', ex1: '"O sistema deve gerar', ex2: 'boleto bancario para o pedido."', rod: 'Vira tela, rota API e caso de uso.' },
+        { x: 300, cor: TEAL, bg: '#ecfdf5', tit: 'RNF (Nao Funcional)', pergunta: 'QUAO rapido / seguro?', ex1: '"A geracao deve responder', ex2: 'em ate 2 segundos (99,9% SLA)."', rod: 'Define arquitetura, cache e nuvem.' },
+        { x: 580, cor: AMB, bg: '#fffbeb', tit: 'RN (Regra de Negocio)', pergunta: 'QUAL politica da empresa?', ex1: '"Cliente com titulo vencido', ex2: 'ha 15 dias fica bloqueado."', rod: 'Muda quando a diretoria decide.' }
+      ];
+      cols.forEach(c => {
+        o += p(`M${c.x + 130} 102 V124`, 'none', c.cor, 2.2) + p(`M${c.x + 125} 118 L${c.x + 130} 126 L${c.x + 135} 118`, 'none', c.cor, 2);
+        o += sombra(c.x, 128, 260, 168, 8);
+        o += `<rect x="${c.x}" y="128" width="260" height="168" rx="8" fill="${c.bg}" stroke="${c.cor}" stroke-width="1.7"/>`;
+        o += `<rect x="${c.x}" y="128" width="260" height="28" rx="8" fill="${c.cor}"/>`;
+        o += `<rect x="${c.x + 1}" y="146" width="258" height="10" fill="${c.cor}"/>`;
+        o += t(c.x + 130, 146, c.tit, 'b2 claro', 'middle');
+        o += t(c.x + 130, 178, c.pergunta, 'b2', 'middle');
+        o += `<rect x="${c.x + 14}" y="192" width="232" height="52" rx="6" fill="#ffffff" stroke="${c.cor}" stroke-width="1.2"/>`;
+        o += t(c.x + 130, 214, c.ex1, 'mini', 'middle');
+        o += t(c.x + 130, 232, c.ex2, 'mini', 'middle');
+        o += t(c.x + 130, 274, c.rod, 'mini', 'middle');
+      });
+      return svg(860, 320, o);
+    } },
+  cloudDockerfileFluxo: { legenda: 'O Dockerfile é a receita que gera a Imagem; o docker-compose.yml sobe API e Banco juntos na mesma rede interna lendo senhas do arquivo .env (que nunca vai para o Git).',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'DO DOCKERFILE AO DOCKER COMPOSE COM .ENV FORA DO GIT', 'b2', 'middle');
+      // 1. Dockerfile
+      o += sombra(20, 48, 196, 240, 8);
+      o += `<rect x="20" y="48" width="196" height="240" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
+      o += `<rect x="20" y="48" width="196" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="21" y="66" width="194" height="10" fill="${IND}"/>`;
+      o += t(118, 66, '1. Dockerfile (Receita)', 'mini claro', 'middle');
+      o += t(32, 100, 'FROM node:20-alpine', 'mini');
+      o += t(32, 120, 'WORKDIR /app', 'mini');
+      o += t(32, 140, 'COPY package*.json .', 'mini');
+      o += t(32, 160, 'RUN npm ci', 'mini');
+      o += t(32, 180, 'COPY . .', 'mini');
+      o += t(32, 200, 'CMD ["node","app.js"]', 'mini');
+      o += t(118, 256, 'docker build -t api .', 'b2', 'middle');
+      o += p('M218 164 H248', 'none', IND, 2.2) + p('M242 159 L250 164 L242 169', 'none', IND, 2);
+      // 2. Imagem
+      o += sombra(254, 78, 166, 176, 8);
+      o += `<rect x="254" y="78" width="166" height="176" rx="8" fill="#eef2ff" stroke="${IND}" stroke-width="1.7"/>`;
+      o += t(337, 108, '2. Imagem', 'b2', 'middle');
+      o += t(337, 132, 'api:1.0', 'b2', 'middle');
+      o += t(337, 158, 'Pacote fechado,', 'mini', 'middle');
+      o += t(337, 176, 'imutavel e igual', 'mini', 'middle');
+      o += t(337, 194, 'em qualquer PC', 'mini', 'middle');
+      o += t(337, 212, 'ou servidor.', 'mini', 'middle');
+      o += p('M422 164 H452', 'none', TEAL, 2.2) + p('M446 159 L454 164 L446 169', 'none', TEAL, 2);
+      // 3. Docker Compose + Rede interna + .env
+      o += sombra(458, 48, 380, 240, 8);
+      o += `<rect x="458" y="48" width="380" height="240" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += `<rect x="458" y="48" width="380" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="459" y="66" width="378" height="10" fill="${TEAL}"/>`;
+      o += t(648, 66, '3. docker compose up -d (Rede interna)', 'mini claro', 'middle');
+      o += `<rect x="476" y="92" width="154" height="84" rx="6" fill="#ffffff" stroke="${IND}" stroke-width="1.4"/>`;
+      o += t(553, 114, 'Container: api', 'b2', 'middle');
+      o += t(553, 134, 'Porta 3000 -> 80', 'mini', 'middle');
+      o += t(553, 154, 'Chama host "db"', 'mini', 'middle');
+      o += p('M632 134 H666', 'none', TEAL, 2.2) + p('M660 129 L668 134 L660 139', 'none', TEAL, 2);
+      o += `<rect x="670" y="92" width="152" height="84" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="1.4"/>`;
+      o += t(746, 114, 'Container: db', 'b2', 'middle');
+      o += t(746, 134, 'PostgreSQL 16', 'mini', 'middle');
+      o += t(746, 154, 'Volume pg_data', 'mini', 'middle');
+      o += `<rect x="476" y="196" width="346" height="74" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.4"/>`;
+      o += t(488, 218, 'Arquivo .env (injetado pelo Compose)', 'b2');
+      o += t(488, 238, 'DB_PASS=segredo123  |  JWT_SECRET=...', 'mini');
+      o += t(488, 256, 'Listamos .env no .gitignore para nunca vazar senha no GitHub!', 'mini');
+      return svg(860, 320, o);
+    } },
+  pooDipMockTeste: { legenda: 'Com Inversão de Dependência (DIP), PedidoService depende só do contrato salvar(). Em produção recebe PostgreSQL; no teste recebe um Fake em memória e roda em 1 ms.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'INVERSÃO DE DEPENDÊNCIA (D): PRODUÇÃO VS TESTE UNITÁRIO EM 1 MS', 'b2', 'middle');
+      // Esquerda: PedidoService + Interface
+      o += sombra(24, 72, 246, 174, 8);
+      o += `<rect x="24" y="72" width="246" height="174" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.8"/>`;
+      o += `<rect x="24" y="72" width="246" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="25" y="90" width="244" height="10" fill="${IND}"/>`;
+      o += t(147, 90, 'Regra de Negocio', 'b2 claro', 'middle');
+      o += t(147, 126, 'PedidoService', 'b2', 'middle');
+      o += t(147, 148, 'constructor(repositorio)', 'mini', 'middle');
+      o += `<rect x="42" y="168" width="210" height="58" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.3"/>`;
+      o += t(147, 190, 'Contrato (Interface):', 'b2', 'middle');
+      o += t(147, 210, 'repositorio.salvar(pedido)', 'mini', 'middle');
+      // Bifurcação
+      o += p('M272 138 C320 138 320 104 374 104', 'none', TEAL, 2.4) + p('M368 99 L376 104 L368 109', 'none', TEAL, 2);
+      o += p('M272 192 C320 192 320 226 374 226', 'none', AMB, 2.4) + p('M368 221 L376 226 L368 231', 'none', AMB, 2);
+      // Direita topo: Produção
+      o += sombra(380, 48, 456, 108, 8);
+      o += `<rect x="380" y="48" width="456" height="108" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += ok(402, 76);
+      o += t(422, 80, 'Em Producao: new PedidoService(new PostgresRepo())', 'b2');
+      o += t(402, 106, 'Grava o pedido de verdade na tabela PostgreSQL com seguranca.', 'mini');
+      o += t(402, 128, 'Se amanha trocar para MySQL, PedidoService nem muda 1 linha.', 'mini');
+      // Direita base: Teste
+      o += sombra(380, 174, 456, 114, 8);
+      o += `<rect x="380" y="174" width="456" height="114" rx="8" fill="#fffbeb" stroke="${AMB}" stroke-width="1.8"/>`;
+      o += ok(402, 202);
+      o += t(422, 206, 'Nos Testes: new PedidoService(new MemoriaFakeRepo())', 'b2');
+      o += t(402, 232, 'Salva num array simples na RAM: sem subir banco, sem internet.', 'mini');
+      o += t(402, 254, '50 testes unitarios rodam em 1 milissegundo no CI/CD!', 'b2');
+      return svg(860, 320, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

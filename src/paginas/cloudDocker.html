@@ -350,6 +350,8 @@ COPY . .
 EXPOSE 3000
 CMD ["node", "server.js"]</code></pre>
       <p>Para gerar a imagem local a partir desse arquivo, rode <code>docker build -t minha-api:1.0 .</code> (o ponto no final indica a pasta atual). Repare no truque do passo 3: copiar o <code>package.json</code> e rodar <code>npm ci</code> <strong>antes</strong> de copiar o código faz o Docker reaproveitar o cache das dependências sempre que você só edita uma linha de código, economizando minutos a cada build.</p>
+
+      <figure data-il="cloudDockerfileFluxo"></figure>
     </div></section>
 
     <section data-aba="Docker Compose e rede interna"><div class="txt">

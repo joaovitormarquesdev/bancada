@@ -1036,6 +1036,34 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
   flex-wrap: wrap;
   margin-top: 24px;
 }
+.trilha-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 24px;
+  margin: 14px 0 18px;
+}
+.trilha-logos .tl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tinta, #1e1b2e);
+}
+.trilha-logos .tl-svg {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.trilha-logos .tl-svg svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
 #progresso-global { margin: 14px 0 16px; }
 .prog-global {
   padding: 12px 16px;

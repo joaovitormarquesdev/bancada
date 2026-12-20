@@ -262,6 +262,80 @@ HTTP/1.1 403 Forbidden
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
+<article data-rota="web-auth-headers" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Headers HTTP e Autenticação (Cookies, Session e JWT)</h1>
+    <p class="lead">O HTTP não lembra quem você é entre um clique e outro. Entenda como Headers carregam metadados e como Cookies/Session e Tokens JWT mantêm seu login seguro em sites e APIs.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Headers essenciais"><div class="txt">
+      <h2>O envelope por fora da carta</h2>
+      <p>Toda requisição e resposta HTTP tem duas partes: o <strong>corpo (Body)</strong>, onde vai o JSON ou HTML, e os <strong>cabeçalhos (Headers)</strong>, que são etiquetas no envelope dizendo o formato do conteúdo, quem está chamando e se o navegador pode guardar cache.</p>
+      <pre><code>POST /api/pedidos HTTP/1.1
+Host: api.loja.com.br
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+Accept: application/json
+
+{ "cliente_id": 10, "valor": 350.00 }</code></pre>
+      <dl class="variacoes">
+        <dt><code>Content-Type</code></dt>
+        <dd>Avisa o formato do corpo enviado (quase sempre <code>application/json</code> em APIs REST). Esquecer esse header faz o servidor ignorar o JSON e devolver <code>400 Bad Request</code> ou <code>415 Unsupported Media Type</code>.</dd>
+        <dt><code>Authorization</code></dt>
+        <dd>Carrega a credencial de acesso, normalmente no padrão <code>Bearer &lt;token&gt;</code>. Sem ele (ou com token vencido), a API responde <code>401 Unauthorized</code>.</dd>
+        <dt><code>Cache-Control</code> e <code>Set-Cookie</code></dt>
+        <dd>Controlam por quantos segundos o navegador pode reutilizar arquivos estáticos e gravam cookies de sessão com flags de segurança.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Cookie + Session vs JWT"><div class="txt">
+      <h2>Os dois jeitos mais usados de manter o usuário logado</h2>
+      <p>Quando você digita e-mail e senha e clica em Entrar, o sistema não fica pedindo sua senha em cada página. Ele entrega uma prova temporária de identidade usando um destes dois modelos:</p>
+
+      <figure data-il="webAuthJwtCookies"></figure>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>Cookie + Session (Stateful)</th>
+            <th>Token JWT Bearer (Stateless)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Onde fica o estado</td><td>No servidor (Redis ou banco de dados)</td><td>Dentro do próprio token assinado no cliente</td></tr>
+          <tr><td>Como viaja</td><td>Navegador envia o cookie automaticamente</td><td>App/Front envia no header <code>Authorization: Bearer</code></td></tr>
+          <tr><td>Derrubar login na hora</td><td>Simples: apaga a sessão no Redis</td><td>Mais difícil até o token vencer (por isso usa prazo curto + Refresh Token)</td></tr>
+          <tr><td>Onde brilha</td><td>Sistemas web tradicionais e painéis internos</td><td>APIs REST, aplicativos mobile e microsserviços</td></tr>
+        </tbody>
+      </table>
+      <div class="seguranca"><strong>A pegadinha do JWT</strong>O conteúdo (Payload) de um JWT é apenas codificado em Base64, qualquer pessoa consegue decodificar e ler. A segurança dele está na <strong>assinatura criptográfica</strong> (que impede alteração), nunca em esconder segredos dentro do token. Nunca coloque senha ou dados sensíveis no payload de um JWT.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Para que servem as flags HttpOnly, Secure e SameSite no Cookie?</summary>
+        <p><strong>HttpOnly</strong> impede que scripts JavaScript leiam o cookie (protege contra roubo por XSS); <strong>Secure</strong> só envia o cookie em conexões HTTPS; <strong>SameSite</strong> ajuda a bloquear envios indevidos vindos de sites maliciosos (CSRF).</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre 401 Unauthorized e 403 Forbidden?</summary>
+        <p><strong>401</strong> significa "não sei quem você é" (faltou login, cookie sumiu ou token JWT expirou). <strong>403</strong> significa "sei quem você é, mas seu perfil não tem permissão para essa ação" (ex.: usuário comum tentando abrir rota de administrador).</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quando uma API devolver <code>401</code> ou <code>400</code> sem explicação clara, abra a aba <strong>Network</strong> do DevTools (ou o Postman) e confira primeiro dois headers: <code>Authorization</code> (se o token está lá e não venceu) e <code>Content-Type: application/json</code>.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="web-auth-headers"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
 <article data-rota="web-devtools" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>

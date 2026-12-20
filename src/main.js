@@ -54,8 +54,8 @@ const TRILHAS = [
   { id: 'comandos', rota: 'trilha-comandos', grupo: 'dev', nivel: 'Base', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux', 'lista-term-junta'] },
   { id: 'rotina', rota: 'trilha-rotina', grupo: 'redes', nivel: 'Base', tag: 'Empresa', titulo: 'Ambiente de Empresa: Impressoras, Remoto e Inventário', resumo: 'Como um setor de TI se organiza no dia a dia: impressoras de rede e Spooler, acesso remoto seguro, inventário e GLPI.', listas: ['lista-rotina-seg', 'lista-rotina-junta'] },
   { id: 'seguranca', rota: 'trilha-seguranca', grupo: 'dev', nivel: 'Intermediário', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seg-base', 'lista-seguranca', 'lista-seg-junta'] },
-  { id: 'git', rota: 'trilha-git', grupo: 'dev', nivel: 'Intermediário', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e Git Sandbox ao vivo.', listas: ['lista-git', 'lista-git-junta'] },
-  { id: 'web', rota: 'trilha-web', grupo: 'dados', nivel: 'Intermediário', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, APIs REST, JSON, códigos HTTP (401, 403, 404, 500, 502) e diagnóstico no DevTools.', listas: ['lista-web', 'lista-web-junta'] },
+  { id: 'git', rota: 'trilha-git', grupo: 'dev', nivel: 'Intermediário', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, histórico e .gitignore, branches, conflitos de merge, stash, reset vs revert, Pull Request e Git Sandbox.', listas: ['lista-git-base', 'lista-git', 'lista-git-junta'] },
+  { id: 'web', rota: 'trilha-web', grupo: 'dados', nivel: 'Intermediário', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, APIs REST, JSON, códigos HTTP, Headers, Autenticação (Cookies, Session e JWT), DevTools e API Inspector.', listas: ['lista-web-base', 'lista-web', 'lista-web-junta'] },
   { id: 'dados', rota: 'trilha-dados', grupo: 'dados', nivel: 'Intermediário', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, Relacional vs NoSQL, SELECT/WHERE/GROUP BY, JOIN sem erro, transações ACID, índices e SQL Sandbox ao vivo.', listas: ['lista-dados-mod', 'lista-dados', 'lista-dados-junta'] },
   { id: 'uml', rota: 'trilha-uml', grupo: 'dados', nivel: 'Intermediário', tag: 'UML e Projetos', titulo: 'Análise de Sistemas, UML e Projetos', resumo: 'Requisitos (RF/RNF/RN), Casos de Uso, Sequência, Diagrama de Classes (OO) ligado ao Banco de Dados, Estados, Scrum/Kanban e UML Workbench.', listas: ['lista-uml-req', 'lista-uml', 'lista-uml-junta'] },
   { id: 'poo', rota: 'trilha-poo', grupo: 'dados', nivel: 'Intermediário', tag: 'POO', titulo: 'Programação Orientada a Objetos (POO)', resumo: 'Classes e objetos, encapsulamento, herança vs composição, polimorfismo, interfaces, SOLID sem decoreba e POO Workbench.', listas: ['lista-poo-base', 'lista-poo', 'lista-poo-junta'] },
@@ -133,29 +133,37 @@ const MODULOS = {
     ['note-1', 'Laboratório prático: diagnóstico guiado', 'Bancada 3D e desafio final com nove notebooks com defeito para diagnosticar.', true],
   ],
   'lista-cmd': [
-    ['cmd-1', 'Comandos essenciais do Windows', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
+    ['cmd-1', 'Comandos essenciais do Windows (CMD)', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
+    ['cmd-powershell', 'PowerShell essencial no dia a dia', 'Verbo-Substantivo, Get-Process, Get-Service, Test-NetConnection e pipes com objetos no Windows moderno.'],
   ],
   'lista-linux': [
     ['linux-escolher', 'Qual Linux escolher para começar e migrar', 'Distros, interfaces gráficas, assistente interativo para seu PC e como testar no pendrive sem apagar o Windows.'],
     ['linux-funciona', 'Como o Linux funciona', 'Kernel, shell e distribuição, e a regra de ouro: no Linux tudo é arquivo.'],
     ['linux-1', 'Primeiros passos no Linux', 'Pastas do sistema, comandos de arquivos, permissões, sudo, apt e rede no terminal do Linux Mint.'],
+    ['linux-pipes-permissoes', 'Pipes (|), grep, find e permissões (chmod/chown)', 'Conectar comandos em cadeia, filtrar logs gigantes com grep e entender rwx / 755 / 644 sem chute.'],
     ['linux-help', 'Como decifrar o --help', 'A anatomia de um comando, os símbolos do --help, um decifrador interativo e o man sem travar.'],
     ['linux-servicos', 'Processos, serviços e logs no Linux', 'ps, htop e kill, ligar e consertar serviços com systemctl e ler o que aconteceu com journalctl.'],
   ],
   'lista-term-junta': [
     ['lab-terminal', 'Laboratório prático: laboratório de terminal', 'Duas missões de verdade, uma no Prompt e outra no Linux, o desafio de qual comando usar e o laboratório livre.'],
   ],
-  'lista-git': [
+  'lista-git-base': [
     ['git-basico', 'Git, GitHub e os 6 comandos do dia a dia', 'Diferença entre Git e GitHub, clone, status, add, commit, push e pull explicados com calma.'],
-    ['git-branches', 'Branches, merge e Pull Request sem medo', 'Crie rascunhos seguros com branch, junte mudanças com merge e resolva conflitos sem pânico.'],
     ['git-rotina', 'Histórico, .gitignore e projetos reais', 'git log, git diff, desfazer erros com git restore, proteger senhas no .gitignore e colaborar em open-source.'],
+  ],
+  'lista-git': [
+    ['git-branches', 'Branches, merge e Pull Request sem medo', 'Crie rascunhos seguros com branch, junte mudanças com merge e abra Pull Requests revisáveis.'],
+    ['git-conflitos', 'Conflitos de merge, stash e reset vs revert', 'Como ler marcadores <<<<<<< HEAD sem pânico, guardar rascunhos com stash e desfazer commits com segurança.'],
   ],
   'lista-git-junta': [
     ['git-junta', 'Laboratório prático: Git Sandbox na prática', 'Resolva missões reais de branch, commit e merge no terminal com grafo ao vivo.'],
   ],
-  'lista-web': [
+  'lista-web-base': [
     ['web-como-funciona', 'Como a Web funciona de ponta a ponta', 'Do Enter no navegador até a página abrir: DNS, HTTPS/TLS, cliente e servidor.'],
     ['web-http-apis', 'HTTP, APIs REST, JSON e códigos de status', 'GET, POST, JSON sem medo e os códigos 200, 401, 403, 404, 500 e 502.'],
+    ['web-auth-headers', 'Headers HTTP e Autenticação (Cookies, Session e JWT)', 'Content-Type, Authorization Bearer, diferença prática entre Cookie/Session e token JWT e como evitar vazamento.'],
+  ],
+  'lista-web': [
     ['web-devtools', 'Investigando problemas no navegador (DevTools)', 'Aba Network, Console, CORS, cache e cookies para isolar falhas em segundos.'],
   ],
   'lista-web-junta': [
@@ -168,6 +176,7 @@ const MODULOS = {
   'lista-dados': [
     ['db-consultas', 'Consultando dados com SQL (SELECT, WHERE e GROUP BY)', 'Ordem de execução, filtros seguros, ORDER BY, LIMIT e resumos com COUNT/SUM.'],
     ['db-joins', 'Cruzando tabelas com JOIN (sem multiplicar linhas)', 'INNER JOIN vs LEFT JOIN na prática, apelidos e como evitar produto cartesiano.'],
+    ['db-ctes-case', 'SQL Intermediário: Subqueries, CTEs (WITH) e CASE WHEN', 'Quebre consultas complexas em blocos legíveis com WITH e crie faixas/rótulos direto no SQL.'],
     ['db-escrita-segura', 'Alteração segura (INSERT, UPDATE, DELETE) e Transações ACID', 'Roteiro seguro em 5 passos com BEGIN, SELECT antes, COMMIT e ROLLBACK.'],
     ['db-indices-backup', 'Índices, Performance e Backup com teste de restore', 'Full Table Scan vs Index Scan, EXPLAIN ANALYZE, pg_dump e regra 3-2-1.'],
   ],
@@ -528,6 +537,59 @@ function desenharLista() {
   });
   const extrasSec = $('#trilhas-extras-sec');
   if (extrasSec) extrasSec.hidden = filtroAtivo !== 'todas';
+  const ICONS_STACK = {
+    git: '<svg viewBox="0 0 24 24"><path fill="#F05032" d="M23.546 10.93L13.067.452a1.55 1.55 0 0 0-2.188 0L8.708 2.627l2.76 2.76a1.838 1.838 0 0 1 2.327 2.341l2.658 2.66a1.838 1.838 0 1 1-1.103 1.036l-2.48-2.48v6.53a1.84 1.84 0 1 1-1.512-.054V8.83a1.84 1.84 0 0 1-.997-2.412L7.636 3.694.454 10.875a1.55 1.55 0 0 0 0 2.189l10.48 10.477a1.55 1.55 0 0 0 2.186 0l10.426-10.426a1.55 1.55 0 0 0 0-2.185z"/></svg>',
+    github: '<svg viewBox="0 0 24 24"><path fill="#181717" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
+    docker: '<svg viewBox="0 0 24 24"><path fill="#2496ED" d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.186m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.185-.186H5.136a.186.186 0 00-.186.185v1.888c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338 0-.676.03-1.01.09-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983 0 1.96-.085 2.93-.253a12.3 12.3 0 003.93-1.522 10.67 10.67 0 002.77-2.662c1.22-1.57 1.95-3.44 2.34-4.96h.21c1.26 0 2.04-.503 2.47-.926.29-.29.51-.65.64-1.05l.09-.28-.26-.21z"/></svg>',
+    postgres: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#336791"/><path fill="#fff" d="M12 5.5c-3.5 0-6 2.1-6 5.2 0 2.1 1.2 3.8 2.9 4.5v2.6c0 .5.4.9.9.9h1.1v-3.2c.4.1.7.1 1.1.1s.7 0 1.1-.1v3.2h1.1c.5 0 .9-.4.9-.9v-2.6c1.7-.7 2.9-2.4 2.9-4.5 0-3.1-2.5-5.2-6-5.2zm-2 5.6a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm4 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>',
+    mongo: '<svg viewBox="0 0 24 24"><path fill="#47A248" d="M12.3 2C9.1 5.8 7 9.1 7 13.1c0 3.7 2.2 6.5 4.6 7.5l.4 1.4h.7l.4-1.4c2.4-1 4.6-3.8 4.6-7.5C17.7 9.1 15.5 5.8 12.3 2z"/><path fill="#A6E3A1" d="M12.3 2v18.6c2.4-1 4.6-3.8 4.6-7.5 0-4-2.2-7.3-4.6-11.1z"/></svg>',
+    redis: '<svg viewBox="0 0 24 24"><polygon fill="#DC382D" points="12,3 22,7.5 12,12 2,7.5"/><polygon fill="#A41E11" points="2,11.5 12,16 22,11.5 22,14 12,18.5 2,14"/><polygon fill="#DC382D" points="2,15.5 12,20 22,15.5 22,17.8 12,22 2,17.8"/><circle cx="12" cy="7.5" r="1.4" fill="#fff"/></svg>',
+    windows: '<svg viewBox="0 0 24 24"><path fill="#0078D4" d="M2 3.5l9-1.3v9.2H2V3.5zm10.2-1.4L22 .7v10.7h-9.8V2.1zM2 12.6h9v9.2l-9-1.3v-7.9zm10.2 0H22v10.7l-9.8-1.4v-9.3z"/></svg>',
+    powershell: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3" fill="#012456"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 8l5 4-5 4M13 16h4.5"/></svg>',
+    linux: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="7" ry="8" fill="#1E1B2E"/><ellipse cx="12" cy="15" rx="4.5" ry="5.5" fill="#fff"/><circle cx="10" cy="8.5" r="1.4" fill="#fff"/><circle cx="14" cy="8.5" r="1.4" fill="#fff"/><circle cx="10.2" cy="8.5" r=".6" fill="#1E1B2E"/><circle cx="13.8" cy="8.5" r=".6" fill="#1E1B2E"/><path fill="#F59E0B" d="M10.2 10.5h3.6L12 12.5zM7 20.5c1.5-.8 3.2-.6 3.8.5H6.5zm10 0c-1.5-.8-3.2-.6-3.8.5h4.3z"/></svg>',
+    bash: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3" fill="#293138"/><path fill="none" stroke="#4EAA25" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6.5 9l4 3-4 3M12 15h5.5"/></svg>',
+    nginx: '<svg viewBox="0 0 24 24"><polygon fill="#009639" points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7"/><path fill="#fff" d="M8.2 16.5V7.5h1.9l4 5.7V7.5h1.8v9h-1.9l-4-5.7v5.7z"/></svg>',
+    proxmox: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#2B2F36"/><path fill="none" stroke="#E57000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M6.5 7.5L10.5 12l-4 4.5M17.5 7.5L13.5 12l4 4.5"/></svg>',
+    zabbix: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#D40000"/><path fill="#fff" d="M7 7h10v2l-6.8 6H17v2H7v-2l6.8-6H7z"/></svg>',
+    ts: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="3" fill="#3178C6"/><text x="12" y="16.5" fill="#fff" font-size="10.5" font-weight="800" font-family="sans-serif" text-anchor="middle">TS</text></svg>',
+    python: '<svg viewBox="0 0 24 24"><path fill="#3776AB" d="M11.9 2C7.8 2 8.1 3.8 8.1 3.8v2h4v.7H6.5S4 6.2 4 10.2s2.2 3.9 2.2 3.9h1.3v-1.9s-.1-2.2 2.2-2.2h3.8s2.1 0 2.1-2V4.3S15.9 2 11.9 2zm-2 1.4a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z"/><path fill="#FFD43B" d="M12.1 22c4.1 0 3.8-1.8 3.8-1.8v-2h-4v-.7h5.6s2.5.3 2.5-3.7-2.2-3.9-2.2-3.9h-1.3v1.9s.1 2.2-2.2 2.2h-3.8s-2.1 0-2.1 2v3.7s-.3 2.3 3.7 2.3zm2-1.4a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6z"/></svg>',
+    bios: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2.5" fill="#0000AA"/><rect x="4" y="6" width="16" height="12" fill="#B8B8B8"/><rect x="5" y="7.5" width="7" height="2" fill="#0000AA"/><rect x="5" y="11" width="10" height="1.5" fill="#333"/><rect x="5" y="14" width="8" height="1.5" fill="#333"/></svg>',
+    firewall: '<svg viewBox="0 0 24 24"><path fill="#DC2626" d="M12 2L4 5.5v6.2c0 5 3.4 9.6 8 10.8 4.6-1.2 8-5.8 8-10.8V5.5L12 2z"/><path fill="#fff" d="M8 9h8v2H8zm0 3.5h8v2H8z"/></svg>',
+    wifi: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#F8FAFC" stroke="#0284C7" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#38BDF8" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="#0284C7"/></svg>',
+    switchNet: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="2" fill="#1E293B"/><rect x="4.5" y="10" width="2.2" height="3.5" fill="#38BDF8"/><rect x="8" y="10" width="2.2" height="3.5" fill="#22C55E"/><rect x="11.5" y="10" width="2.2" height="3.5" fill="#22C55E"/><rect x="15" y="10" width="2.2" height="3.5" fill="#F59E0B"/><circle cx="19.3" cy="11.8" r="1.1" fill="#22C55E"/></svg>',
+    rack: '<svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" fill="#1E293B"/><rect x="6" y="4.5" width="12" height="3.5" rx=".8" fill="#334155"/><circle cx="8" cy="6.2" r=".9" fill="#22C55E"/><rect x="6" y="10" width="12" height="3.5" rx=".8" fill="#334155"/><circle cx="8" cy="11.7" r=".9" fill="#38BDF8"/><rect x="6" y="15.5" width="12" height="4" rx=".8" fill="#475569"/><circle cx="8" cy="17.5" r=".9" fill="#F59E0B"/></svg>',
+    ups: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="#1E293B"/><polygon fill="#F59E0B" points="13,6 8.5,12.5 12,12.5 11,18 15.5,11.5 12,11.5"/></svg>',
+    rj45: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="11" rx="2" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/><path stroke="#F59E0B" stroke-width="1.6" d="M8 6v4M10.5 6v4M13.5 6v4M16 6v4"/><rect x="9.5" y="15" width="5" height="6" rx="1" fill="#0284C7"/></svg>',
+    fibra: '<svg viewBox="0 0 24 24"><path fill="none" stroke="#EAB308" stroke-width="3" stroke-linecap="round" d="M3 16c4 0 5-8 9-8s5 8 9 8"/><rect x="2" y="13.5" width="4" height="5" rx="1" fill="#16A34A"/><rect x="18" y="13.5" width="4" height="5" rx="1" fill="#2563EB"/></svg>',
+    cpu: '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="#0F766E"/><rect x="8.5" y="8.5" width="7" height="7" rx="1" fill="#99F6E4"/><path stroke="#D97706" stroke-width="1.8" d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>',
+    multimetro: '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5" fill="#F59E0B" stroke="#1E1B2E" stroke-width="1.4"/><rect x="7.5" y="4.5" width="9" height="4.5" rx="1" fill="#D1FAE5"/><circle cx="12" cy="14" r="3" fill="#1E1B2E"/><path stroke="#fff" stroke-width="1.4" d="M12 14l1.8-1.5"/></svg>',
+    http: '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3" fill="#4F46E5"/><text x="12" y="14.5" fill="#fff" font-size="7.2" font-weight="800" font-family="monospace" text-anchor="middle">HTTP</text></svg>',
+    json: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3" fill="#0F766E"/><text x="12" y="15.5" fill="#fff" font-size="11" font-weight="800" font-family="monospace" text-anchor="middle">{ }</text></svg>',
+    jwt: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1E1B2E"/><path stroke="#D63AFF" stroke-width="2" d="M12 5v14"/><path stroke="#00F2E6" stroke-width="2" d="M6 8.5l12 7"/><path stroke="#FB015B" stroke-width="2" d="M18 8.5l-12 7"/></svg>',
+    devtools: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#4285F4"/><circle cx="12" cy="12" r="4" fill="#fff"/><path fill="#EA4335" d="M12 2.5a9.5 9.5 0 0 1 8.2 4.8H12z"/><path fill="#FBBC05" d="M20.2 7.3A9.5 9.5 0 0 1 12 21.5l4-7z"/><path fill="#34A853" d="M12 21.5A9.5 9.5 0 0 1 3.8 7.3l4.2 7.2z"/></svg>',
+    glpi: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="4" fill="#2563EB"/><text x="12" y="15" fill="#fff" font-size="8.2" font-weight="800" font-family="sans-serif" text-anchor="middle">GLPI</text></svg>',
+    uml: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="7" rx="1.5" fill="#4F46E5"/><rect x="13" y="14" width="8" height="7" rx="1.5" fill="#0F766E"/><path fill="none" stroke="#1E1B2E" stroke-width="1.8" d="M11 6.5h6V14"/></svg>',
+    cadeado: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#0F766E"/><path fill="none" stroke="#1E1B2E" stroke-width="2.2" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><circle cx="12" cy="16" r="1.4" fill="#fff"/></svg>',
+  };
+  const STACK_TRILHA = {
+    sistema: [['cpu', 'Hardware & CPU'], ['bios', 'BIOS / UEFI'], ['windows', 'Windows & ISO'], ['rack', 'Partições GPT']],
+    manutencao: [['ups', 'Fonte ATX 24p'], ['cpu', 'RAM & Placa'], ['bios', 'Boot UEFI'], ['multimetro', 'Bancada 3D']],
+    notebooks: [['ups', 'Carregador 19V'], ['multimetro', 'DC Jack 3D'], ['cpu', 'Botão Power'], ['bios', 'Tela & Boot']],
+    rede: [['switchNet', 'Switch & MAC'], ['rj45', 'Cabo T568A'], ['fibra', 'Fibra SC/LC'], ['http', 'IP / CIDR / DNS']],
+    infra: [['firewall', 'Firewall & NAT'], ['switchNet', 'VLANs'], ['wifi', 'Controladora Wi-Fi'], ['ups', 'Nobreak 10 kVA'], ['rack', 'Rack 19" 3D']],
+    comandos: [['windows', 'CMD'], ['powershell', 'PowerShell'], ['linux', 'Linux Mint'], ['bash', 'Bash & Pipes']],
+    rotina: [['glpi', 'GLPI'], ['switchNet', 'Impressoras IP'], ['windows', 'Acesso Remoto'], ['rack', 'Inventário']],
+    seguranca: [['firewall', 'Phishing & Ransomware'], ['cadeado', '2FA & BitLocker'], ['wifi', 'VPN'], ['windows', 'EDR & Updates']],
+    git: [['git', 'Git'], ['github', 'GitHub'], ['bash', 'Branches & Conflitos']],
+    web: [['http', 'HTTP & REST'], ['json', 'JSON'], ['jwt', 'Cookies & JWT'], ['devtools', 'DevTools (F12)']],
+    dados: [['postgres', 'PostgreSQL'], ['json', 'SQL, JOINs & CTEs'], ['uml', 'Modelagem PK/FK']],
+    uml: [['uml', 'UML 2.5'], ['postgres', 'Modelo -> SQL'], ['glpi', 'Scrum & Kanban']],
+    poo: [['ts', 'TypeScript / JS'], ['uml', 'Classes & SOLID'], ['json', 'Testes & Mocks']],
+    cloud: [['docker', 'Docker'], ['postgres', 'Docker Compose'], ['bash', 'Volumes & .env']],
+    ad: [['windows', 'Windows Server'], ['cadeado', 'ADUC & OUs'], ['firewall', 'GPOs'], ['rack', 'SMB × NTFS']],
+    servidores: [['proxmox', 'Proxmox & VMs'], ['bash', 'SSH & scp'], ['zabbix', 'Zabbix & Logs']],
+    eletronica: [['multimetro', 'Multímetro 3D'], ['ups', 'Lei de Ohm'], ['cpu', 'LED & Resistor']],
+  };
   for (const t of TRILHAS) {
     const prog = $(`[data-prog="${t.id}"]`); if (!prog) continue;
     const r = resumoTrilha(t);
@@ -535,6 +597,18 @@ function desenharLista() {
     const prox = aulasTrilha.find(([rota]) => !lidas.has(rota)) || aulasTrilha[0];
     const cta = prox ? `<a class="bt peq tp-cta" href="#${esc(prox[0])}">${r.feitas === 0 ? 'Começar trilha →' : r.feitas < r.total ? 'Continuar trilha →' : 'Revisar trilha →'}</a>` : '';
     prog.innerHTML = `<span>${r.feitas} de ${r.total} aulas concluídas</span><div class="tp-bar" aria-hidden="true"><i style="width:${r.pct}%"></i></div><span>${r.pct}%</span>${cta}`;
+    // Logos reais das ferramentas/tecnologias integrados ao cabeçalho da trilha (sem caixa pesada)
+    const sec = prog.closest('section.trilha-pag');
+    const stack = STACK_TRILHA[t.id];
+    const lead = $('.lead', sec);
+    if (sec && stack && lead && !$('[data-trilha-stack]', sec)) {
+      const bar = document.createElement('div');
+      bar.className = 'trilha-logos';
+      bar.dataset.trilhaStack = t.id;
+      bar.setAttribute('aria-label', 'Ferramentas e tecnologias desta trilha');
+      bar.innerHTML = stack.map(([ico, nome]) => `<span class="tl-item"><i class="tl-svg" aria-hidden="true">${ICONS_STACK[ico] || ICONS_STACK.cpu}</i><span>${esc(nome)}</span></span>`).join('');
+      lead.insertAdjacentElement('afterend', bar);
+    }
   }
   const todasRotas = Object.values(MODULOS).flat().filter(([r, , , , breve]) => r && !breve);
   const totalAulas = todasRotas.length;
@@ -1343,9 +1417,11 @@ const SECAO_MOD = {
   'lista-seg-base': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Ameaças, senhas e acessos'],
   'lista-seguranca': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Defesa e resposta a incidentes'],
   'lista-seg-junta': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Laboratório prático'],
-  'lista-git': ['trilha-git', 'Git e GitHub na Prática', 'Versionamento do zero ao trabalho em equipe'],
+  'lista-git-base': ['trilha-git', 'Git e GitHub na Prática', 'Fundamentos do dia a dia'],
+  'lista-git': ['trilha-git', 'Git e GitHub na Prática', 'Branches, conflitos e equipe'],
   'lista-git-junta': ['trilha-git', 'Git e GitHub na Prática', 'Laboratório prático'],
-  'lista-web': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Web, APIs e DevTools'],
+  'lista-web-base': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Web, HTTP e autenticação'],
+  'lista-web': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Diagnóstico em produção'],
   'lista-web-junta': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Laboratório prático'],
   'lista-dados-mod': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Modelagem e NoSQL'],
   'lista-dados': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'SQL, JOINs e produção'],
@@ -1374,7 +1450,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git', 'lista-git-junta', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;

@@ -210,3 +210,143 @@
     <div class="rodape-aula" data-auto></div>
   </div>
 </article>
+
+<article data-rota="cmd-powershell" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>PowerShell essencial no dia a dia</h1>
+    <p class="lead">O Prompt clássico (cmd) ainda quebra galhos, mas o terminal moderno do Windows é o PowerShell. Com comandos no padrão Verbo-Substantivo, você diagnostica rede, processos e serviços muito mais rápido.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Padrão Verbo-Substantivo"><div class="txt">
+      <h2>Por que o PowerShell é mais fácil de adivinhar do que parece</h2>
+      <p>No PowerShell, quase todo comando (chamado de <strong>cmdlet</strong>) segue o padrão <code>Verbo-Substantivo</code>: <code>Get-</code> (consultar), <code>Set-</code> (alterar), <code>Restart-</code> (reiniciar), <code>Stop-</code> (parar) e <code>Test-</code> (testar). Se você sabe que <code>Get-Service</code> lista serviços, já adivinha que <code>Restart-Service Spooler</code> reinicia a fila de impressão.</p>
+      <pre><code># 1. Testar se um servidor responde numa porta TCP específica (muito melhor que ping!)
+Test-NetConnection -ComputerName 192.168.1.10 -Port 3389
+Test-NetConnection -ComputerName google.com -Port 443
+
+# 2. Listar os 5 processos que mais consomem memória RAM agora
+Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, Id, CPU
+
+# 3. Ver status do Spooler de impressão e reiniciar se travou
+Get-Service -Name Spooler
+Restart-Service -Name Spooler
+
+# 4. Consultar IP e DNS de forma limpa (substituto moderno do ipconfig)
+Get-NetIPAddress -AddressFamily IPv4
+Resolve-DnsName bancadati.vercel.app</code></pre>
+      <p>A grande diferença do PowerShell para o CMD antigo é que o pipe (<code>|</code>) passa <strong>objetos estruturados</strong> (com colunas reais como <code>Name</code>, <code>CPU</code>, <code>Status</code>), e não apenas texto solto. Por isso dá para ordenar, filtrar e exportar para CSV em uma linha só.</p>
+    </div></section>
+
+    <section data-aba="CMD vs PowerShell"><div class="txt">
+      <h2>Mapa rápido de tradução do dia a dia</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>O que você quer fazer</th><th>No CMD antigo</th><th>No PowerShell moderno</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ver IP da máquina</td><td><code>ipconfig</code></td><td><code>Get-NetIPAddress</code> (também aceita <code>ipconfig</code>)</td></tr>
+          <tr><td>Testar porta TCP aberta</td><td>Não tem nativo fácil</td><td><code>Test-NetConnection host -Port 443</code></td></tr>
+          <tr><td>Ver serviços parados</td><td><code>sc query</code></td><td><code>Get-Service | Where-Object Status -eq Stopped</code></td></tr>
+          <tr><td>Ver processos</td><td><code>tasklist</code></td><td><code>Get-Process</code></td></tr>
+          <tr><td>Exportar resultado para Excel</td><td>Manual / difícil</td><td><code>Get-Service | Export-Csv servicos.csv -NoTypeInformation</code></td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Os comandos antigos do CMD (ping, ipconfig, dir) funcionam dentro do PowerShell?</summary>
+        <p>Sim! Quase todos os executáveis do Windows (<code>ipconfig</code>, <code>ping</code>, <code>tracert</code>, <code>netstat</code>) rodam normalmente dentro do PowerShell, e comandos como <code>dir</code> e <code>ls</code> são apelidos (aliases) para <code>Get-ChildItem</code>.</p>
+      </details>
+      <details>
+        <summary>Por que o PowerShell bloqueia a execução de scripts .ps1 baixados?</summary>
+        <p>Por segurança (ExecutionPolicy), o Windows bloqueia scripts não assinados por padrão. Em ambiente de estudo ou script interno verificado, você pode rodar apenas para a sessão atual com <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code> sem baixar a guarda do PC inteiro.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Só o comando <code>Test-NetConnection -ComputerName servidor -Port 5432</code> já economiza metade das discussões entre rede e desenvolvimento: em dois segundos você prova se o firewall liberou ou bloqueou a porta TCP até o banco de dados ou RDP.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="cmd-powershell"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="linux-pipes-permissoes" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Pipes (|), grep, find e permissões (chmod / chown)</h1>
+    <p class="lead">O que faz alguém ser rápido no Linux não é decorar 200 comandos: é saber conectar 3 comandos pequenos com pipe (|) para filtrar logs gigantes e ajustar permissões de arquivos sem cair na armadilha do chmod 777.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Pipes, grep e redirecionamento"><div class="txt">
+      <h2>Conectando comandos em linha de montagem</h2>
+      <p>No Linux, cada comando faz uma coisa pequena muito bem feita. O símbolo <strong>pipe (<code>|</code>)</strong> pega o resultado de um comando e joga direto como entrada do próximo. Assim você garimpa um arquivo de log com 50.000 linhas em menos de um segundo:</p>
+
+      <figure data-il="linuxPermissoesPipes"></figure>
+
+      <pre><code># 1. Filtrar tentativas de login falhas e mostrar apenas as 5 últimas
+cat /var/log/auth.log | grep "Failed password" | tail -n 5
+
+# 2. Contar quantas vezes apareceu "ERROR" ignorando maiúsculas (-i)
+grep -i "error" /var/log/nginx/error.log | wc -l
+
+# 3. Procurar arquivos .conf alterados nos últimos 2 dias dentro de /etc
+find /etc -name "*.conf" -mtime -2
+
+# 4. Redirecionar saída para arquivo: ">" sobrescreve, ">>" adiciona no final
+ps aux | grep nginx &gt; processos_nginx.txt
+date &gt;&gt; historico_verificacoes.log</code></pre>
+    </div></section>
+
+    <section data-aba="Permissões chmod e chown"><div class="txt">
+      <h2>Entendendo rwx (755, 644 e 600) de uma vez</h2>
+      <p>Ao rodar <code>ls -l</code>, as letras na esquerda (ex.: <code>-rwxr-xr-x</code>) mostram quem pode <strong>ler (r = 4)</strong>, <strong>escrever (w = 2)</strong> e <strong>executar (x = 1)</strong>, divididos em 3 blocos: <strong>Dono</strong>, <strong>Grupo</strong> e <strong>Outros</strong>.</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>Código</th><th>Letras</th><th>Significado prático</th><th>Onde usar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>chmod 755</code></td><td><code>rwxr-xr-x</code></td><td>Dono faz tudo; grupo e outros só leem/executam</td><td>Scripts (<code>deploy.sh</code>) e pastas de projeto</td></tr>
+          <tr><td><code>chmod 644</code></td><td><code>rw-r--r--</code></td><td>Dono lê e edita; resto só lê</td><td>Arquivos de texto, HTML, configs públicas</td></tr>
+          <tr><td><code>chmod 600</code></td><td><code>rw-------</code></td><td>Apenas o dono lê e edita; ninguém mais acessa</td><td>Chaves privadas SSH (<code>~/.ssh/id_ed25519</code>) e <code>.env</code></td></tr>
+          <tr><td><code>chmod 777</code></td><td><code>rwxrwxrwx</code></td><td>Qualquer usuário edita e executa tudo</td><td><strong>Evite em produção!</strong> Abre brecha séria de segurança</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Tornar um script executável sem mexer nos outros bits
+chmod +x backup.sh
+
+# Proteger chave privada SSH (se não for 600, o próprio SSH recusa conectar!)
+chmod 600 ~/.ssh/id_ed25519
+
+# Trocar o dono e o grupo de uma pasta inteira (-R = recursivo)
+sudo chown -R www-data:www-data /var/www/meu-site</code></pre>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Por que o SSH recusa minha chave privada com erro "Permissions are too open"?</summary>
+        <p>Por segurança, o cliente SSH exige que a chave privada só possa ser lida pelo seu usuário. Rodar <code>chmod 600 ~/.ssh/id_ed25519</code> corrige na hora.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre &gt; e &gt;&gt; ao salvar a saída num arquivo?</summary>
+        <p>Um único <code>&gt;</code> apaga o conteúdo anterior do arquivo e grava do zero. Dois <code>&gt;&gt;</code> acrescentam as linhas novas no final, preservando o histórico.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quando um servidor web (Nginx/Apache) devolver erro <code>403 Forbidden</code> mesmo com o arquivo lá dentro, 8 em cada 10 vezes o culpado é dono errado (<code>chown</code>) ou permissão de pasta sem o bit de execução (<code>755</code>).</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="linux-pipes-permissoes"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

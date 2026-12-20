@@ -32,6 +32,8 @@
       </table>
 
       <p>Para começar no Windows, basta instalar o <strong>Git for Windows</strong> (que também traz o terminal <em>Git Bash</em>) ou usar o comando <code>winget install Git.Git</code>. No Linux (Ubuntu/Debian), um simples <code>sudo apt install git</code> já resolve. Na primeira vez que for gravar alterações, diga quem você é para o Git assinar seus saves:</p>
+
+      <figure data-il="gitFluxoBasico"></figure>
 <pre>git config --global user.name "Seu Nome"
 git config --global user.email "seuemail@exemplo.com"</pre>
     </div></section>
@@ -355,6 +357,8 @@ senhas-locais.txt</pre>
       <p>Tudo que aquele usuário tiver permissão de escrita começa a ser criptografado em velocidade assustadora, ganhando extensões estranhas (como <code>.locked</code> ou <code>.enc</code>) e deixando um arquivo de texto pedindo resgate.</p>
 
       <div class="destaque"><strong>Quanto menos permissão o usuário tiver, menor o estrago</strong>Se o computador infectado só tem acesso à pasta do próprio setor (e não ao servidor inteiro), o impacto do incidente cai drasticamente.</div>
+
+      <figure data-il="segRansomwareFluxo"></figure>
     </div></section>
 
     <section data-aba="Os primeiros 5 minutos na prática"><div class="txt">
@@ -1124,6 +1128,8 @@ node_modules/
         </tbody>
       </table>
       <div class="destaque"><strong>Não misture os dois</strong>Fibra monomodo com módulo multimodo (ou o contrário) até pode dar luz no começo, mas o link cai, perde pacotes ou nem sobe. O tipo da fibra, o do módulo e o do patch cord precisam ser iguais.</div>
+
+      <figure data-il="infraFibraConectores"></figure>
     </div></section>
 
     <section data-aba="Conectores e módulos SFP"><div class="txt">
@@ -1271,5 +1277,65 @@ node_modules/
   </div>
 
   <div class="txt"><div data-quiz="infra-nat"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="git-conflitos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Conflitos de merge, stash e reset vs revert</h1>
+    <p class="lead">Trabalhar em equipe com Git significa lidar com duas pessoas editando o mesmo arquivo, precisar trocar de branch no meio de uma tarefa inacabada e desfazer commits sem destruir o histórico dos colegas.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Resolvendo conflitos sem pânico"><div class="txt">
+      <h2>O que o Git está tentando te dizer com &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</h2>
+      <p>Um <strong>conflito de merge</strong> não significa que você estragou o repositório. Ele só acontece quando duas branches mudaram a <strong>mesma linha do mesmo arquivo</strong> e o Git pede para um humano decidir qual versão fica.</p>
+
+      <figure data-il="gitConflitoMerge"></figure>
+
+      <pre><code># 1. Veja quais arquivos estão em conflito
+git status
+
+# 2. Abra o arquivo, deixe apenas o código final e apague os marcadores &lt;&lt;&lt; === &gt;&gt;&gt;
+# 3. Avise o Git que o conflito foi resolvido e feche o merge
+git add frete.js
+git commit -m "Resolve conflito de taxa de entrega"
+
+# Se mudou de ideia no meio do caminho e quer voltar tudo como estava antes:
+git merge --abort</code></pre>
+    </div></section>
+
+    <section data-aba="git stash e reset vs revert"><div class="txt">
+      <h2>A gaveta temporária (stash) e o jeito seguro de desfazer commits</h2>
+      <dl class="variacoes">
+        <dt><code>git stash</code> e <code>git stash pop</code></dt>
+        <dd>Você está no meio de uma tela nova (sem terminar para dar commit), mas surgiu um bug urgente na branch <code>main</code>. Rode <code>git stash</code> para guardar suas alterações na gaveta, troque de branch, resolva o bug e depois volte e rode <code>git stash pop</code> para tirar tudo da gaveta de volta.</dd>
+        <dt><code>git revert &lt;hash&gt;</code> (Seguro para branches compartilhadas)</dt>
+        <dd>Cria um <strong>novo commit</strong> que desfaz exatamente as mudanças do commit anterior, sem apagar o histórico. É o padrão seguro depois que o código já subiu com <code>git push</code> para a equipe.</dd>
+        <dt><code>git reset --soft / --hard</code> (Apenas para commits locais)</dt>
+        <dd>Reescreve o histórico voltando o ponteiro da branch para trás. <code>--soft</code> mantém suas alterações prontas para commitar de novo; <code>--hard</code> descarta tudo sem volta. Nunca use <code>reset</code> + <code>push --force</code> na branch <code>main</code> da equipe.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Como evitar ter conflitos gigantes no fim da semana?</summary>
+        <p>Faça Pull Requests pequenos e atualize sua branch com a <code>main</code> com frequência (<code>git pull origin main</code>). Quanto menos dias sua branch ficar isolada, menores e mais fáceis serão eventuais conflitos.</p>
+      </details>
+      <details>
+        <summary>Quando devo usar git revert em vez de git reset?</summary>
+        <p>Regra prática: se o commit ainda existe só no seu computador (nunca deu <code>push</code>), pode usar <code>git reset</code>. Se já deu <code>push</code> para o GitHub ou para uma branch compartilhada, use sempre <code>git revert</code>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>O editor (VS Code) destaca os conflitos com botões "Accept Current", "Accept Incoming" e "Accept Both", mas sempre leia as duas versões antes de clicar e rode os testes depois de fechar o merge.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="git-conflitos"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

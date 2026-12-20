@@ -37,37 +37,70 @@ const LOGIN_FIX = [
   '}',
 ].join('\n');
 
+function renderBadgeNivel(nivel) {
+  const estilos = {
+    Base: 'background:#e3f5e8;color:#1f6b36;border:1px solid #3f9b5a;',
+    'Intermediário': 'background:#fff4d1;color:#8a5a00;border:1px solid #d99b00;',
+    'Produção': 'background:#efedfb;color:#4743b3;border:1px solid #5753c9;',
+  };
+  const st = estilos[nivel] || estilos.Base;
+  return `<span class="sim-nivel-tag" style="display:inline-block;font:700 10.5px var(--mono,monospace);text-transform:uppercase;letter-spacing:0.04em;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:middle;${st}">${esc(nivel)}</span>`;
+}
+
 const MISSOES = [
   {
     id: 'status',
+    nivel: 'Base',
     texto: 'Descubra qual arquivo está modificado no repositório antes de mexer em qualquer coisa',
     dica: 'Use o comando que mostra a branch atual e os arquivos alterados ou não rastreados.',
   },
   {
+    id: 'diff',
+    nivel: 'Base',
+    texto: 'Inspecione exatamente quais linhas mudaram em login.js antes de preparar o commit',
+    dica: 'Use o subcomando do Git que compara as linhas modificadas no diretório de trabalho com o último commit.',
+  },
+  {
     id: 'branch',
-    texto: 'Crie uma branch separada chamada fix/login e já mude para ela',
-    dica: 'Você pode criar e entrar numa branch nova com um único comando usando a flag -b (ou switch -c).',
+    nivel: 'Intermediário',
+    texto: 'Crie uma branch separada chamada fix/login e já entre nela',
+    dica: 'Você pode criar e entrar numa branch nova com um único comando usando a flag -b (no checkout) ou -c (no switch).',
   },
   {
     id: 'commit',
+    nivel: 'Intermediário',
     texto: 'Prepare a alteração de login.js e salve um commit com mensagem clara',
     dica: 'São duas etapas: primeiro coloque o arquivo na área de preparação (stage) e depois registre o commit com -m.',
   },
   {
-    id: 'voltar',
-    texto: 'Volte para a branch principal (main)',
-    dica: 'Troque o HEAD de volta para main sem usar a flag de criar branch.',
+    id: 'merge',
+    nivel: 'Intermediário',
+    texto: 'Volte para a branch main e traga a correção feita em fix/login com merge',
+    dica: 'Primeiro troque o HEAD para main; estando nela, junte o histórico de fix/login usando o subcomando de mesclagem.',
   },
   {
-    id: 'merge',
-    texto: 'Traga a correção feita em fix/login para dentro da main',
-    dica: 'Estando na branch main, junte o histórico da branch fix/login nela.',
+    id: 'feat',
+    nivel: 'Produção',
+    texto: 'Crie uma segunda branch de funcionalidade chamada feat/relatorio',
+    dica: 'Você pode criar uma nova branch sem apagar a anterior usando branch, checkout -b ou switch -c.',
+  },
+  {
+    id: 'log',
+    nivel: 'Produção',
+    texto: 'Confira o histórico resumido exibindo apenas uma linha por commit',
+    dica: 'Use o subcomando de histórico acompanhado da flag que compacta cada commit em uma única linha.',
+  },
+  {
+    id: 'voltar_main',
+    nivel: 'Produção',
+    texto: 'Volte para main deixando o repositório limpo e conferido',
+    dica: 'Garanta que não há arquivos pendentes e troque o HEAD de volta para a branch principal main.',
   },
 ];
 
 const ATALHOS = [
   { rotulo: 'ls', cmd: 'ls' },
-  { rotulo: 'git log --oneline', cmd: 'git log --oneline' },
+  { rotulo: 'git branch', cmd: 'git branch' },
   { rotulo: 'help', cmd: 'help' },
   { rotulo: 'clear', cmd: 'clear' },
   { rotulo: 'reset', cmd: 'reset', reset: true },
@@ -116,10 +149,13 @@ function criarEstadoInicial() {
     seqHash: 1,
     missoes: {
       status: false,
+      diff: false,
       branch: false,
       commit: false,
-      voltar: false,
       merge: false,
+      feat: false,
+      log: false,
+      voltar_main: false,
     },
   };
 }
@@ -402,6 +438,9 @@ function executarComando(estado, entradaBruta) {
 
     if (!staged.length && !modificados.length && !naoRastreados.length) {
       linhas.push({ tipo: 'ok', txt: 'nothing to commit, working tree clean' });
+      if (estado.head === 'main' && estado.missoes.feat && estado.missoes.merge) {
+        estado.missoes.voltar_main = true;
+      }
     }
 
     if (subArgs.includes('--ignored')) {
@@ -412,6 +451,7 @@ function executarComando(estado, entradaBruta) {
   }
 
   if (sub === 'diff') {
+    estado.missoes.diff = true;
     const verStaged = subArgs.includes('--staged') || subArgs.includes('--cached');
     const headArquivos = commitHead(estado)?.arquivos || {};
     const linhas = [];
@@ -592,6 +632,9 @@ function executarComando(estado, entradaBruta) {
       return { linhas: [{ tipo: 'err', txt: `fatal: a branch named '${nova}' already exists.` }] };
     }
     estado.branches[nova] = estado.branches[estado.head];
+    if (nova === 'feat/relatorio') {
+      estado.missoes.feat = true;
+    }
     return {
       linhas: [{ tipo: 'ok', txt: `Branch '${nova}' criada em ${estado.branches[nova]}.` }],
     };
@@ -620,6 +663,9 @@ function executarComando(estado, entradaBruta) {
       if (alvo === 'fix/login') {
         estado.missoes.branch = true;
       }
+      if (alvo === 'feat/relatorio') {
+        estado.missoes.feat = true;
+      }
       return {
         linhas: [{ tipo: 'ok', txt: `Switched to a new branch '${alvo}'` }],
       };
@@ -637,6 +683,12 @@ function executarComando(estado, entradaBruta) {
     }
 
     if (alvo === estado.head) {
+      if (alvo === 'main' && estado.missoes.feat && estado.missoes.merge) {
+        const st = calcularStatus(estado);
+        if (!st.staged.length && !st.modificados.length && !st.naoRastreados.length) {
+          estado.missoes.voltar_main = true;
+        }
+      }
       return {
         linhas: [{ tipo: 'info', txt: `Already on '${alvo}'` }],
       };
@@ -648,8 +700,14 @@ function executarComando(estado, entradaBruta) {
     if (alvo === 'fix/login') {
       estado.missoes.branch = true;
     }
-    if (alvo === 'main' && (estado.missoes.branch || estado.branches['fix/login'])) {
-      estado.missoes.voltar = true;
+    if (alvo === 'feat/relatorio') {
+      estado.missoes.feat = true;
+    }
+    if (alvo === 'main' && (estado.missoes.feat || estado.branches['feat/relatorio'])) {
+      const st = calcularStatus(estado);
+      if (!st.staged.length && !st.modificados.length && !st.naoRastreados.length) {
+        estado.missoes.voltar_main = true;
+      }
     }
 
     return {
@@ -724,6 +782,9 @@ function executarComando(estado, entradaBruta) {
 
   if (sub === 'log') {
     const oneline = subArgs.includes('--oneline');
+    if (oneline) {
+      estado.missoes.log = true;
+    }
     const lista = listarAncestrais(estado, estado.branches[estado.head]);
     const linhas = [];
 
@@ -921,7 +982,7 @@ function montarInstancia(container) {
       <div class="git-sim-missoes">
         <div class="git-sim-missoes-cab">
           <span class="git-sim-sub">Missões práticas (digite os comandos no terminal abaixo)</span>
-          <span class="git-sim-progresso" data-git-progresso>0/5 concluídas</span>
+          <span class="git-sim-progresso" data-git-progresso>0/8 concluídas</span>
         </div>
         <ul class="git-sim-lista" data-git-lista></ul>
       </div>
@@ -940,7 +1001,7 @@ function montarInstancia(container) {
             class="git-sim-input"
             type="text"
             data-git-input
-            placeholder="Digite um comando git (ex: git status) e aperte Enter"
+            placeholder="Digite um comando git (ou help) e aperte Enter"
             aria-label="Comando Git"
             spellcheck="false"
             autocapitalize="off"
@@ -987,7 +1048,7 @@ function montarInstancia(container) {
       },
       {
         tipo: 'info',
-        txt: 'Siga as 5 missões acima ou teste comandos livremente (digite "help" para ver todos).',
+        txt: 'Siga as 8 missões acima ou teste comandos livremente (digite "help" para ver todos).',
       },
     ]);
   }
@@ -1024,7 +1085,7 @@ function montarInstancia(container) {
           <div class="git-sim-missao${ok ? ' feita' : ''}">
             <span class="git-sim-missao-check" aria-hidden="true">${ok ? '✓' : idx + 1}</span>
             <div class="sim-missao-corpo">
-              <span class="git-sim-missao-txt">${esc(m.texto)}</span>
+              <span class="git-sim-missao-txt">${renderBadgeNivel(m.nivel)}${esc(m.texto)}</span>
               ${ok ? '' : `<details class="sim-dica-box"><summary>Ver dica</summary><p>${esc(m.dica)}</p></details>`}
             </div>
           </div>

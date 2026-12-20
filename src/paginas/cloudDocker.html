@@ -59,10 +59,12 @@
         <li><strong>Tráfego de saída (egress) e logs sem limite:</strong> baixar terabytes da nuvem ou guardar logs sem prazo de expiração encarece a fatura silenciosamente.</li>
       </ul>
 
+      <figure data-il="cloudFinopsCustos"></figure>
+
       <div class="seguranca"><strong>Primeira tarefa ao criar qualquer conta na nuvem: Alerta de Orçamento</strong>Antes de subir a primeira máquina na AWS, Azure ou GCP, configure um <strong>Budget Alert</strong> (alerta de orçamento) para enviar e-mail quando o gasto atingir 50%, 80% e 100% do limite combinado (por exemplo, US$ 20 no laboratório). Ative também 2FA na conta raiz e coloque <strong>tags</strong> (etiquetas como <code>ambiente=teste</code> e <code>dono=joao</code>) em todo recurso criado para saber o que pode ser apagado sem medo.</div>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Nuvem é sempre mais barata do que ter servidor local na empresa?</summary>
         <p>Nem sempre. Se você pegar 10 servidores antigos da empresa e jogar igualzinho como VMs ligadas 24x7 na nuvem (o famoso "lift and shift"), a fatura mensal pode sair mais cara que comprar hardware novo. A nuvem compensa de verdade quando você aproveita escala sob demanda, serviços gerenciados (PaaS), alta disponibilidade e desliga ambientes de teste fora do horário comercial.</p>
@@ -79,7 +81,7 @@
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Grande parte dos chamados de "site fora do ar na nuvem" começa no básico: Security Group sem liberar a porta 443, região errada selecionada no painel (achando que o servidor sumiu) ou fatura bloqueada porque ninguém configurou alerta de custo.</p>
       <ul class="ferramentas">
         <li><b>Região + AZ</b>: escolha perto dos usuários e use duas zonas para sistemas críticos.</li>
@@ -171,7 +173,7 @@ docker run -d --name banco-pg \
       <div class="seguranca"><strong>Nunca rode banco de dados em contêiner sem Volume (-v)</strong>Se você subir um PostgreSQL ou MySQL sem montar um volume na pasta de dados e depois apagar o contêiner para atualizar a imagem, <strong>todos os dados cadastrados somem na hora</strong>. Contêineres são descartáveis; dados precisam morar sempre em volumes gerenciados (e com rotina de backup).</div>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Posso usar Docker no Windows e no Mac, já que ele usa o kernel Linux?</summary>
         <p>Sim. No Windows, o Docker Desktop (ou Docker Engine dentro do WSL 2) cria automaticamente uma micro-VM Linux transparente por baixo dos panos para fornecer o kernel Linux aos contêineres. No servidor de produção, quase sempre roda direto num Linux nativo sem camada extra.</p>
@@ -188,7 +190,7 @@ docker run -d --name banco-pg \
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Quando um contêiner sobe e morre em 2 segundos (<code>Exited (1)</code> no <code>docker ps -a</code>), não adianta dar <code>docker exec</code> porque ele já parou. O primeiro comando sempre é <code>docker logs nome_do_container</code> para ler o motivo exato da queda.</p>
       <ul class="ferramentas">
         <li><b>docker ps -a + docker logs</b>: dupla número 1 para descobrir por que um serviço caiu.</li>
@@ -277,7 +279,7 @@ JWT_SECRET=chave_aleatoria_longa_aqui</code></pre>
       <div class="seguranca"><strong>.env sempre no .gitignore (sem exceção)</strong>Se você colocar senhas hardcoded no <code>docker-compose.yml</code> ou commitar o arquivo <code>.env</code> no GitHub, mesmo que apague no commit seguinte, a credencial continua gravada no histórico do Git. Adicione <code>.env</code> no <code>.gitignore</code> antes do primeiro commit e, se vazar por engano, gire (troque) todas as senhas imediatamente.</div>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Qual a diferença entre docker compose down e docker compose down -v?</summary>
         <p>O <code>docker compose down</code> para e remove os contêineres e a rede, mas <strong>mantém os volumes intactos</strong> (seu banco de dados continua salvo). Já o <code>docker compose down -v</code> também <strong>apaga todos os volumes</strong> listados no arquivo, zerando o banco. Nunca use <code>-v</code> em produção sem querer.</p>
@@ -294,7 +296,7 @@ JWT_SECRET=chave_aleatoria_longa_aqui</code></pre>
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>O erro número 1 de quem sobe a primeira pilha no Docker Compose é deixar <code>DB_HOST=localhost</code> no <code>.env</code> e receber <code>ECONNREFUSED 127.0.0.1:5432</code>. Trocar <code>localhost</code> pelo nome do serviço do banco no Compose (ex.: <code>banco</code> ou <code>db</code>) resolve na hora.</p>
       <ul class="ferramentas">
         <li><b>DNS interno do Compose</b>: serviços conversam pelo nome (<code>banco:5432</code>), nunca por <code>localhost</code>.</li>
@@ -377,7 +379,7 @@ server {
       <div class="seguranca"><strong>Cuidado com alterações destrutivas no banco durante rollback</strong>Voltar a imagem da aplicação para a versão anterior é rápido, mas se o deploy novo apagou uma coluna do banco de dados, a versão antiga vai quebrar ao tentar lê-la. Em produção, primeiro adicione colunas novas mantendo as antigas funcionando; só remova colunas velhas num deploy posterior depois de tudo estável.</div>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>CI e CD são a mesma coisa?</summary>
         <p>Não. <strong>CI (Integração Contínua)</strong> testa e constrói o código automaticamente a cada mudança para garantir que nada quebrou. <strong>CD (Entrega/Deploy Contínuo)</strong> pega esse artefato aprovado e publica no ambiente de homologação ou produção.</p>
@@ -394,7 +396,7 @@ server {
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Um bom sinal de maturidade de equipe de TI e DevOps é conseguir responder duas perguntas sem suar frio: "se o deploy de agora quebrar, em quantos segundos voltamos para a versão anterior?" e "onde leio o log do erro sem entrar em 5 servidores?"</p>
       <ul class="ferramentas">
         <li><b>CI/CD (GitHub Actions)</b>: testa antes de subir e elimina o deploy manual por FTP.</li>
@@ -411,7 +413,7 @@ server {
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Juntando tudo: laboratório Docker na prática</h1>
+    <h1>Laboratório prático: laboratório Docker na prática</h1>
     <p class="lead">Suba contêineres, investigue logs e orquestre serviços com Compose no Docker Sandbox sem cola.</p>
   </div>
 

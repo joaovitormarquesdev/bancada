@@ -107,7 +107,7 @@ senhas-locais.txt</pre>
       </ol>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Eu trabalho com suporte e infraestrutura, não sou dev. Vale a pena aprender Git mesmo assim?</summary>
         <p>Vale muito. Em TI moderna, quase tudo vira texto: scripts de PowerShell e Bash, arquivos de configuração de servidores Linux, inventários, documentação interna e automações. Saber clonar um repositório, ler um README e versionar seus próprios scripts te coloca vários degraus à frente no mercado.</p>
@@ -160,7 +160,7 @@ senhas-locais.txt</pre>
 
       <p>Regra prática de ouro: recebeu aviso de banco, e-mail corporativo ou serviço pedindo para "atualizar cadastro" ou "desbloquear senha"? <strong>Nunca use o link da mensagem.</strong> Abra o navegador manualmente, digite o endereço oficial ou abra o aplicativo oficial no celular e confira por lá.</p>
     </div></section>
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>O site tem o cadeado (HTTPS) na barra do navegador. Isso garante que ele é seguro e não é golpe?</summary>
         <p>Não! O cadeado HTTPS significa apenas que a conexão entre o seu navegador e aquele servidor está criptografada no caminho. Hoje qualquer golpista gera um certificado HTTPS gratuito em dois minutos para um site falso como <code>banc0-seguro.com</code>. O cadeado protege o transporte, mas quem garante que o site é legítimo é conferir o <strong>endereço (domínio)</strong> correto.</p>
@@ -209,7 +209,7 @@ senhas-locais.txt</pre>
         <dd>Dispositivos USB/NFC como <strong>YubiKey</strong> ou passkeys. Só funcionam no domínio verdadeiro, sendo praticamente imunes até a páginas de phishing muito bem feitas.</dd>
       </dl>
     </div></section>
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>E se eu perder ou quebrar o celular onde está o aplicativo de 2FA?</summary>
         <p>Quando você ativa o 2FA em qualquer conta importante (e-mail, GitHub, Microsoft 365, banco), o site oferece <strong>códigos de recuperação (backup codes)</strong>. Guarde esses códigos em um lugar seguro fora do celular (como no seu gerenciador de senhas ou anotados num papel guardado em casa). Além disso, apps modernos como Google Authenticator, Microsoft Authenticator e Ente Auth permitem backup criptografado na nuvem.</p>
@@ -397,7 +397,7 @@ senhas-locais.txt</pre>
       <div class="destaque"><strong>Backup que ninguém testou é só esperança</strong>Uma vez por mês, escolha um arquivo ou pasta real e teste restaurar do backup. Descobrir que o backup estava corrompido no dia do ransomware é tarde demais.</div>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Se eu desligar o computador da tomada na hora, o ransomware para de espalhar?</summary>
         <p>Puxar o cabo de rede e desligar o Wi-Fi já corta a propagação pela rede instantaneamente, sem destruir as informações que estão na memória RAM (úteis para investigação). Só desligue o equipamento se a equipe de segurança ou infraestrutura pedir, ou se você perceber que o malware continua destruindo arquivos locais importantes e não há investigação forense prevista.</p>
@@ -464,6 +464,8 @@ senhas-locais.txt</pre>
         <li>Evite fazer logins críticos ou acessar sistemas financeiros em redes abertas se a VPN estiver desligada.</li>
       </ul>
 
+      <figure data-il="segVpnZeroTrust"></figure>
+
       <h2>O hábito de ouro: Win + L antes de levantar</h2>
       <p>Vai pegar um café, ir ao banheiro ou conversar na mesa ao lado? Aperte <strong><code>Win + L</code></strong> no Windows (ou <code>Ctrl + Cmd + Q</code> no Mac) antes de tirar as mãos do teclado. Leva meio segundo e impede que qualquer pessoa passando pelo corredor veja dados confidenciais, envie uma mensagem no seu nome ou altere uma planilha aberta.</p>
     </div></section>
@@ -483,7 +485,7 @@ senhas-locais.txt</pre>
       <p>O papel de um bom profissional de TI é explicar o porquê das regras com calma, sem humilhar ninguém, e agradecer sempre que alguém avisar de um e-mail estranho ou de um clique acidental. Cultura de confiança protege muito mais do que cultura de medo.</p>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Mas se eu tirar permissão de administrador do usuário, ele não vai abrir chamado toda hora?</summary>
         <p>Nos primeiros dias pode haver alguns chamados para instalar programas legítimos que faltavam, mas depois a rotina estabiliza rápido. Em troca, você elimina uma montanha de chamados muito piores: PCs cheios de adware, programas piratas, configurações quebradas e incidentes de malware.</p>
@@ -586,7 +588,7 @@ git commit -m "Resolve conflito na porta padrao"</pre>
       <div class="destaque"><strong>Dica prática no VS Code</strong>Se você abrir o arquivo com conflito no VS Code, ele destaca os dois blocos em cores diferentes e mostra botões clicáveis como "Accept Current Change" ou "Accept Incoming Change", deixando tudo ainda mais fácil.</div>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Qual é a diferença entre git switch e git checkout?</summary>
         <p>O <code>git checkout</code> é o comando mais antigo e fazia várias coisas diferentes (trocar de branch e também desfazer arquivos), o que confundia muita gente. Por isso o Git criou o <code>git switch</code> focado só em trocar e criar branches, e o <code>git restore</code> focado em desfazer arquivos. Os dois funcionam, mas <code>git switch</code> é mais claro para começar.</p>
@@ -633,6 +635,8 @@ git diff script-backup.ps1</pre>
 a4f91c2 Adiciona verificacao de espaco em disco
 8b20e14 Corrige caminho da pasta de logs no Windows
 3d71a09 Cria script inicial de limpeza de spooler</pre>
+
+      <figure data-il="gitRotinaFluxo"></figure>
 
       <div class="destaque"><strong>Por que boas mensagens de commit importam tanto</strong>Quando você roda <code>git log --oneline</code> dois meses depois procurando quando um bug começou, ler "Corrige timeout de DNS" te ajuda na hora; ler cinco commits seguidos escritos "ajustes" não ajuda ninguém.</div>
     </div></section>
@@ -682,7 +686,7 @@ node_modules/
       <div class="destaque"><strong>Seu GitHub é seu portfólio vivo</strong>Mesmo quem está começando na TI pode subir scripts de suporte, anotações de laboratório em Markdown ou pequenas contribuições em projetos abertos. Mostrar código e documentação organizados vale muito em entrevistas.</div>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Coloquei um arquivo no .gitignore, mas o Git continua rastreando ele. Por quê?</summary>
         <p>O <code>.gitignore</code> só ignora arquivos que ainda não foram commitados antes. Se o arquivo já tinha entrado no histórico do Git, você precisa remover o rastreamento dele (sem apagar do seu PC) usando <code>git rm --cached nome-do-arquivo</code> e fazer um novo commit.</p>
@@ -756,7 +760,7 @@ node_modules/
       <div class="seguranca"><strong>Se alguém já deu o acesso</strong>Desconectar o cabo de rede (ou desligar o Wi-Fi) na hora, avisar a TI e trocar as senhas usadas na máquina a partir de outro aparelho. É o mesmo reflexo dos primeiros 5 minutos de ransomware.</div>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>O RDP funciona no Windows Home?</summary>
         <p>O Windows Home só conecta em outras máquinas. Para <strong>receber</strong> conexão RDP, a máquina precisa ser Pro, Enterprise ou Server. Por isso, em casa, o suporte costuma usar AnyDesk ou RustDesk.</p>
@@ -827,7 +831,7 @@ node_modules/
       <p>O GLPI tem uma <strong>Base de Conhecimento</strong> própria para isso. O importante não é a ferramenta, e sim o hábito: resolveu algo que levou mais de 30 minutos para descobrir? Vira artigo.</p>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>A empresa é pequena, com 10 máquinas. Preciso disso tudo?</summary>
         <p>Uma planilha com patrimônio, série, usuário e garantia já resolve 80% e leva uma tarde. O cofre de senhas é obrigatório em qualquer tamanho. O GLPI começa a valer a pena quando os chamados passam a se perder no WhatsApp.</p>
@@ -910,7 +914,7 @@ node_modules/
       </ol>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Qual a diferença entre restart e reload?</summary>
         <p>O <code>restart</code> derruba e sobe o serviço, cortando quem está conectado. O <code>reload</code> só relê o arquivo de configuração sem derrubar nada. Nem todo serviço aceita <code>reload</code>; o nginx aceita, e é o preferido em produção depois de editar a configuração.</p>
@@ -969,7 +973,7 @@ node_modules/
       </table>
       <div class="destaque"><strong>Um só, sempre</strong>Dois antivírus na mesma máquina brigam entre si e deixam o PC lento. Ao instalar um antivírus de terceiros, o Defender se desliga sozinho. Não force os dois juntos.</div>
     </div></section>
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>Uma atualização quebrou um programa. Posso desativar o Windows Update?</summary>
         <p>Desinstale só aquela atualização e pause por alguns dias enquanto o fabricante corrige. Desligar o Windows Update de vez troca um problema pequeno por um risco grande e permanente.</p>
@@ -1000,7 +1004,7 @@ node_modules/
       <div class="seguranca"><strong>Guarde a chave antes de precisar</strong>Em empresa, configure por GPO para a chave ir automaticamente para o Active Directory (ou para o Entra ID/Intune). Em máquina pessoal, ela fica na conta Microsoft. Formatar a BIOS ou trocar a placa sem a chave guardada = dados perdidos para sempre.</div>
       <p>Para conferir o estado, no Prompt como administrador: <code>manage-bde -status</code>. A linha "Status da Proteção" mostra se o disco está protegido.</p>
     </div></section>
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>O BitLocker deixa o SSD mais lento?</summary>
         <p>Nos processadores atuais, a diferença é tão pequena que ninguém percebe no uso normal. A criptografia é feita pelo próprio processador, com instruções dedicadas.</p>
@@ -1064,7 +1068,7 @@ node_modules/
       <div class="destaque"><strong>Alerta demais é igual a nenhum alerta</strong>Se o celular apita 200 vezes por dia, a equipe para de olhar e perde o único alerta grave. Comece com poucos gatilhos que exigem ação de verdade: disco, serviço parado, equipamento fora do ar e nobreak em bateria.</div>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Preciso de um servidor só para o Zabbix?</summary>
         <p>Para uma empresa pequena, uma máquina virtual Linux com 2 núcleos e 4 GB de RAM monitora dezenas de equipamentos com folga. Ele não pode ficar no mesmo servidor que está sendo monitorado: se aquele cair, o alerta cai junto.</p>
@@ -1081,7 +1085,7 @@ node_modules/
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Já entrou na TI de uma empresa e viu aquelas TVs na parede cheias de gráficos verdes, amarelos e vermelhos? Quase sempre é um Zabbix mostrando servidores, internet e nobreaks em tempo real. Quando algo fica vermelho, alguém da equipe já recebeu o alerta no celular.</p>
       <ul class="ferramentas">
         <li><b>Zabbix</b>: gratuito e muito usado no Brasil: vigia os equipamentos e avisa quando algo sai do normal.</li>
@@ -1158,7 +1162,7 @@ node_modules/
       </ol>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Posso emendar uma fibra quebrada com fita, como faço com cabo de rede?</summary>
         <p>Não. Fibra se emenda com uma máquina de fusão, que alinha e derrete as duas pontas de vidro. Esse serviço é de técnico especializado. O seu papel é identificar o trecho com problema e chamar quem tem a máquina.</p>
@@ -1175,7 +1179,7 @@ node_modules/
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>A internet do escritório chega por fibra até o aparelho da operadora (a ONU). Se a luz LOS fica vermelha ou o cabinho amarelo foi dobrado, não adianta reiniciar nada: é chamado para a operadora.</p>
       <ul class="ferramentas">
         <li><b>As luzes da ONU</b>: PON acesa e LOS apagada é sinal chegando. LOS vermelha é fibra com problema.</li>
@@ -1247,7 +1251,7 @@ node_modules/
       </ul>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details><summary>De dentro da empresa o endereço público abre, de fora não. Por quê?</summary><p>Muitos roteadores não fazem o "retorno" (NAT loopback) e outros fazem, então o teste de dentro não prova nada. Teste sempre com o celular no 4G.</p></details>
       <details><summary>Posso usar a mesma porta externa para dois aparelhos?</summary><p>Não. Cada porta de fora aponta para um aparelho só. Para dois DVRs, use 8080 para um e 8081 para o outro, cada um apontando para a porta 80 do seu DVR.</p></details>
       <details><summary>Abrir porta deixa a rede insegura?</summary><p>Deixa o aparelho daquela regra visível para a internet. Mantenha o firmware dele atualizado, troque a senha padrão e abra só o necessário. Para acesso a computadores e servidores, prefira VPN.</p></details>
@@ -1256,7 +1260,7 @@ node_modules/
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Já ouviu "a câmera só funciona no Wi-Fi da loja"? É o NAT. Ver as câmeras pelo celular é um dos pedidos mais comuns em loja e escritório pequeno.</p>
       <ul class="ferramentas">
         <li><b>Painel do roteador</b>: no menu NAT, Virtual Server ou Redirecionamento de portas.</li>

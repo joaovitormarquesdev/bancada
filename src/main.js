@@ -83,7 +83,7 @@ const MODULOS = {
     ['aula-5', 'Multímetro na prática', 'Chave, escalas, bornes e o que o "1" no visor quer dizer.'],
   ],
   'lista-aulas-junta': [
-    ['ele-junta', 'Juntando tudo: o multímetro no PC de verdade', 'Bancada 3D com multímetro na fonte de PC e sete erros clássicos para diagnosticar.', true],
+    ['ele-junta', 'Laboratório prático: o multímetro no PC de verdade', 'Bancada 3D com multímetro na fonte de PC e sete erros clássicos para diagnosticar.', true],
   ],
   'lista-desk': [
     ['desk-1', 'Por onde começar: tomada, cabos e inspeção visual', 'O mapa dos defeitos e os testes sem ferramenta que resolvem boa parte dos casos.'],
@@ -94,7 +94,7 @@ const MODULOS = {
     ['desk-7', 'Tela azul, desligamento e perda de vídeo', 'Código de parada, temperatura, pasta térmica, fonte sob carga e caminho de vídeo.'],
   ],
   'lista-desk-junta': [
-    ['desk-junta', 'Juntando tudo: o PC na bancada', 'Bancada 3D e desafio final com dez PCs com defeito para diagnosticar.', true],
+    ['desk-junta', 'Laboratório prático: o PC na bancada', 'Bancada 3D e desafio final com dez PCs com defeito para diagnosticar.', true],
   ],
   'lista-infra-eq': [
     ['infra-osi-tcp', 'Modelo OSI e protocolos TCP vs UDP', 'As 7 camadas sem decoreba, 3-way handshake do TCP, velocidade do UDP e as portas mais comuns da rede.'],
@@ -119,10 +119,10 @@ const MODULOS = {
     ['infra-planejar', 'Planejar a rede de um escritório', 'Da contagem de aparelhos ao switch, ao rack e ao nobreak.'],
   ],
   'lista-infra-junta': [
-    ['infra-1', 'Juntando tudo: do cabo ao site', 'O escritório em 3D com o caminho de um pedido: cabo, switch, DHCP, DNS e roteador. E o desafio final: ache o defeito usando tudo o que viu na trilha.', true],
+    ['infra-1', 'Laboratório prático: do cabo ao site', 'O escritório em 3D com o caminho de um pedido: cabo, switch, DHCP, DNS e roteador. E o desafio final: ache o defeito usando tudo o que viu na trilha.', true],
   ],
   'lista-infra-real': [
-    ['infra-andar', 'Juntando tudo: um andar de empresa', 'O andar em 3D por VLAN, o caminho do rack até a mesa com nobreak e eletrocalha, e o desafio final com 8 problemas de empresa.', true],
+    ['infra-andar', 'Laboratório prático: um andar de empresa', 'O andar em 3D por VLAN, o caminho do rack até a mesa com nobreak e eletrocalha, e o desafio final com 8 problemas de empresa.', true],
   ],
   'lista-note': [
     ['note-2', 'Testar o carregador', 'Multímetro no plugue: centro positivo, perto de 19 V.'],
@@ -133,7 +133,7 @@ const MODULOS = {
     ['note-5', 'O Windows não carrega', 'Disco na BIOS, modo de boot, tela azul e temperatura.'],
   ],
   'lista-note-junta': [
-    ['note-1', 'Juntando tudo: diagnóstico guiado', 'Bancada 3D e desafio final com nove notebooks com defeito para diagnosticar.', true],
+    ['note-1', 'Laboratório prático: diagnóstico guiado', 'Bancada 3D e desafio final com nove notebooks com defeito para diagnosticar.', true],
   ],
   'lista-cmd': [
     ['cmd-1', 'Comandos essenciais do Windows', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
@@ -146,7 +146,7 @@ const MODULOS = {
     ['linux-servicos', 'Processos, serviços e logs no Linux', 'ps, htop e kill, ligar e consertar serviços com systemctl e ler o que aconteceu com journalctl.'],
   ],
   'lista-term-junta': [
-    ['lab-terminal', 'Juntando tudo: laboratório de terminal', 'Duas missões de verdade, uma no Prompt e outra no Linux, o desafio de qual comando usar e o laboratório livre.'],
+    ['lab-terminal', 'Laboratório prático: laboratório de terminal', 'Duas missões de verdade, uma no Prompt e outra no Linux, o desafio de qual comando usar e o laboratório livre.'],
   ],
   'lista-git': [
     ['git-basico', 'Git, GitHub e os 6 comandos do dia a dia', 'Diferença entre Git e GitHub, clone, status, add, commit, push e pull explicados com calma.'],
@@ -154,7 +154,7 @@ const MODULOS = {
     ['git-rotina', 'Histórico, .gitignore e projetos reais', 'git log, git diff, desfazer erros com git restore, proteger senhas no .gitignore e colaborar em open-source.'],
   ],
   'lista-git-junta': [
-    ['git-junta', 'Juntando tudo: Git Sandbox na prática', 'Resolva missões reais de branch, commit e merge no terminal com grafo ao vivo.'],
+    ['git-junta', 'Laboratório prático: Git Sandbox na prática', 'Resolva missões reais de branch, commit e merge no terminal com grafo ao vivo.'],
   ],
   'lista-web': [
     ['web-como-funciona', 'Como a Web funciona de ponta a ponta', 'Do Enter no navegador até a página abrir: DNS, HTTPS/TLS, cliente e servidor.'],
@@ -162,7 +162,7 @@ const MODULOS = {
     ['web-devtools', 'Investigando problemas no navegador (DevTools)', 'Aba Network, Console, CORS, cache e cookies para isolar falhas em segundos.'],
   ],
   'lista-web-junta': [
-    ['web-junta', 'Juntando tudo: sistema fora do ar', 'Desafio final com oito falhas reais de Web, HTTP, API, CORS e cache.'],
+    ['web-junta', 'Laboratório prático: sistema fora do ar', 'Desafio final com oito falhas reais de Web, HTTP, API, CORS e cache.'],
   ],
   'lista-dados': [
     ['db-fundamentos', 'Como um banco de dados funciona (Tabelas, Chaves e NoSQL)', 'Tabelas, PK e FK, relacionamentos 1:N e quando usar Relacional vs NoSQL.'],
@@ -171,7 +171,7 @@ const MODULOS = {
     ['db-escrita-segura', 'Escrita segura, Índices, Transações e Backup', 'INSERT, UPDATE, DELETE com WHERE, transações ACID, índices e teste de restore.'],
   ],
   'lista-dados-junta': [
-    ['db-junta', 'Juntando tudo: laboratório SQL na prática', 'Escreva consultas reais no SQL Sandbox usando 3 tabelas relacionais ao vivo.'],
+    ['db-junta', 'Laboratório prático: laboratório SQL na prática', 'Escreva consultas reais no SQL Sandbox usando 3 tabelas relacionais ao vivo.'],
   ],
   'lista-uml': [
     ['uml-requisitos', 'Requisitos, Histórias de Usuário e Escopo de Projeto', 'RF, RNF e Regras de Negócio, histórias de usuário com critérios de aceitação e MVP.'],
@@ -180,7 +180,7 @@ const MODULOS = {
     ['uml-estados-projetos', 'Diagrama de Estados e Gestão de Projetos (Scrum e Kanban)', 'Máquina de estados de um pedido, Cascata vs Ágil, limite de WIP e débito técnico.'],
   ],
   'lista-uml-junta': [
-    ['uml-junta', 'Juntando tudo: UML Workbench na prática', 'Classifique requisitos, monte relações UML ao vivo e traduza classes para tabelas de banco.'],
+    ['uml-junta', 'Laboratório prático: UML Workbench na prática', 'Classifique requisitos, monte relações UML ao vivo e traduza classes para tabelas de banco.'],
   ],
   'lista-cloud': [
     ['cloud-fundamentos', 'Nuvem na prática: IaaS, PaaS, SaaS, Regiões e Custos', 'Aluguel de infraestrutura em nuvem, alta disponibilidade, Security Group e FinOps sem susto na fatura.'],
@@ -189,7 +189,7 @@ const MODULOS = {
     ['cloud-cicd-deploy', 'Deploy moderno, CI/CD, Proxy Reverso e HTTPS', 'Do git push ao ar: pipeline automático, Nginx/Traefik na porta 443, logs e rollback rápido.'],
   ],
   'lista-cloud-junta': [
-    ['cloud-junta', 'Juntando tudo: laboratório Docker na prática', 'Suba contêineres, leia logs e orquestre serviços com Compose no Docker Sandbox.'],
+    ['cloud-junta', 'Laboratório prático: laboratório Docker na prática', 'Suba contêineres, leia logs e orquestre serviços com Compose no Docker Sandbox.'],
   ],
   'lista-sys': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
@@ -201,7 +201,7 @@ const MODULOS = {
     ['sys-drivers', 'Drivers e pós-formatação', 'Drivers na ordem certa, sem atualizador milagroso, e o checklist antes de entregar.'],
   ],
   'lista-sys-junta': [
-    ['sys-junta', 'Juntando tudo: configurando a BIOS sem cola', 'Complete as missões práticas de inicialização e segurança direto no simulador de BIOS.'],
+    ['sys-junta', 'Laboratório prático: configurando a BIOS sem cola', 'Complete as missões práticas de inicialização e segurança direto no simulador de BIOS.'],
   ],
   'lista-rotina-seg': [
     ['rotina-ti', 'Dia a dia real na TI (do chamado à solução)', 'Fluxo de chamados no GLPI, prioridade (urgência vs impacto), investigação, documentação e escalonamento.'],
@@ -210,7 +210,7 @@ const MODULOS = {
     ['rotina-inventario', 'Inventário, patrimônio e documentação', 'Etiqueta de patrimônio, inventário automático no GLPI, padrão de nomes (FIN-PC07) e senhas num cofre da equipe.'],
   ],
   'lista-rotina-junta': [
-    ['rotina-junta', 'Juntando tudo: organização e rotina de TI', 'Investigue pistas, acesse máquinas remotamente e resolva demandas reais no GLPI.'],
+    ['rotina-junta', 'Laboratório prático: organização e rotina de TI', 'Investigue pistas, acesse máquinas remotamente e resolva demandas reais no GLPI.'],
   ],
   'lista-seguranca': [
     ['seg-dia-a-dia', 'Phishing: bater o olho e desconfiar', 'Os sinais que entregam o golpe em segundos e o que fazer quando alguém já clicou.'],
@@ -221,7 +221,7 @@ const MODULOS = {
     ['seg-bitlocker', 'BitLocker no notebook', 'Criptografia do disco, onde guardar a chave e o cuidado antes de trocar peça.'],
   ],
   'lista-seg-junta': [
-    ['seg-junta', 'Juntando tudo: segurança na prática', 'Desafio final com oito casos reais de phishing, ransomware, VPN e BitLocker.'],
+    ['seg-junta', 'Laboratório prático: segurança na prática', 'Desafio final com oito casos reais de phishing, ransomware, VPN e BitLocker.'],
   ],
   'lista-ad-dominio': [
     ['sys-ad-pastas', 'Domínio Windows (Active Directory)', 'Conta local ou de domínio e os problemas mais comuns de login.'],
@@ -236,7 +236,7 @@ const MODULOS = {
     ['srv-monitoramento', 'Monitoramento e logs (Event Viewer e Zabbix)', 'IDs de evento que todo técnico usa, monitoramento com Zabbix e SNMP, gatilhos e alertas sem barulho.'],
   ],
   'lista-ad-junta': [
-    ['ad-junta', 'Juntando tudo: Active Directory na prática', 'Resolva missões de usuários, OUs, grupos e permissões direto no simulador de AD.'],
+    ['ad-junta', 'Laboratório prático: Active Directory na prática', 'Resolva missões de usuários, OUs, grupos e permissões direto no simulador de AD.'],
   ],
 };
 const ROTAS_MOD = Object.fromEntries(Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r]) => r).map(([r]) => [r, lista])));
@@ -1271,37 +1271,37 @@ montarPerfilAluno();
 // cada módulo pertence a uma trilha com página própria
 const SECAO_MOD = {
   'lista-sys': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Uma coisa de cada vez'],
-  'lista-sys-junta': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Juntando tudo'],
+  'lista-sys-junta': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Laboratório prático'],
   'lista-desk': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Uma coisa de cada vez'],
-  'lista-desk-junta': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Juntando tudo'],
+  'lista-desk-junta': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Laboratório prático'],
   'lista-note': ['trilha-notebooks', 'Manutenção de Notebooks', 'Uma coisa de cada vez'],
-  'lista-note-junta': ['trilha-notebooks', 'Manutenção de Notebooks', 'Juntando tudo'],
+  'lista-note-junta': ['trilha-notebooks', 'Manutenção de Notebooks', 'Laboratório prático'],
   'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Uma coisa de cada vez'],
-  'lista-aulas-junta': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Juntando tudo'],
+  'lista-aulas-junta': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Laboratório prático'],
   'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Uma coisa de cada vez'],
   'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Uma coisa de cada vez'],
-  'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Juntando tudo'],
-  'lista-infra-real': ['trilha-infra', 'Infraestrutura Corporativa', 'Juntando tudo'],
+  'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Laboratório prático'],
+  'lista-infra-real': ['trilha-infra', 'Infraestrutura Corporativa', 'Laboratório prático'],
   'lista-cmd': ['trilha-comandos', 'Terminal e Linux', 'Prompt do Windows'],
   'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux do zero'],
-  'lista-term-junta': ['trilha-comandos', 'Terminal e Linux', 'Juntando tudo'],
+  'lista-term-junta': ['trilha-comandos', 'Terminal e Linux', 'Laboratório prático'],
   'lista-rotina-seg': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Organização, impressoras e acesso remoto'],
-  'lista-rotina-junta': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Juntando tudo'],
+  'lista-rotina-junta': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Laboratório prático'],
   'lista-seguranca': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Proteção na prática'],
-  'lista-seg-junta': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Juntando tudo'],
+  'lista-seg-junta': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Laboratório prático'],
   'lista-git': ['trilha-git', 'Git e GitHub na Prática', 'Versionamento do zero ao trabalho em equipe'],
-  'lista-git-junta': ['trilha-git', 'Git e GitHub na Prática', 'Juntando tudo'],
+  'lista-git-junta': ['trilha-git', 'Git e GitHub na Prática', 'Laboratório prático'],
   'lista-web': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Web, APIs e DevTools'],
-  'lista-web-junta': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Juntando tudo'],
+  'lista-web-junta': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Laboratório prático'],
   'lista-dados': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Modelagem, SQL, JOINs e produção'],
-  'lista-dados-junta': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Juntando tudo'],
+  'lista-dados-junta': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Laboratório prático'],
   'lista-uml': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Requisitos, diagramas UML, OO e gestão'],
-  'lista-uml-junta': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Juntando tudo'],
+  'lista-uml-junta': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Laboratório prático'],
   'lista-cloud': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Nuvem, Docker, Compose e CI/CD'],
-  'lista-cloud-junta': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Juntando tudo'],
+  'lista-cloud-junta': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Laboratório prático'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Servidores', 'Active Directory e pastas de rede'],
   'lista-ad-servidores': ['trilha-ad', 'Active Directory e Servidores', 'Servidores, virtualização, SSH, e-mail e monitoramento'],
-  'lista-ad-junta': ['trilha-ad', 'Active Directory e Servidores', 'Juntando tudo'],
+  'lista-ad-junta': ['trilha-ad', 'Active Directory e Servidores', 'Laboratório prático'],
 };
 // cabeçalho "Trilha, módulo, aula N de M" e os links de volta de cada aula
 for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {

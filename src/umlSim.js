@@ -9,12 +9,24 @@ const esc = (t) =>
     "'": '&#39;',
   }[c]));
 
+function renderBadgeNivel(nivel) {
+  const estilos = {
+    Base: 'background:#e3f5e8;color:#1f6b36;border:1px solid #3f9b5a;',
+    'Intermediário': 'background:#fff4d1;color:#8a5a00;border:1px solid #d99b00;',
+    'Produção': 'background:#efedfb;color:#4743b3;border:1px solid #5753c9;',
+  };
+  const st = estilos[nivel] || estilos.Base;
+  return `<span class="sim-nivel-tag" style="display:inline-block;font:700 10.5px var(--mono,monospace);text-transform:uppercase;letter-spacing:0.04em;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;${st}">${esc(nivel)}</span>`;
+}
+
 const ETAPAS = [
-  { id: 'req', curto: 'Requisitos', titulo: '1. Requisitos (RF x RNF x RN)' },
-  { id: 'uc', curto: 'Casos de Uso', titulo: '2. Casos de Uso (<<include>> vs <<extend>>)' },
-  { id: 'cls', curto: 'Classes e OO', titulo: '3. Classes e OO (Relacionamentos)' },
-  { id: 'bd', curto: 'UML -> Banco', titulo: '4. Ponte UML para Banco de Dados' },
-  { id: 'est', curto: 'Estados', titulo: '5. Diagrama de Estados (Pedido)' },
+  { id: 'req', nivel: 'Base', curto: 'Requisitos', titulo: '1. Requisitos (RF x RNF x RN)' },
+  { id: 'uc', nivel: 'Base', curto: 'Casos de Uso', titulo: '2. Casos de Uso (<<include>> vs <<extend>>)' },
+  { id: 'cls', nivel: 'Intermediário', curto: 'Classes e OO', titulo: '3. Classes e OO (Relacionamentos)' },
+  { id: 'bd', nivel: 'Intermediário', curto: 'UML -> Banco', titulo: '4. Ponte UML para Banco de Dados' },
+  { id: 'est', nivel: 'Produção', curto: 'Estados', titulo: '5. Diagrama de Estados (Pedido)' },
+  { id: 'seq', nivel: 'Produção', curto: 'Sequência PIX', titulo: '6. Sequência PIX (Síncrono vs Assíncrono)' },
+  { id: 'gest', nivel: 'Produção', curto: 'Gestão Ágil', titulo: '7. Gestão de Projeto (Scrum, Kanban e Débito Técnico)' },
 ];
 
 // ---------- Dados da Etapa 1: Requisitos ----------
@@ -156,6 +168,67 @@ const EST_ITENS = [
 const EST_OPCOES = [
   { valor: 'valida', rotulo: 'Transição válida', cod: 'OK' },
   { valor: 'bloquear', rotulo: 'Bloquear transição', cod: 'BLOQ' },
+];
+
+// ---------- Dados da Etapa 6: Sequencia PIX ----------
+const SEQ_ITENS = [
+  {
+    id: 'post_pedido',
+    chamada: 'Frontend -> API: POST /pedidos',
+    contexto: 'O cliente clicou em pagar com PIX e a interface aguarda o retorno com o identificador do pedido e o código para exibição imediata.',
+    correta: 'sincrona',
+    motivo: 'O Frontend precisa esperar a resposta da API para mostrar o QR Code na tela ao cliente, caracterizando uma chamada síncrona.',
+  },
+  {
+    id: 'gerar_qr',
+    chamada: 'API -> Gateway: gerar QR Code',
+    contexto: 'A API solicita ao gateway de pagamento a criação da cobrança PIX e aguarda o payload copia-e-cola para devolver na mesma requisição.',
+    correta: 'sincrona',
+    motivo: 'A API depende do QR Code retornado imediatamente pelo gateway para concluir a resposta do POST /pedidos (chamada síncrona).',
+  },
+  {
+    id: 'webhook_pix',
+    chamada: 'Gateway -> API: webhook de confirmação depois',
+    contexto: 'Minutos depois, quando o cliente paga no app do banco, o gateway dispara uma notificação de evento para avisar a API.',
+    correta: 'assincrona',
+    motivo: 'A confirmação do pagamento acontece fora do ciclo da requisição inicial, via notificação orientada a evento (assíncrona).',
+  },
+];
+
+const SEQ_OPCOES = [
+  { valor: 'sincrona', rotulo: 'Síncrona (espera resposta)', cod: 'SYNC' },
+  { valor: 'assincrona', rotulo: 'Assíncrona (evento em fila/webhook)', cod: 'ASYNC' },
+];
+
+// ---------- Dados da Etapa 7: Gestao de Projeto ----------
+const GEST_ITENS = [
+  {
+    id: 'wip',
+    cenario: '9 tarefas em "Fazendo" ao mesmo tempo',
+    contexto: 'O quadro da equipe está cheio de cards iniciados, ninguém termina nada no prazo e os bloqueios só aumentam.',
+    correta: 'wip',
+    motivo: 'Excesso de trabalho em paralelo gera gargalo e troca constante de contexto; o remédio direto é aplicar limite de WIP no Kanban.',
+  },
+  {
+    id: 'backlog',
+    cenario: 'Cliente pedindo 4 telas novas no meio da Sprint',
+    contexto: 'A equipe já assumiu o compromisso da Sprint atual, mas o solicitante quer encaixar 4 telas extras imediatamente.',
+    correta: 'backlog',
+    motivo: 'No Scrum, novas demandas descobertas no meio da Sprint entram no Product Backlog para priorização e planejamento da próxima Sprint.',
+  },
+  {
+    id: 'debito',
+    cenario: 'Equipe copiando código sem testes para entregar hoje',
+    contexto: 'Para bater um prazo urgente, o time duplicou lógica crítica sem cobertura de testes automatizados e deixou atalhos no código.',
+    correta: 'debito',
+    motivo: 'Atalhos técnicos conscientes acumulam juros de manutenção; é preciso registrar e planejar o pagamento desse Débito Técnico.',
+  },
+];
+
+const GEST_OPCOES = [
+  { valor: 'wip', rotulo: 'Aplicar limite de WIP no Kanban', cod: 'WIP' },
+  { valor: 'backlog', rotulo: 'Colocar no Backlog para próxima Sprint', cod: 'BACKLOG' },
+  { valor: 'debito', rotulo: 'Registrar e pagar Débito Técnico', cod: 'DÉBITO' },
 ];
 
 // ---------- Geradores de SVG ao vivo ----------
@@ -453,6 +526,87 @@ function svgEstados(respostas, validado) {
   `;
 }
 
+function svgSequenciaPix(respostas, validado) {
+  const corItem = (id, correta) => {
+    const escAtual = respostas[id] || '';
+    if (!validado) return escAtual ? '#5753c9' : '#7b7e92';
+    return escAtual === correta ? '#3f9b5a' : '#c8423a';
+  };
+
+  const c1 = corItem('post_pedido', 'sincrona');
+  const c2 = corItem('gerar_qr', 'sincrona');
+  const c3 = corItem('webhook_pix', 'assincrona');
+
+  const tagTipo = (id) => {
+    const v = respostas[id];
+    if (!v) return '?';
+    return v === 'sincrona' ? 'SYNC' : 'ASYNC';
+  };
+
+  return `
+    <svg class="uml-svg" viewBox="0 0 720 296" role="img" aria-label="Diagrama de Sequência do pagamento via PIX">
+      <defs>
+        <marker id="seq-arr-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="${c1}" />
+        </marker>
+        <marker id="seq-arr-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="${c2}" />
+        </marker>
+        <marker id="seq-arr-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="${c3}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </marker>
+        <marker id="seq-arr-ret" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#7b7e92" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </marker>
+      </defs>
+
+      <!-- Participantes -->
+      <rect x="40" y="16" width="140" height="38" rx="8" fill="#fffdf8" stroke="#23263a" stroke-width="1.8" />
+      <text x="110" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#23263a" class="uml-svg-mono">Frontend</text>
+
+      <rect x="290" y="16" width="140" height="38" rx="8" fill="#efedfb" stroke="#5753c9" stroke-width="1.8" />
+      <text x="360" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#23263a" class="uml-svg-mono">API Loja</text>
+
+      <rect x="540" y="16" width="140" height="38" rx="8" fill="#fff8df" stroke="#23263a" stroke-width="1.8" />
+      <text x="610" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#23263a" class="uml-svg-mono">Gateway PIX</text>
+
+      <!-- Linhas de vida -->
+      <line x1="110" y1="54" x2="110" y2="278" stroke="#9b9eb0" stroke-width="1.6" stroke-dasharray="6 4" />
+      <line x1="360" y1="54" x2="360" y2="278" stroke="#9b9eb0" stroke-width="1.6" stroke-dasharray="6 4" />
+      <line x1="610" y1="54" x2="610" y2="278" stroke="#9b9eb0" stroke-width="1.6" stroke-dasharray="6 4" />
+
+      <!-- Barras de ativacao -->
+      <rect x="105" y="80" width="10" height="106" rx="3" fill="#efedfb" stroke="#5753c9" stroke-width="1.2" />
+      <rect x="355" y="88" width="10" height="92" rx="3" fill="#efedfb" stroke="#5753c9" stroke-width="1.2" />
+      <rect x="605" y="114" width="10" height="44" rx="3" fill="#fff8df" stroke="#d99b00" stroke-width="1.2" />
+      <rect x="355" y="232" width="10" height="32" rx="3" fill="#e3f5e8" stroke="#3f9b5a" stroke-width="1.2" />
+
+      <!-- Chamada 1: Frontend -> API POST /pedidos -->
+      <line x1="116" y1="94" x2="352" y2="94" stroke="${c1}" stroke-width="2.2" marker-end="url(#seq-arr-1)" />
+      <text x="234" y="86" text-anchor="middle" font-size="11.5" font-weight="700" fill="${c1}" class="uml-svg-mono">1. POST /pedidos [${esc(tagTipo('post_pedido'))}]</text>
+
+      <!-- Chamada 2: API -> Gateway gerar QR Code -->
+      <line x1="366" y1="122" x2="602" y2="122" stroke="${c2}" stroke-width="2.2" marker-end="url(#seq-arr-2)" />
+      <text x="484" y="114" text-anchor="middle" font-size="11.5" font-weight="700" fill="${c2}" class="uml-svg-mono">2. gerar QR Code [${esc(tagTipo('gerar_qr'))}]</text>
+
+      <!-- Retornos sincronos -->
+      <line x1="604" y1="150" x2="368" y2="150" stroke="#7b7e92" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#seq-arr-ret)" />
+      <text x="484" y="144" text-anchor="middle" font-size="10.5" fill="#5d6070" class="uml-svg-mono">payload QR Code</text>
+
+      <line x1="354" y1="174" x2="118" y2="174" stroke="#7b7e92" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#seq-arr-ret)" />
+      <text x="234" y="168" text-anchor="middle" font-size="10.5" fill="#5d6070" class="uml-svg-mono">201 Created + QR Code</text>
+
+      <!-- Separador de tempo -->
+      <rect x="215" y="196" width="290" height="22" rx="11" fill="#f6f1e6" stroke="#d5ccb8" stroke-width="1.2" />
+      <text x="360" y="211" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5d6070" class="uml-svg-mono">... cliente paga o PIX minutos depois ...</text>
+
+      <!-- Chamada 3: Gateway -> API webhook -->
+      <line x1="604" y1="244" x2="368" y2="244" stroke="${c3}" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#seq-arr-3)" />
+      <text x="484" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="${c3}" class="uml-svg-mono">3. webhook confirmação [${esc(tagTipo('webhook_pix'))}]</text>
+    </svg>
+  `;
+}
+
 function renderPreviaSql() {
   return `
     <div class="uml-sql-preview">
@@ -524,6 +678,8 @@ function criarEstadoInicial() {
       cls: false,
       bd: false,
       est: false,
+      seq: false,
+      gest: false,
     },
     respostas: {
       req: {},
@@ -531,6 +687,8 @@ function criarEstadoInicial() {
       cls: {},
       bd: {},
       est: {},
+      seq: {},
+      gest: {},
     },
     validado: {
       req: false,
@@ -538,6 +696,8 @@ function criarEstadoInicial() {
       cls: false,
       bd: false,
       est: false,
+      seq: false,
+      gest: false,
     },
     feedback: {
       req: null,
@@ -545,6 +705,8 @@ function criarEstadoInicial() {
       cls: null,
       bd: null,
       est: null,
+      seq: null,
+      gest: null,
     },
   };
 }
@@ -573,6 +735,8 @@ function montarInstancia(container) {
     if (etapaId === 'cls') itens = CLS_ITENS;
     if (etapaId === 'bd') itens = BD_ITENS;
     if (etapaId === 'est') itens = EST_ITENS;
+    if (etapaId === 'seq') itens = SEQ_ITENS;
+    if (etapaId === 'gest') itens = GEST_ITENS;
 
     const faltando = itens.filter((it) => !resp[it.id]);
     if (faltando.length > 0) {
@@ -597,6 +761,8 @@ function montarInstancia(container) {
         cls: 'Perfeito! Os símbolos UML foram desenhados corretamente: Composição (losango preenchido), Herança (triângulo vazado) e Agregação (losango vazado).',
         bd: 'Mapeamento aprovado! A chave estrangeira cliente_id vai para o lado N (pedidos) e a relação N:N ganha a tabela associativa matriculas com duas FKs.',
         est: 'Máquina de estados validada! As transições legais foram confirmadas e a reabertura indevida de um pedido já Entregue foi bloqueada.',
+        seq: 'Sequência PIX validada! A criação do pedido e do QR Code ocorrem de forma síncrona, enquanto a confirmação bancária chega depois de forma assíncrona via webhook.',
+        gest: 'Diagnóstico ágil aprovado! Você aplicou limite de WIP no Kanban, protegeu a Sprint jogando escopo novo para o Backlog e endereçou o Débito Técnico.',
       };
       estado.feedback[etapaId] = {
         tipo: 'ok',
@@ -656,7 +822,7 @@ function montarInstancia(container) {
 
     return `
       <div class="uml-etapa-cab">
-        <span class="uml-etapa-tag">Etapa 1 de 5</span>
+        <span class="uml-etapa-tag">Etapa 1 de ${ETAPAS.length}${renderBadgeNivel('Base')}</span>
         <h3>Requisitos: RF, RNF e Regras de Negócio</h3>
         <p>Durante a reunião inicial de uma loja online, o cliente enviou 4 frases. Classifique cada uma no tipo correto para fechar o escopo.</p>
       </div>
@@ -705,7 +871,7 @@ function montarInstancia(container) {
 
     return `
       <div class="uml-etapa-cab">
-        <span class="uml-etapa-tag">Etapa 2 de 5</span>
+        <span class="uml-etapa-tag">Etapa 2 de ${ETAPAS.length}${renderBadgeNivel('Base')}</span>
         <h3>Casos de Uso: &lt;&lt;include&gt;&gt; vs &lt;&lt;extend&gt;&gt;</h3>
         <p>Escolha o estereótipo UML de cada conexão no checkout do e-commerce e valide para redesenhar as setas e rótulos no diagrama.</p>
       </div>
@@ -762,7 +928,7 @@ function montarInstancia(container) {
 
     return `
       <div class="uml-etapa-cab">
-        <span class="uml-etapa-tag">Etapa 3 de 5</span>
+        <span class="uml-etapa-tag">Etapa 3 de ${ETAPAS.length}${renderBadgeNivel('Intermediário')}</span>
         <h3>Diagrama de Classes e Orientação a Objetos</h3>
         <p>Defina o relacionamento UML adequado para cada par de classes. Ao validar, o diagrama desenha os símbolos oficiais.</p>
       </div>
@@ -817,7 +983,7 @@ function montarInstancia(container) {
 
     return `
       <div class="uml-etapa-cab">
-        <span class="uml-etapa-tag">Etapa 4 de 5</span>
+        <span class="uml-etapa-tag">Etapa 4 de ${ETAPAS.length}${renderBadgeNivel('Intermediário')}</span>
         <h3>Ponte UML para Banco de Dados Relacional</h3>
         <p>Traduza as cardinalidades do diagrama de classes para tabelas SQL. Ao acertar as duas decisões, a estrutura relacional gerada aparece abaixo.</p>
       </div>
@@ -875,7 +1041,7 @@ function montarInstancia(container) {
 
     return `
       <div class="uml-etapa-cab">
-        <span class="uml-etapa-tag">Etapa 5 de 5</span>
+        <span class="uml-etapa-tag">Etapa 5 de ${ETAPAS.length}${renderBadgeNivel('Produção')}</span>
         <h3>Diagrama de Estados do Pedido</h3>
         <p>A equipe solicitou 3 transições de status no back-end. Analise o diagrama e decida quais são permitidas e qual precisa ser bloqueada.</p>
       </div>
@@ -884,6 +1050,119 @@ function montarInstancia(container) {
       <details class="sim-dica-box">
         <summary>Ver dica</summary>
         <p>Acompanhe a direção das setas no ciclo de vida: transições só são aceitas quando existe caminho direto válido e nunca partem de um estado que já encerrou o fluxo.</p>
+      </details>
+    `;
+  }
+
+  function renderEtapaSeq() {
+    const resp = estado.respostas.seq;
+    const val = estado.validado.seq;
+
+    const cards = SEQ_ITENS.map((it, idx) => {
+      const escAtual = resp[it.id] || '';
+      const classeStatus = val ? (escAtual === it.correta ? 'ok' : 'erro') : '';
+      const badgeStatus = val
+        ? `<span class="uml-card-status ${classeStatus}">${escAtual === it.correta ? 'Correto' : 'Revisar'}</span>`
+        : '';
+
+      const botoes = SEQ_OPCOES.map((op) => `
+        <button
+          type="button"
+          class="uml-opcao-btn"
+          data-etapa="seq"
+          data-item="${it.id}"
+          data-valor="${op.valor}"
+          aria-pressed="${escAtual === op.valor ? 'true' : 'false'}"
+        >
+          <span class="uml-opcao-cod">${op.cod}</span>
+          <span>${esc(op.rotulo)}</span>
+        </button>
+      `).join('');
+
+      return `
+        <div class="uml-card ${classeStatus}">
+          <div class="uml-card-topo">
+            <span class="uml-card-indice">Chamada ${idx + 1}</span>
+            <div class="uml-card-texto">
+              <strong>${esc(it.chamada)}</strong>
+              <span class="uml-card-sub">${esc(it.contexto)}</span>
+            </div>
+            ${badgeStatus}
+          </div>
+          <div class="uml-opcoes" role="group" aria-label="Tipo de comunicação para ${esc(it.chamada)}">
+            ${botoes}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="uml-etapa-cab">
+        <span class="uml-etapa-tag">Etapa 6 de ${ETAPAS.length}${renderBadgeNivel('Produção')}</span>
+        <h3>Sequência PIX: Síncrono vs Assíncrono</h3>
+        <p>Observe a linha do tempo do pagamento via PIX abaixo e classifique cada chamada entre comunicação síncrona (espera resposta) ou assíncrona (evento em fila/webhook).</p>
+      </div>
+      <div class="uml-palco">${svgSequenciaPix(resp, val)}</div>
+      <div class="uml-lista-cards">${cards}</div>
+      <details class="sim-dica-box">
+        <summary>Ver dica</summary>
+        <p>Pergunte se quem chamou fica bloqueado esperando o resultado na mesma requisição HTTP ou se a resposta só chega depois em outro momento por notificação de evento.</p>
+      </details>
+    `;
+  }
+
+  function renderEtapaGest() {
+    const resp = estado.respostas.gest;
+    const val = estado.validado.gest;
+
+    const cards = GEST_ITENS.map((it, idx) => {
+      const escAtual = resp[it.id] || '';
+      const classeStatus = val ? (escAtual === it.correta ? 'ok' : 'erro') : '';
+      const badgeStatus = val
+        ? `<span class="uml-card-status ${classeStatus}">${escAtual === it.correta ? 'Correto' : 'Revisar'}</span>`
+        : '';
+
+      const botoes = GEST_OPCOES.map((op) => `
+        <button
+          type="button"
+          class="uml-opcao-btn"
+          data-etapa="gest"
+          data-item="${it.id}"
+          data-valor="${op.valor}"
+          aria-pressed="${escAtual === op.valor ? 'true' : 'false'}"
+        >
+          <span class="uml-opcao-cod">${op.cod}</span>
+          <span>${esc(op.rotulo)}</span>
+        </button>
+      `).join('');
+
+      return `
+        <div class="uml-card ${classeStatus}">
+          <div class="uml-card-topo">
+            <span class="uml-card-indice">Cenário ${idx + 1}</span>
+            <div class="uml-card-texto">
+              <strong>${esc(it.cenario)}</strong>
+              <span class="uml-card-sub">${esc(it.contexto)}</span>
+            </div>
+            ${badgeStatus}
+          </div>
+          <div class="uml-opcoes" role="group" aria-label="Decisão de gestão para ${esc(it.cenario)}">
+            ${botoes}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="uml-etapa-cab">
+        <span class="uml-etapa-tag">Etapa 7 de ${ETAPAS.length}${renderBadgeNivel('Produção')}</span>
+        <h3>Gestão de Projeto: Scrum, Kanban e Débito Técnico</h3>
+        <p>Três situações reais apareceram na rotina do time de engenharia. Diagnostique cada cenário escolhendo a prática mais adequada.</p>
+      </div>
+      <div class="uml-lista-cards">${cards}</div>
+      <details class="sim-dica-box">
+        <summary>Ver dica</summary>
+        <p>Separe os três problemas: excesso de tarefas abertas simultaneamente envolve fluxo contínuo; mudanças no meio do ciclo comprometem o escopo planejado; atalhos sem testes criam custo futuro de manutenção.</p>
       </details>
     `;
   }
@@ -918,8 +1197,11 @@ function montarInstancia(container) {
     else if (ativa === 'cls') miolo = renderEtapaCls();
     else if (ativa === 'bd') miolo = renderEtapaBd();
     else if (ativa === 'est') miolo = renderEtapaEst();
+    else if (ativa === 'seq') miolo = renderEtapaSeq();
+    else if (ativa === 'gest') miolo = renderEtapaGest();
 
     const rotuloValidar = ativa === 'req' ? 'Validar escopo' : 'Validar etapa';
+    const totalEtapas = ETAPAS.length;
 
     container.innerHTML = `
       <div class="uml-sim">
@@ -929,7 +1211,7 @@ function montarInstancia(container) {
             <span class="uml-badge">Análise e Modelagem</span>
           </div>
           <div class="uml-topo-acoes">
-            <span class="uml-progresso ${concluidas === 5 ? 'completo' : ''}" aria-live="polite">${concluidas}/5 concluídas</span>
+            <span class="uml-progresso ${concluidas === totalEtapas ? 'completo' : ''}" aria-live="polite">${concluidas}/${totalEtapas} concluídas</span>
             <button type="button" class="uml-btn-reset" data-acao="reset">Reiniciar laboratório</button>
           </div>
         </div>
@@ -939,10 +1221,10 @@ function montarInstancia(container) {
         </div>
 
         <div class="uml-corpo" role="tabpanel">
-          ${concluidas === 5 ? `
+          ${concluidas === totalEtapas ? `
             <div class="uml-conclusao-banner">
-              <strong>Laboratório completo (5/5)!</strong>
-              <span>Você percorreu requisitos, casos de uso, classes OO, ponte relacional e máquina de estados.</span>
+              <strong>Laboratório completo (${totalEtapas}/${totalEtapas})!</strong>
+              <span>Você percorreu requisitos, casos de uso, classes OO, ponte relacional, máquina de estados, sequência PIX e gestão ágil.</span>
             </div>
           ` : ''}
 

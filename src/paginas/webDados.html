@@ -57,7 +57,7 @@
       <p>Uma regra de ouro de segurança: <strong>nunca confie apenas no frontend</strong>. Como o código do frontend roda no computador do usuário, qualquer pessoa pode abrir o F12 e alterar um campo bloqueado na tela. Toda verificação séria de permissão e preço precisa acontecer no backend.</p>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Se o site tem cadeado HTTPS, significa que ele é 100% confiável e não pode ser golpe?</summary>
         <p>Não. O cadeado garante apenas que a conexão entre o seu navegador e aquele servidor está criptografada e que o certificado pertence àquele domínio. Golpistas também criam sites falsos com certificado HTTPS gratuito (como <code>banc0-seguro.com</code>). O cadeado protege o caminho, mas você ainda precisa conferir se o domínio é o verdadeiro.</p>
@@ -74,7 +74,7 @@
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Antes de abrir chamado no fornecedor dizendo "o sistema não abre", confira a mensagem exata do navegador: ela já aponta qual das 5 etapas quebrou.</p>
       <ul class="ferramentas">
         <li><b>ERR_NAME_NOT_RESOLVED</b>: falha no passo 1 (DNS não achou o endereço).</li>
@@ -169,7 +169,7 @@
       <p>Macete rápido para nunca confundir: <strong>4xx</strong> costuma ser problema no pedido, na URL ou na permissão de quem chamou; <strong>5xx</strong> é problema do lado do servidor ou da infraestrutura.</p>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Qual é a diferença exata entre 401 e 403?</summary>
         <p>Pense na portaria de um prédio. <strong>401 (Unauthorized)</strong> é o porteiro dizendo: "Cadê o seu crachá? Não sei quem você é" (sessão expirada ou sem login). <strong>403 (Forbidden)</strong> é o porteiro olhando seu crachá válido e dizendo: "Sei quem você é, mas o seu crachá não entra na sala do Financeiro" (sem permissão).</p>
@@ -238,7 +238,7 @@
       <p>E na aba Network existe também a caixinha <strong>Disable cache</strong>: enquanto o F12 estiver aberto, ela força o navegador a baixar tudo novo do servidor, ótimo para conferir se uma correção já entrou no ar (ou use <strong>Ctrl + Shift + R</strong> para recarregar ignorando o cache).</p>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Abri a aba Network, mas ela está vazia. O que faltou?</summary>
         <p>O DevTools só começa a gravar as requisições depois que você abre o F12. Recarregue a página (F5) ou clique novamente no botão que dá erro com a aba Network já aberta. Se a página redireciona rápido e apaga a lista, marque a opção <strong>Preserve log</strong> no topo da aba Network.</p>
@@ -255,7 +255,7 @@
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Em suporte técnico, combinar <strong>Aba Anônima + F12 (Network e Console)</strong> resolve metade dos chamados de "sistema web com erro" em menos de dois minutos.</p>
       <ul class="ferramentas">
         <li><b>Ctrl + Shift + N</b>: abre aba anônima para isolar cache, cookies e extensões.</li>
@@ -272,7 +272,7 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Juntando tudo: sistema fora do ar</h1>
+    <h1>Laboratório prático: sistema fora do ar</h1>
     <p class="lead">Diagnostique oito incidentes reais de sistemas web, APIs, servidores e navegador usando as pistas certas.</p>
     <div data-desafio="web"></div>
     <div class="rodape-aula" data-auto></div>

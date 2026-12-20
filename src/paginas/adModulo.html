@@ -13,6 +13,8 @@
       <p>Imagine um prédio comercial com 150 funcionários. Se o síndico jogasse todas as chaves, crachás e contratos dentro de uma única gaveta gigante, achar qualquer coisa seria um sofrimento. No <strong>Active Directory (AD)</strong>, a ferramenta clássica chamada <strong>ADUC</strong> (<em>Active Directory Users and Computers</em>) resolve isso usando uma árvore organizada por <strong>Unidades Organizacionais (OUs)</strong>.</p>
       <p>No topo da árvore fica o nome do domínio (por exemplo, <code>empresa.local</code>). Logo abaixo, você cria OUs que espelham a estrutura real da empresa: <code>Financeiro</code>, <code>RH</code>, <code>Operação</code>, <code>TI</code>, ou até seções separadas para <code>Usuarios</code> e <code>Computadores</code>. Cada OU funciona como uma pasta de arquivo onde você guarda contas de usuários e contas de máquinas daquele setor.</p>
 
+      <figure data-il="adOuGrupos"></figure>
+
       <p>Se ainda não ficou clara a diferença entre conta local e conta do domínio, o desenho está na aula <a href="#sys-ad-pastas">Domínio Windows (Active Directory)</a>.</p>
 
       <h2>Para que servem as OUs de verdade?</h2>
@@ -44,7 +46,7 @@
 
     <div id="sim-ad"></div>
     </section>
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>Qual é a diferença entre OU e Grupo de Segurança? Posso dar permissão de pasta para uma OU?</summary>
         <p>Não dá para dar permissão de pasta compartilhada para uma OU. Guarde assim: <strong>OU organiza e recebe GPOs</strong> (onde a conta mora na árvore), enquanto <strong>Grupo de Segurança dá acesso a recursos</strong> (pastas, impressoras, sistemas e VPN). Uma pessoa só pode morar em uma OU por vez, mas pode participar de quantos grupos de segurança precisar.</p>
@@ -118,7 +120,7 @@
 
       <div class="seguranca"><strong>Dica rápida de permissão no CMD</strong>Rodar <code>gpresult /r</code> num CMD normal mostra apenas as GPOs do <strong>Usuário</strong>. Para enxergar também as GPOs de <strong>Computador</strong>, abra o Prompt de Comando como <strong>Administrador</strong> antes de rodar o comando.</div>
     </div></section>
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>Se eu alterar uma GPO no servidor, todos os PCs da empresa aplicam no mesmo segundo?</summary>
         <p>Não no mesmo segundo. Por padrão, as estações Windows atualizam as GPOs em segundo plano a cada 90 minutos (com um sorteio aleatório de até 30 minutos para não sobrecarregar o servidor com 200 PCs pedindo tudo junto). Se você precisa aplicar na hora em uma máquina específica, rode <code>gpupdate /force</code> nela.</p>
@@ -193,7 +195,7 @@
       </ol>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Meu notebook tem 8 GB de RAM. Consigo montar um laboratório com VirtualBox mesmo assim?</summary>
         <p>Consegue sim, só precisa calibrar o tamanho das VMs. Com 8 GB no notebook, você roda tranquilamente uma VM leve de Linux (Ubuntu Server ou Debian sem interface gráfica usando 1 GB de RAM) ou um Windows Server Core com 2 GB a 3 GB de RAM. Se quiser rodar duas máquinas juntas (um servidor AD e uma estação Windows 10), o ideal para trabalhar sem travar é ter 16 GB de RAM e um SSD.</p>
@@ -305,7 +307,7 @@ ssh-copy-id suporte@192.168.10.20</pre>
         </tbody>
       </table>
 
-      <h2>Dúvidas comuns</h2>
+      <h2>Perguntas rápidas</h2>
       <details>
         <summary>Tentei conectar por SSH e apareceu "Connection refused" ou "Connection timed out". Qual a diferença?</summary>
         <p><strong>Connection refused</strong> significa que você chegou até o servidor, mas ninguém atendeu na porta 22 (o serviço SSH está parado ou configurado em outra porta). Já <strong>Connection timed out</strong> significa que seus pacotes sumiram no caminho sem resposta: normalmente o IP está errado, o servidor está desligado ou um firewall está descartando a porta 22 silenciosamente.</p>
@@ -365,7 +367,7 @@ nslookup -type=txt _dmarc.suaempresa.com.br</pre>
       <p>No resultado do <code>txt</code>, procure a linha que começa com <code>v=spf1</code>. Se a empresa contratou um sistema novo de envio de boletos ou newsletter e esqueceu de incluir o servidor dele dentro do <code>v=spf1</code>, você acabou de achar o culpado do spam em menos de um minuto.</p>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Troquei o registro MX no painel do domínio agora, por que o e-mail ainda está indo para o servidor antigo?</summary>
         <p>Por causa do cache do DNS, controlado pelo valor de <strong>TTL</strong> (<em>Time to Live</em>). Os servidores DNS pelo mundo guardam a resposta antiga por alguns minutos ou horas antes de consultar de novo. Essa espera é chamada de <strong>propagação de DNS</strong>. Quando for migrar e-mail de empresa, uma dica de ouro é baixar o TTL para 300 segundos (5 minutos) um dia antes da troca.</p>

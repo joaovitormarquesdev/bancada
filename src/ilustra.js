@@ -2740,6 +2740,521 @@ export const FIG = {
       o += t(488, 273, 'Se não existe seta no diagrama, a API devolve erro 409/422.', 'mini');
       return svg(860, 320, o);
     } },
+  gitRotinaFluxo: { legenda: 'Antes do commit, confira tudo com git diff, desfaça erros locais com git restore, proteja segredos com .gitignore e acompanhe a linha do tempo com git log --oneline.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'ROTINA SEGURA NO GIT: DIFF, RESTORE, .GITIGNORE E LOG', 'b2', 'middle');
+
+      const card = (x, y, w, h, cor, titulo) =>
+        sombra(x, y, w, h, 8) +
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>` +
+        `<rect x="${x}" y="${y}" width="${w}" height="28" rx="8" fill="${cor}" stroke="${BORDA}" stroke-width="1.4"/>` +
+        `<rect x="${x + 1}" y="${y + 18}" width="${w - 2}" height="10" fill="${cor}"/>` +
+        t(x + w / 2, y + 19, titulo, 'b2 claro', 'middle');
+
+      // 1. git diff
+      o += card(22, 48, 184, 152, IND, '1. git diff');
+      o += t(114, 94, 'Confere antes do add', 'b2', 'middle');
+      o += `<rect x="34" y="104" width="160" height="22" rx="4" fill="#fef2f2" stroke="${RED}" stroke-width="1"/>`;
+      o += t(42, 119, '- porta = 80', 'mini');
+      o += `<rect x="34" y="132" width="160" height="22" rx="4" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1"/>`;
+      o += t(42, 147, '+ porta = 443', 'mini');
+      o += t(114, 178, 'Evita commit surpresa', 'mini', 'middle');
+
+      // Seta 1 -> 2
+      o += p('M208 124 H230', 'none', IND, 2.2) + p('M223 119 L232 124 L223 129', 'none', IND, 2);
+
+      // 2. git restore
+      o += card(234, 48, 186, 152, AMB, '2. git restore');
+      o += t(327, 94, 'Errou na edição?', 'b2', 'middle');
+      o += `<rect x="246" y="104" width="162" height="32" rx="4" fill="#fffbeb" stroke="${AMB}" stroke-width="1"/>`;
+      o += t(327, 118, 'git restore arq.ps1', 'mini', 'middle');
+      o += t(327, 131, 'volta ao último save', 'mini', 'middle');
+      o += `<rect x="246" y="142" width="162" height="32" rx="4" fill="#eef2ff" stroke="${IND}" stroke-width="1"/>`;
+      o += t(327, 156, 'git restore --staged', 'mini', 'middle');
+      o += t(327, 169, 'tira da fila sem apagar', 'mini', 'middle');
+      o += t(327, 191, 'Sem apagar a pasta!', 'mini', 'middle');
+
+      // Seta 2 -> 3
+      o += p('M422 124 H444', 'none', AMB, 2.2) + p('M437 119 L446 124 L437 129', 'none', AMB, 2);
+
+      // 3. .gitignore
+      o += card(448, 48, 184, 152, RED, '3. .gitignore');
+      o += t(540, 94, 'Escudo contra vazamento', 'b2', 'middle');
+      o += `<rect x="460" y="104" width="160" height="22" rx="4" fill="#fef2f2" stroke="${RED}" stroke-width="1"/>`;
+      o += t(470, 119, 'X  .env (senhas e API)', 'mini');
+      o += `<rect x="460" y="130" width="160" height="22" rx="4" fill="#fef2f2" stroke="${RED}" stroke-width="1"/>`;
+      o += t(470, 145, 'X  node_modules/', 'mini');
+      o += `<rect x="460" y="156" width="160" height="22" rx="4" fill="#fef2f2" stroke="${RED}" stroke-width="1"/>`;
+      o += t(470, 171, 'X  *.log e temporários', 'mini');
+      o += t(540, 192, 'Barrado no git add .', 'mini', 'middle');
+
+      // Seta 3 -> 4
+      o += p('M634 124 H656', 'none', TEAL, 2.2) + p('M649 119 L658 124 L649 129', 'none', TEAL, 2);
+
+      // 4. git log --oneline
+      o += card(660, 48, 178, 152, TEAL, '4. git log --oneline');
+      o += t(749, 94, 'Linha do tempo limpa', 'b2', 'middle');
+      o += `<rect x="672" y="104" width="154" height="22" rx="4" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1"/>`;
+      o += t(679, 119, 'a4f91c2 Corrige DNS', 'mini');
+      o += `<rect x="672" y="130" width="154" height="22" rx="4" fill="#f8fafc" stroke="${BORDA}" stroke-width="1"/>`;
+      o += t(679, 145, '8b20e14 Valida log', 'mini');
+      o += `<rect x="672" y="156" width="154" height="22" rx="4" fill="#f8fafc" stroke="${BORDA}" stroke-width="1"/>`;
+      o += t(679, 171, '3d71a09 Cria script', 'mini');
+      o += t(749, 192, 'Hash curto + motivo', 'mini', 'middle');
+
+      // Rodapé resumo do ciclo
+      o += `<rect x="22" y="218" width="816" height="80" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="34" y="232" width="468" height="52" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.3"/>`;
+      o += ok(54, 258);
+      o += t(76, 252, 'Ciclo diário limpo: Editar -> git diff -> git add -> git commit -> git log', 'b2');
+      o += t(76, 270, 'Sempre revise o diff antes de subir e nunca envie .env para o GitHub.', 'mini');
+
+      o += `<rect x="514" y="232" width="312" height="52" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.3"/>`;
+      o += t(528, 252, 'Dica de ouro no trabalho:', 'b2');
+      o += t(528, 270, 'Mensagens claras salvam horas ao caçar bugs.', 'mini');
+      return svg(860, 320, o);
+    } },
+  segVpnZeroTrust: { legenda: 'Em Wi-Fi público, a VPN cria um túnel criptografado que impede espionagem do tráfego. No computador, o Privilégio Mínimo (conta padrão) trava instalações maliciosas.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'WI-FI PÚBLICO (SEM VPN VS COM VPN) E PRIVILÉGIO MÍNIMO', 'b2', 'middle');
+
+      // Painel Esquerdo: Sem VPN
+      o += sombra(22, 44, 398, 158, 8);
+      o += `<rect x="22" y="44" width="398" height="158" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="22" y="44" width="398" height="28" rx="8" fill="${RED}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="23" y="62" width="396" height="10" fill="${RED}"/>`;
+      o += t(36, 63, 'Wi-Fi público SEM VPN (tráfego exposto)', 'b2 claro');
+
+      o += r(34, 92, 86, 56, '#f8fafc', 6, 1.4);
+      o += t(77, 116, 'Notebook', 'b2', 'middle') + t(77, 134, 'no café', 'mini', 'middle');
+
+      o += p('M122 120 H158', 'none', RED, 2.2) + p('M152 115 L160 120 L152 125', 'none', RED, 2);
+
+      o += `<rect x="162" y="86" width="124" height="68" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+      o += xis(224, 102, 6);
+      o += t(224, 125, 'Wi-Fi falso /', 'b2', 'middle');
+      o += t(224, 141, 'espionagem', 'mini', 'middle');
+
+      o += p('M288 120 H322', 'none', RED, 2.2) + p('M316 115 L324 120 L316 125', 'none', RED, 2);
+
+      o += r(326, 92, 82, 56, '#f8fafc', 6, 1.4);
+      o += t(367, 116, 'Internet', 'b2', 'middle') + t(367, 134, 'aberta', 'mini', 'middle');
+      o += t(221, 182, 'Atacante na mesma rede pode interceptar ou redirecionar logins.', 'mini', 'middle');
+
+      // Painel Direito: Com VPN
+      o += sombra(440, 44, 398, 158, 8);
+      o += `<rect x="440" y="44" width="398" height="158" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="440" y="44" width="398" height="28" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="441" y="62" width="396" height="10" fill="${TEAL}"/>`;
+      o += t(454, 63, 'Wi-Fi público COM Túnel VPN (criptografado)', 'b2 claro');
+
+      o += r(452, 92, 82, 56, '#f8fafc', 6, 1.4);
+      o += t(493, 116, 'Notebook', 'b2', 'middle') + t(493, 134, 'com VPN', 'mini', 'middle');
+
+      // Túnel VPN
+      o += `<rect x="542" y="96" width="194" height="48" rx="18" fill="#ecfdf5" stroke="${TEAL}" stroke-width="2.2"/>`;
+      o += t(639, 117, 'TÚNEL CRIPTOGRAFADO', 'b2', 'middle');
+      o += t(639, 133, 'dados embaralhados (AES)', 'mini', 'middle');
+
+      o += r(744, 92, 82, 56, '#eef2ff', 6, 1.4);
+      o += t(785, 116, 'Empresa', 'b2', 'middle') + t(785, 134, 'servidor', 'mini', 'middle');
+
+      o += ok(462, 180);
+      o += t(482, 183, 'Quem espiona o Wi-Fi do café só enxerga código ilegível.', 'mini');
+
+      // Faixa inferior: Privilégio Mínimo
+      o += sombra(22, 214, 816, 86, 8);
+      o += `<rect x="22" y="214" width="816" height="86" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="22" y="214" width="816" height="24" rx="8" fill="${IND}"/>`;
+      o += `<rect x="23" y="228" width="814" height="10" fill="${IND}"/>`;
+      o += t(430, 231, 'PRIVILÉGIO MÍNIMO NO COMPUTADOR (CONTA PADRÃO VS ADMIN)', 'b2 claro', 'middle');
+
+      o += `<rect x="34" y="246" width="388" height="44" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.3"/>`;
+      o += ok(52, 268);
+      o += t(72, 264, 'Usuário Padrão (dia a dia):', 'b2');
+      o += t(72, 280, 'Acessa só seu setor · UAC bloqueia instalador desconhecido.', 'mini');
+
+      o += `<rect x="438" y="246" width="388" height="44" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.3"/>`;
+      o += xis(456, 268, 7);
+      o += t(476, 264, 'Conta Admin no uso comum (risco alto):', 'b2');
+      o += t(476, 280, 'Malware instala silencioso, apaga pastas e desativa antivírus.', 'mini');
+      return svg(860, 320, o);
+    } },
+  sysDriversOrdem: { legenda: 'Instalar drivers na ordem certa (Chipset, Rede, Vídeo, Áudio e Windows Update) evita conflitos, tela azul e dependência de programas "atualizadores milagrosos".',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'ORDEM CERTA DE DRIVERS PÓS-FORMATAÇÃO', 'b2', 'middle');
+
+      const passos = [
+        { n: '1', cor: IND, bg: '#eef2ff', tit: 'Chipset', l1: 'Base da placa-mãe', l2: 'USB, SATA e PCIe', l3: 'Sempre primeiro' },
+        { n: '2', cor: TEAL, bg: '#ecfdf5', tit: 'Rede / Wi-Fi', l1: 'Cabo ou Wireless', l2: 'Libera a internet', l3: 'Ou USB do celular' },
+        { n: '3', cor: ROX2, bg: '#f5f3ff', tit: 'Vídeo (GPU)', l1: 'Intel, AMD, NVIDIA', l2: 'Resolução e Hz', l3: 'Site oficial' },
+        { n: '4', cor: AMB, bg: '#fffbeb', tit: 'Áudio e Extra', l1: 'Som e microfone', l2: 'Touchpad e Fn', l3: 'Checar Win + X' },
+        { n: '5', cor: TEAL, bg: '#ecfdf5', tit: 'Win Update', l1: 'Fecha pendências', l2: 'Patches de seg.', l3: 'Ponto restaur.' }
+      ];
+
+      passos.forEach((st, i) => {
+        const x = 22 + i * 166;
+        o += sombra(x, 52, 148, 156, 8);
+        o += `<rect x="${x}" y="52" width="148" height="156" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+        o += `<rect x="${x}" y="52" width="148" height="34" rx="8" fill="${st.cor}" stroke="${BORDA}" stroke-width="1.4"/>`;
+        o += `<rect x="${x + 1}" y="76" width="146" height="10" fill="${st.cor}"/>`;
+        o += `<circle cx="${x + 22}" cy="69" r="11" fill="#ffffff"/>`;
+        o += t(x + 22, 73, st.n, 'b2', 'middle');
+        o += t(x + 84, 73, st.tit, 'b2 claro', 'middle');
+
+        o += `<rect x="${x + 10}" y="98" width="128" height="96" rx="6" fill="${st.bg}" stroke="${st.cor}" stroke-width="1"/>`;
+        o += t(x + 74, 120, st.l1, 'b2', 'middle');
+        o += t(x + 74, 146, st.l2, 'mini', 'middle');
+        o += t(x + 74, 174, st.l3, 'mini', 'middle');
+
+        if (i < 4) {
+          const sx = x + 150;
+          o += p(`M${sx} 130 H${sx + 14}`, 'none', BORDA, 2.2) + p(`M${sx + 9} 125 L${sx + 15} 130 L${sx + 9} 135`, 'none', BORDA, 2);
+        }
+      });
+
+      // Caixas de boas práticas no rodapé
+      o += `<rect x="22" y="226" width="404" height="72" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.6"/>`;
+      o += ok(46, 262);
+      o += t(68, 252, 'Fonte segura de drivers:', 'b2');
+      o += t(68, 270, 'Windows Update + site oficial do fabricante (modelo / Service Tag).', 'mini');
+      o += t(68, 286, 'Finalize conferindo o Gerenciador de Dispositivos (Win + X).', 'mini');
+
+      o += `<rect x="442" y="226" width="396" height="72" rx="8" fill="#fef2f2" stroke="${RED}" stroke-width="1.6"/>`;
+      o += xis(466, 262, 9);
+      o += t(488, 252, 'Fuja de "atualizadores milagrosos":', 'b2');
+      o += t(488, 270, 'Instalam driver errado (tela azul), adware e barras indesejadas.', 'mini');
+      o += t(488, 286, 'Nunca confie em pacote genérico baixado de site aleatório.', 'mini');
+      return svg(860, 320, o);
+    } },
+  adOuGrupos: { legenda: 'No Active Directory, as OUs organizam contas e recebem GPOs, enquanto os Grupos de Segurança (regra AGDLP) concedem permissão nas pastas de rede.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'ACTIVE DIRECTORY: ÁRVORE DE OUs E REGRA DE OURO AGDLP', 'b2', 'middle');
+
+      // Painel Esquerdo: Árvore de OUs
+      o += sombra(22, 44, 376, 256, 8);
+      o += `<rect x="22" y="44" width="376" height="256" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="22" y="44" width="376" height="28" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="23" y="62" width="374" height="10" fill="${IND}"/>`;
+      o += t(36, 63, '1. Árvore de OUs (Organização e GPOs)', 'b2 claro');
+
+      // Raiz empresa.local
+      o += `<rect x="42" y="84" width="166" height="30" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.6"/>`;
+      o += t(125, 103, 'Domínio: empresa.local', 'b2', 'middle');
+
+      // Tronco vertical da árvore
+      o += l(66, 114, 66, 262, BORDA, 2);
+
+      const ous = [
+        { y: 126, nome: 'OU: Financeiro', det: 'carla.mendes · PC-FIN-01', gpo: 'GPO: Mapa F:\\', cor: TEAL, bg: '#ecfdf5' },
+        { y: 184, nome: 'OU: TI', det: 'joao.silva · SRV-ADM-01', gpo: 'GPO: Admin Tools', cor: IND, bg: '#eef2ff' },
+        { y: 242, nome: 'OU: RH', det: 'ana.lima · PC-RH-02', gpo: 'GPO: Trava USB', cor: AMB, bg: '#fffbeb' }
+      ];
+      ous.forEach(ou => {
+        o += l(66, ou.y + 20, 92, ou.y + 20, BORDA, 2);
+        o += `<rect x="92" y="${ou.y}" width="290" height="44" rx="6" fill="${ou.bg}" stroke="${ou.cor}" stroke-width="1.4"/>`;
+        o += t(104, ou.y + 18, ou.nome, 'b2');
+        o += t(104, ou.y + 34, ou.det, 'mini');
+        o += `<rect x="272" y="${ou.y + 10}" width="100" height="22" rx="10" fill="${ou.cor}"/>`;
+        o += t(322, ou.y + 25, ou.gpo, 'mini claro', 'middle');
+      });
+
+      // Painel Direito: Regra AGDLP
+      o += sombra(416, 44, 422, 256, 8);
+      o += `<rect x="416" y="44" width="422" height="256" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="416" y="44" width="422" height="28" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="417" y="62" width="420" height="10" fill="${TEAL}"/>`;
+      o += t(430, 63, '2. Regra de Ouro AGDLP (Permissão via Grupo)', 'b2 claro');
+
+      // 3 etapas horizontais
+      o += `<rect x="432" y="90" width="110" height="72" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.5"/>`;
+      o += t(487, 110, 'Usuário', 'b2', 'middle');
+      o += t(487, 129, 'carla.mendes', 'mini', 'middle');
+      o += t(487, 147, '(Account)', 'mini', 'middle');
+
+      o += p('M544 126 H570', 'none', BORDA, 2.2) + p('M563 121 L572 126 L563 131', 'none', BORDA, 2);
+
+      o += `<rect x="574" y="90" width="118" height="72" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.5"/>`;
+      o += t(633, 110, 'Grupo do Setor', 'b2', 'middle');
+      o += t(633, 129, 'GRP_Financeiro', 'mini', 'middle');
+      o += t(633, 147, '(Global / DL)', 'mini', 'middle');
+
+      o += p('M694 126 H718', 'none', BORDA, 2.2) + p('M711 121 L720 126 L711 131', 'none', BORDA, 2);
+
+      o += `<rect x="722" y="90" width="102" height="72" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.5"/>`;
+      o += t(773, 110, 'Pasta Rede', 'b2', 'middle');
+      o += t(773, 129, '\\Financeiro', 'mini', 'middle');
+      o += t(773, 147, '(Permissão)', 'mini', 'middle');
+
+      // Comparação certo vs errado
+      o += `<rect x="432" y="180" width="392" height="48" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.3"/>`;
+      o += ok(452, 204);
+      o += t(472, 200, 'Jeito certo: dá permissão ao Grupo uma única vez', 'b2');
+      o += t(472, 217, 'Troca de setor? Só muda o usuário de grupo no AD.', 'mini');
+
+      o += `<rect x="432" y="238" width="392" height="48" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.3"/>`;
+      o += xis(452, 262, 7);
+      o += t(472, 258, 'Jeito errado: colocar nome da pessoa em 12 pastas', 'b2');
+      o += t(472, 275, 'OU não dá permissão em pasta; só Grupo de Segurança dá.', 'mini');
+      return svg(860, 320, o);
+    } },
+  sqlJoinComparacao: { legenda: 'O INNER JOIN devolve apenas linhas com par nas duas tabelas. O LEFT JOIN mantém todos os clientes da tabela da esquerda e preenche com NULL quem não tem pedido.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'INNER JOIN VS LEFT JOIN: COMPARAÇÃO DIRETA DO RESULTADO', 'b2', 'middle');
+
+      // Tabelas de origem no topo
+      o += r(22, 38, 396, 86, '#ffffff', 7, 1.5);
+      o += `<rect x="22" y="38" width="396" height="22" rx="7" fill="${IND}"/>`;
+      o += `<rect x="23" y="50" width="394" height="10" fill="${IND}"/>`;
+      o += t(34, 53, 'Tabela esquerda: clientes (c)', 'b2 claro');
+      o += t(36, 75, 'id=1  |  Ana Silva', 'mini') + t(226, 75, 'id=2  |  Carlos Lima', 'mini');
+      o += `<rect x="30" y="84" width="380" height="32" rx="5" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
+      o += t(42, 104, 'id=3  |  Elena Souza   (cadastrou, mas ainda sem pedido!)', 'b2');
+
+      o += r(442, 38, 396, 86, '#ffffff', 7, 1.5);
+      o += `<rect x="442" y="38" width="396" height="22" rx="7" fill="${TEAL}"/>`;
+      o += `<rect x="443" y="50" width="394" height="10" fill="${TEAL}"/>`;
+      o += t(454, 53, 'Tabela direita: pedidos (p)', 'b2 claro');
+      o += t(456, 75, 'pedido #101  |  cliente_id=1 (Ana)     |  R$ 800', 'mini');
+      o += t(456, 94, 'pedido #102  |  cliente_id=2 (Carlos)  |  R$ 450', 'mini');
+      o += t(456, 114, '(nenhuma linha com cliente_id = 3)', 'mini');
+
+      // Setas descendo para os resultados
+      o += p('M220 124 V140', 'none', IND, 2.2) + p('M215 134 L220 142 L225 134', 'none', IND, 2);
+      o += p('M640 124 V140', 'none', TEAL, 2.2) + p('M635 134 L640 142 L645 134', 'none', TEAL, 2);
+
+      // Painel Esquerdo: INNER JOIN
+      o += sombra(22, 144, 396, 156, 8);
+      o += `<rect x="22" y="144" width="396" height="156" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="22" y="144" width="396" height="28" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="23" y="162" width="394" height="10" fill="${IND}"/>`;
+      o += t(36, 163, 'INNER JOIN (só quem tem pedido)', 'b2 claro');
+
+      o += `<rect x="34" y="182" width="372" height="24" rx="4" fill="#eef2ff"/>`;
+      o += t(44, 198, 'Ana Silva', 'b2') + t(196, 198, '#101', 'mini') + t(306, 198, 'R$ 800', 'mini');
+      o += `<rect x="34" y="210" width="372" height="24" rx="4" fill="#eef2ff"/>`;
+      o += t(44, 226, 'Carlos Lima', 'b2') + t(196, 226, '#102', 'mini') + t(306, 226, 'R$ 450', 'mini');
+
+      o += `<rect x="34" y="244" width="372" height="44" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.3"/>`;
+      o += xis(52, 266, 7);
+      o += t(72, 262, 'Elena Souza ficou de fora!', 'b2');
+      o += t(72, 279, 'Só entra no resultado quem tem par nos dois lados.', 'mini');
+
+      // Painel Direito: LEFT JOIN
+      o += sombra(442, 144, 396, 156, 8);
+      o += `<rect x="442" y="144" width="396" height="156" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="442" y="144" width="396" height="28" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="443" y="162" width="394" height="10" fill="${TEAL}"/>`;
+      o += t(456, 163, 'LEFT JOIN (mantém todos da esquerda)', 'b2 claro');
+
+      o += `<rect x="454" y="182" width="372" height="24" rx="4" fill="#ecfdf5"/>`;
+      o += t(464, 198, 'Ana Silva', 'b2') + t(616, 198, '#101', 'mini') + t(726, 198, 'R$ 800', 'mini');
+      o += `<rect x="454" y="210" width="372" height="24" rx="4" fill="#ecfdf5"/>`;
+      o += t(464, 226, 'Carlos Lima', 'b2') + t(616, 226, '#102', 'mini') + t(726, 226, 'R$ 450', 'mini');
+      o += `<rect x="454" y="238" width="372" height="26" rx="4" fill="#fffbeb" stroke="${AMB}" stroke-width="1.3"/>`;
+      o += t(464, 255, 'Elena Souza', 'b2') + t(616, 255, 'NULL', 'b2') + t(726, 255, 'NULL', 'b2');
+
+      o += ok(462, 282);
+      o += t(482, 286, 'WHERE p.id IS NULL encontra só quem nunca comprou.', 'mini');
+      return svg(860, 320, o);
+    } },
+  linuxKernelShell: { legenda: 'No Linux, seus comandos passam do Shell (bash) para o Kernel, que controla o hardware. Além disso, discos, configurações e logs aparecem como arquivos dentro da árvore /.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'COMO O LINUX FUNCIONA: CAMADAS E A REGRA "TUDO É ARQUIVO"', 'b2', 'middle');
+
+      // Painel Esquerdo: Camadas empilhadas
+      o += sombra(22, 44, 412, 256, 8);
+      o += `<rect x="22" y="44" width="412" height="256" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="22" y="44" width="412" height="28" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="23" y="62" width="410" height="10" fill="${IND}"/>`;
+      o += t(36, 63, '1. Camadas (do usuário até o hardware)', 'b2 claro');
+
+      const camadas = [
+        { y: 84, cor: ROX2, bg: '#f5f3ff', tit: 'Aplicativos', desc: 'Navegador, editor, nginx, docker, scripts' },
+        { y: 138, cor: IND, bg: '#eef2ff', tit: 'Shell (bash)', desc: 'Traduz seus comandos (ls, grep, apt) para o sistema' },
+        { y: 192, cor: TEAL, bg: '#ecfdf5', tit: 'Kernel Linux', desc: 'Coração: gerencia CPU, RAM, disco e rede' },
+        { y: 246, cor: AMB, bg: '#fffbeb', tit: 'Hardware Físico', desc: 'Processador, memória RAM, SSD e placa de rede' }
+      ];
+      camadas.forEach((cm, i) => {
+        o += `<rect x="40" y="${cm.y}" width="376" height="42" rx="6" fill="${cm.bg}" stroke="${cm.cor}" stroke-width="1.5"/>`;
+        o += `<rect x="48" y="${cm.y + 8}" width="116" height="26" rx="5" fill="${cm.cor}"/>`;
+        o += t(106, cm.y + 25, cm.tit, 'b2 claro', 'middle');
+        o += t(174, cm.y + 25, cm.desc, 'mini');
+        if (i < 3) {
+          o += p(`M106 ${cm.y + 42} V${cm.y + 52}`, 'none', BORDA, 2);
+          o += p(`M101 ${cm.y + 48} L106 ${cm.y + 53} L111 ${cm.y + 48}`, 'none', BORDA, 1.8);
+        }
+      });
+
+      // Painel Direito: Tudo é arquivo
+      o += sombra(452, 44, 386, 256, 8);
+      o += `<rect x="452" y="44" width="386" height="256" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="452" y="44" width="386" height="28" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="453" y="62" width="384" height="10" fill="${TEAL}"/>`;
+      o += t(466, 63, '2. Tudo é arquivo (pastas da raiz /)', 'b2 claro');
+
+      const pastas = [
+        { y: 84, path: '/dev', cor: AMB, bg: '#fffbeb', t1: 'Dispositivos físicos', t2: '/dev/sda, /dev/nvme0n1, /dev/null' },
+        { y: 138, path: '/etc', cor: IND, bg: '#eef2ff', t1: 'Configurações em texto', t2: '/etc/hostname, /etc/hosts, /etc/nginx' },
+        { y: 192, path: '/var/log', cor: RED, bg: '#fef2f2', t1: 'Diário de bordo (logs)', t2: '/var/log/syslog, erros e logins' },
+        { y: 246, path: '/home', cor: TEAL, bg: '#ecfdf5', t1: 'Pasta pessoal (~)', t2: '/home/ana, scripts e chaves ~/.ssh' }
+      ];
+      pastas.forEach(pt => {
+        o += `<rect x="468" y="${pt.y}" width="354" height="42" rx="6" fill="${pt.bg}" stroke="${pt.cor}" stroke-width="1.4"/>`;
+        o += `<rect x="476" y="${pt.y + 8}" width="84" height="26" rx="5" fill="${pt.cor}"/>`;
+        o += t(518, pt.y + 25, pt.path, 'b2 claro', 'middle');
+        o += t(572, pt.y + 19, pt.t1, 'b2');
+        o += t(572, pt.y + 34, pt.t2, 'mini');
+      });
+      return svg(860, 320, o);
+    } },
+  cloudFinopsCustos: { legenda: 'Na nuvem o relógio cobra por hora ligada. Desligamento automático e alertas de orçamento seguram a fatura, enquanto duas Zonas de Disponibilidade (AZ-a e AZ-b) mantêm o sistema no ar.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'FINOPS NA NUVEM: SEGURAR CUSTOS E GARANTIR ALTA DISPONIBILIDADE', 'b2', 'middle');
+
+      // Painel Esquerdo: Sem controle
+      o += sombra(22, 44, 382, 256, 8);
+      o += `<rect x="22" y="44" width="382" height="256" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="22" y="44" width="382" height="28" rx="8" fill="${RED}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="23" y="62" width="380" height="10" fill="${RED}"/>`;
+      o += t(36, 63, 'Sem FinOps: Fatura estoura no fim do mês', 'b2 claro');
+
+      o += `<rect x="38" y="86" width="350" height="72" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.4"/>`;
+      o += xis(58, 122, 9);
+      o += t(80, 108, 'VM ligada 24h sem uso (720h/mês)', 'b2');
+      o += t(80, 126, 'Ambiente de teste esquecido na sexta-feira.', 'mini');
+      o += t(80, 144, 'Taxímetro rodando de madrugada e feriado.', 'mini');
+
+      o += `<rect x="38" y="172" width="350" height="114" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.4"/>`;
+      o += t(52, 194, '3 vazamentos clássicos de fatura:', 'b2');
+      o += t(52, 216, '1. Dar shutdown no Linux sem Desalocar no painel', 'mini');
+      o += t(52, 238, '2. Discos e IPs públicos órfãos cobrando todo mês', 'mini');
+      o += t(52, 260, '3. Sem Budget Alert -> susto só no cartão', 'mini');
+
+      // Painel Direito: FinOps + 2 AZs
+      o += sombra(422, 44, 416, 256, 8);
+      o += `<rect x="422" y="44" width="416" height="256" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="422" y="44" width="416" height="28" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="423" y="62" width="414" height="10" fill="${TEAL}"/>`;
+      o += t(436, 63, 'Com FinOps + 2 Zonas de Disponibilidade', 'b2 claro');
+
+      // Bloco FinOps
+      o += `<rect x="438" y="86" width="384" height="76" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.4"/>`;
+      o += ok(458, 124);
+      o += t(478, 108, 'Desligamento automático + Budget Alert', 'b2');
+      o += t(478, 126, 'Desliga testes fora do expediente (~65% economia).', 'mini');
+      o += t(478, 144, 'Alerta em 50%, 80% e 100% + Tags (dono, ambiente).', 'mini');
+
+      // Bloco 2 AZs
+      o += `<rect x="438" y="176" width="384" height="110" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.4"/>`;
+      o += t(630, 196, 'Região (ex.: sa-east-1) com 2 AZs independentes', 'b2', 'middle');
+
+      o += r(452, 208, 152, 66, '#ffffff', 6, 1.4);
+      o += `<rect x="452" y="208" width="152" height="20" rx="6" fill="${TEAL}"/>`;
+      o += t(528, 222, 'AZ-a (Prédio 1)', 'mini claro', 'middle');
+      o += t(528, 245, 'App + Banco', 'b2', 'middle');
+      o += t(528, 263, 'Energia própria', 'mini', 'middle');
+
+      o += p('M606 241 H652', 'none', IND, 2.2) + p('M646 236 L654 241 L646 246', 'none', IND, 2);
+      o += t(630, 232, 'réplica', 'mini', 'middle');
+
+      o += r(656, 208, 152, 66, '#ffffff', 6, 1.4);
+      o += `<rect x="656" y="208" width="152" height="20" rx="6" fill="${IND}"/>`;
+      o += t(732, 222, 'AZ-b (Prédio 2)', 'mini claro', 'middle');
+      o += t(732, 245, 'App + Standby', 'b2', 'middle');
+      o += t(732, 263, 'Assume se AZ-a cair', 'mini', 'middle');
+      return svg(860, 320, o);
+    } },
+  umlScrumKanban: { legenda: 'O Scrum organiza entregas em Sprints fechadas com rituais curtos (Planning, Daily, Review). O Kanban usa fluxo contínuo com limite de WIP para evitar tarefas travadas.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', RED = '#dc2626';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'SCRUM (SPRINTS) VS KANBAN (FLUXO CONTÍNUO COM LIMITE WIP)', 'b2', 'middle');
+
+      // Painel Esquerdo: Scrum
+      o += sombra(22, 44, 396, 256, 8);
+      o += `<rect x="22" y="44" width="396" height="256" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="22" y="44" width="396" height="28" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="23" y="62" width="394" height="10" fill="${IND}"/>`;
+      o += t(36, 63, '1. Scrum (Ciclos fixos de 2 semanas)', 'b2 claro');
+
+      // 4 etapas Scrum em 2x2 conectado
+      o += `<rect x="38" y="88" width="166" height="62" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.4"/>`;
+      o += t(121, 110, '1. Backlog', 'b2', 'middle');
+      o += t(121, 128, 'Lista priorizada', 'mini', 'middle');
+      o += t(121, 142, 'Planning escolhe itens', 'mini', 'middle');
+
+      o += p('M206 119 H232', 'none', IND, 2.2) + p('M225 114 L234 119 L225 124', 'none', IND, 2);
+
+      o += `<rect x="236" y="88" width="166" height="62" rx="6" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.4"/>`;
+      o += t(319, 110, '2. Sprint (2 sem.)', 'b2', 'middle');
+      o += t(319, 128, 'Escopo protegido', 'mini', 'middle');
+      o += t(319, 142, 'Time constrói e testa', 'mini', 'middle');
+
+      o += p('M319 152 V170', 'none', ROX2, 2.2) + p('M314 164 L319 172 L324 164', 'none', ROX2, 2);
+
+      o += `<rect x="236" y="174" width="166" height="62" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.4"/>`;
+      o += t(319, 196, '3. Daily (15 min)', 'b2', 'middle');
+      o += t(319, 214, 'Alinhamento diário', 'mini', 'middle');
+      o += t(319, 228, 'Destrava impedimentos', 'mini', 'middle');
+
+      o += p('M234 205 H208', 'none', TEAL, 2.2) + p('M215 200 L206 205 L215 210', 'none', TEAL, 2);
+
+      o += `<rect x="38" y="174" width="166" height="62" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.4"/>`;
+      o += t(121, 196, '4. Review e Retro', 'b2', 'middle');
+      o += t(121, 214, 'Mostra pronto ao cliente', 'mini', 'middle');
+      o += t(121, 228, 'Melhora próxima Sprint', 'mini', 'middle');
+
+      o += `<rect x="38" y="250" width="364" height="36" rx="6" fill="#f8fafc" stroke="${BORDA}" stroke-width="1.2"/>`;
+      o += t(220, 272, 'Brilha em produtos novos com entregas quinzenais.', 'mini', 'middle');
+
+      // Painel Direito: Kanban
+      o += sombra(442, 44, 396, 256, 8);
+      o += `<rect x="442" y="44" width="396" height="256" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="442" y="44" width="396" height="28" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="443" y="62" width="394" height="10" fill="${TEAL}"/>`;
+      o += t(456, 63, '2. Kanban (Fluxo contínuo + Limite WIP)', 'b2 claro');
+
+      // 4 colunas Kanban
+      const cols = [
+        { x: 454, w: 86, tit: 'A Fazer', cor: IND, bg: '#eef2ff', cards: ['Chamado 1', 'Chamado 2', 'Chamado 3'] },
+        { x: 548, w: 94, tit: 'Fazendo', cor: AMB, bg: '#fffbeb', wip: 'WIP max 2', cards: ['Bug API', 'Relatório'] },
+        { x: 650, w: 86, tit: 'Revisão', cor: ROX2, bg: '#f5f3ff', cards: ['PR #42'] },
+        { x: 744, w: 82, tit: 'Feito', cor: TEAL, bg: '#ecfdf5', cards: ['Deploy', 'Backup'] }
+      ];
+      cols.forEach(col => {
+        o += `<rect x="${col.x}" y="86" width="${col.w}" height="152" rx="6" fill="${col.bg}" stroke="${col.cor}" stroke-width="1.4"/>`;
+        o += t(col.x + col.w / 2, 104, col.tit, 'b2', 'middle');
+        let cy = 114;
+        if (col.wip) {
+          o += `<rect x="${col.x + 8}" y="110" width="${col.w - 16}" height="18" rx="9" fill="${RED}"/>`;
+          o += t(col.x + col.w / 2, 123, col.wip, 'mini claro', 'middle');
+          cy = 136;
+        }
+        col.cards.forEach((txt, idx) => {
+          o += `<rect x="${col.x + 7}" y="${cy + idx * 32}" width="${col.w - 14}" height="24" rx="4" fill="#ffffff" stroke="${col.cor}" stroke-width="1.1"/>`;
+          o += t(col.x + col.w / 2, cy + idx * 32 + 16, txt, 'mini', 'middle');
+        });
+      });
+
+      o += `<rect x="454" y="250" width="372" height="36" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.2"/>`;
+      o += t(640, 272, 'Regra de ouro: pare de começar e comece a terminar.', 'mini', 'middle');
+      return svg(860, 320, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

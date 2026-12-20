@@ -102,7 +102,7 @@ net start spooler</pre>
       </dl>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>É melhor compartilhar a impressora pela USB de um PC ou colocar direto na rede?</summary>
         <p>Sempre que a impressora tiver entrada de cabo de rede (RJ45) ou Wi-Fi corporativo, coloque direto na rede com IP fixo. Quando você compartilha pela USB de um computador da recepção, toda vez que aquele PC desliga, reinicia, atualiza o Windows ou trava o Spooler, o escritório inteiro fica sem imprimir. Compartilhamento por USB só vale como último recurso em impressoras antigas que não têm placa de rede.</p>
@@ -158,7 +158,7 @@ net start spooler</pre>
         </tbody>
       </table>
     </div></section>
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>Qual a diferença entre digitar empresa\usuario e .\usuario na tela de login?</summary>
         <p>Quando o computador está no domínio, colocar o nome do domínio antes da barra (como <code>empresa\joao</code> ou <code>joao@empresa.local</code>) avisa o Windows para validar a senha lá no servidor (Active Directory). Já o ponto seguido de barra invertida (<code>.\administrador</code> ou <code>.\suporte</code>) é um atalho que diz: "Esqueça o domínio e procure essa conta no caderno local deste computador". Esse truque salva a vida quando a máquina perdeu rede e você precisa entrar com a conta de administrador local para fazer manutenção.</p>
@@ -218,7 +218,7 @@ net start spooler</pre>
     <div class="txt">
       <div class="seguranca"><strong>Boa prática de mercado para nunca se perder</strong>Para não ficar brigando com duas listas diferentes, a prática adotada na maioria das empresas é deixar a <strong>Permissão de Compartilhamento</strong> mais aberta para quem tem crachá válido (por exemplo, <code>Usuários Autenticados</code> com permissão de <strong>Alteração</strong>) e fazer todo o controle fino de quem pode ler, gravar ou ficar de fora exclusivamente na aba <strong>Segurança (NTFS)</strong>, sempre usando <strong>grupos do AD</strong> em vez de colocar usuário por usuário na mão.</div>
     </div></section>
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>Coloquei o usuário no grupo do Financeiro no AD, mas ele ainda recebe "Acesso negado" na pasta. Por quê?</summary>
         <p>Porque o "crachá" digital do usuário (chamado de <em>token de acesso</em>) é carimbado com a lista de grupos dele no momento em que ele faz login no Windows. Mudar o grupo no servidor não atualiza automaticamente o crachá que já está aberto na mesa dele. Peça para o usuário salvar o que está fazendo, fazer <strong>logoff e logon novamente</strong> (ou reiniciar o computador) e testar de novo: na hora que ele entrar, o Windows gera um crachá novo já com o grupo do Financeiro e a pasta abre.</p>

@@ -192,31 +192,33 @@ details:last-of-type{border-bottom:1px solid var(--linha)}
 summary{cursor:pointer; font-weight:600}
 details p{margin:10px 0 0}
 
-/* acordeao FAQ dentro das aulas */
+/* perguntas rapidas editoriais (limpas, sem cara de FAQ generico) */
 .aula .txt > details,
-.aula .parte-sec .txt > details{background:var(--branco); border:1.5px solid var(--borda); border-radius:10px; padding:0; margin:0 0 10px; transition:border-color .15s, box-shadow .15s}
+.aula .parte-sec .txt > details{background:transparent; border:0; border-top:1px solid var(--borda); border-radius:0; padding:0; margin:0; transition:background .15s}
 .aula .txt > details:last-of-type,
-.aula .parte-sec .txt > details:last-of-type{border-bottom:1.5px solid var(--borda)}
+.aula .parte-sec .txt > details:last-of-type{border-bottom:1px solid var(--borda); margin-bottom:18px}
 .aula .txt > details > summary,
-.aula .parte-sec .txt > details > summary{list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 16px; cursor:pointer; font:600 15.5px/1.35 var(--texto); color:var(--tinta)}
+.aula .parte-sec .txt > details > summary{list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 4px; cursor:pointer; font:600 15.5px/1.4 var(--texto); color:var(--tinta)}
+.aula .txt > details > summary:hover,
+.aula .parte-sec .txt > details > summary:hover{color:var(--roxo)}
 .aula .txt > details > summary::-webkit-details-marker,
 .aula .parte-sec .txt > details > summary::-webkit-details-marker{display:none}
 .aula .txt > details > summary::after,
-.aula .parte-sec .txt > details > summary::after{content:'+'; width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:999px; background:var(--papel); border:1.2px solid var(--borda); font:700 16px/1 var(--mono); color:var(--roxo)}
+.aula .parte-sec .txt > details > summary::after{content:'▸'; width:20px; height:20px; flex:none; display:grid; place-items:center; font:700 14px/1 var(--mono); color:var(--mutado, #66625a); transition:transform .15s, color .15s}
 .aula .txt > details[open],
-.aula .parte-sec .txt > details[open]{border-color:var(--tinta); border-left:4px solid var(--roxo); box-shadow:3px 3px 0 var(--linha); background:#fffdf8}
+.aula .parte-sec .txt > details[open]{background:rgba(255,255,255,.55); padding-left:12px; padding-right:12px; border-left:3px solid var(--roxo)}
 .aula .txt > details[open] > summary::after,
-.aula .parte-sec .txt > details[open] > summary::after{content:'-'; background:var(--roxo); color:#fff; border-color:var(--roxo)}
+.aula .parte-sec .txt > details[open] > summary::after{content:'▾'; color:var(--roxo)}
 .aula .txt > details[open] > p,
 .aula .txt > details[open] > ul,
 .aula .txt > details[open] > ol,
 .aula .parte-sec .txt > details[open] > p,
 .aula .parte-sec .txt > details[open] > ul,
-.aula .parte-sec .txt > details[open] > ol{padding:0 16px 15px; margin:0; color:var(--tinta-2)}
+.aula .parte-sec .txt > details[open] > ol{padding:0 4px 14px; margin:0; color:var(--tinta-2); font-size:15px; line-height:1.6}
 .aula .txt > details[open] > ul,
 .aula .txt > details[open] > ol,
 .aula .parte-sec .txt > details[open] > ul,
-.aula .parte-sec .txt > details[open] > ol{padding-left:34px}
+.aula .parte-sec .txt > details[open] > ol{padding-left:24px}
 
 /* caixas de destaque e dica */
 .destaque{max-width:46em; background:#fff9e6; border:1.5px solid var(--tinta); border-left:5px solid var(--amarelo); border-radius:10px; padding:14px 18px; margin:22px 0; box-shadow:3px 3px 0 var(--linha)}
@@ -722,14 +724,13 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .nat-cgnat .bt{text-align:left; white-space:normal}
 .nat-cgnat .bt[aria-pressed="true"]{border-color:var(--roxo); box-shadow:inset 0 0 0 1.5px var(--roxo)}
 
-/* caixas "Na vida real" (ferramentas do dia a dia) */
-.vida-real{max-width:46em; border:1.5px solid var(--tinta); border-radius:10px; padding:14px 18px; margin:26px 0; box-shadow:3px 3px 0 var(--linha)}
-.vida-real{background:#eef7f0; border-left:5px solid var(--verde)}
-.vida-real > strong{display:block; font-size:15.5px; margin-bottom:6px}
-.vida-real > strong::before{content:"🏢 "}
-.vida-real p{margin:0 0 10px}
-.ferramentas{margin:0; padding-left:20px}
-.ferramentas li{margin-bottom:6px}
+/* nota pratica editorial (antigo "Na vida real", limpo e sem emoji) */
+.vida-real{max-width:46em; border:0; border-left:3px solid var(--roxo); border-radius:0 8px 8px 0; padding:14px 18px; margin:24px 0; background:#f8f5ee; box-shadow:none}
+.vida-real > strong{display:block; font:700 12px/1.2 var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--roxo); margin-bottom:8px}
+.vida-real > strong::before{content:none}
+.vida-real p{margin:0 0 10px; font-size:15px; color:var(--tinta)}
+.ferramentas{margin:0; padding-left:18px; font-size:14.5px; color:var(--tinta-2)}
+.ferramentas li{margin-bottom:5px}
 
 /* Prateleira de extras / aprofundamento abaixo das trilhas principais */
 .trilhas-extras-sec {
@@ -1008,3 +1009,55 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 #perfil-aluno-host {
   margin-top: 28px;
 }
+
+/* Miniaturas visuais nos cards de simuladores em Laboratorios */
+.vt-prev {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  border: 1px solid var(--borda, #d8d1c2);
+  background: #fbf8f1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+.vt-prev figure {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vt-prev figure svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.vt-prev figcaption {
+  display: none !important;
+}
+/* Selos de nivel progressivo nos laboratorios */
+.sim-nivel-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font: 650 10.5px/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: #f1efe8;
+  color: var(--tinta);
+  border: 1px solid var(--borda);
+}
+.sim-nivel-tag.inter { background: #efedfb; color: var(--roxo); border-color: rgba(87,83,201,.35); }
+.sim-nivel-tag.prod { background: #fff3c9; color: #7c4a03; border-color: #d9a016; }

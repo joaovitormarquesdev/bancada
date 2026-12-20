@@ -23,7 +23,7 @@
     <p>Na hora de preparar o pendrive ou formatar uma máquina moderna, a combinação padrão hoje é <strong>UEFI com tabela de partições GPT</strong>. O Windows 11 inclusive exige isso. Se quiser revisar por que UEFI precisa de GPT e Legacy precisa de MBR, passe na aula <a href="#boot">Como o PC encontra o Windows</a>.</p>
     <p>Um detalhe que poupa dor de cabeça: se você usa Rufus, deixe o "Esquema de partição" em <strong>GPT</strong> e o "Sistema de destino" em <strong>UEFI</strong>. No Ventoy, você já pode instalar o Ventoy com suporte a GPT e Secure Boot ativados nas opções dele, e ele funciona tanto em máquinas UEFI quanto em máquinas antigas Legacy.</p>
 
-    <h2>Dúvidas comuns</h2>
+    <h2>Perguntas rápidas</h2>
     <details><summary>Por que muita gente na TI prefere o Ventoy ao Rufus no pendrive do dia a dia?</summary><p>Porque no Ventoy você prepara o pendrive uma vez só e depois apenas copia várias ISOs (Windows 11, Windows 10, Linux Mint, ferramentas de teste) para dentro dele, escolhendo qual iniciar num menu. No Rufus, cada gravação apaga o pendrive para colocar uma única ISO.</p></details>
     <div data-quiz="sys-1"></div>
     <div class="rodape-aula"></div>
@@ -57,7 +57,7 @@
       <li><strong>Desativar o VMD na BIOS:</strong> em alguns notebooks (como vários Acer e Asus), existe na BIOS a opção <code>VMD Controller</code> (às vezes escondida até você apertar <code>Ctrl + S</code> na aba Main). Desativando o VMD, o controlador passa a trabalhar em AHCI padrão e o instalador do Windows enxerga o SSD direto.</li>
     </ol>
 
-    <h2>Dúvidas comuns</h2>
+    <h2>Perguntas rápidas</h2>
     <details><summary>Na tela de partições, qual a diferença entre "Unidade 0" e "Unidade 1"?</summary><p>São discos físicos diferentes. Todas as partições que começam com "Unidade 0" pertencem ao mesmo disco, e as da "Unidade 1" pertencem a outro disco físico conectado na máquina.</p></details>
     <details><summary>O notebook é novo, o SSD aparece na BIOS, mas a lista de discos do instalador do Windows vem vazia. Qual a causa mais comum?</summary><p>O recurso Intel VMD / IRST ativado na placa-mãe sem o driver correspondente no instalador do Windows. Carregar o driver Intel RST extraído no pendrive (ou desativar o VMD para usar AHCI) resolve na hora.</p></details>
     <details><summary>Preciso criar manualmente a partição EFI de 100 MB na hora de instalar o Windows?</summary><p>Não. Se você excluir as partições antigas do sistema até ficar com "Espaço não alocado" e clicar em Avançar, o próprio instalador cria todas as partições necessárias automaticamente.</p></details>
@@ -156,7 +156,7 @@
     </dl>
     <p>Atenção prática na clonagem: o SSD de destino precisa ter espaço suficiente para caber todos os dados ocupados do HD antigo, e depois de clonar você deve desligar o PC, tirar o HD antigo e testar se o SSD novo sobe sozinho antes de apagar qualquer coisa.</p>
 
-    <h2>Dúvidas comuns</h2>
+    <h2>Perguntas rápidas</h2>
     <details><summary>Quais pastas além de "Documentos" costumam esconder arquivos importantes antes de formatar?</summary><p>Área de Trabalho, Downloads, Imagens, Vídeos, favoritos do navegador, arquivos de e-mail (.pst), certificados digitais A1 (.pfx/.p12) e pastas criadas direto na raiz do C:\ por sistemas da empresa.</p></details>
     <details><summary>Quando vale mais a pena fazer instalação limpa em vez de clonar o HD para um SSD?</summary><p>Quando o Windows antigo já estava corrompido, com telas azuis, suspeita de vírus ou muito lento por acúmulo de programas. Clonar nesse caso levaria todos os problemas junto para o SSD novo.</p></details>
     <div data-quiz="sys-3"></div>
@@ -177,6 +177,7 @@
       <li><strong>Gerenciador de Dispositivos:</strong> aperte <code>Win + X</code> e abra o Gerenciador de Dispositivos. Veja se sobrou algum item com ponto de exclamação amarelo.</li>
       <li><strong>Site oficial do fabricante:</strong> para o que faltou (geralmente vídeo dedicado NVIDIA/AMD, chipset ou teclas de função de notebook), entre no site da placa-mãe ou do fabricante do notebook (Dell, Lenovo, HP, Acer) e baixe pelo modelo exato ou número de série (Service Tag).</li>
     </ol>
+    <figure data-il="sysDriversOrdem"></figure>
     <div class="seguranca"><strong>Fuja de "atualizadores milagrosos de drivers"</strong>Programas gratuitos que prometem atualizar todos os drivers em um clique costumam instalar versões erradas (causando tela azul), empurrar antivírus indesejado junto e encher a máquina de propagandas. Windows Update + site oficial do fabricante resolve praticamente tudo com segurança.</div>
 
     <h2>Checklist interativo de pós-formatação</h2>
@@ -184,7 +185,7 @@
   </div>
   <div id="checklist-pos"></div>
   <div class="txt">
-    <h2>Dúvidas comuns</h2>
+    <h2>Perguntas rápidas</h2>
     <details><summary>O Windows terminou de instalar e o notebook ficou sem Wi-Fi. Como baixar o driver?</summary><p>Você pode conectar um cabo de rede direto no roteador, compartilhar a internet do celular pelo cabo USB (ancoragem USB) ou baixar o driver de Wi-Fi em outro computador usando um pendrive.</p></details>
     <details><summary>Por que criar um ponto de restauração logo depois de terminar a pós-formatação?</summary><p>Porque o sistema está limpo, atualizado e testado. Se alguma atualização ou programa instalado depois quebrar o Windows, você consegue voltar para esse estado saudável em poucos minutos.</p></details>
     <div data-quiz="sys-drivers"></div>

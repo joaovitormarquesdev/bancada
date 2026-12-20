@@ -49,7 +49,7 @@
     <figure data-cmd="ipconfigApipa"></figure>
     <p>Se um computador estiver sem internet e você abrir o prompt, rodar <code>ipconfig</code> e encontrar um endereço começando com <code>169.254.</code> (como <code>169.254.83.14</code>), acendeu uma pista enorme. Esse endereço se chama <strong>APIPA</strong> (Automatic Private IP Addressing).</p>
     <p>Ele significa que o computador gritou na rede pedindo um IP automático, ninguém respondeu, e o próprio Windows inventou um endereço provisório só para não ficar zerado. Quando vir <code>169.254.x.x</code>, nem perca tempo testando navegador: o problema está antes, quase sempre num cabo mal encaixado, numa porta de switch na VLAN errada, no serviço de DHCP parado ou num curral de IPs que lotou.</p>
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
     <p>Sabe quando o notebook conecta no Wi-Fi, mas aparece "Sem internet"? Quase sempre o problema está num destes números: o IP, o gateway ou o DNS.</p>
     <ul class="ferramentas">
     <li><b>Configurações do Windows</b>: em Rede e Internet, abra as propriedades da conexão: o IP e o DNS aparecem ali, sem digitar comando.</li>
@@ -57,7 +57,7 @@
     <li><b>Painel do roteador</b>: a lista de aparelhos conectados mostra quem está usando cada IP.</li>
     </ul>
     </aside>
-    <h2>Dúvidas comuns</h2>
+    <h2>Perguntas rápidas</h2>
     <details>
     <summary>Se o IP da minha casa é 192.168.0.10 e o do meu amigo também é 192.168.0.10, por que não dá conflito?</summary>
     <p>Porque <code>192.168.0.10</code> é um IP privado que só existe dentro de cada rede local. Quando os pacotes saem para a internet, o roteador de cada casa troca esse endereço pelo IP público da operadora (NAT). Os dois endereços nunca se encontram diretamente.</p>
@@ -113,7 +113,7 @@
     <h2>O sintoma clássico de gateway errado</h2>
     <p>Quando você pega um computador que consegue imprimir na impressora da sala e abrir pastas do servidor local, mas não abre nenhum site e não responde ao <code>ping 8.8.8.8</code>, olhe direto para o campo <strong>Gateway Padrão</strong> no <code>ipconfig</code>.</p>
     <p>Se o gateway estiver em branco ou digitado errado (muito comum quando alguém coloca IP fixo na mão e esquece de preencher o gateway), o computador continua enxergando todo mundo que está dentro do mesmo curral, mas fica preso lá dentro sem saber onde fica a porteira para sair.</p>
-    <h2>Dúvidas comuns</h2>
+    <h2>Perguntas rápidas</h2>
     <details>
     <summary>O computador pegou IP 169.254.12.40. Colocar um IP fixo na mão resolve o problema?</summary>
     <p>Às vezes parece que resolve temporariamente, mas na maioria das vezes só esconde o defeito real. O <code>169.254.x.x</code> indica que o PC não conseguiu alcançar o servidor DHCP. Antes de sair fixando IP, vale checar o cabo, a luz da porta no switch, se o pool do DHCP lotou ou se o serviço de DHCP travou.</p>
@@ -155,7 +155,7 @@
     <figure data-cmd="pingNome"></figure>
     <figure data-cmd="nslookup"></figure>
     <p>Para confirmar, rode <code>nslookup google.com</code> para ver qual servidor DNS está sendo consultado e se ele devolve um IP. Se o cache do Windows estiver preso com uma resposta antiga, <code>ipconfig /flushdns</code> limpa a agenda local na hora. Você pode praticar essa sequência completa na aula de <a href="#infra-4">testes de rede no prompt</a> e na aula de <a href="#cmd-1">comandos do Windows</a>.</p>
-    <h2>Dúvidas comuns</h2>
+    <h2>Perguntas rápidas</h2>
     <details>
     <summary>Por que o ping para 8.8.8.8 funciona, mas nenhum site abre no navegador?</summary>
     <p>Isso aponta direto para falha de DNS. A conexão até a internet está funcionando (o IP responde), mas o computador não está conseguindo traduzir nomes como <code>google.com</code> em endereços IP. Teste com <code>nslookup</code>, confira os endereços de DNS na placa de rede e limpe o cache com <code>ipconfig /flushdns</code>.</p>
@@ -292,7 +292,7 @@
       <p>Uma pegadinha clássica: o navegador abre sites normalmente, mas um programa recém-instalado (ou o <code>apt</code> no Linux, ou um atualizador) diz que está sem conexão. Em empresas com proxy configurado, quase sempre basta informar o endereço e a porta do proxy nas configurações daquele programa.</p>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Se a empresa já tem um firewall no rack, posso desligar o Firewall do Windows nos computadores?</summary>
         <p>Não é recomendado. O firewall do rack protege principalmente a entrada da internet e o cruzamento entre VLANs. Se um computador infectado entrar na mesma rede local, o Firewall do Windows nos outros PCs ajuda a frear o avanço lateral do ataque. Além disso, notebooks saem da empresa e se conectam em redes públicas onde o firewall do rack não está lá para proteger.</p>
@@ -321,7 +321,7 @@
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Por que o YouTube ou um site não abre no computador do escritório, mas abre no celular? Quase sempre é uma regra no firewall da empresa.</p>
       <ul class="ferramentas">
         <li><b>Segurança do Windows</b>: a tela de "Firewall e proteção de rede" de todo computador.</li>
@@ -430,7 +430,7 @@
       </table>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Na prática usamos o Modelo OSI ou o modelo TCP/IP?</summary>
         <p>A internet real roda sobre a pilha <strong>TCP/IP</strong> (que tem 4 camadas: Acesso à Rede, Internet, Transporte e Aplicação). Mesmo assim, todo mundo de TI continua usando os números do <strong>Modelo OSI</strong> para conversar porque ele detalha melhor as camadas de baixo: quando alguém fala "problema de camada 1" (cabo), "switch camada 2" (MAC/VLAN), "roteamento camada 3" (IP) ou "firewall camada 7" (aplicação), está usando o vocabulário do OSI.</p>

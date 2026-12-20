@@ -39,31 +39,64 @@ const ESQUEMA = {
   },
 };
 
+function renderBadgeNivel(nivel) {
+  const estilos = {
+    Base: 'background:#e3f5e8;color:#1f6b36;border:1px solid #3f9b5a;',
+    'Intermediário': 'background:#fff4d1;color:#8a5a00;border:1px solid #d99b00;',
+    'Produção': 'background:#efedfb;color:#4743b3;border:1px solid #5753c9;',
+  };
+  const st = estilos[nivel] || estilos.Base;
+  return `<span class="sim-nivel-tag" style="display:inline-block;font:700 10.5px var(--mono,monospace);text-transform:uppercase;letter-spacing:0.04em;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:middle;${st}">${esc(nivel)}</span>`;
+}
+
 const MISSOES = [
   {
     id: 'ativos',
+    nivel: 'Base',
     texto: 'O comercial pediu uma lista só com os clientes ativos (ativo = 1)',
-    dica: 'Consulte a tabela clientes aplicando um filtro na coluna ativo.',
+    dica: 'Consulte a tabela clientes aplicando um filtro WHERE na coluna ativo.',
   },
   {
     id: 'valor',
-    texto: 'Mostre os pedidos acima de R$ 300, do maior valor para o menor',
-    dica: 'Filtre a tabela pedidos com > 300 e ordene a coluna valor em ordem decrescente.',
-  },
-  {
-    id: 'join',
-    texto: 'Traga o nome de cada cliente junto com o valor e o status dos pedidos dele',
-    dica: 'Junte as tabelas clientes e pedidos ligando clientes.id com pedidos.cliente_id.',
+    nivel: 'Base',
+    texto: 'Mostre os pedidos acima de R$ 300, ordenados do maior valor para o menor',
+    dica: 'Filtre a tabela pedidos com valor maior que 300 e ordene a coluna valor em ordem decrescente.',
   },
   {
     id: 'groupby',
+    nivel: 'Base',
     texto: 'Conte quantos pedidos existem em cada status (pago, pendente, cancelado)',
-    dica: 'Use COUNT(*) agrupando os registros pela coluna status.',
+    dica: 'Use a função de contagem agrupando os registros da tabela pedidos pela coluna status.',
+  },
+  {
+    id: 'join',
+    nivel: 'Intermediário',
+    texto: 'Cruze clientes com pedidos trazendo nome, valor e status dos pedidos',
+    dica: 'Faça uma junção interna (INNER JOIN) ligando a chave primária de clientes com a chave estrangeira em pedidos.',
+  },
+  {
+    id: 'sem_pedido',
+    nivel: 'Intermediário',
+    texto: 'Descubra qual cliente cadastrado nunca fez nenhum pedido na loja',
+    dica: 'Use LEFT JOIN partindo de clientes para pedidos e filtre onde o identificador do pedido for nulo (IS NULL).',
+  },
+  {
+    id: 'faturamento',
+    nivel: 'Intermediário',
+    texto: 'Some o faturamento total por status ordenando do maior faturamento para o menor',
+    dica: 'Combine a função de soma sobre a coluna valor com agrupamento por status e ordenação decrescente pelo total.',
   },
   {
     id: 'update',
-    texto: "O pedido 3 foi pago agora. Atualize o status dele para 'pago' sem afetar os outros",
-    dica: 'Use UPDATE na tabela pedidos definindo status e filtrando exatamente o id = 3.',
+    nivel: 'Produção',
+    texto: "O pedido 3 foi pago agora. Atualize com segurança o status dele para 'pago' sem afetar os outros",
+    dica: 'Use UPDATE na tabela pedidos definindo status e filtrando exatamente o id desejado com WHERE.',
+  },
+  {
+    id: 'insert',
+    nivel: 'Produção',
+    texto: 'Cadastre um novo cliente na tabela clientes e confira o registro na tabela ao vivo',
+    dica: 'Use INSERT INTO informando a tabela clientes, as colunas desejadas e os valores entre parênteses.',
   },
 ];
 
@@ -555,7 +588,25 @@ function parseSelect(leitor) {
     leitor.expectKw('BY');
     orderBy = [];
     do {
-      const ref = parseColRef(leitor);
+      const tOrd = leitor.peek();
+      let ref;
+      if (tOrd && tOrd.tipo === 'IDENT' && AGG_FUNCS.has(tOrd.upper) && leitor.isPunct('(', 1)) {
+        const fn = tOrd.upper;
+        leitor.next();
+        leitor.expectPunct('(');
+        let arg;
+        if (leitor.isPunct('*')) {
+          leitor.next();
+          arg = { tipo: 'STAR', tabela: null };
+        } else {
+          arg = parseColRef(leitor);
+        }
+        leitor.expectPunct(')');
+        const padrao = arg.tipo === 'STAR' ? `${fn}(*)` : `${fn}(${arg.rotuloOriginal})`;
+        ref = { tipo: 'AGG', fn, arg, padrao, rotuloOriginal: padrao };
+      } else {
+        ref = parseColRef(leitor);
+      }
       let dir = 'ASC';
       if (leitor.isKw('ASC')) {
         leitor.next();
@@ -986,6 +1037,9 @@ function executarSelect(banco, ast) {
         }
         valores.push(val);
         mapaBusca[p.rotulo.toLowerCase()] = val;
+        if (p.spec.tipo === 'AGG' && p.spec.padrao) {
+          mapaBusca[p.spec.padrao.toLowerCase()] = val;
+        }
         if (p.spec.coluna) mapaBusca[p.spec.coluna] = val;
         if (p.spec.alias) mapaBusca[p.spec.alias.toLowerCase()] = val;
       }
@@ -1008,9 +1062,12 @@ function executarSelect(banco, ast) {
   if (ast.orderBy && ast.orderBy.length) {
     registros.sort((a, b) => {
       for (const ord of ast.orderBy) {
-        const chave = ord.ref.tabela
-          ? `${ord.ref.tabela}.${ord.ref.coluna}`
-          : ord.ref.coluna;
+        const chave =
+          ord.ref.tipo === 'AGG'
+            ? ord.ref.padrao.toLowerCase()
+            : ord.ref.tabela
+              ? `${ord.ref.tabela}.${ord.ref.coluna}`
+              : ord.ref.coluna;
         let va;
         let vb;
         if (Object.prototype.hasOwnProperty.call(a.mapaBusca, chave)) {
@@ -1167,11 +1224,20 @@ function exprUsaColuna(expr, nomeCol) {
   return false;
 }
 
+function exprTemIsNull(expr) {
+  if (!expr) return false;
+  if (expr.tipo === 'IS_NULL' && !expr.negated) return true;
+  if (expr.left && exprTemIsNull(expr.left)) return true;
+  if (expr.right && exprTemIsNull(expr.right)) return true;
+  if (expr.expr && exprTemIsNull(expr.expr)) return true;
+  return false;
+}
+
 function verificarMissoes(estado, res) {
   const { ast } = res;
   if (!ast) return;
 
-  // Missao 1: SELECT clientes ativos
+  // Missao 1 (Base): SELECT clientes ativos
   if (
     ast.tipo === 'SELECT' &&
     ast.from.tabela === 'clientes' &&
@@ -1183,7 +1249,7 @@ function verificarMissoes(estado, res) {
     estado.missoes.ativos = true;
   }
 
-  // Missao 2: pedidos valor > 300 ORDER BY valor DESC
+  // Missao 2 (Base): pedidos valor > 300 ORDER BY valor DESC
   if (
     ast.tipo === 'SELECT' &&
     ast.from.tabela === 'pedidos' &&
@@ -1195,16 +1261,7 @@ function verificarMissoes(estado, res) {
     estado.missoes.valor = true;
   }
 
-  // Missao 3: INNER JOIN entre clientes e pedidos
-  if (ast.tipo === 'SELECT' && ast.joins.length > 0) {
-    const tabelasEnvolvidas = new Set([ast.from.tabela, ...ast.joins.map((j) => j.tabela)]);
-    const temInner = ast.joins.some((j) => j.tipo === 'INNER');
-    if (temInner && tabelasEnvolvidas.has('clientes') && tabelasEnvolvidas.has('pedidos')) {
-      estado.missoes.join = true;
-    }
-  }
-
-  // Missao 4: Contar pedidos por status com GROUP BY
+  // Missao 3 (Base): Contar pedidos por status com GROUP BY
   if (
     ast.tipo === 'SELECT' &&
     ast.from.tabela === 'pedidos' &&
@@ -1215,7 +1272,41 @@ function verificarMissoes(estado, res) {
     estado.missoes.groupby = true;
   }
 
-  // Missao 5: UPDATE seguro do pedido 3 para 'pago' com WHERE
+  // Missao 4 (Intermediario): INNER JOIN entre clientes e pedidos
+  if (ast.tipo === 'SELECT' && ast.joins.length > 0) {
+    const tabelasEnvolvidas = new Set([ast.from.tabela, ...ast.joins.map((j) => j.tabela)]);
+    const temInner = ast.joins.some((j) => j.tipo === 'INNER');
+    if (temInner && tabelasEnvolvidas.has('clientes') && tabelasEnvolvidas.has('pedidos')) {
+      estado.missoes.join = true;
+    }
+  }
+
+  // Missao 5 (Intermediario): Cliente sem pedido via LEFT JOIN + IS NULL
+  if (
+    ast.tipo === 'SELECT' &&
+    ast.from.tabela === 'clientes' &&
+    ast.joins.some((j) => j.tipo === 'LEFT' && j.tabela === 'pedidos') &&
+    ast.where &&
+    exprTemIsNull(ast.where) &&
+    res.linhas.length > 0
+  ) {
+    estado.missoes.sem_pedido = true;
+  }
+
+  // Missao 6 (Intermediario): Faturamento total por status ordenado DESC
+  if (
+    ast.tipo === 'SELECT' &&
+    ast.from.tabela === 'pedidos' &&
+    ast.groupBy &&
+    ast.groupBy.some((g) => g.coluna === 'status') &&
+    ast.colunas.some((c) => c.tipo === 'AGG' && c.fn === 'SUM' && c.arg && c.arg.coluna === 'valor') &&
+    ast.orderBy &&
+    ast.orderBy.some((o) => o.dir === 'DESC')
+  ) {
+    estado.missoes.faturamento = true;
+  }
+
+  // Missao 7 (Producao): UPDATE seguro do pedido 3 para 'pago' com WHERE
   if (
     ast.tipo === 'UPDATE' &&
     ast.tabela === 'pedidos' &&
@@ -1226,6 +1317,15 @@ function verificarMissoes(estado, res) {
     if (pedido3 && pedido3.status === 'pago') {
       estado.missoes.update = true;
     }
+  }
+
+  // Missao 8 (Producao): INSERT INTO clientes
+  if (
+    ast.tipo === 'INSERT' &&
+    ast.tabela === 'clientes' &&
+    res.afetadas >= 1
+  ) {
+    estado.missoes.insert = true;
   }
 }
 
@@ -1256,9 +1356,12 @@ function montarInstancia(container) {
     missoes: {
       ativos: false,
       valor: false,
-      join: false,
       groupby: false,
+      join: false,
+      sem_pedido: false,
+      faturamento: false,
       update: false,
+      insert: false,
     },
   };
 
@@ -1289,7 +1392,7 @@ function montarInstancia(container) {
       <div class="sql-sim-missoes">
         <div class="sql-sim-missoes-cab">
           <span class="sql-sim-sub">Missões práticas (escreva o SQL no editor abaixo)</span>
-          <span class="sql-sim-progresso" data-sql-progresso>0/5 concluídas</span>
+          <span class="sql-sim-progresso" data-sql-progresso>0/8 concluídas</span>
         </div>
         <ul class="sql-sim-lista" data-sql-lista-missoes></ul>
       </div>
@@ -1313,8 +1416,8 @@ function montarInstancia(container) {
             rows="3"
             spellcheck="false"
             aria-label="Editor de consultas SQL"
-            placeholder="Escreva uma consulta SQL, por exemplo: SELECT * FROM clientes WHERE ativo = 1;"
-          >${esc(MISSOES[0].query)}</textarea>
+            placeholder="Escreva sua consulta SQL aqui (ex: SELECT * FROM clientes;)"
+          ></textarea>
         </div>
 
         <div class="sql-sim-controles">
@@ -1424,7 +1527,7 @@ function montarInstancia(container) {
 
   function renderMissoes() {
     const concluidas = Object.values(estado.missoes).filter(Boolean).length;
-    elProgresso.textContent = `${concluidas}/${MISSOES.length} concluidas`;
+    elProgresso.textContent = `${concluidas}/${MISSOES.length} concluídas`;
     elProgresso.classList.toggle('completo', concluidas === MISSOES.length);
 
     elListaMissoes.innerHTML = MISSOES.map((m, idx) => {
@@ -1434,7 +1537,7 @@ function montarInstancia(container) {
           <div class="sql-sim-missao${feita ? ' feita' : ''}">
             <span class="sql-sim-missao-check" aria-hidden="true">${feita ? '&#10003;' : idx + 1}</span>
             <div class="sim-missao-corpo">
-              <span class="sql-sim-missao-txt">${esc(m.texto)}</span>
+              <span class="sql-sim-missao-txt">${renderBadgeNivel(m.nivel)}${esc(m.texto)}</span>
               ${feita ? '' : `<details class="sim-dica-box"><summary>Ver dica</summary><p>${esc(m.dica)}</p></details>`}
             </div>
           </div>

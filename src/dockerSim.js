@@ -43,31 +43,64 @@ const DOCKER_COMPOSE_YML = [
   '    driver: bridge',
 ].join('\n');
 
+function renderBadgeNivel(nivel) {
+  const estilos = {
+    Base: 'background:#e3f5e8;color:#1f6b36;border:1px solid #3f9b5a;',
+    'Intermediário': 'background:#fff4d1;color:#8a5a00;border:1px solid #d99b00;',
+    'Produção': 'background:#efedfb;color:#4743b3;border:1px solid #5753c9;',
+  };
+  const st = estilos[nivel] || estilos.Base;
+  return `<span class="sim-nivel-tag" style="display:inline-block;font:700 10.5px var(--mono,monospace);text-transform:uppercase;letter-spacing:0.04em;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:middle;${st}">${esc(nivel)}</span>`;
+}
+
 const MISSOES = [
   {
     id: 'ps',
+    nivel: 'Base',
     texto: 'Descubra quais contêineres existem no servidor, inclusive os que já pararam',
-    dica: 'O comando docker ps sozinho só mostra os ativos; adicione a flag que inclui os parados.',
+    dica: 'O comando de listagem de contêineres sem flags só mostra os ativos; adicione a flag que inclui os parados.',
   },
   {
     id: 'run',
+    nivel: 'Base',
     texto: 'Suba a imagem nginx:alpine em segundo plano, com nome site, respondendo na porta 8080 do host (porta 80 interna)',
-    dica: 'Combine docker run com -d (segundo plano), -p 8080:80 e --name site.',
+    dica: 'Use o comando de criação e execução com as flags de segundo plano (-d), publicação de porta (-p) e nome (--name).',
   },
   {
     id: 'logs',
+    nivel: 'Base',
     texto: 'Confira a saída de inicialização do contêiner site para validar se subiu sem erro',
-    dica: 'Use o subcomando que lê o stdout de um contêiner pelo nome.',
+    dica: 'Use o subcomando que lê o stdout de um contêiner passando o nome dele.',
   },
   {
     id: 'compose',
-    texto: 'Suba toda a pilha definida no docker-compose.yml (API + PostgreSQL) em segundo plano',
-    dica: 'Rode o comando do Docker Compose para levantar os serviços com a flag -d.',
+    nivel: 'Intermediário',
+    texto: 'Suba a pilha completa do docker-compose.yml (API + PostgreSQL com volume) em segundo plano',
+    dica: 'Rode o comando do Docker Compose para levantar todos os serviços definidos no arquivo com a flag -d.',
+  },
+  {
+    id: 'exec',
+    nivel: 'Intermediário',
+    texto: 'Execute um comando de inspeção dentro de um contêiner em execução (como hostname, whoami, env ou ls)',
+    dica: 'Use o subcomando que abre/executa um processo dentro de um contêiner já ativo, informando o nome e o comando interno.',
   },
   {
     id: 'stop',
-    texto: 'Encerre o contêiner site de forma limpa sem apagá-lo',
-    dica: 'Use o subcomando que envia o sinal de parada para um contêiner específico.',
+    nivel: 'Produção',
+    texto: 'Pare o contêiner site com segurança sem apagá-lo',
+    dica: 'Use o subcomando que envia o sinal de parada limpa para o contêiner site.',
+  },
+  {
+    id: 'rm',
+    nivel: 'Produção',
+    texto: 'Limpe o contêiner antigo parado web-nginx para liberar o ambiente',
+    dica: 'Use o subcomando de remoção de contêineres apontando para o contêiner parado web-nginx.',
+  },
+  {
+    id: 'compose_down',
+    nivel: 'Produção',
+    texto: 'Derrube a pilha do Compose preservando os volumes de dados do PostgreSQL',
+    dica: 'Use o subcomando do Docker Compose que remove os contêineres e a rede da pilha sem passar a flag de apagar volumes.',
   },
 ];
 
@@ -130,7 +163,10 @@ function criarEstadoInicial() {
       run: false,
       logs: false,
       compose: false,
+      exec: false,
       stop: false,
+      rm: false,
+      compose_down: false,
     },
   };
 }
@@ -510,11 +546,16 @@ function executarDockerCompose(estado, args) {
     if (removerVolumes && estado.volumes.has('pgdata')) {
       estado.volumes.delete('pgdata');
       linhas.push({ tipo: 'aviso', txt: ' ✔ Volume "pgdata"       Removed' });
-    } else if (estado.volumes.has('pgdata')) {
-      linhas.push({
-        tipo: 'info',
-        txt: 'Volume "pgdata" preservado (os dados do PostgreSQL continuam salvos).',
-      });
+    } else {
+      if (estado.volumes.has('pgdata')) {
+        linhas.push({
+          tipo: 'info',
+          txt: 'Volume "pgdata" preservado (os dados do PostgreSQL continuam salvos).',
+        });
+      }
+      if (!removerVolumes) {
+        estado.missoes.compose_down = true;
+      }
     }
 
     return { linhas };
@@ -570,6 +611,8 @@ function executarDockerExec(estado, args) {
       ],
     };
   }
+
+  estado.missoes.exec = true;
 
   const cmdTexto = cmdInterno.join(' ');
   const primeiro = cmdInterno[0];
@@ -804,7 +847,9 @@ function executarComando(estado, entradaBruta) {
     c.status = 'exited';
     c.tempo = 'Exited (0) Just now';
     c.logs.push(`2026-04-12T12:10:00Z [${c.nome}] SIGTERM recebido, encerrado com seguranca`);
-    estado.missoes.stop = true;
+    if (c.nome === 'site') {
+      estado.missoes.stop = true;
+    }
     return {
       linhas: [{ tipo: 'ok', txt: c.nome }],
     };
@@ -862,6 +907,9 @@ function executarComando(estado, entradaBruta) {
       };
     }
     estado.conteineres = estado.conteineres.filter((x) => x.id !== c.id);
+    if (c.nome === 'web-nginx') {
+      estado.missoes.rm = true;
+    }
     return {
       linhas: [{ tipo: 'ok', txt: c.nome }],
     };
@@ -956,7 +1004,7 @@ function montarInstancia(container) {
       <div class="docker-sim-missoes">
         <div class="docker-sim-missoes-cab">
           <span class="docker-sim-sub">Missões práticas (digite os comandos no terminal abaixo)</span>
-          <span class="docker-sim-progresso" data-dk-progresso>0/5 concluídas</span>
+          <span class="docker-sim-progresso" data-dk-progresso>0/8 concluídas</span>
         </div>
         <ul class="docker-sim-lista" data-dk-lista></ul>
       </div>
@@ -975,7 +1023,7 @@ function montarInstancia(container) {
             class="docker-sim-input"
             type="text"
             data-dk-input
-            placeholder="Digite um comando docker (ex: docker ps -a) e aperte Enter"
+            placeholder="Digite um comando docker (ou help) e aperte Enter"
             aria-label="Comando Docker"
             spellcheck="false"
             autocapitalize="off"
@@ -1021,7 +1069,7 @@ function montarInstancia(container) {
       },
       {
         tipo: 'info',
-        txt: 'Complete as 5 missoes acima ou teste comandos livremente (digite "help" para ver todos).',
+        txt: 'Complete as 8 missões acima ou teste comandos livremente (digite "help" para ver todos).',
       },
     ]);
   }
@@ -1046,7 +1094,7 @@ function montarInstancia(container) {
           <div class="docker-sim-missao${ok ? ' feita' : ''}">
             <span class="docker-sim-missao-check" aria-hidden="true">${ok ? '✓' : idx + 1}</span>
             <div class="sim-missao-corpo">
-              <span class="docker-sim-missao-txt">${esc(m.texto)}</span>
+              <span class="docker-sim-missao-txt">${renderBadgeNivel(m.nivel)}${esc(m.texto)}</span>
               ${ok ? '' : `<details class="sim-dica-box"><summary>Ver dica</summary><p>${esc(m.dica)}</p></details>`}
             </div>
           </div>

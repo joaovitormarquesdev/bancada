@@ -65,7 +65,7 @@
       <p>Na dúvida em projetos de empresa, o banco relacional (como PostgreSQL ou MySQL) costuma ser a base principal, e o Redis entra ao lado como turbo de cache para não sobrecarregar o banco principal com consultas repetidas.</p>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Por que o banco não deixa apagar um cliente que já tem pedidos cadastrados?</summary>
         <p>Por causa da integridade da <strong>Chave Estrangeira (FK)</strong>. Se o banco deixasse apagar o cliente <code>id = 10</code>, todos os pedidos com <code>cliente_id = 10</code> ficariam órfãos sem dono, quebrando notas fiscais e relatórios. Por isso, em sistemas reais quase nunca se apaga cadastro antigo: marca-se <code>ativo = 0</code> (exclusão lógica).</p>
@@ -82,7 +82,7 @@
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Antes de sair escrevendo consulta num banco novo, abra o diagrama de tabelas (ou rode um comando para listar colunas) e procure onde estão as chaves <code>id</code> e <code>*_id</code>: elas são o mapa completo de como o sistema se conecta.</p>
       <ul class="ferramentas">
         <li><b>PostgreSQL / MySQL / SQL Server</b>: base principal para dados financeiros, cadastros e regras rígidas.</li>
@@ -159,7 +159,7 @@ ORDER BY total_reais DESC;</code></pre>
       </dl>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Por que tanta gente pede para evitar SELECT * em sistemas de produção?</summary>
         <p>Porque <code>SELECT *</code> traz todas as colunas da tabela, inclusive campos gigantes de texto, observações ou arquivos que você nem vai usar. Isso gasta rede, memória e impede o banco de aproveitar alguns índices. Para testar com <code>LIMIT 10</code> tudo bem, mas em relatórios e código de sistema, liste só as colunas necessárias.</p>
@@ -176,7 +176,7 @@ ORDER BY total_reais DESC;</code></pre>
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Ao investigar um incidente num banco grande, comece sempre pequeno: filtre por data ou ID, liste poucas colunas e termine com <code>LIMIT 20</code> para inspecionar o formato real dos dados antes de rodar qualquer agregação pesada.</p>
       <ul class="ferramentas">
         <li><b>IS NULL / IS NOT NULL</b>: único jeito certo de filtrar campos vazios no SQL.</li>
@@ -225,6 +225,7 @@ LEFT JOIN pedidos AS p ON p.cliente_id = c.id;</code></pre>
 FROM clientes AS c
 LEFT JOIN pedidos AS p ON p.cliente_id = c.id
 WHERE p.id IS NULL;</code></pre>
+      <figure data-il="sqlJoinComparacao"></figure>
       <table class="tabela">
         <thead>
           <tr>
@@ -252,7 +253,7 @@ WHERE p.id IS NULL;</code></pre>
       <p>Hábito que evita erro bobo: antes de mandar o número final para alguém, rode um <code>SELECT COUNT(*)</code> na tabela principal e compare com a quantidade de linhas após o <code>JOIN</code>. Se multiplicou sem explicação, revise a cláusula <code>ON</code>.</p>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Escrever apenas JOIN sem nada na frente é a mesma coisa que INNER JOIN?</summary>
         <p>Sim. No SQL padrão, <code>JOIN</code> sozinho sempre significa <code>INNER JOIN</code>. Mesmo assim, escrever <code>INNER JOIN</code> ou <code>LEFT JOIN</code> deixa sua intenção explícita para quem for ler o código depois.</p>
@@ -269,7 +270,7 @@ WHERE p.id IS NULL;</code></pre>
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Quando alguém reclamar que "o relatório sumiu com clientes novos" ou "o faturamento dobrou do nada", olhe direto para o <code>JOIN</code>: sumiu gente costuma ser <code>INNER JOIN</code> onde deveria ser <code>LEFT JOIN</code>; dobrou valor costuma ser chave repetida multiplicando linhas.</p>
       <ul class="ferramentas">
         <li><b>LEFT JOIN + WHERE b.id IS NULL</b>: receita rápida para achar registros sem correspondência.</li>
@@ -346,7 +347,7 @@ COMMIT;
       <p>E a regra mais ignorada nas empresas: <strong>teste a restauração periodicamente</strong> num banco de homologação. Backup que nunca foi restaurado é só um arquivo ocupando espaço até o dia em que você descobre que ele estava vazio ou corrompido.</p>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Se índice deixa a consulta rápida, por que não criar índice em todas as colunas?</summary>
         <p>Porque todo índice precisa ser atualizado cada vez que alguém faz <code>INSERT</code>, <code>UPDATE</code> ou <code>DELETE</code> na tabela, além de ocupar espaço em disco e memória. Crie índices apenas nas colunas realmente usadas em filtros frequentes (<code>WHERE</code>), ordenações e chaves de <code>JOIN</code>.</p>
@@ -363,7 +364,7 @@ COMMIT;
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na vida real</strong>
+    <aside class="vida-real"><strong>Na prática</strong>
       <p>Quase todo grande incidente de banco de dados em empresas cai em um de três casos: <code>UPDATE/DELETE</code> sem <code>WHERE</code>, consulta lenta sem índice derrubando a CPU, ou descoberta tardia de que o backup nunca foi testado.</p>
       <ul class="ferramentas">
         <li><b>SELECT antes do UPDATE/DELETE</b>: valida o filtro antes de mexer nos dados reais.</li>
@@ -380,7 +381,7 @@ COMMIT;
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Juntando tudo: laboratório SQL na prática</h1>
+    <h1>Laboratório prático: laboratório SQL na prática</h1>
     <p class="lead">Escreva consultas reais no SQL Sandbox usando as 3 tabelas ao vivo e resolva cada missão sem cola.</p>
   </div>
 

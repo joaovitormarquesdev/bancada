@@ -4906,6 +4906,48 @@ export const FIG = {
       });
       return svg(860, 320, o);
     } },
+  linuxArvorePastasMapa: { legenda: 'No Linux não existem letras C:\\ ou D:\\: tudo nasce de uma única raiz (/). Cada pasta tem um papel fixo, o que permite achar configurações (/etc), logs (/var/log) e discos (/mnt) em qualquer distribuição.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626', ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 328, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'A ÁRVORE DE PASTAS DO LINUX (/): ONDE FICA CADA COISA', 'b2', 'middle');
+
+      // Raiz / no topo centro
+      o += sombra(355, 40, 150, 34, 8);
+      o += `<rect x="355" y="40" width="150" height="34" rx="8" fill="${BORDA}"/>`;
+      o += t(430, 62, '/  (Raiz unica)', 'b2 claro', 'middle');
+
+      // Linha tronco descendo
+      o += l(430, 74, 430, 92, BORDA, 2);
+      o += l(88, 92, 772, 92, BORDA, 2);
+
+      // 4 colunas de pastas essenciais (2 linhas x 4 = 8 pastas)
+      const pastas = [
+        { x: 20, y: 104, cor: TEAL, bg: '#ecfdf5', p: '/home', eq: 'C:\\Users', desc: 'Arquivos pessoais (~)' },
+        { x: 228, y: 104, cor: IND, bg: '#eef2ff', p: '/etc', eq: 'Configuracoes', desc: 'Arquivos de config em texto' },
+        { x: 436, y: 104, cor: RED, bg: '#fef2f2', p: '/var/log', eq: 'Event Viewer', desc: 'Logs do sistema e servicos' },
+        { x: 644, y: 104, cor: AMB, bg: '#fffbeb', p: '/bin e /usr', eq: 'Arquivos de Prog.', desc: 'Comandos (ls, grep) e apps' },
+        { x: 20, y: 202, cor: ROX2, bg: '#f5f3ff', p: '/dev', eq: 'Gerenc. Dispos.', desc: 'Discos (/dev/sda, nvme0)' },
+        { x: 228, y: 202, cor: TEAL, bg: '#ecfdf5', p: '/mnt e /media', eq: 'D:\\ E:\\ (USB)', desc: 'Onde pendrives e HDs montam' },
+        { x: 436, y: 202, cor: AMB, bg: '#fffbeb', p: '/tmp', eq: '%TEMP%', desc: 'Temporarios (limpa no boot)' },
+        { x: 644, y: 202, cor: IND, bg: '#eef2ff', p: '/root', eq: 'Pasta do Admin', desc: 'Home exclusivo do root' }
+      ];
+      pastas.forEach((ps, i) => {
+        if (i < 4) o += l(ps.x + 98, 92, ps.x + 98, 104, BORDA, 1.8);
+        else o += l(ps.x + 98, 190, ps.x + 98, 202, '#94a3b8', 1.4, '3 3');
+        o += sombra(ps.x, ps.y, 196, 84, 7);
+        o += `<rect x="${ps.x}" y="${ps.y}" width="196" height="84" rx="7" fill="${ps.bg}" stroke="${ps.cor}" stroke-width="1.6"/>`;
+        o += `<rect x="${ps.x}" y="${ps.y}" width="196" height="24" rx="7" fill="${ps.cor}"/>`;
+        o += `<rect x="${ps.x + 1}" y="${ps.y + 14}" width="194" height="10" fill="${ps.cor}"/>`;
+        o += t(ps.x + 98, ps.y + 16, ps.p, 'b2 claro', 'middle');
+        o += t(ps.x + 98, ps.y + 46, ps.desc, 'mini', 'middle');
+        o += `<rect x="${ps.x + 14}" y="${ps.y + 56}" width="168" height="20" rx="4" fill="#ffffff" stroke="${ps.cor}" stroke-width="1"/>`;
+        o += t(ps.x + 98, ps.y + 70, `No Windows: ${ps.eq}`, 'mini', 'middle');
+      });
+
+      o += t(430, 314, 'Caminho absoluto comeca com / (ex: /etc/hosts). Caminho relativo parte de onde voce esta (. atual, .. acima, ~ sua home).', 'mini', 'middle');
+      return svg(860, 340, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

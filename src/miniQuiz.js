@@ -1947,6 +1947,21 @@ const QUIZZES = {
       explicacao: 'Concatenar texto do usuário diretamente na string SQL abre brecha direta para SQL Injection. Use sempre Prepared Statements ($1 / ?).',
     },
   ],
+  'linux-pastas': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Clique na afirmação INCORRETA sobre a árvore de pastas do Linux:',
+      tela: 'painel',
+      tituloTela: 'Mapa de Diretórios do Linux (/)',
+      linhas: [
+        { rotulo: '/etc', texto: 'Guarda arquivos de configuração do sistema e dos serviços em texto puro' },
+        { rotulo: '/var/log', texto: 'Onde ficam os logs do sistema e dos serviços para investigar erros' },
+        { rotulo: 'Discos externos', texto: 'Pendrives e segundos SSDs ganham letras D:\\ e E:\\ automaticamente no Linux', correto: true },
+        { rotulo: 'Arquivos ocultos', texto: 'Nomes começando com ponto (como .bashrc e .env) só aparecem com ls -a' },
+      ],
+      explicacao: 'No Linux não existem letras de unidade (C:, D:). Discos e pendrives são montados dentro da árvore única em pastas como /media ou /mnt.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

@@ -137,9 +137,10 @@ const MODULOS = {
     ['cmd-powershell', 'PowerShell essencial no dia a dia', 'Verbo-Substantivo, Get-Process, Get-Service, Test-NetConnection e pipes com objetos no Windows moderno.'],
   ],
   'lista-linux-base': [
-    ['linux-escolher', 'Qual Linux escolher para começar e migrar', 'Distros, interfaces gráficas, assistente interativo para seu PC e como testar no pendrive sem apagar o Windows.'],
-    ['linux-funciona', 'Como o Linux funciona', 'Kernel, shell e distribuição, e a regra de ouro: no Linux tudo é arquivo.'],
-    ['linux-1', 'Primeiros passos no Linux', 'Pastas do sistema, comandos de arquivos, permissões, sudo, apt e rede no terminal do Linux Mint.'],
+    ['linux-funciona', 'Como o Linux funciona (Kernel, Shell e "tudo é arquivo")', 'Entenda o motor do sistema, o papel do shell e por que tudo no Linux aparece como arquivo.'],
+    ['linux-pastas', 'A árvore de pastas do Linux (/): por que não existe C:\\', 'Onde ficam seus arquivos (~), configurações (/etc), logs (/var/log), discos (/dev e /mnt) e caminho absoluto vs relativo.'],
+    ['linux-1', 'Primeiros passos no terminal Linux', 'Comandos essenciais de navegação, criação e leitura de arquivos, sudo, apt e testes de rede no bash.'],
+    ['linux-escolher', 'Distros e interfaces gráficas: o que são e qual escolher', 'Diferença entre motor e interface (Cinnamon, XFCE, GNOME, KDE), assistente interativo e as 6 distros confiáveis.'],
   ],
   'lista-linux': [
     ['linux-pipes-permissoes', 'Pipes (|), grep, find e permissões (chmod/chown)', 'Conectar comandos em cadeia, filtrar logs gigantes com grep e entender rwx / 755 / 644 sem chute.'],

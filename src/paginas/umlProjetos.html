@@ -40,6 +40,81 @@
         </tbody>
       </table>
       <p>Um erro muito comum é anotar apenas os RFs (telas e cadastros) e esquecer os RNFs. Aí o sistema fica pronto, bonito, faz tudo o que o cliente pediu, mas trava quando 30 vendedores entram ao mesmo tempo na sexta-feira à tarde.</p>
+
+      <h2>Estudo de caso completo: Pizzaria Delivery "Forno Quente"</h2>
+      <p>Para ver como isso funciona fora da teoria, imagine que o dono de uma pizzaria te contratou para criar o sistema de pedidos online. Veja como fica o levantamento bem-feito antes de abrir o editor de código:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Categoria</th>
+            <th>Descrição prática</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>RF01</strong></td>
+            <td>Funcional</td>
+            <td>O cliente deve poder montar uma pizza inteira ou meio a meio escolhendo até 2 sabores do cardápio.</td>
+          </tr>
+          <tr>
+            <td><strong>RF02</strong></td>
+            <td>Funcional</td>
+            <td>O sistema deve calcular automaticamente a taxa de entrega com base no bairro informado.</td>
+          </tr>
+          <tr>
+            <td><strong>RF03</strong></td>
+            <td>Funcional</td>
+            <td>O cliente deve acompanhar o status do pedido em tempo real (Recebido, Em preparo, Saiu para entrega, Entregue).</td>
+          </tr>
+          <tr>
+            <td><strong>RF04</strong></td>
+            <td>Funcional</td>
+            <td>A cozinha deve visualizar uma fila de pedidos pagos em ordem de chegada para imprimir a comanda.</td>
+          </tr>
+          <tr>
+            <td><strong>RNF01</strong></td>
+            <td>Não Funcional</td>
+            <td>A tela do cardápio e o fechamento do pedido devem responder em menos de 1,5 segundo mesmo na sexta-feira à noite com 200 pedidos por hora.</td>
+          </tr>
+          <tr>
+            <td><strong>RNF02</strong></td>
+            <td>Não Funcional</td>
+            <td>Senhas de clientes e funcionários devem ser salvas com hash seguro (Argon2 ou bcrypt) e todo o tráfego deve rodar em HTTPS.</td>
+          </tr>
+          <tr>
+            <td><strong>RNF03</strong></td>
+            <td>Não Funcional</td>
+            <td>O banco de dados deve fazer backup automático diário às 04h00 com retenção de 30 dias.</td>
+          </tr>
+          <tr>
+            <td><strong>RNF04</strong></td>
+            <td>Não Funcional</td>
+            <td>O site de pedidos deve funcionar bem em telas de celular (responsivo), pois 85% dos clientes pedem pelo smartphone.</td>
+          </tr>
+          <tr>
+            <td><strong>RN01</strong></td>
+            <td>Regra de Negócio</td>
+            <td>Na pizza meio a meio, o preço cobrado é sempre o do sabor mais caro (nunca a média dos dois).</td>
+          </tr>
+          <tr>
+            <td><strong>RN02</strong></td>
+            <td>Regra de Negócio</td>
+            <td>O valor mínimo para entrega delivery é de R$ 35,00 (sem contar a taxa de entrega).</td>
+          </tr>
+          <tr>
+            <td><strong>RN03</strong></td>
+            <td>Regra de Negócio</td>
+            <td>Pedidos que já entraram no status "Em preparo" (no forno) não podem mais ser cancelados pelo cliente no app.</td>
+          </tr>
+          <tr>
+            <td><strong>RN04</strong></td>
+            <td>Regra de Negócio</td>
+            <td>Cliente que completar 5 pedidos pagos no mesmo mês ganha entrega grátis automaticamente no 6º pedido.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Percebe como a tabela acaba com o "achei que fosse diferente"? Sem a <strong>RN01</strong> escrita, o dev podia programar a média dos dois sabores e a pizzaria tomaria prejuízo todo fim de semana até alguém notar.</p>
     </div></section>
 
     <section data-aba="Histórias de Usuário e MVP"><div class="txt">
@@ -53,12 +128,31 @@ Exemplo real:
 Como vendedor interno,
 quero filtrar pedidos por CPF ou número,
 para responder rápido quando o cliente liga cobrando a entrega.</code></pre>
-      <p>Uma história sozinha ainda deixa margem para dúvida. O que fecha a conta são os <strong>Critérios de Aceitação</strong>, escritos no formato testável <em>Dado / Quando / Então</em>:</p>
-      <ul>
-        <li><strong>Dado</strong> que existem 50 pedidos cadastrados no banco;</li>
-        <li><strong>Quando</strong> o vendedor digitar um CPF válido e clicar em Buscar;</li>
-        <li><strong>Então</strong> o sistema lista apenas os pedidos daquele cliente em menos de 1 segundo, ordenados do mais recente para o mais antigo.</li>
-      </ul>
+      <p>Uma história sozinha ainda deixa margem para dúvida. O que fecha a conta são os <strong>Critérios de Aceitação</strong>, escritos no formato testável <em>Dado / Quando / Então</em>. Veja duas histórias completas da <strong>Pizzaria Forno Quente</strong> que evitam retrabalho logo na largada:</p>
+
+      <pre><code>HISTÓRIA 1 (Pizza meio a meio com preço correto)
+Como cliente da pizzaria,
+quero escolher dois sabores na mesma pizza grande,
+para dividir o pedido com a família sem precisar comprar duas pizzas.
+
+Critérios de Aceitação:
+- Dado que o sabor Calabresa custa R$ 50 e o sabor Camarão custa R$ 72;
+- Quando o cliente montar uma pizza grande meio Calabresa e meio Camarão;
+- Então o carrinho deve cobrar R$ 72 (preço do sabor mais caro, conforme RN01)
+  e exibir claramente os dois sabores na comanda da cozinha.
+
+HISTÓRIA 2 (Bloqueio de cancelamento quando a pizza já foi ao forno)
+Como atendente da cozinha,
+quero impedir que o cliente cancele o pedido pelo app depois que começou a assar,
+para evitar desperdício de ingredientes e prejuízo no caixa.
+
+Critérios de Aceitação:
+- Dado que o pedido #412 está com status "Em preparo";
+- Quando o cliente abrir a tela de acompanhamento do pedido;
+- Então o botão "Cancelar pedido" deve ficar desabilitado com o aviso
+  "Pedido já está no forno. Fale com a pizzaria pelo WhatsApp."
+  e a API deve recusar qualquer tentativa de cancelamento retornando erro 409.</code></pre>
+      <p>Com esses dois blocos na mão, o programador sabe exatamente qual conta fazer, qual mensagem mostrar e qual erro a API precisa devolver, e quem testa o sistema já tem o roteiro pronto antes mesmo do código existir.</p>
 
       <h2>MVP: entregar valor cedo sem inflar escopo</h2>
       <p><strong>MVP (Produto Mínimo Viável)</strong> não é entregar algo quebrado ou malfeito. É cortar tudo o que é perfumaria na primeira versão para colocar o núcleo funcionando na mão do usuário o quanto antes. Se a empresa precisa controlar pedidos hoje, o MVP tem cadastro de cliente, pedido e pagamento. Relatório em PDF com gráfico 3D e tema escuro ficam para a versão 2.</p>
@@ -117,6 +211,35 @@ para responder rápido quando o cliente liga cobrando a entrega.</code></pre>
         <dd>Significa um comportamento extra que <strong>pode ou não acontecer</strong> dependendo de uma condição. Exemplo: <em>Aplicar Cupom</em> <code>&lt;&lt;extend&gt;&gt;</code> <em>Fazer Pedido</em>. Repare que a seta aqui aponta no sentido contrário: do opcional para o caso principal.</dd>
       </dl>
 
+      <h2>3 pares práticos para nunca mais confundir <code>&lt;&lt;include&gt;&gt;</code> e <code>&lt;&lt;extend&gt;&gt;</code></h2>
+      <p>A dúvida número 1 de quem está começando em UML é saber quando usar cada seta. Compare três cenários do dia a dia lado a lado:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Cenário real</th>
+            <th><code>&lt;&lt;include&gt;&gt;</code> (etapa obrigatória)</th>
+            <th><code>&lt;&lt;extend&gt;&gt;</code> (extra opcional / condicional)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Saque Bancário</strong></td>
+            <td><code>Sacar Dinheiro ---&gt; Autenticar Senha</code><br>Não existe saque sem validar senha ou biometria antes.</td>
+            <td><code>Imprimir Comprovante ---&gt; Sacar Dinheiro</code><br>Só acontece se o cliente clicar em "Sim, imprimir papel".</td>
+          </tr>
+          <tr>
+            <td><strong>2. Check-in de Voo</strong></td>
+            <td><code>Fazer Check-in ---&gt; Validar Reserva e Documento</code><br>Todo passageiro passa por essa checagem obrigatoriamente.</td>
+            <td><code>Despachar Bagagem Extra ---&gt; Fazer Check-in</code><br>Só dispara se o passageiro levar mala acima da franquia.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Compra Online</strong></td>
+            <td><code>Finalizar Compra ---&gt; Validar Estoque</code><br>Nunca fecha a compra sem conferir se o produto existe.</td>
+            <td><code>Aplicar Cupom ---&gt; Finalizar Compra</code><br>Só entra em ação se o cliente digitar um código promocional.</td>
+          </tr>
+        </tbody>
+      </table>
+
       <figure data-il="umlCasosUso"></figure>
     </div></section>
 
@@ -132,6 +255,19 @@ para responder rápido quando o cliente liga cobrando a entrega.</code></pre>
       </ul>
 
       <figure data-il="umlSequencia"></figure>
+
+      <h2>Passo a passo da timeline do PIX (e o que acontece no erro/timeout!)</h2>
+      <p>Acompanhe a ordem exata das mensagens quando o cliente clica em "Pagar com PIX":</p>
+      <ol>
+        <li><strong>Cliente -&gt; Frontend:</strong> clica em "Finalizar com PIX".</li>
+        <li><strong>Frontend -&gt; API (síncrona):</strong> envia <code>POST /pedidos</code> com os itens e uma chave única de tentativa (<em>idempotency key</em>).</li>
+        <li><strong>API -&gt; Banco (síncrona):</strong> salva o pedido com status <code>CRIADO</code> antes de falar com qualquer serviço externo.</li>
+        <li><strong>API -&gt; Gateway PIX (síncrona):</strong> pede a geração da cobrança PIX e aguarda com um limite de tempo configurado (ex.: <strong>timeout de 5 segundos</strong>).</li>
+        <li><strong>Gateway PIX -&gt; API (retorno):</strong> no caminho feliz, responde em 400 ms com o código Copia e Cola e o QR Code.</li>
+        <li><strong>API -&gt; Banco e Frontend:</strong> atualiza o pedido para <code>AGUARDANDO_PAGAMENTO</code> e devolve <code>201 Created</code> para a tela exibir o QR Code.</li>
+      </ol>
+
+      <div class="seguranca"><strong>Cenário de erro / timeout: e se o Gateway PIX demorar 15 segundos?</strong>Se a API não tiver timeout configurado, a conexão fica presa por 15 segundos, o cliente acha que travou, clica de novo e acaba gerando dois pedidos! Com o fluxo desenhado na Sequência, o time prevê o desvio: aos <strong>5 segundos</strong>, a API corta a espera (<code>TimeoutError</code>), mantém o pedido salvo como <code>PENDENTE_COBRANCA</code> e devolve uma mensagem clara ("Instabilidade no PIX, clique em tentar novamente"). Quando o cliente tenta de novo, a API reaproveita o mesmo pedido pela chave de idempotência, sem cobrar duas vezes e sem travar o servidor.</div>
 
       <p>Olhando o desenho acima, qualquer pessoa do time enxerga na hora onde pode dar lentidão (se o Gateway demorar para responder) e onde precisa salvar o status no banco antes de devolver o QR Code para o cliente.</p>
     </div></section>
@@ -196,6 +332,40 @@ para responder rápido quando o cliente liga cobrando a entrega.</code></pre>
         <dd>Uma classe filha herda atributos e métodos de uma classe mãe para evitar repetição. Exemplo: <code>ClientePF</code> e <code>ClientePJ</code> herdam <code>nome</code> e <code>email</code> de <code>Pessoa</code>, adicionando apenas <code>cpf</code> ou <code>cnpj</code>.</dd>
       </dl>
 
+      <h2>Mais exemplos práticos: Agregação vs Composição</h2>
+      <p>Teste o raciocínio da exclusão ("se eu apagar o todo, a parte continua viva no sistema?") nestes exemplos do dia a dia:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Todo -&gt; Parte</th>
+            <th>Tipo</th>
+            <th>Por quê?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Playlist</code> -&gt; <code>Musica</code></td>
+            <td><strong>Agregação</strong></td>
+            <td>Se você apagar sua playlist "Treino", as músicas continuam existindo no catálogo do app.</td>
+          </tr>
+          <tr>
+            <td><code>Departamento</code> -&gt; <code>Professor</code></td>
+            <td><strong>Agregação</strong></td>
+            <td>Se o departamento mudar de nome ou for fechado, os professores continuam cadastrados na escola.</td>
+          </tr>
+          <tr>
+            <td><code>NotaFiscal</code> -&gt; <code>ItemNotaFiscal</code></td>
+            <td><strong>Composição</strong></td>
+            <td>Se a nota fiscal não existe, uma linha isolada de item daquela nota não tem sentido sozinha.</td>
+          </tr>
+          <tr>
+            <td><code>Prontuario</code> -&gt; <code>RegistroEvolucao</code></td>
+            <td><strong>Composição</strong></td>
+            <td>Cada evolução médica nasce presa ao prontuário daquele paciente e não vive solta.</td>
+          </tr>
+        </tbody>
+      </table>
+
       <figure data-il="umlClassesRelacoes"></figure>
     </div></section>
 
@@ -235,6 +405,62 @@ para responder rápido quando o cliente liga cobrando a entrega.</code></pre>
       </table>
 
       <figure data-il="umlParaBanco"></figure>
+
+      <h2>3 exemplos reais: do Diagrama de Classes direto para o SQL</h2>
+      <p>Veja na prática como as três multiplicidades mais comuns do mundo real (<code>1:1</code>, <code>1:N</code> e <code>N:N</code>) viram tabelas prontas no banco de dados:</p>
+
+      <pre><code>-- EXEMPLO 1 (1:1): Usuario (1) &lt;---&gt; (1) Perfil
+-- Cada usuário tem no máximo 1 perfil. A FK com UNIQUE garante o 1:1 no banco!
+CREATE TABLE usuarios (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  senha_hash VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE perfis (
+  id SERIAL PRIMARY KEY,
+  usuario_id INT NOT NULL UNIQUE REFERENCES usuarios(id), -- UNIQUE impede 2 perfis para o mesmo usuário
+  bio TEXT,
+  foto_url VARCHAR(255)
+);</code></pre>
+
+      <pre><code>-- EXEMPLO 2 (1:N): Cliente (1) &lt;---&gt; (0..*) Pedido
+-- Um cliente faz vários pedidos. A Chave Estrangeira (FK) SEMPRE vai no lado N (pedidos)!
+CREATE TABLE clientes (
+  id SERIAL PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  telefone VARCHAR(20)
+);
+
+CREATE TABLE pedidos (
+  id SERIAL PRIMARY KEY,
+  cliente_id INT NOT NULL REFERENCES clientes(id), -- FK aponta para quem fez o pedido
+  valor_total NUMERIC(10, 2) NOT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+
+      <pre><code>-- EXEMPLO 3 (N:N): Aluno (0..*) &lt;---&gt; (0..*) Curso
+-- Um aluno faz vários cursos e um curso tem vários alunos.
+-- No banco relacional, N:N SEMPRE cria uma tabela intermediária (matriculas)!
+CREATE TABLE alunos (
+  id SERIAL PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL
+);
+
+CREATE TABLE cursos (
+  id SERIAL PRIMARY KEY,
+  titulo VARCHAR(120) NOT NULL,
+  carga_horaria INT NOT NULL
+);
+
+CREATE TABLE matriculas (
+  id SERIAL PRIMARY KEY,
+  aluno_id INT NOT NULL REFERENCES alunos(id),
+  curso_id INT NOT NULL REFERENCES cursos(id),
+  data_matricula DATE NOT NULL DEFAULT CURRENT_DATE,
+  status VARCHAR(20) NOT NULL DEFAULT 'ATIVA',
+  UNIQUE (aluno_id, curso_id) -- Evita matricular o mesmo aluno 2x no mesmo curso
+);</code></pre>
 
       <p>Perceba como a regra do lado "muitos" evita erro clássico de iniciante: nunca coloque uma coluna <code>pedido_id</code> dentro da tabela <code>clientes</code> (senão o cliente só poderia fazer um pedido na vida!). A FK vai sempre na tabela que pode se repetir várias vezes.</p>
     </div></section>
@@ -291,6 +517,31 @@ para responder rápido quando o cliente liga cobrando a entrega.</code></pre>
 
       <figure data-il="umlEstadosPedido"></figure>
 
+      <h2>Segundo exemplo prático: Máquina de Estados de um Chamado de TI (Ticket)</h2>
+      <p>Quem trabalha em suporte, helpdesk (GLPI, Jira Service Management) ou sistemas internos lida com essa máquina de estados todo dia:</p>
+      <ul>
+        <li><strong>Fluxo principal:</strong> <code>Aberto -&gt; Em análise -&gt; Aguardando usuário -&gt; Resolvido -&gt; Fechado</code>.</li>
+        <li><strong>Voltas permitidas:</strong> se o usuário responder a dúvida do técnico, o ticket volta de <code>Aguardando usuário -&gt; Em análise</code>. Se a solução não funcionou, o usuário pode reabrir em até 48h (<code>Resolvido -&gt; Em análise</code>).</li>
+        <li><strong>Transições proibidas:</strong> um chamado <code>Aberto</code> não pode pular direto para <code>Fechado</code> sem passar por análise/resolução, e depois de <code>Fechado</code> (estado final) ninguém altera mais aquele ticket (se o problema voltar meses depois, abre-se um novo chamado).</li>
+      </ul>
+
+      <pre><code>// Como o Diagrama de Estados vira código de proteção no backend:
+const TRANSICOES_TICKET = {
+  ABERTO: ["EM_ANALISE"],
+  EM_ANALISE: ["AGUARDANDO_USUARIO", "RESOLVIDO"],
+  AGUARDANDO_USUARIO: ["EM_ANALISE", "FECHADO"], // Fecha por falta de resposta após 5 dias
+  RESOLVIDO: ["EM_ANALISE", "FECHADO"],          // Usuário pode reabrir ou confirmar
+  FECHADO: []                                    // Estado final: não sai para lugar nenhum
+};
+
+function mudarStatusTicket(statusAtual, novoStatus) {
+  const permitidos = TRANSICOES_TICKET[statusAtual] || [];
+  if (!permitidos.includes(novoStatus)) {
+    throw new Error(`Transicao proibida: ${statusAtual} -&gt; ${novoStatus}`);
+  }
+  return novoStatus;
+}</code></pre>
+
       <div class="seguranca"><strong>Valide as transições sempre no backend</strong>Esconder o botão "Cancelar" na tela do usuário não basta: qualquer requisição direta na API (ou dois cliques rápidos simultâneos) pode tentar mudar um pedido <code>Entregue</code> para <code>Cancelado</code>. Sempre valide no código do servidor se o estado atual permite a transição pedida antes de dar <code>UPDATE</code> no banco.</div>
     </div></section>
 
@@ -334,6 +585,13 @@ para responder rápido quando o cliente liga cobrando a entrega.</code></pre>
         <dt>Débito Técnico</dt>
         <dd>É o "atalho" assumido no código ou na arquitetura para entregar mais rápido hoje (como pular testes ou copiar código repetido). Como um empréstimo no banco, pode fazer sentido para não perder um prazo crítico, mas se nunca for pago com refatoração, os juros deixam cada nova mudança lenta e cheia de bugs.</dd>
       </dl>
+
+      <h2>Na prática: como o limite de WIP destrava uma equipe travada</h2>
+      <p>Imagine um time pequeno de 3 pessoas (Ana, Bruno e Carla) mantendo um sistema de vendas:</p>
+      <ul>
+        <li><strong>Semana 1 (sem limite de WIP):</strong> cada pessoa puxa 3 tarefas ao mesmo tempo. Na quarta-feira existem <strong>9 cartões em "Fazendo"</strong> e <strong>4 parados em "Revisão"</strong> esperando alguém testar. Todo mundo está super ocupado trocando de assunto a cada hora, mas chega sexta-feira e <strong>zero tarefas foram para "Feito"</strong>.</li>
+        <li><strong>Semana 2 (com WIP máximo = 3 em "Fazendo" e WIP = 2 em "Revisão"):</strong> na terça-feira, "Revisão" bate o limite de 2 cartões. Quando Ana termina sua tarefa, o quadro <strong>não deixa ela puxar cartão novo</strong> de "A Fazer". Em vez de começar mais uma coisa, Ana revisa os 2 cartões do Bruno e da Carla em 30 minutos. Os dois vão para "Feito" na hora, o gargalo some e o time fecha a semana com <strong>5 entregas prontas em produção</strong> trabalhando mais calmo.</li>
+      </ul>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">

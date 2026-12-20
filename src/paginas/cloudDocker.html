@@ -47,6 +47,24 @@
         <dt>Security Group (Firewall da nuvem)</dt>
         <dd>Toda VM ou banco na nuvem nasce atrás de um firewall virtual. A regra de ouro é <strong>bloquear tudo na entrada por padrão</strong> e abrir só o estritamente necessário: porta <code>443</code> (HTTPS) para a internet no servidor web, e porta <code>22</code> (SSH) ou <code>3389</code> (RDP) restrita ao IP fixo do escritório ou via VPN. Nunca deixe porta de banco (<code>5432</code>, <code>3306</code>) aberta para <code>0.0.0.0/0</code>.</dd>
       </dl>
+
+      <h3>Exemplo prático de Security Group: regra certa vs regra perigosa</h3>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Serviço / Porta</th>
+            <th>Origem permitida</th>
+            <th>Veredito</th>
+            <th>Motivo na prática</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>HTTPS (<code>443</code>) no servidor web</td><td><code>0.0.0.0/0</code> (internet toda)</td><td><strong>Correto</strong></td><td>Qualquer cliente precisa conseguir abrir o site.</td></tr>
+          <tr><td>SSH (<code>22</code>) no servidor Linux</td><td><code>187.45.10.22/32</code> (IP do escritório/VPN)</td><td><strong>Correto</strong></td><td>Só a equipe de TI consegue administrar a máquina.</td></tr>
+          <tr><td>PostgreSQL (<code>5432</code>) no banco</td><td><code>sg-api-producao</code> (só a VM da API)</td><td><strong>Correto</strong></td><td>O banco fica invisível para a internet; só a aplicação conversa com ele.</td></tr>
+          <tr><td>PostgreSQL (<code>5432</code>) no banco</td><td><code>0.0.0.0/0</code> (internet toda)</td><td><strong>PERIGO CRÍTICO</strong></td><td>Robôs varrem a internet 24h; em minutos começam ataques de força bruta tentando invadir e sequestrar o banco.</td></tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Custos e FinOps básico"><div class="txt">
@@ -60,6 +78,24 @@
       </ul>
 
       <figure data-il="cloudFinopsCustos"></figure>
+
+      <h3>Exemplo numérico real de fatura na nuvem</h3>
+      <p>Veja o impacto real no bolso usando uma máquina comum <strong><code>t3.medium</code></strong> (2 vCPUs, 4 GB de RAM, cerca de US$ 0,05 por hora) e um disco SSD esquecido:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Recurso na conta</th>
+            <th>Uso mensal</th>
+            <th>Custo aproximado</th>
+            <th>Lição de FinOps</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>VM <code>t3.medium</code> ligada 24h (produção ou teste esquecido)</td><td>730 horas/mês</td><td>~US$ 36,50/mês</td><td>Necessário em produção, mas desperdício puro em ambiente de homologação.</td></tr>
+          <tr><td>Mesma VM <code>t3.medium</code> ligada só em horário comercial (seg a sex, 8h às 18h)</td><td>220 horas/mês</td><td>~US$ 11,00/mês</td><td><strong>70% de economia</strong> apenas agendando desligamento à noite e fins de semana.</td></tr>
+          <tr><td>Disco SSD de 200 GB órfão (sobra de uma VM apagada há 6 meses)</td><td>200 GB parados</td><td>~US$ 20,00/mês (US$ 120 em 6 meses)</td><td>Dinheiro jogado fora em algo que nenhuma máquina está usando.</td></tr>
+        </tbody>
+      </table>
 
       <div class="seguranca"><strong>Primeira tarefa ao criar qualquer conta na nuvem: Alerta de Orçamento</strong>Antes de subir a primeira máquina na AWS, Azure ou GCP, configure um <strong>Budget Alert</strong> (alerta de orçamento) para enviar e-mail quando o gasto atingir 50%, 80% e 100% do limite combinado (por exemplo, US$ 20 no laboratório). Ative também 2FA na conta raiz e coloque <strong>tags</strong> (etiquetas como <code>ambiente=teste</code> e <code>dono=joao</code>) em todo recurso criado para saber o que pode ser apagado sem medo.</div>
     </div></section>
@@ -152,6 +188,17 @@ docker exec -it site-web sh
 # 5. Parar e remover o contêiner
 docker stop site-web
 docker rm site-web</code></pre>
+
+      <h3>Dissecando 3 comandos essenciais peça por peça</h3>
+      <p>Se você nunca rodou Docker antes, decorar comandos sem entender as letras (flags) confunde. Veja o significado de cada pedaço nos 3 comandos mais usados:</p>
+      <dl class="variacoes">
+        <dt>1. Subir um Nginx na porta 8080: <code>docker run -d --name site-web -p 8080:80 nginx:1.27-alpine</code></dt>
+        <dd><code>docker run</code> cria e liga o contêiner; <code>-d</code> (detached) roda em segundo plano sem prender seu terminal; <code>--name site-web</code> dá um apelido fácil em vez de um código aleatório; <code>-p 8080:80</code> liga a porta <code>8080</code> do seu PC à porta <code>80</code> interna do Nginx; <code>nginx:1.27-alpine</code> é a imagem (versão enxuta do servidor web).</dd>
+        <dt>2. Subir um PostgreSQL com senha e disco persistente: <code>docker run -d --name banco-pg -e POSTGRES_PASSWORD=segredo -p 5432:5432 -v dados_pg:/var/lib/postgresql/data postgres:16</code></dt>
+        <dd><code>-e POSTGRES_PASSWORD=segredo</code> passa a variável de ambiente obrigatória com a senha inicial; <code>-p 5432:5432</code> publica a porta do banco para você conectar com o DBeaver; <code>-v dados_pg:/var/lib/postgresql/data</code> cria um volume no disco do host para que seus dados não sumam se o contêiner for apagado; <code>postgres:16</code> é a imagem oficial na versão 16.</dd>
+        <dt>3. Entrar no terminal de um contêiner rodando: <code>docker exec -it site-web sh</code></dt>
+        <dd><code>docker exec</code> executa um comando dentro de um contêiner já ligado; <code>-i</code> (interactive) mantém o teclado conectado; <code>-t</code> (TTY) abre um terminal formatado; <code>site-web</code> é o nome do alvo; <code>sh</code> abre o shell dentro dele (em imagens maiores também existe <code>bash</code>). Lá dentro você pode rodar <code>ls</code> ou checar arquivos de configuração, e digitar <code>exit</code> para sair sem desligar o contêiner.</dd>
+      </dl>
     </div></section>
 
     <section data-aba="Portas (-p) e Volumes (-v)"><div class="txt">
@@ -261,6 +308,14 @@ volumes:
   dados_pg:</code></pre>
       <p>Com isso pronto, você controla o ambiente inteiro com três comandos curtos: <code>docker compose up -d</code> (sobe tudo em segundo plano), <code>docker compose logs -f api</code> (acompanha os logs) e <code>docker compose down</code> (para e remove os contêineres mantendo o volume salvo).</p>
       <p><strong>Atenção ao endereço do banco:</strong> dentro do contêiner da <code>api</code>, <code>localhost</code> aponta para o <strong>próprio contêiner da API</strong>, e não para o PostgreSQL! O Docker Compose oferece um DNS interno automático: para a API falar com o banco, configure <code>DB_HOST=banco</code> (exatamente o nome do serviço no YAML), sem precisar decorar nenhum IP.</p>
+
+      <h3>Por que <code>DB_HOST=localhost</code> quebra e <code>DB_HOST=banco</code> funciona?</h3>
+      <p>Pense em cada contêiner como um apartamento separado dentro do mesmo prédio. Dentro do apartamento <code>api</code>, o endereço <code>localhost</code> (<code>127.0.0.1</code>) significa "aqui dentro do meu próprio apartamento":</p>
+      <ul>
+        <li><strong>Com <code>DB_HOST=localhost</code> (QUEBRA):</strong> a API tenta conectar na porta <code>5432</code> dentro do próprio contêiner da API. Mas ali dentro só está rodando o Node.js na porta <code>3000</code>, não existe PostgreSQL nenhum! Resultado imediato nos logs: <code>Error: connect ECONNREFUSED 127.0.0.1:5432</code>.</li>
+        <li><strong>Com <code>DB_HOST=banco</code> (FUNCIONA):</strong> a API pergunta ao DNS interno do Docker Compose quem é <code>banco</code>. O Docker traduz <code>banco</code> para o IP privado do contêiner PostgreSQL (por exemplo, <code>172.18.0.2</code>) e entrega a conexão direto na porta <code>5432</code> dele, tudo funcionando na hora.</li>
+      </ul>
+      <p>Repare como as três peças que vimos nesta aula se encaixam perfeitamente: o <code>Dockerfile</code> ensina a construir a imagem da <code>api</code>, o <code>docker-compose.yml</code> liga a <code>api</code> ao <code>banco</code> na mesma rede interna, e o <code>.env</code> (na próxima aba) injeta <code>DB_HOST=banco</code> e as senhas sem gravar nada sensível no código.</p>
 
       <figure data-il="dockerComposeRede"></figure>
     </div></section>
@@ -377,6 +432,15 @@ server {
       </dl>
 
       <div class="seguranca"><strong>Cuidado com alterações destrutivas no banco durante rollback</strong>Voltar a imagem da aplicação para a versão anterior é rápido, mas se o deploy novo apagou uma coluna do banco de dados, a versão antiga vai quebrar ao tentar lê-la. Em produção, primeiro adicione colunas novas mantendo as antigas funcionando; só remova colunas velhas num deploy posterior depois de tudo estável.</div>
+
+      <h3>Rastreio real: do <code>git push</code> até o rollback em 30 segundos</h3>
+      <p>Veja dois cenários reais que mostram por que CI/CD + imagens versionadas salvam o dia de uma equipe:</p>
+      <dl class="variacoes">
+        <dt>Cenário 1: Commit quebra um teste e o CI barra antes de ir para produção</dt>
+        <dd><strong>14:02</strong> O desenvolvedor altera o cálculo de frete e roda <code>git push</code>. <strong>14:02:10</strong> O GitHub Actions dispara automaticamente, instala dependências e executa <code>npm test</code>. <strong>14:03</strong> O teste <code>calculaFreteGratis</code> falha porque um desconto ficou negativo. A esteira fica <strong>vermelha</strong> e interrompe o processo antes do build Docker e do deploy. Nenhum cliente viu erro e produção continuou 100% no ar.</dd>
+        <dt>Cenário 2: Bug passa despercebido em produção -&gt; Rollback em 30 segundos</dt>
+        <dd><strong>15:10</strong> A versão nova <code>api:v1.4.2</code> passa nos testes, sobe em produção e responde <code>200 OK</code> no <code>/health</code>. <strong>15:14</strong> Clientes começam a relatar erro <code>500</code> ao aplicar um cupom específico de Black Friday; o alerta dispara nos logs centralizados. <strong>15:15</strong> Em vez de tentar consertar código sob pressão com o site quebrado, a equipe executa o rollback trocando a tag ativa de <code>api:v1.4.2</code> de volta para <code>api:v1.4.1</code> (que já está pronta no registro). <strong>15:15:30</strong> Em 30 segundos a loja volta ao normal para todos os clientes, e o time corrige o bug com calma no ambiente de teste.</dd>
+      </dl>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">

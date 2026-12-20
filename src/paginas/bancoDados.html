@@ -13,6 +13,61 @@
       <h2>Por que a empresa não guarda 50 mil pedidos no Excel?</h2>
       <p>Muita empresa pequena começa controlando vendas numa planilha compartilhada. Até 300 linhas, funciona bem. O problema começa quando 15 pessoas precisam lançar pedidos ao mesmo tempo, alguém digita "mil reais" numa coluna de número ou fecha o arquivo travado na rede e corrompe tudo.</p>
       <p>Um <strong>Sistema Gerenciador de Banco de Dados (SGBD)</strong> existe justamente para resolver isso: ele aguenta milhares de acessos simultâneos, trava o tipo certo em cada coluna, garante regras de segurança e busca um pedido específico em milissegundos.</p>
+
+      <h3>Exemplo real: a bagunça na planilha vs o banco organizado</h3>
+      <p>Imagine que a cliente <strong>Ana Silva</strong> já fez 30 pedidos na sua loja. Na planilha do Excel, cada pedido repete todos os dados dela na mesma linha:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>pedido_id</th>
+            <th>cliente</th>
+            <th>telefone</th>
+            <th>valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>101</td><td>Ana Silva</td><td>(11) 98888-1111</td><td>R$ 200,00</td></tr>
+          <tr><td>102</td><td>Ana Silva</td><td>(11) 98888-1111</td><td>R$ 350,00</td></tr>
+          <tr><td>... (28 linhas)</td><td>Ana Silva</td><td>(11) 98888-1111</td><td>...</td></tr>
+          <tr><td>130</td><td>Ana S.</td><td><strong>(11) 97777-2222</strong></td><td>R$ 150,00</td></tr>
+        </tbody>
+      </table>
+      <p>Percebeu o desastre? A Ana trocou de telefone e alguém atualizou só a linha do pedido 130 (e ainda escreveu "Ana S."). Agora existem 29 linhas com o telefone velho, 1 linha com o novo e dois nomes diferentes para a mesma pessoa. Quando o financeiro puxar o total da "Ana Silva", o pedido 130 fica de fora.</p>
+      <p>No banco relacional, separamos em <strong>duas tabelas</strong> ligadas por um número único:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th colspan="3">Tabela <code>clientes</code> (cada pessoa aparece 1 vez)</th>
+          </tr>
+          <tr>
+            <th>id (PK)</th>
+            <th>nome</th>
+            <th>telefone</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>10</strong></td><td>Ana Silva</td><td>(11) 97777-2222</td></tr>
+        </tbody>
+      </table>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th colspan="3">Tabela <code>pedidos</code> (guarda só o número da cliente)</th>
+          </tr>
+          <tr>
+            <th>id (PK)</th>
+            <th>cliente_id (FK)</th>
+            <th>valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>101</td><td><strong>10</strong></td><td>R$ 200,00</td></tr>
+          <tr><td>102</td><td><strong>10</strong></td><td>R$ 350,00</td></tr>
+          <tr><td>130</td><td><strong>10</strong></td><td>R$ 150,00</td></tr>
+        </tbody>
+      </table>
+      <p>Se a Ana trocar de telefone de novo, você altera <strong>uma única linha</strong> na tabela <code>clientes</code> e todos os 30 pedidos dela já ficam automaticamente atualizados. Zero duplicidade e zero divergência.</p>
+
       <dl class="variacoes">
         <dt>Tabela</dt>
         <dd>Guarda um assunto específico, como uma aba super organizada: uma tabela <code>clientes</code>, outra <code>pedidos</code>, outra <code>produtos</code>.</dd>
@@ -61,6 +116,17 @@
       </table>
 
       <figure data-il="dbRelacionalNosql"></figure>
+
+      <h3>Guia prático: qual banco escolher em 3 cenários reais?</h3>
+      <p>Para sair da teoria, veja como a escolha funciona em três situações comuns de empresa:</p>
+      <dl class="variacoes">
+        <dt>1. Loja online (pedidos, notas fiscais, estoque e financeiro) -&gt; PostgreSQL</dt>
+        <dd>Aqui os dados se cruzam o tempo todo (cliente compra produto, gera pedido, baixa estoque, emite nota) e não pode haver centavo perdido. O <strong>PostgreSQL</strong> (ou MySQL) garante chaves estrangeiras, transações seguras e relatórios confiáveis.</dd>
+        <dt>2. Catálogo de produtos muito variados -&gt; MongoDB</dt>
+        <dd>Imagine um marketplace que vende camiseta (tem cor e tamanho), notebook (tem processador, RAM e SSD) e livro (tem autor e número de páginas). Numa tabela rígida sobrariam dezenas de colunas vazias. No <strong>MongoDB</strong>, cada produto é um documento JSON com apenas os campos que fazem sentido para ele.</dd>
+        <dt>3. Carrinho de compras e sessão de login ultra rápida -&gt; Redis</dt>
+        <dd>A cada clique do usuário o sistema precisa checar se o token de login ainda vale ou ler os itens do carrinho. Bater no banco principal mil vezes por segundo deixaria tudo lento. O <strong>Redis</strong> guarda esses pares chave-valor direto na memória RAM, responde em menos de 1 milissegundo e ainda apaga sessões vencidas automaticamente.</dd>
+      </dl>
 
       <p>Na dúvida em projetos de empresa, o banco relacional (como PostgreSQL ou MySQL) costuma ser a base principal, e o Redis entra ao lado como turbo de cache para não sobrecarregar o banco principal com consultas repetidas.</p>
     </div></section>
@@ -119,6 +185,27 @@ LIMIT 20;</code></pre>
         <li><strong>A pegadinha do <code>NULL</code>:</strong> vazio no banco não é igual a zero nem a texto vazio. Nunca escreva <code>WHERE telefone = NULL</code> (não volta nada!). Use sempre <code>WHERE telefone IS NULL</code> ou <code>IS NOT NULL</code>.</li>
         <li><strong><code>ORDER BY</code> + <code>LIMIT</code>:</strong> ordena o resultado (<code>ASC</code> crescente, <code>DESC</code> decrescente) e trava quantas linhas voltar. Em produção, sempre coloque <code>LIMIT</code> (ou <code>SELECT TOP 20</code> no SQL Server) para não puxar 1 milhão de linhas e travar sua tela.</li>
       </ul>
+
+      <h3>3 exemplos reais de filtro que você vai usar toda semana</h3>
+      <pre><code>-- Exemplo 1: LIKE (busca por trecho de texto; % significa "qualquer coisa")
+-- Traz todos os clientes cujo e-mail termina com "@empresa.com.br"
+SELECT nome, email
+FROM clientes
+WHERE email LIKE '%@empresa.com.br';
+
+-- Exemplo 2: IN + BETWEEN (vários valores de lista + faixa de datas/números)
+-- Traz pedidos pagos ou enviados com valor entre R$ 100 e R$ 500
+SELECT id, status, valor
+FROM pedidos
+WHERE status IN ('pago', 'enviado')
+  AND valor BETWEEN 100 AND 500;
+
+-- Exemplo 3: IS NULL vs = NULL (o erro mais clássico de iniciante)
+-- ERRADO: retorna 0 linhas, porque NULL não é igual a nada, nem a outro NULL
+SELECT nome FROM clientes WHERE telefone = NULL;
+
+-- CERTO: retorna todos os clientes sem telefone cadastrado
+SELECT nome FROM clientes WHERE telefone IS NULL;</code></pre>
     </div></section>
 
     <section data-aba="Ordem real de execução"><div class="txt">
@@ -135,6 +222,44 @@ LIMIT 20;</code></pre>
       <figure data-il="sqlOrdemExecucao"></figure>
 
       <p>Por isso, se você criar um apelido como <code>SELECT valor * 0.9 AS com_desconto</code>, consegue usar <code>com_desconto</code> no <code>ORDER BY</code> (que roda depois), mas recebe erro se tentar usar <code>com_desconto</code> no <code>WHERE</code> (que rodou antes do <code>SELECT</code> existir).</p>
+
+      <h3>Rastreio passo a passo: vendo uma consulta rodar por dentro</h3>
+      <p>Suponha esta tabela <code>pedidos</code> inicial com 6 linhas:</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>id</th><th>status</th><th>valor</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>pago</td><td>300</td></tr>
+          <tr><td>2</td><td>cancelado</td><td>900</td></tr>
+          <tr><td>3</td><td>pago</td><td>150</td></tr>
+          <tr><td>4</td><td>pendente</td><td>80</td></tr>
+          <tr><td>5</td><td>pendente</td><td>220</td></tr>
+          <tr><td>6</td><td>enviado</td><td>400</td></tr>
+        </tbody>
+      </table>
+      <p>Agora rodamos esta consulta:</p>
+      <pre><code>SELECT status, COUNT(*) AS qtd, SUM(valor) AS total
+FROM pedidos
+WHERE status &lt;&gt; 'cancelado' AND valor &gt;= 100
+GROUP BY status
+ORDER BY total DESC
+LIMIT 2;</code></pre>
+      <ol>
+        <li><strong>Depois do <code>WHERE</code>:</strong> o pedido 2 sai (é <code>cancelado</code>) e o pedido 4 sai (valor <code>80</code> é menor que 100). Sobram apenas 4 linhas: id 1 (pago, 300), id 3 (pago, 150), id 5 (pendente, 220) e id 6 (enviado, 400).</li>
+        <li><strong>Depois do <code>GROUP BY status</code>:</strong> o banco cria 3 "baldes" e soma cada um:
+          balde <code>pago</code> (2 pedidos, total 450), balde <code>enviado</code> (1 pedido, total 400) e balde <code>pendente</code> (1 pedido, total 220).</li>
+        <li><strong>Depois do <code>ORDER BY total DESC</code> e <code>LIMIT 2</code>:</strong> ordena do maior total para o menor e corta nos 2 primeiros. Resultado final entregue na tela:</li>
+      </ol>
+      <table class="tabela">
+        <thead>
+          <tr><th>status</th><th>qtd</th><th>total</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>pago</td><td>2</td><td>450</td></tr>
+          <tr><td>enviado</td><td>1</td><td>400</td></tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Resumos com GROUP BY"><div class="txt">
@@ -239,17 +364,63 @@ WHERE p.id IS NULL;</code></pre>
           <tr><td><code>LEFT JOIN</code></td><td>Todas as linhas da tabela da esquerda + dados da direita (ou <code>NULL</code> se não houver par)</td><td>Listar todos os clientes (mesmo sem pedido) ou achar cadastros órfãos</td></tr>
         </tbody>
       </table>
+
+      <h3>Rastreio linha por linha: INNER JOIN vs LEFT JOIN</h3>
+      <p>Veja com duas mini tabelas de entrada exatamente o que muda no resultado. Repare que a cliente <strong>Carla (id = 3)</strong> ainda não fez nenhum pedido:</p>
+      <table class="tabela">
+        <thead>
+          <tr><th colspan="2">Entrada: <code>clientes</code></th><th colspan="3">Entrada: <code>pedidos</code></th></tr>
+          <tr><th>id</th><th>nome</th><th>id</th><th>cliente_id</th><th>valor</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Ana</td><td>101</td><td>1</td><td>200</td></tr>
+          <tr><td>2</td><td>Bruno</td><td>102</td><td>1</td><td>350</td></tr>
+          <tr><td>3</td><td>Carla</td><td>103</td><td>2</td><td>150</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Saída com <code>INNER JOIN</code></strong> (3 linhas: Ana aparece 2 vezes porque tem 2 pedidos, Bruno aparece 1 vez e <strong>Carla some</strong> porque não tem par em <code>pedidos</code>):</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>c.nome</th><th>p.id</th><th>p.valor</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ana</td><td>101</td><td>200</td></tr>
+          <tr><td>Ana</td><td>102</td><td>350</td></tr>
+          <tr><td>Bruno</td><td>103</td><td>150</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Saída com <code>LEFT JOIN</code></strong> (4 linhas: todos da tabela da esquerda ficam; como Carla não tem pedido, o banco preenche as colunas da direita com <code>NULL</code>):</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>c.nome</th><th>p.id</th><th>p.valor</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ana</td><td>101</td><td>200</td></tr>
+          <tr><td>Ana</td><td>102</td><td>350</td></tr>
+          <tr><td>Bruno</td><td>103</td><td>150</td></tr>
+          <tr><td><strong>Carla</strong></td><td><code>NULL</code></td><td><code>NULL</code></td></tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Erros clássicos de JOIN"><div class="txt">
       <h2>Como um JOIN errado multiplica linhas e faturamento</h2>
       <p>Dois deslizes muito comuns derrubam relatórios em produção:</p>
       <dl class="variacoes">
-        <dt>Esquecer o <code>ON</code> ou ligar pela coluna errada</dt>
-        <dd>Se você cruzar 1.000 clientes com 5.000 pedidos sem a condição certa no <code>ON</code> (ou usando <code>ON c.id = p.id</code> em vez de <code>c.id = p.cliente_id</code>), o banco combina linhas que não têm nada a ver ou gera um produto cartesiano de 5 milhões de linhas.</dd>
+        <dt>Esquecer o <code>ON</code> ou ligar pela coluna errada (Produto Cartesiano)</dt>
+        <dd>Quando você junta duas tabelas sem dizer qual chave liga uma na outra, o banco combina <strong>cada linha da primeira tabela com todas as linhas da segunda</strong>. Na nossa mini tabela de 3 clientes e 3 pedidos, isso já vira 3 x 3 = 9 linhas sem sentido (Ana ligada nos pedidos do Bruno!). Em produção, <strong>1.000 clientes x 5.000 pedidos = 5.000.000 de linhas</strong> geradas de uma vez, travando a memória e derrubando o servidor.</dd>
         <dt>Somar valores depois de um JOIN 1:N</dt>
         <dd>Se um pedido de R$ 1.000 tem 4 itens na tabela <code>itens_pedido</code> e você faz <code>JOIN</code> com os itens e roda <code>SUM(p.valor)</code>, o valor do pedido vai ser somado 4 vezes (dando R$ 4.000!). Antes de somar, confira sempre se o <code>JOIN</code> aumentou o número de linhas.</dd>
       </dl>
+      <pre><code>-- PERIGO (Produto Cartesiano): sem ON, cruza todo mundo com todo mundo!
+-- 1.000 clientes x 5.000 pedidos = 5.000.000 de linhas travando o banco
+SELECT c.nome, p.id, p.valor
+FROM clientes c, pedidos p;
+
+-- CERTO: informa exatamente qual chave estrangeira liga na chave primária
+SELECT c.nome, p.id, p.valor
+FROM clientes c
+INNER JOIN pedidos p ON p.cliente_id = c.id;</code></pre>
       <p>Hábito que evita erro bobo: antes de mandar o número final para alguém, rode um <code>SELECT COUNT(*)</code> na tabela principal e compare com a quantidade de linhas após o <code>JOIN</code>. Se multiplicou sem explicação, revise a cláusula <code>ON</code>.</p>
     </div></section>
 
@@ -308,7 +479,32 @@ WHERE id = 42;
 DELETE FROM pedidos
 WHERE id = 509;</code></pre>
 
-      <div class="seguranca"><strong>Regra de ouro: nunca rode UPDATE ou DELETE sem testar o WHERE antes</strong>Executar <code>DELETE FROM clientes;</code> ou <code>UPDATE usuarios SET ativo = 0;</code> sem a cláusula <code>WHERE</code> apaga ou altera <strong>todas as linhas da tabela inteira</strong> em milissegundos, sem pedir confirmação. Em produção, siga sempre o ritual de dois passos: primeiro rode <code>SELECT * FROM clientes WHERE id = 42;</code> para conferir exatamente quantas e quais linhas aparecem; só depois troque <code>SELECT *</code> por <code>UPDATE</code> ou <code>DELETE</code> usando o mesmo <code>WHERE</code>.</div>
+      <div class="seguranca"><strong>Regra de ouro: nunca rode UPDATE ou DELETE sem testar o WHERE antes</strong>Executar <code>DELETE FROM clientes;</code> ou <code>UPDATE usuarios SET ativo = 0;</code> sem a cláusula <code>WHERE</code> apaga ou altera <strong>todas as linhas da tabela inteira</strong> em milissegundos, sem pedir confirmação. Em produção, siga sempre o roteiro de 5 passos abaixo.</div>
+
+      <h3>Roteiro completo de uma alteração segura em produção</h3>
+      <p>Quando precisar corrigir um dado manualmente no banco da empresa, faça exatamente nesta ordem:</p>
+      <pre><code>-- Passo 1: abra uma transação (nada fica definitivo ainda)
+BEGIN;
+
+-- Passo 2: rode um SELECT com o MESMO WHERE para ver quem será afetado
+SELECT id, nome, email
+FROM clientes
+WHERE id = 42;
+-- Retornou 1 linha (Oficina Central)? Ótimo, pode seguir.
+
+-- Passo 3: execute o UPDATE usando o mesmo WHERE
+UPDATE clientes
+SET email = 'financeiro@oficina.com'
+WHERE id = 42;
+
+-- Passo 4: confira a mensagem do banco ("UPDATE 1") e valide o dado novo
+SELECT id, nome, email FROM clientes WHERE id = 42;
+
+-- Passo 5: se afetou exatamente 1 linha e o valor está certo, confirme:
+COMMIT;
+
+-- Se por engano apareceu "UPDATE 840", respire aliviado e desfaça na hora:
+-- ROLLBACK;</code></pre>
     </div></section>
 
     <section data-aba="Transações e ACID"><div class="txt">
@@ -335,6 +531,24 @@ COMMIT;
       <p>Imagine procurar o capítulo sobre "VLAN" num livro de 800 páginas sem índice: você teria que folhear página por página do começo ao fim. No banco de dados isso se chama <strong>Full Table Scan</strong> (leitura completa da tabela). Numa tabela com 2 milhões de pedidos, fazer isso várias vezes por minuto joga a CPU e o disco do servidor em 100%.</p>
       <p>Criar um <strong>Índice</strong> numa coluna muito usada no <code>WHERE</code> ou no <code>JOIN</code> (como <code>cliente_id</code> ou <code>data_pedido</code>) funciona como o índice remissivo no final do livro: o banco vai direto na linha certa em poucos milissegundos.</p>
       <pre><code>CREATE INDEX idx_pedidos_cliente ON pedidos (cliente_id);</code></pre>
+
+      <h3>Exemplo real: antes e depois do índice em 2 milhões de linhas</h3>
+      <p>Considere uma consulta simples buscando os pedidos de um cliente: <code>SELECT id, valor FROM pedidos WHERE cliente_id = 42;</code> numa tabela com <strong>2.000.000 de registros</strong>:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Cenário</th>
+            <th>Como o banco busca</th>
+            <th>Linhas lidas</th>
+            <th>Tempo médio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Sem índice</strong> em <code>cliente_id</code></td><td>Full Table Scan (lê a tabela inteira do início ao fim)</td><td>2.000.000 linhas</td><td>~1.800 ms (1,8 s)</td></tr>
+          <tr><td><strong>Com índice</strong> <code>idx_pedidos_cliente</code></td><td>Index Scan (vai direto na posição exata do cliente 42)</td><td>12 linhas</td><td>~2 ms (900x mais rápido)</td></tr>
+        </tbody>
+      </table>
+      <p>Uma diferença de 1,8 segundo para 2 milissegundos parece pequena para 1 pessoa, mas com 100 usuários abrindo o sistema ao mesmo tempo, é a diferença entre o servidor travar em 100% de CPU ou trabalhar folgado.</p>
 
       <figure data-il="dbIndiceTransacao"></figure>
 

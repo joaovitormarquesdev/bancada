@@ -22,6 +22,27 @@
 
       <figure data-il="webFluxo"></figure>
 
+      <h3>Linha do tempo real: digitando <code>https://loja.com.br/produtos</code></h3>
+      <p>Veja quanto tempo cada etapa leva de verdade, em milissegundos (1 segundo = 1.000 ms), desde o momento em que você aperta Enter até os produtos aparecerem na tela:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Relógio</th>
+            <th>Duração</th>
+            <th>Etapa</th>
+            <th>O que acontece por baixo dos panos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>0 ms -&gt; 15 ms</td><td><strong>15 ms</strong></td><td>1. DNS</td><td>Navegador pergunta ao DNS qual o IP de <code>loja.com.br</code> e recebe <code>203.0.113.45</code>.</td></tr>
+          <tr><td>15 ms -&gt; 55 ms</td><td><strong>40 ms</strong></td><td>2. TCP + TLS</td><td>Abre a conexão TCP na porta <code>443</code>, valida o certificado HTTPS e cria o túnel criptografado.</td></tr>
+          <tr><td>55 ms -&gt; 65 ms</td><td><strong>10 ms</strong></td><td>3. HTTP GET</td><td>Navegador envia <code>GET /produtos HTTP/1.1</code> com seus cabeçalhos pelo túnel seguro.</td></tr>
+          <tr><td>65 ms -&gt; 145 ms</td><td><strong>80 ms</strong></td><td>4. Resposta</td><td>Servidor consulta os produtos no banco e devolve <code>200 OK</code> com o HTML/JSON.</td></tr>
+          <tr><td>145 ms -&gt; 230 ms</td><td><strong>85 ms</strong></td><td>5. Renderização</td><td>Navegador aplica CSS, executa JS, carrega as fotos e desenha a loja pronta na tela.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Tempo total: 230 ms</strong> (menos de um quarto de segundo). Se a página demorar 12 segundos para abrir, olhar qual dessas 5 linhas travou entrega o culpado na hora: se foi na etapa 1, é DNS; na etapa 2, é rede ou firewall; na etapa 4, é o servidor ou o banco de dados lento.</p>
+
       <h2>Por que o cadeado (HTTPS) importa tanto?</h2>
       <p>No <strong>HTTP</strong> puro (porta <code>80</code>), tudo viaja em texto aberto pela rede, como um cartão-postal: qualquer roteador, proxy ou pessoa no mesmo Wi-Fi público consegue ler senhas, cookies e dados enviados. No <strong>HTTPS</strong> (porta <code>443</code>), a mesma conversa viaja dentro de um envelope lacrado pelo protocolo <strong>TLS</strong>.</p>
       <p>O certificado TLS faz duas coisas ao mesmo tempo: <strong>criptografa</strong> o conteúdo no caminho e <strong>comprova a identidade</strong> do servidor (garantindo que <code>banco.com.br</code> é mesmo o servidor oficial). Hoje, navegadores modernos marcam sites só em HTTP como "Não seguro" e bloqueiam vários recursos neles.</p>
@@ -167,6 +188,58 @@
         </tbody>
       </table>
       <p>Macete rápido para nunca confundir: <strong>4xx</strong> costuma ser problema no pedido, na URL ou na permissão de quem chamou; <strong>5xx</strong> é problema do lado do servidor ou da infraestrutura.</p>
+
+      <h3>3 exemplos reais completos: requisição + resposta na prática</h3>
+      <p>Veja exatamente o que vai e o que volta na rede em três situações reais de API:</p>
+
+      <p><strong>Exemplo 1: Listar produtos (<code>200 OK</code>)</strong></p>
+      <pre><code># REQUISIÇÃO (o que o navegador/app envia)
+GET /produtos HTTP/1.1
+Host: api.loja.com.br
+Accept: application/json
+
+# RESPOSTA (o que o servidor devolve)
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[
+  { "id": 1, "nome": "Mouse Sem Fio", "preco": 89.90 },
+  { "id": 2, "nome": "Teclado Mecânico", "preco": 249.00 }
+]</code></pre>
+
+      <p><strong>Exemplo 2: Criar pedido faltando campo obrigatório (<code>400 Bad Request</code>)</strong></p>
+      <pre><code># REQUISIÇÃO (esqueceu de mandar o campo "produto_id")
+POST /pedidos HTTP/1.1
+Host: api.loja.com.br
+Content-Type: application/json
+
+{ "quantidade": 2 }
+
+# RESPOSTA (servidor rejeita porque o pedido chegou incompleto)
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "erro": "Campo obrigatório ausente",
+  "campo": "produto_id"
+}</code></pre>
+
+      <p><strong>Exemplo 3: A diferença inesquecível entre <code>401</code> e <code>403</code> na rota <code>GET /admin</code></strong></p>
+      <pre><code># CASO A: sem cabeçalho Authorization (sem crachá nenhum) -> 401
+GET /admin HTTP/1.1
+Host: api.loja.com.br
+
+HTTP/1.1 401 Unauthorized
+{ "erro": "Não sei quem você é. Envie um token de login válido." }
+
+# CASO B: com token válido do usuário comum "joao" -> 403
+GET /admin HTTP/1.1
+Host: api.loja.com.br
+Authorization: Bearer token_valido_do_joao
+
+HTTP/1.1 403 Forbidden
+{ "erro": "Sei que você é o João, mas apenas administradores podem acessar /admin." }</code></pre>
+      <p>Guarde isso: no <strong>401</strong> falta provar <em>quem você é</em> (login/token ausente ou vencido). No <strong>403</strong> o servidor já sabe quem você é, mas o seu perfil <em>não tem autorização</em> para aquela ação.</p>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -236,6 +309,16 @@
         <li><strong>Clear site data (Limpar dados do site):</strong> dentro da opção <em>Storage</em>, apaga cache, cookies e storage <strong>apenas daquele site</strong>, preservando todas as outras senhas e abas do usuário.</li>
       </ul>
       <p>E na aba Network existe também a caixinha <strong>Disable cache</strong>: enquanto o F12 estiver aberto, ela força o navegador a baixar tudo novo do servidor, ótimo para conferir se uma correção já entrou no ar (ou use <strong>Ctrl + Shift + R</strong> para recarregar ignorando o cache).</p>
+
+      <h3>Roteiro prático: 3 bugs reais resolvidos no F12 em menos de 2 minutos</h3>
+      <dl class="variacoes">
+        <dt>Bug 1: "Eu clico no botão Salvar e não acontece nada!"</dt>
+        <dd><strong>Diagnóstico no F12:</strong> abra a aba <strong>Network</strong>, marque <em>Fetch/XHR</em> e clique em Salvar novamente. Aparece uma linha vermelha <code>POST /api/clientes</code> com status <strong><code>403 Forbidden</code></strong>. Clicando na linha e abrindo a aba <em>Response</em>, está escrito <code>{"erro": "Perfil somente leitura não pode salvar"}</code>. Conclusão: o botão não está quebrado, falta permissão de escrita para aquele usuário.</dd>
+        <dt>Bug 2: "O painel novo abriu totalmente em tela branca!"</dt>
+        <dd><strong>Diagnóstico no F12:</strong> abra a aba <strong>Console</strong>. Logo no topo surge o texto vermelho: <code>Access to fetch at 'https://api.loja.com.br/produtos' from origin 'https://loja.com.br' has been blocked by CORS policy</code>. Conclusão: não é internet nem vírus no PC; a equipe do backend precisa liberar <code>https://loja.com.br</code> no cabeçalho <code>Access-Control-Allow-Origin</code> da API.</dd>
+        <dt>Bug 3: "O financeiro atualizou o preço, mas na minha tela só aparece o valor antigo!"</dt>
+        <dd><strong>Diagnóstico no F12:</strong> abra o sistema em uma <strong>Janela Anônima (Ctrl + Shift + N)</strong> e o preço novo aparece na hora. De volta à janela normal, pressione <strong>Ctrl + Shift + R</strong> (Hard Reload) ou abra F12 -&gt; aba <strong>Application</strong> -&gt; <em>Storage</em> -&gt; <strong>Clear site data</strong> para limpar o cache e o LocalStorage antigos apenas daquele site. O preço atualizado carrega imediatamente.</dd>
+      </dl>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">

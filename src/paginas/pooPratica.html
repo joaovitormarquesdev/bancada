@@ -22,14 +22,61 @@
         <dd>O <strong>construtor</strong> é a função especial que roda no instante em que você usa <code>new</code> para fabricar um objeto. Ele garante que o objeto já nasça com os dados mínimos obrigatórios preenchidos.</dd>
       </dl>
 
-      <pre><code>class ContaBancaria {
+      <pre><code>// ANTES (jeito bagunçado / erro clássico de iniciante):
+// Dados e regras espalhados em variáveis soltas. Com 2 consultas já vira caos!
+let paciente1 = "Carla Souza";
+let medico1 = "Dr. Marcos";
+let horario1 = "14:00";
+let confirmada1 = false;
+
+let paciente2 = "Diego Alves";
+let medico2 = "Dra. Paula";
+let horario2 = "15:30";
+let confirmada2 = false;
+
+// Se você errar um número de variável, confirma a consulta do paciente errado!
+confirmada1 = true;
+
+// DEPOIS (jeito organizado em POO):
+// A Classe junta os dados (atributos) e as ações (métodos) no mesmo molde.
+class ConsultaMedica {
+  constructor(paciente, medico, horario) {
+    // "this" aponta para o objeto específico que acabou de nascer na memória.
+    this.paciente = paciente;
+    this.medico = medico;
+    this.horario = horario;
+    this.confirmada = false;
+  }
+
+  confirmar() {
+    this.confirmada = true;
+  }
+
+  remarcar(novoHorario) {
+    this.horario = novoHorario;
+    this.confirmada = false; // mudou o horário, precisa confirmar de novo
+  }
+}
+
+// Cada "new" reserva uma caixinha separada na memória (Heap):
+const consultaCarla = new ConsultaMedica("Carla Souza", "Dr. Marcos", "14:00");
+const consultaDiego = new ConsultaMedica("Diego Alves", "Dra. Paula", "15:30");
+
+consultaCarla.confirmar();        // Só muda o objeto consultaCarla na memória
+consultaDiego.remarcar("16:00");  // consultaCarla continua às 14:00 e confirmada</code></pre>
+
+      <h2>Mais dois exemplos do dia a dia para fixar</h2>
+      <p>Repare como o mesmo raciocínio funciona em qualquer sistema real: um banco, uma clínica ou uma escola. O molde é único, e cada objeto guarda o próprio estado:</p>
+
+      <pre><code>// Exemplo 2: Banco (ContaBancaria)
+class ContaBancaria {
   constructor(titular, saldoInicial) {
-    this.titular = titular;
-    this.saldo = saldoInicial;
+    this.titular = titular;     // guarda o nome dentro desta instância
+    this.saldo = saldoInicial;  // guarda o saldo inicial desta instância
   }
 
   depositar(valor) {
-    this.saldo += valor;
+    this.saldo += valor;        // soma apenas no saldo deste objeto
   }
 }
 
@@ -38,7 +85,40 @@ const contaAna = new ContaBancaria("Ana Silva", 500);
 const contaJoao = new ContaBancaria("Joao Lima", 1200);
 
 contaAna.depositar(200);
-// contaAna.saldo agora vale 700; contaJoao.saldo continua 1200.</code></pre>
+// Na memória: contaAna.saldo agora vale 700; contaJoao.saldo continua 1200.</code></pre>
+
+      <pre><code>// Exemplo 3: Sistema Escolar (Matricula)
+class Matricula {
+  constructor(aluno, curso) {
+    this.aluno = aluno;
+    this.curso = curso;
+    this.notas = []; // Cada matrícula nasce com a sua própria lista vazia na memória
+  }
+
+  adicionarNota(nota) {
+    this.notas.push(nota);
+  }
+
+  media() {
+    if (this.notas.length === 0) return 0;
+    const soma = this.notas.reduce((acc, n) =&gt; acc + n, 0);
+    return soma / this.notas.length;
+  }
+
+  situacao() {
+    return this.media() &gt;= 7 ? "Aprovado" : "Em recuperacao";
+  }
+}
+
+const matLucas = new Matricula("Lucas", "Redes");
+const matMarina = new Matricula("Marina", "Banco de Dados");
+
+matLucas.adicionarNota(8);
+matLucas.adicionarNota(6);
+matMarina.adicionarNota(9.5);
+
+// Na memória: matLucas.notas é [8, 6] (média 7, Aprovado).
+// matMarina.notas é [9.5] (média 9.5, Aprovado). Um nunca invade os dados do outro.</code></pre>
 
       <figure data-il="pooMoldeObjetos"></figure>
     </div></section>
@@ -47,6 +127,18 @@ contaAna.depositar(200);
       <h2>Cuidado com a referência na memória</h2>
       <p>Quando você faz <code>const contaAna = new ContaBancaria("Ana", 500)</code>, a variável <code>contaAna</code> não guarda o objeto inteiro dentro dela: ela guarda o <strong>endereço de memória (referência)</strong> onde o objeto foi criado. Se você escrever <code>const copia = contaAna</code>, não existe uma segunda conta: as duas variáveis apontam para o <strong>mesmo objeto</strong>.</p>
       <p>Se alguém chamar <code>copia.depositar(100)</code>, o saldo de <code>contaAna</code> também sobe 100. Para ter outra conta independente, você precisa chamar <code>new ContaBancaria(...)</code> novamente.</p>
+
+      <pre><code>// ERRO CLÁSSICO: achar que "=" duplica o objeto na memória
+const contaAna = new ContaBancaria("Ana", 500); // Cria objeto no endereço #A1
+const contaReserva = contaAna;                  // NÃO cria objeto novo! Também aponta para #A1
+
+contaReserva.depositar(100);
+// Resultado inesperado: contaAna.saldo virou 600, porque ambas mexem no mesmo #A1!
+
+// JEITO CERTO: usar "new" para criar outro objeto independente na memória
+const outraConta = new ContaBancaria("Ana (Reserva)", 500); // Novo endereço #B2
+outraConta.depositar(100);
+// Agora contaAna.saldo (#A1) continua 600 e outraConta.saldo (#B2) vale 600, separados.</code></pre>
 
       <h2>Ponte direta com UML e Banco de Dados</h2>
       <p>O que você desenhou em <a href="#uml-classes-oo">Diagrama de Classes (UML)</a> e modelou em <a href="#db-fundamentos">Bancos de Dados (Tabelas e Chaves)</a> conversa direto com o código orientado a objetos:</p>
@@ -189,6 +281,69 @@ class ContaBancaria {
   }
 }</code></pre>
       <p>Repare na diferença: o getter <code>consultarSaldo()</code> permite ler o valor sem deixá-lo aberto para escrita. E para alterar o saldo, só existem duas portas oficiais: <code>depositar()</code> e <code>sacar()</code>, cada uma com sua validação e pronta para registrar log ou disparar auditoria.</p>
+
+      <h2>Exemplo 2: E-commerce (Carrinho de Compras blindado)</h2>
+      <p>Veja o estrago que acontece num carrinho de loja virtual quando os atributos ficam públicos versus quando a classe protege o próprio estado:</p>
+      <pre><code>// ANTES (jeito bagunçado / erro clássico): tudo público na memória
+const carrinhoRuim = { itens: [], total: 0 };
+carrinhoRuim.itens.push({ nome: "Teclado", preco: -150, qtd: 0 }); // Preço negativo passa!
+carrinhoRuim.total = 1; // Alguém sobrescreveu o total na mão para R$ 1!
+
+// DEPOIS (encapsulado em POO): ninguém mexe na lista nem no total por fora
+class CarrinhoDeCompras {
+  #itens = []; // Privado: só métodos desta classe acessam o array na memória
+
+  adicionarItem(nome, preco, quantidade) {
+    if (preco &lt;= 0) throw new Error("Preco precisa ser maior que zero.");
+    if (quantidade &lt; 1) throw new Error("Quantidade minima e 1.");
+    this.#itens.push({ nome, preco, quantidade });
+  }
+
+  removerItem(nome) {
+    this.#itens = this.#itens.filter((item) =&gt; item.nome !== nome);
+  }
+
+  // O total não fica solto para ser adulterado: é sempre calculado na hora
+  calcularTotal() {
+    return this.#itens.reduce((soma, i) =&gt; soma + i.preco * i.quantidade, 0);
+  }
+}
+
+const carrinho = new CarrinhoDeCompras();
+carrinho.adicionarItem("Teclado", 150, 2); // OK: total calculado = 300
+// carrinho.#itens = []; // Erro de sintaxe! A linguagem bloqueia acesso externo.</code></pre>
+
+      <h2>Exemplo 3: Clínica Médica (protegendo o status da Consulta)</h2>
+      <p>Numa clínica, uma consulta não pode pular direto de "Agendada" para "Concluída" sem o paciente fazer check-in na recepção, nem ser cancelada depois que o médico já atendeu:</p>
+      <pre><code>// ANTES (setter cego): qualquer tela grava qualquer texto no status
+consulta.setStatus("CONCLUIDA"); // Paciente nem chegou na clínica ainda!
+
+// DEPOIS (encapsulado com regras de negócio):
+class ConsultaMedica {
+  #status = "AGENDADA";
+  #laudo = "";
+
+  obterStatus() {
+    return this.#status;
+  }
+
+  registrarCheckIn() {
+    if (this.#status !== "AGENDADA") {
+      throw new Error("So e possivel fazer check-in de consulta agendada.");
+    }
+    this.#status = "EM_ESPERA";
+  }
+
+  concluirAtendimento(laudo) {
+    if (this.#status !== "EM_ESPERA") {
+      throw new Error("Paciente precisa passar pelo check-in antes de concluir.");
+    }
+    if (!laudo) throw new Error("Informe o resumo do atendimento.");
+    this.#laudo = laudo;
+    this.#status = "CONCLUIDA";
+  }
+}</code></pre>
+      <p>Com isso, nenhuma tela ou bug de clique duplo consegue deixar uma consulta num estado impossível. A própria classe virou o guarda-costas dos dados dela.</p>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -236,6 +391,46 @@ class ContaBancaria {
       <p>O problema começa quando as pessoas usam herança só para economizar digitação (ex.: fazer <code>Pedido extends Cliente</code> só para pegar o nome do cliente) ou criam árvores de 5 níveis (<code>Animal -&gt; Mamifero -&gt; Domestico -&gt; Cao -&gt; CaoPolicial</code>). Qualquer mudança na classe lá do topo quebra metade das subclasses de baixo.</p>
       <p>Por isso, a regra de ouro no mercado é: <strong>prefira Composição sobre Herança</strong>. Na <strong>Composição ("tem um")</strong>, você monta uma classe grande encaixando peças pequenas e independentes. Um <code>Pedido</code> <em>tem um</em> <code>Cliente</code>, <em>tem</em> uma lista de <code>ItemPedido</code> e <em>tem uma</em> estratégia de <code>Frete</code>. Você troca o cálculo de frete sem mexer na classe <code>Pedido</code>.</p>
 
+      <pre><code>// ANTES (erro clássico: abusar de Herança para combinar comportamentos)
+// Se você tiver 3 tipos de frete e 2 tipos de desconto, vira uma explosão de classes!
+class Pedido { /* ... */ }
+class PedidoFreteSedex extends Pedido { /* ... */ }
+class PedidoFreteMotoboy extends Pedido { /* ... */ }
+class PedidoFreteSedexComCupom extends PedidoFreteSedex { /* pesadelo! */ }
+
+// DEPOIS (Composição: "tem um"): peças independentes encaixadas na memória
+class Cliente {
+  constructor(nome, cidade) {
+    this.nome = nome;
+    this.cidade = cidade;
+  }
+}
+
+class FreteSedex {
+  calcular(pesoKg) {
+    return 18 + pesoKg * 4;
+  }
+}
+
+class Pedido {
+  constructor(cliente, servicoFrete) {
+    // O objeto Pedido guarda apenas referências para outros objetos na memória
+    this.cliente = cliente;
+    this.servicoFrete = servicoFrete;
+    this.subtotal = 0;
+  }
+
+  totalComFrete(pesoKg) {
+    // Delega o cálculo para a peça encaixada, sem saber detalhes internos dela
+    return this.subtotal + this.servicoFrete.calcular(pesoKg);
+  }
+}
+
+const ana = new Cliente("Ana", "Curitiba");
+const pedido = new Pedido(ana, new FreteSedex());
+pedido.subtotal = 200;
+// pedido.totalComFrete(2) -&gt; 200 + (18 + 8) = 226</code></pre>
+
       <figure data-il="pooComposicaoHeranca"></figure>
     </div></section>
 
@@ -273,6 +468,58 @@ class Checkout {
   }
 }</code></pre>
       <p>No dia em que entrar o <code>PagamentoBoleto</code>, você cria uma classe nova que implementa <code>pagar(valor)</code> e não encosta em uma única linha da classe <code>Checkout</code>.</p>
+
+      <h2>Mais dois exemplos práticos de Polimorfismo</h2>
+      <p>Veja o mesmo padrão limpando o cálculo de <strong>Frete em E-commerce</strong> e os avisos de <strong>Consulta na Clínica Médica</strong>:</p>
+      <pre><code>// Exemplo 2: E-commerce (Frete sem escada de if/else)
+// Todas as classes seguem o mesmo contrato: calcular(pesoKg, distanciaKm)
+class FretePac {
+  calcular(pesoKg, distanciaKm) {
+    return 12 + pesoKg * 2;
+  }
+}
+
+class FreteMotoboy {
+  calcular(pesoKg, distanciaKm) {
+    return 8 + distanciaKm * 1.5;
+  }
+}
+
+class FreteRetiradaLoja {
+  calcular(pesoKg, distanciaKm) {
+    return 0; // Grátis, mesmo contrato!
+  }
+}
+
+function mostrarResumoFrete(estrategiaFrete, pesoKg, distanciaKm) {
+  // Polimorfismo em ação: em tempo de execução, a memória chama o calcular()
+  // da classe real que foi passada aqui dentro, sem nenhum "if (tipo === ...)".
+  return estrategiaFrete.calcular(pesoKg, distanciaKm);
+}</code></pre>
+
+      <pre><code>// Exemplo 3: Clínica Médica (Lembrete de Consulta por vários canais)
+class AvisoWhatsApp {
+  enviar(paciente, texto) {
+    console.log(`[WhatsApp] Para ${paciente}: ${texto}`);
+  }
+}
+
+class AvisoEmail {
+  enviar(paciente, texto) {
+    console.log(`[E-mail] Para ${paciente}: ${texto}`);
+  }
+}
+
+class AgendaClinica {
+  confirmarConsulta(paciente, horario, canalAviso) {
+    // A Agenda não sabe se é WhatsApp, E-mail ou SMS: só chama enviar()
+    canalAviso.enviar(paciente, `Sua consulta das ${horario} foi confirmada.`);
+  }
+}
+
+const agenda = new AgendaClinica();
+agenda.confirmarConsulta("Carla", "14:00", new AvisoWhatsApp());
+agenda.confirmarConsulta("Diego", "15:30", new AvisoEmail());</code></pre>
 
       <figure data-il="pooPolimorfismo"></figure>
     </div></section>
@@ -320,12 +567,78 @@ class Checkout {
       <h2>Os três primeiros princípios no dia a dia</h2>
       <dl class="variacoes">
         <dt>S: Responsabilidade Única (SRP)</dt>
-        <dd>Cada classe deve ter <strong>um único motivo para mudar</strong>. O anti-padrão clássico é a "Classe Deus" (<code>PedidoTudoEmUm</code>) que valida estoque, calcula frete, grava no PostgreSQL, manda e-mail pelo SMTP e gera PDF. Se o layout do e-mail mudar, você mexe na mesma classe que calcula dinheiro. Separe em peças focadas: <code>Pedido</code>, <code>PedidoRepository</code> e <code>NotificadorEmail</code>.</dd>
+        <dd>Cada classe deve ter <strong>um único motivo para mudar</strong>. O anti-padrão clássico é a "Classe Deus" (<code>MatriculaTudoEmUm</code>) que calcula média, grava no PostgreSQL, manda e-mail pelo SMTP e gera boleto. Se o layout do e-mail mudar, você mexe na mesma classe que calcula nota. Separe em peças focadas: <code>Matricula</code>, <code>MatriculaRepository</code> e <code>NotificadorAluno</code>.</dd>
         <dt>O: Aberto/Fechado (OCP)</dt>
-        <dd>O código deve ser <strong>aberto para extensão, mas fechado para modificação</strong>. É exatamente o que vimos no polimorfismo: para adicionar pagamento por PIX, você cria uma nova classe <code>PagamentoPix</code> implementando <code>MetodoPagamento</code>, sem precisar abrir e editar a classe <code>Checkout</code> que já estava testada com Cartão.</dd>
+        <dd>O código deve ser <strong>aberto para extensão, mas fechado para modificação</strong>. É exatamente o que vimos no polimorfismo: para adicionar uma nova regra de desconto ou pagamento, você cria uma nova classe implementando o contrato, sem precisar abrir e editar a classe principal que já estava testada.</dd>
         <dt>L: Substituição de Liskov (LSP)</dt>
-        <dd>Uma classe filha deve poder <strong>substituir a classe mãe sem quebrar quem a usa</strong>. Exemplo clássico: se a classe mãe <code>Ave</code> promete o método <code>voar()</code> e você cria <code>Pinguim extends Ave</code> jogando <code>throw new Error("Pinguim nao voa")</code>, o sistema quebra no meio do voo. A correção é modelar melhor a hierarquia (ex.: separar interface <code>Voador</code> apenas para quem realmente voa).</dd>
+        <dd>Uma classe filha deve poder <strong>substituir a classe mãe sem quebrar quem a usa</strong>. Se a classe mãe promete um método e a filha joga <code>throw new Error("Nao suportado")</code>, o sistema quebra no meio do caminho. A correção é modelar a hierarquia com honestidade, colocando na classe mãe só o que vale para todas as filhas.</dd>
       </dl>
+
+      <pre><code>// [S] RESPONSABILIDADE ÚNICA (Sistema Escolar)
+// ERRO: uma classe só mistura regra de nota, SQL e envio de e-mail
+class MatriculaTudoEmUm {
+  fecharSemestre(notas, emailAluno) {
+    const media = notas.reduce((a, b) =&gt; a + b, 0) / notas.length;
+    // sql.query("UPDATE matriculas SET media = ...", media);  &lt;- banco misturado!
+    // smtp.send(emailAluno, "Sua media foi " + media);        &lt;- e-mail misturado!
+  }
+}
+
+// CORREÇÃO: cada classe tem um único papel claro
+class Boletim {
+  calcularMedia(notas) {
+    return notas.reduce((a, b) =&gt; a + b, 0) / notas.length;
+  }
+}
+class MatriculaRepository {
+  salvarMedia(idMatricula, media) { /* só fala com o banco */ }
+}
+class NotificadorAluno {
+  enviarResultado(email, media) { /* só dispara o e-mail */ }
+}</code></pre>
+
+      <pre><code>// [O] ABERTO/FECHADO (E-commerce: Descontos)
+// ERRO: toda campanha nova obriga abrir e editar esta função
+function aplicarDescontoRuim(tipo, valor) {
+  if (tipo === "cupom10") return valor * 0.9;
+  if (tipo === "clienteVip") return valor * 0.85;
+  return valor;
+}
+
+// CORREÇÃO: fechado para edição, aberto para novas classes de desconto
+class DescontoPercentual {
+  constructor(percentual) { this.percentual = percentual; }
+  aplicar(valor) { return valor * (1 - this.percentual); }
+}
+class DescontoFixo {
+  constructor(reais) { this.reais = reais; }
+  aplicar(valor) { return Math.max(0, valor - this.reais); }
+}
+// O Carrinho só chama desconto.aplicar(subtotal). Campanha nova = classe nova!</code></pre>
+
+      <pre><code>// [L] SUBSTITUIÇÃO DE LISKOV (Clínica Médica)
+// ERRO: ConsultaPresencial herda gerarLinkVideo() e explode em produção!
+class ConsultaRuim {
+  gerarLinkVideo() { return "https://clinica.com/sala/123"; }
+}
+class ConsultaPresencialRuim extends ConsultaRuim {
+  gerarLinkVideo() { throw new Error("Presencial nao tem link!"); } // Quebra o contrato!
+}
+
+// CORREÇÃO: na classe mãe só fica o que TODA consulta realmente faz
+class Consulta {
+  constructor(paciente, horario) {
+    this.paciente = paciente;
+    this.horario = horario;
+  }
+  resumo() { return `${this.paciente} as ${this.horario}`; }
+}
+class ConsultaOnline extends Consulta {
+  gerarLinkVideo() { return "https://clinica.com/sala/123"; } // Só quem é online tem link
+}
+class ConsultaPresencial extends Consulta {
+  numeroSala() { return "Consultorio 04"; } // Nenhuma subclasse mente ou quebra a mãe
+}</code></pre>
 
       <figure data-il="pooSolidMapa"></figure>
     </div></section>
@@ -339,10 +652,40 @@ class Checkout {
         <dd>Regras de negócio não devem depender de bibliotecas ou bancos fixos, e sim de <strong>interfaces (abstrações)</strong>. Em vez de <code>PedidoService</code> dar <code>new MySQLConnection()</code> lá dentro, ele recebe um <code>PedidoRepository</code> no construtor. Assim você consegue rodar testes unitários com um repositório em memória (rápido e sem banco) e trocar o banco ou gateway no futuro sem reescrever o negócio.</dd>
       </dl>
 
-      <pre><code>// INVERSÃO DE DEPENDÊNCIA (DIP):
-// PedidoService depende do contrato (repositorio), não do driver do banco.
+      <pre><code>// [I] SEGREGAÇÃO DE INTERFACES (Sistema Escolar)
+// ERRO: um contrato gordo obriga o Aluno a implementar métodos de Professor!
+// interface UsuarioPortalRuim { verBoletim(); lancarNota(); fecharDiario(); }
+class AlunoRuim {
+  verBoletim() { return "Notas: 8, 9"; }
+  lancarNota() { throw new Error("Aluno nao lanca nota!"); }      // Método inútil!
+  fecharDiario() { throw new Error("Aluno nao fecha diario!"); }  // Método inútil!
+}
+
+// CORREÇÃO: interfaces pequenas e focadas no que cada papel realmente faz
+// interface LeitorBoletim { verBoletim(); }
+// interface GestorNotas   { lancarNota(); fecharDiario(); }
+class Aluno {
+  verBoletim() { return "Notas: 8, 9"; } // Implementa só LeitorBoletim
+}
+class Professor {
+  verBoletim() { return "Boletim da turma"; }
+  lancarNota(aluno, nota) { /* ... */ }
+  fecharDiario() { /* ... */ }           // Implementa os dois contratos
+}</code></pre>
+
+      <pre><code>// [D] INVERSÃO DE DEPENDÊNCIA (Clínica / E-commerce)
+// ERRO: o serviço instancia o banco concreto lá dentro (impossível testar sem SQL!)
+class PedidoServiceRuim {
+  criar(pedido) {
+    const banco = new PostgresPedidoRepo(); // Acoplamento duro!
+    banco.salvar(pedido);
+  }
+}
+
+// CORREÇÃO: recebe o contrato (repositorio) pelo construtor (Injeção de Dependência)
 class PedidoService {
   constructor(repositorio) {
+    // Depende apenas do contrato "tem metodo salvar()", não do driver do banco
     this.repositorio = repositorio;
   }
 
@@ -353,7 +696,7 @@ class PedidoService {
 }
 
 // Em produção: new PedidoService(new PostgresPedidoRepo())
-// Em teste:    new PedidoService(new MemoriaPedidoRepo())</code></pre>
+// Em teste:    new PedidoService(new MemoriaPedidoRepo()) // Roda em 1ms sem banco!</code></pre>
 
       <div class="seguranca"><strong>SOLID não é concurso de abstração</strong>Não saia criando cinco interfaces e três camadas para um script simples ou um cadastro que nunca vai variar. Aplique SOLID onde existe dor real, regra de negócio importante ou ponto de variação conhecido (pagamentos, fretes, notificações, acesso a banco).</div>
     </div></section>

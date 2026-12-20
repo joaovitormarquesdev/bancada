@@ -457,13 +457,15 @@ footer p{margin:0; max-width:46em}
 }
 
 /* páginas de equipamento: página corrida com índice fixo ao lado */
-.corrida{display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:48px; margin-top:8px; align-items:start}
+.aula:has(.corrida){max-width:1260px}
+.corrida{display:grid; grid-template-columns:minmax(0,1fr) 225px; gap:36px; margin-top:8px; align-items:start}
 .corrida-corpo{min-width:0}
-/* com o índice ao lado não sobra espaço: figura, tabela e desafio ficam na largura do texto */
+/* figuras e tabelas ocupam 100% da coluna larga (~950px no desktop), igual às aulas sem índice */
 .aula .corrida-corpo .parte-sec > .txt{max-width:none}
-.aula .corrida-corpo .parte-sec > .txt > :not(figure.il):not(table.tabela):not([data-desafio]):not([data-quiz]):not(.destaque):not(.dica-box):not(.seguranca):not(.concluir-bloco){max-width:44em}
+.aula .corrida-corpo .parte-sec > .txt > :not(figure.il):not(table.tabela):not([data-desafio]):not([data-quiz]):not(.destaque):not(.dica-box):not(.seguranca):not(.concluir-bloco):not(.vida-real):not(pre){max-width:44em}
 .aula .corrida-corpo .txt > figure.il, .aula .corrida-corpo .txt > table.tabela, .aula .corrida-corpo .txt > [data-desafio]{width:100%; max-width:100%}
-.aula .corrida-corpo .txt > figure.il svg{max-height:440px}
+.aula .corrida-corpo .txt > figure.il{padding:12px}
+.aula .corrida-corpo .txt > figure.il svg{max-height:540px}
 .parte-sec{scroll-margin-top:84px}
 .parte-sec + .parte-sec{margin-top:56px}
 .aula h2.parte-tit{display:flex; align-items:baseline; gap:14px; font-size:clamp(28px,3.4vw,36px); margin-top:40px; padding-top:22px; border-top:2px solid var(--tinta)}
@@ -1061,3 +1063,65 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 }
 .sim-nivel-tag.inter { background: #efedfb; color: var(--roxo); border-color: rgba(87,83,201,.35); }
 .sim-nivel-tag.prod { background: #fff3c9; color: #7c4a03; border-color: #d9a016; }
+
+/* Clique para ampliar figuras SVG grandes em tela cheia */
+.aula figure.il {
+  position: relative;
+  cursor: zoom-in;
+}
+.aula figure.il::after {
+  content: 'Ampliar';
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--borda, #d8d1c2);
+  font: 600 11px var(--mono);
+  color: var(--tinta-2);
+  opacity: 0;
+  transition: opacity .15s;
+  pointer-events: none;
+}
+.aula figure.il:hover::after { opacity: 1; }
+.svg-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(20, 22, 34, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  cursor: zoom-out;
+}
+.svg-lightbox[hidden] { display: none; }
+.svg-lightbox-box {
+  background: var(--branco, #fff);
+  border: 2px solid var(--tinta, #1e1b2e);
+  border-radius: 14px;
+  padding: 20px 24px;
+  width: min(1240px, 95vw);
+  max-height: 92vh;
+  overflow: auto;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  cursor: default;
+}
+.svg-lightbox-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.svg-lightbox-topo p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+.svg-lightbox-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}

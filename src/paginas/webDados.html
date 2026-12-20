@@ -112,15 +112,14 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>HTTP, APIs REST, JSON e códigos de status</h1>
-    <p class="lead">Todo sistema moderno conversa por meio de pedidos HTTP trocando mensagens em JSON. Aprender os quatro verbos principais e os códigos de status transforma mensagens misteriosas como 401, 403 e 502 em pistas claras de diagnóstico.</p>
+    <h1>HTTP na prática: métodos (GET, POST, PUT, DELETE) e códigos de status</h1>
+    <p class="lead">Todo site e aplicativo conversa usando pedidos HTTP. Entender os quatro verbos principais e os códigos de status transforma mensagens misteriosas como 401, 403 e 502 em pistas claras de diagnóstico.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="HTTP e APIs REST"><div class="txt">
-      <h2>O garçom entre o navegador e o sistema</h2>
-      <p>Uma <strong>API REST</strong> funciona como um garçom padronizado. Em vez de o navegador ou o aplicativo do celular entrar direto na cozinha (o banco de dados), ele faz um pedido HTTP para um endereço específico (chamado de <em>endpoint</em>, como <code>/api/clientes/42</code>) dizendo exatamente qual ação quer realizar.</p>
-      <p>Essa ação é definida pelo <strong>método HTTP</strong> (ou verbo). Quatro métodos resolvem quase tudo o que você vê na prática:</p>
+    <section data-aba="Métodos HTTP"><div class="txt">
+      <h2>Os quatro verbos que resolvem quase tudo</h2>
+      <p>Quando o navegador ou aplicativo faz um pedido para um servidor, ele informa o endereço (como <code>/api/clientes/42</code>) e o <strong>método HTTP</strong> dizendo qual ação quer realizar:</p>
       <dl class="variacoes">
         <dt><code>GET</code> (Buscar / Ler)</dt>
         <dd>Pede uma informação sem alterar nada no servidor. Ex.: <code>GET /api/clientes</code> lista os clientes; abrir uma página no navegador também é um <code>GET</code>.</dd>
@@ -131,32 +130,6 @@
         <dt><code>DELETE</code> (Apagar)</dt>
         <dd>Remove um registro específico, como <code>DELETE /api/clientes/42</code>.</dd>
       </dl>
-
-      <h2>Cabeçalhos (Headers): a etiqueta do envelope</h2>
-      <p>Além do endereço e do método, toda requisição e toda resposta carregam <strong>cabeçalhos HTTP</strong>. Eles são como as etiquetas coladas fora do envelope, trazendo metadados importantes:</p>
-      <ul>
-        <li><code>Authorization</code>: carrega o crachá digital da sessão (por exemplo, <code>Bearer eyJhbG...</code>) provando quem está fazendo o pedido.</li>
-        <li><code>Content-Type</code>: avisa qual formato está indo no corpo do pedido, quase sempre <code>application/json</code>.</li>
-        <li><code>Cookie</code>: envia informações salvas pelo navegador para manter o usuário logado.</li>
-        <li><code>User-Agent</code>: identifica qual navegador ou programa fez o pedido.</li>
-      </ul>
-    </div></section>
-
-    <section data-aba="Lendo JSON sem medo"><div class="txt">
-      <h2>JSON é só uma ficha organizada em texto</h2>
-      <p>Quando você abre a aba Network do navegador ou testa uma API, a resposta quase sempre vem em <strong>JSON</strong> (JavaScript Object Notation). Apesar do nome técnico, ler JSON é simples porque ele usa só duas estruturas:</p>
-      <ul>
-        <li><strong>Chaves <code>{ }</code></strong> guardam um objeto com pares de <code>"campo": valor</code>.</li>
-        <li><strong>Colchetes <code>[ ]</code></strong> guardam uma lista de vários itens separados por vírgula.</li>
-      </ul>
-      <pre><code>{
-  "id": 42,
-  "nome": "Oficina Central",
-  "ativo": true,
-  "telefone": null,
-  "perfis": ["suporte", "financeiro"]
-}</code></pre>
-      <p>Repare nos tipos de valor: texto fica entre aspas duplas (<code>"Oficina Central"</code>), números vão soltos (<code>42</code>), verdadeiro/falso vira <code>true</code> ou <code>false</code>, e campo vazio aparece como <code>null</code>. Só isso já permite ler qualquer retorno de API, erro de integração ou arquivo de configuração moderno.</p>
     </div></section>
 
     <section data-aba="Códigos de status HTTP"><div class="txt">
@@ -188,8 +161,58 @@
         </tbody>
       </table>
       <p>Macete rápido para nunca confundir: <strong>4xx</strong> costuma ser problema no pedido, na URL ou na permissão de quem chamou; <strong>5xx</strong> é problema do lado do servidor ou da infraestrutura.</p>
+    </div></section>
 
-      <h3>3 exemplos reais completos: requisição + resposta na prática</h3>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Qual é a diferença exata entre 401 e 403?</summary>
+        <p>Pense na portaria de um prédio. <strong>401 (Unauthorized)</strong> é o porteiro dizendo: "Cadê o seu crachá? Não sei quem você é" (sessão expirada ou sem login). <strong>403 (Forbidden)</strong> é o porteiro olhando seu crachá válido e dizendo: "Sei quem você é, mas o seu crachá não entra na sala do Financeiro" (sem permissão).</p>
+      </details>
+      <details>
+        <summary>Por que um erro 502 Bad Gateway aparece no nginx mesmo com o servidor Linux ligado?</summary>
+        <p>Porque o nginx (proxy reverso) está vivo e atendendo a porta 443, mas quando ele repassa o pedido para a aplicação atrás dele (por exemplo, na porta interna <code>3000</code> ou <code>8000</code>), a aplicação está parada ou travada. O nginx devolve <code>502</code> para avisar que o serviço de trás não respondeu.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="web-http-apis"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="web-rest-json" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>APIs REST e JSON: como sistemas conversam</h1>
+    <p class="lead">Uma API REST é a ponte entre o aplicativo e o banco de dados, e o JSON é o idioma que eles usam para trocar fichas organizadas em texto.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que é uma API REST"><div class="txt">
+      <h2>O garçom entre o navegador e o sistema</h2>
+      <p>Uma <strong>API REST</strong> funciona como um garçom padronizado. Em vez de o navegador ou o aplicativo do celular entrar direto na cozinha (o banco de dados), ele faz um pedido HTTP para um endereço específico (chamado de <em>endpoint</em>, como <code>/api/clientes/42</code>).</p>
+      <p>O padrão REST combina <strong>substantivos na URL</strong> (<code>/produtos</code>, <code>/pedidos</code>, <code>/clientes/42</code>) com os <strong>métodos HTTP</strong> (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>). Assim, qualquer pessoa bate o olho em <code>DELETE /clientes/42</code> e já entende na hora o que vai acontecer.</p>
+    </div></section>
+
+    <section data-aba="Lendo JSON sem medo"><div class="txt">
+      <h2>JSON é só uma ficha organizada em texto</h2>
+      <p>Quando você abre a aba Network do navegador ou testa uma API, a resposta quase sempre vem em <strong>JSON</strong> (JavaScript Object Notation). Apesar do nome técnico, ler JSON é simples porque ele usa só duas estruturas:</p>
+      <ul>
+        <li><strong>Chaves <code>{ }</code></strong> guardam um objeto com pares de <code>"campo": valor</code>.</li>
+        <li><strong>Colchetes <code>[ ]</code></strong> guardam uma lista de vários itens separados por vírgula.</li>
+      </ul>
+      <pre><code>{
+  "id": 42,
+  "nome": "Oficina Central",
+  "ativo": true,
+  "telefone": null,
+  "perfis": ["suporte", "financeiro"]
+}</code></pre>
+      <p>Repare nos tipos de valor: texto fica entre aspas duplas (<code>"Oficina Central"</code>), números vão soltos (<code>42</code>), verdadeiro/falso vira <code>true</code> ou <code>false</code>, e campo vazio aparece como <code>null</code>. Só isso já permite ler qualquer retorno de API, erro de integração ou arquivo de configuração moderno.</p>
+    </div></section>
+
+    <section data-aba="Exemplos reais completos"><div class="txt">
+      <h2>Requisição + resposta na prática</h2>
       <p>Veja exatamente o que vai e o que volta na rede em três situações reais de API:</p>
 
       <p><strong>Exemplo 1: Listar produtos (<code>200 OK</code>)</strong></p>
@@ -224,41 +247,36 @@ Content-Type: application/json
   "campo": "produto_id"
 }</code></pre>
 
-      <p><strong>Exemplo 3: A diferença inesquecível entre <code>401</code> e <code>403</code> na rota <code>GET /admin</code></strong></p>
-      <pre><code># CASO A: sem cabeçalho Authorization (sem crachá nenhum) -> 401
+      <p><strong>Exemplo 3: A diferença entre <code>401</code> e <code>403</code> na rota <code>GET /admin</code></strong></p>
+      <pre><code># CASO A: sem cabeçalho Authorization (sem crachá nenhum) -&gt; 401
 GET /admin HTTP/1.1
 Host: api.loja.com.br
 
 HTTP/1.1 401 Unauthorized
 { "erro": "Não sei quem você é. Envie um token de login válido." }
 
-# CASO B: com token válido do usuário comum "joao" -> 403
+# CASO B: com token válido do usuário comum "joao" -&gt; 403
 GET /admin HTTP/1.1
 Host: api.loja.com.br
 Authorization: Bearer token_valido_do_joao
 
 HTTP/1.1 403 Forbidden
 { "erro": "Sei que você é o João, mas apenas administradores podem acessar /admin." }</code></pre>
-      <p>Guarde isso: no <strong>401</strong> falta provar <em>quem você é</em> (login/token ausente ou vencido). No <strong>403</strong> o servidor já sabe quem você é, mas o seu perfil <em>não tem autorização</em> para aquela ação.</p>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
-        <summary>Qual é a diferença exata entre 401 e 403?</summary>
-        <p>Pense na portaria de um prédio. <strong>401 (Unauthorized)</strong> é o porteiro dizendo: "Cadê o seu crachá? Não sei quem você é" (sessão expirada ou sem login). <strong>403 (Forbidden)</strong> é o porteiro olhando seu crachá válido e dizendo: "Sei quem você é, mas o seu crachá não entra na sala do Financeiro" (sem permissão).</p>
-      </details>
-      <details>
-        <summary>Por que um erro 502 Bad Gateway aparece no nginx mesmo com o servidor Linux ligado?</summary>
-        <p>Porque o nginx (proxy reverso) está vivo e atendendo a porta 443, mas quando ele repassa o pedido para a aplicação atrás dele (por exemplo, na porta interna <code>3000</code> ou <code>8000</code>), a aplicação está parada ou travada. O nginx devolve <code>502</code> para avisar que o serviço de trás não respondeu.</p>
-      </details>
-      <details>
         <summary>Posso testar uma API direto pelo terminal sem abrir o navegador?</summary>
         <p>Sim. O comando <code>curl -I https://site.com</code> mostra apenas os cabeçalhos e o código de status HTTP. Já <code>curl https://api.exemplo.com/status</code> exibe o corpo JSON devolvido pelo servidor, ótimo para testar servidores Linux via SSH.</p>
+      </details>
+      <details>
+        <summary>Por que uma vírgula sobrando no último item quebra o JSON?</summary>
+        <p>O padrão JSON é rígido: chaves precisam de aspas duplas (<code>"nome"</code>) e o último item de um objeto ou lista nunca pode terminar com vírgula. Se sobrar uma vírgula, o servidor devolve <code>400 Bad Request</code> na hora.</p>
       </details>
     </div></section>
   </div>
 
-  <div class="txt"><div data-quiz="web-http-apis"></div></div>
+  <div class="txt"><div data-quiz="web-rest-json"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 

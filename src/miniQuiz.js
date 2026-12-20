@@ -1962,6 +1962,81 @@ const QUIZZES = {
       explicacao: 'No Linux não existem letras de unidade (C:, D:). Discos e pendrives são montados dentro da árvore única em pastas como /media ou /mnt.',
     },
   ],
+  'linux-permissoes': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Um colega está configurando permissões num servidor Linux. Clique na ação PERIGOSA ou incorreta:',
+      tela: 'terminal',
+      tituloTela: 'Revisão de permissões (chmod / chown)',
+      linhas: [
+        { rotulo: 'Chave SSH', texto: 'chmod 600 ~/.ssh/id_ed25519 (apenas o dono lê e edita)' },
+        { rotulo: 'Script', texto: 'chmod +x backup.sh (libera execução do script)' },
+        { rotulo: 'Site', texto: 'chmod -R 777 /var/www/meu-site para resolver erro 403 rápido', correto: true },
+        { rotulo: 'Dono', texto: 'sudo chown -R www-data:www-data /var/www/meu-site' },
+      ],
+      explicacao: 'chmod 777 libera escrita e execução para qualquer usuário do servidor. O jeito certo é ajustar o dono (chown) e usar 755 em pastas e 644 em arquivos.',
+    },
+  ],
+  'db-relacionamentos': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Você abriu o DER (Pé de Galinha) de um sistema de loja. Clique na afirmação INCORRETA:',
+      tela: 'painel',
+      tituloTela: 'Leitura de DER (clientes ||---o< pedidos)',
+      linhas: [
+        { rotulo: 'Lado clientes (||)', texto: 'Cada pedido pertence a exatamente 1 cliente obrigatório' },
+        { rotulo: 'Lado pedidos (o<)', texto: 'Um cliente pode ter 0 ou muitos pedidos cadastrados' },
+        { rotulo: 'Onde fica a FK', texto: 'A coluna pedido_id (FK) deve ficar dentro da tabela clientes', correto: true },
+        { rotulo: 'Relacionamento N:N', texto: 'Pedidos e produtos usam uma tabela intermediária (itens_pedido) com duas FKs' },
+      ],
+      explicacao: 'Num relacionamento 1:N, a Chave Estrangeira (FK) mora sempre na tabela do lado Muitos (pé de galinha): cliente_id fica dentro de pedidos.',
+    },
+  ],
+  'db-agregacao': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Esta consulta deveria mostrar apenas status com mais de 5 pedidos. Clique na linha que causa erro de SQL:',
+      tela: 'terminal',
+      tituloTela: 'Consulta de resumo (GROUP BY)',
+      linhas: [
+        { rotulo: '1', texto: 'SELECT status, COUNT(*) AS qtd, SUM(valor) AS total' },
+        { rotulo: '2', texto: 'FROM pedidos' },
+        { rotulo: '3', texto: 'WHERE COUNT(*) > 5', correto: true },
+        { rotulo: '4', texto: 'GROUP BY status ORDER BY total DESC;' },
+      ],
+      explicacao: 'WHERE roda antes de agrupar e não aceita funções de agregação como COUNT(*) ou SUM(). Para filtrar grupos já somados, use HAVING COUNT(*) > 5 depois do GROUP BY.',
+    },
+  ],
+  'web-rest-json': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Uma API rejeitou o JSON abaixo com 400 Bad Request. Clique na linha que quebra a sintaxe do JSON:',
+      tela: 'terminal',
+      tituloTela: 'Payload JSON enviado no POST /clientes',
+      linhas: [
+        { rotulo: '1', texto: '{ "nome": "Oficina Central",' },
+        { rotulo: '2', texto: '  "ativo": true,' },
+        { rotulo: '3', texto: '  "limite": 1500,' },
+        { rotulo: '4', texto: '  "telefone": null, }', correto: true },
+      ],
+      explicacao: 'O padrão JSON não permite vírgula sobrando após o último campo do objeto (trailing comma). Removendo a vírgula depois de null, o JSON fica válido.',
+    },
+  ],
+  'infra-tcp-udp': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Clique na associação INCORRETA entre protocolo/porta e uso no dia a dia:',
+      tela: 'painel',
+      tituloTela: 'Tabela de Protocolos e Portas',
+      linhas: [
+        { rotulo: 'Porta 22 (TCP)', texto: 'SSH para acesso remoto criptografado em servidores Linux' },
+        { rotulo: 'Porta 443 (TCP)', texto: 'HTTPS para sites e APIs criptografadas com TLS' },
+        { rotulo: 'UDP', texto: 'Faz handshake SYN/SYN-ACK/ACK e reenvia cada pacote perdido na ordem', correto: true },
+        { rotulo: 'Porta 5432 (TCP)', texto: 'Conexão padrão com banco de dados PostgreSQL' },
+      ],
+      explicacao: 'Quem faz 3-way handshake e garante entrega/reenvio é o TCP. O UDP dispara pacotes direto sem confirmação para priorizar baixa latência (vídeo, voz, DNS).',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

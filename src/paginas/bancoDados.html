@@ -4,8 +4,8 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Como um banco de dados funciona (Tabelas, Chaves e Normalização)</h1>
-    <p class="lead">Por trás de quase todo ERP, GLPI, e-commerce ou sistema interno existe um banco de dados guardando clientes, pedidos e notas fiscais. Entender tabelas, chaves PK/FK e normalização tira o mistério do assunto de uma vez.</p>
+    <h1>Tabelas, colunas, tipos e Chaves (PK e FK)</h1>
+    <p class="lead">Por trás de quase todo ERP, GLPI, e-commerce ou sistema interno existe um banco de dados guardando clientes, pedidos e notas fiscais. Comece entendendo por que ele substitui a planilha e como as chaves PK e FK conectam os dados.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -69,7 +69,10 @@
       <p>Se a Ana trocar de telefone de novo, você altera <strong>uma única linha</strong> na tabela <code>clientes</code> e todos os 30 pedidos dela já ficam automaticamente atualizados. Zero duplicidade e zero divergência.</p>
 
       <figure data-il="dbPlanilhaVsBanco"></figure>
+    </div></section>
 
+    <section data-aba="Tipos de dados e Chaves (PK/FK)"><div class="txt">
+      <h2>Estrutura de uma tabela e tipos de coluna</h2>
       <dl class="variacoes">
         <dt>Tabela</dt>
         <dd>Guarda um assunto específico, como uma aba super organizada: uma tabela <code>clientes</code>, outra <code>pedidos</code>, outra <code>produtos</code>.</dd>
@@ -78,9 +81,7 @@
         <dt>Tipos de dados</dt>
         <dd>Cada coluna tem um tipo fixo: <code>INT</code> (número inteiro), <code>VARCHAR</code> (texto), <code>DECIMAL</code> (dinheiro com centavos exatos), <code>BOOLEAN</code> (verdadeiro/falso) e <code>DATE</code>/<code>TIMESTAMP</code> (data e hora). Assim ninguém consegue gravar texto onde deveria entrar preço.</dd>
       </dl>
-    </div></section>
 
-    <section data-aba="Chaves e Relacionamentos"><div class="txt">
       <h2>PK e FK: o jeito certo de ligar informações</h2>
       <p>Em vez de repetir o nome, CNPJ e endereço da Ana em cada um dos 400 pedidos dela, o banco relacional separa os assuntos em tabelas diferentes e conecta tudo com duas chaves:</p>
       <dl class="variacoes">
@@ -89,15 +90,61 @@
         <dt>Chave Estrangeira (FK, Foreign Key)</dt>
         <dd>É uma coluna numa tabela que aponta para a chave primária de outra. Na tabela <code>pedidos</code>, a coluna <code>cliente_id</code> guarda o <code>id</code> de quem comprou. Se alguém tentar gravar um pedido para um cliente que não existe, o banco bloqueia na hora.</dd>
       </dl>
-      <p>Com PK e FK você representa os dois relacionamentos que mais aparecem em sistemas reais:</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Por que o banco não deixa apagar um cliente que já tem pedidos cadastrados?</summary>
+        <p>Por causa da integridade da <strong>Chave Estrangeira (FK)</strong>. Se o banco deixasse apagar o cliente <code>id = 10</code>, todos os pedidos com <code>cliente_id = 10</code> ficariam órfãos sem dono, quebrando notas fiscais e relatórios. Por isso, em sistemas reais quase nunca se apaga cadastro antigo: marca-se <code>ativo = 0</code> (exclusão lógica).</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre PostgreSQL, MySQL, SQL Server e SQLite?</summary>
+        <p>Todos falam SQL, mudando poucos detalhes de sintaxe. <strong>PostgreSQL</strong> e <strong>MySQL/MariaDB</strong> dominam servidores Linux e aplicações web; <strong>SQL Server</strong> é padrão em ambientes Microsoft/Windows Server; <strong>SQLite</strong> guarda o banco inteiro num único arquivo local, ótimo para apps pequenos, celulares e testes.</p>
+      </details>
+      <details>
+        <summary>Quais programas a equipe de TI usa para abrir e consultar bancos?</summary>
+        <p>O <strong>DBeaver</strong> (gratuito) conecta em praticamente qualquer banco (PostgreSQL, MySQL, SQL Server, SQLite). Para arquivos locais SQLite, o <strong>DB Browser for SQLite</strong> é leve e direto. Em empresas Windows também é muito comum o <strong>SSMS</strong> (SQL Server Management Studio).</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Antes de sair escrevendo consulta num banco novo, procure onde estão as chaves <code>id</code> (PK) e <code>*_id</code> (FK): elas são o mapa completo de como o sistema se conecta.</p>
+      <ul class="ferramentas">
+        <li><b>PK (Chave Primária)</b>: identifica cada linha de forma única e nunca pode ficar <code>NULL</code>.</li>
+        <li><b>FK (Chave Estrangeira)</b>: liga uma tabela na outra e bloqueia registros órfãos.</li>
+        <li><b>DBeaver / DB Browser / SSMS</b>: ferramentas do dia a dia para inspecionar tabelas, chaves e dados.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="db-fundamentos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="db-relacionamentos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Relacionamentos (1:N, N:N), Normalização e leitura de DER</h1>
+    <p class="lead">Saber ligar tabelas com 1:N e N:N, evitar dados repetidos com normalização e bater o olho num diagrama DER (Pé de Galinha) é o que permite entender qualquer banco de dados real em minutos.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Relacionamentos 1:N e N:N"><div class="txt">
+      <h2>Os relacionamentos que aparecem em todo sistema</h2>
+      <p>Com Chave Primária (PK) e Chave Estrangeira (FK), você representa os relacionamentos que sustentam praticamente qualquer aplicação:</p>
       <ul>
+        <li><strong>1:1 (Um para Um):</strong> cada registro de uma tabela se liga a no máximo um registro da outra (ex.: <code>funcionarios</code> e <code>dados_bancarios</code> separados por segurança).</li>
         <li><strong>1:N (Um para Muitos):</strong> um cliente pode fazer vários pedidos, mas cada pedido pertence a um único cliente. Basta colocar <code>cliente_id (FK)</code> dentro da tabela <code>pedidos</code>.</li>
         <li><strong>N:N (Muitos para Muitos):</strong> um pedido pode ter vários produtos, e o mesmo produto aparece em vários pedidos. Nesse caso cria-se uma tabela intermediária (como <code>itens_pedido</code>) com duas FKs: <code>pedido_id</code> e <code>produto_id</code>.</li>
       </ul>
 
       <figure data-il="dbChavesRelacionamentos"></figure>
+    </div></section>
 
-      <h2>Como interpretar um diagrama de banco de dados (DER / Pé de Galinha)</h2>
+    <section data-aba="Lendo um DER (Pé de Galinha)"><div class="txt">
+      <h2>Como interpretar um diagrama de banco de dados (DER)</h2>
       <p>Quando você abre um banco novo no DBeaver, pgAdmin ou MySQL Workbench, a primeira tela que salva tempo é o <strong>DER (Diagrama Entidade-Relacionamento)</strong>. Quase todo sistema real usa a notação <strong>Pé de Galinha (Crow's Foot)</strong> nas pontas das linhas para dizer quantos registros se ligam entre duas tabelas:</p>
 
       <figure data-il="dbDiagramaDerLeitura"></figure>
@@ -111,7 +158,7 @@
 
     <section data-aba="Normalização na prática"><div class="txt">
       <h2>Como quebrar dados repetidos sem complicar</h2>
-      <p><strong>Normalização</strong> é o conjunto de regras usadas para evitar que o mesmo dado fique espalhado e duplicado em dezenas de lugares. Na prática de empresa, aplicar bem os fundamentos já resolve 90% dos problemas de cadastro:</p>
+      <p><strong>Normalização</strong> é o conjunto de regras usadas para evitar que o mesmo dado fique espalhado e duplicado em dezenas de lugares. Na prática de empresa, aplicar bem três regras simples já resolve 90% dos problemas de cadastro:</p>
       <ul>
         <li><strong>Um valor por célula:</strong> nunca guarde <code>"Teclado, Mouse, Monitor"</code> tudo dentro da mesma coluna de texto. Separe cada item em sua própria linha para conseguir filtrar e somar depois.</li>
         <li><strong>Cada tabela guarda um único assunto:</strong> dados do cliente ficam em <code>clientes</code>; dados do produto ficam em <code>produtos</code>; dados do pedido ficam em <code>pedidos</code>.</li>
@@ -140,31 +187,17 @@
 
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
-        <summary>Por que o banco não deixa apagar um cliente que já tem pedidos cadastrados?</summary>
-        <p>Por causa da integridade da <strong>Chave Estrangeira (FK)</strong>. Se o banco deixasse apagar o cliente <code>id = 10</code>, todos os pedidos com <code>cliente_id = 10</code> ficariam órfãos sem dono, quebrando notas fiscais e relatórios. Por isso, em sistemas reais quase nunca se apaga cadastro antigo: marca-se <code>ativo = 0</code> (exclusão lógica).</p>
+        <summary>Onde coloco a Chave Estrangeira (FK) num relacionamento 1:N?</summary>
+        <p>Sempre na tabela do lado <strong>Muitos (N)</strong>. Um cliente tem muitos pedidos, então <code>cliente_id</code> vai dentro da tabela <code>pedidos</code> (nunca o contrário).</p>
       </details>
       <details>
-        <summary>Qual a diferença entre PostgreSQL, MySQL, SQL Server e SQLite?</summary>
-        <p>Todos falam SQL, mudando poucos detalhes de sintaxe. <strong>PostgreSQL</strong> e <strong>MySQL/MariaDB</strong> dominam servidores Linux e aplicações web; <strong>SQL Server</strong> é padrão em ambientes Microsoft/Windows Server; <strong>SQLite</strong> guarda o banco inteiro num único arquivo local, ótimo para apps pequenos, celulares e testes.</p>
-      </details>
-      <details>
-        <summary>Quais programas a equipe de TI usa para abrir e consultar bancos?</summary>
-        <p>O <strong>DBeaver</strong> (gratuito) conecta em praticamente qualquer banco (PostgreSQL, MySQL, SQL Server, SQLite). Em empresas Windows também é muito comum o <strong>SSMS</strong> (SQL Server Management Studio), e em servidores Linux o acesso direto pelo terminal com <code>psql</code> ou <code>mysql</code>.</p>
+        <summary>Qual a diferença entre linha com traço (|) e bolinha (o) no Pé de Galinha?</summary>
+        <p>O traço (<code>|</code>) diz que o registro é obrigatório (pelo menos 1). A bolinha (<code>o</code>) diz que é opcional (pode ter 0). Por exemplo, um cliente pode estar cadastrado mas ainda não ter feito nenhum pedido (<code>o&lt;</code>).</p>
       </details>
     </div></section>
   </div>
 
-  <div class="txt">
-    <aside class="vida-real"><strong>Na prática</strong>
-      <p>Antes de sair escrevendo consulta num banco novo, abra o diagrama de tabelas (ou rode um comando para listar colunas) e procure onde estão as chaves <code>id</code> e <code>*_id</code>: elas são o mapa completo de como o sistema se conecta.</p>
-      <ul class="ferramentas">
-        <li><b>PK (Chave Primária)</b>: identifica cada linha de forma única e nunca pode ficar <code>NULL</code>.</li>
-        <li><b>FK (Chave Estrangeira)</b>: liga uma tabela na outra e bloqueia registros órfãos.</li>
-        <li><b>DBeaver / SSMS / psql</b>: ferramentas do dia a dia para inspecionar tabelas, chaves e dados.</li>
-      </ul>
-    </aside>
-  </div>
-  <div class="txt"><div data-quiz="db-fundamentos"></div></div>
+  <div class="txt"><div data-quiz="db-relacionamentos"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -305,8 +338,8 @@ EXPIRE tentativas_login:187.45.10.22 600</code></pre>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Consultando dados com SQL (SELECT, WHERE, ORDER BY, GROUP BY)</h1>
-    <p class="lead">Ler dados com segurança é a habilidade de SQL que mais salva tempo na TI. Saber filtrar, ordenar, limitar resultados e resumir números resolve conferências, auditorias e chamados de relatório sem depender de ninguém.</p>
+    <h1>Consultando dados: SELECT, WHERE, ORDER BY e LIMIT</h1>
+    <p class="lead">Ler dados com segurança é a habilidade de SQL que mais salva tempo na TI. Saber escolher colunas, filtrar com WHERE (sem cair na pegadinha do NULL), ordenar e limitar resultados resolve conferências em segundos.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -364,8 +397,71 @@ SELECT nome FROM clientes WHERE telefone IS NULL;</code></pre>
       <figure data-il="sqlOrdemExecucao"></figure>
 
       <p>Por isso, se você criar um apelido como <code>SELECT valor * 0.9 AS com_desconto</code>, consegue usar <code>com_desconto</code> no <code>ORDER BY</code> (que roda depois), mas recebe erro se tentar usar <code>com_desconto</code> no <code>WHERE</code> (que rodou antes do <code>SELECT</code> existir).</p>
+    </div></section>
 
-      <h3>Rastreio passo a passo: vendo uma consulta rodar por dentro</h3>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Por que tanta gente pede para evitar SELECT * em sistemas de produção?</summary>
+        <p>Porque <code>SELECT *</code> traz todas as colunas da tabela, inclusive campos gigantes de texto, observações ou arquivos que você nem vai usar. Isso gasta rede, memória e impede o banco de aproveitar alguns índices. Para testar com <code>LIMIT 10</code> tudo bem, mas em relatórios e código de sistema, liste só as colunas necessárias.</p>
+      </details>
+      <details>
+        <summary>Textos no SQL usam aspas simples ou aspas duplas?</summary>
+        <p>No padrão SQL (e no PostgreSQL), valores de texto usam sempre <strong>aspas simples</strong>: <code>WHERE status = 'pago'</code>. Aspas duplas servem para nomes de tabelas ou colunas com espaços ou maiúsculas.</p>
+      </details>
+      <details>
+        <summary>Quando devo colocar parênteses usando AND e OR juntos?</summary>
+        <p>Sempre! O <code>AND</code> tem prioridade sobre o <code>OR</code>. Escrever <code>WHERE ativo = 1 AND cidade = 'SP' OR cidade = 'RJ'</code> pode trazer clientes inativos do RJ. O jeito seguro é isolar com parênteses: <code>WHERE ativo = 1 AND (cidade = 'SP' OR cidade = 'RJ')</code>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Ao investigar um incidente num banco grande, comece sempre pequeno: filtre por data ou ID, liste poucas colunas e termine com <code>LIMIT 20</code> para inspecionar o formato real dos dados antes de qualquer consulta mais pesada.</p>
+      <ul class="ferramentas">
+        <li><b>IS NULL / IS NOT NULL</b>: único jeito certo de filtrar campos vazios no SQL.</li>
+        <li><b>Parênteses no AND/OR</b>: evita filtros traiçoeiros em relatórios financeiros.</li>
+        <li><b>LIMIT (ou TOP)</b>: protege sua máquina e o servidor de puxar milhões de linhas sem querer.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="db-consultas"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="db-agregacao" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Resumindo dados: COUNT, SUM, AVG, GROUP BY e HAVING</h1>
+    <p class="lead">Quando alguém pede "quantos pedidos tivemos por status e qual o faturamento de cada um?", você não precisa exportar para o Excel. As funções de agregação fazem a conta direto no banco em milissegundos.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="GROUP BY e funções de resumo"><div class="txt">
+      <h2>Contando e somando por baldes (GROUP BY)</h2>
+      <p>As cinco funções de agregação que resolvem quase qualquer relatório são <code>COUNT(*)</code> (contar linhas), <code>SUM()</code> (somar), <code>AVG()</code> (média), <code>MIN()</code> (menor valor) e <code>MAX()</code> (maior valor):</p>
+      <pre><code>SELECT status,
+       COUNT(*) AS qtd_pedidos,
+       SUM(valor) AS total_reais,
+       AVG(valor) AS ticket_medio
+FROM pedidos
+WHERE data_pedido &gt;= '2026-01-01'
+GROUP BY status
+HAVING COUNT(*) &gt;= 5
+ORDER BY total_reais DESC;</code></pre>
+      <dl class="variacoes">
+        <dt><code>GROUP BY</code></dt>
+        <dd>Diz ao banco em quais "baldes" agrupar as linhas (no exemplo acima, um balde para cada <code>status</code>). Toda coluna solta no <code>SELECT</code> que não está dentro de <code>COUNT/SUM/AVG</code> precisa aparecer no <code>GROUP BY</code>.</dd>
+        <dt><code>HAVING</code></dt>
+        <dd>Filtra os grupos <strong>depois</strong> que a conta foi feita (ex.: mostrar só status com 5 ou mais pedidos). Já o <code>WHERE</code> filtra linhas individuais <strong>antes</strong> de agrupar.</dd>
+      </dl>
+
+      <figure data-il="sqlGroupByBaldes"></figure>
+    </div></section>
+
+    <section data-aba="Passo a passo: WHERE vs GROUP BY vs HAVING"><div class="txt">
+      <h2>Vendo os baldes sendo montados linha por linha</h2>
       <p>Suponha esta tabela <code>pedidos</code> inicial com 6 linhas:</p>
       <table class="tabela">
         <thead>
@@ -389,8 +485,7 @@ ORDER BY total DESC
 LIMIT 2;</code></pre>
       <ol>
         <li><strong>Depois do <code>WHERE</code>:</strong> o pedido 2 sai (é <code>cancelado</code>) e o pedido 4 sai (valor <code>80</code> é menor que 100). Sobram apenas 4 linhas: id 1 (pago, 300), id 3 (pago, 150), id 5 (pendente, 220) e id 6 (enviado, 400).</li>
-        <li><strong>Depois do <code>GROUP BY status</code>:</strong> o banco cria 3 "baldes" e soma cada um:
-          balde <code>pago</code> (2 pedidos, total 450), balde <code>enviado</code> (1 pedido, total 400) e balde <code>pendente</code> (1 pedido, total 220).</li>
+        <li><strong>Depois do <code>GROUP BY status</code>:</strong> o banco cria 3 "baldes" e soma cada um: balde <code>pago</code> (2 pedidos, total 450), balde <code>enviado</code> (1 pedido, total 400) e balde <code>pendente</code> (1 pedido, total 220).</li>
         <li><strong>Depois do <code>ORDER BY total DESC</code> e <code>LIMIT 2</code>:</strong> ordena do maior total para o menor e corta nos 2 primeiros. Resultado final entregue na tela:</li>
       </ol>
       <table class="tabela">
@@ -404,57 +499,19 @@ LIMIT 2;</code></pre>
       </table>
     </div></section>
 
-    <section data-aba="Resumos com GROUP BY"><div class="txt">
-      <h2>Contando e somando dados sem exportar para o Excel</h2>
-      <p>Quando o gerente pede "quantos pedidos temos por status e qual o valor total de cada um?", você não precisa baixar 100 mil linhas para uma planilha. As funções de agregação fazem a conta direto no banco:</p>
-      <pre><code>SELECT status,
-       COUNT(*) AS qtd_pedidos,
-       SUM(valor) AS total_reais,
-       AVG(valor) AS ticket_medio
-FROM pedidos
-WHERE data_pedido &gt;= '2026-01-01'
-GROUP BY status
-HAVING COUNT(*) &gt;= 5
-ORDER BY total_reais DESC;</code></pre>
-      <dl class="variacoes">
-        <dt><code>COUNT(*)</code>, <code>SUM()</code>, <code>AVG()</code></dt>
-        <dd>Contam linhas, somam valores e calculam a média de cada grupo. Também existem <code>MIN()</code> e <code>MAX()</code> para menor e maior valor.</dd>
-        <dt><code>GROUP BY</code></dt>
-        <dd>Diz ao banco em quais "baldes" agrupar as linhas (no exemplo acima, um balde para cada <code>status</code>). Toda coluna solta no <code>SELECT</code> que não está dentro de <code>COUNT/SUM/AVG</code> precisa aparecer no <code>GROUP BY</code>.</dd>
-        <dt><code>HAVING</code></dt>
-        <dd>Filtra os grupos <strong>depois</strong> que a conta foi feita (ex.: mostrar só status com 5 ou mais pedidos). Já o <code>WHERE</code> filtra linhas individuais <strong>antes</strong> de agrupar.</dd>
-      </dl>
-
-      <figure data-il="sqlGroupByBaldes"></figure>
-    </div></section>
-
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
-        <summary>Por que tanta gente pede para evitar SELECT * em sistemas de produção?</summary>
-        <p>Porque <code>SELECT *</code> traz todas as colunas da tabela, inclusive campos gigantes de texto, observações ou arquivos que você nem vai usar. Isso gasta rede, memória e impede o banco de aproveitar alguns índices. Para testar com <code>LIMIT 10</code> tudo bem, mas em relatórios e código de sistema, liste só as colunas necessárias.</p>
+        <summary>Por que dá erro quando eu coloco WHERE SUM(valor) &gt; 500?</summary>
+        <p>Porque o <code>WHERE</code> roda <strong>antes</strong> de o banco agrupar e somar as linhas. Para filtrar usando <code>SUM()</code>, <code>COUNT()</code> ou <code>AVG()</code>, use sempre <code>HAVING SUM(valor) &gt; 500</code> depois do <code>GROUP BY</code>.</p>
       </details>
       <details>
-        <summary>Textos no SQL usam aspas simples ou aspas duplas?</summary>
-        <p>No padrão SQL (e no PostgreSQL), valores de texto usam sempre <strong>aspas simples</strong>: <code>WHERE status = 'pago'</code>. Aspas duplas servem para nomes de tabelas ou colunas com espaços ou maiúsculas.</p>
-      </details>
-      <details>
-        <summary>Quando devo colocar parênteses usando AND e OR juntos?</summary>
-        <p>Sempre! O <code>AND</code> tem prioridade sobre o <code>OR</code>. Escrever <code>WHERE ativo = 1 AND cidade = 'SP' OR cidade = 'RJ'</code> pode trazer clientes inativos do RJ. O jeito seguro é isolar com parênteses: <code>WHERE ativo = 1 AND (cidade = 'SP' OR cidade = 'RJ')</code>.</p>
+        <summary>Qual a diferença entre COUNT(*) e COUNT(coluna)?</summary>
+        <p><code>COUNT(*)</code> conta todas as linhas do grupo, mesmo que alguma coluna esteja vazia (<code>NULL</code>). Já <code>COUNT(telefone)</code> ignora as linhas onde <code>telefone</code> é <code>NULL</code>.</p>
       </details>
     </div></section>
   </div>
 
-  <div class="txt">
-    <aside class="vida-real"><strong>Na prática</strong>
-      <p>Ao investigar um incidente num banco grande, comece sempre pequeno: filtre por data ou ID, liste poucas colunas e termine com <code>LIMIT 20</code> para inspecionar o formato real dos dados antes de rodar qualquer agregação pesada.</p>
-      <ul class="ferramentas">
-        <li><b>IS NULL / IS NOT NULL</b>: único jeito certo de filtrar campos vazios no SQL.</li>
-        <li><b>Parênteses no AND/OR</b>: evita filtros traiçoeiros em relatórios financeiros.</li>
-        <li><b>LIMIT (ou TOP)</b>: protege sua máquina e o servidor de puxar milhões de linhas sem querer.</li>
-      </ul>
-    </aside>
-  </div>
-  <div class="txt"><div data-quiz="db-consultas"></div></div>
+  <div class="txt"><div data-quiz="db-agregacao"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 

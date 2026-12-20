@@ -131,8 +131,9 @@
   <p class="lead">O defeito na sua frente e a ordem certa dos testes, do mais barato ao mais caro. Se é a primeira vez abrindo um PC, passe antes por <a href="#comecando">Ferramentas e segurança</a>.</p>
   <div class="trilha-prog" data-prog="manutencao"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Um defeito por aula, na ordem em que aparecem na bancada: tomada, fonte, tela, bipes, boot, tela azul e aquecimento.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Laboratório prático</h3><p>Bancada 3D e desafio final com dez PCs com defeito.</p><ol class="aulas-mod" id="lista-desk-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Não liga ou não dá vídeo</h3><p>Inspeção inicial, teste da fonte ATX, curto na placa, memória RAM, bipes e saída de vídeo.</p><ol class="aulas-mod" id="lista-desk"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Sistema, tela azul e temperatura</h3><p>Windows que não inicia (BIOS/UEFI, MBR/GPT), tela azul, desligamento e aquecimento.</p><ol class="aulas-mod" id="lista-desk-sis"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Bancada 3D e desafio final com dez PCs com defeito.</p><ol class="aulas-mod" id="lista-desk-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -143,8 +144,9 @@
   <p class="lead">Diagnóstico de notebook num espaço apertado: carregador, bateria, entrada de energia, botão power, tela e sistema.</p>
   <div class="trilha-prog" data-prog="notebooks"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Carregador, entrada de energia, botão power, bateria, imagem e boot, um teste por aula.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Laboratório prático</h3><p>Bancada 3D e desafio final com nove notebooks com defeito.</p><ol class="aulas-mod" id="lista-note-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Energia e placa</h3><p>Teste do carregador, medição na entrada de energia (DC jack) e teste do botão power.</p><ol class="aulas-mod" id="lista-note"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Sintomas comuns</h3><p>Notebook sem sinal de vida, liga mas não dá imagem e Windows que não carrega.</p><ol class="aulas-mod" id="lista-note-sintomas"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Bancada 3D e desafio final com nove notebooks com defeito.</p><ol class="aulas-mod" id="lista-note-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -152,12 +154,13 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de redes</p>
   <h1>Redes: Fundamentos e Cabeamento</h1>
-  <p class="lead">IP, DHCP, DNS, switch, roteador e cabeamento do rack até a tomada. Depois, siga para <a href="#trilha-infra">Infraestrutura Corporativa</a>.</p>
+  <p class="lead">Modelo OSI, TCP/UDP, IP, DHCP, DNS, switch, roteador e cabeamento do rack até a tomada. Depois, siga para <a href="#trilha-infra">Infraestrutura Corporativa</a>.</p>
   <div class="trilha-prog" data-prog="rede"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Protocolos e endereçamento</h3><p>Modelo OSI, TCP vs UDP, endereço IP com calculadora CIDR, DHCP, gateway e DNS.</p><ol class="aulas-mod" id="lista-infra-proto"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Equipamentos, cabeamento e diagnóstico</h3><p>Switch, roteador, patch panel, crimpagem 3D, fibra óptica e roteiro de testes quando a rede cai.</p><ol class="aulas-mod" id="lista-infra-eq"></ol></div></li>
-    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Escritório em 3D com o caminho de um pedido e o desafio final de rede.</p><ol class="aulas-mod" id="lista-infra-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Protocolos e endereçamento</h3><p>Modelo OSI, TCP vs UDP e portas, endereço IP com calculadora CIDR, DHCP, gateway e DNS.</p><ol class="aulas-mod" id="lista-infra-proto"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Equipamentos de rede</h3><p>Switch (tabela MAC, PoE e luzes) e roteador (WAN, LAN, NAT e gateway).</p><ol class="aulas-mod" id="lista-infra-eq"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Cabeamento físico e diagnóstico</h3><p>Patch panel, crimpagem 3D, fibra óptica e roteiro de testes quando a rede cai.</p><ol class="aulas-mod" id="lista-infra-cabo"></ol></div></li>
+    <li class="mod"><span class="pad">4</span><div><h3>Laboratório prático</h3><p>Escritório em 3D com o caminho de um pedido e o desafio final de rede.</p><ol class="aulas-mod" id="lista-infra-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -195,8 +198,9 @@
   <p class="lead">Como um setor de TI se organiza no dia a dia: impressoras de rede e Spooler, acesso remoto seguro, inventário de máquinas e registro de demandas no GLPI. Para praticar casos reais, abra <a href="#pratica">Prática (GLPI)</a>.</p>
   <div class="trilha-prog" data-prog="rotina"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Organização, impressoras e acesso remoto</h3><p>Fluxo no GLPI, impressoras de rede, acesso remoto seguro e inventário de equipamentos.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Laboratório prático</h3><p>Central GLPI interativa com chamados reais e acesso remoto.</p><ol class="aulas-mod" id="lista-rotina-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Organização e documentação</h3><p>Fluxo de chamados no GLPI, prioridade, inventário e padrão de nomes.</p><ol class="aulas-mod" id="lista-rotina-seg"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Ferramentas do escritório</h3><p>Impressoras de rede, Spooler e acesso remoto seguro.</p><ol class="aulas-mod" id="lista-rotina-ferr"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Central GLPI interativa com chamados reais e acesso remoto.</p><ol class="aulas-mod" id="lista-rotina-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -230,11 +234,11 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de Web e APIs</p>
   <h1>Web, HTTP e APIs na Prática</h1>
-  <p class="lead">Como a Web funciona de ponta a ponta, APIs REST, JSON, códigos HTTP (200, 401, 403, 404, 500, 502) e diagnóstico com DevTools.</p>
+  <p class="lead">Como a Web funciona de ponta a ponta, métodos e códigos HTTP, APIs REST, JSON, autenticação e diagnóstico com DevTools.</p>
   <div class="trilha-prog" data-prog="web"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Como a Web, o HTTP e a Autenticação funcionam</h3><p>Do DNS/TLS até APIs REST, JSON, códigos HTTP, Headers, Cookies, Sessions e JWT.</p><ol class="aulas-mod" id="lista-web-base"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Diagnóstico em produção (DevTools)</h3><p>Aba Network, Console, CORS, cache e cookies para isolar falhas no navegador em segundos.</p><ol class="aulas-mod" id="lista-web"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Base da Web, HTTP e APIs REST</h3><p>Do DNS/TLS até métodos HTTP, códigos de status (2xx, 4xx, 5xx), APIs REST e JSON.</p><ol class="aulas-mod" id="lista-web-base"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Autenticação e investigação no navegador</h3><p>Headers, Cookies, Sessions, JWT e aba Network/Console/CORS no DevTools.</p><ol class="aulas-mod" id="lista-web"></ol></div></li>
     <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>API & HTTP Inspector ao vivo com sete missões progressivas (401, 403, 404, 502 e CORS).</p><ol class="aulas-mod" id="lista-web-junta"></ol></div></li>
   </ol>
 </section>
@@ -243,12 +247,13 @@
   <a class="volta" href="#trilhas">Todas as trilhas</a>
   <p class="onde">Trilha de bancos de dados</p>
   <h1>Bancos de Dados e SQL na Prática</h1>
-  <p class="lead">Tabelas, chaves PK e FK, Relacional vs NoSQL, consultas SQL, JOINs sem erro, transações ACID, índices e um simulador SQL ao vivo para praticar de verdade.</p>
+  <p class="lead">Tabelas, chaves PK e FK, DER, Relacional vs NoSQL, consultas SQL, GROUP BY, JOINs, transações, índices e um simulador SQL ao vivo.</p>
   <div class="trilha-prog" data-prog="dados"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Modelagem e Arquitetura (Relacional e NoSQL)</h3><p>Planilha vs banco normalizado, chaves PK/FK e quando escolher PostgreSQL, MongoDB ou Redis.</p><ol class="aulas-mod" id="lista-dados-mod"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>SQL, JOINs, Transações e Performance</h3><p>Consultas, cruzamentos, alteração segura com ACID, índices e backup com teste de restore.</p><ol class="aulas-mod" id="lista-dados"></ol></div></li>
-    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>SQL Sandbox ao vivo com 3 tabelas relacionais e oito missões progressivas.</p><ol class="aulas-mod" id="lista-dados-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Modelagem e tipos de banco</h3><p>Planilha vs banco, chaves PK/FK, relacionamentos 1:N e N:N, leitura de DER, normalização e NoSQL.</p><ol class="aulas-mod" id="lista-dados-mod"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Consultas SQL no dia a dia</h3><p>SELECT, WHERE, ORDER BY, LIMIT, resumos com GROUP BY, cruzamentos com JOIN e CTEs.</p><ol class="aulas-mod" id="lista-dados"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Escrita segura, índices e backup</h3><p>INSERT, UPDATE, DELETE com transações ACID, índices, EXPLAIN e backup com teste de restore.</p><ol class="aulas-mod" id="lista-dados-ops"></ol></div></li>
+    <li class="mod"><span class="pad">4</span><div><h3>Laboratório prático</h3><p>SQL Sandbox ao vivo no estilo DB Browser com diagrama DER e oito missões progressivas.</p><ol class="aulas-mod" id="lista-dados-junta"></ol></div></li>
   </ol>
 </section>
 
@@ -285,8 +290,8 @@
   <p class="lead">Do básico ao intermediário em nuvem e contêineres: IaaS/PaaS/SaaS, FinOps, Docker, volumes, Docker Compose, .env, CI/CD, Proxy Reverso e Docker Sandbox ao vivo.</p>
   <div class="trilha-prog" data-prog="cloud"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Nuvem, FinOps e Contêineres</h3><p>Modelos de nuvem, Security Groups, controle de custos (FinOps) e Docker com portas e volumes.</p><ol class="aulas-mod" id="lista-cloud-base"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Orquestração, CI/CD e Produção</h3><p>Dockerfile, Docker Compose com DNS interno, .env seguro, Proxy Reverso HTTPS e rollback.</p><ol class="aulas-mod" id="lista-cloud"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Fundamentos de Nuvem</h3><p>Modelos IaaS/PaaS/SaaS, Regiões, Security Groups, custos (FinOps) e alta disponibilidade.</p><ol class="aulas-mod" id="lista-cloud-base"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Docker, Compose e Deploy</h3><p>Contêiner vs VM, imagens, portas e volumes, Dockerfile, Compose, .env, CI/CD e HTTPS.</p><ol class="aulas-mod" id="lista-cloud"></ol></div></li>
     <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Docker Sandbox ao vivo com painel de contêineres e oito missões progressivas.</p><ol class="aulas-mod" id="lista-cloud-junta"></ol></div></li>
   </ol>
 </section>
@@ -311,8 +316,9 @@
   <p class="lead">Domínio Windows na prática: contas de domínio, OUs, grupos de segurança, GPOs e permissões SMB e NTFS com simulador ADUC. Para virtualização, SSH, e-mail e monitoramento, siga para <a href="#trilha-servidores">Servidores Linux, Virtualização e Monitoramento</a>.</p>
   <div class="trilha-prog" data-prog="ad"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Domínio, pastas SMB, OUs e GPOs</h3><p>Active Directory na prática: contas de domínio, compartilhamentos SMB/NTFS, árvore de OUs, grupos de segurança e GPOs.</p><ol class="aulas-mod" id="lista-ad-dominio"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Laboratório prático</h3><p>Simulador de Active Directory (ADUC) com missões reais de usuários, OUs, grupos e permissões.</p><ol class="aulas-mod" id="lista-ad-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Domínio, Usuários, Grupos e OUs</h3><p>Conta local vs domínio, árvore de OUs, regra de ouro dos grupos e simulador ADUC.</p><ol class="aulas-mod" id="lista-ad-dominio"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Pastas de rede (SMB) e GPOs</h3><p>Compartilhamentos SMB/NTFS sem "Acesso negado" e políticas de grupo (GPOs) na prática.</p><ol class="aulas-mod" id="lista-ad-perm"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Simulador de Active Directory (ADUC) com missões reais de usuários, OUs, grupos e permissões.</p><ol class="aulas-mod" id="lista-ad-junta"></ol></div></li>
   </ol>
 </section>
 

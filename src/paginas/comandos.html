@@ -281,16 +281,14 @@ Resolve-DnsName bancadati.vercel.app</code></pre>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Pipes (|), grep, find e permissões (chmod / chown)</h1>
-    <p class="lead">O que faz alguém ser rápido no Linux não é decorar 200 comandos: é saber conectar 3 comandos pequenos com pipe (|) para filtrar logs gigantes e ajustar permissões de arquivos sem cair na armadilha do chmod 777.</p>
+    <h1>Pipes (|), redirecionamento, grep e find</h1>
+    <p class="lead">O que faz alguém ser rápido no Linux não é decorar 200 comandos: é saber conectar 2 ou 3 comandos pequenos com pipe (|) para filtrar arquivos grandes e achar exatamente a linha que importa.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Pipes, grep e redirecionamento"><div class="txt">
+    <section data-aba="Pipes e redirecionamento"><div class="txt">
       <h2>Conectando comandos em linha de montagem</h2>
       <p>No Linux, cada comando faz uma coisa pequena muito bem feita. O símbolo <strong>pipe (<code>|</code>)</strong> pega o resultado de um comando e joga direto como entrada do próximo. Assim você garimpa um arquivo de log com 50.000 linhas em menos de um segundo:</p>
-
-      <figure data-il="linuxPermissoesPipes"></figure>
 
       <pre><code># 1. Filtrar tentativas de login falhas e mostrar apenas as 5 últimas
 cat /var/log/auth.log | grep "Failed password" | tail -n 5
@@ -298,17 +296,87 @@ cat /var/log/auth.log | grep "Failed password" | tail -n 5
 # 2. Contar quantas vezes apareceu "ERROR" ignorando maiúsculas (-i)
 grep -i "error" /var/log/nginx/error.log | wc -l
 
-# 3. Procurar arquivos .conf alterados nos últimos 2 dias dentro de /etc
-find /etc -name "*.conf" -mtime -2
+# 3. Ver os 10 primeiros resultados de uma listagem ordenada
+ls -la /etc | head -n 10</code></pre>
 
-# 4. Redirecionar saída para arquivo: ">" sobrescreve, ">>" adiciona no final
+      <h2>Salvando a saída em arquivo (&gt; e &gt;&gt;)</h2>
+      <p>Quando você quer guardar o resultado de um comando para ler com calma ou mandar para alguém, use o redirecionamento:</p>
+      <ul>
+        <li><strong><code>&gt;</code> (um sinal):</strong> cria o arquivo ou <strong>apaga tudo</strong> o que já estava lá e grava do zero.</li>
+        <li><strong><code>&gt;&gt;</code> (dois sinais):</strong> <strong>adiciona no final</strong> do arquivo sem apagar o histórico anterior.</li>
+      </ul>
+      <pre><code># Salvar lista de processos do nginx num arquivo novo
 ps aux | grep nginx &gt; processos_nginx.txt
+
+# Anotar data e hora no final de um arquivo de acompanhamento
 date &gt;&gt; historico_verificacoes.log</code></pre>
     </div></section>
 
-    <section data-aba="Permissões chmod e chown"><div class="txt">
-      <h2>Entendendo rwx (755, 644 e 600) de uma vez</h2>
-      <p>Ao rodar <code>ls -l</code>, as letras na esquerda (ex.: <code>-rwxr-xr-x</code>) mostram quem pode <strong>ler (r = 4)</strong>, <strong>escrever (w = 2)</strong> e <strong>executar (x = 1)</strong>, divididos em 3 blocos: <strong>Dono</strong>, <strong>Grupo</strong> e <strong>Outros</strong>.</p>
+    <section data-aba="Buscando com grep e find"><div class="txt">
+      <h2>A diferença prática entre grep e find</h2>
+      <p>Muita gente confunde os dois no começo, mas a regra é simples:</p>
+      <ul>
+        <li><strong><code>grep</code></strong> procura <strong>texto dentro</strong> de arquivos (ou na saída de outro comando).</li>
+        <li><strong><code>find</code></strong> procura <strong>arquivos e pastas</strong> pelo nome, tamanho ou data de modificação.</li>
+      </ul>
+      <pre><code># Procurar a palavra "timeout" dentro de todos os arquivos da pasta /var/log (-r recursivo, -i ignora maiúsculas)
+grep -ri "timeout" /var/log/
+
+# Procurar todos os arquivos que terminam com .conf dentro de /etc
+find /etc -name "*.conf"
+
+# Procurar arquivos modificados nos últimos 2 dias dentro de /etc
+find /etc -name "*.conf" -mtime -2</code></pre>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Qual a diferença entre &gt; e &gt;&gt; ao salvar a saída num arquivo?</summary>
+        <p>Um único <code>&gt;</code> apaga o conteúdo anterior do arquivo e grava do zero. Dois <code>&gt;&gt;</code> acrescentam as linhas novas no final, preservando o histórico.</p>
+      </details>
+      <details>
+        <summary>Preciso usar cat antes do grep?</summary>
+        <p>Não é obrigatório: <code>grep "erro" sistema.log</code> já lê o arquivo direto. Usar <code>cat arquivo | grep ...</code> funciona igual e ajuda a visualizar o fluxo da esquerda para a direita quando você encadeia vários pipes.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quase todo diagnóstico rápido no Linux usa a mesma receita: um comando que lista algo + <code>| grep "palavra"</code> + <code>| tail -n 20</code> para ver só o final mais recente.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="linux-pipes-permissoes"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="linux-permissoes" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Usuários e permissões no Linux (chmod, chown e rwx)</h1>
+    <p class="lead">Todo arquivo no Linux tem um dono, um grupo e três níveis de acesso. Entender rwx, 755, 644 e 600 resolve erros de "Permission denied" sem nunca cair na armadilha do chmod 777.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Lendo rwx no ls -l"><div class="txt">
+      <h2>O que significam aquelas letras no começo do ls -l</h2>
+      <p>Ao rodar <code>ls -l</code>, as 10 letras da esquerda (ex.: <code>-rwxr-xr-x</code>) dizem primeiro se é arquivo (<code>-</code>) ou pasta (<code>d</code>), e depois dividem quem pode <strong>ler (r = 4)</strong>, <strong>escrever (w = 2)</strong> e <strong>executar (x = 1)</strong> em 3 blocos: <strong>Dono</strong>, <strong>Grupo</strong> e <strong>Outros</strong>.</p>
+
+      <figure data-il="linuxPermissoesPipes"></figure>
+
+      <p>Cada número de 3 dígitos (como <code>755</code> ou <code>644</code>) é só a soma dos valores <code>4 + 2 + 1</code> de cada bloco:</p>
+      <ul>
+        <li><strong>7</strong> = <code>4 + 2 + 1</code> (<code>rwx</code>: lê, edita e executa)</li>
+        <li><strong>6</strong> = <code>4 + 2 + 0</code> (<code>rw-</code>: lê e edita, não executa)</li>
+        <li><strong>5</strong> = <code>4 + 0 + 1</code> (<code>r-x</code>: lê e executa, não edita)</li>
+        <li><strong>4</strong> = <code>4 + 0 + 0</code> (<code>r--</code>: somente leitura)</li>
+        <li><strong>0</strong> = <code>---</code> (nenhum acesso)</li>
+      </ul>
+    </div></section>
+
+    <section data-aba="chmod e chown na prática"><div class="txt">
+      <h2>Os 4 códigos que resolvem 99% dos casos</h2>
       <table class="tabela">
         <thead>
           <tr><th>Código</th><th>Letras</th><th>Significado prático</th><th>Onde usar</th></tr>
@@ -336,8 +404,8 @@ sudo chown -R www-data:www-data /var/www/meu-site</code></pre>
         <p>Por segurança, o cliente SSH exige que a chave privada só possa ser lida pelo seu usuário. Rodar <code>chmod 600 ~/.ssh/id_ed25519</code> corrige na hora.</p>
       </details>
       <details>
-        <summary>Qual a diferença entre &gt; e &gt;&gt; ao salvar a saída num arquivo?</summary>
-        <p>Um único <code>&gt;</code> apaga o conteúdo anterior do arquivo e grava do zero. Dois <code>&gt;&gt;</code> acrescentam as linhas novas no final, preservando o histórico.</p>
+        <summary>Qual a diferença entre chmod e chown?</summary>
+        <p><code>chmod</code> (<em>change mode</em>) muda <strong>o que</strong> pode ser feito no arquivo (ler, editar, executar). <code>chown</code> (<em>change owner</em>) muda <strong>quem</strong> é o dono e o grupo do arquivo.</p>
       </details>
     </div></section>
   </div>
@@ -347,6 +415,6 @@ sudo chown -R www-data:www-data /var/www/meu-site</code></pre>
       <p>Quando um servidor web (Nginx/Apache) devolver erro <code>403 Forbidden</code> mesmo com o arquivo lá dentro, 8 em cada 10 vezes o culpado é dono errado (<code>chown</code>) ou permissão de pasta sem o bit de execução (<code>755</code>).</p>
     </aside>
   </div>
-  <div class="txt"><div data-quiz="linux-pipes-permissoes"></div></div>
+  <div class="txt"><div data-quiz="linux-permissoes"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

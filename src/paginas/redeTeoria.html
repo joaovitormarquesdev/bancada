@@ -338,19 +338,21 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Modelo OSI e protocolos TCP vs UDP</h1>
-    <p class="lead">Seja em desenvolvimento, infraestrutura, cloud ou segurança, toda conversa de rede passa por dois conceitos que destravam qualquer diagnóstico: as 7 camadas do Modelo OSI e a diferença entre TCP e UDP.</p>
+    <h1>Modelo OSI: as 7 camadas da rede sem decoreba</h1>
+    <p class="lead">Em vez de decorar uma lista de nomes para prova, entenda o Modelo OSI pelo motivo pelo qual ele existe: dividir a rede em camadas para diagnosticar falhas de baixo para cima sem chutar no escuro.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Modelo OSI sem decoreba"><div class="txt">
-      <h2>Por que dividir a rede em 7 camadas?</h2>
+    <section data-aba="Por que 7 camadas?"><div class="txt">
+      <h2>Separando responsabilidades na prática</h2>
       <p>Muita gente trava quando vê o <strong>Modelo OSI</strong> pela primeira vez porque parece uma tabela de nomes para decorar na prova. Na vida real, ele existe por um motivo muito prático: <strong>separar responsabilidades</strong> para que você consiga criar sistemas e caçar defeitos sem sair chutando no escuro.</p>
       <p>Pense no envio de uma encomenda pelos Correios. Você escreve o bilhete (o conteúdo), coloca num envelope fechado (proteção), preenche o nome do destinatário e o número do apartamento (entrega), escreve o endereço da rua e o CEP (rota), o caminhão percorre a estrada (transporte físico) e a caixa chega do outro lado. Se a encomenda atrasar porque a estrada está interditada, o problema não está no bilhete que você escreveu.</p>
       <p>Na rede funciona igual. Quando um site, uma API ou um banco de dados para de responder, o Modelo OSI ajuda você a testar <strong>de baixo para cima</strong>: primeiro o cabo e o Wi-Fi (camadas 1 e 2), depois o IP e o ping (camada 3), e só por último a porta, o DNS e a aplicação (camadas 4 a 7).</p>
 
       <figure data-il="modeloOsi7"></figure>
+    </div></section>
 
+    <section data-aba="As 7 camadas traduzidas"><div class="txt">
       <h2>As 7 camadas traduzidas para o mundo real</h2>
       <table class="tabela">
         <thead>
@@ -373,6 +375,31 @@
       </table>
     </div></section>
 
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Na prática usamos o Modelo OSI ou o modelo TCP/IP?</summary>
+        <p>A internet real roda sobre a pilha <strong>TCP/IP</strong> (que tem 4 camadas: Acesso à Rede, Internet, Transporte e Aplicação). Mesmo assim, todo mundo de TI continua usando os números do <strong>Modelo OSI</strong> para conversar porque ele detalha melhor as camadas de baixo: quando alguém fala "problema de camada 1" (cabo), "switch camada 2" (MAC/VLAN), "roteamento camada 3" (IP) ou "firewall camada 7" (aplicação), está usando o vocabulário do OSI.</p>
+      </details>
+      <details>
+        <summary>Qual a ordem certa para testar um problema usando o Modelo OSI?</summary>
+        <p>Sempre <strong>de baixo para cima</strong>: primeiro verifique se o cabo está ligado e com LED aceso (camada 1 e 2), depois veja se a máquina pegou IP válido e pinga o gateway (camada 3), e só depois teste porta (camada 4) e site/DNS (camada 7).</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="infra-osi-tcp"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-tcp-udp" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>TCP vs UDP e as portas mais usadas na rede</h1>
+    <p class="lead">Na camada de Transporte, todo tráfego escolhe entre entrega garantida (TCP) ou velocidade máxima (UDP), e chega no serviço certo pelo número da porta (22, 53, 80, 443, 5432).</p>
+  </div>
+
+  <div class="abas-host" data-abas>
     <section data-aba="TCP vs UDP na prática"><div class="txt">
       <h2>Carta registrada vs rádio ao vivo</h2>
       <p>Na camada 4 (Transporte), quase todo o tráfego da internet escolhe entre dois protocolos: <strong>TCP</strong> ou <strong>UDP</strong>. Nenhum é "melhor" que o outro; cada um resolve um problema diferente.</p>
@@ -404,7 +431,7 @@
       <p>Repare como a escolha faz todo sentido: ninguém quer baixar um arquivo ou receber um JSON pela metade, então sites, APIs e bancos usam <strong>TCP</strong>. Já numa chamada de vídeo ou num jogo online, travar a tela inteira esperando um pacote de meio segundo atrás só piora tudo, então faz muito mais sentido usar <strong>UDP</strong> e seguir para o quadro atual.</p>
     </div></section>
 
-    <section data-aba="Portas que todo mundo de TI precisa reconhecer"><div class="txt">
+    <section data-aba="Portas essenciais da TI"><div class="txt">
       <h2>O IP acha o prédio; a porta acha o apartamento</h2>
       <p>Um mesmo servidor pode rodar site, banco de dados, acesso remoto e compartilhamento de arquivos ao mesmo tempo, tudo atrás de um único endereço IP. O que separa cada serviço lá dentro é o número da <strong>porta</strong> (que vai de <code>1</code> até <code>65535</code>).</p>
       <p>Quando você acessa <code>https://site.com</code>, o navegador usa a porta <code>443</code> sem nem precisar digitar. Já quando sobe uma aplicação local ou conecta num banco de dados, você costuma escrever o endereço completo com dois-pontos, como <code>192.168.0.10:5432</code>. Reconhecer de cabeça essas portas economiza tempo em qualquer área de TI:</p>
@@ -432,20 +459,16 @@
 
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
-        <summary>Na prática usamos o Modelo OSI ou o modelo TCP/IP?</summary>
-        <p>A internet real roda sobre a pilha <strong>TCP/IP</strong> (que tem 4 camadas: Acesso à Rede, Internet, Transporte e Aplicação). Mesmo assim, todo mundo de TI continua usando os números do <strong>Modelo OSI</strong> para conversar porque ele detalha melhor as camadas de baixo: quando alguém fala "problema de camada 1" (cabo), "switch camada 2" (MAC/VLAN), "roteamento camada 3" (IP) ou "firewall camada 7" (aplicação), está usando o vocabulário do OSI.</p>
-      </details>
-      <details>
         <summary>Por que o DNS usa UDP na maioria das vezes?</summary>
-        <p>Porque uma consulta DNS normal é minúscula: cabe inteira num único pacote de ida e um pacote de volta ("Qual o IP de exemplo.com?" -> "93.184.216.34"). Fazer um handshake TCP completo para cada consulta deixaria a abertura de sites bem mais lenta. O DNS só troca para TCP quando a resposta é grande demais ou em sincronizações entre servidores DNS (transferência de zona).</p>
+        <p>Porque uma consulta DNS normal é minúscula: cabe inteira num único pacote de ida e um pacote de volta ("Qual o IP de exemplo.com?" -&gt; "93.184.216.34"). Fazer um handshake TCP completo para cada consulta deixaria a abertura de sites bem mais lenta. O DNS só troca para TCP quando a resposta é grande demais ou em sincronizações entre servidores DNS.</p>
       </details>
       <details>
         <summary>Como testar se uma porta TCP está aberta em um servidor?</summary>
-        <p>No Windows (PowerShell), o comando mais prático é <code>Test-NetConnection servidor -Port 443</code> (ou o atalho <code>tnc 192.168.0.10 -Port 5432</code>), que devolve <code>TcpTestSucceeded : True</code> se a porta respondeu ao handshake. No Linux ou macOS, você pode usar <code>nc -zv servidor 443</code> (netcat) ou <code>curl -v telnet://servidor:443</code>. Se o ping responde mas o teste de porta falha, o problema está na camada 4: serviço parado ou <a href="#infra-firewall">firewall</a> bloqueando a porta.</p>
+        <p>No Windows (PowerShell), o comando mais prático é <code>Test-NetConnection servidor -Port 443</code> (ou o atalho <code>tnc 192.168.0.10 -Port 5432</code>), que devolve <code>TcpTestSucceeded : True</code> se a porta respondeu ao handshake. No Linux ou macOS, você pode usar <code>nc -zv servidor 443</code> (netcat). Se o ping responde mas o teste de porta falha, o problema está na camada 4: serviço parado ou <a href="#infra-firewall">firewall</a> bloqueando a porta.</p>
       </details>
     </div></section>
   </div>
 
-  <div class="txt"><div data-quiz="infra-osi-tcp"></div></div>
+  <div class="txt"><div data-quiz="infra-tcp-udp"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

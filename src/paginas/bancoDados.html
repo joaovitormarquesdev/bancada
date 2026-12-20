@@ -4,8 +4,8 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Como um banco de dados funciona (Tabelas, Chaves e Relacional vs NoSQL)</h1>
-    <p class="lead">Por trás de quase todo ERP, GLPI, e-commerce ou sistema interno existe um banco de dados guardando clientes, pedidos e notas fiscais. Entender tabelas, chaves e quando usar Relacional ou NoSQL tira o mistério do assunto de uma vez.</p>
+    <h1>Como um banco de dados funciona (Tabelas, Chaves e Normalização)</h1>
+    <p class="lead">Por trás de quase todo ERP, GLPI, e-commerce ou sistema interno existe um banco de dados guardando clientes, pedidos e notas fiscais. Entender tabelas, chaves PK/FK e normalização tira o mistério do assunto de uma vez.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -96,6 +96,74 @@
       <figure data-il="dbChavesRelacionamentos"></figure>
     </div></section>
 
+    <section data-aba="Normalização na prática"><div class="txt">
+      <h2>Como quebrar dados repetidos sem complicar</h2>
+      <p><strong>Normalização</strong> é o conjunto de regras usadas para evitar que o mesmo dado fique espalhado e duplicado em dezenas de lugares. Na prática de empresa, aplicar bem os fundamentos já resolve 90% dos problemas de cadastro:</p>
+      <ul>
+        <li><strong>Um valor por célula:</strong> nunca guarde <code>"Teclado, Mouse, Monitor"</code> tudo dentro da mesma coluna de texto. Separe cada item em sua própria linha para conseguir filtrar e somar depois.</li>
+        <li><strong>Cada tabela guarda um único assunto:</strong> dados do cliente ficam em <code>clientes</code>; dados do produto ficam em <code>produtos</code>; dados do pedido ficam em <code>pedidos</code>.</li>
+        <li><strong>Relacionamento N:N usa tabela intermediária:</strong> como um pedido pode ter vários produtos e um produto aparece em vários pedidos, criamos a tabela <code>itens_pedido</code> ligando as duas chaves estrangeiras:</li>
+      </ul>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th colspan="4">Tabela intermediária <code>itens_pedido</code> (resolve o N:N)</th>
+          </tr>
+          <tr>
+            <th>pedido_id (FK)</th>
+            <th>produto_id (FK)</th>
+            <th>quantidade</th>
+            <th>preco_unitario</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>101</td><td>501 (Teclado)</td><td>2</td><td>R$ 120,00</td></tr>
+          <tr><td>101</td><td>508 (Mouse)</td><td>1</td><td>R$ 80,00</td></tr>
+          <tr><td>102</td><td>501 (Teclado)</td><td>1</td><td>R$ 120,00</td></tr>
+        </tbody>
+      </table>
+      <p>Repare no detalhe importante da coluna <code>preco_unitario</code>: mesmo que o preço do Teclado mude amanhã na tabela <code>produtos</code>, o valor histórico cobrado no pedido 101 permanece preservado em <code>itens_pedido</code>.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Por que o banco não deixa apagar um cliente que já tem pedidos cadastrados?</summary>
+        <p>Por causa da integridade da <strong>Chave Estrangeira (FK)</strong>. Se o banco deixasse apagar o cliente <code>id = 10</code>, todos os pedidos com <code>cliente_id = 10</code> ficariam órfãos sem dono, quebrando notas fiscais e relatórios. Por isso, em sistemas reais quase nunca se apaga cadastro antigo: marca-se <code>ativo = 0</code> (exclusão lógica).</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre PostgreSQL, MySQL, SQL Server e SQLite?</summary>
+        <p>Todos falam SQL, mudando poucos detalhes de sintaxe. <strong>PostgreSQL</strong> e <strong>MySQL/MariaDB</strong> dominam servidores Linux e aplicações web; <strong>SQL Server</strong> é padrão em ambientes Microsoft/Windows Server; <strong>SQLite</strong> guarda o banco inteiro num único arquivo local, ótimo para apps pequenos, celulares e testes.</p>
+      </details>
+      <details>
+        <summary>Quais programas a equipe de TI usa para abrir e consultar bancos?</summary>
+        <p>O <strong>DBeaver</strong> (gratuito) conecta em praticamente qualquer banco (PostgreSQL, MySQL, SQL Server, SQLite). Em empresas Windows também é muito comum o <strong>SSMS</strong> (SQL Server Management Studio), e em servidores Linux o acesso direto pelo terminal com <code>psql</code> ou <code>mysql</code>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Antes de sair escrevendo consulta num banco novo, abra o diagrama de tabelas (ou rode um comando para listar colunas) e procure onde estão as chaves <code>id</code> e <code>*_id</code>: elas são o mapa completo de como o sistema se conecta.</p>
+      <ul class="ferramentas">
+        <li><b>PK (Chave Primária)</b>: identifica cada linha de forma única e nunca pode ficar <code>NULL</code>.</li>
+        <li><b>FK (Chave Estrangeira)</b>: liga uma tabela na outra e bloqueia registros órfãos.</li>
+        <li><b>DBeaver / SSMS / psql</b>: ferramentas do dia a dia para inspecionar tabelas, chaves e dados.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="db-fundamentos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="db-nosql" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Relacional vs NoSQL na prática (PostgreSQL, MongoDB e Redis)</h1>
+    <p class="lead">Bancos relacionais (SQL) e bancos NoSQL não são inimigos: cada um foi desenhado para um tipo de problema. Entender quando usar PostgreSQL, MongoDB ou Redis evita escolhas erradas de arquitetura.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
     <section data-aba="Relacional vs NoSQL"><div class="txt">
       <h2>Quando usar Banco Relacional e quando usar NoSQL</h2>
       <p>Na prática de TI você vai cruzar com esses dois grandes grupos. Um não matou o outro: cada um brilha num tipo de trabalho.</p>
@@ -127,37 +195,94 @@
         <dt>3. Carrinho de compras e sessão de login ultra rápida -&gt; Redis</dt>
         <dd>A cada clique do usuário o sistema precisa checar se o token de login ainda vale ou ler os itens do carrinho. Bater no banco principal mil vezes por segundo deixaria tudo lento. O <strong>Redis</strong> guarda esses pares chave-valor direto na memória RAM, responde em menos de 1 milissegundo e ainda apaga sessões vencidas automaticamente.</dd>
       </dl>
+    </div></section>
 
-      <p>Na dúvida em projetos de empresa, o banco relacional (como PostgreSQL ou MySQL) costuma ser a base principal, e o Redis entra ao lado como turbo de cache para não sobrecarregar o banco principal com consultas repetidas.</p>
+    <section data-aba="MongoDB na prática (Documentos JSON)"><div class="txt">
+      <h2>Como o MongoDB guarda registros com formatos diferentes</h2>
+      <p>No MongoDB não existem tabelas rígidas com colunas fixas: existem <strong>coleções (collections)</strong> que guardam <strong>documentos</strong> em formato JSON (internamente BSON). Veja dois produtos convivendo na mesma coleção <code>produtos</code> sem nenhuma coluna desperdiçada:</p>
+      <pre><code>// Documento 1: Camiseta (campos de vestuário)
+{
+  "_id": "prod_101",
+  "nome": "Camiseta Algodão",
+  "preco": 79.90,
+  "tamanhos": ["P", "M", "G"],
+  "cor": "Azul Marinho"
+}
+
+// Documento 2: Notebook (campos de hardware, totalmente diferentes!)
+{
+  "_id": "prod_202",
+  "nome": "Notebook Pro 14",
+  "preco": 4899.00,
+  "specs": {
+    "cpu": "Ryzen 7",
+    "ram_gb": 16,
+    "ssd_gb": 512
+  }
+}</code></pre>
+      <p>Para consultar documentos na coleção, em vez de SQL você passa filtros em formato de objeto:</p>
+      <pre><code>// Busca todos os produtos com preço abaixo de R$ 100
+db.produtos.find({ preco: { $lt: 100 } })
+
+// Busca notebooks com 16 GB de RAM dentro do objeto aninhado "specs"
+db.produtos.find({ "specs.ram_gb": 16 })</code></pre>
+      <p>Essa flexibilidade acelera bastante catálogos variados, formulários dinâmicos e ingestão de eventos/logs. Por outro lado, se o sistema precisa cruzar muitas entidades diferentes (como financeiro, estoque e notas fiscais) com consistência estrita, o modelo relacional continua muito mais simples de manter.</p>
+    </div></section>
+
+    <section data-aba="Redis na prática (Cache em RAM)"><div class="txt">
+      <h2>Chave-valor em memória: menos de 1 milissegundo por resposta</h2>
+      <p>O <strong>Redis</strong> trabalha principalmente na <strong>memória RAM</strong> guardando pares de <code>chave -&gt; valor</code>. Um dos seus maiores superpoderes é o <strong>TTL (Time To Live)</strong>: você define um prazo de validade em segundos e o próprio Redis apaga o dado quando vencer.</p>
+      <pre><code># 1. Grava sessão de login do usuário 42 com validade de 30 minutos (1800s)
+SET sessao:tk_9f2a '{"user_id":42,"perfil":"admin"}' EX 1800
+
+# 2. Lê a sessão a cada requisição (responde em menos de 1 ms)
+GET sessao:tk_9f2a
+
+# 3. Confere quantos segundos faltam para a sessão expirar
+TTL sessao:tk_9f2a
+
+# 4. Usuário clicou em "Sair": apaga a sessão imediatamente
+DEL sessao:tk_9f2a
+
+# 5. Contador de tentativas de login (proteção contra força bruta)
+INCR tentativas_login:187.45.10.22
+EXPIRE tentativas_login:187.45.10.22 600</code></pre>
+      <h3>Arquitetura híbrida: PostgreSQL + Redis juntos</h3>
+      <p>Na maioria das empresas, o Redis não substitui o PostgreSQL: ele fica na frente dele usando o padrão <strong>Cache-Aside</strong>:</p>
+      <ol>
+        <li>A aplicação recebe um pedido (por exemplo, carregar o catálogo da página inicial) e pergunta primeiro ao <strong>Redis</strong>.</li>
+        <li><strong>Cache Hit (achou no Redis):</strong> devolve em menos de 1 ms sem incomodar o PostgreSQL.</li>
+        <li><strong>Cache Miss (não estava ou expirou):</strong> consulta o <strong>PostgreSQL</strong>, grava o resultado no Redis com <code>EX 300</code> (5 minutos) e entrega ao usuário. As próximas milhares de visitas batem só no Redis.</li>
+      </ol>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
-        <summary>Por que o banco não deixa apagar um cliente que já tem pedidos cadastrados?</summary>
-        <p>Por causa da integridade da <strong>Chave Estrangeira (FK)</strong>. Se o banco deixasse apagar o cliente <code>id = 10</code>, todos os pedidos com <code>cliente_id = 10</code> ficariam órfãos sem dono, quebrando notas fiscais e relatórios. Por isso, em sistemas reais quase nunca se apaga cadastro antigo: marca-se <code>ativo = 0</code> (exclusão lógica).</p>
+        <summary>Se o servidor reiniciar, os dados do Redis somem?</summary>
+        <p>Por padrão, o Redis é usado como cache volátil em RAM: se reiniciar, a aplicação simplesmente recarrega os dados a partir do banco principal (PostgreSQL/MySQL). Ele até possui opções de persistência em disco (RDB/AOF), mas ainda assim nunca deve ser a única fonte oficial de dados financeiros.</p>
       </details>
       <details>
-        <summary>Qual a diferença entre PostgreSQL, MySQL, SQL Server e SQLite?</summary>
-        <p>Todos falam SQL, mudando poucos detalhes de sintaxe. <strong>PostgreSQL</strong> e <strong>MySQL/MariaDB</strong> dominam servidores Linux e aplicações web; <strong>SQL Server</strong> é padrão em ambientes Microsoft/Windows Server; <strong>SQLite</strong> guarda o banco inteiro num único arquivo local, ótimo para apps pequenos, celulares e testes.</p>
+        <summary>O PostgreSQL também consegue guardar JSON sem precisar instalar MongoDB?</summary>
+        <p>Sim! O PostgreSQL possui o tipo de coluna <code>JSONB</code>, que permite guardar e indexar documentos JSON dentro de uma tabela relacional. Em muitos projetos, usar PostgreSQL com uma coluna <code>JSONB</code> para atributos extras resolve o problema sem precisar administrar dois bancos diferentes.</p>
       </details>
       <details>
-        <summary>Quais programas a equipe de TI usa para abrir e consultar bancos?</summary>
-        <p>O <strong>DBeaver</strong> (gratuito) conecta em praticamente qualquer banco (PostgreSQL, MySQL, SQL Server, SQLite). Em empresas Windows também é muito comum o <strong>SSMS</strong> (SQL Server Management Studio), e em servidores Linux o acesso direto pelo terminal com <code>psql</code> ou <code>mysql</code>.</p>
+        <summary>NoSQL significa que nunca se usa SQL ou que não existe estrutura?</summary>
+        <p>"NoSQL" hoje é lido como "Not Only SQL" (não apenas SQL). Mesmo sem tabelas rígidas, equipes maduras definem padrões para os documentos no código da aplicação para evitar virar uma bagunça onde cada registro tem nomes de campos diferentes.</p>
       </details>
     </div></section>
   </div>
 
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Antes de sair escrevendo consulta num banco novo, abra o diagrama de tabelas (ou rode um comando para listar colunas) e procure onde estão as chaves <code>id</code> e <code>*_id</code>: elas são o mapa completo de como o sistema se conecta.</p>
+      <p>Na dúvida ao começar um sistema corporativo, escolha um banco relacional (PostgreSQL ou MySQL) como fonte oficial da verdade e adicione Redis quando precisar aliviar consultas repetidas ou gerenciar sessões em alta velocidade.</p>
       <ul class="ferramentas">
-        <li><b>PostgreSQL / MySQL / SQL Server</b>: base principal para dados financeiros, cadastros e regras rígidas.</li>
-        <li><b>Redis</b>: guarda sessões de login, tokens e cache em memória RAM em menos de 1 ms.</li>
-        <li><b>MongoDB</b>: útil quando cada registro tem campos diferentes (ex.: catálogo de produtos variados ou eventos).</li>
+        <li><b>PostgreSQL / MySQL</b>: base principal para cadastros, financeiro, estoque e relatórios.</li>
+        <li><b>MongoDB</b>: documentos JSON flexíveis para catálogos heterogêneos, eventos e logs.</li>
+        <li><b>Redis</b>: cache em RAM com TTL automático para sessões, filas e rate limit.</li>
       </ul>
     </aside>
   </div>
-  <div class="txt"><div data-quiz="db-fundamentos"></div></div>
+  <div class="txt"><div data-quiz="db-nosql"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -458,8 +583,8 @@ INNER JOIN pedidos p ON p.cliente_id = c.id;</code></pre>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Escrita segura, Índices, Transações e Backup</h1>
-    <p class="lead">Ler dados raramente causa prejuízo, mas alterar, apagar ou rodar consultas pesadas em produção exige disciplina. Aqui estão os quatro pilares que protegem o banco da empresa: escrita com trava, transações ACID, índices e backup testado.</p>
+    <h1>Escrita segura (INSERT, UPDATE, DELETE) e Transações ACID</h1>
+    <p class="lead">Ler dados raramente causa prejuízo, mas alterar ou apagar registros em produção exige disciplina. Aprenda o roteiro seguro em 5 passos e como transações ACID com BEGIN, COMMIT e ROLLBACK protegem o banco da empresa.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -526,11 +651,54 @@ COMMIT;
       </ul>
     </div></section>
 
-    <section data-aba="Índices e Backup"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Qual a diferença entre DELETE e TRUNCATE?</summary>
+        <p><code>DELETE</code> apaga linha por linha, aceita <code>WHERE</code> e registra cada linha no log de transação (mais seguro). <code>TRUNCATE TABLE</code> zera a tabela inteira de uma vez, sem <code>WHERE</code>, quase instantaneamente e com risco enorme se rodado no banco errado.</p>
+      </details>
+      <details>
+        <summary>Posso usar BEGIN e ROLLBACK para testar um UPDATE perigoso?</summary>
+        <p>Sim! Abrir um <code>BEGIN;</code>, rodar o <code>UPDATE</code>, conferir o resultado com <code>SELECT</code> e só dar <code>COMMIT;</code> se o número de linhas afetadas bater (ou <code>ROLLBACK;</code> se algo saiu errado) é um ótimo cinto de segurança. Só não esqueça de fechar a transação para não deixar a tabela travada para os outros usuários.</p>
+      </details>
+      <details>
+        <summary>Por que em sistemas reais quase sempre fazemos UPDATE ativo = 0 em vez de DELETE?</summary>
+        <p>Essa prática se chama <strong>exclusão lógica (soft delete)</strong>. Em vez de apagar o registro e perder histórico de notas fiscais, auditoria ou quebrar chaves estrangeiras, você marca a linha como inativa (ou preenche uma coluna <code>deletado_em</code>). Assim o dado sai das telas do dia a dia, mas continua preservado para auditoria.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>O acidente mais clássico em banco de produção é rodar <code>UPDATE</code> ou <code>DELETE</code> sem <code>WHERE</code> (ou com filtro errado). Tratar toda escrita manual como operação crítica, dentro de <code>BEGIN</code> e conferida antes com <code>SELECT</code>, evita horas de restauração de backup.</p>
+      <ul class="ferramentas">
+        <li><b>SELECT antes do UPDATE/DELETE</b>: valida exatamente quais linhas serão alteradas antes de mexer nos dados reais.</li>
+        <li><b>BEGIN / COMMIT / ROLLBACK</b>: garante operações de várias etapas sem deixar dados pela metade.</li>
+        <li><b>Exclusão lógica (ativo = 0)</b>: preserva histórico e evita quebrar chaves estrangeiras.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="db-escrita-segura"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="db-indices-backup" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Índices, Performance e Backup com teste de restore</h1>
+    <p class="lead">Um banco bem modelado ainda pode travar a empresa inteira se uma consulta ler milhões de linhas sem índice ou se o backup nunca tiver sido testado. Veja como diagnosticar lentidão e garantir restauração real.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Índices e Performance"><div class="txt">
       <h2>Por que um relatório trava o servidor inteiro?</h2>
       <p>Imagine procurar o capítulo sobre "VLAN" num livro de 800 páginas sem índice: você teria que folhear página por página do começo ao fim. No banco de dados isso se chama <strong>Full Table Scan</strong> (leitura completa da tabela). Numa tabela com 2 milhões de pedidos, fazer isso várias vezes por minuto joga a CPU e o disco do servidor em 100%.</p>
       <p>Criar um <strong>Índice</strong> numa coluna muito usada no <code>WHERE</code> ou no <code>JOIN</code> (como <code>cliente_id</code> ou <code>data_pedido</code>) funciona como o índice remissivo no final do livro: o banco vai direto na linha certa em poucos milissegundos.</p>
-      <pre><code>CREATE INDEX idx_pedidos_cliente ON pedidos (cliente_id);</code></pre>
+      <pre><code>-- Índice simples numa chave estrangeira muito filtrada
+CREATE INDEX idx_pedidos_cliente ON pedidos (cliente_id);
+
+-- Índice composto quando o sistema sempre filtra por status E data juntos
+CREATE INDEX idx_pedidos_status_data ON pedidos (status, data_pedido);</code></pre>
 
       <h3>Exemplo real: antes e depois do índice em 2 milhões de linhas</h3>
       <p>Considere uma consulta simples buscando os pedidos de um cliente: <code>SELECT id, valor FROM pedidos WHERE cliente_id = 42;</code> numa tabela com <strong>2.000.000 de registros</strong>:</p>
@@ -552,13 +720,40 @@ COMMIT;
 
       <figure data-il="dbIndiceTransacao"></figure>
 
+      <h3>Como descobrir se sua consulta está usando índice (EXPLAIN)</h3>
+      <p>Em vez de chutar por que uma consulta está lenta, peça ao próprio banco o plano de execução usando <code>EXPLAIN</code> (ou <code>EXPLAIN ANALYZE</code> no PostgreSQL):</p>
+      <pre><code>EXPLAIN ANALYZE
+SELECT id, valor
+FROM pedidos
+WHERE cliente_id = 42;</code></pre>
+      <p>Se aparecer <code>Seq Scan</code> (PostgreSQL) ou <code>ALL</code> (MySQL) numa tabela gigante, o banco está fazendo Full Table Scan. Depois de criar o índice, rode o <code>EXPLAIN</code> de novo e confirme que mudou para <code>Index Scan</code>.</p>
+    </div></section>
+
+    <section data-aba="Backup e Teste de Restore"><div class="txt">
       <h2>Backup de banco só existe depois que você testa o restore</h2>
-      <p>Copiar a pasta de arquivos do banco com o serviço rodando costuma gerar backup corrompido, porque o banco está escrevendo no disco naquele segundo. O jeito certo é usar as ferramentas oficiais de dump:</p>
-      <ul>
-        <li><strong>PostgreSQL:</strong> <code>pg_dump -U postgres producao_erp &gt; backup_erp.sql</code></li>
-        <li><strong>MySQL / MariaDB:</strong> <code>mysqldump -u root -p producao_erp &gt; backup_erp.sql</code></li>
-      </ul>
-      <p>E a regra mais ignorada nas empresas: <strong>teste a restauração periodicamente</strong> num banco de homologação. Backup que nunca foi restaurado é só um arquivo ocupando espaço até o dia em que você descobre que ele estava vazio ou corrompido.</p>
+      <p>Copiar a pasta de arquivos do banco com o serviço rodando costuma gerar backup corrompido, porque o banco está escrevendo no disco naquele segundo. O jeito certo é usar as ferramentas oficiais de dump, que geram uma cópia consistente:</p>
+      <pre><code># PostgreSQL: gera arquivo comprimido (-Fc) com data no nome
+pg_dump -U postgres -Fc producao_erp -f backup_erp_2026-04-10.dump
+
+# PostgreSQL: restaurar em um banco de teste para validar o backup
+createdb -U postgres teste_restore
+pg_restore -U postgres -d teste_restore backup_erp_2026-04-10.dump
+
+# MySQL / MariaDB: dump consistente sem travar tabelas InnoDB
+mysqldump -u root -p --single-transaction producao_erp &gt; backup_erp.sql
+
+# MySQL / MariaDB: restaurar em banco de homologação
+mysql -u root -p teste_restore &lt; backup_erp.sql</code></pre>
+
+      <div class="seguranca"><strong>Regra 3-2-1 e teste periódico de restauração</strong>Guarde pelo menos <strong>3 cópias</strong> dos dados, em <strong>2 mídias ou locais diferentes</strong>, sendo <strong>1 cópia fora do servidor</strong> (em nuvem separada ou armazenamento imutável contra ransomware). E o mais importante: <strong>teste o restore regularmente</strong> num banco de homologação. Backup que nunca foi restaurado é só um arquivo ocupando espaço até o dia em que você descobre que ele estava vazio ou corrompido.</div>
+
+      <h3>Dois números que toda empresa precisa combinar</h3>
+      <dl class="variacoes">
+        <dt>RPO (Recovery Point Objective)</dt>
+        <dd>Quanto tempo de dados a empresa aceita perder num desastre. Se o backup roda 1 vez por dia às 03h e o servidor queima às 16h, você perdeu até 13 horas de trabalho (RPO = 24h). Sistemas críticos usam backup contínuo de logs (WAL) para reduzir o RPO a poucos minutos.</dd>
+        <dt>RTO (Recovery Time Objective)</dt>
+        <dd>Quanto tempo a equipe leva para restaurar o backup e colocar o sistema no ar de novo. Só testando o restore no relógio você sabe se seu RTO real é de 15 minutos ou 6 horas.</dd>
+      </dl>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -567,27 +762,27 @@ COMMIT;
         <p>Porque todo índice precisa ser atualizado cada vez que alguém faz <code>INSERT</code>, <code>UPDATE</code> ou <code>DELETE</code> na tabela, além de ocupar espaço em disco e memória. Crie índices apenas nas colunas realmente usadas em filtros frequentes (<code>WHERE</code>), ordenações e chaves de <code>JOIN</code>.</p>
       </details>
       <details>
-        <summary>Qual a diferença entre DELETE e TRUNCATE?</summary>
-        <p><code>DELETE</code> apaga linha por linha, aceita <code>WHERE</code> e registra cada linha no log de transação (mais seguro). <code>TRUNCATE TABLE</code> zera a tabela inteira de uma vez, sem <code>WHERE</code>, quase instantaneamente e com risco enorme se rodado no banco errado.</p>
+        <summary>A Chave Primária (PK) já tem índice automático?</summary>
+        <p>Sim. Todo SGBD cria automaticamente um índice único para a Chave Primária (<code>id</code>). Já as <strong>Chaves Estrangeiras (FK)</strong> no PostgreSQL, por exemplo, não ganham índice automaticamente: por isso é uma ótima prática criar índice em colunas como <code>cliente_id</code>.</p>
       </details>
       <details>
-        <summary>Posso usar BEGIN e ROLLBACK para testar um UPDATE perigoso?</summary>
-        <p>Sim! Abrir um <code>BEGIN;</code>, rodar o <code>UPDATE</code>, conferir o resultado com <code>SELECT</code> e só dar <code>COMMIT;</code> se o número de linhas afetadas bater (ou <code>ROLLBACK;</code> se algo saiu errado) é um ótimo cinto de segurança. Só não esqueça de fechar a transação para não deixar a tabela travada para os outros usuários.</p>
+        <summary>Guardar o backup na mesma máquina do banco de dados resolve?</summary>
+        <p>Não! Se o disco queimar, o servidor for invadido por ransomware ou a VM for apagada por engano, o backup vai embora junto com o banco. Envie sempre uma cópia criptografada para fora do servidor (ex.: bucket S3/Blob com versionamento ou servidor de backup isolado).</p>
       </details>
     </div></section>
   </div>
 
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Quase todo grande incidente de banco de dados em empresas cai em um de três casos: <code>UPDATE/DELETE</code> sem <code>WHERE</code>, consulta lenta sem índice derrubando a CPU, ou descoberta tardia de que o backup nunca foi testado.</p>
+      <p>Quando o ERP ficar lento do nada no meio do mês, olhe primeiro para consultas sem índice fazendo Full Table Scan. E antes de confiar na rotina noturna de backup, agende um teste mensal de restore num banco de homologação para conferir se o arquivo realmente sobe limpo.</p>
       <ul class="ferramentas">
-        <li><b>SELECT antes do UPDATE/DELETE</b>: valida o filtro antes de mexer nos dados reais.</li>
-        <li><b>BEGIN / COMMIT / ROLLBACK</b>: garante operações de várias etapas sem deixar dados pela metade.</li>
-        <li><b>pg_dump / mysqldump + teste de restore</b>: sua apólice de seguro real em caso de erro humano ou ransomware.</li>
+        <li><b>EXPLAIN / CREATE INDEX</b>: identifica Full Table Scan e acelera consultas em centenas de vezes.</li>
+        <li><b>pg_dump / mysqldump</b>: gera backup consistente sem corromper arquivos com o banco em uso.</li>
+        <li><b>Teste de restore + cópia externa</b>: garante que o backup funcione de verdade quando a emergência chegar.</li>
       </ul>
     </aside>
   </div>
-  <div class="txt"><div data-quiz="db-escrita-segura"></div></div>
+  <div class="txt"><div data-quiz="db-indices-backup"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -595,7 +790,7 @@ COMMIT;
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Laboratório prático: laboratório SQL na prática</h1>
+    <h1>Laboratório prático: SQL Sandbox</h1>
     <p class="lead">Escreva consultas reais no SQL Sandbox usando as 3 tabelas ao vivo e resolva cada missão sem cola.</p>
   </div>
 

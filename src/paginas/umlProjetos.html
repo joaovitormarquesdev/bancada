@@ -194,17 +194,30 @@ Critérios de Aceitação:
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Diagrama de Casos de Uso e Diagrama de Sequência</h1>
-    <p class="lead">UML não serve para burocratizar projeto: serve para desenhar no quadro quem usa o sistema e como as peças conversam antes de todo mundo sair programando em direções diferentes.</p>
+    <h1>Diagrama de Casos de Uso (<code>include</code> vs <code>extend</code>)</h1>
+    <p class="lead">UML não serve para burocratizar projeto: o Diagrama de Casos de Uso desenha no quadro quem usa o sistema, o que fica dentro do escopo e quais etapas são obrigatórias ou opcionais antes da primeira linha de código.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Casos de Uso"><div class="txt">
+    <section data-aba="Atores e Fronteira"><div class="txt">
       <h2>Quem interage com o sistema e o que ele oferece</h2>
-      <p>O <strong>Diagrama de Casos de Uso</strong> dá uma visão panorâmica do escopo. Ele não mostra código nem tela: mostra os <strong>Atores</strong> do lado de fora, a <strong>Fronteira do Sistema</strong> (o retângulo central) e os <strong>Casos de Uso</strong> (as ovais com verbos de ação dentro).</p>
+      <p>O <strong>Diagrama de Casos de Uso</strong> dá uma visão panorâmica do escopo. Ele não mostra código, banco de dados nem layout de tela: mostra os <strong>Atores</strong> do lado de fora, a <strong>Fronteira do Sistema</strong> (o retângulo central) e os <strong>Casos de Uso</strong> (as ovais com verbos de ação dentro).</p>
       <dl class="variacoes">
         <dt>Ator (bonequinho)</dt>
-        <dd>Qualquer pessoa ou <strong>sistema externo</strong> que conversa com o seu software. Um Cliente comprando é ator, mas um Gateway de Pagamento PIX ou o sistema da Receita Federal também são atores externos.</dd>
+        <dd>Qualquer pessoa ou <strong>sistema externo</strong> que conversa com o seu software. Um Cliente comprando é ator, mas um Gateway de Pagamento PIX ou o sistema da Receita Federal também são atores externos. Por convenção, atores humanos ficam à esquerda (quem inicia a ação) e sistemas externos à direita (quem é acionado pelo sistema).</dd>
+        <dt>Fronteira do Sistema (retângulo central)</dt>
+        <dd>Define exatamente onde termina a responsabilidade do seu software e onde começa o mundo externo. Tudo o que está dentro do retângulo precisa ser construído pelo time; o que está fora apenas conversa com ele.</dd>
+        <dt>Caso de Uso (oval com verbo no infinitivo)</dt>
+        <dd>Representa um objetivo completo que entrega valor a um ator, como <em>Fazer Pedido</em>, <em>Emitir Nota Fiscal</em> ou <em>Cancelar Assinatura</em>. Evite transformar cada botão minúsculo (como "Digitar CPF" ou "Clicar em OK") em um caso de uso separado.</dd>
+      </dl>
+
+      <figure data-il="umlCasosUso"></figure>
+    </div></section>
+
+    <section data-aba="include vs extend na prática"><div class="txt">
+      <h2>Como separar etapas obrigatórias de extras opcionais</h2>
+      <p>Quando um caso de uso grande compartilha passos com outros ou ganha comportamentos condicionais, a UML usa duas setas tracejadas que vivem caindo em entrevistas e provas:</p>
+      <dl class="variacoes">
         <dt><code>&lt;&lt;include&gt;&gt;</code> (obrigatório)</dt>
         <dd>Significa que um caso de uso <strong>sempre</strong> chama o outro como parte obrigatória. Exemplo: <em>Fazer Pedido</em> <code>&lt;&lt;include&gt;&gt;</code> <em>Validar Estoque</em>. Não dá para fechar pedido sem checar se o item existe. A seta tracejada aponta do caso principal para o obrigatório.</dd>
         <dt><code>&lt;&lt;extend&gt;&gt;</code> (opcional ou condicional)</dt>
@@ -212,7 +225,7 @@ Critérios de Aceitação:
       </dl>
 
       <h2>3 pares práticos para nunca mais confundir <code>&lt;&lt;include&gt;&gt;</code> e <code>&lt;&lt;extend&gt;&gt;</code></h2>
-      <p>A dúvida número 1 de quem está começando em UML é saber quando usar cada seta. Compare três cenários do dia a dia lado a lado:</p>
+      <p>A dúvida número 1 de quem está começando em UML é saber quando usar cada seta e para qual lado ela aponta. Compare três cenários do dia a dia lado a lado:</p>
       <table class="tabela">
         <thead>
           <tr>
@@ -240,36 +253,7 @@ Critérios de Aceitação:
         </tbody>
       </table>
 
-      <figure data-il="umlCasosUso"></figure>
-    </div></section>
-
-    <section data-aba="Diagrama de Sequência"><div class="txt">
-      <h2>A linha do tempo das mensagens entre os sistemas</h2>
-      <p>Enquanto o Caso de Uso mostra <em>o que</em> existe, o <strong>Diagrama de Sequência</strong> mostra <em>em qual ordem</em> as peças conversam para completar um fluxo. Ele é o favorito de times de backend e arquitetura para alinhar APIs, integrações e pontos de falha.</p>
-      <p>Como ler um Diagrama de Sequência de cima para baixo:</p>
-      <ul>
-        <li><strong>Linhas de vida (verticais tracejadas):</strong> cada participante fica no topo (Cliente, Frontend, API, Banco, Gateway PIX) e o tempo corre descendo pela linha.</li>
-        <li><strong>Mensagem síncrona (seta cheia preenchida):</strong> quem chama fica parado esperando a resposta antes de continuar (ex.: Frontend chama <code>POST /pedidos</code> na API).</li>
-        <li><strong>Mensagem assíncrona (seta aberta):</strong> quem chama dispara o aviso e segue a vida sem travar a tela (ex.: disparar um e-mail ou webhook em fila).</li>
-        <li><strong>Retorno (seta tracejada):</strong> devolve o resultado da chamada (ex.: <code>201 Created</code> com o QR Code PIX pronto).</li>
-      </ul>
-
-      <figure data-il="umlSequencia"></figure>
-
-      <h2>Passo a passo da timeline do PIX (e o que acontece no erro/timeout!)</h2>
-      <p>Acompanhe a ordem exata das mensagens quando o cliente clica em "Pagar com PIX":</p>
-      <ol>
-        <li><strong>Cliente -&gt; Frontend:</strong> clica em "Finalizar com PIX".</li>
-        <li><strong>Frontend -&gt; API (síncrona):</strong> envia <code>POST /pedidos</code> com os itens e uma chave única de tentativa (<em>idempotency key</em>).</li>
-        <li><strong>API -&gt; Banco (síncrona):</strong> salva o pedido com status <code>CRIADO</code> antes de falar com qualquer serviço externo.</li>
-        <li><strong>API -&gt; Gateway PIX (síncrona):</strong> pede a geração da cobrança PIX e aguarda com um limite de tempo configurado (ex.: <strong>timeout de 5 segundos</strong>).</li>
-        <li><strong>Gateway PIX -&gt; API (retorno):</strong> no caminho feliz, responde em 400 ms com o código Copia e Cola e o QR Code.</li>
-        <li><strong>API -&gt; Banco e Frontend:</strong> atualiza o pedido para <code>AGUARDANDO_PAGAMENTO</code> e devolve <code>201 Created</code> para a tela exibir o QR Code.</li>
-      </ol>
-
-      <div class="seguranca"><strong>Cenário de erro / timeout: e se o Gateway PIX demorar 15 segundos?</strong>Se a API não tiver timeout configurado, a conexão fica presa por 15 segundos, o cliente acha que travou, clica de novo e acaba gerando dois pedidos! Com o fluxo desenhado na Sequência, o time prevê o desvio: aos <strong>5 segundos</strong>, a API corta a espera (<code>TimeoutError</code>), mantém o pedido salvo como <code>PENDENTE_COBRANCA</code> e devolve uma mensagem clara ("Instabilidade no PIX, clique em tentar novamente"). Quando o cliente tenta de novo, a API reaproveita o mesmo pedido pela chave de idempotência, sem cobrar duas vezes e sem travar o servidor.</div>
-
-      <p>Olhando o desenho acima, qualquer pessoa do time enxerga na hora onde pode dar lentidão (se o Gateway demorar para responder) e onde precisa salvar o status no banco antes de devolver o QR Code para o cliente.</p>
+      <div class="seguranca"><strong>Macete da frase em português</strong>Leia a seta em voz alta. No <code>&lt;&lt;include&gt;&gt;</code>, a base <strong>inclui</strong> a parte obrigatória (<code>Finalizar Compra ---&gt; Validar Estoque</code>). No <code>&lt;&lt;extend&gt;&gt;</code>, o extra <strong>estende</strong> a base (<code>Aplicar Cupom ---&gt; Finalizar Compra</code>). Se a frase fizer sentido, a seta está no lado certo.</div>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -282,8 +266,120 @@ Critérios de Aceitação:
         <p>Leia a seta como uma frase em português. No <code>&lt;&lt;include&gt;&gt;</code>, a base <strong>inclui</strong> a parte: <code>Fazer Pedido ---&gt; Validar Estoque</code>. No <code>&lt;&lt;extend&gt;&gt;</code>, o extra <strong>estende</strong> a base: <code>Aplicar Cupom ---&gt; Fazer Pedido</code>. Quem depende de quem sempre aponta a seta.</p>
       </details>
       <details>
+        <summary>Posso desenhar a ordem exata das telas dentro do Diagrama de Casos de Uso?</summary>
+        <p>Não! O Diagrama de Casos de Uso não representa passo a passo nem linha do tempo. Ele mostra apenas <em>quem faz o quê</em> dentro da fronteira do sistema. Para mostrar a ordem cronológica das chamadas entre telas, APIs e bancos, usamos o Diagrama de Sequência.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Em reuniões de levantamento com clientes não técnicos, o Diagrama de Casos de Uso é uma das melhores ferramentas visuais: em 5 minutos o cliente enxerga quais perfis acessam o sistema, quais integrações externas existem e se faltou alguma ação importante no escopo.</p>
+      <ul class="ferramentas">
+        <li><b>Atores e Fronteira</b>: deixam claro quem inicia a ação, quais APIs externas participam e o que fica dentro do escopo.</li>
+        <li><b>&lt;&lt;include&gt;&gt;</b>: destaca regras obrigatórias reutilizadas por vários fluxos (como autenticar ou validar estoque).</li>
+        <li><b>&lt;&lt;extend&gt;&gt;</b>: isola recursos opcionais e condicionais sem poluir o fluxo principal.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="uml-casos-sequencia"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="uml-sequencia" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Diagrama de Sequência na prática (Síncrono, Assíncrono e Timeout)</h1>
+    <p class="lead">Enquanto o Caso de Uso mostra o que o sistema faz, o Diagrama de Sequência mostra a ordem exata em que telas, APIs, bancos e gateways conversam e onde o fluxo pode travar se algo falhar.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Linhas de vida e Mensagens"><div class="txt">
+      <h2>A linha do tempo das mensagens entre os sistemas</h2>
+      <p>O <strong>Diagrama de Sequência</strong> é o favorito de times de backend e arquitetura para alinhar APIs, integrações externas e pontos de lentidão. Você sempre lê o desenho <strong>de cima para baixo</strong>, acompanhando o tempo passar:</p>
+      <ul>
+        <li><strong>Linhas de vida (verticais tracejadas):</strong> cada participante fica no topo (Cliente, Frontend, API, Banco, Gateway PIX) e o tempo corre descendo pela linha.</li>
+        <li><strong>Mensagem síncrona (seta cheia preenchida):</strong> quem chama fica parado esperando a resposta antes de continuar (ex.: Frontend chama <code>POST /pedidos</code> na API).</li>
+        <li><strong>Mensagem assíncrona (seta aberta):</strong> quem chama dispara o aviso e segue a vida sem travar a tela (ex.: enviar e-mail de confirmação ou publicar evento numa fila).</li>
+        <li><strong>Retorno (seta tracejada):</strong> devolve o resultado da chamada (ex.: <code>201 Created</code> com o QR Code PIX pronto).</li>
+      </ul>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Tipo de mensagem</th>
+            <th>Comportamento</th>
+            <th>Exemplo real de backend</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Síncrona</strong></td>
+            <td>Bloqueia quem chamou até receber resposta ou estourar o timeout.</td>
+            <td>API consulta o saldo no banco ou pede ao Gateway PIX a criação do QR Code.</td>
+          </tr>
+          <tr>
+            <td><strong>Assíncrona</strong></td>
+            <td>Dispara e libera o chamador imediatamente; o processamento termina em segundo plano.</td>
+            <td>Publicar mensagem na fila para enviar nota fiscal por e-mail ou disparar webhook de pagamento confirmado.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <figure data-il="umlSequencia"></figure>
+    </div></section>
+
+    <section data-aba="Timeline PIX, Timeout e Idempotência"><div class="txt">
+      <h2>Passo a passo da timeline do PIX (e o que acontece no erro!)</h2>
+      <p>Acompanhe a ordem exata das mensagens quando o cliente clica em "Pagar com PIX":</p>
+      <ol>
+        <li><strong>Cliente -&gt; Frontend:</strong> clica em "Finalizar com PIX".</li>
+        <li><strong>Frontend -&gt; API (síncrona):</strong> envia <code>POST /pedidos</code> com os itens e uma chave única de tentativa (<em>idempotency key</em>).</li>
+        <li><strong>API -&gt; Banco (síncrona):</strong> salva o pedido com status <code>CRIADO</code> antes de falar com qualquer serviço externo.</li>
+        <li><strong>API -&gt; Gateway PIX (síncrona):</strong> pede a geração da cobrança PIX e aguarda com um limite de tempo configurado (ex.: <strong>timeout de 5 segundos</strong>).</li>
+        <li><strong>Gateway PIX -&gt; API (retorno):</strong> no caminho feliz, responde em 400 ms com o código Copia e Cola e o QR Code.</li>
+        <li><strong>API -&gt; Banco e Frontend:</strong> atualiza o pedido para <code>AGUARDANDO_PAGAMENTO</code> e devolve <code>201 Created</code> para a tela exibir o QR Code.</li>
+        <li><strong>Gateway PIX -&gt; API (assíncrona / webhook):</strong> minutos depois, quando o cliente paga no app do banco, o Gateway avisa a API em segundo plano para marcar o pedido como <code>PAGO</code>.</li>
+      </ol>
+
+      <div class="seguranca"><strong>Cenário de erro / timeout: e se o Gateway PIX demorar 15 segundos?</strong>Se a API não tiver timeout configurado, a conexão fica presa por 15 segundos, o cliente acha que travou, clica de novo e acaba gerando dois pedidos! Com o fluxo desenhado na Sequência, o time prevê o desvio: aos <strong>5 segundos</strong>, a API corta a espera (<code>TimeoutError</code>), mantém o pedido salvo como <code>PENDENTE_COBRANCA</code> e devolve uma mensagem clara ("Instabilidade no PIX, clique em tentar novamente"). Quando o cliente tenta de novo, a API reaproveita o mesmo pedido pela chave de idempotência, sem cobrar duas vezes e sem travar o servidor.</div>
+
+      <h2>Como a Idempotência protege a cobrança no código</h2>
+      <p>Em integrações de pagamento, a rede sempre pode cair no meio da resposta. A <strong>chave de idempotência</strong> garante que repetir o mesmo pedido não duplique cobranças:</p>
+      <pre><code>// Frontend gera 1 UUID por tentativa de checkout e manda no cabeçalho:
+// POST /pedidos
+// Header: Idempotency-Key: 9f8a2c10-4b7d-4e21-8c33-1a2b3c4d5e6f
+
+async function criarPedidoPix(req) {
+  const chave = req.headers["idempotency-key"];
+
+  // 1. Se essa chave já foi processada, devolve o pedido existente (sem cobrar 2x!)
+  const existente = await banco.buscarPorChave(chave);
+  if (existente) return existente;
+
+  // 2. Salva primeiro no banco como CRIADO, depois chama o Gateway com timeout de 5s
+  const pedido = await banco.criar({ itens: req.body.itens, chave, status: "CRIADO" });
+  const qrCode = await gatewayPix.gerarCobranca(pedido.id, { timeoutMs: 5000 });
+
+  await banco.atualizarStatus(pedido.id, "AGUARDANDO_PAGAMENTO");
+  return { pedidoId: pedido.id, qrCode };
+}</code></pre>
+      <p>Olhando o diagrama e o código juntos, qualquer pessoa do time enxerga na hora onde pode dar lentidão, onde configurar o timeout e por que salvar no banco antes de chamar o gateway evita perder pedidos.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
         <summary>Preciso fazer Diagrama de Sequência para toda tela de cadastro simples?</summary>
         <p>Não vale a pena para um CRUD simples de cadastrar nome e e-mail. Guarde o Diagrama de Sequência para fluxos críticos ou cheios de integrações: pagamento PIX, login com autenticação em duas etapas, emissão de nota fiscal ou webhooks assíncronos.</p>
+      </details>
+      <details>
+        <summary>Quando devo trocar uma chamada síncrona por uma assíncrona?</summary>
+        <p>Sempre que a tarefa demorar ou não precisar bloquear a resposta para o usuário. Exemplos clássicos: disparar e-mail de boas-vindas, gerar relatório PDF pesado ou processar imagem enviada. A API responde rápido (<code>202 Accepted</code>) e um worker termina o trabalho em fila.</p>
+      </details>
+      <details>
+        <summary>Por que salvar o pedido no banco ANTES de chamar o Gateway PIX?</summary>
+        <p>Se você chamar o Gateway primeiro e o seu servidor cair antes de gravar no banco, o dinheiro pode sair da conta do cliente sem existir nenhum pedido registrado no seu sistema. Salvar primeiro como <code>CRIADO</code> deixa rastro seguro para conciliação e retentativa.</p>
       </details>
     </div></section>
   </div>
@@ -292,13 +388,13 @@ Critérios de Aceitação:
     <aside class="vida-real"><strong>Na prática</strong>
       <p>Quando uma integração com gateway de pagamento ou ERP trava em produção, desenhar um Diagrama de Sequência rápido no quadro branco (ou em texto com Mermaid) resolve discussões de 2 horas em 10 minutos, porque fica óbvio qual serviço pediu o quê e quem não respondeu.</p>
       <ul class="ferramentas">
-        <li><b>Casos de Uso</b>: alinha escopo e permissões com o cliente e o time de produto.</li>
-        <li><b>&lt;&lt;include&gt;&gt; vs &lt;&lt;extend&gt;&gt;</b>: separa o que é etapa obrigatória do que é recurso opcional.</li>
-        <li><b>Sequência</b>: mapeia chamadas síncronas, filas assíncronas e pontos de timeout em APIs.</li>
+        <li><b>Síncrono vs Assíncrono</b>: evita travar a tela do usuário esperando tarefas lentas de segundo plano.</li>
+        <li><b>Timeout explícito</b>: impede que uma API externa lenta derrube todas as conexões do seu servidor.</li>
+        <li><b>Idempotência</b>: protege o cliente contra cobranças duplicadas em cliques repetidos ou quedas de rede.</li>
       </ul>
     </aside>
   </div>
-  <div class="txt"><div data-quiz="uml-casos-sequencia"></div></div>
+  <div class="txt"><div data-quiz="uml-sequencia"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -499,12 +595,12 @@ CREATE TABLE matriculas (
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Diagrama de Estados e Gestão de Projetos (Cascata, Scrum e Kanban)</h1>
-    <p class="lead">Modelar o ciclo de vida de um pedido impede bugs bizarros no código. E entender como times organizam entregas com Cascata, Scrum e Kanban ajuda você a trabalhar melhor em qualquer empresa de TI.</p>
+    <h1>Diagrama de Estados (Máquina de Estados na prática)</h1>
+    <p class="lead">Modelar o ciclo de vida de um pedido ou chamado de TI impede bugs bizarros no código, como cancelar uma entrega concluída ou fechar um ticket sem atendimento.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Diagrama de Estados"><div class="txt">
+    <section data-aba="Ciclo de Vida do Pedido"><div class="txt">
       <h2>Impedindo estados impossíveis no seu sistema</h2>
       <p>Quase todo sistema corporativo tem objetos que mudam de status ao longo do tempo: um pedido de compra, um chamado no GLPI, um boleto ou uma nota fiscal. Se o código aceitar trocar o campo <code>status</code> livremente para qualquer texto, cedo ou tarde alguém vai cancelar um pedido que já foi entregue ou marcar como pago um pedido cancelado.</p>
       <p>O <strong>Diagrama de Estados (Máquina de Estados)</strong> desenha exatamente quais estados existem e quais transições (setas com o evento disparador) são permitidas:</p>
@@ -517,6 +613,46 @@ CREATE TABLE matriculas (
 
       <figure data-il="umlEstadosPedido"></figure>
 
+      <h2>Resumo de transições válidas vs proibidas (Pedido)</h2>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Estado atual</th>
+            <th>Próximos estados permitidos</th>
+            <th>Exemplo de transição proibida</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>CRIADO</code></td>
+            <td><code>AGUARDANDO_PAGAMENTO</code>, <code>CANCELADO</code></td>
+            <td>Pular direto para <code>ENVIADO</code> sem cobrar.</td>
+          </tr>
+          <tr>
+            <td><code>AGUARDANDO_PAGAMENTO</code></td>
+            <td><code>PAGO</code>, <code>CANCELADO</code></td>
+            <td>Ir para <code>ENTREGUE</code> antes do pagamento confirmar.</td>
+          </tr>
+          <tr>
+            <td><code>PAGO</code></td>
+            <td><code>ENVIADO</code>, <code>CANCELADO</code> (com estorno)</td>
+            <td>Voltar para <code>CRIADO</code>.</td>
+          </tr>
+          <tr>
+            <td><code>ENVIADO</code></td>
+            <td><code>ENTREGUE</code></td>
+            <td>Cancelar pelo app enquanto o motoboy já está na rua.</td>
+          </tr>
+          <tr>
+            <td><code>ENTREGUE</code> / <code>CANCELADO</code></td>
+            <td>Nenhum (estados finais)</td>
+            <td>Reabrir ou cancelar um pedido que já terminou.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Chamado de TI e Backend"><div class="txt">
       <h2>Segundo exemplo prático: Máquina de Estados de um Chamado de TI (Ticket)</h2>
       <p>Quem trabalha em suporte, helpdesk (GLPI, Jira Service Management) ou sistemas internos lida com essa máquina de estados todo dia:</p>
       <ul>
@@ -525,7 +661,7 @@ CREATE TABLE matriculas (
         <li><strong>Transições proibidas:</strong> um chamado <code>Aberto</code> não pode pular direto para <code>Fechado</code> sem passar por análise/resolução, e depois de <code>Fechado</code> (estado final) ninguém altera mais aquele ticket (se o problema voltar meses depois, abre-se um novo chamado).</li>
       </ul>
 
-      <pre><code>// Como o Diagrama de Estados vira código de proteção no backend:
+      <pre><code>// Como o Diagrama de Estados vira tabela de transições no backend:
 const TRANSICOES_TICKET = {
   ABERTO: ["EM_ANALISE"],
   EM_ANALISE: ["AGUARDANDO_USUARIO", "RESOLVIDO"],
@@ -542,12 +678,51 @@ function mudarStatusTicket(statusAtual, novoStatus) {
   return novoStatus;
 }</code></pre>
 
-      <div class="seguranca"><strong>Valide as transições sempre no backend</strong>Esconder o botão "Cancelar" na tela do usuário não basta: qualquer requisição direta na API (ou dois cliques rápidos simultâneos) pode tentar mudar um pedido <code>Entregue</code> para <code>Cancelado</code>. Sempre valide no código do servidor se o estado atual permite a transição pedida antes de dar <code>UPDATE</code> no banco.</div>
+      <div class="seguranca"><strong>Valide as transições sempre no backend</strong>Esconder o botão "Cancelar" na tela do usuário não basta: qualquer requisição direta na API (ou dois cliques rápidos simultâneos) pode tentar mudar um pedido <code>Entregue</code> para <code>Cancelado</code>. Sempre valide no código do servidor se o estado atual permite a transição pedida antes de dar <code>UPDATE</code> no banco (retornando HTTP <code>409 Conflict</code> quando for proibida).</div>
     </div></section>
 
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Todo objeto do sistema precisa de um Diagrama de Estados?</summary>
+        <p>Não. Um cadastro de produto ou de categoria só existe ou é inativado, então não precisa de máquina de estados. Use Diagrama de Estados para entidades com ciclo de vida cheio de regras: pedidos, pagamentos, assinaturas, chamados de suporte, notas fiscais e aprovações.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre "Resolvido" e "Fechado" num chamado de TI?</summary>
+        <p><code>Resolvido</code> ainda aceita retorno para <code>Em análise</code> caso o usuário teste e diga que o erro voltou. Já <code>Fechado</code> é um estado final: trava o histórico para auditoria e SLA, e qualquer ocorrência futura exige abrir um novo ticket.</p>
+      </details>
+      <details>
+        <summary>Por que usar um mapa de transições em vez de vários <code>if</code> espalhados?</summary>
+        <p>Com uma tabela central (como <code>TRANSICOES_TICKET</code>), você lê todo o ciclo de vida em 10 linhas de código, nunca esquece de bloquear um caminho proibido e consegue testar todas as transições válidas e inválidas com testes unitários simples.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quando uma regra de negócio envolve dinheiro, estoque ou SLA, desenhar a Máquina de Estados antes de programar evita 90% dos bugs de "status impossível" no banco de dados. Um mapa simples de transições no backend vira a documentação viva do ciclo de vida.</p>
+      <ul class="ferramentas">
+        <li><b>Estados iniciais e finais</b>: deixam claro onde o objeto nasce e quando não pode mais ser alterado.</li>
+        <li><b>Tabela de transições</b>: traduz o diagrama direto para código legível e fácil de testar no servidor.</li>
+        <li><b>HTTP 409 Conflict</b>: resposta padrão da API quando alguém tenta forçar uma transição proibida.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="uml-estados-projetos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="uml-gestao-projetos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Gestão de Projetos: Cascata, Scrum, Kanban e Débito Técnico</h1>
+    <p class="lead">Saber modelar o sistema é metade do jogo; a outra metade é organizar o trabalho do time com Cascata, Scrum ou Kanban e controlar o débito técnico para entregar sem virar caos.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
     <section data-aba="Cascata, Scrum e Kanban"><div class="txt">
       <h2>Como times de TI planejam e entregam software</h2>
-      <p>Saber modelar o sistema é metade do jogo; a outra metade é organizar o trabalho do time para entregar sem virar caos. Os três modelos que você mais vai encontrar nas empresas são:</p>
+      <p>Os três modelos de organização de trabalho que você mais vai encontrar nas empresas de tecnologia são:</p>
       <table class="tabela">
         <thead>
           <tr>
@@ -577,14 +752,22 @@ function mudarStatusTicket(statusAtual, novoStatus) {
 
       <figure data-il="umlScrumKanban"></figure>
 
+      <h2>Os 4 rituais essenciais do Scrum</h2>
       <dl class="variacoes">
-        <dt>Os 4 rituais essenciais do Scrum</dt>
-        <dd><strong>Planning</strong> (escolher o que entra na Sprint), <strong>Daily</strong> (reunião de 15 minutos em pé para alinhar travas do dia), <strong>Review</strong> (mostrar o software funcionando para o cliente) e <strong>Retrospectiva</strong> (o time discutir o que melhorar no próprio processo).</dd>
-        <dt>Limite de WIP no Kanban</dt>
-        <dd>WIP significa <em>Work In Progress</em> (trabalho em andamento). Se um time de 3 pessoas está com 15 tarefas abertas na coluna "Fazendo", nada termina nunca. Travar o limite (ex.: no máximo 3 tarefas em "Fazendo") força a regra de ouro: <strong>pare de começar e comece a terminar</strong>.</dd>
-        <dt>Débito Técnico</dt>
-        <dd>É o "atalho" assumido no código ou na arquitetura para entregar mais rápido hoje (como pular testes ou copiar código repetido). Como um empréstimo no banco, pode fazer sentido para não perder um prazo crítico, mas se nunca for pago com refatoração, os juros deixam cada nova mudança lenta e cheia de bugs.</dd>
+        <dt>1. Sprint Planning (Planejamento)</dt>
+        <dd>O time escolhe os itens mais prioritários do Backlog que cabem com realismo na próxima Sprint e combina a meta da entrega.</dd>
+        <dt>2. Daily (Reunião diária de 15 minutos)</dt>
+        <dd>Alinhamento rápido entre o próprio time para destravar bloqueios do dia. Não é prestação de contas para gerente: é coordenação prática.</dd>
+        <dt>3. Sprint Review (Revisão com o cliente)</dt>
+        <dd>Mostrar o software funcionando de verdade (não slides) para coletar feedback cedo e ajustar o rumo do Backlog.</dd>
+        <dt>4. Retrospectiva (Melhoria do processo)</dt>
+        <dd>O time olha para dentro e decide o que funcionou bem, o que travou e qual ajuste concreto vai testar na próxima Sprint.</dd>
       </dl>
+    </div></section>
+
+    <section data-aba="Limite de WIP e Débito Técnico"><div class="txt">
+      <h2>Limite de WIP: pare de começar e comece a terminar</h2>
+      <p><strong>WIP</strong> significa <em>Work In Progress</em> (trabalho em andamento). Se um time de 3 pessoas está com 15 tarefas abertas na coluna "Fazendo", todo mundo perde tempo trocando de contexto e nada termina nunca. Travar um limite máximo por coluna força a equipe a concluir e revisar o que já começou antes de puxar cartão novo.</p>
 
       <h2>Na prática: como o limite de WIP destrava uma equipe travada</h2>
       <p>Imagine um time pequeno de 3 pessoas (Ana, Bruno e Carla) mantendo um sistema de vendas:</p>
@@ -592,6 +775,30 @@ function mudarStatusTicket(statusAtual, novoStatus) {
         <li><strong>Semana 1 (sem limite de WIP):</strong> cada pessoa puxa 3 tarefas ao mesmo tempo. Na quarta-feira existem <strong>9 cartões em "Fazendo"</strong> e <strong>4 parados em "Revisão"</strong> esperando alguém testar. Todo mundo está super ocupado trocando de assunto a cada hora, mas chega sexta-feira e <strong>zero tarefas foram para "Feito"</strong>.</li>
         <li><strong>Semana 2 (com WIP máximo = 3 em "Fazendo" e WIP = 2 em "Revisão"):</strong> na terça-feira, "Revisão" bate o limite de 2 cartões. Quando Ana termina sua tarefa, o quadro <strong>não deixa ela puxar cartão novo</strong> de "A Fazer". Em vez de começar mais uma coisa, Ana revisa os 2 cartões do Bruno e da Carla em 30 minutos. Os dois vão para "Feito" na hora, o gargalo some e o time fecha a semana com <strong>5 entregas prontas em produção</strong> trabalhando mais calmo.</li>
       </ul>
+
+      <h2>Débito Técnico: o empréstimo que cobra juros no código</h2>
+      <p><strong>Débito Técnico</strong> é o atalho assumido no código ou na arquitetura para entregar mais rápido hoje (como pular testes automatizados, copiar código repetido ou deixar uma consulta SQL lenta para otimizar depois). Como um empréstimo no banco, ele pode fazer sentido para não perder um prazo crítico, mas se nunca for pago com refatoração, os juros deixam cada nova mudança lenta e cheia de bugs.</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Tipo de Débito Técnico</th>
+            <th>Como acontece</th>
+            <th>Como lidar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Consciente (estratégico)</strong></td>
+            <td>O time escolhe uma solução mais simples para lançar antes da Black Friday sabendo do limite.</td>
+            <td>Registra o cartão de limpeza no Backlog na mesma hora e paga na Sprint seguinte.</td>
+          </tr>
+          <tr>
+            <td><strong>Acidental (falta de cuidado)</strong></td>
+            <td>Código copiado sem revisão, regras misturadas e zero testes por pressa constante.</td>
+            <td>Revisão de código (Code Review), testes automatizados e reserva de 15% a 20% do ciclo para manutenção.</td>
+          </tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -601,7 +808,7 @@ function mudarStatusTicket(statusAtual, novoStatus) {
       </details>
       <details>
         <summary>Débito técnico é sempre sinal de programador ruim?</summary>
-        <p>Não. Existe o débito técnico acidental (feito sem saber) e o débito técnico consciente (o time decide fazer uma versão mais simples para lançar antes da Black Friday, registra uma tarefa no backlog e limpa o código na semana seguinte). O problema é acumular atalhos sem nunca reservar tempo para pagar a conta.</p>
+        <p>Não. Existe o débito técnico acidental (feito sem saber) e o débito técnico consciente (o time decide fazer uma versão mais simples para lançar antes de uma data crítica, registra uma tarefa no backlog e limpa o código na semana seguinte). O problema é acumular atalhos sem nunca reservar tempo para pagar a conta.</p>
       </details>
       <details>
         <summary>A Daily do Scrum serve para o gerente cobrar cada pessoa?</summary>
@@ -614,13 +821,13 @@ function mudarStatusTicket(statusAtual, novoStatus) {
     <aside class="vida-real"><strong>Na prática</strong>
       <p>Na maioria das empresas você vai encontrar um modelo híbrido (chamado de <em>Scrumban</em>): um quadro visual estilo Kanban com limite de WIP, combinado com reuniões curtas de alinhamento e entregas quinzenais para mostrar evolução real ao cliente.</p>
       <ul class="ferramentas">
-        <li><b>Máquina de Estados</b>: trava transições inválidas antes que virem chamados de prejuízo financeiro.</li>
+        <li><b>Scrum vs Kanban</b>: escolha ciclos fechados (Sprints) para produto novo e fluxo contínuo para sustentação.</li>
         <li><b>Limite de WIP</b>: reduz troca de contexto e acelera o tempo real de entrega das tarefas.</li>
         <li><b>Gestão de Débito Técnico</b>: reserva 15% a 20% do ciclo para manter o sistema saudável e fácil de alterar.</li>
       </ul>
     </aside>
   </div>
-  <div class="txt"><div data-quiz="uml-estados-projetos"></div></div>
+  <div class="txt"><div data-quiz="uml-gestao-projetos"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 

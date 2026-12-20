@@ -4,8 +4,8 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Nuvem na prática: IaaS, PaaS, SaaS, Regiões e Custos</h1>
-    <p class="lead">Nuvem não é mágica nem um disco flutuando no céu: é alugar servidores, redes e bancos de dados prontos dentro de data centers gigantes de empresas como AWS, Azure e Google Cloud, pagando pelo que você realmente mantém ligado.</p>
+    <h1>Nuvem na prática: IaaS, PaaS, SaaS, Regiões e Security Groups</h1>
+    <p class="lead">Nuvem não é mágica nem um disco flutuando no céu: é alugar servidores, redes e bancos de dados prontos dentro de data centers gigantes de empresas como AWS, Azure e Google Cloud, escolhendo o modelo certo, a região ideal e as regras de firewall seguras.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -67,9 +67,48 @@
       </table>
     </div></section>
 
-    <section data-aba="Custos e FinOps básico"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Qual provedor devo aprender primeiro: AWS, Azure ou Google Cloud?</summary>
+        <p>Os conceitos são quase idênticos, só mudam os nomes comerciais: uma VM é <code>EC2</code> na AWS, <code>Virtual Machine</code> na Azure e <code>Compute Engine</code> no GCP; armazenamento de arquivos é <code>S3</code>, <code>Blob Storage</code> e <code>Cloud Storage</code>. Aprendendo bem IaaS/PaaS, redes e Security Group em um, você se vira nos outros dois rapidamente.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre Região e Zona de Disponibilidade (AZ)?</summary>
+        <p>A <strong>Região</strong> é a área geográfica (como São Paulo <code>sa-east-1</code> ou Virgínia <code>us-east-1</code>). Dentro de cada região existem várias <strong>Zonas de Disponibilidade (AZs)</strong>, que são data centers físicos separados com energia e fibra independentes para manter o sistema no ar se um prédio falhar.</p>
+      </details>
+      <details>
+        <summary>Se o meu banco de dados tem senha forte, posso abrir a porta 5432 ou 3306 para 0.0.0.0/0?</summary>
+        <p>Nunca! Senha forte não protege contra falhas de segurança no serviço nem contra ataques de força bruta ou negação de serviço vindos da internet inteira. Deixe a porta do banco acessível apenas para o Security Group da sua aplicação (rede privada) e use VPN ou túnel SSH quando a TI precisar consultar.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Grande parte dos chamados de "site fora do ar na nuvem" começa no básico: Security Group sem liberar a porta 443, região errada selecionada no painel (achando que o servidor sumiu) ou banco exposto indevidamente na internet.</p>
+      <ul class="ferramentas">
+        <li><b>IaaS / PaaS / SaaS</b>: escolha o modelo certo para não perder tempo administrando sistema operacional sem necessidade.</li>
+        <li><b>Região + AZ</b>: escolha perto dos usuários para baixa latência e cumpra requisitos de LGPD.</li>
+        <li><b>Security Group</b>: libere apenas 443/80 ao público; SSH e bancos ficam fechados para a internet.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="cloud-fundamentos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="cloud-finops" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Custos na Nuvem (FinOps), Orçamentos e Alta Disponibilidade</h1>
+    <p class="lead">Na nuvem o taxímetro roda por hora ou por segundo, inclusive de madrugada e no feriado. Entenda como evitar faturas estouradas, configurar alertas de orçamento e equilibrar custo com alta disponibilidade em 2 AZs.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Custos e FinOps na prática"><div class="txt">
       <h2>Como evitar o susto na fatura no fim do mês</h2>
-      <p>Na nuvem o taxímetro roda por hora ou por segundo, inclusive de madrugada e no feriado. Quase toda conta estourada em empresa pequena ou laboratório de estudo acontece por quatro descuidos clássicos:</p>
+      <p><strong>FinOps</strong> é a prática de unir engenharia e controle financeiro para gastar na nuvem apenas com o que gera valor real. Quase toda conta estourada em empresa pequena ou laboratório de estudo acontece por quatro descuidos clássicos:</p>
       <ul>
         <li><strong>Desligar pelo sistema em vez do painel:</strong> rodar <code>shutdown</code> dentro do Linux ou Windows desliga o sistema, mas a VM continua alocada no provedor e <strong>continua cobrando</strong> (especialmente em Azure se não estiver em estado "Desalocado"). Pare sempre pelo painel ou CLI da nuvem.</li>
         <li><strong>Discos e IPs públicos órfãos:</strong> apagar a VM sem marcar para excluir o disco e o IP fixo deixa cobrança mensal invisível rodando por meses.</li>
@@ -96,8 +135,40 @@
           <tr><td>Disco SSD de 200 GB órfão (sobra de uma VM apagada há 6 meses)</td><td>200 GB parados</td><td>~US$ 20,00/mês (US$ 120 em 6 meses)</td><td>Dinheiro jogado fora em algo que nenhuma máquina está usando.</td></tr>
         </tbody>
       </table>
+    </div></section>
 
-      <div class="seguranca"><strong>Primeira tarefa ao criar qualquer conta na nuvem: Alerta de Orçamento</strong>Antes de subir a primeira máquina na AWS, Azure ou GCP, configure um <strong>Budget Alert</strong> (alerta de orçamento) para enviar e-mail quando o gasto atingir 50%, 80% e 100% do limite combinado (por exemplo, US$ 20 no laboratório). Ative também 2FA na conta raiz e coloque <strong>tags</strong> (etiquetas como <code>ambiente=teste</code> e <code>dono=joao</code>) em todo recurso criado para saber o que pode ser apagado sem medo.</div>
+    <section data-aba="Orçamentos e Governança"><div class="txt">
+      <h2>Travas obrigatórias antes de subir a primeira máquina</h2>
+      <p>Confiar só na memória para lembrar de desligar servidores de teste sempre falha. Três hábitos simples mantêm qualquer conta sob controle:</p>
+      <dl class="variacoes">
+        <dt>Alertas de Orçamento (Budget Alerts)</dt>
+        <dd>Configure avisos automáticos por e-mail (ou Slack/Teams) quando o gasto atingir <strong>50%, 80% e 100%</strong> do limite mensal (por exemplo, US$ 20 no laboratório ou US$ 500 na empresa). Você descobre um pico de custo no dia 3, e não na fatura do dia 30.</dd>
+        <dt>Tags obrigatórias em todos os recursos</dt>
+        <dd>Etiquete cada VM, banco e disco com <code>ambiente=producao|teste</code>, <code>dono=nome</code> e <code>projeto=erp</code>. Quando aparecer um custo estranho na fatura, você sabe em segundos quem criou e se pode desligar sem derrubar nada crítico.</dd>
+        <dt>Revisão mensal de recursos órfãos e tamanho (Rightsizing)</dt>
+        <dd>Uma vez por mês, liste volumes desconectados, snapshots antigos, IPs públicos parados e VMs rodando com menos de 10% de CPU para reduzir para um tamanho menor e mais barato.</dd>
+      </dl>
+
+      <div class="seguranca"><strong>Primeira tarefa ao criar qualquer conta na nuvem: Alerta de Orçamento + 2FA</strong>Antes de subir a primeira máquina na AWS, Azure ou GCP, ative <strong>autenticação em dois fatores (2FA)</strong> na conta raiz (uma conta invadida minerando criptomoedas gera milhares de dólares de prejuízo em horas) e crie um <strong>Budget Alert</strong> com o limite máximo combinado.</div>
+    </div></section>
+
+    <section data-aba="Alta Disponibilidade (2 AZs) vs Custo"><div class="txt">
+      <h2>Quando vale pagar por duas Zonas de Disponibilidade</h2>
+      <p>Alta disponibilidade na nuvem significa espalhar a aplicação e o banco em <strong>pelo menos 2 AZs (Zonas de Disponibilidade)</strong> dentro da mesma região, com um balanceador de carga (Load Balancer) na frente. Se faltar energia ou romper fibra na AZ-a, o tráfego continua fluindo pela AZ-b sem derrubar o sistema.</p>
+      <p>O detalhe que FinOps lembra o tempo todo: <strong>redundância custa dinheiro</strong> (duas instâncias ou réplica Multi-AZ do banco quase dobram o valor). Por isso, a arquitetura inteligente separa o nível de investimento por ambiente:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Ambiente</th>
+            <th>Desenho recomendado</th>
+            <th>Por quê?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Produção crítica</strong> (ERP, e-commerce, API pública)</td><td><strong>2 AZs</strong> (Multi-AZ no banco + Load Balancer + backups fora da zona)</td><td>Uma hora fora do ar custa muito mais caro do que manter a réplica ativa.</td></tr>
+          <tr><td><strong>Homologação / Testes / Laboratório</strong></td><td><strong>1 AZ</strong> + desligamento agendado fora do horário comercial</td><td>Ninguém sofre prejuízo se o ambiente de teste ficar indisponível por manutenção; você economiza mais de 70%.</td></tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -106,27 +177,27 @@
         <p>Nem sempre. Se você pegar 10 servidores antigos da empresa e jogar igualzinho como VMs ligadas 24x7 na nuvem (o famoso "lift and shift"), a fatura mensal pode sair mais cara que comprar hardware novo. A nuvem compensa de verdade quando você aproveita escala sob demanda, serviços gerenciados (PaaS), alta disponibilidade e desliga ambientes de teste fora do horário comercial.</p>
       </details>
       <details>
-        <summary>Qual provedor devo aprender primeiro: AWS, Azure ou Google Cloud?</summary>
-        <p>Os conceitos são quase idênticos, só mudam os nomes comerciais: uma VM é <code>EC2</code> na AWS, <code>Virtual Machine</code> na Azure e <code>Compute Engine</code> no GCP; armazenamento de arquivos é <code>S3</code>, <code>Blob Storage</code> e <code>Cloud Storage</code>. Aprendendo bem IaaS/PaaS, redes, Security Group e custos em um, você se vira nos outros dois rapidamente.</p>
-      </details>
-      <details>
         <summary>Se eu parar uma VM na nuvem, a cobrança cai para zero?</summary>
         <p>Você para de pagar pela CPU e memória RAM da VM, mas continua pagando uma fração pequena pelo disco rígido (volume) guardado e por eventuais IPs públicos reservados. Para zerar de vez um ambiente de teste que não precisa mais, remova a VM, o disco e o IP juntos.</p>
+      </details>
+      <details>
+        <summary>Por que o tráfego de saída (egress) costuma pegar equipes de surpresa?</summary>
+        <p>Nos grandes provedores (AWS, Azure, GCP), enviar dados <strong>para dentro</strong> da nuvem geralmente é grátis, mas transferir dados <strong>para fora</strong> (para a internet ou para outra região) é cobrado por gigabyte. Servir vídeos, backups gigantes ou arquivos pesados direto da nuvem sem CDN pode multiplicar a fatura.</p>
       </details>
     </div></section>
   </div>
 
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Grande parte dos chamados de "site fora do ar na nuvem" começa no básico: Security Group sem liberar a porta 443, região errada selecionada no painel (achando que o servidor sumiu) ou fatura bloqueada porque ninguém configurou alerta de custo.</p>
+      <p>Na nuvem, economia vem de disciplina simples: desligar homologação à noite, apagar discos órfãos, colocar tags em tudo e manter Multi-AZ apenas onde a parada realmente gera prejuízo ao negócio.</p>
       <ul class="ferramentas">
-        <li><b>Região + AZ</b>: escolha perto dos usuários e use duas zonas para sistemas críticos.</li>
-        <li><b>Security Group</b>: libere apenas 443/80 ao público; SSH e bancos ficam fechados para a internet.</li>
-        <li><b>Budget Alert + Tags</b>: proteção obrigatória contra surpresas no cartão da empresa.</li>
+        <li><b>Budget Alert (50% / 80% / 100%)</b>: proteção obrigatória contra surpresas no cartão da empresa.</li>
+        <li><b>Tags + Limpeza de órfãos</b>: evita pagar meses por discos SSD e IPs públicos que ninguém usa.</li>
+        <li><b>2 AZs em produção / 1 AZ em teste</b>: equilibra alta disponibilidade real com fatura controlada.</li>
       </ul>
     </aside>
   </div>
-  <div class="txt"><div data-quiz="cloud-fundamentos"></div></div>
+  <div class="txt"><div data-quiz="cloud-finops"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -477,7 +548,7 @@ server {
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Laboratório prático: laboratório Docker na prática</h1>
+    <h1>Laboratório prático: Docker Sandbox</h1>
     <p class="lead">Suba contêineres, investigue logs e orquestre serviços com Compose no Docker Sandbox sem cola.</p>
   </div>
 

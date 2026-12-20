@@ -1389,14 +1389,6 @@ function montarInstancia(container) {
         <div class="sql-sim-grade-scroll" data-sql-tabela-live></div>
       </div>
 
-      <div class="sql-sim-missoes">
-        <div class="sql-sim-missoes-cab">
-          <span class="sql-sim-sub">Missões práticas (escreva o SQL no editor abaixo)</span>
-          <span class="sql-sim-progresso" data-sql-progresso>0/8 concluídas</span>
-        </div>
-        <ul class="sql-sim-lista" data-sql-lista-missoes></ul>
-      </div>
-
       <div class="sql-sim-editor-box">
         <div class="sql-sim-atalhos" data-sql-atalhos>
           ${ATALHOS.map(
@@ -1442,8 +1434,16 @@ function montarInstancia(container) {
           <span class="sql-sim-meta" data-sql-meta>Pronto para executar</span>
         </div>
         <div data-sql-resultado>
-          <div class="sql-sim-msg info">Clique em "Executar (Ctrl+Enter)" ou escolha uma missao acima para testar sua primeira consulta SQL.</div>
+          <div class="sql-sim-msg info">Clique em "Executar (Ctrl+Enter)" ou escolha uma missao abaixo para testar sua primeira consulta SQL.</div>
         </div>
+      </div>
+
+      <div class="sql-sim-missoes">
+        <div class="sql-sim-missoes-cab">
+          <span class="sql-sim-sub">Missões práticas (escreva o SQL no editor acima)</span>
+          <span class="sql-sim-progresso" data-sql-progresso>0/8 concluídas</span>
+        </div>
+        <ul class="sql-sim-lista" data-sql-lista-missoes></ul>
       </div>
     </div>
   `;

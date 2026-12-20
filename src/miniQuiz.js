@@ -1772,6 +1772,103 @@ const QUIZZES = {
       explicacao: 'Na Inversão de Dependência (DIP), a classe de negócio recebe a interface do repositório no construtor em vez de dar new num driver fixo de banco dentro dela.',
     },
   ],
+  'db-nosql': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O time escolheu bancos para 4 módulos da empresa. Clique na escolha inadequada para o caso:',
+      tela: 'painel',
+      tituloTela: 'Arquitetura de Bancos · Revisão',
+      linhas: [
+        { rotulo: 'Financeiro / ERP', texto: 'PostgreSQL (transações ACID e chaves PK/FK)' },
+        { rotulo: 'Sessão e Carrinho', texto: 'Redis em memória com expiração automática (TTL)' },
+        { rotulo: 'Notas Fiscais e Saldos', texto: 'Cache volátil em memória sem persistência nem transação', correto: true },
+        { rotulo: 'Catálogo de produtos variados', texto: 'MongoDB com documentos JSON flexíveis' },
+      ],
+      explicacao: 'Notas fiscais e saldos exigem consistência forte e durabilidade em disco (banco relacional ACID). Cache volátil serve para acelerar leituras temporárias, nunca como fonte oficial de dinheiro.',
+    },
+  ],
+  'db-indices-backup': [
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'O relatório de pedidos por cliente está travando a CPU em Full Table Scan. Monte o comando para criar o índice certo:',
+      prompt: 'sql>',
+      sequencia: ['CREATE INDEX', 'idx_pedidos_cliente', 'ON pedidos (cliente_id);'],
+      extras: ['DROP TABLE', 'SELECT *', 'WHERE id = 1'],
+      saida: 'CREATE INDEX · consulta caiu de 1.800 ms para 2 ms (Index Scan).',
+      explicacao: 'Criar um índice na coluna mais filtrada no WHERE ou JOIN elimina o Full Table Scan e acelera a busca de segundos para milissegundos.',
+    },
+  ],
+  'cloud-finops': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'A fatura da nuvem dobrou no mês. Clique no item do inventário que está queimando dinheiro à toa:',
+      tela: 'painel',
+      tituloTela: 'Relatório de Custos · AWS / Azure',
+      linhas: [
+        { rotulo: 'api-prod (2 AZs)', texto: 'Em uso 24h com tráfego real de clientes' },
+        { rotulo: 'db-prod', texto: 'Backup automático e alerta de orçamento em 80%' },
+        { rotulo: 'homolog-testes (t3.medium)', texto: 'Ligada 730h/mês + 200 GB SSD órfão sem uso à noite', correto: true },
+        { rotulo: 'cdn-assets', texto: 'Cache de imagens estáticas com custo baixo' },
+      ],
+      explicacao: 'Ambientes de teste/homologação ligados 24h e volumes SSD órfãos não anexados a nenhuma VM são os campeões de desperdício em FinOps.',
+    },
+  ],
+  'uml-sequencia': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Na revisão do Diagrama de Sequência do PIX, uma afirmação está errada. Clique nela:',
+      tela: 'painel',
+      tituloTela: 'Revisão · Diagrama de Sequência PIX',
+      linhas: [
+        { rotulo: 'Linha de vida', texto: 'Representa cada participante (Frontend, API, Banco, Gateway) ao longo do tempo' },
+        { rotulo: 'Seta cheia', texto: 'Chamada síncrona onde quem chama aguarda a resposta' },
+        { rotulo: 'Webhook de confirmação', texto: 'Deve travar a tela do usuário esperando o pagamento por até 2 horas', correto: true },
+        { rotulo: 'Timeout e idempotência', texto: 'Evitam cobrança duplicada se o cliente clicar duas vezes' },
+      ],
+      explicacao: 'A confirmação do pagamento PIX chega de forma assíncrona via webhook. A tela nunca deve ficar travada em chamada síncrona esperando o cliente abrir o app do banco.',
+    },
+  ],
+  'uml-gestao-projetos': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O quadro Kanban da equipe travou: 9 tarefas estão em "Fazendo" há duas semanas e nada vai para "Feito". Clique na causa raiz:',
+      tela: 'painel',
+      tituloTela: 'Diagnóstico do Fluxo · Equipe de TI',
+      linhas: [
+        { rotulo: 'Colunas do quadro', texto: 'A Fazer -> Fazendo -> Revisão -> Feito' },
+        { rotulo: 'Limite de WIP', texto: 'Desativado: todo mundo puxa tarefa nova sem terminar a anterior', correto: true },
+        { rotulo: 'Daily curta', texto: 'Alinhamento de 15 minutos sobre impedimentos' },
+        { rotulo: 'Backlog priorizado', texto: 'Demandas ordenadas por valor e urgência' },
+      ],
+      explicacao: 'Sem limite de WIP (Work in Progress), o time acumula trabalho pela metade, troca de contexto o dia inteiro e para de concluir entregas.',
+    },
+  ],
+  'poo-polimorfismo-interfaces': [
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte a assinatura de um método polimórfico que aceita qualquer forma de pagamento sem precisar de if/else:',
+      prompt: 'poo>',
+      sequencia: ['finalizar(pagamento: MetodoPagamento)', '{', 'pagamento.pagar(this.total); }'],
+      extras: ['if (tipo === "PIX")', 'else if (tipo === "BOLETO")', 'switch (forma)'],
+      saida: 'Polimorfismo aplicado: novas formas de pagamento entram sem alterar o Checkout.',
+      explicacao: 'Ao depender da interface MetodoPagamento, o Checkout chama pagar() sem saber se por trás existe PIX, Cartão ou Boleto.',
+    },
+  ],
+  'poo-solid-contratos': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Clique na prática que viola o princípio I (Segregação de Interfaces) do SOLID:',
+      tela: 'painel',
+      tituloTela: 'Revisão de Contratos (Interfaces)',
+      linhas: [
+        { rotulo: 'LeitorBoletim', texto: 'Interface enxuta só com verNotas() usada pelo Aluno' },
+        { rotulo: 'GestorNotas', texto: 'Interface separada com lancarNota() usada pelo Professor' },
+        { rotulo: 'UsuarioSuperInterface', texto: 'Uma única interface gigante obrigando Aluno a implementar lancarNota() lançando erro', correto: true },
+        { rotulo: 'Notificador', texto: 'Interface injetada no construtor para permitir mock nos testes' },
+      ],
+      explicacao: 'Segregação de Interfaces (ISP) ensina que nenhuma classe deve ser forçada a implementar métodos que não usa.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

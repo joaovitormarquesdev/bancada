@@ -1001,14 +1001,6 @@ function montarInstancia(container) {
         <div class="docker-sim-grade" data-dk-grade></div>
       </div>
 
-      <div class="docker-sim-missoes">
-        <div class="docker-sim-missoes-cab">
-          <span class="docker-sim-sub">Missões práticas (digite os comandos no terminal abaixo)</span>
-          <span class="docker-sim-progresso" data-dk-progresso>0/8 concluídas</span>
-        </div>
-        <ul class="docker-sim-lista" data-dk-lista></ul>
-      </div>
-
       <div class="docker-sim-term">
         <div class="docker-sim-atalhos" data-dk-atalhos>
           ${ATALHOS.map(
@@ -1031,6 +1023,14 @@ function montarInstancia(container) {
           />
           <button type="submit" class="docker-sim-enviar">Executar</button>
         </form>
+      </div>
+
+      <div class="docker-sim-missoes">
+        <div class="docker-sim-missoes-cab">
+          <span class="docker-sim-sub">Missões práticas (digite os comandos no terminal acima)</span>
+          <span class="docker-sim-progresso" data-dk-progresso>0/8 concluídas</span>
+        </div>
+        <ul class="docker-sim-lista" data-dk-lista></ul>
       </div>
     </section>
   `;
@@ -1069,7 +1069,7 @@ function montarInstancia(container) {
       },
       {
         tipo: 'info',
-        txt: 'Complete as 8 missões acima ou teste comandos livremente (digite "help" para ver todos).',
+        txt: 'Complete as 8 missões abaixo ou teste comandos livremente (digite "help" para ver todos).',
       },
     ]);
   }

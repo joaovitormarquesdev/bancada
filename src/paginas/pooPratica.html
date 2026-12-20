@@ -380,25 +380,60 @@ class ConsultaMedica {
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Herança, Composição, Polimorfismo e Interfaces</h1>
-    <p class="lead">Reaproveitar código é ótimo, mas reaproveitar do jeito errado cria uma teia impossível de mexer. Aqui você aprende quando usar Herança, por que o mercado prefere Composição e como Polimorfismo + Interfaces acabam com blocos gigantes de <code>if/else</code>.</p>
+    <h1>Herança ("é um") vs Composição ("tem um")</h1>
+    <p class="lead">Reaproveitar código é ótimo, mas reaproveitar do jeito errado cria uma teia impossível de mexer. Aqui você aprende quando usar Herança e por que o mercado prefere Composição na maioria dos sistemas.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Herança vs Composição"><div class="txt">
-      <h2>"É um" (Herança) vs "Tem um" (Composição)</h2>
+    <section data-aba="Herança e seus limites"><div class="txt">
+      <h2>Quando Herança ("é um") funciona e quando vira armadilha</h2>
       <p>Na <strong>Herança</strong>, uma classe filha herda atributos e métodos de uma classe mãe usando <code>extends</code>. Ela só faz sentido quando existe uma relação verdadeira de <strong>"é um"</strong>: <code>ClientePF</code> é uma <code>Pessoa</code>; <code>ContaPoupanca</code> é uma <code>Conta</code>.</p>
       <p>O problema começa quando as pessoas usam herança só para economizar digitação (ex.: fazer <code>Pedido extends Cliente</code> só para pegar o nome do cliente) ou criam árvores de 5 níveis (<code>Animal -&gt; Mamifero -&gt; Domestico -&gt; Cao -&gt; CaoPolicial</code>). Qualquer mudança na classe lá do topo quebra metade das subclasses de baixo.</p>
-      <p>Por isso, a regra de ouro no mercado é: <strong>prefira Composição sobre Herança</strong>. Na <strong>Composição ("tem um")</strong>, você monta uma classe grande encaixando peças pequenas e independentes. Um <code>Pedido</code> <em>tem um</em> <code>Cliente</code>, <em>tem</em> uma lista de <code>ItemPedido</code> e <em>tem uma</em> estratégia de <code>Frete</code>. Você troca o cálculo de frete sem mexer na classe <code>Pedido</code>.</p>
+      <p>O pior sintoma do abuso de herança é a <strong>explosão de subclasses</strong>: quando você tenta combinar dois comportamentos (tipo de frete + tipo de desconto) herdando uma classe da outra, o número de classes explode rapidamente:</p>
 
-      <pre><code>// ANTES (erro clássico: abusar de Herança para combinar comportamentos)
-// Se você tiver 3 tipos de frete e 2 tipos de desconto, vira uma explosão de classes!
+      <pre><code>// ERRO CLÁSSICO: abusar de Herança para combinar comportamentos
+// 3 tipos de frete x 2 tipos de desconto = 6 subclasses para manter!
 class Pedido { /* ... */ }
 class PedidoFreteSedex extends Pedido { /* ... */ }
 class PedidoFreteMotoboy extends Pedido { /* ... */ }
 class PedidoFreteSedexComCupom extends PedidoFreteSedex { /* pesadelo! */ }
+class PedidoFreteMotoboyComCupom extends PedidoFreteMotoboy { /* código duplicado! */ }</code></pre>
 
-// DEPOIS (Composição: "tem um"): peças independentes encaixadas na memória
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>Herança ("é um")</th>
+            <th>Composição ("tem um")</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Relação</strong></td>
+            <td>Especialização rígida (<code>ContaPoupanca extends Conta</code>).</td>
+            <td>Encaixe de peças independentes (<code>Pedido</code> tem <code>Cliente</code> e <code>Frete</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Acoplamento</strong></td>
+            <td>Alto: mudar a classe mãe pode quebrar várias filhas.</td>
+            <td>Baixo: você troca uma peça sem mexer nas outras.</td>
+          </tr>
+          <tr>
+            <td><strong>Flexibilidade</strong></td>
+            <td>Fixa no código (não muda depois do objeto criado).</td>
+            <td>Dinâmica: dá para trocar o frete ou desconto em tempo de execução.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <figure data-il="pooComposicaoHeranca"></figure>
+    </div></section>
+
+    <section data-aba="Composição na prática"><div class="txt">
+      <h2>"Tem um": montando objetos como peças de Lego</h2>
+      <p>Por isso, a regra de ouro no mercado é: <strong>prefira Composição sobre Herança</strong>. Na <strong>Composição ("tem um")</strong>, você monta uma classe grande encaixando peças pequenas e independentes. Um <code>Pedido</code> <em>tem um</em> <code>Cliente</code>, <em>tem</em> uma lista de <code>ItemPedido</code> e <em>tem um</em> serviço de <code>Frete</code>. Você troca o cálculo de frete sem mexer na classe <code>Pedido</code>.</p>
+
+      <pre><code>// DEPOIS (Composição: "tem um"): peças independentes encaixadas na memória
 class Cliente {
   constructor(nome, cidade) {
     this.nome = nome;
@@ -412,12 +447,23 @@ class FreteSedex {
   }
 }
 
+class FreteMotoboy {
+  calcular(pesoKg) {
+    return 12 + pesoKg * 2;
+  }
+}
+
 class Pedido {
   constructor(cliente, servicoFrete) {
     // O objeto Pedido guarda apenas referências para outros objetos na memória
     this.cliente = cliente;
     this.servicoFrete = servicoFrete;
     this.subtotal = 0;
+  }
+
+  trocarFrete(novoFrete) {
+    // Vantagem real da Composição: muda o comportamento sem recriar o Pedido!
+    this.servicoFrete = novoFrete;
   }
 
   totalComFrete(pesoKg) {
@@ -429,12 +475,54 @@ class Pedido {
 const ana = new Cliente("Ana", "Curitiba");
 const pedido = new Pedido(ana, new FreteSedex());
 pedido.subtotal = 200;
-// pedido.totalComFrete(2) -&gt; 200 + (18 + 8) = 226</code></pre>
+// pedido.totalComFrete(2) -&gt; 200 + (18 + 8) = 226
 
-      <figure data-il="pooComposicaoHeranca"></figure>
+pedido.trocarFrete(new FreteMotoboy());
+// pedido.totalComFrete(2) -&gt; 200 + (12 + 4) = 216</code></pre>
+
+      <div class="seguranca"><strong>Teste rápido de 5 segundos</strong>Antes de escrever <code>extends</code>, diga a frase em voz alta: "um <em>Pedido</em> é um <em>Cliente</em>?". Não faz sentido! Um <em>Pedido</em> <strong>tem um</strong> <em>Cliente</em>. Se o "é um" soar forçado ou se a classe filha não precisar de metade dos métodos da mãe, use Composição.</div>
     </div></section>
 
-    <section data-aba="Polimorfismo e Interfaces"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Então Herança é proibida em projetos modernos?</summary>
+        <p>Não é proibida, mas deve ser usada com parcimônia: no máximo 1 ou 2 níveis, quando a relação "é um" é indiscutível e o comportamento da classe mãe realmente vale para todos os filhos. Se você está em dúvida se usa herança ou composição, vá de composição.</p>
+      </details>
+      <details>
+        <summary>Para que serve o <code>super()</code> quando realmente uso Herança?</summary>
+        <p>Quando uma classe filha estende uma classe mãe com <code>extends</code>, o <code>super(...)</code> chama o construtor (ou um método) da classe mãe para inicializar os atributos herdados antes de configurar o que é exclusivo da filha.</p>
+      </details>
+      <details>
+        <summary>Composição dá mais trabalho para escrever do que Herança?</summary>
+        <p>Você escreve duas ou três linhas a mais no construtor para receber as peças, mas economiza horas de dor de cabeça lá na frente. Quando o cliente pede uma combinação nova (frete grátis + cupom VIP), você só encaixa as peças sem precisar criar novas subclasses.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Na hora de modelar uma classe nova, pense primeiro em "quais peças essa classe precisa ter?" (Composição) e só recorra a <code>extends</code> quando houver uma especialização clara de domínio com no máximo 1 ou 2 níveis de profundidade.</p>
+      <ul class="ferramentas">
+        <li><b>Herança ("é um")</b>: útil em hierarquias rasas e verdadeiras, onde toda filha honra a classe mãe.</li>
+        <li><b>Explosão de subclasses</b>: sinal clássico de que você tentou combinar comportamentos com herança em vez de composição.</li>
+        <li><b>Composição ("tem um")</b>: monta classes flexíveis encaixando objetos independentes fáceis de trocar e testar.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="poo-heranca-polimorfismo"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="poo-polimorfismo-interfaces" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Polimorfismo e Interfaces (fim do <code>if/else</code> gigante)</h1>
+    <p class="lead">Toda vez que entra um novo meio de pagamento ou transportadora você precisa abrir o núcleo do sistema e enfiar mais um <code>else if</code>? Interfaces e Polimorfismo resolvem isso de vez.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Interfaces e Checkout"><div class="txt">
       <h2>Acabando com o bloco gigante de <code>if/else</code></h2>
       <p>Veja um código clássico que cresce até virar pesadelo em sistemas de vendas:</p>
       <pre><code>// SEM POLIMORFISMO: cada novo meio de pagamento obriga editar esta função
@@ -460,6 +548,9 @@ class PagamentoPix {
 class PagamentoCartao {
   pagar(valor) { /* envia para a adquirente */ }
 }
+class PagamentoBoleto {
+  pagar(valor) { /* emite boleto registrado */ }
+}
 
 // O Checkout não precisa saber QUAL classe chegou, só que ela tem pagar():
 class Checkout {
@@ -467,8 +558,12 @@ class Checkout {
     metodoPagamento.pagar(valor);
   }
 }</code></pre>
-      <p>No dia em que entrar o <code>PagamentoBoleto</code>, você cria uma classe nova que implementa <code>pagar(valor)</code> e não encosta em uma única linha da classe <code>Checkout</code>.</p>
+      <p>No dia em que entrar o <code>PagamentoApplePay</code>, você cria uma classe nova que implementa <code>pagar(valor)</code> e não encosta em uma única linha da classe <code>Checkout</code>.</p>
 
+      <figure data-il="pooPolimorfismo"></figure>
+    </div></section>
+
+    <section data-aba="Frete e Clínica Médica"><div class="txt">
       <h2>Mais dois exemplos práticos de Polimorfismo</h2>
       <p>Veja o mesmo padrão limpando o cálculo de <strong>Frete em E-commerce</strong> e os avisos de <strong>Consulta na Clínica Médica</strong>:</p>
       <pre><code>// Exemplo 2: E-commerce (Frete sem escada de if/else)
@@ -521,14 +616,40 @@ const agenda = new AgendaClinica();
 agenda.confirmarConsulta("Carla", "14:00", new AvisoWhatsApp());
 agenda.confirmarConsulta("Diego", "15:30", new AvisoEmail());</code></pre>
 
-      <figure data-il="pooPolimorfismo"></figure>
+      <h2>Mapa rápido: Contrato -&gt; Implementações -&gt; Quem chama</h2>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Domínio</th>
+            <th>Contrato (Interface)</th>
+            <th>Implementações polimórficas</th>
+            <th>Quem chama sem <code>if/else</code></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Checkout</strong></td>
+            <td><code>pagar(valor)</code></td>
+            <td><code>PagamentoPix</code>, <code>PagamentoCartao</code>, <code>PagamentoBoleto</code></td>
+            <td><code>Checkout.finalizar()</code></td>
+          </tr>
+          <tr>
+            <td><strong>E-commerce</strong></td>
+            <td><code>calcular(pesoKg, distanciaKm)</code></td>
+            <td><code>FretePac</code>, <code>FreteMotoboy</code>, <code>FreteRetiradaLoja</code></td>
+            <td><code>mostrarResumoFrete()</code></td>
+          </tr>
+          <tr>
+            <td><strong>Clínica</strong></td>
+            <td><code>enviar(paciente, texto)</code></td>
+            <td><code>AvisoWhatsApp</code>, <code>AvisoEmail</code></td>
+            <td><code>AgendaClinica.confirmarConsulta()</code></td>
+          </tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
-      <details>
-        <summary>Então Herança é proibida em projetos modernos?</summary>
-        <p>Não é proibida, mas deve ser usada com parcimônia: no máximo 1 ou 2 níveis, quando a relação "é um" é indiscutível e o comportamento da classe mãe realmente vale para todos os filhos. Se você está em dúvida se usa herança ou composição, vá de composição.</p>
-      </details>
       <details>
         <summary>Qual a diferença prática entre Interface e Classe Abstrata?</summary>
         <p>A <strong>Interface</strong> é um contrato puro (diz quais métodos existem, sem guardar estado) e uma mesma classe pode implementar várias interfaces. A <strong>Classe Abstrata</strong> já pode trazer atributos e parte do código pronto para compartilhar com as filhas, mas na maioria das linguagens uma classe só pode herdar de uma única classe mãe.</p>
@@ -537,6 +658,10 @@ agenda.confirmarConsulta("Diego", "15:30", new AvisoEmail());</code></pre>
         <summary>Como funciona Interface em linguagens dinâmicas como Python ou JavaScript?</summary>
         <p>Mesmo quando a linguagem não exige a palavra <code>interface</code> (JavaScript puro usa duck typing; Python usa <code>Protocol</code> ou <code>ABC</code>; TypeScript, Java e C# têm <code>interface</code> nativa), o princípio arquitetural é idêntico: o código que chama espera um método com a mesma assinatura (<code>pagar(valor)</code>) e não pergunta qual é o tipo concreto do objeto.</p>
       </details>
+      <details>
+        <summary>Devo eliminar TODO <code>if</code> do meu sistema usando Polimorfismo?</summary>
+        <p>Não! Um <code>if (valor &lt;= 0)</code> para validar entrada ou um <code>if (usuario.ativo)</code> é totalmente normal. Use Polimorfismo quando o mesmo <code>switch (tipo)</code> ou <code>if / else if</code> por categoria começa a crescer e se repetir em vários lugares do projeto.</p>
+      </details>
     </div></section>
   </div>
 
@@ -544,13 +669,13 @@ agenda.confirmarConsulta("Diego", "15:30", new AvisoEmail());</code></pre>
     <aside class="vida-real"><strong>Na prática</strong>
       <p>Sempre que você der de cara com um <code>switch (tipo)</code> ou uma escada de <code>if / else if</code> repetida em três arquivos diferentes do projeto (um para pagar, outro para estornar, outro para calcular taxa), isso é o sinal clássico de que uma interface com polimorfismo vai deixar o código muito mais limpo.</p>
       <ul class="ferramentas">
-        <li><b>Composição ("tem um")</b>: monta classes flexíveis encaixando objetos independentes.</li>
         <li><b>Interface</b>: contrato claro que desacopla quem chama de quem executa.</li>
         <li><b>Polimorfismo</b>: elimina <code>if/else</code> por tipo e permite plugar novas regras sem quebrar as antigas.</li>
+        <li><b>Ponto único de decisão</b>: você escolhe a implementação uma vez (na entrada) e o resto do código só chama o contrato.</li>
       </ul>
     </aside>
   </div>
-  <div class="txt"><div data-quiz="poo-heranca-polimorfismo"></div></div>
+  <div class="txt"><div data-quiz="poo-polimorfismo-interfaces"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -558,20 +683,18 @@ agenda.confirmarConsulta("Diego", "15:30", new AvisoEmail());</code></pre>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Princípios SOLID na prática (sem decoreba acadêmica)</h1>
-    <p class="lead">SOLID é um conjunto de cinco diretrizes criadas para evitar que um sistema orientado a objetos vire um bloco de cimento impossível de alterar. Esqueça a decoreba em inglês: veja o que cada letra resolve na rotina de desenvolvimento.</p>
+    <h1>SOLID Parte 1: S, O e L no código real</h1>
+    <p class="lead">SOLID é um conjunto de cinco diretrizes criadas para evitar que um sistema orientado a objetos vire um bloco de cimento impossível de alterar. Nesta primeira parte, veja sem decoreba acadêmica o que S, O e L resolvem no código real.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="S, O e L no código real"><div class="txt">
-      <h2>Os três primeiros princípios no dia a dia</h2>
+    <section data-aba="S e O: Foco e Extensão"><div class="txt">
+      <h2>Classes focadas e abertas para crescer</h2>
       <dl class="variacoes">
         <dt>S: Responsabilidade Única (SRP)</dt>
-        <dd>Cada classe deve ter <strong>um único motivo para mudar</strong>. O anti-padrão clássico é a "Classe Deus" (<code>MatriculaTudoEmUm</code>) que calcula média, grava no PostgreSQL, manda e-mail pelo SMTP e gera boleto. Se o layout do e-mail mudar, você mexe na mesma classe que calcula nota. Separe em peças focadas: <code>Matricula</code>, <code>MatriculaRepository</code> e <code>NotificadorAluno</code>.</dd>
+        <dd>Cada classe deve ter <strong>um único motivo para mudar</strong>. O anti-padrão clássico é a "Classe Deus" (<code>MatriculaTudoEmUm</code>) que calcula média, grava no PostgreSQL, manda e-mail pelo SMTP e gera boleto. Se o layout do e-mail mudar, você mexe na mesma classe que calcula nota. Separe em peças focadas: <code>Boletim</code>, <code>MatriculaRepository</code> e <code>NotificadorAluno</code>.</dd>
         <dt>O: Aberto/Fechado (OCP)</dt>
         <dd>O código deve ser <strong>aberto para extensão, mas fechado para modificação</strong>. É exatamente o que vimos no polimorfismo: para adicionar uma nova regra de desconto ou pagamento, você cria uma nova classe implementando o contrato, sem precisar abrir e editar a classe principal que já estava testada.</dd>
-        <dt>L: Substituição de Liskov (LSP)</dt>
-        <dd>Uma classe filha deve poder <strong>substituir a classe mãe sem quebrar quem a usa</strong>. Se a classe mãe promete um método e a filha joga <code>throw new Error("Nao suportado")</code>, o sistema quebra no meio do caminho. A correção é modelar a hierarquia com honestidade, colocando na classe mãe só o que vale para todas as filhas.</dd>
       </dl>
 
       <pre><code>// [S] RESPONSABILIDADE ÚNICA (Sistema Escolar)
@@ -616,6 +739,16 @@ class DescontoFixo {
 }
 // O Carrinho só chama desconto.aplicar(subtotal). Campanha nova = classe nova!</code></pre>
 
+      <figure data-il="pooSolidMapa"></figure>
+    </div></section>
+
+    <section data-aba="L: Substituição de Liskov"><div class="txt">
+      <h2>Hierarquias honestas que não quebram em produção</h2>
+      <dl class="variacoes">
+        <dt>L: Substituição de Liskov (LSP)</dt>
+        <dd>Uma classe filha deve poder <strong>substituir a classe mãe sem quebrar quem a usa</strong>. Se a classe mãe promete um método e a filha joga <code>throw new Error("Nao suportado")</code>, o sistema quebra no meio do caminho. A correção é modelar a hierarquia com honestidade, colocando na classe mãe só o que vale para todas as filhas.</dd>
+      </dl>
+
       <pre><code>// [L] SUBSTITUIÇÃO DE LISKOV (Clínica Médica)
 // ERRO: ConsultaPresencial herda gerarLinkVideo() e explode em produção!
 class ConsultaRuim {
@@ -640,16 +773,55 @@ class ConsultaPresencial extends Consulta {
   numeroSala() { return "Consultorio 04"; } // Nenhuma subclasse mente ou quebra a mãe
 }</code></pre>
 
-      <figure data-il="pooSolidMapa"></figure>
+      <div class="seguranca"><strong>Dois sinais gritantes de violação do Liskov</strong>Desconfie imediatamente quando vir uma subclasse lançando erro do tipo <code>"Metodo nao suportado"</code> ou quando o código chamador precisa fazer <code>if (consulta instanceof ConsultaPresencial)</code> antes de chamar um método. Se você precisa perguntar qual é a filha para não explodir, a hierarquia precisa ser corrigida.</div>
     </div></section>
 
-    <section data-aba="I e D: contratos e dependências"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Se eu quebrar tudo em classes minúsculas para seguir o S, o projeto não fica confuso?</summary>
+        <p>Fica sim se você exagerar. "Responsabilidade única" não significa "uma única linha por classe". Significa agrupar coisas que mudam pelo mesmo motivo de negócio. A classe <code>ContaBancaria</code> pode perfeitamente ter <code>depositar()</code>, <code>sacar()</code> e <code>transferir()</code> porque tudo isso pertence às regras da conta.</p>
+      </details>
+      <details>
+        <summary>O princípio Aberto/Fechado (O) significa que nunca mais posso editar uma classe existente?</summary>
+        <p>Não! Se houver um bug ou uma mudança na regra central, você edita a classe normalmente. O OCP protege os pontos que variam toda semana (tipos de pagamento, fretes, descontos, notificações) para que novas variações entrem como classes novas em vez de remendar o mesmo <code>if/else</code>.</p>
+      </details>
+      <details>
+        <summary>Como perceber rápido que estou violando o L (Liskov)?</summary>
+        <p>Dois sintomas gritantes: uma subclasse lança erro do tipo <code>"Método não suportado"</code> ou você começa a escrever <code>if (obj instanceof ConsultaPresencial)</code> antes de chamar um método. Se precisa checar o tipo concreto para não quebrar, a herança foi mal modelada.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Use S, O e L como checklist de refatoração, não como camisa de força. Primeiro faça o código funcionar de forma clara; quando perceber uma classe fazendo papéis demais, um <code>if/else</code> crescendo sem fim ou uma subclasse mentindo sobre o que sabe fazer, aplique o princípio certo.</p>
+      <ul class="ferramentas">
+        <li><b>S (Responsabilidade Única)</b>: evita arquivos gigantes de 2.000 linhas misturando regra, SQL e e-mail.</li>
+        <li><b>O (Aberto/Fechado)</b>: faz o sistema crescer adicionando classes novas sem arriscar quebrar o núcleo.</li>
+        <li><b>L (Liskov)</b>: garante hierarquias honestas onde toda subclasse cumpre o contrato da mãe.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="poo-solid-boas-praticas"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="poo-solid-contratos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>SOLID Parte 2: I e D (Contratos enxutos e Inversão de Dependência)</h1>
+    <p class="lead">As duas últimas letras do SOLID são as que mais transformam a arquitetura de backends reais: interfaces pequenas sem métodos de enfeite e código desacoplado de banco de dados para testar tudo em milissegundos.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="I e D: Erro vs Correção"><div class="txt">
       <h2>Contratos enxutos e código desacoplado</h2>
       <dl class="variacoes">
         <dt>I: Segregação de Interfaces (ISP)</dt>
         <dd>Prefira <strong>várias interfaces pequenas e específicas</strong> em vez de uma interface gorda que obriga classes a implementar métodos inúteis. Uma impressora térmica simples de cupom não deveria ser forçada a implementar <code>escanearDocumento()</code> e <code>enviarFax()</code> só porque herdou uma interface gigante <code>Multifuncional</code>. Quebre em <code>Imprimivel</code> e <code>Escaneavel</code>.</dd>
         <dt>D: Inversão de Dependência (DIP)</dt>
-        <dd>Regras de negócio não devem depender de bibliotecas ou bancos fixos, e sim de <strong>interfaces (abstrações)</strong>. Em vez de <code>PedidoService</code> dar <code>new MySQLConnection()</code> lá dentro, ele recebe um <code>PedidoRepository</code> no construtor. Assim você consegue rodar testes unitários com um repositório em memória (rápido e sem banco) e trocar o banco ou gateway no futuro sem reescrever o negócio.</dd>
+        <dd>Regras de negócio não devem depender de bibliotecas ou bancos fixos, e sim de <strong>interfaces (abstrações)</strong>. Em vez de <code>PedidoService</code> dar <code>new PostgresPedidoRepo()</code> lá dentro, ele recebe um <code>repositorio</code> no construtor. Assim você consegue rodar testes unitários com um repositório em memória e trocar o banco ou gateway no futuro sem reescrever o negócio.</dd>
       </dl>
 
       <pre><code>// [I] SEGREGAÇÃO DE INTERFACES (Sistema Escolar)
@@ -673,7 +845,7 @@ class Professor {
   fecharDiario() { /* ... */ }           // Implementa os dois contratos
 }</code></pre>
 
-      <pre><code>// [D] INVERSÃO DE DEPENDÊNCIA (Clínica / E-commerce)
+      <pre><code>// [D] INVERSÃO DE DEPENDÊNCIA (E-commerce / Clínica)
 // ERRO: o serviço instancia o banco concreto lá dentro (impossível testar sem SQL!)
 class PedidoServiceRuim {
   criar(pedido) {
@@ -684,21 +856,75 @@ class PedidoServiceRuim {
 
 // CORREÇÃO: recebe o contrato (repositorio) pelo construtor (Injeção de Dependência)
 class PedidoService {
-  constructor(repositorio) {
-    // Depende apenas do contrato "tem metodo salvar()", não do driver do banco
+  constructor(repositorio, notificador) {
+    // Depende apenas dos contratos salvar() e enviar(), não do driver do banco nem do SMTP
     this.repositorio = repositorio;
+    this.notificador = notificador;
   }
 
   criar(pedido) {
-    pedido.validar();
+    if (pedido.total &lt;= 0) throw new Error("Pedido precisa ter valor positivo.");
     this.repositorio.salvar(pedido);
+    this.notificador.enviar(pedido.email, "Pedido recebido com sucesso!");
   }
+}</code></pre>
+
+      <div class="seguranca"><strong>SOLID não é concurso de abstração</strong>Não saia criando cinco interfaces e três camadas para um script simples ou um cadastro que nunca vai variar. Aplique I e D onde existe dor real, regra de negócio importante ou integração externa (banco de dados, envio de e-mail, gateway de pagamento, APIs de terceiros).</div>
+    </div></section>
+
+    <section data-aba="Testando sem banco (Mocks e Stubs)"><div class="txt">
+      <h2>O superpoder do princípio D: testes unitários em 1 milissegundo</h2>
+      <p>Sem Inversão de Dependência, testar <code>PedidoService</code> exige subir um banco PostgreSQL real, criar tabelas, limpar dados depois de cada teste e ainda arriscar disparar e-mails verdadeiros para clientes. Com o princípio D, você pluga <strong>dublês de teste</strong> no construtor:</p>
+      <dl class="variacoes">
+        <dt>Fake / Stub (implementação simples em memória)</dt>
+        <dd>Finge ser o banco ou API externa devolvendo respostas prontas ou guardando dados num array simples na RAM. Rápido, previsível e zero internet.</dd>
+        <dt>Mock (espião de comportamento)</dt>
+        <dd>Além de substituir a dependência real, registra quantas vezes o método foi chamado e com quais argumentos (ex.: confirmar se o e-mail foi disparado exatamente 1 vez).</dd>
+      </dl>
+
+      <pre><code>// Dublês leves criados só para os testes automatizados:
+class MemoriaPedidoRepo {
+  constructor() { this.salvos = []; }
+  salvar(pedido) { this.salvos.push(pedido); } // Fake em memória (sem PostgreSQL!)
 }
 
-// Em produção: new PedidoService(new PostgresPedidoRepo())
-// Em teste:    new PedidoService(new MemoriaPedidoRepo()) // Roda em 1ms sem banco!</code></pre>
+class NotificadorMock {
+  constructor() { this.enviados = []; }
+  enviar(email, msg) { this.enviados.push({ email, msg }); } // Espiona as chamadas
+}
 
-      <div class="seguranca"><strong>SOLID não é concurso de abstração</strong>Não saia criando cinco interfaces e três camadas para um script simples ou um cadastro que nunca vai variar. Aplique SOLID onde existe dor real, regra de negócio importante ou ponto de variação conhecido (pagamentos, fretes, notificações, acesso a banco).</div>
+// Teste unitário rodando em 1 ms, offline e sem sujar nenhum banco real:
+const repoFake = new MemoriaPedidoRepo();
+const mailMock = new NotificadorMock();
+const service = new PedidoService(repoFake, mailMock);
+
+service.criar({ id: 101, email: "ana@exemplo.com", total: 150 });
+
+// Asserções do teste:
+// repoFake.salvos.length === 1        -&gt; OK! Salvou o pedido na memória
+// mailMock.enviados.length === 1      -&gt; OK! Disparou 1 aviso para ana@exemplo.com</code></pre>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Cenário</th>
+            <th>Sem Inversão de Dependência</th>
+            <th>Com Inversão de Dependência (DIP)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Rodar 50 testes</strong></td>
+            <td>Demora segundos/minutos subindo banco e limpando tabelas.</td>
+            <td>Roda em milissegundos usando <code>MemoriaPedidoRepo</code> na RAM.</td>
+          </tr>
+          <tr>
+            <td><strong>Trocar serviço externo</strong></td>
+            <td>Obriga editar a regra de negócio para trocar o SDK de e-mail ou banco.</td>
+            <td>Cria nova classe implementando o contrato e pluga na inicialização.</td>
+          </tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -707,27 +933,27 @@ class PedidoService {
         <p>O <strong>S (Responsabilidade Única)</strong> e o <strong>D (Inversão de Dependência)</strong> aparecem o tempo todo. O S evita arquivos gigantes de 2.000 linhas que ninguém tem coragem de mexer; o D é o que torna o código testável sem precisar subir banco de dados e internet a cada teste.</p>
       </details>
       <details>
-        <summary>Se eu quebrar tudo em classes minúsculas, o projeto não fica confuso?</summary>
-        <p>Fica sim se você exagerar. "Responsabilidade única" não significa "uma única linha por classe". Significa agrupar coisas que mudam pelo mesmo motivo de negócio. A classe <code>ContaBancaria</code> pode perfeitamente ter <code>depositar()</code>, <code>sacar()</code> e <code>transferir()</code> porque tudo isso pertence às regras da conta.</p>
+        <summary>Qual a diferença entre Inversão de Dependência (DIP) e Injeção de Dependência (DI)?</summary>
+        <p><strong>DIP (o princípio)</strong> diz que a regra de negócio deve depender de um contrato abstrato, não do banco concreto. <strong>DI (a técnica)</strong> é a forma de entregar essa peça pronta por fora, normalmente passando pelo construtor (<code>new PedidoService(repo)</code>) em vez de dar <code>new</code> lá dentro.</p>
       </details>
       <details>
-        <summary>Como perceber rápido que estou violando o L (Liskov)?</summary>
-        <p>Dois sintomas gritantes: uma subclasse lança erro do tipo <code>"Método não suportado"</code> ou você começa a escrever <code>if (obj instanceof Pinguim)</code> antes de chamar um método. Se precisa checar o tipo concreto para não quebrar, a herança foi mal modelada.</p>
+        <summary>Preciso criar interface para toda classe do projeto para seguir o D?</summary>
+        <p>Não. Classes simples de domínio puro (como <code>Boletim</code> ou <code>CarrinhoDeCompras</code>) não falam com rede nem banco e já são super fáceis de testar direto. Reserve o princípio D principalmente para fronteiras externas: banco de dados, filas, e-mail, armazenamento de arquivos e APIs de terceiros.</p>
       </details>
     </div></section>
   </div>
 
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Use SOLID como checklist de refatoração, não como camisa de força. Primeiro faça o código funcionar de forma clara; quando perceber uma classe fazendo papéis demais, um <code>if/else</code> crescendo sem fim ou uma dependência travando os testes, aplique o princípio certo para destravar.</p>
+      <p>Quando um colega disser "não consigo escrever teste unitário para essa classe porque ela conecta direto no banco de produção", a solução quase sempre é aplicar o princípio D: receber o repositório pelo construtor e injetar um fake em memória nos testes.</p>
       <ul class="ferramentas">
-        <li><b>S + O</b>: classes focadas que crescem adicionando código novo, não remendando código velho.</li>
-        <li><b>L + I</b>: hierarquias honestas e interfaces enxutas sem métodos "de enfeite".</li>
-        <li><b>D (Injeção de Dependência)</b>: desacopla regra de negócio de banco e APIs externas, liberando testes rápidos.</li>
+        <li><b>I (Segregação de Interfaces)</b>: contratos enxutos sem métodos vazios ou que lançam erro.</li>
+        <li><b>D (Inversão de Dependência)</b>: desacopla regra de negócio de banco e APIs externas.</li>
+        <li><b>Mocks e Stubs</b>: permitem testar regras críticas em milissegundos, sem depender de banco ou internet.</li>
       </ul>
     </aside>
   </div>
-  <div class="txt"><div data-quiz="poo-solid-boas-praticas"></div></div>
+  <div class="txt"><div data-quiz="poo-solid-contratos"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 

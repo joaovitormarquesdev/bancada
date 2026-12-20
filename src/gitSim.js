@@ -979,14 +979,6 @@ function montarInstancia(container) {
         <div class="git-sim-svg-scroll" data-git-grafo></div>
       </div>
 
-      <div class="git-sim-missoes">
-        <div class="git-sim-missoes-cab">
-          <span class="git-sim-sub">Missões práticas (digite os comandos no terminal abaixo)</span>
-          <span class="git-sim-progresso" data-git-progresso>0/8 concluídas</span>
-        </div>
-        <ul class="git-sim-lista" data-git-lista></ul>
-      </div>
-
       <div class="git-sim-term">
         <div class="git-sim-atalhos" data-git-atalhos>
           ${ATALHOS.map(
@@ -1009,6 +1001,14 @@ function montarInstancia(container) {
           />
           <button type="submit" class="git-sim-enviar">Executar</button>
         </form>
+      </div>
+
+      <div class="git-sim-missoes">
+        <div class="git-sim-missoes-cab">
+          <span class="git-sim-sub">Missões práticas (digite os comandos no terminal acima)</span>
+          <span class="git-sim-progresso" data-git-progresso>0/8 concluídas</span>
+        </div>
+        <ul class="git-sim-lista" data-git-lista></ul>
       </div>
     </section>
   `;
@@ -1048,7 +1048,7 @@ function montarInstancia(container) {
       },
       {
         tipo: 'info',
-        txt: 'Siga as 8 missões acima ou teste comandos livremente (digite "help" para ver todos).',
+        txt: 'Siga as 8 missões abaixo ou teste comandos livremente (digite "help" para ver todos).',
       },
     ]);
   }

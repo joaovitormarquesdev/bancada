@@ -1339,3 +1339,57 @@ git merge --abort</code></pre>
   <div class="txt"><div data-quiz="git-conflitos"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
+
+<article data-rota="seg-owasp" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Segurança em Sistemas: OWASP básico (SQL Injection, XSS e segredos no Git)</h1>
+    <p class="lead">Mesmo quem não é especialista em pentest precisa reconhecer as três brechas que mais derrubam sistemas reais (OWASP Top 10) e saber como evitá-las no código e no dia a dia.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="SQL Injection, XSS e Segredos"><div class="txt">
+      <h2>As 3 falhas clássicas que você vai cruzar na carreira</h2>
+      <p>A fundação <strong>OWASP</strong> publica a lista mundial das vulnerabilidades mais exploradas em aplicações web. Três delas explicam boa parte dos incidentes reais em empresas:</p>
+
+      <figure data-il="segOwaspTop3"></figure>
+
+      <pre><code>// 1. SQL INJECTION (NUNCA concatene entrada do usuário no SQL!)
+// VULNERÁVEL: se o atacante digitar "' OR '1'='1", entra sem senha!
+const sqlRuim = "SELECT * FROM usuarios WHERE email = '" + email + "'";
+
+// SEGURO (Prepared Statement / parâmetros separados):
+const sqlSeguro = "SELECT * FROM usuarios WHERE email = $1";
+db.query(sqlSeguro, [email]);</code></pre>
+
+      <pre><code>// 2. XSS (Cross-Site Scripting)
+// VULNERÁVEL: jogar texto do usuário direto em innerHTML executa &lt;script&gt;!
+el.innerHTML = comentarioDoUsuario;
+
+// SEGURO: usar textContent ou escapar caracteres &lt; &gt; &amp; " '
+el.textContent = comentarioDoUsuario;</code></pre>
+
+      <div class="seguranca"><strong>Vazou chave ou senha no Git? Apagar no próximo commit NÃO resolve!</strong>Robôs varrem o GitHub público em segundos atrás de chaves da AWS, OpenAI e senhas de banco. Além disso, o commit antigo continua no histórico do Git. Se uma credencial vazou, <strong>revogue e gere uma chave nova imediatamente</strong>.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Usar HTTPS protege contra SQL Injection ou XSS?</summary>
+        <p>Não. O HTTPS criptografa o caminho entre o navegador e o servidor, mas se a aplicação concatenar SQL ou renderizar HTML sem escapar, o ataque chega criptografado e roda normalmente dentro do servidor ou do navegador.</p>
+      </details>
+      <details>
+        <summary>Como impedir que alguém dê commit no arquivo .env por acidente?</summary>
+        <p>Coloque <code>.env</code> no <code>.gitignore</code> logo no primeiro commit do projeto e versione apenas um arquivo <code>.env.example</code> com os nomes das variáveis vazios.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Regra de ouro em qualquer sistema: <strong>nunca confie no dado que veio da tela ou da API</strong>. Use sempre consultas parametrizadas no banco, escape qualquer texto exibido no HTML e mantenha senhas fora do código-fonte.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="seg-owasp"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

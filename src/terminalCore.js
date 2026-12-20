@@ -1873,11 +1873,141 @@ function executarBash(estado, cmd, args, comSudo = false) {
 
 // ---------- API principal ----------
 
+function executarPowerShell(estado, linha) {
+  const { tokens } = parsearLinha(linha);
+  if (!tokens.length) return { saida: '', comando: '', args: [], ok: true };
+  const cmd = tokens[0].toLowerCase();
+  const args = tokens.slice(1);
+  if (cmd === 'cls' || cmd === 'clear') return { saida: '', comando: cmd, args, ok: true, limpar: true };
+  if (cmd === 'help') {
+    return {
+      ok: true, comando: 'help', args,
+      saida: [
+        'Comandos PowerShell disponiveis neste laboratorio:',
+        '  Get-Process                               lista processos e uso de memoria',
+        '  Get-Service [Spooler]                     mostra status dos servicos',
+        '  Restart-Service Spooler                   reinicia a fila de impressao',
+        '  Test-NetConnection <host> -Port <porta>   testa conectividade TCP na porta',
+        '  Get-NetIPAddress                          mostra IPv4 da interface',
+        '  Resolve-DnsName <dominio>                 consulta DNS do dominio',
+        '  ipconfig, ping, dir, hostname, whoami, cls',
+      ].join('\n'),
+    };
+  }
+  if (cmd === 'get-process' || cmd === 'gps') {
+    return {
+      ok: true, comando: 'get-process', args,
+      saida: [
+        ' NPM(K)    PM(K)      WS(K)     CPU(s)      Id  ProcessName',
+        ' ------    -----      -----     ------      --  -----------',
+        '     48   184220     242100      18,40    4120  chrome',
+        '     32    96400     128540       9,12    2844  Code',
+        '     14    18200      26400       1,05    1120  spoolsv',
+        '     12     8400      14200       0,32    5012  notepad',
+      ].join('\n'),
+    };
+  }
+  if (cmd === 'get-service' || cmd === 'gsv') {
+    const alvo = (args.find(a => !a.startsWith('-')) || '').toLowerCase();
+    const lista = [
+      ['Running', 'Spooler', 'Print Spooler'],
+      ['Running', 'Dnscache', 'DNS Client'],
+      ['Running', 'LanmanWorkstation', 'Workstation'],
+      ['Stopped', 'wuauserv', 'Windows Update'],
+    ].filter(s => !alvo || s[1].toLowerCase().includes(alvo));
+    return {
+      ok: true, comando: 'get-service', args,
+      saida: ['Status   Name               DisplayName', '------   ----               -----------', ...lista.map(s => `${s[0].padEnd(8)} ${s[1].padEnd(18)} ${s[2]}`)].join('\n'),
+    };
+  }
+  if (cmd === 'restart-service') {
+    const alvo = args.find(a => !a.startsWith('-')) || 'Spooler';
+    return { ok: true, comando: 'restart-service', args, saida: `Servico '${alvo}' reiniciado com sucesso (Status: Running).` };
+  }
+  if (cmd === 'test-netconnection' || cmd === 'tnc') {
+    const host = args.find((a, i) => !a.startsWith('-') && args[i - 1]?.toLowerCase() !== '-port') || '192.168.0.10';
+    const pIdx = args.findIndex(a => a.toLowerCase() === '-port');
+    const porta = pIdx >= 0 ? args[pIdx + 1] || '443' : '443';
+    const okPorta = ['80', '443', '22', '3389', '5432', '8080'].includes(String(porta));
+    return {
+      ok: true, comando: 'test-netconnection', args,
+      saida: [
+        `ComputerName     : ${host}`,
+        `RemoteAddress    : ${HOSTS_PADRAO[host]?.ip || '192.168.0.10'}`,
+        `RemotePort       : ${porta}`,
+        `InterfaceAlias   : Ethernet`,
+        `SourceAddress    : 192.168.0.27`,
+        `TcpTestSucceeded : ${okPorta ? 'True' : 'False'}`,
+      ].join('\n'),
+    };
+  }
+  if (cmd === 'get-netipaddress') {
+    return {
+      ok: true, comando: 'get-netipaddress', args,
+      saida: [
+        'InterfaceAlias  AddressFamily  IPAddress      PrefixLength',
+        '--------------  -------------  ---------      ------------',
+        'Ethernet        IPv4           192.168.0.27   24',
+        'Loopback        IPv4           127.0.0.1      8',
+      ].join('\n'),
+    };
+  }
+  if (cmd === 'resolve-dnsname') {
+    const dom = args[0] || 'google.com';
+    const ip = HOSTS_PADRAO[dom]?.ip || '142.250.79.46';
+    return {
+      ok: true, comando: 'resolve-dnsname', args,
+      saida: `Name                               Type   TTL   Section    IPAddress\n----                               ----   ---   -------    ---------\n${dom.padEnd(34)} A      300   Answer     ${ip}`,
+    };
+  }
+  return executarCmd(estado, tokens[0], args);
+}
+
+function aplicarPipeBash(saidaAnterior, segmento) {
+  const { tokens } = parsearLinha(segmento);
+  if (!tokens.length) return saidaAnterior;
+  const cmd = tokens[0];
+  const args = tokens.slice(1);
+  let linhas = String(saidaAnterior || '').split('\n');
+  if (cmd === 'grep') {
+    const icase = args.includes('-i');
+    const termo = args.find(a => !a.startsWith('-')) || '';
+    linhas = linhas.filter(l => (icase ? l.toLowerCase().includes(termo.toLowerCase()) : l.includes(termo)));
+    return linhas.join('\n');
+  }
+  if (cmd === 'tail' || cmd === 'head') {
+    const nIdx = args.indexOf('-n');
+    const n = nIdx >= 0 ? Math.max(1, Number(args[nIdx + 1]) || 5) : 5;
+    return (cmd === 'head' ? linhas.slice(0, n) : linhas.slice(-n)).join('\n');
+  }
+  if (cmd === 'wc') {
+    const count = linhas.filter(l => l.length > 0).length;
+    return `${count}`;
+  }
+  return saidaAnterior;
+}
+
 export function executar(tipo, estado, linha) {
   const texto = String(linha || '').trim();
   if (!texto) return { saida: '', comando: '', args: [], ok: true };
 
   estado.historico.push(texto);
+  if (tipo === 'ps') {
+    return executarPowerShell(estado, texto);
+  }
+  if (tipo === 'bash' && texto.includes('|')) {
+    const segmentos = texto.split('|').map(s => s.trim()).filter(Boolean);
+    const { tokens } = parsearLinha(segmentos[0]);
+    if (!tokens.length) return { saida: '', comando: '', args: [], ok: true };
+    const primeiro = executarBash(estado, tokens[0], tokens.slice(1));
+    if (!primeiro.ok) return primeiro;
+    let saida = primeiro.saida;
+    for (let i = 1; i < segmentos.length; i++) {
+      saida = aplicarPipeBash(saida, segmentos[i]);
+    }
+    return { ...primeiro, saida };
+  }
+
   const { tokens, redir } = parsearLinha(texto);
   if (!tokens.length) return { saida: '', comando: '', args: [], ok: true };
 

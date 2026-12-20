@@ -4857,6 +4857,55 @@ export const FIG = {
       o += t(410, 274, 'Na hora do JOIN: ON pedidos.cliente_id = clientes.id', 'mini');
       return svg(860, 320, o);
     } },
+  segOwaspTop3: { legenda: 'As três falhas de segurança mais comuns em sistemas web (SQL Injection, XSS e segredos no Git) nascem de confiar cegamente em dados externos ou subir senhas para o repositório.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'OWASP BÁSICO: AS 3 FALHAS MAIS COMUNS EM SISTEMAS E COMO BLINDAR', 'b2', 'middle');
+      const cards = [
+        {
+          x: 20, cor: RED, bg: '#fef2f2', tit: '1. SQL Injection',
+          err1: "email = \"' OR '1'='1\"",
+          err2: 'Concatenar texto no SQL',
+          ok1: 'Prepared Statement ($1 / ?)',
+          ok2: 'Banco separa comando de dado.'
+        },
+        {
+          x: 300, cor: AMB, bg: '#fffbeb', tit: '2. XSS (Script injetado)',
+          err1: '&lt;script&gt;roubaCookie()&lt;/script&gt;',
+          err2: 'Renderizar HTML sem escapar',
+          ok1: 'Escapar HTML + HttpOnly',
+          ok2: 'Navegador exibe como texto puro.'
+        },
+        {
+          x: 580, cor: IND, bg: '#eef2ff', tit: '3. Segredos no Git',
+          err1: 'API_KEY="sk-live-982..."',
+          err2: 'Commit de .env no GitHub',
+          ok1: '.env no .gitignore + Cofre',
+          ok2: 'Vazou? Revogue a chave na hora!'
+        }
+      ];
+      cards.forEach(c => {
+        o += sombra(c.x, 46, 260, 248, 8);
+        o += `<rect x="${c.x}" y="46" width="260" height="248" rx="8" fill="#ffffff" stroke="${c.cor}" stroke-width="1.7"/>`;
+        o += `<rect x="${c.x}" y="46" width="260" height="28" rx="8" fill="${c.cor}"/>`;
+        o += `<rect x="${c.x + 1}" y="64" width="258" height="10" fill="${c.cor}"/>`;
+        o += t(c.x + 130, 64, c.tit, 'b2 claro', 'middle');
+
+        o += `<rect x="${c.x + 12}" y="86" width="236" height="84" rx="6" fill="${c.bg}" stroke="${RED}" stroke-width="1.2"/>`;
+        o += xis(c.x + 28, 108, 6);
+        o += t(c.x + 44, 112, 'Como acontece o ataque:', 'b2');
+        o += t(c.x + 22, 136, c.err1, 'mini');
+        o += t(c.x + 22, 156, c.err2, 'mini');
+
+        o += `<rect x="${c.x + 12}" y="182" width="236" height="98" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.3"/>`;
+        o += ok(c.x + 28, 204);
+        o += t(c.x + 46, 208, 'Como corrigir:', 'b2');
+        o += t(c.x + 22, 234, c.ok1, 'b2');
+        o += t(c.x + 22, 256, c.ok2, 'mini');
+      });
+      return svg(860, 320, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

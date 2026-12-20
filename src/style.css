@@ -1064,6 +1064,20 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
   height: 24px;
   display: block;
 }
+.ico-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+  margin-right: 6px;
+}
+.ico-inline svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
 #progresso-global { margin: 14px 0 16px; }
 .prog-global {
   padding: 12px 16px;

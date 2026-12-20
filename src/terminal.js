@@ -5,12 +5,14 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 const ATALHOS = {
   cmd: ['ipconfig', 'ping 192.168.0.1', 'nslookup google.com', 'dir', 'mkdir backup', 'tasklist', 'help'],
-  bash: ['pwd', 'ls -la', 'cat Documentos/relatorio.txt', 'ip a', 'neofetch', 'sudo apt update', 'help'],
+  ps: ['Get-Process', 'Get-Service Spooler', 'Test-NetConnection 192.168.0.10 -Port 3389', 'Get-NetIPAddress', 'Resolve-DnsName google.com', 'help'],
+  bash: ['pwd', 'ls -la', 'cat /var/log/syslog | grep -i dns', 'ip a', 'neofetch', 'sudo apt update', 'help'],
 };
 
 const BOAS_VINDAS = {
   cmd: 'Microsoft Windows [versão 10.0.22631.4169]\nLaboratório da Bancada. Digite "help" para ver os comandos disponíveis.',
-  bash: 'Linux Mint 22 Wilma (bancada-01)\nLaboratório da Bancada. Digite "help" para ver os comandos ou "man ls" para um resumo rápido.',
+  ps: 'Windows PowerShell\nLaboratório da Bancada. Digite "help" para testar Get-Process, Get-Service e Test-NetConnection.',
+  bash: 'Linux Mint 22 Wilma (bancada-01)\nLaboratório da Bancada. Suporta pipes (|), grep, tail, chmod e systemctl. Digite "help".',
 };
 
 function prefixoComum(lista) {
@@ -24,6 +26,7 @@ function prefixoComum(lista) {
 
 function promptHTML(tipo, estado) {
   if (tipo === 'cmd') return esc(promptDe('cmd', estado));
+  if (tipo === 'ps') return `PS ${esc(promptDe('cmd', estado))}`;
   const c = estado.cwd === estado.home
     ? '~'
     : estado.cwd.startsWith(estado.home + '/')
@@ -34,6 +37,7 @@ function promptHTML(tipo, estado) {
 
 function tituloBarra(tipo, estado) {
   if (tipo === 'cmd') return 'Prompt de Comando';
+  if (tipo === 'ps') return 'Windows PowerShell';
   const c = estado.cwd === estado.home
     ? '~'
     : estado.cwd.startsWith(estado.home + '/')
@@ -356,9 +360,10 @@ export function montarTerminais(raiz = document) {
       seletor.className = 'term-seletor';
       seletor.innerHTML = `
         <div class="seg" role="group" aria-label="Escolher terminal">
-          <button type="button" data-modo="cmd" aria-pressed="true">Prompt do Windows (cmd)</button>
+          <button type="button" data-modo="cmd" aria-pressed="true">Prompt (cmd)</button>
+          <button type="button" data-modo="ps" aria-pressed="false">PowerShell</button>
           <button type="button" data-modo="bash" aria-pressed="false">Linux (bash)</button>
-          <button type="button" data-modo="ambos" aria-pressed="false">Lado a lado</button>
+          <button type="button" data-modo="ambos" aria-pressed="false">CMD + Linux</button>
         </div>
         <span class="term-nota-sel">Cada terminal guarda seus próprios arquivos nesta sessão.</span>
       `;
@@ -367,10 +372,12 @@ export function montarTerminais(raiz = document) {
       wrap.className = 'term-wrap';
 
       const winTerm = criarJanelaTerminal('cmd');
+      const psTerm = criarJanelaTerminal('ps');
       const lnxTerm = criarJanelaTerminal('bash');
+      psTerm.el.hidden = true;
       lnxTerm.el.hidden = true;
 
-      wrap.append(winTerm.el, lnxTerm.el);
+      wrap.append(winTerm.el, psTerm.el, lnxTerm.el);
       host.append(seletor, wrap);
 
       seletor.addEventListener('click', e => {
@@ -381,9 +388,11 @@ export function montarTerminais(raiz = document) {
           b.setAttribute('aria-pressed', String(b === bt));
         }
         wrap.classList.toggle('lado-a-lado', m === 'ambos');
-        winTerm.el.hidden = m === 'bash';
-        lnxTerm.el.hidden = m === 'cmd';
+        winTerm.el.hidden = m !== 'cmd' && m !== 'ambos';
+        psTerm.el.hidden = m !== 'ps';
+        lnxTerm.el.hidden = m !== 'bash' && m !== 'ambos';
         if (m === 'bash') lnxTerm.focar();
+        else if (m === 'ps') psTerm.focar();
         else winTerm.focar();
       });
       continue;

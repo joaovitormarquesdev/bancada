@@ -1932,6 +1932,21 @@ const QUIZZES = {
       explicacao: 'A CTE existe apenas durante a execução da consulta e some logo em seguida; ela não cria nenhuma tabela fixa no banco.',
     },
   ],
+  'seg-owasp': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Clique na linha vulnerável a SQL Injection no backend:',
+      tela: 'painel',
+      tituloTela: 'Revisão de Segurança (OWASP)',
+      linhas: [
+        { rotulo: 'Query 1', texto: 'db.query("SELECT * FROM usuarios WHERE email = $1", [email])' },
+        { rotulo: 'Query 2', texto: 'db.query("SELECT * FROM usuarios WHERE email = \'" + email + "\'")', correto: true },
+        { rotulo: 'Saída HTML', texto: 'el.textContent = comentarioDoUsuario' },
+        { rotulo: '.gitignore', texto: 'Ignorar .env e versionar apenas .env.example' },
+      ],
+      explicacao: 'Concatenar texto do usuário diretamente na string SQL abre brecha direta para SQL Injection. Use sempre Prepared Statements ($1 / ?).',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

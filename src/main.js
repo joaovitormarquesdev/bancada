@@ -51,7 +51,7 @@ const TRILHAS = [
   { id: 'manutencao', rota: 'trilha-manutencao', grupo: 'hardware', nivel: 'Base', tag: 'PC de mesa', titulo: 'Diagnóstico de PCs de Mesa', resumo: 'Ordem de testes no gabinete: tomada e cabos, fonte ATX, sem sinal de vida, tela preta, bipes, boot, tela azul e aquecimento.', listas: ['lista-desk', 'lista-desk-junta'] },
   { id: 'notebooks', rota: 'trilha-notebooks', grupo: 'hardware', nivel: 'Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note', 'lista-note-junta'] },
   { id: 'rede', rota: 'trilha-rede', grupo: 'redes', nivel: 'Base', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Modelo OSI, TCP/UDP, IP com calculadora CIDR, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra.', listas: ['lista-infra-proto', 'lista-infra-eq', 'lista-infra-junta'] },
-  { id: 'comandos', rota: 'trilha-comandos', grupo: 'dev', nivel: 'Base', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux', 'lista-term-junta'] },
+  { id: 'comandos', rota: 'trilha-comandos', grupo: 'dev', nivel: 'Base', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt (CMD) e PowerShell no Windows, escolha de distro Linux (Mint, Ubuntu, Fedora, Debian), bash, pipes/chmod, --help e laboratório.', listas: ['lista-cmd', 'lista-linux-base', 'lista-linux', 'lista-term-junta'] },
   { id: 'rotina', rota: 'trilha-rotina', grupo: 'redes', nivel: 'Base', tag: 'Empresa', titulo: 'Ambiente de Empresa: Impressoras, Remoto e Inventário', resumo: 'Como um setor de TI se organiza no dia a dia: impressoras de rede e Spooler, acesso remoto seguro, inventário e GLPI.', listas: ['lista-rotina-seg', 'lista-rotina-junta'] },
   { id: 'seguranca', rota: 'trilha-seguranca', grupo: 'dev', nivel: 'Intermediário', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seg-base', 'lista-seguranca', 'lista-seg-junta'] },
   { id: 'git', rota: 'trilha-git', grupo: 'dev', nivel: 'Intermediário', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, histórico e .gitignore, branches, conflitos de merge, stash, reset vs revert, Pull Request e Git Sandbox.', listas: ['lista-git-base', 'lista-git', 'lista-git-junta'] },
@@ -136,10 +136,12 @@ const MODULOS = {
     ['cmd-1', 'Comandos essenciais do Windows (CMD)', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
     ['cmd-powershell', 'PowerShell essencial no dia a dia', 'Verbo-Substantivo, Get-Process, Get-Service, Test-NetConnection e pipes com objetos no Windows moderno.'],
   ],
-  'lista-linux': [
+  'lista-linux-base': [
     ['linux-escolher', 'Qual Linux escolher para começar e migrar', 'Distros, interfaces gráficas, assistente interativo para seu PC e como testar no pendrive sem apagar o Windows.'],
     ['linux-funciona', 'Como o Linux funciona', 'Kernel, shell e distribuição, e a regra de ouro: no Linux tudo é arquivo.'],
     ['linux-1', 'Primeiros passos no Linux', 'Pastas do sistema, comandos de arquivos, permissões, sudo, apt e rede no terminal do Linux Mint.'],
+  ],
+  'lista-linux': [
     ['linux-pipes-permissoes', 'Pipes (|), grep, find e permissões (chmod/chown)', 'Conectar comandos em cadeia, filtrar logs gigantes com grep e entender rwx / 755 / 644 sem chute.'],
     ['linux-help', 'Como decifrar o --help', 'A anatomia de um comando, os símbolos do --help, um decifrador interativo e o man sem travar.'],
     ['linux-servicos', 'Processos, serviços e logs no Linux', 'ps, htop e kill, ligar e consertar serviços com systemctl e ler o que aconteceu com journalctl.'],
@@ -253,6 +255,7 @@ const MODULOS = {
     ['seg-ransomware', 'Ransomware, malware e resposta a incidentes', 'Como o ransomware se espalha pela rede, os primeiros 5 minutos de reação e proteção com backup 3-2-1.'],
     ['seg-updates', 'Atualizações e antivírus/EDR', 'Por que atualizar não é opcional e a diferença entre antivírus e EDR.'],
     ['seg-bitlocker', 'BitLocker no notebook', 'Criptografia do disco, onde guardar a chave e o cuidado antes de trocar peça.'],
+    ['seg-owasp', 'Segurança em Sistemas: OWASP básico', 'SQL Injection, XSS e segredos vazados no Git: como acontecem e como blindar o código.'],
   ],
   'lista-seg-junta': [
     ['seg-junta', 'Laboratório prático: Incidentes de Segurança', 'Analise cabeçalhos de phishing, logs suspeitos, BitLocker, ransomware e firewall em 7 incidentes progressivos.'],
@@ -546,7 +549,13 @@ function desenharLista() {
     redis: '<svg viewBox="0 0 24 24"><polygon fill="#DC382D" points="12,3 22,7.5 12,12 2,7.5"/><polygon fill="#A41E11" points="2,11.5 12,16 22,11.5 22,14 12,18.5 2,14"/><polygon fill="#DC382D" points="2,15.5 12,20 22,15.5 22,17.8 12,22 2,17.8"/><circle cx="12" cy="7.5" r="1.4" fill="#fff"/></svg>',
     windows: '<svg viewBox="0 0 24 24"><path fill="#0078D4" d="M2 3.5l9-1.3v9.2H2V3.5zm10.2-1.4L22 .7v10.7h-9.8V2.1zM2 12.6h9v9.2l-9-1.3v-7.9zm10.2 0H22v10.7l-9.8-1.4v-9.3z"/></svg>',
     powershell: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3" fill="#012456"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 8l5 4-5 4M13 16h4.5"/></svg>',
-    linux: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="7" ry="8" fill="#1E1B2E"/><ellipse cx="12" cy="15" rx="4.5" ry="5.5" fill="#fff"/><circle cx="10" cy="8.5" r="1.4" fill="#fff"/><circle cx="14" cy="8.5" r="1.4" fill="#fff"/><circle cx="10.2" cy="8.5" r=".6" fill="#1E1B2E"/><circle cx="13.8" cy="8.5" r=".6" fill="#1E1B2E"/><path fill="#F59E0B" d="M10.2 10.5h3.6L12 12.5zM7 20.5c1.5-.8 3.2-.6 3.8.5H6.5zm10 0c-1.5-.8-3.2-.6-3.8.5h4.3z"/></svg>',
+    linux: '<svg viewBox="0 0 64 64"><path d="M10 10h26c12.2 0 22 9.8 22 22v22H32c-12.2 0-22-9.8-22-22V10z" fill="#69b53f" stroke="#181b26" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 15h20c9.9 0 18 8.1 18 18v16H33c-9.9 0-18-8.1-18-18V15z" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/><path d="M21 21v14c0 4.4 3.6 8 8 8h16V31c0-3.3-2.7-6-6-6-1.9 0-3.6.9-4.7 2.3A5.9 5.9 0 0 0 29.5 25c-1.8 0-3.3.7-4.5 1.9V21h-4zm4 13.8V31c0-1.4 1.1-2.5 2.5-2.5S30 29.6 30 31v7.5h4V31c0-1.4 1.1-2.5 2.5-2.5S39 29.6 39 31v8H29c-2.2 0-4-1.8-4-4.2z" fill="#ffffff"/></svg>',
+    mint: '<svg viewBox="0 0 64 64"><path d="M10 10h26c12.2 0 22 9.8 22 22v22H32c-12.2 0-22-9.8-22-22V10z" fill="#69b53f" stroke="#181b26" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 15h20c9.9 0 18 8.1 18 18v16H33c-9.9 0-18-8.1-18-18V15z" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/><path d="M21 21v14c0 4.4 3.6 8 8 8h16V31c0-3.3-2.7-6-6-6-1.9 0-3.6.9-4.7 2.3A5.9 5.9 0 0 0 29.5 25c-1.8 0-3.3.7-4.5 1.9V21h-4zm4 13.8V31c0-1.4 1.1-2.5 2.5-2.5S30 29.6 30 31v7.5h4V31c0-1.4 1.1-2.5 2.5-2.5S39 29.6 39 31v8H29c-2.2 0-4-1.8-4-4.2z" fill="#ffffff"/></svg>',
+    ubuntu: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#e95420" stroke="#181b26" stroke-width="2.4"/><circle cx="32" cy="32" r="14.5" fill="none" stroke="#ffffff" stroke-width="5.2"/><line x1="32" y1="32" x2="10" y2="32" stroke="#e95420" stroke-width="3.2"/><line x1="32" y1="32" x2="43" y2="13" stroke="#e95420" stroke-width="3.2"/><line x1="32" y1="32" x2="43" y2="51" stroke="#e95420" stroke-width="3.2"/><circle cx="15" cy="32" r="5.2" fill="#ffffff" stroke="#e95420" stroke-width="2.6"/><circle cx="40.5" cy="17.3" r="5.2" fill="#ffffff" stroke="#e95420" stroke-width="2.6"/><circle cx="40.5" cy="46.7" r="5.2" fill="#ffffff" stroke="#e95420" stroke-width="2.6"/></svg>',
+    fedora: '<svg viewBox="0 0 64 64"><path d="M32 4C16.5 4 4 16.5 4 32v20c0 4.4 3.6 8 8 8h20c15.5 0 28-12.5 28-28S47.5 4 32 4z" fill="#294172" stroke="#181b26" stroke-width="2.4"/><path d="M40.5 14.5c-5.8 0-10.5 4.7-10.5 10.5v5.5h-5.5c-5.8 0-10.5 4.7-10.5 10.5S18.7 51.5 24.5 51.5 35 46.8 35 41v-5.5h5.5c5.8 0 10.5-4.7 10.5-10.5s-4.7-10.5-10.5-10.5zm0 16H35V25c0-3 2.5-5.5 5.5-5.5S46 22 46 25s-2.5 5.5-5.5 5.5zM24.5 46.5c-3 0-5.5-2.5-5.5-5.5s2.5-5.5 5.5-5.5H30V41c0 3-2.5 5.5-5.5 5.5z" fill="#51a2da"/><path d="M40.5 14.5c-5.8 0-10.5 4.7-10.5 10.5v16c0 3-2.5 5.5-5.5 5.5-2.4 0-4.4-1.5-5.2-3.6h-5.3c.9 5 5.3 8.6 10.5 8.6 5.8 0 10.5-4.7 10.5-10.5v-5.5h5.5v-5H35V25c0-3 2.5-5.5 5.5-5.5 2.4 0 4.4 1.5 5.2 3.6h5.2c-.9-5-5.2-8.6-10.4-8.6z" fill="#ffffff"/></svg>',
+    pop: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#48b9c7" stroke="#181b26" stroke-width="2.4"/><path d="M19.5 44.5L23.5 17.5h9.2c5.4 0 8.5 3 8 7.8-.5 4.9-4.2 8-9.8 8h-4.4l-1.7 11.2h-5.3zm7.8-15.6h3.5c2.7 0 4.4-1.3 4.6-3.5.2-2.1-1.1-3.3-3.7-3.3h-3.4l-1 6.8z" fill="#ffffff"/><path d="M45.5 17.5l-3.8 18.2h-4.4l3.8-18.2h4.4z" fill="#ffffff"/><circle cx="38.5" cy="41.2" r="2.9" fill="#ffffff"/><rect x="17" y="47.5" width="30" height="3.6" rx="1.8" fill="#ffffff"/></svg>',
+    debian: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#181b26" stroke-width="2.4"/><path d="M36.5 52.5C22.5 51.2 13 40.5 13.5 27.5 14 15.8 23.2 8.5 34.8 9.2c9.5.6 16.2 7.5 15.8 16.2-.4 7.8-6.4 13.4-13.8 13-6.2-.3-10.6-4.8-10.2-10.5.3-4.6 3.8-7.8 8.2-7.5 3.3.2 5.6 2.5 5.4 5.4-.2 2.2-1.8 3.6-3.9 3.5-1.5-.1-2.5-1.1-2.4-2.5" fill="none" stroke="#a80030" stroke-width="4.4" stroke-linecap="round"/></svg>',
+    zorin: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#181b26" stroke-width="2.4"/><polygon points="18,17 46,17 50,23 14,23" fill="#15a6f0"/><polygon points="14,41 50,41 46,47 18,47" fill="#15a6f0"/><polygon points="12,26 24,26 12,38" fill="#15a6f0"/><polygon points="52,26 52,38 40,38" fill="#15a6f0"/><polygon points="40,26 52,26 24,38 12,38" fill="#15a6f0"/></svg>',
     bash: '<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3" fill="#293138"/><path fill="none" stroke="#4EAA25" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6.5 9l4 3-4 3M12 15h5.5"/></svg>',
     nginx: '<svg viewBox="0 0 24 24"><polygon fill="#009639" points="12,1.5 21,6.7 21,17.3 12,22.5 3,17.3 3,6.7"/><path fill="#fff" d="M8.2 16.5V7.5h1.9l4 5.7V7.5h1.8v9h-1.9l-4-5.7v5.7z"/></svg>',
     proxmox: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#2B2F36"/><path fill="none" stroke="#E57000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M6.5 7.5L10.5 12l-4 4.5M17.5 7.5L13.5 12l4 4.5"/></svg>',
@@ -577,7 +586,7 @@ function desenharLista() {
     notebooks: [['ups', 'Carregador 19V'], ['multimetro', 'DC Jack 3D'], ['cpu', 'Botão Power'], ['bios', 'Tela & Boot']],
     rede: [['switchNet', 'Switch & MAC'], ['rj45', 'Cabo T568A'], ['fibra', 'Fibra SC/LC'], ['http', 'IP / CIDR / DNS']],
     infra: [['firewall', 'Firewall & NAT'], ['switchNet', 'VLANs'], ['wifi', 'Controladora Wi-Fi'], ['ups', 'Nobreak 10 kVA'], ['rack', 'Rack 19" 3D']],
-    comandos: [['windows', 'CMD'], ['powershell', 'PowerShell'], ['linux', 'Linux Mint'], ['bash', 'Bash & Pipes']],
+    comandos: [['mint', 'Linux Mint'], ['ubuntu', 'Ubuntu'], ['fedora', 'Fedora'], ['bash', 'Bash & Pipes'], ['powershell', 'PowerShell'], ['windows', 'CMD']],
     rotina: [['glpi', 'GLPI'], ['switchNet', 'Impressoras IP'], ['windows', 'Acesso Remoto'], ['rack', 'Inventário']],
     seguranca: [['firewall', 'Phishing & Ransomware'], ['cadeado', '2FA & BitLocker'], ['wifi', 'VPN'], ['windows', 'EDR & Updates']],
     git: [['git', 'Git'], ['github', 'GitHub'], ['bash', 'Branches & Conflitos']],
@@ -610,6 +619,16 @@ function desenharLista() {
       lead.insertAdjacentElement('afterend', bar);
     }
   }
+  // Preenche icones inline de ferramentas/distros dentro das aulas (<i data-ico="mint"></i>)
+  $$('i[data-ico]').forEach(el => {
+    if (el.dataset.icoOk) return;
+    const svg = ICONS_STACK[el.dataset.ico];
+    if (!svg) return;
+    el.classList.add('ico-inline');
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = svg;
+    el.dataset.icoOk = '1';
+  });
   const todasRotas = Object.values(MODULOS).flat().filter(([r, , , , breve]) => r && !breve);
   const totalAulas = todasRotas.length;
   const feitasAulas = todasRotas.filter(([r]) => lidas.has(r)).length;
@@ -1409,8 +1428,9 @@ const SECAO_MOD = {
   'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Wi-Fi, energia e sala técnica'],
   'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Laboratório prático'],
   'lista-infra-real': ['trilha-infra', 'Infraestrutura Corporativa', 'Laboratório prático'],
-  'lista-cmd': ['trilha-comandos', 'Terminal e Linux', 'Prompt do Windows'],
-  'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux do zero'],
+  'lista-cmd': ['trilha-comandos', 'Terminal e Linux', 'Windows: CMD e PowerShell'],
+  'lista-linux-base': ['trilha-comandos', 'Terminal e Linux', 'Linux: escolha e primeiros passos'],
+  'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux produtivo'],
   'lista-term-junta': ['trilha-comandos', 'Terminal e Linux', 'Laboratório prático'],
   'lista-rotina-seg': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Organização, impressoras e acesso remoto'],
   'lista-rotina-junta': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Laboratório prático'],
@@ -1450,7 +1470,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;

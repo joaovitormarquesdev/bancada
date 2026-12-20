@@ -504,3 +504,9 @@
     display: none;
   }
 }
+
+/* Tema azul classico Windows PowerShell */
+.term-ps .term-bar { background: #01193d; color: #e0f2fe; border-bottom-color: #1e3a8a; }
+.term-ps .term-corpo { background: #012456; color: #f8fafc; }
+.term-ps .term-pr { color: #fef08a; font-weight: 700; }
+.term-ps .term-in { color: #ffffff; }

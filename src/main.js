@@ -53,22 +53,22 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 // injeta as páginas extras antes de montar módulos e rotas
 $('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML + webDadosHTML + bancoDadosHTML + cloudDockerHTML);
 
-// Trilhas separadas, cada uma com sua própria página, na ordem sugerida para iniciantes
+// Trilhas independentes por assunto (sem numeração forçada)
 const TRILHAS = [
-  { id: 'sistema', rota: 'trilha-sistema', ordem: '01', grupo: 'base', nivel: 'Comece por aqui', tag: 'Base', titulo: 'Fundamentos: Hardware, BIOS e Formatação', resumo: 'Kit mínimo e segurança, montagem de PC do zero, pendrive bootável (Rufus e Ventoy), simulador de BIOS, backup e pós-formatação.', listas: ['lista-sys', 'lista-sys-junta'] },
-  { id: 'manutencao', rota: 'trilha-manutencao', ordem: '02', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'PC de mesa', titulo: 'Diagnóstico de PCs de Mesa', resumo: 'Ordem de testes no gabinete: tomada e cabos, fonte ATX, sem sinal de vida, tela preta, bipes, boot, tela azul e aquecimento.', listas: ['lista-desk', 'lista-desk-junta'] },
-  { id: 'notebooks', rota: 'trilha-notebooks', ordem: '03', grupo: 'base', nivel: 'Nível 1 · Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note', 'lista-note-junta'] },
-  { id: 'rede', rota: 'trilha-rede', ordem: '04', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Endereço IP, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra, uma coisa por aula. No fim, o escritório em 3D e o desafio final.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
-  { id: 'comandos', rota: 'trilha-comandos', ordem: '05', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux', 'lista-term-junta'] },
-  { id: 'rotina', rota: 'trilha-rotina', ordem: '06', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Dia a dia', titulo: 'Ambiente de Empresa: Impressoras, Remoto e Inventário', resumo: 'Como um setor de TI se organiza no dia a dia: impressoras de rede e Spooler, acesso remoto seguro, inventário e registro de demandas no GLPI.', listas: ['lista-rotina-seg', 'lista-rotina-junta'] },
-  { id: 'seguranca', rota: 'trilha-seguranca', ordem: '07', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seguranca', 'lista-seg-junta'] },
-  { id: 'git', rota: 'trilha-git', ordem: '08', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e simulador interativo de Git.', listas: ['lista-git', 'lista-git-junta'] },
-  { id: 'web', rota: 'trilha-web', ordem: '09', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, APIs REST, JSON, códigos HTTP (401, 403, 404, 500, 502) e diagnóstico no DevTools.', listas: ['lista-web', 'lista-web-junta'] },
-  { id: 'dados', rota: 'trilha-dados', ordem: '10', grupo: 'dia', nivel: 'Nível 2 · Dia a dia', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, Relacional vs NoSQL, SELECT/WHERE/GROUP BY, JOIN sem erro, transações ACID, índices e simulador SQL ao vivo.', listas: ['lista-dados', 'lista-dados-junta'] },
-  { id: 'cloud', rota: 'trilha-cloud', ordem: '11', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Cloud e Docker', titulo: 'Cloud e Contêineres (Docker & Nuvem)', resumo: 'IaaS/PaaS/SaaS, FinOps, Contêiner vs VM, Docker, volumes, Docker Compose, .env, CI/CD, Proxy Reverso e Docker Sandbox ao vivo.', listas: ['lista-cloud', 'lista-cloud-junta'] },
-  { id: 'infra', rota: 'trilha-infra', ordem: '12', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e o planejamento da rede de um escritório.', listas: ['lista-infra-corp', 'lista-infra-real'] },
-  { id: 'ad', rota: 'trilha-ad', ordem: '13', grupo: 'empresa', nivel: 'Nível 3 · Empresa', tag: 'Domínio e Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta'] },
-  { id: 'eletronica', rota: 'trilha-eletronica', ordem: 'EX', grupo: 'extra', nivel: 'Opcional · Bancada', tag: 'Eletrônica', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Aprofundamento opcional para medições em placa e fonte: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas', 'lista-aulas-junta'] },
+  { id: 'sistema', rota: 'trilha-sistema', grupo: 'hardware', nivel: 'Base', tag: 'Comece aqui', titulo: 'Fundamentos: Hardware, BIOS e Formatação', resumo: 'Kit mínimo e segurança, montagem de PC do zero, pendrive bootável (Rufus e Ventoy), simulador de BIOS, backup e pós-formatação.', listas: ['lista-sys', 'lista-sys-junta'] },
+  { id: 'manutencao', rota: 'trilha-manutencao', grupo: 'hardware', nivel: 'Base', tag: 'PC de mesa', titulo: 'Diagnóstico de PCs de Mesa', resumo: 'Ordem de testes no gabinete: tomada e cabos, fonte ATX, sem sinal de vida, tela preta, bipes, boot, tela azul e aquecimento.', listas: ['lista-desk', 'lista-desk-junta'] },
+  { id: 'notebooks', rota: 'trilha-notebooks', grupo: 'hardware', nivel: 'Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note', 'lista-note-junta'] },
+  { id: 'rede', rota: 'trilha-rede', grupo: 'redes', nivel: 'Base', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Modelo OSI, TCP/UDP, IP com calculadora CIDR, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra.', listas: ['lista-infra-eq', 'lista-infra-junta'] },
+  { id: 'comandos', rota: 'trilha-comandos', grupo: 'dev', nivel: 'Base', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt do Windows (cmd), qual Linux escolher para migrar, primeiros passos no bash, decifrador de --help e laboratório.', listas: ['lista-cmd', 'lista-linux', 'lista-term-junta'] },
+  { id: 'rotina', rota: 'trilha-rotina', grupo: 'redes', nivel: 'Base', tag: 'Empresa', titulo: 'Ambiente de Empresa: Impressoras, Remoto e Inventário', resumo: 'Como um setor de TI se organiza no dia a dia: impressoras de rede e Spooler, acesso remoto seguro, inventário e GLPI.', listas: ['lista-rotina-seg', 'lista-rotina-junta'] },
+  { id: 'seguranca', rota: 'trilha-seguranca', grupo: 'dev', nivel: 'Intermediário', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seguranca', 'lista-seg-junta'] },
+  { id: 'git', rota: 'trilha-git', grupo: 'dev', nivel: 'Intermediário', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e Git Sandbox ao vivo.', listas: ['lista-git', 'lista-git-junta'] },
+  { id: 'web', rota: 'trilha-web', grupo: 'dados', nivel: 'Intermediário', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, APIs REST, JSON, códigos HTTP (401, 403, 404, 500, 502) e diagnóstico no DevTools.', listas: ['lista-web', 'lista-web-junta'] },
+  { id: 'dados', rota: 'trilha-dados', grupo: 'dados', nivel: 'Intermediário', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, Relacional vs NoSQL, SELECT/WHERE/GROUP BY, JOIN sem erro, transações ACID, índices e SQL Sandbox ao vivo.', listas: ['lista-dados', 'lista-dados-junta'] },
+  { id: 'cloud', rota: 'trilha-cloud', grupo: 'dados', nivel: 'Intermediário', tag: 'Cloud e Docker', titulo: 'Cloud e Contêineres (Docker & Nuvem)', resumo: 'IaaS/PaaS/SaaS, FinOps, Contêiner vs VM, Docker, volumes, Docker Compose, .env, CI/CD, Proxy Reverso e Docker Sandbox ao vivo.', listas: ['lista-cloud', 'lista-cloud-junta'] },
+  { id: 'infra', rota: 'trilha-infra', grupo: 'redes', nivel: 'Avançado', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e planejamento.', listas: ['lista-infra-corp', 'lista-infra-real'] },
+  { id: 'ad', rota: 'trilha-ad', grupo: 'redes', nivel: 'Avançado', tag: 'Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta'] },
+  { id: 'eletronica', rota: 'trilha-eletronica', grupo: 'extra', nivel: 'Opcional', tag: 'Eletrônica', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Aprofundamento opcional para medições em placa e fonte: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas', 'lista-aulas-junta'] },
 ];
 
 // Módulos da página inicial: [rota, rótulo, título, resumo]. As animadas levam o selo de passo a passo.
@@ -424,9 +424,8 @@ function desenharLista() {
     const ehComeco = t.id === 'sistema';
     return `<a class="trilha-card${ehComeco ? ' destaque-comeco' : ''}" data-trilha-grupo="${t.grupo}" href="#${t.rota}">
       <div class="tc-topo">
-        <span class="tc-num">${esc(t.ordem)}</span>
-        <span class="tc-nivel${ehComeco ? ' inicio' : ''}">${esc(t.nivel)}</span>
-        <span class="tc-tag">${esc(t.tag)}</span>
+        <span class="tc-tag${ehComeco ? ' inicio' : ''}">${esc(t.tag)}</span>
+        <span class="tc-nivel-txt">${esc(t.nivel)}</span>
       </div>
       <h3>${esc(t.titulo)}</h3>
       <p>${esc(t.resumo)}</p>
@@ -436,6 +435,12 @@ function desenharLista() {
   };
   const trilhasPrincipais = TRILHAS.filter(t => t.grupo !== 'extra');
   const trilhasExtras = TRILHAS.filter(t => t.grupo === 'extra');
+  const destaquesHome = ['sistema', 'rede', 'comandos', 'git', 'dados', 'cloud']
+    .map(id => TRILHAS.find(t => t.id === id))
+    .filter(Boolean);
+  $$('[data-trilhas-home]').forEach(el => {
+    el.innerHTML = destaquesHome.map(renderCardTrilha).join('');
+  });
   $$('[data-trilhas]').forEach(el => {
     const lista = el.id === 'grade-trilhas' && filtroAtivo !== 'todas'
       ? trilhasPrincipais.filter(t => t.grupo === filtroAtivo)
@@ -1414,7 +1419,7 @@ function rota() {
   if (!alvo) { if (!document.getElementById(h)) location.hash = '#inicio'; return; }
   const mudou = alvo.hidden || ehPeca;
   $$('[data-rota]').forEach(s => { s.hidden = s !== alvo; });
-  const atual = h === 'pecas' || ehPeca ? 'pecas' : (h === 'trilhas' || h.startsWith('trilha-') || ROTAS_MOD[h]) ? 'trilhas' : h;
+  const atual = h === 'pratica' ? '3d' : (h === 'pecas' || ehPeca || h === 'trilhas' || h.startsWith('trilha-') || ROTAS_MOD[h]) ? 'trilhas' : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (ROTAS_MOD[h]) salvarUltimaAula(h);
   paginaVista(ehPeca ? 'peca' : h);

@@ -24,10 +24,8 @@
     </a>
     <nav class="menu" aria-label="Principal">
       <a href="#trilhas" data-nav="trilhas">Trilhas</a>
-      <a href="#pratica" data-nav="pratica">Prática</a>
       <a href="#3d" data-nav="3d">Laboratórios</a>
       <a href="#cola" data-nav="cola">Cola rápida</a>
-      <a href="#pecas" data-nav="pecas">Peças</a>
       <a href="#glossario" data-nav="glossario">Glossário</a>
     </nav>
     <div class="topo-acoes">
@@ -71,52 +69,42 @@
 
   <div class="wrap bloco" id="inicio-trilhas">
     <div class="continuar-host" data-continuar hidden></div>
-    <h2>Trilhas</h2>
-    <p>Escolha um assunto e pratique no seu ritmo.</p>
-    <div class="trilhas-grade" data-trilhas></div>
+    <div class="inicio-trilhas-cab">
+      <div>
+        <h2>Trilhas em destaque</h2>
+        <p>Cada assunto tem sua própria trilha com diagramas, prática e simuladores.</p>
+      </div>
+      <a class="bt claro peq" href="#trilhas">Ver todas as trilhas →</a>
+    </div>
+    <div class="trilhas-grade" id="grade-trilhas-home" data-trilhas-home></div>
+    <div class="inicio-trilhas-rod">
+      <a class="bt" href="#trilhas">Explorar todas as 13 trilhas →</a>
+      <a class="bt claro" href="#pecas">Guia visual de peças</a>
+    </div>
   </div>
 </section>
 
 <!-- ============ TRILHAS ============ -->
 <section data-rota="trilhas" class="aula" hidden>
   <p class="onde">Trilhas</p>
-  <h1>Escolha por onde começar</h1>
-  <p class="lead">Cada trilha vai direto ao ponto. Se estiver começando do zero, siga de cima para baixo.</p>
+  <h1>Escolha o assunto que quer destravar</h1>
+  <p class="lead">Cada trilha é independente e vai do básico ao intermediário na prática. Comece pelo assunto que mais faz sentido para o seu momento.</p>
   <div class="continuar-host" data-continuar hidden></div>
   <div id="progresso-global"></div>
-  <aside class="roteiro-box" aria-label="Roteiro sugerido para iniciantes">
-    <div class="roteiro-topo">
-      <span class="roteiro-tag">Roteiro sugerido</span>
-      <h2>Por onde começar?</h2>
-    </div>
-    <ol class="roteiro-passos">
-      <li class="roteiro-item">
-        <span class="roteiro-num">1. Base (Semana 1)</span>
-        <p><a href="#trilha-sistema">Fundamentos: Hardware, BIOS e Formatação</a> → <a href="#trilha-manutencao">Diagnóstico de PCs de Mesa</a> → <a href="#trilha-notebooks">Manutenção de Notebooks</a></p>
-      </li>
-      <li class="roteiro-item">
-        <span class="roteiro-num">2. Dia a dia (Semana 2)</span>
-        <p><a href="#trilha-rede">Redes: Fundamentos e Cabeamento</a> → <a href="#trilha-comandos">Terminal e Linux</a> → <a href="#trilha-seguranca">Segurança</a> e <a href="#trilha-git">Git</a></p>
-      </li>
-      <li class="roteiro-item">
-        <span class="roteiro-num">3. Empresa e prática (Semana 3)</span>
-        <p><a href="#trilha-infra">Infraestrutura Corporativa</a> → <a href="#trilha-ad">Active Directory e Servidores</a> → <a href="#pratica">Chamados reais na Prática</a></p>
-      </li>
-    </ol>
-  </aside>
-  <div id="perfil-aluno-host"></div>
   <div id="caminho-sugerido-host" hidden></div>
-  <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por nível">
+  <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por assunto">
     <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (13)</button>
-    <button type="button" class="bt claro peq" data-trilha-filtro="base" aria-pressed="false">Comece aqui e Base</button>
-    <button type="button" class="bt claro peq" data-trilha-filtro="dia" aria-pressed="false">Dia a dia</button>
-    <button type="button" class="bt claro peq" data-trilha-filtro="empresa" aria-pressed="false">Empresa</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="hardware" aria-pressed="false">Hardware</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="redes" aria-pressed="false">Redes e Servidores</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="dev" aria-pressed="false">Terminal, Git e Segurança</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="dados" aria-pressed="false">Web, Dados e Cloud</button>
   </div>
   <div class="trilhas-grade grande" id="grade-trilhas" data-trilhas></div>
+  <div id="perfil-aluno-host"></div>
   <div class="trilhas-extras-sec" id="trilhas-extras-sec">
     <div class="trilhas-extras-cab">
       <h2>Extras e aprofundamento</h2>
-      <p>Opcional para quem quer ir mais fundo em medições elétricas e bancada de hardware.</p>
+      <p>Opcional para quem quer ir mais fundo em medições elétricas e bancada de hardware, além do <a href="#pecas">Guia de peças</a>.</p>
     </div>
     <div class="trilhas-grade grande" id="grade-trilhas-extras" data-trilhas-extras></div>
   </div>

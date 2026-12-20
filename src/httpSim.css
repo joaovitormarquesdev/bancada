@@ -237,6 +237,8 @@
   color: var(--roxo);
   cursor: pointer;
   flex: none;
+  width: auto;
+  min-width: 104px;
 }
 
 .http-sim-metodo.m-POST { background: #dff3e4; color: #1f5c31; }

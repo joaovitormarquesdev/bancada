@@ -40,6 +40,7 @@ import finaisHTML from './paginas/finais.html?raw';
 import webDadosHTML from './paginas/webDados.html?raw';
 import bancoDadosHTML from './paginas/bancoDados.html?raw';
 import cloudDockerHTML from './paginas/cloudDocker.html?raw';
+import umlProjetosHTML from './paginas/umlProjetos.html?raw';
 import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 import { montarMiniQuizzes } from './miniQuiz.js';
@@ -51,7 +52,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML + webDadosHTML + bancoDadosHTML + cloudDockerHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML + webDadosHTML + bancoDadosHTML + cloudDockerHTML + umlProjetosHTML);
 
 // Trilhas independentes por assunto (sem numeração forçada)
 const TRILHAS = [
@@ -65,6 +66,7 @@ const TRILHAS = [
   { id: 'git', rota: 'trilha-git', grupo: 'dev', nivel: 'Intermediário', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, branches, merge, Pull Request, git log, git diff, .gitignore e Git Sandbox ao vivo.', listas: ['lista-git', 'lista-git-junta'] },
   { id: 'web', rota: 'trilha-web', grupo: 'dados', nivel: 'Intermediário', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, APIs REST, JSON, códigos HTTP (401, 403, 404, 500, 502) e diagnóstico no DevTools.', listas: ['lista-web', 'lista-web-junta'] },
   { id: 'dados', rota: 'trilha-dados', grupo: 'dados', nivel: 'Intermediário', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, Relacional vs NoSQL, SELECT/WHERE/GROUP BY, JOIN sem erro, transações ACID, índices e SQL Sandbox ao vivo.', listas: ['lista-dados', 'lista-dados-junta'] },
+  { id: 'uml', rota: 'trilha-uml', grupo: 'dados', nivel: 'Intermediário', tag: 'UML e Projetos', titulo: 'Análise de Sistemas, UML e Projetos', resumo: 'Requisitos (RF/RNF/RN), Casos de Uso, Sequência, Diagrama de Classes (OO) ligado ao Banco de Dados, Estados, Scrum/Kanban e UML Workbench.', listas: ['lista-uml', 'lista-uml-junta'] },
   { id: 'cloud', rota: 'trilha-cloud', grupo: 'dados', nivel: 'Intermediário', tag: 'Cloud e Docker', titulo: 'Cloud e Contêineres (Docker & Nuvem)', resumo: 'IaaS/PaaS/SaaS, FinOps, Contêiner vs VM, Docker, volumes, Docker Compose, .env, CI/CD, Proxy Reverso e Docker Sandbox ao vivo.', listas: ['lista-cloud', 'lista-cloud-junta'] },
   { id: 'infra', rota: 'trilha-infra', grupo: 'redes', nivel: 'Avançado', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e planejamento.', listas: ['lista-infra-corp', 'lista-infra-real'] },
   { id: 'ad', rota: 'trilha-ad', grupo: 'redes', nivel: 'Avançado', tag: 'Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta'] },
@@ -170,6 +172,15 @@ const MODULOS = {
   ],
   'lista-dados-junta': [
     ['db-junta', 'Juntando tudo: laboratório SQL na prática', 'Escreva consultas reais no SQL Sandbox usando 3 tabelas relacionais ao vivo.'],
+  ],
+  'lista-uml': [
+    ['uml-requisitos', 'Requisitos, Histórias de Usuário e Escopo de Projeto', 'RF, RNF e Regras de Negócio, histórias de usuário com critérios de aceitação e MVP.'],
+    ['uml-casos-sequencia', 'Diagrama de Casos de Uso e Diagrama de Sequência', 'Atores, include vs extend e o passo a passo síncrono/assíncrono num fluxo real de PIX.'],
+    ['uml-classes-oo', 'Diagrama de Classes, OO e ponte com Banco de Dados', 'Associação, Multiplicidade, Agregação, Composição, Herança e tradução direta para tabelas SQL.'],
+    ['uml-estados-projetos', 'Diagrama de Estados e Gestão de Projetos (Scrum e Kanban)', 'Máquina de estados de um pedido, Cascata vs Ágil, limite de WIP e débito técnico.'],
+  ],
+  'lista-uml-junta': [
+    ['uml-junta', 'Juntando tudo: UML Workbench na prática', 'Classifique requisitos, monte relações UML ao vivo e traduza classes para tabelas de banco.'],
   ],
   'lista-cloud': [
     ['cloud-fundamentos', 'Nuvem na prática: IaaS, PaaS, SaaS, Regiões e Custos', 'Aluguel de infraestrutura em nuvem, alta disponibilidade, Security Group e FinOps sem susto na fatura.'],
@@ -310,6 +321,11 @@ const META_AULAS = {
   'db-joins': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'db-escrita-segura': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
   'db-junta': { tempo: '~14 min', tipo: 'Simulador e desafio', classe: 'sim' },
+  'uml-requisitos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'uml-casos-sequencia': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
+  'uml-classes-oo': { tempo: '~9 min', tipo: 'Desafio', classe: 'quiz' },
+  'uml-estados-projetos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'uml-junta': { tempo: '~12 min', tipo: 'Laboratório UML', classe: 'sim' },
   'cloud-fundamentos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'cloud-containers': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
   'cloud-compose-env': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
@@ -1279,6 +1295,8 @@ const SECAO_MOD = {
   'lista-web-junta': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Juntando tudo'],
   'lista-dados': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Modelagem, SQL, JOINs e produção'],
   'lista-dados-junta': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Juntando tudo'],
+  'lista-uml': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Requisitos, diagramas UML, OO e gestão'],
+  'lista-uml-junta': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Juntando tudo'],
   'lista-cloud': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Nuvem, Docker, Compose e CI/CD'],
   'lista-cloud-junta': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Juntando tudo'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Servidores', 'Active Directory e pastas de rede'],
@@ -1295,7 +1313,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seguranca', 'lista-seg-junta', 'lista-git', 'lista-git-junta', 'lista-web', 'lista-web-junta', 'lista-dados', 'lista-dados-junta', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seguranca', 'lista-seg-junta', 'lista-git', 'lista-git-junta', 'lista-web', 'lista-web-junta', 'lista-dados', 'lista-dados-junta', 'lista-uml', 'lista-uml-junta', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;
@@ -1397,6 +1415,7 @@ let carregarBancadaDesafio;
 let carregarGitSim;
 let carregarSqlSim;
 let carregarDockerSim;
+let carregarUmlSim;
 const ALIAS_ROTA = {
   manutencoes: 'trilha-manutencao',
   'trilha-bancada': 'trilha-sistema',
@@ -1435,6 +1454,9 @@ function rota() {
   }
   if ($('[data-docker-sim]', alvo)) {
     (carregarDockerSim ||= import('./dockerSim.js')).then(m => m.montarDockerSim(alvo));
+  }
+  if ($('[data-uml-sim]', alvo)) {
+    (carregarUmlSim ||= import('./umlSim.js')).then(m => m.montarUmlSim(alvo));
   }
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }

@@ -78,7 +78,7 @@
     </div>
     <div class="trilhas-grade" id="grade-trilhas-home" data-trilhas-home></div>
     <div class="inicio-trilhas-rod">
-      <a class="bt" href="#trilhas">Explorar todas as 13 trilhas →</a>
+      <a class="bt" href="#trilhas">Explorar todas as 14 trilhas →</a>
       <a class="bt claro" href="#pecas">Guia visual de peças</a>
     </div>
   </div>
@@ -93,11 +93,11 @@
   <div id="progresso-global"></div>
   <div id="caminho-sugerido-host" hidden></div>
   <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por assunto">
-    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (13)</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (14)</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="hardware" aria-pressed="false">Hardware</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="redes" aria-pressed="false">Redes e Servidores</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="dev" aria-pressed="false">Terminal, Git e Segurança</button>
-    <button type="button" class="bt claro peq" data-trilha-filtro="dados" aria-pressed="false">Web, Dados e Cloud</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="dados" aria-pressed="false">Web, Dados, Cloud e UML</button>
   </div>
   <div class="trilhas-grade grande" id="grade-trilhas" data-trilhas></div>
   <div id="perfil-aluno-host"></div>
@@ -229,7 +229,19 @@
   <div class="trilha-prog" data-prog="dados"></div>
   <ol class="rota">
     <li class="mod"><span class="pad">1</span><div><h3>Modelagem, SQL, JOINs e produção</h3><p>Do básico de tabelas e chaves até consultas, cruzamentos e proteção contra erros em produção.</p><ol class="aulas-mod" id="lista-dados"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Laboratório SQL interativo com 3 tabelas ao vivo e oito incidentes reais de banco de dados.</p><ol class="aulas-mod" id="lista-dados-junta"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>Laboratório SQL interativo com 3 tabelas ao vivo.</p><ol class="aulas-mod" id="lista-dados-junta"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-uml" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de análise e modelagem</p>
+  <h1>Análise de Sistemas, UML e Projetos</h1>
+  <p class="lead">Do levantamento de requisitos até UML na prática: Casos de Uso, Diagrama de Sequência, Diagrama de Classes (OO) ligado ao Banco de Dados, Estados e Scrum/Kanban.</p>
+  <div class="trilha-prog" data-prog="uml"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Requisitos, diagramas UML, OO e gestão</h3><p>Como planejar sistemas de verdade antes de escrever a primeira linha de código.</p><ol class="aulas-mod" id="lista-uml"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Juntando tudo</h3><p>UML Workbench interativo com diagramas ao vivo e ponte para tabelas SQL.</p><ol class="aulas-mod" id="lista-uml-junta"></ol></div></li>
   </ol>
 </section>
 

@@ -1,0 +1,558 @@
+/* Simulador interativo UML Workbench (Analise de Sistemas, UML e Banco de Dados) */
+
+.uml-sim {
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 var(--roxo);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  margin: 0 6px 8px 0;
+  color: var(--tinta);
+}
+
+/* Cabecalho */
+.uml-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: #fbf8f1;
+  border-bottom: 1.5px solid var(--tinta);
+  flex-wrap: wrap;
+}
+
+.uml-titulo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.uml-titulo {
+  font: 700 15.5px var(--texto);
+  color: var(--tinta);
+  letter-spacing: -0.02em;
+}
+
+.uml-badge {
+  font: 600 11.5px var(--mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.2px solid var(--tinta);
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+.uml-topo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.uml-progresso {
+  font: 600 12px var(--mono);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #efedfb;
+  color: var(--roxo);
+  border: 1.2px solid rgba(87, 83, 201, 0.45);
+}
+
+.uml-progresso.completo {
+  background: #e3f5e8;
+  color: #1f6b36;
+  border-color: var(--verde);
+}
+
+.uml-btn-reset {
+  font: 600 12px var(--mono);
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1.2px solid var(--tinta);
+  background: var(--branco);
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.uml-btn-reset:hover {
+  background: var(--amarelo);
+}
+
+/* Abas das 5 etapas */
+.uml-abas {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #f6f1e6;
+  border-bottom: 1.5px solid var(--linha);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.uml-aba {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--borda);
+  background: var(--branco);
+  color: var(--tinta);
+  font: 600 13px var(--texto);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.uml-aba:hover {
+  border-color: var(--tinta);
+  background: #fff8e6;
+}
+
+.uml-aba[aria-selected="true"] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #ffffff;
+}
+
+.uml-aba-num {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  font: 700 11.5px var(--mono);
+  background: #ece7db;
+  color: var(--tinta);
+  border: 1px solid var(--borda);
+  flex: none;
+}
+
+.uml-aba[aria-selected="true"] .uml-aba-num {
+  background: var(--amarelo);
+  color: var(--tinta);
+  border-color: var(--amarelo);
+}
+
+.uml-aba.concluida .uml-aba-num {
+  background: var(--verde);
+  color: #ffffff;
+  border-color: var(--verde);
+}
+
+.uml-aba.concluida {
+  border-color: rgba(63, 155, 90, 0.55);
+}
+
+.uml-aba.concluida[aria-selected="true"] {
+  border-color: var(--tinta);
+}
+
+/* Corpo principal da etapa */
+.uml-corpo {
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.uml-etapa-cab {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.uml-etapa-tag {
+  font: 700 11.5px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--roxo);
+}
+
+.uml-etapa-cab h3 {
+  font: 700 19px var(--texto);
+  color: var(--tinta);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.uml-etapa-cab p {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  color: var(--tinta-2);
+  line-height: 1.5;
+}
+
+/* Palco de diagramas SVG */
+.uml-palco {
+  background-color: #fbf9f3;
+  background-image:
+    linear-gradient(rgba(35, 38, 58, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(35, 38, 58, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.uml-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 520px;
+  font-family: var(--texto);
+}
+
+.uml-svg-mono {
+  font-family: var(--mono);
+}
+
+/* Cards de decisao (Requisitos, Casos de Uso, Classes, Ponte BD, Estados) */
+.uml-lista-cards {
+  display: grid;
+  gap: 10px;
+}
+
+.uml-card {
+  background: #fcfaf4;
+  border: 1.5px solid var(--borda);
+  border-radius: 9px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.uml-card.ok {
+  border-color: var(--verde);
+  background: #f1faf3;
+}
+
+.uml-card.erro {
+  border-color: var(--vermelho);
+  background: #fdf2f1;
+}
+
+.uml-card-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.uml-card-indice {
+  font: 700 11.5px var(--mono);
+  color: var(--roxo);
+  background: #efedfb;
+  border: 1px solid rgba(87, 83, 201, 0.35);
+  border-radius: 5px;
+  padding: 2px 7px;
+  flex: none;
+}
+
+.uml-card-texto {
+  flex: 1 1 240px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--tinta);
+}
+
+.uml-card-texto strong {
+  font-weight: 700;
+}
+
+.uml-card-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.uml-card-status {
+  font: 700 11.5px var(--mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.uml-card-status.ok {
+  background: #d8f1df;
+  color: #1f6b36;
+}
+
+.uml-card-status.erro {
+  background: #fadad7;
+  color: #9e2720;
+}
+
+/* Grupo de opcoes (radio estilizado como botoes) */
+.uml-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.uml-opcao-btn {
+  font: 600 13px var(--texto);
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1.4px solid var(--borda);
+  background: var(--branco);
+  color: var(--tinta);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.uml-opcao-btn:hover {
+  border-color: var(--tinta);
+  background: #f5efe1;
+}
+
+.uml-opcao-btn[aria-pressed="true"] {
+  background: var(--roxo);
+  border-color: var(--tinta);
+  color: #ffffff;
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+.uml-opcao-cod {
+  font: 700 11.5px var(--mono);
+  opacity: 0.9;
+}
+
+/* Etapa 4: Previa visual das tabelas SQL geradas */
+.uml-sql-preview {
+  background: #f6f1e6;
+  border: 1.5px solid var(--tinta);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uml-sql-preview-tit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.uml-sql-preview-tit strong {
+  font: 700 14px var(--texto);
+  color: var(--tinta);
+}
+
+.uml-sql-preview-tit span {
+  font: 600 11.5px var(--mono);
+  color: #1f6b36;
+  background: #d8f1df;
+  border: 1px solid var(--verde);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.uml-tabelas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.uml-tabela-box {
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 3px 3px 0 rgba(35, 38, 58, 0.12);
+}
+
+.uml-tabela-box.destaque {
+  border-color: var(--roxo);
+  box-shadow: 3px 3px 0 rgba(87, 83, 201, 0.28);
+}
+
+.uml-tabela-cab {
+  background: var(--tinta);
+  color: #ffffff;
+  font: 700 12.5px var(--mono);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.uml-tabela-box.destaque .uml-tabela-cab {
+  background: var(--roxo);
+}
+
+.uml-tabela-cols {
+  list-style: none;
+  margin: 0;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.uml-tabela-cols li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font: 500 12px var(--mono);
+  color: var(--tinta);
+  padding: 2px 0;
+  border-bottom: 1px dashed var(--linha);
+}
+
+.uml-tabela-cols li:last-child {
+  border-bottom: 0;
+}
+
+.uml-col-chave {
+  font: 700 10px var(--mono);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--tinta);
+}
+
+.uml-col-chave.pk {
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+.uml-col-chave.fk {
+  background: #efedfb;
+  color: var(--roxo);
+  border-color: var(--roxo);
+}
+
+.uml-sql-code {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #23263a;
+  color: #f6f1e6;
+  font: 500 12px/1.55 var(--mono);
+  overflow-x: auto;
+}
+
+/* Rodape da etapa: dica, botoes e feedback */
+.uml-acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.uml-btn-validar {
+  font: 650 14px var(--texto);
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tinta);
+  background: var(--tinta);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--roxo);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.uml-btn-validar:hover {
+  background: #313552;
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--roxo);
+}
+
+.uml-btn-prox {
+  font: 650 14px var(--texto);
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tinta);
+  background: var(--amarelo);
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.uml-btn-prox:hover {
+  background: #f8d46e;
+}
+
+.uml-feedback {
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1.5px solid var(--borda);
+  background: #fbf8f1;
+}
+
+.uml-feedback.ok {
+  border-color: var(--verde);
+  background: #eaf7ee;
+  color: #174c27;
+}
+
+.uml-feedback.erro {
+  border-color: var(--vermelho);
+  background: #fdeeed;
+  color: #7c1f19;
+}
+
+.uml-feedback strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14.5px;
+}
+
+.uml-conclusao-banner {
+  border: 1.5px solid var(--verde);
+  background: #eaf7ee;
+  color: #174c27;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 680px) {
+  .uml-corpo {
+    padding: 14px 12px 16px;
+  }
+
+  .uml-topo {
+    padding: 10px 12px;
+  }
+
+  .uml-abas {
+    padding: 8px 10px;
+  }
+
+  .uml-aba {
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+
+  .uml-opcao-btn {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

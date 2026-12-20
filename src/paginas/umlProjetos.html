@@ -1,0 +1,376 @@
+<!-- ============ TRILHA: ANÁLISE DE SISTEMAS, UML E PROJETOS ============ -->
+
+<article data-rota="uml-requisitos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Requisitos, Histórias de Usuário e Escopo de Projeto</h1>
+    <p class="lead">A maioria dos sistemas que atrasam ou vão para a gaveta não quebra por falta de código: quebra porque o time construiu a coisa errada. Entender requisitos, histórias de usuário e MVP evita meses de retrabalho.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="RF, RNF e Regra de Negócio"><div class="txt">
+      <h2>Por que projetos quebram antes da primeira linha de código</h2>
+      <p>O cliente pede "um sistema simples de pedidos". Na cabeça dele, isso inclui emitir nota fiscal, calcular frete pelos Correios e mandar WhatsApp automático. Na cabeça do dev, era só uma tela com botão de salvar. Dois meses depois, ninguém se entende.</p>
+      <p>Para tirar o achismo da conversa, a análise de sistemas separa o que foi pedido em três caixas bem claras:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Tipo</th>
+            <th>O que define</th>
+            <th>Exemplo real</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Requisito Funcional (RF)</strong></td>
+            <td>O que o sistema <strong>faz</strong>: telas, botões, cálculos, relatórios e ações do usuário.</td>
+            <td>"O sistema deve gerar o QR Code PIX ao fechar o pedido e enviar o comprovante por e-mail."</td>
+          </tr>
+          <tr>
+            <td><strong>Requisito Não Funcional (RNF)</strong></td>
+            <td><strong>Como</strong> o sistema funciona: velocidade, segurança, disponibilidade, backup e compatibilidade.</td>
+            <td>"A consulta de estoque deve responder em menos de 1 segundo e as senhas precisam ficar criptografadas."</td>
+          </tr>
+          <tr>
+            <td><strong>Regra de Negócio (RN)</strong></td>
+            <td>Política ou lei da empresa que <strong>limita ou orienta</strong> uma ação, existindo mesmo sem software.</td>
+            <td>"Pedidos acima de R$ 200 pagos no PIX recebem 10% de desconto; pedidos já enviados não podem ser cancelados."</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Um erro muito comum é anotar apenas os RFs (telas e cadastros) e esquecer os RNFs. Aí o sistema fica pronto, bonito, faz tudo o que o cliente pediu, mas trava quando 30 vendedores entram ao mesmo tempo na sexta-feira à tarde.</p>
+    </div></section>
+
+    <section data-aba="Histórias de Usuário e MVP"><div class="txt">
+      <h2>Escrevendo pedidos que todo mundo entende igual</h2>
+      <p>Em vez de escrever um documento gigante que ninguém lê, times modernos quebram os requisitos em <strong>Histórias de Usuário</strong> curtas, sempre conectando quem usa, o que precisa e o motivo:</p>
+      <pre><code>Como [perfil de usuário],
+quero [ação no sistema],
+para [benefício de negócio].
+
+Exemplo real:
+Como vendedor interno,
+quero filtrar pedidos por CPF ou número,
+para responder rápido quando o cliente liga cobrando a entrega.</code></pre>
+      <p>Uma história sozinha ainda deixa margem para dúvida. O que fecha a conta são os <strong>Critérios de Aceitação</strong>, escritos no formato testável <em>Dado / Quando / Então</em>:</p>
+      <ul>
+        <li><strong>Dado</strong> que existem 50 pedidos cadastrados no banco;</li>
+        <li><strong>Quando</strong> o vendedor digitar um CPF válido e clicar em Buscar;</li>
+        <li><strong>Então</strong> o sistema lista apenas os pedidos daquele cliente em menos de 1 segundo, ordenados do mais recente para o mais antigo.</li>
+      </ul>
+
+      <h2>MVP: entregar valor cedo sem inflar escopo</h2>
+      <p><strong>MVP (Produto Mínimo Viável)</strong> não é entregar algo quebrado ou malfeito. É cortar tudo o que é perfumaria na primeira versão para colocar o núcleo funcionando na mão do usuário o quanto antes. Se a empresa precisa controlar pedidos hoje, o MVP tem cadastro de cliente, pedido e pagamento. Relatório em PDF com gráfico 3D e tema escuro ficam para a versão 2.</p>
+
+      <figure data-il="umlRequisitosMapa"></figure>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Preciso escrever um documento de 80 páginas antes de abrir o editor de código?</summary>
+        <p>Não. Em projetos modernos, você detalha bem apenas o que vai construir agora (o MVP ou a próxima entrega) com histórias de usuário, critérios de aceitação e um rascunho de telas ou diagramas. Documentar em excesso coisas que só serão feitas daqui a 6 meses quase sempre vira papel velho porque o negócio muda no meio do caminho.</p>
+      </details>
+      <details>
+        <summary>Como evitar que o cliente fique inventando coisas novas no meio do projeto?</summary>
+        <p>Esse problema clássico se chama <em>scope creep</em> (inchaço de escopo). O antídoto é simples: toda ideia nova é bem-vinda, mas entra no final da fila (backlog) para a próxima versão. Se o cliente quiser que ela entre agora, alguma outra tarefa de tamanho parecido sai da entrega atual ou o prazo aumenta de forma combinada por escrito.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença prática entre Regra de Negócio e Requisito Não Funcional?</summary>
+        <p>Faça um teste rápido: se a empresa voltasse a trabalhar com papel e caneta amanhã, aquela regra ainda existiria? "Desconto de 10% no PIX" continuaria valendo no caderno, então é <strong>Regra de Negócio</strong>. Já "o site precisa abrir em menos de 2 segundos com HTTPS" só faz sentido em software, então é <strong>Requisito Não Funcional</strong>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Antes de aprovar qualquer tarefa nova, pergunte três coisas: "quem vai usar isso?", "como vamos testar se ficou pronto?" e "isso precisa entrar agora ou pode ir para a versão 2?". Só essas três perguntas já cortam metade do retrabalho de um projeto.</p>
+      <ul class="ferramentas">
+        <li><b>RF / RNF / RN</b>: separa o que o sistema faz, quão rápido/seguro precisa ser e quais políticas da empresa ele obedece.</li>
+        <li><b>Critérios de Aceitação</b>: servem de contrato tanto para quem programa quanto para quem testa.</li>
+        <li><b>MVP enxuto</b>: coloca o sistema em uso real em semanas, não em anos.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="uml-requisitos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="uml-casos-sequencia" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Diagrama de Casos de Uso e Diagrama de Sequência</h1>
+    <p class="lead">UML não serve para burocratizar projeto: serve para desenhar no quadro quem usa o sistema e como as peças conversam antes de todo mundo sair programando em direções diferentes.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Casos de Uso"><div class="txt">
+      <h2>Quem interage com o sistema e o que ele oferece</h2>
+      <p>O <strong>Diagrama de Casos de Uso</strong> dá uma visão panorâmica do escopo. Ele não mostra código nem tela: mostra os <strong>Atores</strong> do lado de fora, a <strong>Fronteira do Sistema</strong> (o retângulo central) e os <strong>Casos de Uso</strong> (as ovais com verbos de ação dentro).</p>
+      <dl class="variacoes">
+        <dt>Ator (bonequinho)</dt>
+        <dd>Qualquer pessoa ou <strong>sistema externo</strong> que conversa com o seu software. Um Cliente comprando é ator, mas um Gateway de Pagamento PIX ou o sistema da Receita Federal também são atores externos.</dd>
+        <dt><code>&lt;&lt;include&gt;&gt;</code> (obrigatório)</dt>
+        <dd>Significa que um caso de uso <strong>sempre</strong> chama o outro como parte obrigatória. Exemplo: <em>Fazer Pedido</em> <code>&lt;&lt;include&gt;&gt;</code> <em>Validar Estoque</em>. Não dá para fechar pedido sem checar se o item existe. A seta tracejada aponta do caso principal para o obrigatório.</dd>
+        <dt><code>&lt;&lt;extend&gt;&gt;</code> (opcional ou condicional)</dt>
+        <dd>Significa um comportamento extra que <strong>pode ou não acontecer</strong> dependendo de uma condição. Exemplo: <em>Aplicar Cupom</em> <code>&lt;&lt;extend&gt;&gt;</code> <em>Fazer Pedido</em>. Repare que a seta aqui aponta no sentido contrário: do opcional para o caso principal.</dd>
+      </dl>
+
+      <figure data-il="umlCasosUso"></figure>
+    </div></section>
+
+    <section data-aba="Diagrama de Sequência"><div class="txt">
+      <h2>A linha do tempo das mensagens entre os sistemas</h2>
+      <p>Enquanto o Caso de Uso mostra <em>o que</em> existe, o <strong>Diagrama de Sequência</strong> mostra <em>em qual ordem</em> as peças conversam para completar um fluxo. Ele é o favorito de times de backend e arquitetura para alinhar APIs, integrações e pontos de falha.</p>
+      <p>Como ler um Diagrama de Sequência de cima para baixo:</p>
+      <ul>
+        <li><strong>Linhas de vida (verticais tracejadas):</strong> cada participante fica no topo (Cliente, Frontend, API, Banco, Gateway PIX) e o tempo corre descendo pela linha.</li>
+        <li><strong>Mensagem síncrona (seta cheia preenchida):</strong> quem chama fica parado esperando a resposta antes de continuar (ex.: Frontend chama <code>POST /pedidos</code> na API).</li>
+        <li><strong>Mensagem assíncrona (seta aberta):</strong> quem chama dispara o aviso e segue a vida sem travar a tela (ex.: disparar um e-mail ou webhook em fila).</li>
+        <li><strong>Retorno (seta tracejada):</strong> devolve o resultado da chamada (ex.: <code>201 Created</code> com o QR Code PIX pronto).</li>
+      </ul>
+
+      <figure data-il="umlSequencia"></figure>
+
+      <p>Olhando o desenho acima, qualquer pessoa do time enxerga na hora onde pode dar lentidão (se o Gateway demorar para responder) e onde precisa salvar o status no banco antes de devolver o QR Code para o cliente.</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Sistema externo também entra como ator no Diagrama de Casos de Uso?</summary>
+        <p>Sim! Tudo o que está fora do seu código e troca informação com ele é ator: usuário comum, administrador, API de pagamento, serviço de e-mail ou ERP legado. Normalmente colocamos os atores humanos à esquerda (quem inicia a ação) e os sistemas externos à direita (quem é acionado pelo seu sistema).</p>
+      </details>
+      <details>
+        <summary>Sempre confundo a direção da seta entre &lt;&lt;include&gt;&gt; e &lt;&lt;extend&gt;&gt;. Tem um macete?</summary>
+        <p>Leia a seta como uma frase em português. No <code>&lt;&lt;include&gt;&gt;</code>, a base <strong>inclui</strong> a parte: <code>Fazer Pedido ---&gt; Validar Estoque</code>. No <code>&lt;&lt;extend&gt;&gt;</code>, o extra <strong>estende</strong> a base: <code>Aplicar Cupom ---&gt; Fazer Pedido</code>. Quem depende de quem sempre aponta a seta.</p>
+      </details>
+      <details>
+        <summary>Preciso fazer Diagrama de Sequência para toda tela de cadastro simples?</summary>
+        <p>Não vale a pena para um CRUD simples de cadastrar nome e e-mail. Guarde o Diagrama de Sequência para fluxos críticos ou cheios de integrações: pagamento PIX, login com autenticação em duas etapas, emissão de nota fiscal ou webhooks assíncronos.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Quando uma integração com gateway de pagamento ou ERP trava em produção, desenhar um Diagrama de Sequência rápido no quadro branco (ou em texto com Mermaid) resolve discussões de 2 horas em 10 minutos, porque fica óbvio qual serviço pediu o quê e quem não respondeu.</p>
+      <ul class="ferramentas">
+        <li><b>Casos de Uso</b>: alinha escopo e permissões com o cliente e o time de produto.</li>
+        <li><b>&lt;&lt;include&gt;&gt; vs &lt;&lt;extend&gt;&gt;</b>: separa o que é etapa obrigatória do que é recurso opcional.</li>
+        <li><b>Sequência</b>: mapeia chamadas síncronas, filas assíncronas e pontos de timeout em APIs.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="uml-casos-sequencia"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="uml-classes-oo" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Diagrama de Classes, Orientação a Objetos e ponte com Banco de Dados</h1>
+    <p class="lead">O Diagrama de Classes é a planta baixa do seu código orientado a objetos e também o mapa direto para criar as tabelas do banco de dados sem remendos depois.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Anatomia e Relacionamentos"><div class="txt">
+      <h2>As três gavetas de uma Classe UML</h2>
+      <p>Cada retângulo no Diagrama de Classes representa uma <strong>Classe</strong> (o molde de um objeto real do sistema) dividida em três partes:</p>
+      <ol>
+        <li><strong>Topo:</strong> o nome da classe em singular e inicial maiúscula (ex.: <code>Pedido</code>).</li>
+        <li><strong>Meio (Atributos):</strong> os dados que cada objeto guarda, com um símbolo de visibilidade na frente: <code>+</code> público (qualquer classe acessa), <code>-</code> privado (só a própria classe mexe) e <code>#</code> protegido (só a classe e suas filhas). Ex.: <code>- valorTotal: Decimal</code>.</li>
+        <li><strong>Base (Métodos):</strong> as ações que o objeto sabe executar. Ex.: <code>+ calcularTotal(): Decimal</code>, <code>+ cancelar(): void</code>.</li>
+      </ol>
+
+      <h2>Os 4 relacionamentos que resolvem 95% dos sistemas</h2>
+      <dl class="variacoes">
+        <dt>1. Associação + Multiplicidade (<code>1</code>, <code>0..1</code>, <code>1..*</code>, <code>*</code>)</dt>
+        <dd>Liga duas classes que conversam entre si e informa quantos objetos entram de cada lado. Exemplo: um <code>Cliente</code> (<code>1</code>) pode fazer zero ou muitos <code>Pedidos</code> (<code>0..*</code>), e cada <code>Pedido</code> pertence a exatamente um <code>Cliente</code> (<code>1</code>).</dd>
+        <dt>2. Agregação (losango branco: todo e parte independentes)</dt>
+        <dd>A parte faz parte do todo, mas <strong>continua existindo</strong> se o todo acabar. Exemplo: <code>Equipe</code> agrega <code>Analista</code>. Se o projeto ou a equipe forem encerrados, o analista continua cadastrado na empresa.</dd>
+        <dt>3. Composição (losango preto: ciclo de vida preso)</dt>
+        <dd>A parte <strong>não existe sozinha</strong>: se o todo for apagado, as partes somem junto. Exemplo: <code>Pedido</code> é composto por <code>ItemPedido</code>. Não faz sentido existir um item solto sem pertencer a um pedido.</dd>
+        <dt>4. Herança / Generalização (triângulo branco: "é um")</dt>
+        <dd>Uma classe filha herda atributos e métodos de uma classe mãe para evitar repetição. Exemplo: <code>ClientePF</code> e <code>ClientePJ</code> herdam <code>nome</code> e <code>email</code> de <code>Pessoa</code>, adicionando apenas <code>cpf</code> ou <code>cnpj</code>.</dd>
+      </dl>
+
+      <figure data-il="umlClassesRelacoes"></figure>
+    </div></section>
+
+    <section data-aba="Ponte UML para Banco de Dados"><div class="txt">
+      <h2>Como o Diagrama de Classes vira tabelas SQL</h2>
+      <p>Quem estuda UML separado de SQL costuma achar que são dois mundos diferentes. Na prática, o Diagrama de Classes vira diretamente o modelo do seu banco relacional (que vimos em <a href="#db-fundamentos">Bancos de Dados: Tabelas e Chaves</a>) seguindo quatro regras simples:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>No Diagrama de Classes (UML)</th>
+            <th>No Banco de Dados Relacional (SQL)</th>
+            <th>Exemplo prático</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Classe</strong></td>
+            <td><strong>Tabela</strong> (geralmente no plural)</td>
+            <td>Classe <code>Cliente</code> vira tabela <code>clientes</code></td>
+          </tr>
+          <tr>
+            <td><strong>Atributo</strong></td>
+            <td><strong>Coluna</strong> com tipo de dado + <code>id</code> como PK</td>
+            <td><code>- nome: String</code> vira <code>nome VARCHAR(120)</code></td>
+          </tr>
+          <tr>
+            <td><strong>Relação <code>1</code> para <code>0..*</code> ou <code>1..*</code></strong></td>
+            <td><strong>Chave Estrangeira (FK)</strong> colocada na tabela do lado "muitos"</td>
+            <td><code>pedidos</code> recebe a coluna <code>cliente_id (FK)</code></td>
+          </tr>
+          <tr>
+            <td><strong>Relação <code>*</code> para <code>*</code> (Muitos para Muitos)</strong></td>
+            <td><strong>Tabela Intermediária</strong> contendo as duas FKs</td>
+            <td><code>Pedido * .. * Produto</code> cria a tabela <code>itens_pedido (pedido_id, produto_id, qtd)</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <figure data-il="umlParaBanco"></figure>
+
+      <p>Perceba como a regra do lado "muitos" evita erro clássico de iniciante: nunca coloque uma coluna <code>pedido_id</code> dentro da tabela <code>clientes</code> (senão o cliente só poderia fazer um pedido na vida!). A FK vai sempre na tabela que pode se repetir várias vezes.</p>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Na prática, como escolher entre Agregação e Composição sem ficar travado?</summary>
+        <p>Faça a pergunta da exclusão: "se eu apagar o objeto pai, o filho ainda tem utilidade sozinho no sistema?". Se sim (apaguei a <code>Equipe</code>, mas o <code>Analista</code> continua na empresa), é <strong>Agregação</strong>. Se não (apaguei o <code>Pedido</code>, os <code>ItemPedido</code> dele perdem todo o sentido), é <strong>Composição</strong>.</p>
+      </details>
+      <details>
+        <summary>Preciso listar todos os getters e setters no Diagrama de Classes?</summary>
+        <p>Não! Encher o diagrama de <code>getNome()</code>, <code>setNome()</code>, <code>getEmail()</code> só polui o desenho e não explica nada do negócio. Coloque apenas os métodos que realmente carregam regra importante, como <code>calcularFrete()</code>, <code>aprovarPagamento()</code> ou <code>cancelar()</code>.</p>
+      </details>
+      <details>
+        <summary>E os métodos da classe, para onde vão no banco de dados?</summary>
+        <p>Métodos não viram colunas na tabela: eles viram funções no código da aplicação (backend em Java, C#, Python, Node, PHP). O banco guarda os dados (atributos e chaves) e a aplicação executa o comportamento (métodos).</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Antes de rodar o primeiro <code>CREATE TABLE</code> num sistema novo, desenhe as 5 ou 6 classes principais com suas multiplicidades (<code>1</code>, <code>1..*</code>, <code>*..*</code>). Descobrir que uma relação é muitos-para-muitos no papel leva 30 segundos; descobrir depois que o banco já tem 10 mil clientes em produção dá uma dor de cabeça enorme.</p>
+      <ul class="ferramentas">
+        <li><b>Visibilidade (+ / - / #)</b>: protege dados sensíveis encapsulando o que não deve ser alterado de fora.</li>
+        <li><b>Composição vs Agregação</b>: define regras de exclusão em cascata no código e no banco.</li>
+        <li><b>Multiplicidade</b>: dita exatamente onde entra a Chave Estrangeira (FK) e quando nasce uma tabela intermediária.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="uml-classes-oo"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="uml-estados-projetos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Diagrama de Estados e Gestão de Projetos (Cascata, Scrum e Kanban)</h1>
+    <p class="lead">Modelar o ciclo de vida de um pedido impede bugs bizarros no código. E entender como times organizam entregas com Cascata, Scrum e Kanban ajuda você a trabalhar melhor em qualquer empresa de TI.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Diagrama de Estados"><div class="txt">
+      <h2>Impedindo estados impossíveis no seu sistema</h2>
+      <p>Quase todo sistema corporativo tem objetos que mudam de status ao longo do tempo: um pedido de compra, um chamado no GLPI, um boleto ou uma nota fiscal. Se o código aceitar trocar o campo <code>status</code> livremente para qualquer texto, cedo ou tarde alguém vai cancelar um pedido que já foi entregue ou marcar como pago um pedido cancelado.</p>
+      <p>O <strong>Diagrama de Estados (Máquina de Estados)</strong> desenha exatamente quais estados existem e quais transições (setas com o evento disparador) são permitidas:</p>
+      <ul>
+        <li><strong>Estado inicial (bolinha preta):</strong> onde o objeto nasce (<code>Criado</code>).</li>
+        <li><strong>Transições válidas:</strong> <code>Criado -&gt; Aguardando Pagamento -&gt; Pago -&gt; Enviado -&gt; Entregue</code>.</li>
+        <li><strong>Desvios permitidos:</strong> um pedido pode ir para <code>Cancelado</code> se ainda estiver em <code>Criado</code> ou <code>Aguardando Pagamento</code> (ou antes do envio, com estorno).</li>
+        <li><strong>Estados finais (bolinha com anel):</strong> <code>Entregue</code> e <code>Cancelado</code> encerram o ciclo. Dali não sai mais nenhuma seta de alteração normal.</li>
+      </ul>
+
+      <figure data-il="umlEstadosPedido"></figure>
+
+      <div class="seguranca"><strong>Valide as transições sempre no backend</strong>Esconder o botão "Cancelar" na tela do usuário não basta: qualquer requisição direta na API (ou dois cliques rápidos simultâneos) pode tentar mudar um pedido <code>Entregue</code> para <code>Cancelado</code>. Sempre valide no código do servidor se o estado atual permite a transição pedida antes de dar <code>UPDATE</code> no banco.</div>
+    </div></section>
+
+    <section data-aba="Cascata, Scrum e Kanban"><div class="txt">
+      <h2>Como times de TI planejam e entregam software</h2>
+      <p>Saber modelar o sistema é metade do jogo; a outra metade é organizar o trabalho do time para entregar sem virar caos. Os três modelos que você mais vai encontrar nas empresas são:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Modelo</th>
+            <th>Como funciona na prática</th>
+            <th>Onde brilha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cascata (Waterfall)</strong></td>
+            <td>Fases em sequência rígida: Levantar tudo -&gt; Projetar tudo -&gt; Codar tudo -&gt; Testar tudo -&gt; Entregar no final.</td>
+            <td>Projetos com escopo fechado por lei ou contrato fixo que quase não muda (ex.: infraestrutura física ou hardware).</td>
+          </tr>
+          <tr>
+            <td><strong>Scrum (Ágil por Sprints)</strong></td>
+            <td>O trabalho fica numa lista priorizada (<strong>Backlog</strong>) e o time entrega partes prontas em ciclos curtos de 1 a 4 semanas (<strong>Sprints</strong>).</td>
+            <td>Desenvolvimento de produtos novos ou sistemas em evolução constante, onde o cliente precisa ver resultado cedo.</td>
+          </tr>
+          <tr>
+            <td><strong>Kanban (Fluxo contínuo)</strong></td>
+            <td>Quadro visual com colunas (<em>A Fazer, Fazendo, Revisão, Feito</em>) e <strong>limite de WIP</strong> (máximo de tarefas em andamento ao mesmo tempo).</td>
+            <td>Times de suporte, sustentação, correção de bugs e operações onde chegam demandas urgentes toda hora.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <dl class="variacoes">
+        <dt>Os 4 rituais essenciais do Scrum</dt>
+        <dd><strong>Planning</strong> (escolher o que entra na Sprint), <strong>Daily</strong> (reunião de 15 minutos em pé para alinhar travas do dia), <strong>Review</strong> (mostrar o software funcionando para o cliente) e <strong>Retrospectiva</strong> (o time discutir o que melhorar no próprio processo).</dd>
+        <dt>Limite de WIP no Kanban</dt>
+        <dd>WIP significa <em>Work In Progress</em> (trabalho em andamento). Se um time de 3 pessoas está com 15 tarefas abertas na coluna "Fazendo", nada termina nunca. Travar o limite (ex.: no máximo 3 tarefas em "Fazendo") força a regra de ouro: <strong>pare de começar e comece a terminar</strong>.</dd>
+        <dt>Débito Técnico</dt>
+        <dd>É o "atalho" assumido no código ou na arquitetura para entregar mais rápido hoje (como pular testes ou copiar código repetido). Como um empréstimo no banco, pode fazer sentido para não perder um prazo crítico, mas se nunca for pago com refatoração, os juros deixam cada nova mudança lenta e cheia de bugs.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Para um time de suporte ou sustentação de sistemas, devo usar Scrum ou Kanban?</summary>
+        <p>Quase sempre <strong>Kanban</strong>. O Scrum depende de proteger a Sprint por 2 semanas sem ficar trocando o escopo todo dia. Em suporte e manutenção, incidentes urgentes chegam a qualquer hora; o fluxo contínuo do Kanban com limite de WIP se adapta muito melhor.</p>
+      </details>
+      <details>
+        <summary>Débito técnico é sempre sinal de programador ruim?</summary>
+        <p>Não. Existe o débito técnico acidental (feito sem saber) e o débito técnico consciente (o time decide fazer uma versão mais simples para lançar antes da Black Friday, registra uma tarefa no backlog e limpa o código na semana seguinte). O problema é acumular atalhos sem nunca reservar tempo para pagar a conta.</p>
+      </details>
+      <details>
+        <summary>A Daily do Scrum serve para o gerente cobrar cada pessoa?</summary>
+        <p>Não deveria! A Daily é uma reunião rápida de alinhamento <strong>entre o próprio time</strong> (15 minutos no máximo) para descobrir quem está travado em alguma dependência e como destravar o trabalho até o fim da Sprint.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na vida real</strong>
+      <p>Na maioria das empresas você vai encontrar um modelo híbrido (chamado de <em>Scrumban</em>): um quadro visual estilo Kanban com limite de WIP, combinado com reuniões curtas de alinhamento e entregas quinzenais para mostrar evolução real ao cliente.</p>
+      <ul class="ferramentas">
+        <li><b>Máquina de Estados</b>: trava transições inválidas antes que virem chamados de prejuízo financeiro.</li>
+        <li><b>Limite de WIP</b>: reduz troca de contexto e acelera o tempo real de entrega das tarefas.</li>
+        <li><b>Gestão de Débito Técnico</b>: reserva 15% a 20% do ciclo para manter o sistema saudável e fácil de alterar.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="uml-estados-projetos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="uml-junta" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Juntando tudo: UML Workbench na prática</h1>
+    <p class="lead">Classifique requisitos, monte relações UML, traduza classes para tabelas de banco e valide transições de estado sem cola.</p>
+  </div>
+  <div data-uml-sim></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

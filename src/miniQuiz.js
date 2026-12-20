@@ -1576,6 +1576,106 @@ const QUIZZES = {
       explicacao: 'docker logs -f api lê a saída padrão (stdout/stderr) do contêiner em tempo real, mostrando exatamente por que a aplicação falhou antes de voltar para a imagem anterior.',
     },
   ],
+  'uml-requisitos': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Você está revisando a lista de requisitos do novo sistema de pedidos. Clique na linha que foi classificada na categoria ERRADA:',
+      tela: 'painel',
+      tituloTela: 'Planilha de Requisitos · Sistema de Pedidos',
+      linhas: [
+        { rotulo: 'RF-01', texto: 'O sistema deve gerar o QR Code PIX ao finalizar o pedido.' },
+        { rotulo: 'RNF-01', texto: 'A busca de pedidos por CPF deve responder em menos de 1 segundo.' },
+        { rotulo: 'RF-02', texto: 'As senhas dos usuários devem ficar salvas com criptografia forte e HTTPS.', correto: true },
+        { rotulo: 'RN-01', texto: 'Pedidos acima de R$ 200 pagos no PIX recebem 10% de desconto.' },
+      ],
+      explicacao: 'Criptografia de senhas e HTTPS definem segurança (como o sistema protege os dados), portanto é um Requisito Não Funcional (RNF), e não um Requisito Funcional (RF).',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte uma História de Usuário completa e bem estruturada para o time de desenvolvimento:',
+      prompt: 'historia>',
+      sequencia: ['Como vendedor,', 'quero buscar pedidos por CPF,', 'para responder rápido ao cliente.'],
+      extras: ['Usar PostgreSQL 16,', 'Mudar cor do botão,', 'Em menos de 200ms'],
+      saida: 'História válida: perfil + ação + benefício de negócio claros.',
+      explicacao: 'Uma boa História de Usuário conecta quem usa (perfil), o que precisa fazer (ação) e o valor gerado (benefício), deixando detalhes técnicos para os critérios ou tarefas.',
+    },
+  ],
+  'uml-casos-sequencia': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O time desenhou o Diagrama de Casos de Uso da loja online. Clique na relação que usou o estereótipo ERRADO:',
+      tela: 'painel',
+      tituloTela: 'Revisão · Diagrama de Casos de Uso',
+      linhas: [
+        { rotulo: 'Ator humano', texto: 'Cliente -> Fazer Pedido' },
+        { rotulo: 'Ator externo', texto: 'Gateway PIX -> Pagar via PIX' },
+        { rotulo: '<<include>>', texto: 'Fazer Pedido ---<<include>>---> Validar Estoque (sempre obrigatório)' },
+        { rotulo: '<<include>>', texto: 'Fazer Pedido ---<<include>>---> Aplicar Cupom de Desconto (opcional)', correto: true },
+      ],
+      explicacao: 'Aplicar Cupom de Desconto é opcional (nem todo cliente tem cupom). Comportamento opcional ou condicional usa <<extend>> apontando do opcional para o caso principal, nunca <<include>>.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte a ordem correta das chamadas síncronas no Diagrama de Sequência de um pagamento PIX:',
+      prompt: 'seq>',
+      sequencia: ['Frontend -> API:', 'POST /pedidos', '-> Banco SQL:', 'INSERT aguardando', '-> Gateway PIX'],
+      extras: ['DROP TABLE', 'Frontend -> Banco direto', 'DNS Lookup'],
+      saida: 'Fluxo seguro: API grava o pedido no banco antes de chamar o Gateway PIX e devolve 201 Created com o QR Code.',
+      explicacao: 'O Frontend nunca fala direto com o Banco SQL: ele chama a API, que persiste o pedido com status aguardando, solicita a cobrança ao Gateway PIX e retorna o QR Code.',
+    },
+  ],
+  'uml-classes-oo': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Na tradução do Diagrama de Classes para o Banco Relacional, um estagiário cometeu um erro de modelagem. Clique na linha incorreta:',
+      tela: 'painel',
+      tituloTela: 'Mapeamento UML -> Tabelas SQL',
+      linhas: [
+        { rotulo: 'Classe Cliente', texto: 'vira tabela clientes com id (PK) e nome' },
+        { rotulo: 'Pedido *..* Produto', texto: 'cria tabela intermediária itens_pedido com pedido_id (FK) e produto_id (FK)' },
+        { rotulo: 'Cliente 1..* Pedido', texto: 'coloca a coluna pedido_id (FK) dentro da tabela clientes', correto: true },
+        { rotulo: 'Composição', texto: 'Pedido ◆- ItemPedido: se apagar o pedido, os itens não existem sozinhos' },
+      ],
+      explicacao: 'Numa relação 1..* (um cliente tem vários pedidos), a Chave Estrangeira (FK) vai sempre na tabela do lado "muitos": cliente_id fica dentro de pedidos. Colocar pedido_id em clientes limitaria cada cliente a um único pedido.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte a tradução correta de um relacionamento Muitos para Muitos (Pedido *..* Produto) em UML para SQL:',
+      prompt: 'model>',
+      sequencia: ['Tabela itens_pedido', 'com pedido_id (FK)', 'e produto_id (FK)'],
+      extras: ['Coluna lista_produtos em pedidos', 'Sem chave estrangeira', 'Herança simples'],
+      saida: 'Relação N:N normalizada com sucesso: cada item liga um pedido a um produto sem repetir colunas.',
+      explicacao: 'Relacionamentos *..* (muitos para muitos) sempre viram uma tabela intermediária contendo as duas chaves estrangeiras (pedido_id e produto_id), mais atributos da ligação como quantidade.',
+    },
+  ],
+  'uml-estados-projetos': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'A auditoria revisou o log de mudanças de status de um pedido no e-commerce. Clique na transição IMPOSSÍVEL que a Máquina de Estados deveria ter bloqueado:',
+      tela: 'terminal',
+      tituloTela: 'Auditoria · Transições de Estado do Pedido #842',
+      linhas: [
+        { texto: '[10:01] Criado -> Aguardando Pagamento (checkout finalizado)' },
+        { texto: '[10:04] Aguardando Pagamento -> Pago (webhook PIX confirmado)' },
+        { texto: '[14:20] Pago -> Enviado -> Entregue (transportadora confirmou)' },
+        { texto: '[18:45] Entregue -> Cancelado (botão cancelar clicado na tela)', correto: true },
+      ],
+      explicacao: 'Entregue é um estado final do pedido. Depois que a mercadoria foi entregue, não existe transição direta para Cancelado (qualquer devolução exige um fluxo separado de estorno/devolução).',
+    },
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Um time de suporte com 3 pessoas adotou Kanban, mas as tarefas continuam atrasando. Clique no diagnóstico que explica o gargalo no quadro:',
+      tela: 'painel',
+      tituloTela: 'Quadro Kanban · Equipe de 3 analistas',
+      linhas: [
+        { rotulo: 'A Fazer', texto: '18 chamados priorizados no backlog' },
+        { rotulo: 'Fazendo', texto: '14 tarefas abertas ao mesmo tempo (sem limite de WIP)', correto: true },
+        { rotulo: 'Revisão', texto: '1 tarefa aguardando validação' },
+        { rotulo: 'Feito', texto: '2 tarefas entregues na semana' },
+      ],
+      explicacao: 'Sem limite de WIP na coluna Fazendo, cada analista fica pulando entre 4 ou 5 tarefas simultâneas e quase nada chega em Feito. Travar o WIP força o time a terminar antes de puxar coisa nova.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

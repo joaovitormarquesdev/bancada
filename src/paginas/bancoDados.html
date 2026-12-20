@@ -96,6 +96,17 @@
       </ul>
 
       <figure data-il="dbChavesRelacionamentos"></figure>
+
+      <h2>Como interpretar um diagrama de banco de dados (DER / Pé de Galinha)</h2>
+      <p>Quando você abre um banco novo no DBeaver, pgAdmin ou MySQL Workbench, a primeira tela que salva tempo é o <strong>DER (Diagrama Entidade-Relacionamento)</strong>. Quase todo sistema real usa a notação <strong>Pé de Galinha (Crow's Foot)</strong> nas pontas das linhas para dizer quantos registros se ligam entre duas tabelas:</p>
+
+      <figure data-il="dbDiagramaDerLeitura"></figure>
+
+      <ol>
+        <li><strong>Ache as chaves primeiro:</strong> cada caixa é uma tabela. A coluna marcada com <code>PK</code> (ou ícone de chave) é o identificador único; a coluna marcada com <code>FK</code> é a ponte para outra tabela.</li>
+        <li><strong>Olhe as duas pontas da linha:</strong> um traço (<code>|</code>) significa "um", a bolinha (<code>o</code>) significa "opcional / pode ser zero" e os três risquinhos abertos (<code>&lt;</code>, o pé de galinha) significam "muitos".</li>
+        <li><strong>Descubra o <code>JOIN</code> em 2 segundos:</strong> a chave estrangeira (<code>FK</code>) mora sempre na tabela do lado do pé de galinha. Se <code>clientes</code> tem <code>||</code> e <code>pedidos</code> tem <code>o&lt;</code>, você já sabe na hora que o cruzamento é <code>ON pedidos.cliente_id = clientes.id</code> (e que existem clientes com 0 pedidos, onde vale usar <code>LEFT JOIN</code>).</li>
+      </ol>
     </div></section>
 
     <section data-aba="Normalização na prática"><div class="txt">

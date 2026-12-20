@@ -1415,6 +1415,7 @@ function montarInstancia(container) {
       <div class="sql-db4s-tabs" role="tablist" aria-label="Visões do DB Browser">
         <button type="button" class="sql-db4s-tab" data-db4s-aba="estrutura" aria-selected="false">Estrutura do Banco de Dados</button>
         <button type="button" class="sql-db4s-tab" data-db4s-aba="dados" aria-selected="false">Navegar dados</button>
+        <button type="button" class="sql-db4s-tab" data-db4s-aba="der" aria-selected="false">Diagrama (DER)</button>
         <button type="button" class="sql-db4s-tab ativo" data-db4s-aba="sql" aria-selected="true">Executar SQL</button>
       </div>
 
@@ -1457,6 +1458,70 @@ function montarInstancia(container) {
           </div>
         </div>
         <div class="sql-sim-grade-scroll" data-sql-tabela-live></div>
+      </div>
+
+      <div class="sql-db4s-pane sql-db4s-der" data-db4s-pane="der" hidden>
+        <div class="sql-der-cab">
+          <strong>Diagrama Entidade-Relacionamento (DER · bancada.db)</strong>
+          <span>Use as pontas <code>||</code> (um) e <code>o&lt;</code> (zero ou muitos) para descobrir qual <code>FK</code> liga em qual <code>PK</code> nos seus JOINs.</span>
+        </div>
+        <div class="sql-der-svg-wrap">
+          <svg viewBox="0 0 840 245" width="840" height="245" role="img" aria-label="Diagrama DER das tabelas clientes, pedidos e produtos">
+            <rect x="4" y="4" width="832" height="237" rx="8" fill="#fcfaf5" stroke="#cbd5e1" stroke-width="1.4"/>
+            <!-- Tabela clientes -->
+            <rect x="20" y="30" width="210" height="148" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-width="1.8"/>
+            <rect x="20" y="30" width="210" height="28" rx="7" fill="#4f46e5"/>
+            <rect x="21" y="48" width="208" height="10" fill="#4f46e5"/>
+            <text x="125" y="49" fill="#ffffff" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">clientes</text>
+            <text x="32" y="80" fill="#4f46e5" font-size="12" font-weight="700" font-family="monospace">PK  id (INTEGER)</text>
+            <text x="32" y="102" fill="#1e293b" font-size="12" font-family="monospace">    nome (TEXT)</text>
+            <text x="32" y="124" fill="#1e293b" font-size="12" font-family="monospace">    cidade (TEXT)</text>
+            <text x="32" y="146" fill="#1e293b" font-size="12" font-family="monospace">    ativo (INTEGER)</text>
+
+            <!-- Relacao clientes ||------o< pedidos -->
+            <line x1="230" y1="96" x2="310" y2="96" stroke="#1e1b2e" stroke-width="2.2"/>
+            <line x1="240" y1="86" x2="240" y2="106" stroke="#4f46e5" stroke-width="2.2"/>
+            <line x1="248" y1="86" x2="248" y2="106" stroke="#4f46e5" stroke-width="2.2"/>
+            <circle cx="286" cy="96" r="5" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+            <line x1="294" y1="96" x2="310" y2="86" stroke="#0f766e" stroke-width="2.2"/>
+            <line x1="294" y1="96" x2="310" y2="106" stroke="#0f766e" stroke-width="2.2"/>
+            <text x="270" y="78" fill="#1e293b" font-size="11" font-weight="700" font-family="monospace" text-anchor="middle">1 : N</text>
+
+            <!-- Tabela pedidos (central com 2 FKs) -->
+            <rect x="310" y="24" width="224" height="162" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+            <rect x="310" y="24" width="224" height="28" rx="7" fill="#0f766e"/>
+            <rect x="311" y="42" width="222" height="10" fill="#0f766e"/>
+            <text x="422" y="43" fill="#ffffff" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">pedidos</text>
+            <text x="322" y="74" fill="#4f46e5" font-size="12" font-weight="700" font-family="monospace">PK  id (INTEGER)</text>
+            <text x="322" y="96" fill="#0f766e" font-size="12" font-weight="700" font-family="monospace">FK  cliente_id (INT)</text>
+            <text x="322" y="118" fill="#d97706" font-size="12" font-weight="700" font-family="monospace">FK  produto_id (INT)</text>
+            <text x="322" y="140" fill="#1e293b" font-size="12" font-family="monospace">    status (TEXT)</text>
+            <text x="322" y="162" fill="#1e293b" font-size="12" font-family="monospace">    valor (REAL)</text>
+
+            <!-- Relacao pedidos >o------|| produtos -->
+            <line x1="534" y1="114" x2="614" y2="114" stroke="#1e1b2e" stroke-width="2.2"/>
+            <line x1="550" y1="114" x2="534" y2="104" stroke="#d97706" stroke-width="2.2"/>
+            <line x1="550" y1="114" x2="534" y2="124" stroke="#d97706" stroke-width="2.2"/>
+            <circle cx="558" cy="114" r="5" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+            <line x1="596" y1="104" x2="596" y2="124" stroke="#d97706" stroke-width="2.2"/>
+            <line x1="604" y1="104" x2="604" y2="124" stroke="#d97706" stroke-width="2.2"/>
+            <text x="574" y="96" fill="#1e293b" font-size="11" font-weight="700" font-family="monospace" text-anchor="middle">N : 1</text>
+
+            <!-- Tabela produtos -->
+            <rect x="614" y="30" width="206" height="148" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+            <rect x="614" y="30" width="206" height="28" rx="7" fill="#d97706"/>
+            <rect x="615" y="48" width="204" height="10" fill="#d97706"/>
+            <text x="717" y="49" fill="#ffffff" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">produtos</text>
+            <text x="626" y="80" fill="#4f46e5" font-size="12" font-weight="700" font-family="monospace">PK  id (INTEGER)</text>
+            <text x="626" y="102" fill="#1e293b" font-size="12" font-family="monospace">    nome (TEXT)</text>
+            <text x="626" y="124" fill="#1e293b" font-size="12" font-family="monospace">    categoria (TEXT)</text>
+            <text x="626" y="146" fill="#1e293b" font-size="12" font-family="monospace">    preco (REAL)</text>
+
+            <!-- Legenda de leitura no rodape do DER -->
+            <rect x="20" y="196" width="800" height="36" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+            <text x="420" y="218" fill="#334155" font-size="10.5" font-family="monospace" text-anchor="middle">1 cliente -> 0..N pedidos (pedidos.cliente_id = clientes.id)  |  1 produto -> 0..N pedidos (pedidos.produto_id = produtos.id)</text>
+          </svg>
+        </div>
       </div>
 
       <div class="sql-db4s-pane" data-db4s-pane="sql">

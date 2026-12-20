@@ -4785,6 +4785,78 @@ export const FIG = {
       o += t(402, 254, '50 testes unitarios rodam em 1 milissegundo no CI/CD!', 'b2');
       return svg(860, 320, o);
     } },
+  dbDiagramaDerLeitura: { legenda: 'Na notação Pé de Galinha (Crow\'s Foot), um tracinho (|) significa "um", a bolinha (o) significa "zero/opcional" e o pé de galinha (<) significa "muitos". Leia sempre olhando para a ponta do outro lado da linha.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'COMO LER UM DIAGRAMA DE BANCO DE DADOS (DER / PÉ DE GALINHA)', 'b2', 'middle');
+
+      // Painel Esquerdo: Os 4 símbolos nas pontas
+      o += sombra(20, 44, 344, 254, 8);
+      o += `<rect x="20" y="44" width="344" height="254" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
+      o += `<rect x="20" y="44" width="344" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="21" y="62" width="342" height="10" fill="${IND}"/>`;
+      o += t(34, 63, '1. O que significam as pontas da linha', 'b2 claro');
+
+      // Simbolo 1: || (exatamente 1)
+      o += l(38, 102, 108, 102, BORDA, 2.2) + l(92, 92, 92, 112, IND, 2.2) + l(100, 92, 100, 112, IND, 2.2);
+      o += t(122, 98, 'Exatamente 1 (obrigatorio)', 'b2') + t(122, 114, 'Ex: cada pedido tem 1 cliente.', 'mini');
+
+      // Simbolo 2: |o (0 ou 1)
+      o += l(38, 152, 108, 152, BORDA, 2.2) + `<circle cx="90" cy="152" r="5" fill="#fff" stroke="${AMB}" stroke-width="2"/>` + l(100, 142, 100, 162, AMB, 2.2);
+      o += t(122, 148, 'Zero ou 1 (opcional)', 'b2') + t(122, 164, 'Ex: pedido pode ter 0 ou 1 cupom.', 'mini');
+
+      // Simbolo 3: o< (0 ou muitos)
+      o += l(38, 204, 108, 204, BORDA, 2.2) + `<circle cx="84" cy="204" r="5" fill="#fff" stroke="${TEAL}" stroke-width="2"/>` + l(92, 204, 108, 194, TEAL, 2.2) + l(92, 204, 108, 214, TEAL, 2.2);
+      o += t(122, 200, 'Zero ou muitos (Pe de galinha)', 'b2') + t(122, 216, 'Ex: cliente tem 0, 1 ou 30 pedidos.', 'mini');
+
+      // Simbolo 4: |< (1 ou muitos)
+      o += l(38, 256, 108, 256, BORDA, 2.2) + l(86, 246, 86, 266, IND, 2.2) + l(92, 256, 108, 246, IND, 2.2) + l(92, 256, 108, 266, IND, 2.2);
+      o += t(122, 252, '1 ou muitos (pelo menos 1)', 'b2') + t(122, 268, 'Ex: pedido precisa ter >= 1 item.', 'mini');
+
+      // Painel Direito: Exemplo real lido em voz alta
+      o += sombra(382, 44, 456, 254, 8);
+      o += `<rect x="382" y="44" width="456" height="254" rx="8" fill="#ffffff" stroke="${TEAL}" stroke-width="1.7"/>`;
+      o += `<rect x="382" y="44" width="456" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="383" y="62" width="454" height="10" fill="${TEAL}"/>`;
+      o += t(396, 63, '2. Lendo um DER real em voz alta (lado FK = pe de galinha)', 'b2 claro');
+
+      // Caixa clientes
+      o += `<rect x="398" y="92" width="160" height="114" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.6"/>`;
+      o += `<rect x="398" y="92" width="160" height="24" rx="6" fill="${IND}"/>`;
+      o += `<rect x="399" y="106" width="158" height="10" fill="${IND}"/>`;
+      o += t(478, 108, 'clientes', 'b2 claro', 'middle');
+      o += t(408, 136, 'PK  id (INT)', 'b2');
+      o += t(408, 156, '    nome (TEXT)', 'mini');
+      o += t(408, 174, '    cidade (TEXT)', 'mini');
+      o += t(408, 192, '    ativo (INT)', 'mini');
+
+      // Linha 1:N ||------o<
+      o += l(558, 148, 654, 148, BORDA, 2.2);
+      // Ponta esquerda || (um)
+      o += l(566, 138, 566, 158, IND, 2.2) + l(574, 138, 574, 158, IND, 2.2);
+      // Ponta direita o< (0 ou muitos)
+      o += `<circle cx="630" cy="148" r="5" fill="#fff" stroke="${TEAL}" stroke-width="2"/>`;
+      o += l(638, 148, 654, 138, TEAL, 2.2) + l(638, 148, 654, 158, TEAL, 2.2);
+      o += t(606, 134, '1 : N', 'b2', 'middle');
+
+      // Caixa pedidos
+      o += `<rect x="654" y="92" width="168" height="114" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.6"/>`;
+      o += `<rect x="654" y="92" width="168" height="24" rx="6" fill="${TEAL}"/>`;
+      o += `<rect x="655" y="106" width="166" height="10" fill="${TEAL}"/>`;
+      o += t(738, 108, 'pedidos', 'b2 claro', 'middle');
+      o += t(664, 136, 'PK  id (INT)', 'b2');
+      o += t(664, 156, 'FK  cliente_id (INT)', 'b2');
+      o += t(664, 174, '    status (TEXT)', 'mini');
+      o += t(664, 192, '    valor (REAL)', 'mini');
+
+      // Resumo de leitura
+      o += `<rect x="398" y="220" width="424" height="64" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.3"/>`;
+      o += t(410, 240, 'Regra: a FK fica SEMPRE no lado do pe de galinha (<).', 'b2');
+      o += t(410, 258, 'Leitura: 1 cliente faz 0 ou varios pedidos | cada pedido pertence a 1 unico cliente.', 'mini');
+      o += t(410, 274, 'Na hora do JOIN: ON pedidos.cliente_id = clientes.id', 'mini');
+      return svg(860, 320, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

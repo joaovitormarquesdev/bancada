@@ -220,29 +220,82 @@ export function montarNobreak() {
 
       let recTit = '';
       let recTxt = '';
+      let eletrica = 'Tomada 10 A comum';
+      let tipoVisual = 'torre';
       if (!d.modelo) {
         recTit = 'Rack online trifásico ou divisão em dois nobreaks';
         recTxt = modeloAlto
           ? `A carga pede cerca de ${num(Math.ceil(d.va))} VA (${num(d.kva, 1)} kVA). Use um nobreak online de ${num(modeloAlto / 1000)} kVA ou separe os servidores em dois nobreaks de rack com placa SNMP.`
           : `A carga passa de 20 kVA (${num(d.kva, 1)} kVA). Em salas técnicas desse porte, divida os circuitos em dois ou mais nobreaks de rack ou use sistema modular.`;
+        eletrica = 'Borneira + disjuntor exclusivo 220 V';
+        tipoVisual = 'rack-grande';
       } else if (d.modelo >= 6000 || estado.fp >= 0.9) {
         recTit = 'Rack online dupla conversão com placa SNMP';
         recTxt = `Com fator de potência ${num(estado.fp, 1)}, este modelo entrega até ${num(d.wModelo)} W reais com saída senoidal pura, zero tempo de comutação e suporte a banco externo de baterias.`;
+        eletrica = d.modelo >= 6000 ? 'Borneira + disjuntor exclusivo 220 V' : 'Tomada 20 A (pino grosso)';
+        tipoVisual = d.modelo >= 6000 ? 'rack-grande' : 'rack-2u';
       } else if (d.modelo >= 2200) {
-        recTit = 'Torre ou rack 2U senoidal puro';
+        recTit = 'Rack 2U ou torre senoidal puro';
         recTxt = `Entrega até ${num(d.wModelo)} W reais (FP ${num(estado.fp, 1)}). Se alimentar switches e servidores, prefira versão com placa SNMP para desligamento automático.`;
+        eletrica = 'Tomada 20 A (pino grosso)';
+        tipoVisual = 'rack-2u';
       } else {
-        recTit = 'Torre interativo';
+        recTit = 'Torre interativo de escritório';
         recTxt = `Entrega até ${num(d.wModelo)} W reais (FP ${num(estado.fp, 1)}). Ideal para estações de trabalho e roteador, segurando quedas curtas para salvar arquivos e desligar com segurança.`;
+        eletrica = 'Tomada 10 A comum';
+        tipoVisual = 'torre';
       }
 
+      const ledCor = faixa === 'ok' ? '#56d364' : faixa === 'aviso' ? '#f5c84b' : '#ff6b63';
+      const modCurto = d.modelo ? (d.modelo >= 1000 ? `${num(d.modelo / 1000, d.modelo % 1000 ? 1 : 0)} kVA` : `${d.modelo} VA`) : '> 10 kVA';
+      const svgPreview = tipoVisual === 'torre'
+        ? `<svg viewBox="0 0 130 138" aria-hidden="true">
+            <rect x="24" y="8" width="82" height="122" rx="9" fill="#121622" stroke="#3c445c" stroke-width="2"/>
+            <rect x="31" y="15" width="68" height="108" rx="5" fill="#1a2030" stroke="#2d3448" stroke-width="1"/>
+            <rect x="38" y="24" width="54" height="30" rx="3" fill="#113c60" stroke="#3e7fb5" stroke-width="1"/>
+            <text x="65" y="37" fill="#e6f4ff" font-size="8.5" font-family="monospace" font-weight="700" text-anchor="middle">${modCurto}</text>
+            <text x="65" y="48" fill="${ledCor}" font-size="7.5" font-family="monospace" text-anchor="middle">${pct}% · ${num(d.w)}W</text>
+            <circle cx="65" cy="72" r="9" fill="#121622" stroke="#47516d" stroke-width="1.5"/>
+            <circle cx="65" cy="72" r="3.5" fill="${ledCor}"/>
+            <line x1="40" y1="94" x2="90" y2="94" stroke="#0e111a" stroke-width="2.5"/>
+            <line x1="40" y1="101" x2="90" y2="101" stroke="#0e111a" stroke-width="2.5"/>
+            <line x1="40" y1="108" x2="90" y2="108" stroke="#0e111a" stroke-width="2.5"/>
+          </svg>`
+        : `<svg viewBox="0 0 220 ${tipoVisual === 'rack-grande' ? 116 : 74}" aria-hidden="true">
+            <rect x="4" y="10" width="12" height="50" rx="2" fill="#2b3142" stroke="#454e66" stroke-width="1.2"/>
+            <rect x="204" y="10" width="12" height="50" rx="2" fill="#2b3142" stroke="#454e66" stroke-width="1.2"/>
+            <rect x="16" y="8" width="188" height="54" rx="4" fill="#121622" stroke="#3c445c" stroke-width="1.8"/>
+            <rect x="24" y="16" width="60" height="38" rx="2" fill="#0b0e16"/>
+            <line x1="32" y1="20" x2="32" y2="50" stroke="#252c3d" stroke-width="3"/><line x1="42" y1="20" x2="42" y2="50" stroke="#252c3d" stroke-width="3"/>
+            <line x1="52" y1="20" x2="52" y2="50" stroke="#252c3d" stroke-width="3"/><line x1="62" y1="20" x2="62" y2="50" stroke="#252c3d" stroke-width="3"/>
+            <line x1="72" y1="20" x2="72" y2="50" stroke="#252c3d" stroke-width="3"/>
+            <rect x="92" y="16" width="76" height="38" rx="3" fill="#113c60" stroke="#3e7fb5" stroke-width="1.2"/>
+            <text x="130" y="30" fill="#e6f4ff" font-size="8.5" font-family="monospace" font-weight="700" text-anchor="middle">ONLINE ${modCurto}</text>
+            <text x="130" y="41" fill="${ledCor}" font-size="7.5" font-family="monospace" text-anchor="middle">CARGA ${pct}% · ${num(d.w)}W</text>
+            <text x="130" y="50" fill="#9bc2e6" font-size="6.8" font-family="monospace" text-anchor="middle">SNMP · ~${aut >= 1 ? num(aut) : '<1'} min</text>
+            <circle cx="186" cy="35" r="8" fill="#1a2030" stroke="#4a5572" stroke-width="1.4"/>
+            <circle cx="186" cy="35" r="3" fill="${ledCor}"/>
+            ${tipoVisual === 'rack-grande' ? `
+              <rect x="4" y="70" width="12" height="38" rx="2" fill="#2b3142" stroke="#454e66" stroke-width="1.2"/>
+              <rect x="204" y="70" width="12" height="38" rx="2" fill="#2b3142" stroke="#454e66" stroke-width="1.2"/>
+              <rect x="16" y="68" width="188" height="42" rx="4" fill="#181d2b" stroke="#3c445c" stroke-width="1.6"/>
+              <text x="110" y="92" fill="#a8b2cc" font-size="8.5" font-family="monospace" font-weight="700" text-anchor="middle">BANCO DE BATERIAS EXTERNO</text>
+            ` : ''}
+          </svg>`;
+
       painelHtml = `<div class="nb-painel" aria-live="polite">
-        <div class="nb-hero">
-          <div>
-            <p class="nb-hero-rot">Nobreak recomendado</p>
-            <p class="nb-hero-num">${tituloModelo}</p>
+        <div class="nb-hero-grid">
+          <div class="nb-preview" aria-hidden="true">${svgPreview}</div>
+          <div class="nb-hero-info">
+            <div class="nb-hero">
+              <div>
+                <p class="nb-hero-rot">Nobreak recomendado</p>
+                <p class="nb-hero-num">${tituloModelo}</p>
+              </div>
+              <span class="nb-faixa-pill ${faixa}">${faixaTexto} · ${pct}%</span>
+            </div>
+            <div class="nb-eletrica-pill">Ligação elétrica: <strong>${eletrica}</strong></div>
           </div>
-          <span class="nb-faixa-pill ${faixa}">${faixaTexto} · ${pct}%</span>
         </div>
 
         <div class="nb-carga">

@@ -441,16 +441,68 @@ export const FIG = {
   nobreakTipos: { legenda: 'O caminho da energia nos três tipos de nobreak.', svg: () => VAR.nobreak.svg() },
   rackU: { legenda: 'Um rack de 12U visto de frente. Cada furinho da coluna marca uma posição de parafuso, e cada U tem 4,45 cm de altura. Equipamento de rack comum ocupa 1U ou 2U.',
     svg: () => svg(440, 230, rackFrente(40, 10, 12, [[1, 1, 'vent', 'ventilação'], [2, 1, 'pp', 'patch panel'], [3, 1, 'org', 'organizador'], [4, 1, 'sw', 'switch'], [5, 1, 'pp', 'patch panel 2'], [6, 1, 'org', ''], [7, 1, 'sw', 'switch 2'], [8, 2, 'band', 'roteador'], [10, 1, 'vazio', 'livre'], [11, 2, 'nb', 'nobreak']].map(z => z[0] === 11 ? [11, 2, 'nb', 'nobreak'] : z).filter(z => z[0] + z[1] - 1 <= 12))) },
-  nobreakDentro: { legenda: 'Por dentro de um nobreak pequeno. A bateria ocupa quase metade do espaço. O carregador mantém ela cheia, e o inversor transforma os 12 V dela em tensão de tomada quando a luz cai.',
+  nobreakDentro: { legenda: 'Por dentro de um nobreak torre de escritório. A bateria selada de 12 V 7 Ah ocupa quase metade do espaço; o transformador e a placa carregam a bateria e invertem 12 V para 127/220 V nas tomadas NBR 14136 quando a luz cai.',
     svg: () => {
-      let o = corpo(20, 20, 400, 190, '#3a3f4a', 8) + r(34, 34, 372, 162, '#2b2f36', 4, 1);
-      o += corpo(46, 92, 150, 94, '#1c1d22', 4) + etiquetaTxt(60, 108, 100, 40, ['BATERIA SELADA', '12V  7Ah', 'chumbo-ácido']) + r(60, 82, 16, 12, VERM, 2, 1.4) + r(168, 82, 16, 12, PRETO, 2, 1.4) + `<text x="68" y="78" class="mini claro" text-anchor="middle">+</text>`;
-      o += fio('M68 82 C68 60 120 56 236 64', VERM, 3) + fio('M176 82 C176 66 200 70 236 74', PRETO, 3);
-      o += placa(230, 46, 160, 90, 21) + chip(250, 60, 30, 18, 'CPU') + chip(300, 60, 26, 14, '') + c(356, 72, 10, '#23263a') + c(356, 104, 10, '#23263a');
-      o += corpo(250, 100, 40, 30, '#7a6040', 3) + `<text x="270" y="118" class="mini claro" text-anchor="middle">TRAFO</text>`;
-      o += corpo(236, 150, 160, 36, '#e9e9ec', 4) + [0, 1, 2, 3].map(i => c(254 + i * 38, 168, 3, PRETO, 1) + c(266 + i * 38, 168, 3, PRETO, 1)).join('');
-      o += t(120, 226, 'bateria', 'm', 'middle') + t(310, 14, 'carregador e inversor', 'm', 'middle') + t(316, 226, 'tomadas de saída', 'm', 'middle');
-      return svg(440, 232, o);
+      let o = '';
+      // carcaça externa em corte (perspectiva técnica limpa)
+      o += corpo(18, 22, 544, 214, '#252932', 10);
+      o += r(30, 34, 520, 190, '#1c1f27', 6, 1.4);
+      // ventilação superior na carcaça
+      for (let i = 0; i < 9; i++) o += r(56 + i * 16, 25, 10, 4, '#14171d', 2, 0.6);
+
+      // 1. Bateria selada VRLA 12V 7Ah (esquerda)
+      o += corpo(44, 94, 166, 114, '#181a20', 5);
+      o += r(44, 94, 166, 18, '#2d323d', 4, 1.2); // tampa superior da bateria
+      o += r(62, 82, 14, 12, VERM, 2, 1.2) + r(176, 82, 14, 12, '#2d323d', 2, 1.2); // terminais Faston
+      o += r(65, 76, 8, 7, '#d8dde6', 1, 0.8) + r(179, 76, 8, 7, '#d8dde6', 1, 0.8);
+      o += `<text x="69" y="72" class="mini" style="fill:${VERM}" text-anchor="middle" font-weight="700">+</text>`;
+      o += `<text x="183" y="72" class="mini claro" text-anchor="middle" font-weight="700">-</text>`;
+      o += etiquetaTxt(58, 124, 138, 66, ['BATERIA SELADA VRLA', '12V  7Ah', 'chumbo-ácido (troca 2-4 anos)']);
+
+      // cabos grosso vermelho (+) e preto (-) até a placa
+      o += fio('M69 78 C69 52 135 48 242 62', VERM, 3.6);
+      o += fio('M183 78 C183 58 212 58 242 74', '#4a505e', 3.6);
+
+      // 2. Placa carregador + inversor (centro-superior)
+      o += placa(236, 46, 206, 94, 24);
+      // dissipadores de alumínio dos MOSFETs do inversor
+      o += r(248, 56, 54, 16, '#c7ccd4', 2, 1.2);
+      for (let i = 0; i < 6; i++) o += l(254 + i * 8, 56, 254 + i * 8, 72, '#7b8290', 1.2);
+      o += r(248, 76, 54, 16, '#c7ccd4', 2, 1.2);
+      for (let i = 0; i < 6; i++) o += l(254 + i * 8, 76, 254 + i * 8, 92, '#7b8290', 1.2);
+      // relés azuis + microcontrolador + capacitores
+      o += r(316, 56, 24, 18, '#2d74c4', 2, 1.1) + r(346, 56, 24, 18, '#2d74c4', 2, 1.1);
+      o += chip(318, 86, 36, 22, 'MCU');
+      o += c(394, 68, 10, '#1f2330', 1.2) + c(394, 68, 4, '#9aa2b2', 0.8);
+      o += c(420, 68, 10, '#1f2330', 1.2) + c(420, 68, 4, '#9aa2b2', 0.8);
+      o += c(406, 108, 11, '#1f2330', 1.2) + c(406, 108, 4.5, '#9aa2b2', 0.8);
+      o += `<text x="275" y="128" class="mini claro" text-anchor="middle">MOSFETs + relés</text>`;
+
+      // 3. Transformador laminado de cobre (centro-inferior)
+      o += corpo(238, 152, 102, 56, '#7a5230', 4);
+      o += r(256, 152, 66, 56, '#b87333', 2, 1.2); // enrolamento de cobre
+      for (let i = 0; i < 7; i++) o += l(262 + i * 9, 154, 262 + i * 9, 206, '#8c5220', 1.2);
+      o += r(238, 166, 18, 28, '#5a606c', 1, 1) + r(322, 166, 18, 28, '#5a606c', 1, 1); // núcleo de ferro laminado
+      o += `<text x="289" y="184" class="mini claro" text-anchor="middle" font-weight="700">TRAFO</text>`;
+
+      // fios do inversor/trafo para o bloco traseiro de tomadas
+      o += fio('M340 176 H452', '#e5a93b', 2.6) + fio('M340 190 H452', '#4b86d4', 2.6);
+
+      // 4. Painel traseiro com 3 tomadas padrão Brasil NBR 14136 (3 pinos em hexágono)
+      o += corpo(456, 46, 82, 166, '#14171d', 5);
+      o += `<text x="497" y="61" class="mini claro" text-anchor="middle">SAÍDA NBR</text>`;
+      for (let i = 0; i < 3; i++) {
+        const ty = 72 + i * 44;
+        o += p(`M474 ${ty + 14} L484 ${ty + 4} H510 L520 ${ty + 14} L510 ${ty + 26} H484 Z`, '#2a2f3a', '#737b8c', 1.2);
+        o += c(486, ty + 15, 2.5, '#0b0d12', 0.8) + c(508, ty + 15, 2.5, '#0b0d12', 0.8) + c(497, ty + 19, 2.5, '#0b0d12', 0.8);
+      }
+
+      // legendas externas limpas
+      o += t(127, 254, '1. Bateria 12V 7Ah', 'm', 'middle');
+      o += t(338, 14, '2. Placa carregador + inversor (MOSFETs)', 'm', 'middle');
+      o += t(289, 254, '3. Transformador', 'm', 'middle');
+      o += t(497, 254, '4. Tomadas 3 pinos', 'm', 'middle');
+      return svg(580, 264, o);
     } },
   onda: { legenda: 'A tomada entrega uma onda senoidal, lisa. Nobreaks baratos geram uma onda em degraus, a "senoidal aproximada". A maioria dos computadores aceita, mas algumas fontes com PFC ativo desligam com ela.',
     svg: () => {
@@ -487,19 +539,87 @@ export const FIG = {
       o += t(274, 50, 'WAN', 'mini') + t(320, 50, 'LAN', 'mini') + t(170, 124, 'fibra', 'm', 'middle');
       return svg(620, 210, o);
     } },
-  caboCorte: { legenda: 'O cabo de rede aberto: quatro pares trançados, cada par com uma cor e a mesma cor com listra branca. No cabo da parede cada fio é um fio único de cobre (sólido). No patch cord é um feixe de fios finos (flexível).',
+  caboCorte: { legenda: 'Corte fiel de um cabo Cat6 U/UTP real: capa externa, cordão de rasgo (ripcord), cruzeta plástica central que separa os 4 pares trançados contra interferência e a diferença entre fio sólido (parede) e flexível (patch cord).',
     svg: () => {
-      let o = p('M20 60 h170', 'none', INK, 30) + p('M20 60 h170', 'none', '#5b8fd6', 26) + `<text x="100" y="64" class="mini claro" text-anchor="middle">CAT6 U/UTP 4 PARES</text>`;
-      const pares = [[LAR, 36], [VERDE, 52], [AZ, 68], ['#7a4a2a', 84]];
-      for (const [cor, yy] of pares) {
-        let d1 = `M190 ${60 + (yy - 60) * .2}`, d2 = d1;
-        for (let i = 0; i <= 140; i += 4) { d1 += ` L${190 + i} ${yy + 4 * Math.sin(i / 6)}`; d2 += ` L${190 + i} ${yy - 4 * Math.sin(i / 6)}`; }
-        o += p(d1, 'none', INK, 5) + p(d1, 'none', cor, 3) + p(d2, 'none', INK, 5) + p(d2, 'none', '#f2efe8', 3);
+      let o = '';
+      // 1. Capa externa azul cilíndrica com brilho superior e sombra inferior (sem gradient id duplicado no DOM)
+      o += `<path d="M22 66 H212 A11 32 0 0 1 212 130 H22 A11 32 0 0 1 22 66 Z" fill="#2f6bb8" stroke="${INK}" stroke-width="2"/>`;
+      o += `<path d="M26 70 H208 A7 7 0 0 1 208 82 H26 A7 7 0 0 1 26 70 Z" fill="#639de3" opacity="0.55"/>`;
+      o += `<path d="M26 116 H208 A6 6 0 0 1 208 127 H26 A6 6 0 0 1 26 116 Z" fill="#1b4378" opacity="0.65"/>`;
+      // boca interna escura da capa cortada
+      o += `<ellipse cx="212" cy="98" rx="10" ry="31" fill="#18273d" stroke="${INK}" stroke-width="1.8"/>`;
+      // texto impresso na capa real
+      o += `<text x="114" y="102" class="mini claro" text-anchor="middle" letter-spacing="0.5">CAT6 U/UTP 4 PARES 23AWG</text>`;
+
+      // cordão de rasgo (ripcord) saindo por baixo da capa
+      o += `<path d="M212 124 C228 134 242 146 258 144" fill="none" stroke="#e8e2d5" stroke-width="2.4" stroke-linecap="round"/>`;
+      o += `<path d="M212 124 C228 134 242 146 258 144" fill="none" stroke="${INK}" stroke-width="0.6" stroke-dasharray="2 2"/>`;
+
+      // cruzeta central plástica (spline) saindo do meio da capa
+      o += `<path d="M212 91 L262 91 L268 95 L268 101 L262 105 L212 105 Z" fill="#eceef2" stroke="#8a92a0" stroke-width="1.2"/>`;
+      o += l(214, 98, 266, 98, '#b6bcc8', 1.6);
+
+      // 4 pares trançados abrindo suavemente em leque a partir de dentro da boca (sem degrau!)
+      const pares = [
+        { cor: LAR, y0: 78, y1: 42 },
+        { cor: VERDE, y0: 91, y1: 78 },
+        { cor: AZ, y0: 105, y1: 114 },
+        { cor: '#7a4a2a', y0: 118, y1: 150 },
+      ];
+      for (const par of pares) {
+        let d1 = '', d2 = '';
+        const steps = 42;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const x = 212 + u * 214;
+          const s = u < 0.25 ? (u / 0.25) : 1;
+          const ease = s * s * (3 - 2 * s);
+          const cy = par.y0 + (par.y1 - par.y0) * ease;
+          const amp = 4.6 * Math.min(1, u * 4.5);
+          const wave = Math.sin(u * Math.PI * 8.5) * amp;
+          const cmd = i === 0 ? 'M' : 'L';
+          d1 += `${cmd}${x.toFixed(1)} ${(cy + wave).toFixed(1)} `;
+          d2 += `${cmd}${x.toFixed(1)} ${(cy - wave).toFixed(1)} `;
+        }
+        o += `<path d="${d2}" fill="none" stroke="${INK}" stroke-width="5.6" stroke-linecap="round"/>`;
+        o += `<path d="${d2}" fill="none" stroke="#f6f3ec" stroke-width="3.6" stroke-linecap="round"/>`;
+        o += `<path d="${d2}" fill="none" stroke="${par.cor}" stroke-width="3.6" stroke-dasharray="4 7" stroke-linecap="butt"/>`;
+        o += `<path d="${d1}" fill="none" stroke="${INK}" stroke-width="5.6" stroke-linecap="round"/>`;
+        o += `<path d="${d1}" fill="none" stroke="${par.cor}" stroke-width="3.6" stroke-linecap="round"/>`;
+        o += `<circle cx="428" cy="${par.y1}" r="1.8" fill="#d98c4a" stroke="${INK}" stroke-width="0.6"/>`;
       }
-      o += c(380, 50, 14, '#f2efe8') + c(380, 50, 6, '#d98c4a', 1) + t(380, 82, 'sólido', 'm', 'middle');
-      o += c(440, 50, 14, '#f2efe8'); for (let i = 0; i < 7; i++) o += c(440 + Math.cos(i) * 5 * (i ? 1 : 0), 50 + Math.sin(i) * 5 * (i ? 1 : 0), 2.4, '#d98c4a', .6);
-      o += t(440, 82, 'flexível', 'm', 'middle');
-      return svg(480, 110, o);
+
+      // rótulos da anatomia
+      o += t(260, 22, '4 pares trançados', 'h', 'middle') + seta(260, 26, 290, 38, -6);
+      o += t(268, 174, 'cruzeta (Cat6) e ripcord', 'm', 'middle') + seta(246, 162, 238, 142, 6);
+
+      // divisor vertical para cortes transversais
+      o += l(454, 24, 454, 174, '#d8d2c3', 1.4);
+
+      // 2. Corte transversal do cabo Cat6 (mostrando a cruzeta + separando os 4 pares)
+      const cx0 = 514, cy0 = 76;
+      o += c(cx0, cy0, 30, '#3c78c8', 2) + c(cx0, cy0, 24, '#f5f2ea', 1.2);
+      o += l(cx0 - 20, cy0, cx0 + 20, cy0, '#c2c7d1', 4) + l(cx0, cy0 - 20, cx0, cy0 + 20, '#c2c7d1', 4);
+      const quads = [[-10, -10, LAR], [10, -10, VERDE], [-10, 10, AZ], [10, 10, '#7a4a2a']];
+      for (const [dx, dy, cor] of quads) {
+        o += c(cx0 + dx - 3, cy0 + dy, 3.6, cor, 0.9) + c(cx0 + dx + 3.5, cy0 + dy, 3.6, '#f6f3ec', 0.9);
+      }
+      o += t(cx0, 126, 'corte Cat6', 'b2', 'middle') + t(cx0, 141, 'cruzeta separa pares', 'mini', 'middle');
+
+      // 3. Fio sólido vs flexível
+      const sx = 600, fx = 668;
+      o += c(sx, 76, 18, '#f5f2ea', 1.8) + c(sx, 76, 8.5, '#d98c4a', 1.2) + c(sx - 2, 74, 2.2, '#f0ba86', 0);
+      o += t(sx, 126, 'sólido', 'b2', 'middle') + t(sx, 141, 'cabo da parede', 'mini', 'middle');
+
+      o += c(fx, 76, 18, '#f5f2ea', 1.8);
+      o += c(fx, 76, 3.1, '#d98c4a', 0.7);
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        o += c(fx + Math.cos(a) * 6.5, 76 + Math.sin(a) * 6.5, 3.1, '#d98c4a', 0.7);
+      }
+      o += t(fx, 126, 'flexível', 'b2', 'middle') + t(fx, 141, 'patch cord', 'mini', 'middle');
+
+      return svg(716, 184, o);
     } },
   eletrocalha: { legenda: 'Corte de uma eletrocalha. Os cabos de rede vão de um lado, separados por um septo de metal dos cabos de energia. Correr junto da energia induz ruído e derruba a velocidade.',
     svg: () => {
@@ -556,13 +676,81 @@ export const FIG = {
       o += corpo(350, 30, 120, 60, '#1c1d22', 6) + `<text x="410" y="56" class="mini claro" text-anchor="middle">1200 VA</text><text x="410" y="72" class="mini claro" text-anchor="middle">600 W · FP 0,5</text>`;
       return svg(490, 204, o);
     } },
-  nobreakServidor: { legenda: 'Nobreak de rack: uma gaveta de 2U com o módulo de bateria extra embaixo, ligado por um cabo próprio. Atrás, as tomadas, a porta USB e a placa de rede que avisam o servidor.',
+  nobreakServidor: { legenda: 'Nobreak online de rack 19" (3 kVA a 10 kVA) com módulo de baterias externo embaixo e painel traseiro real: tomadas IEC, porta USB/Serial, slot da placa SNMP e disjuntor de entrada.',
     svg: () => {
-      let o = corpo(40, 30, 300, 44, '#1c1d22', 4) + r(60, 42, 60, 20, '#9ed1ff', 2, 1.2) + `<text x="90" y="56" class="mini" text-anchor="middle">ONLINE</text>` + [0, 1, 2, 3].map(i => c(150 + i * 14, 52, 4, i < 3 ? '#6fd16a' : '#3a3d36', 1)).join('');
-      o += corpo(40, 86, 300, 44, '#2b2f36', 4) + `<text x="190" y="113" class="mini claro" text-anchor="middle">MÓDULO DE BATERIAS</text>`;
-      o += fio('M340 60 C376 60 376 108 340 108', '#1c1d22', 4);
-      o += t(350, 24, '2U', 'h') + t(60, 152, 'atrás: tomadas, USB e placa de rede (SNMP)', 'm');
-      return svg(400, 160, o);
+      let o = '';
+      // ===== VISTA FRONTAL (RACK 19" 2U + BANCO DE BATERIAS 2U) =====
+      o += t(330, 18, 'FRENTE: NOBREAK RACK 19" ONLINE (2U) + BANCO DE BATERIAS EXTERNO', 'm', 'middle');
+
+      // Chassi 2U principal com abas (rack ears)
+      o += corpo(24, 30, 26, 62, '#2d323c', 3) + corpo(610, 30, 26, 62, '#2d323c', 3);
+      for (const ex of [37, 623]) o += c(ex, 44, 3.2, '#e6e2d8', 1) + c(ex, 78, 3.2, '#e6e2d8', 1);
+      o += corpo(48, 28, 564, 66, '#1b1f29', 4);
+      // grade de ventilação frontal (esquerda)
+      o += r(62, 38, 210, 46, '#12151d', 3, 1);
+      for (let i = 0; i < 16; i++) o += l(70 + i * 12.5, 42, 70 + i * 12.5, 80, '#2a3040', 3.4);
+      // console LCD central (estilo APC Smart-UPS / Intelbras DNB)
+      o += r(286, 36, 168, 50, '#272d3b', 4, 1.2);
+      o += r(294, 42, 114, 38, '#164d7a', 3, 1.2);
+      o += `<text x="301" y="54" class="mini claro" font-weight="700">ONLINE · 220V</text>`;
+      o += `<text x="301" y="65" class="mini claro">CARGA 42% · 1.2kW</text>`;
+      o += `<text x="301" y="75" class="mini" style="fill:#7ee29a">BAT 100% · 28 min</text>`;
+      // botões de navegação LCD
+      o += r(416, 44, 14, 12, '#3c4456', 2, 0.8) + r(434, 44, 14, 12, '#3c4456', 2, 0.8);
+      o += r(416, 62, 14, 12, '#3c4456', 2, 0.8) + r(434, 62, 14, 12, '#3c4456', 2, 0.8);
+      // LEDs de status e botão power (direita)
+      o += c(476, 48, 4, '#56d364', 1) + `<text x="486" y="51" class="mini claro">ONLINE</text>`;
+      o += c(476, 62, 4, '#444b5a', 1) + `<text x="486" y="65" class="mini claro">BATERIA</text>`;
+      o += c(476, 76, 4, '#444b5a', 1) + `<text x="486" y="79" class="mini claro">ALERTA</text>`;
+      o += c(574, 61, 13, '#2d3444', 1.6) + c(574, 61, 6, 'none', 1.6).replace(`stroke="${INK}"`, 'stroke="#7ee29a"');
+      o += `<text x="536" y="42" class="mini claro" font-weight="700">3 kVA</text>`;
+
+      // Banco de baterias externo (2U abaixo)
+      o += corpo(24, 108, 26, 56, '#2d323c', 3) + corpo(610, 108, 26, 56, '#2d323c', 3);
+      for (const ex of [37, 623]) o += c(ex, 121, 3.2, '#e6e2d8', 1) + c(ex, 151, 3.2, '#e6e2d8', 1);
+      o += corpo(48, 106, 564, 60, '#232834', 4);
+      for (let i = 0; i < 16; i++) o += l(70 + i * 12.5, 118, 70 + i * 12.5, 154, '#32394a', 3.4);
+      o += `<text x="430" y="134" class="b" text-anchor="middle">MÓDULO DE BATERIAS EXTERNO</text>`;
+      o += `<text x="430" y="150" class="mini claro" text-anchor="middle">Engate rápido traseiro (expande autonomia)</text>`;
+
+      // cabo grosso de bateria ligando o UPS ao banco externo
+      o += fio('M612 64 C652 64 652 136 612 136', '#181b22', 6);
+      o += r(634, 92, 16, 16, '#c8423a', 2, 1);
+
+      // ===== VISTA TRASEIRA (TOMADAS IEC, SLOT SNMP, USB E DISJUNTOR 220V) =====
+      o += t(330, 194, 'TRASEIRA: TOMADAS IEC, SLOT DA PLACA SNMP E ENTRADA 220V', 'm', 'middle');
+      o += corpo(48, 204, 564, 72, '#2b303c', 4);
+
+      // Ventoinha traseira
+      o += c(90, 240, 24, '#181c24', 1.4) + c(90, 240, 14, '#252b38', 1) + c(90, 240, 5, '#3b4252', 1);
+
+      // Bloco de tomadas IEC C13 (servidores e switches)
+      o += r(132, 214, 156, 52, '#1b1f29', 3, 1.1);
+      o += `<text x="210" y="226" class="mini claro" text-anchor="middle">SAÍDAS IEC C13 (SERVIDORES)</text>`;
+      for (let i = 0; i < 4; i++) {
+        const ix = 144 + i * 35;
+        o += p(`M${ix} 236 L${ix + 5} 231 H${ix + 21} L${ix + 26} 236 V256 H${ix} Z`, '#0d1016', '#7b8394', 1);
+        o += l(ix + 13, 236, ix + 13, 242, '#cfd5e0', 1.8) + l(ix + 7, 245, ix + 7, 251, '#cfd5e0', 1.8) + l(ix + 19, 245, ix + 19, 251, '#cfd5e0', 1.8);
+      }
+
+      // Slot da Placa SNMP (destaque real em amarelo/azul)
+      o += r(302, 214, 126, 52, '#16243b', 3, 1.6).replace(`stroke="${INK}"`, 'stroke="#f5c84b"');
+      o += `<text x="365" y="227" class="mini" style="fill:#f5c84b" text-anchor="middle" font-weight="700">SLOT PLACA SNMP</text>`;
+      o += r(316, 235, 22, 18, '#0b0e14', 2, 1.1) + c(319, 233, 2, '#56d364', 0.6) + c(335, 233, 2, '#f5c84b', 0.6);
+      o += `<text x="380" y="247" class="mini claro" text-anchor="middle">RJ45 Gerência</text>`;
+      o += `<text x="365" y="261" class="mini claro" text-anchor="middle">Alertas + Zabbix</text>`;
+
+      // USB + EPO verde
+      o += r(440, 214, 70, 52, '#1b1f29', 3, 1.1);
+      o += r(450, 224, 14, 12, '#cfd5e0', 1, 1) + `<text x="470" y="233" class="mini claro">USB</text>`;
+      o += r(450, 244, 18, 12, '#3d9956', 2, 1) + `<text x="473" y="253" class="mini claro">EPO</text>`;
+
+      // Entrada AC / Disjuntor 220V (borneira nos 6-10 kVA)
+      o += r(522, 214, 78, 52, '#1b1f29', 3, 1.1);
+      o += r(534, 224, 18, 22, '#c8423a', 2, 1) + `<text x="561" y="233" class="mini claro">DISJ.</text><text x="561" y="244" class="mini claro">220V</text>`;
+      o += `<text x="561" y="260" class="mini claro" text-anchor="middle">20A / Borneira</text>`;
+
+      return svg(664, 290, o);
     } },
   alicate: { legenda: 'Alicate de crimpar de passagem com catraca. A cavidade 8P faz o RJ45 e a 6P o conector de telefone. O furo redondo na peça amarela desencapa o cabo sem outra ferramenta, a lâmina reta corta os fios e a catraca garante a mesma força em todo conector.',
     svg: () => svg(450, 196, alicateSvg(18, 34, 1, 1) + t(14, 18, 'cavidade 8P', 'h') + seta(42, 22, 45, 58, -8) + t(176, 18, 'furo de desencapar', 'h', 'middle') + seta(172, 24, 130, 88, -14) + t(78, 186, 'peça amarela', 'm', 'middle') + seta(82, 176, 114, 120, 8) + t(198, 186, 'lâmina reta de corte', 'm', 'middle') + seta(194, 176, 168, 112, 8) + t(328, 186, 'catraca e mola', 'm', 'middle') + seta(310, 176, 212, 116, 12) + t(398, 98, 'cabos azuis', 'm', 'middle') + t(398, 111, 'emborrachados', 'm', 'middle')) },
@@ -5068,9 +5256,35 @@ PECAS.push(
   { id: 'nobreak', secao: 'energia', nome: 'Nobreak', aula: ['infra-2', 'Nobreak'],
     texto: 'Uma bateria com um inversor que segura o computador ligado quando a luz cai. Dá tempo de salvar o trabalho e desligar, ou de esperar a energia voltar.',
     falha: 'A bateria dura de dois a quatro anos. Quando gasta, o nobreak apita e desliga junto com a falta de luz, ou nem liga sem tomada.',
-    svg: () => svg(320, 170, corpo(90, 20, 140, 136, PRETO, 8) + r(110, 40, 70, 32, '#9ed1ff', 3, 1.4) + `<text x="145" y="61" class="lcd" text-anchor="middle">220V</text>` + c(205, 56, 10, '#3a3f4a', 1.6) + `<circle cx="205" cy="56" r="3" fill="#6fd16a"/>` +
-      [0, 1, 2, 3].map(i => corpo(108 + (i % 2) * 58, 92 + Math.floor(i / 2) * 30, 46, 24, '#e9e9ec', 4) + c(124 + (i % 2) * 58, 104 + Math.floor(i / 2) * 30, 3, PRETO, 1) + c(138 + (i % 2) * 58, 104 + Math.floor(i / 2) * 30, 3, PRETO, 1)).join('') +
-      t(250, 46, 'tela e botão', 'h') + t(250, 120, 'tomadas', 'h') + seta(256, 126, 224, 116, 8)) },
+    svg: () => {
+      let o = '';
+      // Frente do nobreak torre (estilo Intelbras ATTIV / APC Back-UPS / SMS)
+      o += corpo(26, 20, 118, 152, '#1e222b', 8);
+      o += r(34, 28, 102, 136, '#272c38', 5, 1.2);
+      for (let i = 0; i < 6; i++) o += l(42, 128 + i * 5.5, 128, 128 + i * 5.5, '#14171f', 2);
+      o += r(48, 42, 74, 34, '#164d7a', 3, 1.2);
+      o += `<text x="85" y="57" class="mini claro" text-anchor="middle" font-weight="700">220V · 35%</text>`;
+      o += `<text x="85" y="69" class="mini" style="fill:#7ee29a" text-anchor="middle">REDE OK</text>`;
+      o += c(85, 98, 11, '#151820', 1.4) + c(85, 98, 4.5, '#56d364', 0.8);
+      o += c(58, 98, 3, '#56d364', 0.8) + c(112, 98, 3, '#f5c84b', 0.8);
+      o += t(85, 188, 'frente (torre)', 'm', 'middle');
+
+      // Traseira real com 6 tomadas NBR 14136 (3 pinos), disjuntor e USB
+      o += corpo(180, 20, 134, 152, '#232834', 8);
+      o += `<text x="247" y="34" class="mini claro" text-anchor="middle">TOMADAS NBR 14136</text>`;
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 2; col++) {
+          const tx = 196 + col * 56;
+          const ty = 42 + row * 31;
+          o += p(`M${tx} ${ty + 11} L${tx + 8} ${ty + 2} H${tx + 36} L${tx + 44} ${ty + 11} L${tx + 36} ${ty + 21} H${tx + 8} Z`, '#14171f', '#6b7280', 1.1);
+          o += c(tx + 12, ty + 11, 2.2, '#090b0f', 0.6) + c(tx + 32, ty + 11, 2.2, '#090b0f', 0.6) + c(tx + 22, ty + 15, 2.2, '#090b0f', 0.6);
+        }
+      }
+      o += r(196, 140, 18, 14, '#cfd5e0', 2, 1) + `<text x="220" y="150" class="mini claro">USB</text>`;
+      o += c(276, 147, 7, '#c8423a', 1.2) + `<text x="296" y="150" class="mini claro">FUS.</text>`;
+      o += t(247, 188, 'traseira (6 tomadas + USB)', 'm', 'middle');
+      return svg(340, 198, o);
+    } },
   { id: 'placa', secao: 'placa', nome: 'Placa-mãe', aula: ['desk-3', 'Sem sinal de vida: o resto'],
     texto: 'A placa onde se ligam processador, memória, discos, placa de vídeo e fonte. O tamanho dela define o gabinete que serve e quantas peças cabem.',
     falha: 'Capacitor estufado, curto causado por parafuso solto embaixo dela e pino torto no soquete do processador são os defeitos que dá para ver no olho.',
@@ -5206,15 +5420,24 @@ function testadorSvg(x, y, principal, acesas = [], cores = {}) {
 
 function rj45(x, y, cores, escala = 1) {
   const k = escala;
-  let o = fio(`M${x + 30 * k} ${y + 76 * k} C${x + 30 * k} ${y + 100 * k} ${x + 30 * k} ${y + 110 * k} ${x + 30 * k} ${y + 130 * k}`, '#5b8fd6', 14 * k);
-  o += `<rect x="${x}" y="${y}" width="${60 * k}" height="${78 * k}" rx="${4 * k}" fill="#e8f1f6" fill-opacity=".85" stroke="${INK}" stroke-width="2"/>`;
+  let o = '';
+  o += `<rect x="${x + 21 * k}" y="${y + 84 * k}" width="${18 * k}" height="${48 * k}" rx="${3 * k}" fill="#326cb8" stroke="${INK}" stroke-width="1.8"/>`;
+  o += `<path d="M${x + 17 * k} ${y + 78 * k} H${x + 43 * k} L${x + 40 * k} ${y + 98 * k} H${x + 20 * k} Z" fill="#234f8c" stroke="${INK}" stroke-width="1.6"/>`;
+  o += `<path d="M${x + 5 * k} ${y} H${x + 55 * k} V${y + 20 * k} H${x + 60 * k} V${y + 74 * k} Q${x + 60 * k} ${y + 80 * k} ${x + 54 * k} ${y + 80 * k} H${x + 6 * k} Q${x} ${y + 80 * k} ${x} ${y + 74 * k} V${y + 20 * k} H${x + 5 * k} Z" fill="#dcebf4" fill-opacity=".86" stroke="${INK}" stroke-width="2"/>`;
   cores.forEach((cor, i) => {
-    const fx = x + (7 + i * 6.6) * k;
-    o += `<rect x="${fx}" y="${y + 16 * k}" width="${4.6 * k}" height="${56 * k}" fill="${cor}" stroke="${INK}" stroke-width=".8"/>`;
-    if (LISTRA[cor]) for (let j = 0; j < 5; j++) o += `<rect x="${fx}" y="${y + (20 + j * 11) * k}" width="${4.6 * k}" height="${4 * k}" fill="${LISTRA[cor]}"/>`;
-    o += `<rect x="${fx + .4}" y="${y + 3 * k}" width="${3.8 * k}" height="${10 * k}" fill="${OURO}"/>`;
+    const fx = x + (7.6 + i * 5.7) * k;
+    o += `<rect x="${fx - 0.5 * k}" y="${y + 15 * k}" width="${5.4 * k}" height="${54 * k}" fill="#ffffff" fill-opacity=".35"/>`;
+    o += `<rect x="${fx}" y="${y + 15 * k}" width="${4.4 * k}" height="${53 * k}" fill="${cor}" stroke="${INK}" stroke-width=".75"/>`;
+    if (LISTRA[cor]) {
+      for (let j = 0; j < 5; j++) {
+        o += `<rect x="${fx}" y="${y + (19 + j * 10) * k}" width="${4.4 * k}" height="${3.6 * k}" fill="${LISTRA[cor]}"/>`;
+      }
+    }
+    o += `<rect x="${fx + 0.3 * k}" y="${y + 2.5 * k}" width="${3.8 * k}" height="${12.5 * k}" rx="${0.6 * k}" fill="${OURO}" stroke="#8a6814" stroke-width=".6"/>`;
   });
-  o += p(`M${x + 14 * k} ${y + 78 * k} v12 h${32 * k} v-12`, 'none', INK, 1.6);
+  o += `<rect x="${x + 12 * k}" y="${y + 67 * k}" width="${36 * k}" height="${10 * k}" rx="${2 * k}" fill="#326cb8" fill-opacity=".82" stroke="${INK}" stroke-width="1.2"/>`;
+  o += `<rect x="${x + 18 * k}" y="${y + 69 * k}" width="${24 * k}" height="${6 * k}" rx="${1 * k}" fill="#b7d4e8" fill-opacity=".75" stroke="${INK}" stroke-width="1"/>`;
+  o += `<rect x="${x + 7 * k}" y="${y + 22 * k}" width="${4 * k}" height="${42 * k}" rx="${2 * k}" fill="#ffffff" fill-opacity=".45"/>`;
   return o;
 }
 function painelPortas(x, y, n, w, cor, numeros) {
@@ -5232,21 +5455,44 @@ PECAS.push(
     texto: 'Distribui a rede entre os aparelhos. Aprende qual aparelho está em cada porta e entrega os dados só para a porta certa. Cada porta tem uma luz que mostra se há algo ligado do outro lado.',
     falha: 'Porta queimada depois de raio, fonte do switch morta e, o mais comum, um cabo ligando duas portas do mesmo switch, que cria um loop e derruba a rede inteira.',
     svg: () => {
-      let o = corpo(20, 50, 300, 44, '#e9e9ec', 4);
-      for (let i = 0; i < 8; i++) { o += r(110 + i * 24, 62, 18, 16, PRETO, 1, 1.2) + `<circle cx="${114 + i * 24}" cy="58" r="2" fill="${i === 3 ? '#444a44' : '#6fd16a'}" stroke="${INK}" stroke-width=".6"/><circle cx="${124 + i * 24}" cy="58" r="2" fill="${i % 3 ? '#f5c84b' : '#6fd16a'}" stroke="${INK}" stroke-width=".6"/>`; }
-      o += `<text x="34" y="68" class="b2">SWITCH</text><text x="34" y="84" class="mini">8 portas gigabit</text>` + c(90, 72, 3, '#6fd16a', 1);
-      o += t(20, 30, 'luz acesa: tem algo ligado', 'h') + seta(150, 34, 136, 54, 8) + t(300, 128, 'porta 4 vazia, luz apagada', 'h', 'end') + seta(250, 116, 184, 62, -14);
-      return svg(340, 140, o);
+      let o = '';
+      o += corpo(14, 46, 332, 48, '#2b303c', 4) + r(22, 52, 316, 36, '#1f232d', 2, 1);
+      o += `<text x="30" y="66" class="mini claro" font-weight="700">SWITCH</text><text x="30" y="79" class="mini claro">8P GIGABIT</text>`;
+      o += c(92, 64, 2.8, '#56d364', 0.8) + c(92, 76, 2.8, '#56d364', 0.8);
+      for (let i = 0; i < 8; i++) {
+        const px = 108 + i * 24;
+        o += r(px, 64, 19, 18, '#0c0e13', 1.5, 1.1);
+        o += r(px + 5, 78, 9, 4, '#242936', 0.5, 0.5);
+        for (let p0 = 0; p0 < 4; p0++) o += l(px + 4 + p0 * 3.5, 66, px + 4 + p0 * 3.5, 70, OURO, 1);
+        const ativa = i !== 3;
+        o += `<rect x="${px + 2}" y="57" width="5" height="3.5" rx="1" fill="${ativa ? '#56d364' : '#3a404e'}"/>`;
+        o += `<rect x="${px + 12}" y="57" width="5" height="3.5" rx="1" fill="${ativa && i % 2 === 0 ? '#f5c84b' : '#3a404e'}"/>`;
+      }
+      o += r(306, 62, 24, 20, '#3a4152', 2, 1.1) + r(310, 66, 16, 12, '#0c0e13', 1, 0.8);
+      o += `<text x="318" y="59" class="mini claro" text-anchor="middle">SFP</text>`;
+      o += t(20, 26, 'LED verde: link gigabit ativo', 'h') + seta(156, 30, 140, 54, 8);
+      o += t(312, 124, 'porta 4 vazia (LED apagado)', 'h', 'end') + seta(250, 112, 190, 64, -14);
+      return svg(360, 138, o);
     } },
   { id: 'roteador', secao: 'rede', nome: 'Roteador', aula: ['infra-roteador', 'Roteador'],
     texto: 'Liga a rede do escritório à internet. É ele que entrega um endereço IP para cada aparelho e, nos modelos de casa, também faz o Wi-Fi e tem algumas portas de switch.',
     falha: 'Trava depois de muitos dias ligado, perde a configuração depois de um reset e esquenta quando fica abafado. Reiniciar resolve muita coisa, mas não deveria ser rotina.',
     svg: () => {
-      let o = l(80, 60, 66, 12, INK, 5) + l(260, 60, 274, 12, INK, 5) + l(170, 60, 170, 8, INK, 5);
-      o += corpo(40, 56, 260, 60, '#f2efe8', 10) + [0, 1, 2, 3].map(i => c(80 + i * 22, 74, 3, '#6fd16a', 1)).join('');
-      o += r(80, 90, 24, 18, AZ, 1, 1.2) + `<text x="92" y="122" class="mini" text-anchor="middle">WAN</text>` + [0, 1, 2, 3].map(i => r(124 + i * 28, 90, 22, 18, PRETO, 1, 1.2)).join('') + `<text x="190" y="122" class="mini" text-anchor="middle">LAN 1 A 4</text>`;
-      o += t(320, 140, 'WAN: cabo que vem da operadora', 'h', 'end') + seta(220, 144, 98, 110, -16);
-      return svg(340, 160, o);
+      let o = '';
+      o += p('M68 62 L54 12', 'none', '#1c1f27', 6.5) + p('M124 58 L120 10', 'none', '#1c1f27', 6.5);
+      o += p('M226 58 L230 10', 'none', '#1c1f27', 6.5) + p('M282 62 L296 12', 'none', '#1c1f27', 6.5);
+      o += corpo(36, 54, 278, 66, '#232834', 8) + r(46, 62, 258, 50, '#181c24', 4, 1);
+      o += c(62, 86, 6, '#0b0d12', 1.2) + c(62, 86, 2, '#c9ccd3', 0.8) + `<text x="62" y="106" class="mini claro" text-anchor="middle">12V</text>`;
+      o += c(84, 86, 3.2, '#c8423a', 0.8) + `<text x="84" y="106" class="mini claro" text-anchor="middle">RST</text>`;
+      o += r(106, 72, 26, 22, '#2d74c4', 2, 1.3) + r(111, 76, 16, 14, '#0c0e13', 1, 0.8);
+      o += `<text x="119" y="106" class="mini" style="fill:#7ec0ff" text-anchor="middle" font-weight="700">WAN</text>`;
+      for (let i = 0; i < 4; i++) {
+        const lx = 152 + i * 36;
+        o += r(lx, 72, 26, 22, '#e3b33a', 2, 1.2) + r(lx + 5, 76, 16, 14, '#0c0e13', 1, 0.8);
+        o += `<text x="${lx + 13}" y="106" class="mini claro" text-anchor="middle">LAN${i + 1}</text>`;
+      }
+      o += t(324, 146, 'WAN azul: cabo que vem da operadora', 'h', 'end') + seta(210, 144, 122, 114, -14);
+      return svg(350, 160, o);
     } },
   { id: 'patchpanel', secao: 'rede', nome: 'Patch panel', aula: ['infra-patch', 'Patch panel e tomada'],
     texto: 'Um painel de tomadas de rede preso no rack, sem eletrônica nenhuma. Atrás chegam os cabos fixos que vêm das salas. Na frente, cada porta tem o mesmo número da tomada na parede.',

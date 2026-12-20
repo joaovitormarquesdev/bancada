@@ -323,6 +323,61 @@
   font: 500 14.5px var(--texto);
 }
 
+.nb-hero-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 16px 20px;
+}
+
+.nb-preview {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  max-width: 210px;
+}
+.nb-preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 112px;
+}
+
+.nb-hero-info {
+  display: grid;
+  gap: 10px;
+}
+
+.nb-eletrica-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font: 500 12px var(--mono);
+  color: #cdd3e4;
+}
+.nb-eletrica-pill strong {
+  color: #f6f1e6;
+}
+
+@media (max-width: 640px) {
+  .nb-hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .nb-preview {
+    max-width: none;
+  }
+}
+
 .nb-hero {
   display: flex;
   align-items: flex-end;

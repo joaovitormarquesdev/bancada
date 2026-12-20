@@ -1,0 +1,773 @@
+<!-- ============ AULAS: REDES ============ -->
+
+<article data-rota="infra-osi-tcp" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Modelo OSI: as 7 camadas da rede sem decoreba</h1>
+    <p class="lead">Em vez de decorar uma lista de nomes para prova, entenda o Modelo OSI pelo motivo pelo qual ele existe: dividir a rede em camadas para diagnosticar falhas de baixo para cima sem chutar no escuro.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que 7 camadas?"><div class="txt">
+      <h2>Separando responsabilidades na prática</h2>
+      <p>Muita gente trava quando vê o <strong>Modelo OSI</strong> pela primeira vez porque parece uma tabela de nomes para decorar na prova. Na vida real, ele existe por um motivo muito prático: <strong>separar responsabilidades</strong> para que você consiga criar sistemas e caçar defeitos sem sair chutando no escuro.</p>
+      <p>Pense no envio de uma encomenda pelos Correios. Você escreve o bilhete (o conteúdo), coloca num envelope fechado (proteção), preenche o nome do destinatário e o número do apartamento (entrega), escreve o endereço da rua e o CEP (rota), o caminhão percorre a estrada (transporte físico) e a caixa chega do outro lado. Se a encomenda atrasar porque a estrada está interditada, o problema não está no bilhete que você escreveu.</p>
+      <p>Na rede funciona igual. Quando um site, uma API ou um banco de dados para de responder, o Modelo OSI ajuda você a testar <strong>de baixo para cima</strong>: primeiro o cabo e o Wi-Fi (camadas 1 e 2), depois o IP e o ping (camada 3), e só por último a porta, o DNS e a aplicação (camadas 4 a 7).</p>
+
+      <figure data-il="modeloOsi7"></figure>
+    </div></section>
+
+    <section data-aba="As 7 camadas traduzidas"><div class="txt">
+      <h2>As 7 camadas traduzidas para o mundo real</h2>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Camada</th>
+            <th>O que faz na prática</th>
+            <th>Exemplo real</th>
+            <th>O que costuma falhar aqui</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>7 · Aplicação</strong></td><td>Onde o programa conversa com a rede</td><td>Navegador (HTTP/HTTPS), DNS, SSH, APIs REST</td><td>Site fora do ar, erro 500, DNS que não resolve o nome</td></tr>
+          <tr><td><strong>6 · Apresentação</strong></td><td>Traduz formato, codificação e criptografia</td><td>TLS/SSL (cadeado HTTPS), UTF-8, JSON, compactação</td><td>Certificado expirado, erro de SSL, texto com acento quebrado</td></tr>
+          <tr><td><strong>5 · Sessão</strong></td><td>Abre, mantém e encerra a conversa entre os dois lados</td><td>Sessão autenticada de login, chamadas RPC, sessões de banco</td><td>Sessão expirada (timeout), queda de conexão ociosa</td></tr>
+          <tr><td><strong>4 · Transporte</strong></td><td>Define se a entrega é garantida ou rápida e escolhe a porta</td><td>TCP, UDP e portas como <code>443</code>, <code>22</code>, <code>5432</code></td><td>Porta fechada no firewall, serviço parado sem escutar na porta</td></tr>
+          <tr><td><strong>3 · Rede</strong></td><td>Endereçamento lógico e escolha da rota entre redes</td><td>Endereço <a href="#infra-enderecos">IP</a>, roteador, ping (ICMP)</td><td>IP errado, <code>169.254.x.x</code>, gateway ausente ou rota quebrada</td></tr>
+          <tr><td><strong>2 · Enlace</strong></td><td>Entrega dentro da mesma rede local usando MAC</td><td>Endereço MAC, <a href="#infra-3">switch</a>, Wi-Fi (802.11), VLAN</td><td>Porta na VLAN errada, loop no switch, conflito na rede local</td></tr>
+          <tr><td><strong>1 · Física</strong></td><td>Sinal elétrico, luz ou ondas de rádio trafegando no meio</td><td>Cabo UTP, conector RJ45, fibra óptica, antena Wi-Fi</td><td>Cabo desconectado ou rompido, LED apagado, sinal Wi-Fi fraco</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Na prática usamos o Modelo OSI ou o modelo TCP/IP?</summary>
+        <p>A internet real roda sobre a pilha <strong>TCP/IP</strong> (que tem 4 camadas: Acesso à Rede, Internet, Transporte e Aplicação). Mesmo assim, todo mundo de TI continua usando os números do <strong>Modelo OSI</strong> para conversar porque ele detalha melhor as camadas de baixo: quando alguém fala "problema de camada 1" (cabo), "switch camada 2" (MAC/VLAN), "roteamento camada 3" (IP) ou "firewall camada 7" (aplicação), está usando o vocabulário do OSI.</p>
+      </details>
+      <details>
+        <summary>Qual a ordem certa para testar um problema usando o Modelo OSI?</summary>
+        <p>Sempre <strong>de baixo para cima</strong>: primeiro verifique se o cabo está ligado e com LED aceso (camada 1 e 2), depois veja se a máquina pegou IP válido e pinga o gateway (camada 3), e só depois teste porta (camada 4) e site/DNS (camada 7).</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="infra-osi-tcp"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-tcp-udp" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>TCP vs UDP e as portas mais usadas na rede</h1>
+    <p class="lead">Na camada de Transporte, todo tráfego escolhe entre entrega garantida (TCP) ou velocidade máxima (UDP), e chega no serviço certo pelo número da porta (22, 53, 80, 443, 5432).</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="TCP vs UDP na prática"><div class="txt">
+      <h2>Carta registrada vs rádio ao vivo</h2>
+      <p>Na camada 4 (Transporte), quase todo o tráfego da internet escolhe entre dois protocolos: <strong>TCP</strong> ou <strong>UDP</strong>. Nenhum é "melhor" que o outro; cada um resolve um problema diferente.</p>
+      <dl class="variacoes">
+        <dt>TCP (Transmission Control Protocol)</dt>
+        <dd>Funciona como uma <strong>carta registrada com aviso de recebimento</strong>. Antes de enviar qualquer dado, cliente e servidor fazem o aperto de mão em três tempos (<em>3-way handshake</em>: <code>SYN</code>, <code>SYN-ACK</code>, <code>ACK</code>) para combinar a conversa. Depois, cada pacote enviado precisa ser confirmado: se um pedaço sumir no caminho, o TCP percebe e reenvia na ordem exata. Nada chega faltando nem fora de lugar.</dd>
+        <dt>UDP (User Datagram Protocol)</dt>
+        <dd>Funciona como uma <strong>transmissão de rádio ao vivo</strong>. Quem envia simplesmente dispara os pacotes direto para o destino, sem abrir conexão e sem esperar confirmação. Se um pacote se perder no caminho, o UDP não volta atrás para buscar, porque em tempo real um dado atrasado já perdeu a utilidade. O ganho é <strong>latência mínima</strong> e quase zero peso extra na rede.</dd>
+      </dl>
+
+      <figure data-il="tcpVsUdp"></figure>
+
+      <h2>Quando os sistemas escolhem TCP ou UDP?</h2>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>TCP</th>
+            <th>UDP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Abre conexão antes?</td><td>Sim (handshake SYN, SYN-ACK, ACK)</td><td>Não, dispara os pacotes direto</td></tr>
+          <tr><td>Garante entrega e ordem?</td><td>Sim, reenvia pacotes perdidos e reorganiza</td><td>Não, se perdeu um pacote segue em frente</td></tr>
+          <tr><td>Velocidade e latência</td><td>Um pouco mais lento por causa das confirmações</td><td>Mais rápido e leve, ideal para tempo real</td></tr>
+          <tr><td>Onde é usado</td><td>Sites HTTP/HTTPS, APIs, SSH, e-mail, bancos de dados, transferência de arquivos</td><td>Chamadas de vídeo e voz (VoIP), jogos online, streaming ao vivo, consultas DNS</td></tr>
+        </tbody>
+      </table>
+      <p>Repare como a escolha faz todo sentido: ninguém quer baixar um arquivo ou receber um JSON pela metade, então sites, APIs e bancos usam <strong>TCP</strong>. Já numa chamada de vídeo ou num jogo online, travar a tela inteira esperando um pacote de meio segundo atrás só piora tudo, então faz muito mais sentido usar <strong>UDP</strong> e seguir para o quadro atual.</p>
+    </div></section>
+
+    <section data-aba="Portas essenciais da TI"><div class="txt">
+      <h2>O IP acha o prédio; a porta acha o apartamento</h2>
+      <p>Um mesmo servidor pode rodar site, banco de dados, acesso remoto e compartilhamento de arquivos ao mesmo tempo, tudo atrás de um único endereço IP. O que separa cada serviço lá dentro é o número da <strong>porta</strong> (que vai de <code>1</code> até <code>65535</code>).</p>
+      <p>Quando você acessa <code>https://site.com</code>, o navegador usa a porta <code>443</code> sem nem precisar digitar. Já quando sobe uma aplicação local ou conecta num banco de dados, você costuma escrever o endereço completo com dois-pontos, como <code>192.168.0.10:5432</code>. Reconhecer de cabeça essas portas economiza tempo em qualquer área de TI:</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Porta</th>
+            <th>Protocolo</th>
+            <th>Serviço</th>
+            <th>Onde aparece no dia a dia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>22</code></td><td>TCP</td><td>SSH</td><td>Terminal remoto criptografado em servidores Linux, containers, switches e Git via SSH</td></tr>
+          <tr><td><code>53</code></td><td>UDP / TCP</td><td>DNS</td><td>Tradução de nomes como <code>google.com</code> em IP (UDP nas consultas comuns, TCP em respostas grandes)</td></tr>
+          <tr><td><code>80</code></td><td>TCP</td><td>HTTP</td><td>Sites e APIs sem criptografia (na web moderna normalmente redireciona para a 443)</td></tr>
+          <tr><td><code>443</code></td><td>TCP (e UDP no HTTP/3)</td><td>HTTPS</td><td>Navegação web e chamadas de API criptografadas com TLS (o cadeado do navegador)</td></tr>
+          <tr><td><code>445</code></td><td>TCP</td><td>SMB</td><td>Pastas compartilhadas e impressoras na rede Windows (mantenha sempre restrita à rede interna)</td></tr>
+          <tr><td><code>3389</code></td><td>TCP</td><td>RDP</td><td>Área de Trabalho Remota do Windows (nunca exponha direto para a internet; use via VPN)</td></tr>
+          <tr><td><code>5432</code> / <code>3306</code></td><td>TCP</td><td>PostgreSQL / MySQL</td><td>Conexão de aplicações e ferramentas de administração com bancos de dados relacionais</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Por que o DNS usa UDP na maioria das vezes?</summary>
+        <p>Porque uma consulta DNS normal é minúscula: cabe inteira num único pacote de ida e um pacote de volta ("Qual o IP de exemplo.com?" -&gt; "93.184.216.34"). Fazer um handshake TCP completo para cada consulta deixaria a abertura de sites bem mais lenta. O DNS só troca para TCP quando a resposta é grande demais ou em sincronizações entre servidores DNS.</p>
+      </details>
+      <details>
+        <summary>Como testar se uma porta TCP está aberta em um servidor?</summary>
+        <p>No Windows (PowerShell), o comando mais prático é <code>Test-NetConnection servidor -Port 443</code> (ou o atalho <code>tnc 192.168.0.10 -Port 5432</code>), que devolve <code>TcpTestSucceeded : True</code> se a porta respondeu ao handshake. No Linux ou macOS, você pode usar <code>nc -zv servidor 443</code> (netcat). Se o ping responde mas o teste de porta falha, o problema está na camada 4: serviço parado ou <a href="#infra-firewall">firewall</a> bloqueando a porta.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="infra-tcp-udp"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-enderecos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Endereço IP</h1>
+    <p class="lead">Todo aparelho na rede tem um número, como uma casa tem número na rua. Entender esse número, a máscara que vem junto com ele e o que significa um 169.254 já resolve boa parte dos "estou sem internet".</p>
+    <h2>O que é um endereço IPv4</h2>
+    <figure data-il="ipPartes"></figure>
+    <p>Todo aparelho conectado na rede precisa de um endereço para receber e enviar dados, assim como uma casa precisa de número na rua. No padrão mais usado dentro de casas e empresas, o <strong>IPv4</strong>, esse endereço é formado por quatro números de 0 a 255 separados por ponto, como <code>192.168.0.27</code>.</p>
+    <p>Mas um IP nunca anda sozinho. Ele vem sempre acompanhado da <strong>máscara de sub-rede</strong>, como <code>255.255.255.0</code> (que também aparece escrita no formato curto <code>/24</code>). A máscara serve para dividir o endereço em duas metades: onde tem <code>255</code> é o nome da rua (a rede); onde tem <code>0</code> é o número da casa (o aparelho).</p>
+    <p>No exemplo <code>192.168.0.27</code> com máscara <code>255.255.255.0</code> (<code>/24</code>), todos os aparelhos da mesma rede começam com <code>192.168.0.</code> e só muda o último número.</p>
+
+    <h2>A metáfora do curral</h2>
+    <figure data-il="curralIp"></figure>
+    <p>Para visualizar o que é uma <strong>faixa de IP (range)</strong> sem sofrer com conta binária, imagine a sua rede como um curral numa fazenda. Os computadores, celulares, impressoras e câmeras são as vacas que você coloca lá dentro, e a máscara de sub-rede é o tamanho da cerca.</p>
+    <p>Num curral padrão <code>/24</code> (como <code>192.168.0.0/24</code>), existem 256 números no total, do <code>.0</code> ao <code>.255</code>, mas apenas <strong>254 endereços úteis</strong> para aparelhos (do <code>.1</code> ao <code>.254</code>). Dois números ficam sempre reservados:</p>
+    <dl class="variacoes">
+    <dt><code>192.168.0.0</code> (endereço de rede)</dt><dd>É a placa com o nome do curral. Nenhum computador recebe esse número.</dd>
+    <dt><code>192.168.0.255</code> (broadcast)</dt><dd>É o grito na porteira para todo mundo dentro do curral ouvir ao mesmo tempo. Serve para avisos gerais da rede, então nenhum aparelho pode ficar com ele.</dd>
+    </dl>
+    <p>Enquanto a empresa tem 40 computadores e 30 celulares, sobra espaço no curral. O problema aparece quando a empresa cresce e passa de 254 aparelhos conectados ao mesmo tempo: a cerca tem limite, e não adianta tentar empurrar mais gente para dentro. Quando o curral lota, quem trabalha com TI tem duas saídas:</p>
+    <ul>
+    <li><strong>Abrir um curral maior:</strong> mudar a máscara para <code>/23</code> (<code>255.255.254.0</code>, que comporta 510 aparelhos) ou <code>/22</code> (<code>255.255.252.0</code>, até 1.022 aparelhos).</li>
+    <li><strong>Criar currais separados:</strong> dividir os setores em sub-redes diferentes usando <a href="#infra-vlan">VLANs</a> (por exemplo, <code>192.168.10.0/24</code> para o ADM, <code>192.168.20.0/24</code> para a Operação e <code>192.168.30.0/24</code> para Visitantes). Além de dar folga nos endereços, essa opção deixa a rede mais organizada e segura.</li>
+    </ul>
+
+    <div data-calc-subrede></div>
+
+    <h2>As três faixas de IP privado</h2>
+    <p>Os endereços que usamos dentro de casa e do escritório são <strong>IPs privados</strong>: eles valem só da porta para dentro e podem ser repetidos em milhões de empresas pelo mundo sem conflito. Já o <strong>IP público</strong> é o endereço único entregue pela operadora para sair na internet. A padronização da internet reservou três grandes blocos privados:</p>
+    <table class="tabela">
+    <thead>
+    <tr>
+    <th>Faixa privada</th>
+    <th>Intervalo de endereços</th>
+    <th>Onde costuma aparecer</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr><td><code>192.168.0.0/16</code></td><td><code>192.168.0.0</code> até <code>192.168.255.255</code></td><td>Casas, escritórios pequenos e roteadores domésticos</td></tr>
+    <tr><td><code>10.0.0.0/8</code></td><td><code>10.0.0.0</code> até <code>10.255.255.255</code></td><td>Empresas médias e grandes, redes com muitas VLANs e filiais</td></tr>
+    <tr><td><code>172.16.0.0/12</code></td><td><code>172.16.0.0</code> até <code>172.31.255.255</code></td><td>Redes corporativas, VPNs e ambientes de virtualização (como Docker)</td></tr>
+    </tbody>
+    </table>
+
+    <h2>O misterioso IP 169.254.x.x (APIPA)</h2>
+    <figure data-cmd="ipconfigApipa"></figure>
+    <p>Se um computador estiver sem internet e você abrir o prompt, rodar <code>ipconfig</code> e encontrar um endereço começando com <code>169.254.</code> (como <code>169.254.83.14</code>), acendeu uma pista enorme. Esse endereço se chama <strong>APIPA</strong> (Automatic Private IP Addressing).</p>
+    <p>Ele significa que o computador gritou na rede pedindo um IP automático, ninguém respondeu, e o próprio Windows inventou um endereço provisório só para não ficar zerado. Quando vir <code>169.254.x.x</code>, nem perca tempo testando navegador: o problema está antes, quase sempre num cabo mal encaixado, numa porta de switch na VLAN errada, no serviço de DHCP parado ou num curral de IPs que lotou.</p>
+    <aside class="vida-real"><strong>Na prática</strong>
+    <p>Sabe quando o notebook conecta no Wi-Fi, mas aparece "Sem internet"? Quase sempre o problema está num destes números: o IP, o gateway ou o DNS.</p>
+    <ul class="ferramentas">
+    <li><b>Configurações do Windows</b>: em Rede e Internet, abra as propriedades da conexão: o IP e o DNS aparecem ali, sem digitar comando.</li>
+    <li><b>ipconfig</b>: no Prompt de Comando, mostra os mesmos números de uma vez.</li>
+    <li><b>Painel do roteador</b>: a lista de aparelhos conectados mostra quem está usando cada IP.</li>
+    </ul>
+    </aside>
+    <h2>Perguntas rápidas</h2>
+    <details>
+    <summary>Se o IP da minha casa é 192.168.0.10 e o do meu amigo também é 192.168.0.10, por que não dá conflito?</summary>
+    <p>Porque <code>192.168.0.10</code> é um IP privado que só existe dentro de cada rede local. Quando os pacotes saem para a internet, o roteador de cada casa troca esse endereço pelo IP público da operadora (NAT). Os dois endereços nunca se encontram diretamente.</p>
+    </details>
+    <details>
+    <summary>Quando a empresa passa de 254 aparelhos, qual é a melhor solução: abrir a máscara ou criar VLANs?</summary>
+    <p>Depende do cenário. Se for uma rede simples de Wi-Fi de visitantes num auditório, abrir a máscara para <code>/23</code> (510 endereços) ou <code>/22</code> (1.022 endereços) é rápido e direto. Para separar setores da empresa (Financeiro, Operação, Câmeras, Visitantes), criar sub-redes em <a href="#infra-vlan">VLANs</a> separadas é muito melhor porque organiza o tráfego e impede que um setor enxergue o outro.</p>
+    </details>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-ip"></div>
+  <div class="txt">
+    <div data-quiz="infra-enderecos"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="infra-dhcp" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>DHCP e gateway</h1>
+    <p class="lead">Quem entrega o endereço para cada aparelho, e por qual porta ele sai da rede. Os dois andam juntos: o DHCP é quem avisa ao computador qual é o gateway.</p>
+    <h2>O porteiro com bloquinho numerado</h2>
+    <p>Imagine o trabalho que seria configurar na mão o IP, a máscara, o gateway e o DNS de cada notebook e celular que entra no escritório. Quem faz isso sozinho em segundos é o <strong>DHCP</strong> (Dynamic Host Configuration Protocol).</p>
+    <p>Pense no DHCP como o porteiro de um estacionamento com um bloquinho de fichas numeradas. Quando seu notebook liga na tomada de rede ou entra no Wi-Fi, ele chega na portaria e pergunta: "Tem uma vaga livre?". O DHCP olha o bloquinho, entrega um IP disponível (por exemplo, <code>192.168.0.105</code>) junto com a máscara, o gateway e o DNS, e anota para quem entregou.</p>
+    <p>Essas fichas são <strong>emprestadas</strong>, não definitivas. Cada empréstimo tem um prazo chamado <strong>tempo de concessão (lease)</strong>, que costuma ser de algumas horas ou dias. Enquanto o notebook continua na rede, ele renova o empréstimo automaticamente. Se o aparelho vai embora e o prazo vence, o porteiro devolve aquele número para o bloquinho para entregá-lo a outro aparelho.</p>
+
+    <figure data-il="dhcpDora"></figure>
+
+    <h2>Quando NÃO deixar no IP automático</h2>
+    <p>Para notebooks e celulares de usuários, o IP mudar de vez em quando não faz diferença nenhuma. Já para equipamentos que todo mundo precisa encontrar no mesmo endereço todos os dias, mudar de IP é receita para problema:</p>
+    <ul>
+    <li><strong>Impressoras de rede:</strong> o Windows dos computadores aponta para o IP da impressora. Se faltar luz, o roteador reiniciar e a impressora pegar outro IP no DHCP, ninguém mais consegue imprimir.</li>
+    <li><strong>Servidores, NAS e sistemas internos:</strong> pastas compartilhadas e sistemas da empresa dependem de um endereço previsível.</li>
+    <li><strong>Câmeras, relógios de ponto e access points:</strong> precisam de IP fixo para monitoramento e manutenção rápida.</li>
+    </ul>
+    <p>Existem dois jeitos certos de garantir que esses equipamentos nunca mudem de endereço:</p>
+    <figure data-il="faixaDhcp"></figure>
+    <dl class="variacoes">
+    <dt>Reserva de DHCP pelo endereço MAC</dt><dd>O aparelho continua configurado em automático, mas você avisa o porteiro (o servidor DHCP): "Sempre que chegar a placa com o MAC tal, entregue exatamente o IP <code>192.168.0.50</code>". É prático porque toda a organização fica centralizada num lugar só.</dd>
+    <dt>IP fixo (estático) fora da faixa automática</dt><dd>Você define a faixa automática do DHCP para entregar, por exemplo, só de <code>.100</code> até <code>.220</code>. Assim, os endereços de <code>.2</code> até <code>.99</code> ficam livres para você configurar manualmente em servidores, impressoras e switches sem risco de o porteiro entregar o mesmo número para outra pessoa.</dd>
+    </dl>
+
+    <div class="seguranca"><strong>Cuidado com conflito de IP</strong>Nunca coloque um IP fixo manualmente dentro da faixa que o DHCP distribui. Se você fixar <code>192.168.0.115</code> numa impressora e o DHCP estiver configurado para entregar de <code>.100</code> a <code>.200</code>, cedo ou tarde ele vai entregar o mesmo <code>.115</code> para um celular, e os dois aparelhos vão brigar pela rede até cair.</div>
+    <h2>A porteira de saída do curral</h2>
+    <figure data-il="gatewaySaida"></figure>
+    <p>Voltando à metáfora do curral: se o seu computador é o <code>192.168.0.27</code> e quer mandar um arquivo para a impressora <code>192.168.0.50</code>, os dois estão dentro do mesmo curral (<code>192.168.0.0/24</code>). Eles conversam direto pelo <a href="#infra-3">switch</a>, sem precisar pedir licença para ninguém.</p>
+    <p>Agora, e se você quiser abrir um site na internet ou acessar um servidor que está em outra sub-rede, como <code>10.0.20.10</code>? O computador compara o destino com a sua máscara de sub-rede e percebe na hora: "Esse endereço não mora no meu curral". Como ele não sabe o caminho lá fora, ele manda o pacote para o <strong>Gateway padrão</strong>.</p>
+    <p>O gateway é literalmente a <strong>porteira de saída</strong> da sua rede. Em casa ou em escritórios pequenos, esse papel fica com o <a href="#infra-roteador">roteador</a>. Em empresas organizadas, quem segura a porteira é o <a href="#infra-firewall">firewall</a>. Por convenção, ele quase sempre ocupa o primeiro ou o último número útil da faixa, como <code>192.168.0.1</code> ou <code>192.168.0.254</code>.</p>
+
+    <h2>O sintoma clássico de gateway errado</h2>
+    <p>Quando você pega um computador que consegue imprimir na impressora da sala e abrir pastas do servidor local, mas não abre nenhum site e não responde ao <code>ping 8.8.8.8</code>, olhe direto para o campo <strong>Gateway Padrão</strong> no <code>ipconfig</code>.</p>
+    <p>Se o gateway estiver em branco ou digitado errado (muito comum quando alguém coloca IP fixo na mão e esquece de preencher o gateway), o computador continua enxergando todo mundo que está dentro do mesmo curral, mas fica preso lá dentro sem saber onde fica a porteira para sair.</p>
+    <h2>Perguntas rápidas</h2>
+    <details>
+    <summary>O computador pegou IP 169.254.12.40. Colocar um IP fixo na mão resolve o problema?</summary>
+    <p>Às vezes parece que resolve temporariamente, mas na maioria das vezes só esconde o defeito real. O <code>169.254.x.x</code> indica que o PC não conseguiu alcançar o servidor DHCP. Antes de sair fixando IP, vale checar o cabo, a luz da porta no switch, se o pool do DHCP lotou ou se o serviço de DHCP travou.</p>
+    </details>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-dhcp"></div>
+  <div class="txt">
+    <div data-quiz="infra-dhcp"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="infra-dns" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>DNS</h1>
+    <p class="lead">Os computadores se encontram por números, mas as pessoas digitam nomes. O DNS é a agenda que traduz um no outro, e quando ele falha a internet parece caída mesmo estando funcionando.</p>
+    <h2>A agenda de contatos do celular</h2>
+    <figure data-il="dnsAgenda"></figure>
+    <p>Você provavelmente não decora o número de telefone de quase ninguém: você abre a agenda, toca no nome da pessoa e o celular disca o número sozinho. Na internet funciona exatamente igual. Computadores só se encontram por números IP, mas seres humanos preferem digitar nomes fáceis como <code>google.com</code> ou <code>sistema.empresa.local</code>.</p>
+    <p>O <strong>DNS</strong> (Domain Name System) é essa agenda gigante. Quando você digita um endereço no navegador, seu computador pergunta para o servidor DNS configurado na placa de rede: "Qual é o IP de <code>google.com</code>?". O DNS responde com o número (por exemplo, <code>142.250.219.46</code>) e só então o navegador abre a conexão.</p>
+
+    <h2>DNS interno e DNS externo</h2>
+    <p>No dia a dia de TI, você vai lidar com dois tipos de DNS trabalhando juntos:</p>
+    <dl class="variacoes">
+    <dt>DNS externo (público ou da operadora)</dt><dd>Resolve nomes da internet. Toda operadora oferece o seu, mas é muito comum usar servidores públicos rápidos e confiáveis, como o do Google (<code>8.8.8.8</code> e <code>8.8.4.4</code>), o da Cloudflare (<code>1.1.1.1</code>) ou o Quad9 (<code>9.9.9.9</code>).</dd>
+    <dt>DNS interno (da empresa)</dt><dd>Em empresas com servidor Windows (Active Directory) ou servidor Linux local, os computadores apontam primeiro para o IP do servidor interno (como <code>192.168.0.10</code>). Ele sabe traduzir nomes que só existem lá dentro, como <code>financeiro.empresa.local</code>, e quando alguém pede um site da internet ele repassa a pergunta para um DNS externo.</dd>
+    </dl>
+
+    <h2>Como saber se só o DNS falhou</h2>
+    <p>Esse é um dos testes mais satisfatórios para quem está aprendendo rede. O usuário reclama que "a internet caiu", mas quando você testa no prompt acontece o seguinte:</p>
+    <ul>
+    <li><code>ping 8.8.8.8</code> <strong>responde normal:</strong> significa que cabo, IP, gateway e operadora estão funcionando perfeitamente.</li>
+    <li><code>ping google.com</code> <strong>falha</strong> (diz que não conseguiu encontrar o host): a internet está viva, só a agenda de contatos (DNS) parou de responder.</li>
+    </ul>
+    <figure data-cmd="pingNome"></figure>
+    <figure data-cmd="nslookup"></figure>
+    <p>Para confirmar, rode <code>nslookup google.com</code> para ver qual servidor DNS está sendo consultado e se ele devolve um IP. Se o cache do Windows estiver preso com uma resposta antiga, <code>ipconfig /flushdns</code> limpa a agenda local na hora. Você pode praticar essa sequência completa na aula de <a href="#infra-4">testes de rede no prompt</a> e na aula de <a href="#cmd-1">comandos do Windows</a>.</p>
+    <h2>Perguntas rápidas</h2>
+    <details>
+    <summary>Por que o ping para 8.8.8.8 funciona, mas nenhum site abre no navegador?</summary>
+    <p>Isso aponta direto para falha de DNS. A conexão até a internet está funcionando (o IP responde), mas o computador não está conseguindo traduzir nomes como <code>google.com</code> em endereços IP. Teste com <code>nslookup</code>, confira os endereços de DNS na placa de rede e limpe o cache com <code>ipconfig /flushdns</code>.</p>
+    </details>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-dns"></div>
+  <div class="txt">
+    <div data-quiz="infra-dns"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="infra-3" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Switch</h1>
+    <p class="lead">É a caixa cheia de portas que fica no rack. Todo cabo que vem das mesas termina, direta ou indiretamente, numa porta de switch. Quando um computador sozinho fica sem rede, o problema pode estar na porta dele. Quando todos ficam, quase sempre o switch está no caminho.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <h2>O que ele faz</h2>
+      <p>Cada aparelho de rede tem um endereço físico gravado na placa, o MAC. O switch anota numa tabela em qual porta viu cada MAC. Quando chega um pacote para um aparelho, ele consulta a tabela e entrega só naquela porta. Os outros computadores nem ficam sabendo.</p>
+      <figure data-il="hubSwitch"></figure>
+      <p>O hub, que veio antes, não tinha essa tabela e repetia tudo para todas as portas. Com dez computadores, cada um recebia o tráfego dos outros nove e a rede ficava lenta.</p>
+      <h2>As luzes</h2>
+      <figure data-il="switch"></figure>
+      <p>Luz acesa fixa: tem um aparelho ligado do outro lado do cabo. Piscando: está passando dados. Apagada com o cabo encaixado: o cabo, a tomada ou a placa de rede do outro lado está com defeito. Muitos switches usam a cor para a velocidade, verde para 1 Gb/s e laranja para 100 Mb/s, mas cada fabricante tem seu código. Confira na frente do aparelho.</p>
+      <h2>O loop</h2>
+      <figure data-il="loop"></figure>
+      <p>Um cabo ligando duas portas do mesmo switch, ou dois switches ligados por dois caminhos, faz os pacotes darem voltas sem parar. A rede inteira fica lenta ou cai, e todas as luzes piscam juntas. Desconfie de loop quando alguém acabou de "arrumar os cabos" e tudo parou.</p>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <h2>Os tipos que você vai encontrar</h2>
+      <table class="tabela">
+        <thead><tr><th></th><th>Não gerenciável</th><th>Gerenciável</th><th>Com PoE</th></tr></thead>
+        <tbody>
+          <tr><td>Configuração</td><td>Nenhuma: liga e funciona</td><td>Página web ou linha de comando</td><td>Pode ser dos dois tipos</td></tr>
+          <tr><td>VLAN</td><td>Não</td><td>Sim</td><td>Se for gerenciável</td></tr>
+          <tr><td>Bloqueia loop</td><td>Alguns modelos novos</td><td>Sim, com STP</td><td>Se for gerenciável</td></tr>
+          <tr><td>Onde aparece</td><td>Casa, sala pequena</td><td>Empresa</td><td>Câmeras, APs, telefones IP</td></tr>
+        </tbody>
+      </table>
+      <p>Na caixa, o gerenciável às vezes aparece como "smart" ou "L2". O "L3" também faz roteamento entre VLANs, coisa que normalmente fica com o roteador.</p>
+      <h2>Velocidade e portas</h2>
+      <dl class="variacoes">
+        <dt>100 Mb/s</dt><dd>Fast Ethernet. Só serve para impressora e telefone. Para computador, já está ultrapassado.</dd>
+        <dt>1 Gb/s</dt><dd>Gigabit. O padrão de hoje em qualquer escritório.</dd>
+        <dt>2,5 e 10 Gb/s</dt><dd>Aparecem nas portas de ligação entre switches, no servidor e nos access points mais novos.</dd>
+        <dt>SFP</dt><dd>Porta sem conector fixo, onde encaixa um módulo de fibra ou de cabo. É como os switches de andares diferentes se ligam por fibra. Conectores, tipos de fibra e cuidados estão na aula <a href="#infra-fibra">Fibra óptica e módulos SFP</a>.</dd>
+        <dt>Uplink</dt><dd>A porta que liga o switch ao roteador ou a outro switch. Em muitos modelos é qualquer porta. Em outros vem marcada.</dd>
+      </dl>
+      <h2>Hub, switch e roteador</h2>
+      <p>O hub repete tudo e não se fabrica mais. O switch entrega cada pacote na porta certa dentro da mesma rede. O roteador liga redes diferentes, como a do escritório e a internet. A <a href="#infra-roteador">aula do roteador</a> mostra a parte dele.</p>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details><summary>Posso ligar um switch em outro?</summary><p>Pode, é assim que a rede cresce. Use um cabo só entre os dois. Dois cabos entre os mesmos switches formam um loop, a não ser que eles sejam gerenciáveis e estejam configurados para isso.</p></details>
+      <details><summary>Um switch de 1 Gb/s deixa a internet mais rápida?</summary><p>Não. A internet continua limitada pelo plano da operadora. O que fica mais rápido é a cópia de arquivos entre computadores e o acesso ao servidor da própria empresa.</p></details>
+      <details><summary>Qualquer porta serve para ligar no roteador?</summary><p>Na maioria dos switches, sim. As placas de hoje detectam sozinhas o tipo de cabo. Só confira se não há uma porta marcada como uplink ou de console.</p></details>
+      <details><summary>O switch precisa de IP?</summary><p>O não gerenciável não tem IP nenhum. O gerenciável tem um IP só para a página de configuração, que não interfere no funcionamento das portas.</p></details>
+      <details><summary>A luz da porta está laranja. É defeito?</summary><p>Em muitos modelos, laranja quer dizer que a porta negociou 100 Mb/s em vez de 1 Gb/s. As causas mais comuns são cabo mal crimpado com um par sem contato, cabo muito longo ou placa de rede antiga.</p></details>
+      <details><summary>Posso ligar um switch PoE em qualquer computador?</summary><p>Pode. O PoE de verdade só manda energia quando reconhece um aparelho que pede. O perigo está nos injetores "PoE passivo" baratos, que mandam tensão sempre e podem queimar uma placa de rede.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>Núcleo e acesso</h2>
+      <p>Numa empresa com mais de um andar, um switch maior fica na sala técnica, o núcleo (core), e liga os switches de cada andar, os de acesso, geralmente por fibra. Os computadores ficam nos de acesso. Assim um problema num andar não derruba os outros.</p>
+      <h2>O que se configura</h2>
+      <ul>
+        <li>VLANs, para separar setores e visitantes. Veja a <a href="#infra-vlan">aula de VLAN</a>, com a tela de configuração simulada.</li>
+        <li>Proteção contra loop (STP), que desliga uma porta quando detecta o laço.</li>
+        <li>Orçamento de PoE: a soma do que câmeras e APs puxam não pode passar do total que a fonte do switch entrega.</li>
+        <li>Descrição de cada porta com o número do ponto, para quem vier depois.</li>
+      </ul>
+      <p>Antes de mexer num switch gerenciável de produção, salve a configuração atual num arquivo. Uma VLAN errada numa porta de ligação derruba um andar inteiro.</p>
+    </div></section>
+  </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Todo escritório tem uma caixinha cheia de luzes perto do roteador ou no rack: é o switch. Quando várias pessoas ficam sem rede ao mesmo tempo, ele é o primeiro suspeito.</p>
+      <ul class="ferramentas">
+        <li><b>As luzes do próprio switch</b>: acesa é cabo ligado, piscando é dado passando, apagada é cabo ou porta com problema.</li>
+        <li><b>Testador de cabo</b>: mostra em segundos se o defeito é o cabo ou a porta.</li>
+        <li><b>TP-Link, Intelbras e D-Link</b>: as marcas que você mais vai ver em escritórios no Brasil.</li>
+      </ul>
+    </aside>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-switch"></div>
+  <div class="txt">
+    <div data-quiz="infra-3"></div>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-roteador" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Roteador</h1>
+    <p class="lead">Muita gente chama de roteador a caixinha da operadora, o Wi-Fi e até o switch. Ele faz uma coisa específica: liga a rede do escritório a outra rede, quase sempre a internet, e organiza os endereços de quem está do lado de dentro.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <h2>A rede pequena completa</h2>
+      <figure data-il="redeCasa"></figure>
+      <p>A operadora entrega a internet por fibra até a ONU, ou por cabo até um modem. O roteador liga a porta WAN nesse aparelho e cria a rede interna nas portas LAN. Como ele tem poucas portas, um switch multiplica as portas para os computadores, e um access point leva a rede para o Wi-Fi.</p>
+      <h2>O que ele faz o tempo todo</h2>
+      <dl class="variacoes">
+        <dt>DHCP</dt><dd>Entrega um endereço IP para cada aparelho que se conecta. Computador que não recebe endereço fica com um que começa com 169.254.</dd>
+        <dt>Gateway</dt><dd>É a porta de saída da rede. Todo computador tem o IP do roteador anotado como gateway padrão.</dd>
+        <dt>NAT</dt><dd>A operadora dá um endereço só. O roteador faz todos os aparelhos de dentro saírem para a internet por esse único endereço e devolve cada resposta para quem pediu.</dd>
+        <dt>DNS</dt><dd>Repassa as consultas de nome, como "google.com", para o servidor DNS da operadora ou outro configurado.</dd>
+      </dl>
+      <figure data-il="roteador"></figure>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <dl class="variacoes">
+        <dt>Roteador com Wi-Fi</dt><dd>O de casa e de escritório pequeno: roteador, switch de quatro portas e access point na mesma caixa.</dd>
+        <dt>ONU com roteador</dt><dd>Muitas operadoras entregam a ONU já roteando. Quando a empresa usa um roteador próprio, a ONU costuma ir para o modo bridge, para não ficar com dois roteadores em sequência.</dd>
+        <dt>Roteador corporativo ou firewall</dt><dd>Sem Wi-Fi, com várias WANs, regras de bloqueio, VPN para quem trabalha de fora e relatórios. Fica no rack.</dd>
+        <dt>Mesh</dt><dd>Vários aparelhos que formam um Wi-Fi só pela casa. Um deles é o roteador e os outros funcionam como access points.</dd>
+      </dl>
+      <p>Roteador liga redes diferentes. Switch distribui dentro da mesma rede. Access point leva a rede para o Wi-Fi. Numa caixa de casa, os três estão juntos, e por isso a confusão.</p>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details><summary>Qual é o IP do roteador?</summary><p>É o gateway padrão que aparece no <code>ipconfig</code>. Os mais comuns são 192.168.0.1 e 192.168.1.1. Digite esse número no navegador para abrir a página de configuração.</p></details>
+      <details><summary>Posso apertar o reset?</summary><p>Só se tiver os dados de acesso da operadora e a senha do Wi-Fi anotados. O reset apaga tudo, inclusive o usuário que a operadora configurou para a internet funcionar.</p></details>
+      <details><summary>Ligar dois roteadores um atrás do outro tem problema?</summary><p>Funciona, mas cria duas camadas de NAT. Câmeras, VPN e jogos online costumam dar problema. Prefira deixar um deles em modo bridge ou como access point.</p></details>
+      <details><summary>A internet cai todo dia e volta quando reinicio o roteador.</summary><p>Pode ser aquecimento, firmware antigo ou aparelho no fim da vida. Veja se ele está abafado, atualize o firmware e, se continuar, troque. Reiniciar todo dia não é solução.</p></details>
+      <details><summary>Por que a impressora muda de IP?</summary><p>Porque o DHCP entrega endereços emprestados. Crie uma reserva no roteador, amarrando o MAC da impressora a um IP fixo, e os computadores param de perder a impressora.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>O roteador vira firewall</h2>
+      <p>Em empresa, o roteador de casa dá lugar a um firewall no rack. Ele recebe dois links de operadoras diferentes e troca sozinho quando um cai. Também libera ou bloqueia sites e serviços e cria a VPN para quem trabalha de fora.</p>
+      <h2>Um gateway por VLAN</h2>
+      <p>Cada VLAN é uma rede separada, com sua faixa de IPs. O firewall tem um endereço em cada uma e decide quem pode falar com quem. O financeiro chega no servidor de arquivos, e a rede de visitantes só chega na internet. A <a href="#infra-vlan">aula de VLAN</a> mostra isso funcionando.</p>
+      <h2>Documentação</h2>
+      <p>Anote a faixa de IPs de cada rede, as reservas de DHCP (impressoras, câmeras, relógio de ponto) e o contato do suporte de cada operadora, com o número do contrato.</p>
+    </div></section>
+  </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quando a internet do escritório cai, olhe as luzes do aparelho da operadora antes de reiniciar tudo. Luz LOS vermelha quer dizer que o sinal da fibra não está chegando: aí é com a operadora.</p>
+      <ul class="ferramentas">
+        <li><b>Speedtest</b>: o teste de velocidade mais usado. Teste com cabo para não confundir internet lenta com Wi-Fi fraco.</li>
+        <li><b>Downdetector</b>: mostra se a operadora ou um serviço (WhatsApp, Instagram) está fora do ar para todo mundo.</li>
+        <li><b>Painel do roteador</b>: pelo navegador, no endereço do gateway (192.168.0.1 ou 192.168.1.1).</li>
+      </ul>
+    </aside>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-roteador"></div>
+  <div class="txt">
+    <div data-quiz="infra-roteador"></div>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-patch" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Patch panel e tomada de rede</h1>
+    <p class="lead">São as duas pontas do cabo fixo, o que corre pela parede. Nenhum dos dois tem eletrônica: são só conexões. Mesmo assim, boa parte dos pontos sem rede de um escritório se resolve aqui.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <figure data-il="patchpanel"></figure>
+      <p>Pense no patch panel como o quadro de disjuntores de uma casa: todos os fios que correm escondidos dentro das paredes chegam ali, cada um no seu número. O cabo fixo sai da tomada da sala, passa pela eletrocalha e chega atrás do patch panel. Ali cada um dos oito fios rígidos é empurrado numa fenda metálica (bloco 110 IDC) com a ferramenta de inserção (punch down), que corta a sobra e faz o contato sem precisar descascar o cobre. Na frente fica uma porta RJ45 numerada para cada cabo.</p>
+      <p>Do patch panel até o <a href="#infra-3">switch</a> vai um patch cord curto (como você monta na <a href="#infra-6">aula de crimpagem</a>). Assim, trocar um computador de porta ou mudar uma VLAN é só mudar um patch cord flexível na frente do rack, sem nunca dobrar nem desgastar o cabo sólido que está dentro da parede.</p>
+      <figure data-il="tomada"></figure>
+      <p>Na sala, o cabo termina num keystone, o conector fêmea, encaixado num espelho igual ao de tomada de energia. Atrás do keystone também existe o bloco colorido com as lâminas 110 IDC: siga a mesma norma de cores (T568A, como na <a href="#infra-6">aula de crimpagem</a>) nas duas pontas. O número da tomada é sempre o mesmo da porta do patch panel.</p>
+      <figure data-il="caminho"></figure>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <dl class="variacoes">
+        <dt>Cat5e, Cat6, Cat6A</dt><dd>O patch panel, os keystones e o cabo precisam ser da mesma categoria. Um componente Cat5e numa instalação Cat6 limita tudo ao Cat5e.</dd>
+        <dt>24 ou 48 portas</dt><dd>O de 24 ocupa 1U do rack, o de 48 ocupa 2U.</dd>
+        <dt>Fixo ou modular</dt><dd>No fixo, as portas fazem parte do painel. No modular (descarregado), você encaixa keystones, e pode misturar rede, telefone e fibra.</dd>
+        <dt>Blindado</dt><dd>Para cabo blindado (FTP ou STP), com aterramento no rack. Em escritório comum, o não blindado (UTP) é o normal.</dd>
+      </dl>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details><summary>Precisa mesmo de patch panel? Não dá para ligar o cabo da parede direto no switch?</summary><p>Dá, crimpando um conector no cabo fixo, mas o fio sólido da parede não aguenta ficar sendo dobrado e trocado de porta. Com o tempo um fio parte lá dentro. O patch panel protege o cabo fixo e deixa o rack organizado.</p></details>
+      <details><summary>Posso crimpar conector comum em cabo sólido?</summary><p>Existe conector próprio para fio sólido. O comum, feito para fio flexível, costuma dar mau contato no sólido.</p></details>
+      <details><summary>A tomada não tem número. Como acho a porta?</summary><p>Ligue a parte remota do testador na tomada e procure no patch panel com a principal, porta por porta. Ou use um gerador de tom, que apita na porta certa. Depois, etiquete as duas pontas.</p></details>
+      <details><summary>Qual a ordem das cores atrás do patch panel?</summary><p>A etiqueta de cores impressa do lado das fendas mostra o T568A e o T568B. Use o mesmo padrão da tomada. Aqui no site usamos o T568A.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>Certificação</h2>
+      <p>Numa instalação nova, a empresa que passou os cabos deve entregar um relatório de certificação: cada ponto testado com um aparelho que mede comprimento, perdas e interferência. O testador de luzes só diz se os fios chegaram.</p>
+      <h2>Etiquetas e planilha</h2>
+      <p>Mesmo número nas duas pontas do cabo, no espelho e no patch panel, e uma planilha ligando ponto, sala, porta do switch e o que está ligado. A <a href="#infra-5">aula do rack</a> tem um modelo.</p>
+    </div></section>
+  </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Aquelas tomadas de rede na parede, com um número na etiqueta, chegam todas num painel no rack. É a etiqueta que permite achar o cabo certo sem desligar o escritório inteiro.</p>
+      <ul class="ferramentas">
+        <li><b>Etiquetadora</b>: a mesma etiqueta na tomada, no painel e na planilha.</li>
+        <li><b>Testador de cabo</b>: confere se o ponto está bom antes de ligar o computador.</li>
+        <li><b>Planilha (Excel ou Google Planilhas)</b>: qual tomada vai em qual porta do painel e do switch.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-patch"></div>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-6" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Crimpar e testar cabo de rede</h1>
+    <p class="lead">Fazer um patch cord leva dois minutos com o alicate certo. O que separa um cabo que funciona a 1 Gb/s de um que fica preso em 100 Mb/s é a ordem das cores e o capricho na hora de cortar. Na bancada abaixo você faz uma ponta inteira, do corte ao teste, e pode simular os erros mais comuns.</p>
+  </div>
+  <div data-animada="crimpar"></div>
+  <div class="txt">
+    <h2>O que você precisa</h2>
+    <p>Cabo de rede de fio flexível para patch cord, conectores RJ45 da categoria do cabo, um alicate de crimpar RJ45 e um testador de cabo. Capas de borracha (boots) protegem a trava do conector.</p>
+    <figure data-il="caboCorte"></figure>
+    <h2>A ordem das cores</h2>
+    <figure data-il="cabo"></figure>
+    <p>Existem dois padrões, T568A e T568B. Aqui usamos o T568A: branco-verde, verde, branco-laranja, azul, branco-azul, laranja, branco-marrom, marrom. O par laranja fica dividido nos pinos 3 e 6, com o azul no meio.</p>
+    <figure data-il="ordemA"></figure>
+    <p>O que não pode é misturar. Se a rede da empresa já está toda em T568B, siga o B nela. Um cabo com A numa ponta e B na outra é o cabo cruzado, que só era necessário para ligar dois computadores direto, antes das placas de rede detectarem isso sozinhas.</p>
+    <h2>O alicate</h2>
+    <figure data-il="alicate"></figure>
+    <p>O modelo de passagem com catraca é o que vale a pena ter. Ele não abre no meio do aperto, então todo conector recebe a mesma força. Ele já traz um furo redondo com lâmina para desencapar a capa sem cortar os fios internos, além da lâmina reta entre os braços para acertar a ponta e da cavidade 6P para telefone RJ11. Com conector vazado (passante), os fios saem pela frente do RJ45 e a lâmina da cabeça corta rente na hora de crimpar, facilitando conferir o padrão T568A.</p>
+    <h2>Resumo do passo a passo</h2>
+    <ol data-passos="crimpar"></ol>
+    <h2>Testar</h2>
+    <figure data-il="testador"></figure>
+    <p>O testador tem duas partes que andam encaixadas. Para usar, separe o remoto, ligue uma ponta do cabo no principal e a outra no remoto, e passe a chave para ON. A posição S faz a mesma varredura mais devagar, boa para conferir luz por luz.</p>
+    <p>As luzes de 1 a 8 acendem em sequência nas duas partes. Luz que não acende é fio sem contato: como vimos na <a href="#infra-3">aula de switch</a>, um único par falhando pode derrubar a porta de 1 Gb/s para 100 Mb/s (luz laranja), então corte o conector e refaça. Luzes acendendo fora de ordem no remoto são fios trocados. A G é da blindagem e fica apagada em cabo comum (UTP). Para testar o cabo fixo de uma sala, ligue o principal no <a href="#infra-patch">patch panel</a> e o remoto na tomada da mesa.</p>
+    <h2>Monte você mesmo: desafio T568A</h2>
+    <p>Agora é a sua vez: organize os 8 fios na ordem T568A (trava para baixo, da esquerda para a direita) e clique em <strong>Crimpar e testar cabo</strong> para ver se as 8 luzes acendem em sequência.</p>
+    <div id="sim-crimpar"></div>
+    <h2>Erros comuns</h2>
+    <p>Capa do cabo fora do conector: a trava interna não segura nada e o primeiro puxão solta os fios. Fios curtos que não chegam ao fim do conector: o testador às vezes passa e o cabo falha depois. Destrançar demais os pares: a rede funciona, mas perde velocidade e aparecem erros. E conector de cabo sólido usado em cabo flexível, ou o contrário: os contatos não furam o fio direito.</p>
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Precisou de um cabo de rede de 7 metros e só tinha um de 1,5 m? Com alicate e conectores, você faz um do tamanho certo na hora.</p>
+      <ul class="ferramentas">
+        <li><b>Alicate de crimpar</b>: aperta o conector e já tem lâmina para cortar e desencapar.</li>
+        <li><b>Conectores RJ45</b>: compre da mesma categoria do cabo (Cat5e ou Cat6).</li>
+        <li><b>Testador de cabo</b>: confere os 8 fios antes de entregar.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-6"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="infra-fibra" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Fibra Óptica e Módulos SFP na Prática</h1>
+    <p class="lead">A internet chega por fibra na ONU da operadora, e os switches de andares diferentes quase sempre conversam por fibra. Você não precisa saber fundir fibra, mas precisa reconhecer o cabo, o conector e o módulo certos, e saber o que nunca fazer com eles.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que fibra e não cabo de rede"><div class="txt">
+      <h2>Luz no lugar de eletricidade</h2>
+      <p>O cabo de rede comum (UTP) leva os dados como sinais elétricos e tem um limite de <strong>100 metros</strong>. A fibra óptica leva os dados como <strong>pulsos de luz</strong> dentro de um fio de vidro mais fino que um fio de cabelo. Isso traz três vantagens:</p>
+      <ul>
+        <li><strong>Distância:</strong> de centenas de metros a dezenas de quilômetros, conforme o tipo.</li>
+        <li><strong>Sem interferência:</strong> motor de elevador, quadro de energia ou ar-condicionado no caminho não atrapalham.</li>
+        <li><strong>Sem eletricidade entre prédios:</strong> vidro não conduz corrente. Um raio que cai perto de um prédio não viaja pela fibra até o switch do outro.</li>
+      </ul>
+      <h2>Monomodo e multimodo</h2>
+      <table class="tabela">
+        <thead><tr><th></th><th>Monomodo (SM)</th><th>Multimodo (MM)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Cor da capa</strong></td><td>Amarela</td><td>Laranja (antiga) ou azul-piscina/aqua (OM3, OM4)</td></tr>
+          <tr><td><strong>Distância</strong></td><td>Quilômetros</td><td>Algumas centenas de metros</td></tr>
+          <tr><td><strong>Onde aparece</strong></td><td>Operadora, entre prédios, ONU</td><td>Dentro do prédio, entre andares e no rack</td></tr>
+        </tbody>
+      </table>
+      <div class="destaque"><strong>Não misture os dois</strong>Fibra monomodo com módulo multimodo (ou o contrário) até pode dar luz no começo, mas o link cai, perde pacotes ou nem sobe. O tipo da fibra, o do módulo e o do patch cord precisam ser iguais.</div>
+
+      <figure data-il="infraFibraConectores"></figure>
+    </div></section>
+
+    <section data-aba="Conectores e módulos SFP"><div class="txt">
+      <h2>Os conectores que você vai encontrar</h2>
+      <figure data-il="fibraSfp"></figure>
+      <dl class="variacoes">
+        <dt>SC</dt><dd>Quadrado, de encaixe por pressão. É o que chega na ONU da operadora e nos DIOs (a caixa onde a fibra termina no rack).</dd>
+        <dt>LC</dt><dd>Pequeno, quase sempre em par (duplex): uma fibra transmite e a outra recebe. É o padrão dos módulos SFP.</dd>
+        <dt>Verde (APC) ou azul (UPC)</dt><dd>É o polimento da ponta. O verde (APC) tem a ponta inclinada, o azul (UPC) é reto. <strong>Nunca encaixe verde com azul:</strong> as pontas não se encostam direito, o sinal cai e a ponta pode riscar.</dd>
+      </dl>
+      <h2>O módulo SFP</h2>
+      <p>O switch não tem a parte óptica embutida: ele tem uma <strong>gaiola SFP</strong> vazia, onde você encaixa um módulo do tamanho de um pendrive. O módulo converte o sinal elétrico do switch em luz. Na etiqueta dele vem tudo o que importa:</p>
+      <dl class="variacoes">
+        <dt>SFP ou SFP+</dt><dd>SFP é de 1 Gb/s. SFP+ é de 10 Gb/s. A gaiola SFP+ costuma aceitar os dois, a SFP comum só aceita o de 1 Gb/s.</dd>
+        <dt>SX</dt><dd>Para multimodo, curta distância (ex.: 1000BASE-SX, cerca de 550 m).</dd>
+        <dt>LX / LR</dt><dd>Para monomodo, longa distância (ex.: 1000BASE-LX, cerca de 10 km).</dd>
+      </dl>
+      <div class="destaque"><strong>A pegadinha da marca</strong>Alguns switches só aceitam módulos da própria marca, ou de módulos "compatíveis" gravados para ela. Antes de comprar, confira a lista de compatibilidade do switch.</div>
+    </div></section>
+
+    <section data-aba="Cuidados e diagnóstico"><div class="txt">
+      <div class="seguranca"><strong>Nunca olhe dentro da fibra ou do módulo</strong>A luz usada é infravermelha: você não enxerga nada, mas o laser pode machucar o olho. Para ver se um lado tem luz, aponte a câmera do celular, que às vezes mostra o brilho, ou use um medidor óptico.</div>
+      <h2>Os cuidados que evitam 90% dos problemas</h2>
+      <ul>
+        <li><strong>Tampinha sempre:</strong> conector e porta sem uso ficam tampados. Poeira na ponta é a causa número um de link ruim.</li>
+        <li><strong>Limpe antes de encaixar:</strong> com uma caneta de limpeza própria para fibra, nunca com a camiseta ou com o dedo.</li>
+        <li><strong>Sem dobra fechada:</strong> a fibra aceita curvas suaves. Dobra em ângulo reto, abraçadeira apertada demais ou porta de rack prendendo o cabo fazem a luz escapar.</li>
+      </ul>
+      <h2>Link de fibra que não sobe: o roteiro</h2>
+      <ol>
+        <li>Os dois módulos são do mesmo tipo (SX com SX, LX com LX) e da mesma velocidade?</li>
+        <li>A fibra é do tipo certo para os módulos (monomodo ou multimodo)?</li>
+        <li><strong>Inverta o par</strong> no conector LC de uma das pontas. O transmissor de um lado precisa chegar no receptor do outro, e trocar os dois é o conserto mais comum.</li>
+        <li>Limpe as pontas e teste com outro patch cord.</li>
+        <li>Em switches gerenciáveis, veja a <strong>potência recebida</strong> do módulo (em dBm) na página da porta. Muito baixa indica sujeira, dobra ou fibra quebrada no caminho.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Posso emendar uma fibra quebrada com fita, como faço com cabo de rede?</summary>
+        <p>Não. Fibra se emenda com uma máquina de fusão, que alinha e derrete as duas pontas de vidro. Esse serviço é de técnico especializado. O seu papel é identificar o trecho com problema e chamar quem tem a máquina.</p>
+      </details>
+      <details>
+        <summary>A fibra da operadora chega numa caixinha na parede. Posso mexer?</summary>
+        <p>Não mexa. A caixa e o cabo até a ONU são da operadora. Se o LED de sinal (LOS ou PON) da ONU estiver vermelho ou piscando, abra chamado com eles.</p>
+      </details>
+      <details>
+        <summary>Existe módulo SFP para cabo de rede comum?</summary>
+        <p>Existe: o SFP RJ45 (ou 1000BASE-T). Ele permite usar uma gaiola SFP com cabo de cobre quando a distância é curta, até 100 m como qualquer cabo de rede.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>A internet do escritório chega por fibra até o aparelho da operadora (a ONU). Se a luz LOS fica vermelha ou o cabinho amarelo foi dobrado, não adianta reiniciar nada: é chamado para a operadora.</p>
+      <ul class="ferramentas">
+        <li><b>As luzes da ONU</b>: PON acesa e LOS apagada é sinal chegando. LOS vermelha é fibra com problema.</li>
+        <li><b>App ou central da operadora</b>: para abrir o chamado e acompanhar a visita técnica.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="infra-fibra"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-4" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>O que testar quando a rede cair</h1>
+    <p class="lead">"A internet caiu" é a frase mais ouvida em qualquer escritório. Esta aula serve para quem trabalha no escritório e para quem vai atender: primeiro os testes que qualquer pessoa faz em dois minutos, sem comando nenhum, e depois os comandos que mostram exatamente onde o caminho parou.</p>
+    <h2>Primeiro: é só com você?</h2>
+    <p>Antes de mexer em qualquer coisa, descubra o tamanho do problema. Pergunte a um colega do lado e abra um site no celular, pelo Wi-Fi do escritório.</p>
+    <figure data-il="soVoce"></figure>
+    <h2>Olhe o ícone de rede</h2>
+    <p>No canto direito da barra de tarefas, perto do relógio, o Windows mostra como está a conexão. Esse ícone sozinho já separa "não estou conectado" de "estou conectado, mas a internet não sai".</p>
+    <figure data-il="iconeRede"></figure>
+    <h2>Os testes sem comando</h2>
+    <ol>
+      <li><strong>Abra mais de um site.</strong> Se só um não abre, o problema provavelmente é dele. O <strong>Downdetector</strong> mostra se outras pessoas também estão reclamando.</li>
+      <li><strong>Confira o cabo ou o Wi-Fi.</strong> O cabo está bem encaixado no computador e na tomada da parede? O notebook está no Wi-Fi da empresa, e não no de visitantes ou no do vizinho?</li>
+      <li><strong>Desconecte e conecte de novo.</strong> No Wi-Fi, clique em "Desconectar" e conecte de novo. No cabo, tire e encaixe até ouvir o clique.</li>
+      <li><strong>Lenta ou caída?</strong> Se abre, mas devagar, rode o <strong>Speedtest</strong>. Compare com a velocidade contratada.</li>
+      <li><strong>Reinicie o computador.</strong> Ele renova o endereço de rede e fecha o que travou. Só reinicie o roteador se a internet caiu para todo mundo e você tiver autorização: ele derruba o escritório inteiro por alguns minutos.</li>
+    </ol>
+    <h2>No prompt de comando: onde o caminho parou</h2>
+    <p>Se os testes acima não resolveram, meia dúzia de comandos do Windows mostram em que ponto o problema está. Eles vêm instalados em qualquer computador: abra o menu Iniciar, digite <code>cmd</code> e aperte Enter. Dá para praticar no <a href="#cmd-1">laboratório de comandos do Windows</a> (e ver os equivalentes no <a href="#linux-1">Linux</a>).</p>
+    <h3>A ordem dos testes</h3>
+    <p>A ideia é ir de perto para longe: primeiro o próprio computador, depois o roteador, depois a internet e por último os nomes dos sites. O primeiro teste que falhar mostra onde está o problema.</p>
+    <figure data-il="testesRede"></figure>
+    <h3>1. ipconfig: o computador tem endereço?</h3>
+    <figure data-cmd="ipconfig"></figure>
+    <p>Esse é o resultado de um computador funcionando. Agora os dois casos que mais aparecem na bancada:</p>
+    <figure data-cmd="ipconfigMidia"></figure>
+    <figure data-cmd="ipconfigApipa"></figure>
+    <p>Quando o problema foi passageiro, como o roteador reiniciando, pedir um endereço novo resolve:</p>
+    <figure data-cmd="ipconfigRenew"></figure>
+    <h3>2. ping no roteador: a rede local funciona?</h3>
+    <figure data-cmd="pingOk"></figure>
+    <h3>3. ping na internet: o roteador está saindo?</h3>
+    <figure data-cmd="pingFalha"></figure>
+    <h3>4. ping por nome: o DNS funciona?</h3>
+    <figure data-cmd="pingNome"></figure>
+    <figure data-cmd="nslookup"></figure>
+    <h3>5. tracert: onde o caminho para</h3>
+    <figure data-cmd="tracert"></figure>
+    <h3>Para quem é da TI: MAC e vizinhos</h3>
+    <p>Para achar o endereço físico (MAC) da placa, que muitos roteadores usam para liberar acesso:</p>
+    <figure data-cmd="getmac"></figure>
+    <p>Para ver quais aparelhos o computador já encontrou na rede, com o MAC de cada um:</p>
+    <figure data-cmd="arp"></figure>
+    <h2>Como avisar a TI</h2>
+    <p>Se não resolveu, quem vai atender precisa de três informações. Com elas, metade do diagnóstico já está feito:</p>
+    <ul>
+      <li><strong>Quem está sem rede:</strong> só você, a sua sala ou o escritório inteiro.</li>
+      <li><strong>Desde quando e o que mudou:</strong> "desde que voltei do almoço", "depois que mudei de mesa".</li>
+      <li><strong>O que já testou:</strong> "outro site também não abre, o celular no Wi-Fi funciona, o ícone mostra globo com proibido". Um print da tela ajuda muito.</li>
+    </ul>
+    <div class="seguranca"><strong>Resumo</strong>Mídia desconectada: cabo. Endereço 169.254: o roteador não respondeu. Ping no roteador falha: rede local. Ping no roteador funciona e no 8.8.8.8 não: operadora. Ping no 8.8.8.8 funciona e pelo nome não: DNS.</div>
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Antes de dizer "a internet caiu", dois minutos de teste mostram se o problema é só no seu computador, no Wi-Fi do escritório ou na operadora. E você explica muito melhor para quem vai resolver.</p>
+      <ul class="ferramentas">
+        <li><b>Prompt de Comando</b>: <code>ping</code> e <code>ipconfig</code> já vêm em todo Windows.</li>
+        <li><b>Speedtest</b>: mostra se a internet está lenta ou só um site.</li>
+        <li><b>Downdetector</b>: confirma se o problema é geral, de um site ou da operadora.</li>
+      </ul>
+    </aside>
+    <h2>Pratique no Prompt</h2>
+    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+  </div>
+  <div data-terminal="cmd" data-roteiro="rede-testes"></div>
+  <div class="txt">
+    <div data-quiz="infra-4"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="infra-1" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Laboratório prático: do cabo ao site</h1>
+    <p class="lead">A aula final da trilha junta tudo o que você viu: o endereço, o DHCP, o DNS, o switch, o patch panel e o cabo. Primeiro você percorre o caminho inteiro num escritório em 3D. Depois vem o desafio: sete defeitos de verdade, e você descobre onde está cada um.</p>
+  </div>
+  <div data-animada="rede"></div>
+  <div class="txt">
+    <h2>Desafio final: onde está o problema?</h2>
+    <p>Cada caso começa com o que a pessoa contou. Faça os testes um por vez, na ordem da trilha, e responda quando tiver certeza: quanto menos testes, melhor. Nos defeitos de cabo e de energia, dá para ver o mesmo defeito na cena 3D acima.</p>
+    <div data-desafio="rede"></div>
+
+    <h2>Cada aula da trilha, no caminho</h2>
+    <p>Quando alguém abre um site nesta mesa, tudo o que você estudou acontece em sequência, em menos de um segundo:</p>
+    <table class="tabela">
+      <thead><tr><th>Onde</th><th>O que acontece</th><th>Aula</th></tr></thead>
+      <tbody>
+        <tr><td>Mesa</td><td>O patch cord liga a placa de rede à tomada 07, e a luz da placa acende.</td><td><a href="#infra-6">Crimpar e testar cabo</a></td></tr>
+        <tr><td>Parede e sala técnica</td><td>O cabo fixo leva a tomada 07 até a porta 07 do patch panel.</td><td><a href="#infra-patch">Patch panel e tomada</a></td></tr>
+        <tr><td>Switch</td><td>A porta 07 acende e o switch aprende o MAC do PC.</td><td><a href="#infra-3">Switch</a></td></tr>
+        <tr><td>Roteador (DHCP)</td><td>O PC recebe IP, máscara, gateway e DNS emprestados.</td><td><a href="#infra-dhcp">DHCP e gateway</a></td></tr>
+        <tr><td>Endereço</td><td>192.168.0.27: a rede é 192.168.0, o aparelho é o 27.</td><td><a href="#infra-enderecos">Endereço IP</a></td></tr>
+        <tr><td>DNS</td><td>google.com vira um número antes de o PC sair da rede.</td><td><a href="#infra-dns">DNS</a></td></tr>
+        <tr><td>Roteador (saída)</td><td>O pacote sai pelo gateway, com o IP público da operadora.</td><td><a href="#infra-roteador">Roteador</a></td></tr>
+      </tbody>
+    </table>
+    <h2>Onde procurar quando a rede cai</h2>
+    <p>Comece pela ponta mais perto do usuário, porque é a mais fácil de trocar. A luz da placa de rede, atrás do PC, acende? Se não, troque o patch cord da mesa. Se continuar apagada, vá ao rack: confira se a porta com o mesmo número está ligada ao switch e se a luz daquela porta do switch acende. Se o switch inteiro está apagado, olhe o nobreak e a tomada dele.</p>
+    <p>Se tudo acende e mesmo assim não há internet, o problema deixa de ser físico e passa a ser de configuração. Como mostramos na <a href="#infra-4">aula de testes no prompt</a>, no Windows o comando <code>ipconfig</code> mostra o endereço do computador. Um endereço começando com 169.254 quer dizer que ele não conseguiu falar com o roteador. Depois, <code>ping</code> no endereço do roteador testa a rede local, e <code>ping 8.8.8.8</code> testa a saída para a internet.</p>
+
+    <h2>Uma rotina para quando a rede cai</h2>
+    <ol class="rotina">
+      <li>Pergunte se é só um computador ou vários. Vários ao mesmo tempo apontam para a sala técnica: o switch ou o roteador.</li>
+      <li>Olhe a luz da placa de rede atrás do PC. Apagada é problema físico. Acesa, siga para o <code>ipconfig</code>.</li>
+      <li>Troque o patch cord da mesa por um que você sabe que funciona.</li>
+      <li>Ligue um notebook na mesma tomada. Se ele também não pega, o problema não é o computador.</li>
+      <li>No rack, ache a porta com o número da tomada e confira se o patch cord está nela e no switch, e se a luz acende.</li>
+      <li>Se nada disso resolver, teste o cabo fixo com um testador, uma ponta no patch panel e a outra na tomada.</li>
+    </ol>
+        <aside class="vida-real"><strong>Na prática</strong>
+      <p>"A internet caiu" e o cabo estava solto embaixo da mesa, esmagado pela cadeira. Acontece em todo escritório, toda semana.</p>
+      <ul class="ferramentas">
+        <li><b>Seus olhos e uma lanterna</b>: siga o cabo da mesa até a tomada antes de qualquer outra coisa.</li>
+        <li><b>Um cabo de rede reserva</b>: trocar o cabinho da mesa resolve muita coisa e leva dez segundos.</li>
+        <li><b>Testador de cabo</b>: para ter certeza de qual pedaço está ruim.</li>
+      </ul>
+    </aside>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>

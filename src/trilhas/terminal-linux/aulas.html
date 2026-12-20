@@ -1,0 +1,1064 @@
+<!-- ============ AULAS: TERMINAL-LINUX ============ -->
+
+<article data-rota="cmd-1" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Comandos essenciais do Windows</h1>
+    <p class="lead">No dia a dia da TI, abrir o Prompt de Comando resolve em segundos o que levaria vários cliques escondidos no Painel de Controle. Esta aula mostra como abrir, navegar pelas pastas, testar a rede e usar os comandos de reparo, com um terminal interativo logo abaixo para você praticar.</p>
+
+    <h2>Como abrir o Prompt de Comando</h2>
+    <p>O atalho mais rápido é apertar <code>Win + R</code>, digitar <code>cmd</code> e apertar Enter. Também funciona pelo menu Iniciar: digite <code>cmd</code> ou "Prompt de Comando".</p>
+    <p>Alguns comandos mexem em arquivos do sistema ou no cache da rede, como <code>sfc /scannow</code>, <code>chkdsk</code> e <code>ipconfig /flushdns</code>. Para eles, clique com o botão direito em "Prompt de Comando" no menu Iniciar e escolha <strong>Executar como administrador</strong>. No título da janela aparece a palavra "Administrador".</p>
+    <p><strong>E o PowerShell?</strong> No Windows 10 e 11, o Terminal do Windows costuma abrir direto no <strong>PowerShell</strong> (com prompt <code>PS C:\&gt;</code>). Todos os comandos clássicos de diagnóstico desta aula (<code>ipconfig</code>, <code>ping</code>, <code>tracert</code>, <code>nslookup</code>, <code>sfc</code>, <code>dir</code>, <code>cd</code>) funcionam lá do mesmo jeito.</p>
+
+    <figure data-il="promptPartes"></figure>
+      <h2>Navegar pelas pastas</h2>
+    <p>O Prompt sempre está dentro de uma pasta, mostrada antes do sinal <code>&gt;</code>, como <code>C:\Users\Aluno&gt;</code>. No Windows, os comandos não diferenciam maiúsculas de minúsculas: <code>DIR</code> e <code>dir</code> fazem a mesma coisa.</p>
+    <dl class="variacoes">
+      <dt><code>dir</code></dt><dd>Lista os arquivos e subpastas do lugar onde você está.</dd>
+      <dt><code>cd Documentos</code></dt><dd>Entra na pasta <code>Documentos</code>. Use <code>cd ..</code> para subir um nível, <code>cd \</code> para ir direto à raiz <code>C:\</code> e <code>cd</code> sozinho para ver o caminho atual.</dd>
+      <dt><code>mkdir backup</code></dt><dd>Cria uma pasta nova chamada <code>backup</code>. O atalho <code>md</code> faz o mesmo.</dd>
+      <dt><code>type arquivo.txt</code></dt><dd>Exibe na tela o conteúdo de um arquivo de texto.</dd>
+      <dt><code>cls</code></dt><dd>Limpa a tela quando a janela já ficou cheia de saída antiga.</dd>
+    </dl>
+    <p>Dica prática: digite as primeiras letras de uma pasta ou comando e aperte <code>Tab</code> para completar o nome sem errar a digitação.</p>
+
+    <h2>Diagnóstico de rede no prompt</h2>
+    <p>Quando alguém chama dizendo que a internet caiu, o prompt responde onde o problema parou. A ordem completa dos testes, com os casos de erro mais comuns, está na aula <a href="#infra-4">o que testar quando a rede cair</a>.</p>
+    <ul>
+      <li><code>ipconfig</code> mostra o IPv4 do computador e o gateway padrão, que é o endereço do roteador que vimos na <a href="#infra-roteador">aula do roteador</a>. Com <code>ipconfig /all</code> aparecem também os servidores DNS e o endereço MAC.</li>
+      <li><code>ping 192.168.0.1</code> testa se os pacotes chegam até o roteador. Se falhar, o problema está na rede local, no cabo ou na porta do equipamento que vimos na <a href="#infra-3">aula de switch</a>.</li>
+      <li><code>nslookup google.com</code> testa se o servidor DNS está traduzindo nomes em endereços IP.</li>
+      <li><code>tracert 8.8.8.8</code> mostra cada salto entre o computador e a internet, útil para separar problema interno de queda da operadora.</li>
+      <li><code>arp -a</code> e <code>getmac</code> revelam os endereços físicos (MAC) na rede local.</li>
+    </ul>
+
+    <h2>Sistema e reparo do Windows</h2>
+    <p>Além da rede, quatro comandos salvam muitas situações no dia a dia:</p>
+    <dl class="variacoes">
+      <dt><code>tasklist</code> e <code>taskkill</code></dt><dd>Mostram os processos abertos com o PID (número de identificação) e permitem encerrar um programa travado com <code>taskkill /im notepad.exe /f</code>.</dd>
+      <dt><code>sfc /scannow</code></dt><dd>Verifica arquivos protegidos do Windows e troca os que estiverem corrompidos. Exige Prompt como Administrador.</dd>
+      <dt><code>chkdsk</code></dt><dd>Examina o sistema de arquivos do disco em busca de erros. Com <code>/f /r</code> corrige setores com defeito na próxima reinicialização.</dd>
+      <dt><code>shutdown /r /t 0</code></dt><dd>Reinicia o computador na hora. Troque <code>/r</code> por <code>/s</code> para desligar, e use <code>shutdown /a</code> para cancelar um desligamento agendado.</dd>
+    </dl>
+
+    <h2>Pratique agora no terminal</h2>
+    <p>O terminal abaixo responde de verdade aos comandos desta aula. Complete as seis missões ao lado. Se travar em alguma, abra a dica ou clique em um comando rápido.</p>
+  </div>
+
+  <div data-terminal="cmd" data-roteiro="cmd-essencial"></div>
+
+  <div class="txt">
+    <div class="seguranca"><strong>Cuidado com comandos de disco</strong>No Windows real, comandos como <code>del</code> e <code>rmdir /s</code> apagam arquivos direto, sem mandar para a Lixeira. Confira sempre a pasta onde o prompt está antes de confirmar.</div>
+
+    <h2>Confira</h2>
+    <details><summary>Por que alguns comandos pedem "Executar como administrador"?</summary><p>Porque alteram configurações do sistema inteiro ou reparam arquivos protegidos do Windows, como o <code>sfc /scannow</code> e o <code>chkdsk</code>. Sem permissão elevada, o Windows bloqueia a ação.</p></details>
+    <details><summary>O ping no roteador (192.168.0.1) respondeu, mas um site não abre. Qual o próximo teste?</summary><p>Teste <code>ping 8.8.8.8</code> para ver se há saída para a internet e depois <code>nslookup google.com</code> para conferir se o DNS está traduzindo nomes.</p></details>
+    <details><summary>Qual a diferença entre <code>cd ..</code> e <code>cd \</code>?</summary><p><code>cd ..</code> sobe apenas uma pasta acima da atual. <code>cd \</code> volta direto para a raiz da unidade <code>C:\</code>, não importa quantas pastas fundo você esteja.</p></details>
+    <details><summary>O que faz o <code>/t 0</code> em <code>shutdown /r /t 0</code>?</summary><p>Define o tempo de espera em segundos antes de reiniciar. Com <code>0</code>, o reinício acontece imediatamente.</p></details>
+
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="cmd-powershell" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>PowerShell essencial no dia a dia</h1>
+    <p class="lead">O Prompt clássico (cmd) ainda quebra galhos, mas o terminal moderno do Windows é o PowerShell. Com comandos no padrão Verbo-Substantivo, você diagnostica rede, processos e serviços muito mais rápido.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Padrão Verbo-Substantivo"><div class="txt">
+      <h2>Por que o PowerShell é mais fácil de adivinhar do que parece</h2>
+      <p>No PowerShell, quase todo comando (chamado de <strong>cmdlet</strong>) segue o padrão <code>Verbo-Substantivo</code>: <code>Get-</code> (consultar), <code>Set-</code> (alterar), <code>Restart-</code> (reiniciar), <code>Stop-</code> (parar) e <code>Test-</code> (testar). Se você sabe que <code>Get-Service</code> lista serviços, já adivinha que <code>Restart-Service Spooler</code> reinicia a fila de impressão.</p>
+      <pre><code># 1. Testar se um servidor responde numa porta TCP específica (muito melhor que ping!)
+Test-NetConnection -ComputerName 192.168.1.10 -Port 3389
+Test-NetConnection -ComputerName google.com -Port 443
+
+# 2. Listar os 5 processos que mais consomem memória RAM agora
+Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, Id, CPU
+
+# 3. Ver status do Spooler de impressão e reiniciar se travou
+Get-Service -Name Spooler
+Restart-Service -Name Spooler
+
+# 4. Consultar IP e DNS de forma limpa (substituto moderno do ipconfig)
+Get-NetIPAddress -AddressFamily IPv4
+Resolve-DnsName bancadati.vercel.app</code></pre>
+      <p>A grande diferença do PowerShell para o CMD antigo é que o pipe (<code>|</code>) passa <strong>objetos estruturados</strong> (com colunas reais como <code>Name</code>, <code>CPU</code>, <code>Status</code>), e não apenas texto solto. Por isso dá para ordenar, filtrar e exportar para CSV em uma linha só.</p>
+    </div></section>
+
+    <section data-aba="CMD vs PowerShell"><div class="txt">
+      <h2>Mapa rápido de tradução do dia a dia</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>O que você quer fazer</th><th>No CMD antigo</th><th>No PowerShell moderno</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ver IP da máquina</td><td><code>ipconfig</code></td><td><code>Get-NetIPAddress</code> (também aceita <code>ipconfig</code>)</td></tr>
+          <tr><td>Testar porta TCP aberta</td><td>Não tem nativo fácil</td><td><code>Test-NetConnection host -Port 443</code></td></tr>
+          <tr><td>Ver serviços parados</td><td><code>sc query</code></td><td><code>Get-Service | Where-Object Status -eq Stopped</code></td></tr>
+          <tr><td>Ver processos</td><td><code>tasklist</code></td><td><code>Get-Process</code></td></tr>
+          <tr><td>Exportar resultado para Excel</td><td>Manual / difícil</td><td><code>Get-Service | Export-Csv servicos.csv -NoTypeInformation</code></td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Os comandos antigos do CMD (ping, ipconfig, dir) funcionam dentro do PowerShell?</summary>
+        <p>Sim! Quase todos os executáveis do Windows (<code>ipconfig</code>, <code>ping</code>, <code>tracert</code>, <code>netstat</code>) rodam normalmente dentro do PowerShell, e comandos como <code>dir</code> e <code>ls</code> são apelidos (aliases) para <code>Get-ChildItem</code>.</p>
+      </details>
+      <details>
+        <summary>Por que o PowerShell bloqueia a execução de scripts .ps1 baixados?</summary>
+        <p>Por segurança (ExecutionPolicy), o Windows bloqueia scripts não assinados por padrão. Em ambiente de estudo ou script interno verificado, você pode rodar apenas para a sessão atual com <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code> sem baixar a guarda do PC inteiro.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Só o comando <code>Test-NetConnection -ComputerName servidor -Port 5432</code> já economiza metade das discussões entre rede e desenvolvimento: em dois segundos você prova se o firewall liberou ou bloqueou a porta TCP até o banco de dados ou RDP.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="cmd-powershell"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="linux-funciona" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como o Linux funciona</h1>
+    <p class="lead">Antes do primeiro comando, vale entender as três peças que formam qualquer Linux e a regra que deixa tudo mais simples: no Linux, tudo é arquivo.</p>
+    <h2>Motor, tradutor e carroceria</h2>
+    <figure data-il="linuxCamadas"></figure>
+    <p>Quando você ouve alguém falar "estou usando Linux", na prática existem três peças trabalhando juntas. Pensar em um carro deixa tudo cristalino na primeira leitura:</p>
+    <dl class="variacoes">
+      <dt>Kernel (o motor)</dt><dd>É o coração do sistema operacional, criado por Linus Torvalds em 1991. O kernel conversa direto com o hardware: controla o processador, divide a memória RAM entre os programas, lê e grava no SSD e envia pacotes pela placa de rede. Você nunca conversa com o kernel diretamente, mas nada funciona sem ele.</dd>
+      <dt>Shell / bash (o tradutor)</dt><dd>É o programa que roda dentro da janela do terminal esperando você digitar. Quando você escreve <code>ls -la</code> e aperta Enter, o <strong>bash</strong> (Bourne Again Shell, o shell mais comum no Linux) lê a sua frase, entende o que você pediu e repassa a ordem para o kernel executar. É o painel de comando que traduz a sua intenção para o motor.</dd>
+      <dt>Distribuição (o carro montado)</dt><dd>Sozinho, o motor não tem banco, volante nem vidro elétrico. Uma <strong>distribuição</strong> (ou <em>distro</em>, como <strong>Linux Mint</strong>, <strong>Ubuntu</strong>, <strong>Debian</strong> ou <strong>Fedora</strong>) pega o mesmo kernel Linux e monta um sistema completo em volta dele: ambiente gráfico, navegador, loja de programas e gerenciador de pacotes (como o <code>apt</code>). Por isso, os comandos de terminal que você aprende no Linux Mint funcionam praticamente iguais num servidor Ubuntu ou Debian.</dd>
+    </dl>
+    <p>Ainda escolhendo qual Linux instalar? Veja o guia <a href="#linux-escolher">Qual Linux escolher para começar</a>.</p>
+
+    <h2>A regra de ouro: no Linux tudo é arquivo</h2>
+    <figure data-il="linuxKernelShell"></figure>
+    <p>No Windows, muitas configurações ficam escondidas dentro do Registro do Windows ou espalhadas por várias telas do Painel de Controle. O Linux segue uma filosofia muito mais direta: <strong>quase tudo no sistema aparece como um arquivo dentro de uma pasta</strong>.</p>
+    <p>Isso parece detalhe técnico no começo, mas na prática facilita muito a sua vida porque as mesmas ferramentas simples de texto (<code>ls</code>, <code>cat</code>, <code>tail</code>, <code>grep</code>) servem para inspecionar o sistema inteiro:</p>
+    <dl class="variacoes">
+      <dt><code>/etc</code> (configurações)</dt><dd>Guarda os arquivos de configuração dos programas e do sistema, quase todos em texto puro. Quer ver o nome da máquina? Leia <code>/etc/hostname</code>. Quer ver a tabela de apelidos de IP? Abra <code>/etc/hosts</code>. Quer ajustar o servidor web? Está lá em <code>/etc/nginx</code>.</dd>
+      <dt><code>/var/log</code> (diário de bordo)</dt><dd>Guarda os registros (logs) de tudo que aconteceu: logins, erros de rede, serviços que reiniciaram. Quando algo para de funcionar, <code>/var/log/syslog</code> é o primeiro arquivo que quem trabalha com TI abre para investigar.</dd>
+      <dt><code>/dev</code> (dispositivos físicos)</dt><dd>Até o hardware aparece como arquivo aqui. O seu primeiro disco SATA vira <code>/dev/sda</code>, um SSD NVMe aparece como <code>/dev/nvme0n1</code>, e até um buraco negro útil chamado <code>/dev/null</code> mora aqui (tudo que você joga nele desaparece sem ocupar espaço).</dd>
+      <dt><code>/home</code> (pasta pessoal)</dt><dd>É onde moram os arquivos e preferências de cada usuário (por exemplo, <code>/home/ana</code>, abreviado pelo atalho <code>~</code>). Seus documentos, scripts, chaves SSH (<code>~/.ssh</code>) e configurações pessoais do terminal (<code>~/.bashrc</code>) ficam todos aqui.</dd>
+    </dl>
+    <p>A próxima aula, <a href="#linux-1">primeiros passos no Linux</a>, mostra essa árvore de pastas e os comandos para andar por ela.</p>
+    <div data-quiz="linux-funciona"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="linux-pastas" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>A árvore de pastas do Linux (/): por que não existe C:\</h1>
+    <p class="lead">Uma das primeiras coisas que confundem quem abre o Linux pela primeira vez é não achar C:\, D:\ nem "Arquivos de Programas". Entender a árvore única a partir da raiz (/) tira de vez a sensação de estar perdido no sistema.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que tudo nasce na raiz /"><div class="txt">
+      <h2>Uma única árvore, sem letras de disco</h2>
+      <p>No Windows, cada disco ou pendrive ganha uma letra própria (<code>C:\</code>, <code>D:\</code>, <code>E:\</code>). No Linux, <strong>tudo existe dentro de uma única árvore</strong> que começa na barra <code>/</code> (chamada de <strong>raiz</strong>). Até um pendrive ou um segundo SSD não ganha letra: ele é "pendurado" (<strong>montado</strong>) dentro de uma pasta dessa árvore, normalmente em <code>/media</code> ou <code>/mnt</code>.</p>
+      <p>Outra regra que economiza horas de pesquisa: a estrutura de pastas segue um padrão (<strong>FHS</strong>, Filesystem Hierarchy Standard). Isso significa que se você aprender onde ficam as configurações e os logs no Linux Mint, vai encontrá-los no mesmo lugar no Ubuntu, Debian, Fedora ou num servidor na nuvem.</p>
+
+      <figure data-il="linuxArvorePastasMapa"></figure>
+    </div></section>
+
+    <section data-aba="Onde fica cada coisa (mapa prático)"><div class="txt">
+      <h2>As 8 pastas que você realmente vai usar</h2>
+      <dl class="variacoes">
+        <dt><code>/home/seu-usuario</code> (atalho: <code>~</code>)</dt>
+        <dd>É a sua pasta pessoal (Documentos, Downloads, Área de Trabalho e chaves <code>~/.ssh</code>). É o único lugar onde o usuário comum pode criar e apagar arquivos livremente sem precisar de <code>sudo</code>.</dd>
+        <dt><code>/etc</code> (configurações do sistema)</dt>
+        <dd>Guarda quase todas as configurações do Linux e dos serviços em arquivos de texto puro: <code>/etc/hostname</code> (nome da máquina), <code>/etc/hosts</code> (DNS local), <code>/etc/ssh/sshd_config</code> e <code>/etc/nginx/</code>.</dd>
+        <dt><code>/var/log</code> (diário de bordo e erros)</dt>
+        <dd>Onde ficam os logs do sistema e dos serviços (<code>/var/log/syslog</code>, <code>/var/log/auth.log</code>, logs do Nginx e do banco). Sempre que algo parar de funcionar, você vem olhar aqui.</dd>
+        <dt><code>/bin</code> e <code>/usr</code> (programas e comandos)</dt>
+        <dd>Onde moram os executáveis dos comandos (<code>ls</code>, <code>cat</code>, <code>grep</code>) e os programas instalados pelo gerenciador de pacotes (<code>apt</code> ou <code>dnf</code>).</dd>
+        <dt><code>/dev</code> (dispositivos físicos como arquivo)</dt>
+        <dd>Cada disco, partição e terminal aparece como um arquivo aqui: <code>/dev/sda</code> (HD/SSD SATA), <code>/dev/nvme0n1</code> (SSD NVMe) e <code>/dev/null</code> (o "buraco negro" onde você joga saídas que não quer ver).</dd>
+        <dt><code>/mnt</code> e <code>/media</code> (discos externos e pendrives)</dt>
+        <dd>Quando você espeta um pendrive no Linux desktop, ele aparece montado automaticamente em <code>/media/seu-usuario/PENDRIVE</code>. Em servidores, administradores montam discos extras ou pastas de rede manualmente em <code>/mnt</code>.</dd>
+        <dt><code>/tmp</code> e <code>/root</code></dt>
+        <dd><code>/tmp</code> guarda arquivos temporários que podem ser apagados ao reiniciar. <code>/root</code> é a pasta pessoal exclusiva do superusuário administrador (separada de <code>/home</code>).</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Caminho absoluto vs relativo e arquivos ocultos"><div class="txt">
+      <h2>Como navegar sem se perder no terminal</h2>
+      <p>Sempre que você digita um caminho no Linux, existem dois jeitos de apontar para uma pasta ou arquivo:</p>
+      <pre><code># CAMINHO ABSOLUTO: começa sempre com / (funciona de qualquer lugar)
+cd /var/log
+cat /etc/hostname
+
+# CAMINHO RELATIVO: parte da pasta onde você está agora
+pwd                 # Mostra onde você está (ex: /home/aluno)
+cd Documentos       # Entra em /home/aluno/Documentos
+cd ..               # Sobe um nível (volta para /home/aluno)
+cd ~                # Volta direto para sua pasta pessoal de qualquer lugar
+
+# ATENÇÃO A DOIS DETALHES QUE PEGAM QUEM VEM DO WINDOWS:
+# 1. Maiúsculas e minúsculas importam! "Notas.txt" e "notas.txt" são arquivos DIFERENTES.
+# 2. Arquivos que começam com ponto (ex: .bashrc, .env, .ssh) são OCULTOS.
+ls -la              # O "-a" revela os arquivos ocultos da pasta</code></pre>
+
+      <h2>Como ver seus discos e onde estão montados</h2>
+      <pre><code># Lista todos os discos, partições e em qual pasta cada um está montado
+lsblk -f
+
+# Mostra quanto espaço livre existe em cada partição montada
+df -h</code></pre>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Por que não consigo salvar ou editar um arquivo dentro de /etc direto?</summary>
+        <p>Porque <code>/etc</code> pertence ao usuário <code>root</code> (administrador). Para evitar que qualquer programa ou erro altere configurações críticas do sistema, o Linux exige elevar permissão explicitamente com <code>sudo</code> (ex.: <code>sudo nano /etc/hosts</code>).</p>
+      </details>
+      <details>
+        <summary>Se eu formatar o sistema, perco os arquivos de /home?</summary>
+        <p>Se <code>/home</code> estiver na mesma partição da raiz <code>/</code>, sim (por isso sempre faça backup). Uma prática comum no Linux é criar uma partição separada para <code>/home</code>: assim você pode reinstalar ou trocar de distribuição mantendo seus arquivos pessoais intactos.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Você não precisa decorar todas as pastas da raiz no primeiro dia. Memorize apenas quatro delas (<code>~</code> para seus arquivos, <code>/etc</code> para configurações, <code>/var/log</code> para erros e logs e <code>/mnt</code> para discos extras) e você já se vira em 90% das situações reais em qualquer servidor ou desktop Linux.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="linux-pastas"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="linux-1" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Primeiros passos no Linux</h1>
+    <p class="lead">Mesmo quando todos os computadores do escritório usam Windows, o Linux aparece cedo na vida de quem estuda ou trabalha com TI. Aprender meia dúzia de comandos no terminal tira o susto e abre um conjunto de ferramentas muito rápido para resolver problemas.</p>
+
+    <h2>Por que quem mexe com TI usa Linux</h2>
+    <p>Três situações comuns na bancada e na empresa:</p>
+    <ul>
+      <li><strong>Recuperar arquivos de um PC que não sobe o Windows:</strong> quando <a href="#note-5">o Windows não carrega</a> ou dá tela azul sem parar, um pendrive com Linux Mint em modo live liga o computador sem instalar nada, lê o disco e permite copiar os arquivos do cliente antes de formatar.</li>
+      <li><strong>Servidores e equipamentos de rede:</strong> boa parte dos servidores na <a href="#infra-5">sala técnica</a>, firewalls, sistemas de câmeras e roteadores corporativos roda Linux por baixo dos panos.</li>
+      <li><strong>Máquina de bancada leve e confiável:</strong> um notebook usado com Linux Mint (como o ThinkPad T490 da nossa bancada) inicia rápido, tem ferramentas de rede prontas e não trava com atualizações no meio de um atendimento.</li>
+    </ul>
+
+    <h2>A árvore de pastas do Linux</h2>
+    <figure data-il="linuxArvore"></figure>
+    <p>Diferente do Windows, o Linux não tem letras como <code>C:</code> ou <code>D:</code>. Tudo começa numa única raiz chamada <code>/</code>, e as pastas seguem uma organização fixa:</p>
+    <dl class="variacoes">
+      <dt><code>/</code></dt><dd>A raiz do sistema inteiro. Tudo fica dentro dela.</dd>
+      <dt><code>/home/aluno</code></dt><dd>A pasta pessoal do usuário <code>aluno</code>, abreviada no terminal pelo til <code>~</code>. É onde ficam <code>Documentos</code>, <code>Downloads</code> e arquivos de configuração pessoal.</dd>
+      <dt><code>/etc</code></dt><dd>Arquivos de configuração do sistema, como <code>/etc/hostname</code> (nome da máquina) e <code>/etc/hosts</code>.</dd>
+      <dt><code>/var/log</code></dt><dd>Registros (logs) do que aconteceu no sistema e na rede, como o arquivo <code>/var/log/syslog</code>. É o primeiro lugar para procurar quando um serviço para.</dd>
+    </dl>
+
+    <h2>Navegação, arquivos e busca</h2>
+    <p>Atenção a uma regra importante: no Linux, maiúsculas e minúsculas fazem diferença. <code>Documentos</code> e <code>documentos</code> são nomes diferentes.</p>
+    <dl class="variacoes">
+      <dt><code>pwd</code></dt><dd>Mostra em qual pasta você está agora.</dd>
+      <dt><code>ls</code></dt><dd>Lista o conteúdo da pasta. Use <code>ls -l</code> para ver permissões e tamanhos, <code>ls -a</code> para ver arquivos ocultos (que começam com ponto, como <code>.bashrc</code>), ou junte tudo em <code>ls -la</code>.</dd>
+      <dt><code>cd</code></dt><dd>Muda de pasta: <code>cd Documentos</code>, <code>cd ..</code> para voltar um nível, <code>cd ~</code> para voltar à sua pasta pessoal e <code>cd /etc</code> para ir direto a um caminho absoluto.</dd>
+      <dt><code>mkdir</code> e <code>touch</code></dt><dd><code>mkdir lab</code> cria a pasta <code>lab</code>. <code>touch arquivo.txt</code> cria um arquivo vazio.</dd>
+      <dt><code>cat</code>, <code>head</code>, <code>tail</code> e <code>grep</code></dt><dd><code>cat</code> exibe o arquivo inteiro; <code>head</code> e <code>tail</code> mostram o começo e o fim (ótimo para logs grandes); <code>grep</code> filtra só as linhas que têm uma palavra, como <code>grep -i erro Documentos/relatorio.txt</code>.</dd>
+      <dt><code>cp</code>, <code>mv</code> e <code>rm</code></dt><dd>Copiam, movem (ou renomeiam) e apagam arquivos. Para copiar ou apagar uma pasta inteira, adicione <code>-r</code>.</dd>
+    </dl>
+
+    <h2>O comando sudo e pacotes com apt</h2>
+    <p>No dia a dia você usa uma conta comum, sem permissão para alterar o sistema inteiro. Quando precisa instalar um programa ou reiniciar um serviço, coloca <code>sudo</code> na frente do comando para rodar aquela ação como administrador (<code>root</code>).</p>
+    <p>No Ubuntu, Debian e Linux Mint, os programas são instalados pelo gerenciador de pacotes <code>apt</code>:</p>
+    <ul>
+      <li><code>sudo apt update</code> baixa a lista mais recente de pacotes disponíveis.</li>
+      <li><code>sudo apt upgrade</code> atualiza os programas já instalados.</li>
+      <li><code>sudo apt install htop</code> instala um programa novo (aqui, o monitor <code>htop</code>).</li>
+      <li><code>sudo systemctl status ssh</code> mostra se um serviço em segundo plano está ativo.</li>
+    </ul>
+
+    <h2>Permissões com chmod</h2>
+    <figure data-il="linuxChmod"></figure>
+    <p>Quando você roda <code>ls -l</code>, cada linha começa com dez letras como <code>-rw-r--r--</code>. A primeira indica se é arquivo (<code>-</code>) ou pasta (<code>d</code>). As nove seguintes se dividem em três blocos de três: dono, grupo e outros. Cada bloco combina leitura (<code>r</code>), escrita (<code>w</code>) e execução (<code>x</code>).</p>
+    <p>Para mudar permissões, use <code>chmod</code>. Por exemplo, <code>chmod +x script.sh</code> libera execução num arquivo, e <code>chmod 644 notas.txt</code> deixa leitura e escrita para o dono e apenas leitura para os demais.</p>
+
+    <h2>Rede no Linux</h2>
+    <p>A lógica de diagnóstico é a mesma que vimos na <a href="#infra-4">aula sobre o que testar quando a rede cair</a> e na <a href="#infra-roteador">aula do roteador</a>, só mudam alguns nomes:</p>
+    <ul>
+      <li><code>ip a</code> (ou <code>ip addr</code>) mostra as placas de rede, o endereço MAC e o IPv4.</li>
+      <li><code>ip r</code> (ou <code>ip route</code>) mostra o gateway padrão.</li>
+      <li><code>ping -c 4 192.168.0.1</code> envia 4 pacotes e para. Sem o <code>-c 4</code>, o ping no Linux continua para sempre até você apertar <code>Ctrl + C</code>.</li>
+      <li><code>ss -tuln</code> lista quais portas TCP e UDP estão escutando na máquina.</li>
+    </ul>
+
+    <h2>Pratique no terminal do Linux</h2>
+    <p>Use o terminal abaixo para completar as sete missões. Experimente também rodar <code>neofetch</code>, <code>df -h</code>, <code>free -h</code> ou <code>man ls</code> para ver resumos rápidos em português.</p>
+  </div>
+
+  <div data-terminal="bash" data-roteiro="linux-basico"></div>
+
+  <div class="txt">
+    <div class="seguranca"><strong>Atenção com sudo e rm -rf</strong>O comando <code>rm</code> não usa Lixeira: o que foi apagado some na hora. Combinar <code>sudo</code> com <code>rm -rf</code> num caminho errado (como <code>/</code> ou <code>/etc</code>) pode destruir o sistema inteiro. Antes de apagar uma pasta, rode <code>pwd</code> e <code>ls</code> para ter certeza de onde você está.</div>
+
+    <h2>Confira</h2>
+    <details><summary>Por que <code>ls</code> sozinho não mostrou o arquivo <code>.oculto</code>?</summary><p>No Linux, qualquer arquivo ou pasta cujo nome começa com ponto (<code>.</code>) fica oculto por padrão. Para vê-los, use <code>ls -a</code> ou <code>ls -la</code>.</p></details>
+    <details><summary>Por que <code>apt update</code> sem <code>sudo</code> dá "Permissão negada"?</summary><p>Porque atualizar os índices de pacotes modifica arquivos do sistema em <code>/var/lib/apt</code>. Um usuário comum não pode alterar essas pastas sem usar <code>sudo</code>.</p></details>
+    <details><summary>No Linux real, o que acontece se você rodar <code>ping 192.168.0.1</code> sem <code>-c</code>?</summary><p>Diferente do Windows, que envia só 4 pacotes, o ping no Linux continua disparando sem parar até você interromper com <code>Ctrl + C</code>.</p></details>
+    <details><summary>Para que serve a pasta <code>/var/log</code> no dia a dia?</summary><p>Guarda os arquivos de registro do sistema e dos serviços, como <code>/var/log/syslog</code>. Ler o final do log com <code>tail</code> ou filtrar com <code>grep</code> ajuda a descobrir por que a rede ou um serviço falhou.</p></details>
+
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="linux-escolher" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Qual Linux escolher para começar e migrar do Windows</h1>
+    <p class="lead">Quem pesquisa Linux pela primeira vez costuma travar na mesma pergunta: por que existem tantas versões diferentes? A boa notícia é que você não precisa testar cinquenta opções. Entendendo a diferença entre o motor e a carroceria, escolher o Linux certo para o seu computador leva menos de cinco minutos.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Distro vs Interface Gráfica"><div class="txt">
+      <h2>Mesmo motor, carrocerias diferentes</h2>
+      <p>Muita gente acha que Ubuntu, Linux Mint, Fedora e Debian são sistemas completamente diferentes uns dos outros. Na prática, eles são muito mais parecidos do que parecem. Pense em carros que usam o mesmo motor, mas saem de fábrica com painel, bancos e acabamento diferentes:</p>
+      <dl class="variacoes">
+        <dt>Kernel Linux (o motor)</dt><dd>É a base comum que todos eles compartilham. O kernel conversa com o processador, a memória RAM, o SSD, a placa Wi-Fi e os cabos USB. Por isso, a lógica do sistema e os comandos principais do terminal funcionam de forma quase idêntica em praticamente qualquer Linux.</dd>
+        <dt>Interface gráfica (a carroceria e o painel)</dt><dd>É o que você vê e clica na tela: menu Iniciar, barra de tarefas, janelas, ícones e configurações. No Windows você só tem um visual; no Linux você pode escolher o estilo que mais combina com o seu gosto e com a potência do seu PC. As quatro principais são <strong>Cinnamon</strong>, <strong>XFCE</strong>, <strong>GNOME</strong> e <strong>KDE Plasma</strong>.</dd>
+        <dt>Gerenciador de pacotes (a oficina e a loja)</dt><dd>É o sistema que instala e atualiza programas com segurança, sem precisar sair baixando arquivos <code>.exe</code> suspeitos pela internet. A família <strong>Debian / Ubuntu / Linux Mint / Pop!_OS / Zorin OS</strong> usa o <code>apt</code> (pacotes <code>.deb</code>). Já a família <strong>Fedora / Red Hat</strong> usa o <code>dnf</code> (pacotes <code>.rpm</code>). Além disso, quase todas oferecem lojas gráficas prontas com suporte a <strong>Flatpak</strong>.</dd>
+      </dl>
+
+      <h2>As 4 interfaces gráficas mais comuns</h2>
+      <figure data-il="interfacesLinux"></figure>
+      <p>Antes de escolher a distro, vale conhecer a cara das quatro interfaces gráficas mais usadas hoje:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Interface</th>
+            <th>Estilo visual</th>
+            <th>Consumo de RAM</th>
+            <th>Quem costuma gostar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cinnamon</strong></td>
+            <td>Clássico e familiar: menu Iniciar à esquerda, barra de tarefas embaixo e relógio no canto direito.</td>
+            <td>Médio (~700 MB a 1 GB ao ligar)</td>
+            <td>Quem está saindo do Windows 7 ou 10 e quer se sentir em casa desde o primeiro minuto.</td>
+          </tr>
+          <tr>
+            <td><strong>XFCE</strong></td>
+            <td>Simples, direto e super leve, sem animações pesadas nem distrações.</td>
+            <td>Baixo (~400 MB a 600 MB ao ligar)</td>
+            <td>Donos de PCs e notebooks antigos (4 GB de RAM ou menos) e quem prioriza velocidade acima de tudo.</td>
+          </tr>
+          <tr>
+            <td><strong>GNOME</strong></td>
+            <td>Moderno e limpo: barra superior fina, dock de aplicativos e foco total em atalhos de teclado e gestos no touchpad.</td>
+            <td>Médio para alto (~1 GB a 1,4 GB)</td>
+            <td>Quem curte visual estilo macOS ou tablet, trabalha em notebook moderno e gosta de tela organizada.</td>
+          </tr>
+          <tr>
+            <td><strong>KDE Plasma</strong></td>
+            <td>Elegante, parecido com Windows 10/11 por padrão, mas extremamente personalizável em cada detalhe.</td>
+            <td>Médio (~700 MB a 1 GB)</td>
+            <td>Quem gosta de ajustar temas, painéis, widgets e atalhos até o computador ficar exatamente do seu jeito.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Quer entender também como o terminal, o bash e as pastas do sistema funcionam por baixo dos panos? Depois desta aula, vale visitar <a href="#linux-help">Como o Linux funciona e como decifrar o --help</a>.</p>
+    </div></section>
+
+    <section data-aba="Assistente: qual Linux combina com você?"><div class="txt">
+      <h2>Descubra a melhor opção para o seu PC</h2>
+      <p>Responda às quatro perguntas abaixo de acordo com o computador que você tem hoje e o que pretende fazer. O assistente indica a distribuição mais adequada, uma segunda opção e o próximo passo mais seguro para começar sem risco.</p>
+    </div>
+
+    <div id="quiz-linux"></div>
+    </section>
+
+    <section data-aba="As 6 distros que valem para começar"><div class="txt">
+      <h2>Sem enrolação: as 6 opções mais confiáveis</h2>
+      <p>Existem centenas de distribuições Linux, mas para quem está começando ou trabalhando com TI no dia a dia, seis nomes resolvem praticamente qualquer cenário real:</p>
+      <dl class="variacoes">
+        <dt><i data-ico="mint"></i>Linux Mint (Cinnamon ou XFCE)</dt><dd>A recomendação número 1 para quem vem do Windows. Já vem pronto para uso com navegador, suíte de escritório, gerenciador de drivers fácil e atualizações tranquilas. A versão <strong>Cinnamon</strong> é ótima para PCs comuns; a versão <strong>XFCE</strong> dá vida nova a notebooks antigos.</dd>
+        <dt><i data-ico="zorin"></i>Zorin OS</dt><dd>Pensado especialmente para uma transição suave do Windows 10 ou 11. O visual é muito polido, os menus lembram bastante o que você já conhece e a loja de aplicativos facilita encontrar equivalentes aos programas do dia a dia.</dd>
+        <dt><i data-ico="ubuntu"></i>Ubuntu</dt><dd>A distribuição mais famosa e documentada da internet. Se aparecer qualquer dúvida ou erro, basta pesquisar no Google que quase sempre existe resposta pronta para Ubuntu. Também é presença constante em empresas, nuvem e servidores.</dd>
+        <dt><i data-ico="fedora"></i>Fedora Workstation</dt><dd>Moderno, estável e sempre com pacotes e ferramentas mais recentes. É excelente para quem programa e para quem quer aprender o ecossistema <strong>Red Hat</strong> (usado em grandes servidores corporativos), com <code>dnf</code> e SELinux.</dd>
+        <dt><i data-ico="pop"></i>Pop!_OS</dt><dd>Criado pela System76 em cima do Ubuntu, tem uma vantagem enorme para quem usa placa de vídeo dedicada: oferece uma ISO pronta com drivers <strong>NVIDIA</strong> já configurados de fábrica. Muito querido por quem joga na Steam e por desenvolvedores.</dd>
+        <dt><i data-ico="debian"></i>Debian</dt><dd>Uma rocha de estabilidade. É a base de onde nasceram Ubuntu, Linux Mint e Pop!_OS. Não corre atrás de moda visual, mas roda por anos sem quebrar. Ideal para servidores, laboratório de TI e máquinas antigas sem frescura.</dd>
+      </dl>
+
+      <h2>Resumo lado a lado</h2>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Distro</th>
+            <th>Base</th>
+            <th>Interface padrão</th>
+            <th>RAM mínima recomendada</th>
+            <th>Melhor para</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Linux Mint</strong></td>
+            <td>Ubuntu / Debian</td>
+            <td>Cinnamon (ou XFCE)</td>
+            <td>4 GB (2 GB no XFCE)</td>
+            <td>Migrar do Windows sem dor de cabeça e uso geral</td>
+          </tr>
+          <tr>
+            <td><strong>Zorin OS</strong></td>
+            <td>Ubuntu / Debian</td>
+            <td>GNOME adaptado (Core)</td>
+            <td>4 GB (8 GB ideal)</td>
+            <td>Visual muito polido e transição suave do Windows 10/11</td>
+          </tr>
+          <tr>
+            <td><strong>Ubuntu</strong></td>
+            <td>Debian</td>
+            <td>GNOME</td>
+            <td>4 GB (8 GB ideal)</td>
+            <td>Tutoriais infinitos, estudos de TI e padrão de mercado</td>
+          </tr>
+          <tr>
+            <td><strong>Fedora Workstation</strong></td>
+            <td>Independente (ecossistema Red Hat)</td>
+            <td>GNOME</td>
+            <td>4 GB (8 GB ideal)</td>
+            <td>Programação, recursos novos e carreira Red Hat / Linux</td>
+          </tr>
+          <tr>
+            <td><strong>Pop!_OS</strong></td>
+            <td>Ubuntu / Debian</td>
+            <td>COSMIC / GNOME</td>
+            <td>8 GB</td>
+            <td>PC com placa NVIDIA dedicada, jogos na Steam e dev</td>
+          </tr>
+          <tr>
+            <td><strong>Debian</strong></td>
+            <td>Independente</td>
+            <td>Escolha na instalação (XFCE / GNOME)</td>
+            <td>2 GB (XFCE) / 4 GB</td>
+            <td>Servidores, laboratório de TI e PCs antigos estáveis</td>
+          </tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Migrando do Windows sem medo"><div class="txt">
+      <h2>Teste antes de instalar: o Modo Live USB</h2>
+      <p>Uma das melhores coisas do Linux é que você <strong>não precisa apagar o Windows para experimentar</strong>. Quase toda distro vem com o chamado <strong>Modo Live</strong>: você coloca o arquivo ISO em um pendrive, dá boot por ele e o Linux abre completo direto da memória RAM do computador. Se desligar o PC e tirar o pendrive, o Windows volta exatamente como estava, sem perder um único arquivo.</p>
+      <p>O jeito mais prático de montar esse pendrive é usando o <strong>Ventoy</strong>: você prepara o pendrive uma vez e pode jogar várias ISOs diferentes dentro dele (por exemplo, Linux Mint, Ubuntu e Fedora) para escolher qual testar na hora do boot. Veja o passo a passo completo na aula de <a href="#sys-1">Pendrive bootável, formatação e partições</a>.</p>
+
+      <h2>Checklist do que testar no Modo Live</h2>
+      <p>Antes de pensar em instalar no SSD, aproveite 10 minutos no Modo Live para conferir se todo o seu hardware conversa bem com a distro escolhida:</p>
+      <ul>
+        <li><strong>Wi-Fi e rede cabeada:</strong> conecte na sua rede e abra um site para confirmar que a placa de rede funcionou de primeira.</li>
+        <li><strong>Som e microfone:</strong> toque um vídeo no YouTube para testar alto-falantes e fone de ouvido.</li>
+        <li><strong>Brilho da tela e teclado:</strong> teste as teclas de brilho, volume e acentos em português (layout ABNT2).</li>
+        <li><strong>Touchpad e Bluetooth:</strong> confira rolagem com dois dedos, clique e pareamento de fone ou mouse Bluetooth.</li>
+        <li><strong>Impressora:</strong> se você usa impressora em casa ou no escritório, veja se ela aparece nas configurações de rede ou USB.</li>
+      </ul>
+
+      <h2>Equivalentes reais no dia a dia</h2>
+      <p>A maior dúvida de quem migra é: "e os programas que eu uso hoje?". Na prática, boa parte já roda direto no navegador ou tem substituto nativo muito bom:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>No Windows</th>
+            <th>No Linux</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Microsoft Word, Excel e PowerPoint</td>
+            <td><strong>LibreOffice</strong> (já vem instalado na maioria das distros), <strong>OnlyOffice</strong>, Google Docs ou Microsoft 365 no navegador</td>
+          </tr>
+          <tr>
+            <td>Adobe Photoshop</td>
+            <td><strong>GIMP</strong> (nativo), <strong>Krita</strong> ou <strong>Photopea</strong> direto no navegador</td>
+          </tr>
+          <tr>
+            <td>Jogos de PC</td>
+            <td><strong>Steam com Proton</strong> (roda milhares de jogos de Windows com um clique) e <strong>Heroic Games Launcher</strong> (Epic / GOG)</td>
+          </tr>
+          <tr>
+            <td>Edição de vídeo</td>
+            <td><strong>Kdenlive</strong> (leve e gratuito) ou <strong>DaVinci Resolve</strong></td>
+          </tr>
+          <tr>
+            <td>Programação e TI</td>
+            <td><strong>VS Code</strong> nativo, Git, Docker, Python, Node.js e terminal bash integrados sem gambiarra</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>3 jeitos seguros de começar</h2>
+      <ol>
+        <li><strong>Máquina Virtual no VirtualBox (risco zero):</strong> você instala o Linux dentro de uma janela do próprio Windows, como se fosse um programa comum. É o melhor caminho para perder o medo, treinar instalação e quebrar coisas à vontade. Veja como montar seu laboratório na aula de <a href="#srv-virtualizacao">Virtualização e laboratório em casa</a>.</li>
+        <li><strong>Dual Boot (Windows + Linux lado a lado):</strong> você divide o disco e, toda vez que liga o PC, aparece um menu perguntando se quer entrar no Windows ou no Linux. Ótimo para migrar aos poucos quando ainda depende de algum software específico do Windows.</li>
+        <li><strong>Instalação limpa (só Linux no PC):</strong> depois de testar no Modo Live e garantir que tudo funciona, você faz um backup completo dos seus arquivos importantes e instala o Linux como sistema principal. Antes de formatar qualquer disco, revise o checklist da aula de <a href="#sys-3">Backup, clonagem e pós-formatação</a>.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Vou perder meus arquivos se testar o Linux pelo pendrive?</summary>
+        <p>Não. Enquanto você estiver usando o <strong>Modo Live</strong> (sem clicar no ícone "Instalar" na área de trabalho), o Linux roda apenas na memória RAM e não mexe nos arquivos do seu HD ou SSD. Quando terminar o teste, basta desligar o computador, remover o pendrive e ligar novamente para voltar ao Windows intacto.</p>
+      </details>
+      <details>
+        <summary>Linux roda jogos da Steam e programas do Windows?</summary>
+        <p>Para jogos, sim: a <strong>Steam</strong> tem uma camada chamada <strong>Proton</strong> que faz milhares de jogos feitos para Windows rodarem muito bem no Linux (a mesma tecnologia do Steam Deck). O principal ponto de atenção são alguns jogos competitivos online com sistemas anticheat presos ao kernel do Windows. Para programas tradicionais do Windows, sempre prefira primeiro uma versão nativa para Linux ou via navegador; casos pontuais podem usar Wine ou uma máquina virtual.</p>
+      </details>
+      <details>
+        <summary>Preciso saber comandos de terminal para usar Linux Mint no dia a dia?</summary>
+        <p>Não precisa. No Linux Mint, Zorin OS ou Ubuntu, você instala programas pela loja gráfica, conecta no Wi-Fi, atualiza o sistema e usa navegador, documentos e vídeos clicando normalmente com o mouse. Aprender o terminal (como na aula de <a href="#linux-1">primeiros passos no Linux</a>) é um superpoder para quem trabalha com TI, mas não é obrigatório para usar o computador no dia a dia.</p>
+      </details>
+      <details>
+        <summary>Qual escolher para um notebook antigo de 4 GB de RAM?</summary>
+        <p>Vá direto de <strong>Linux Mint XFCE</strong> ou <strong>Debian com XFCE</strong>. O XFCE consome bem menos memória RAM e processador do que o Windows 10/11 ou interfaces pesadas, deixando o notebook bem mais ágil para navegar, estudar e editar textos. Se o notebook ainda tiver HD mecânico, trocar por um SSD simples junto com o Linux faz a máquina parecer outra.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="linux-pipes-permissoes" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Pipes (|), redirecionamento, grep e find</h1>
+    <p class="lead">O que faz alguém ser rápido no Linux não é decorar 200 comandos: é saber conectar 2 ou 3 comandos pequenos com pipe (|) para filtrar arquivos grandes e achar exatamente a linha que importa.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Pipes e redirecionamento"><div class="txt">
+      <h2>Conectando comandos em linha de montagem</h2>
+      <p>No Linux, cada comando faz uma coisa pequena muito bem feita. O símbolo <strong>pipe (<code>|</code>)</strong> pega o resultado de um comando e joga direto como entrada do próximo. Assim você garimpa um arquivo de log com 50.000 linhas em menos de um segundo:</p>
+
+      <pre><code># 1. Filtrar tentativas de login falhas e mostrar apenas as 5 últimas
+cat /var/log/auth.log | grep "Failed password" | tail -n 5
+
+# 2. Contar quantas vezes apareceu "ERROR" ignorando maiúsculas (-i)
+grep -i "error" /var/log/nginx/error.log | wc -l
+
+# 3. Ver os 10 primeiros resultados de uma listagem ordenada
+ls -la /etc | head -n 10</code></pre>
+
+      <h2>Salvando a saída em arquivo (&gt; e &gt;&gt;)</h2>
+      <p>Quando você quer guardar o resultado de um comando para ler com calma ou mandar para alguém, use o redirecionamento:</p>
+      <ul>
+        <li><strong><code>&gt;</code> (um sinal):</strong> cria o arquivo ou <strong>apaga tudo</strong> o que já estava lá e grava do zero.</li>
+        <li><strong><code>&gt;&gt;</code> (dois sinais):</strong> <strong>adiciona no final</strong> do arquivo sem apagar o histórico anterior.</li>
+      </ul>
+      <pre><code># Salvar lista de processos do nginx num arquivo novo
+ps aux | grep nginx &gt; processos_nginx.txt
+
+# Anotar data e hora no final de um arquivo de acompanhamento
+date &gt;&gt; historico_verificacoes.log</code></pre>
+    </div></section>
+
+    <section data-aba="Buscando com grep e find"><div class="txt">
+      <h2>A diferença prática entre grep e find</h2>
+      <p>Muita gente confunde os dois no começo, mas a regra é simples:</p>
+      <ul>
+        <li><strong><code>grep</code></strong> procura <strong>texto dentro</strong> de arquivos (ou na saída de outro comando).</li>
+        <li><strong><code>find</code></strong> procura <strong>arquivos e pastas</strong> pelo nome, tamanho ou data de modificação.</li>
+      </ul>
+      <pre><code># Procurar a palavra "timeout" dentro de todos os arquivos da pasta /var/log (-r recursivo, -i ignora maiúsculas)
+grep -ri "timeout" /var/log/
+
+# Procurar todos os arquivos que terminam com .conf dentro de /etc
+find /etc -name "*.conf"
+
+# Procurar arquivos modificados nos últimos 2 dias dentro de /etc
+find /etc -name "*.conf" -mtime -2</code></pre>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Qual a diferença entre &gt; e &gt;&gt; ao salvar a saída num arquivo?</summary>
+        <p>Um único <code>&gt;</code> apaga o conteúdo anterior do arquivo e grava do zero. Dois <code>&gt;&gt;</code> acrescentam as linhas novas no final, preservando o histórico.</p>
+      </details>
+      <details>
+        <summary>Preciso usar cat antes do grep?</summary>
+        <p>Não é obrigatório: <code>grep "erro" sistema.log</code> já lê o arquivo direto. Usar <code>cat arquivo | grep ...</code> funciona igual e ajuda a visualizar o fluxo da esquerda para a direita quando você encadeia vários pipes.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quase todo diagnóstico rápido no Linux usa a mesma receita: um comando que lista algo + <code>| grep "palavra"</code> + <code>| tail -n 20</code> para ver só o final mais recente.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="linux-pipes-permissoes"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="linux-permissoes" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Usuários e permissões no Linux (chmod, chown e rwx)</h1>
+    <p class="lead">Todo arquivo no Linux tem um dono, um grupo e três níveis de acesso. Entender rwx, 755, 644 e 600 resolve erros de "Permission denied" sem nunca cair na armadilha do chmod 777.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Lendo rwx no ls -l"><div class="txt">
+      <h2>O que significam aquelas letras no começo do ls -l</h2>
+      <p>Ao rodar <code>ls -l</code>, as 10 letras da esquerda (ex.: <code>-rwxr-xr-x</code>) dizem primeiro se é arquivo (<code>-</code>) ou pasta (<code>d</code>), e depois dividem quem pode <strong>ler (r = 4)</strong>, <strong>escrever (w = 2)</strong> e <strong>executar (x = 1)</strong> em 3 blocos: <strong>Dono</strong>, <strong>Grupo</strong> e <strong>Outros</strong>.</p>
+
+      <figure data-il="linuxPermissoesPipes"></figure>
+
+      <p>Cada número de 3 dígitos (como <code>755</code> ou <code>644</code>) é só a soma dos valores <code>4 + 2 + 1</code> de cada bloco:</p>
+      <ul>
+        <li><strong>7</strong> = <code>4 + 2 + 1</code> (<code>rwx</code>: lê, edita e executa)</li>
+        <li><strong>6</strong> = <code>4 + 2 + 0</code> (<code>rw-</code>: lê e edita, não executa)</li>
+        <li><strong>5</strong> = <code>4 + 0 + 1</code> (<code>r-x</code>: lê e executa, não edita)</li>
+        <li><strong>4</strong> = <code>4 + 0 + 0</code> (<code>r--</code>: somente leitura)</li>
+        <li><strong>0</strong> = <code>---</code> (nenhum acesso)</li>
+      </ul>
+    </div></section>
+
+    <section data-aba="chmod e chown na prática"><div class="txt">
+      <h2>Os 4 códigos que resolvem 99% dos casos</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>Código</th><th>Letras</th><th>Significado prático</th><th>Onde usar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>chmod 755</code></td><td><code>rwxr-xr-x</code></td><td>Dono faz tudo; grupo e outros só leem/executam</td><td>Scripts (<code>deploy.sh</code>) e pastas de projeto</td></tr>
+          <tr><td><code>chmod 644</code></td><td><code>rw-r--r--</code></td><td>Dono lê e edita; resto só lê</td><td>Arquivos de texto, HTML, configs públicas</td></tr>
+          <tr><td><code>chmod 600</code></td><td><code>rw-------</code></td><td>Apenas o dono lê e edita; ninguém mais acessa</td><td>Chaves privadas SSH (<code>~/.ssh/id_ed25519</code>) e <code>.env</code></td></tr>
+          <tr><td><code>chmod 777</code></td><td><code>rwxrwxrwx</code></td><td>Qualquer usuário edita e executa tudo</td><td><strong>Evite em produção!</strong> Abre brecha séria de segurança</td></tr>
+        </tbody>
+      </table>
+      <pre><code># Tornar um script executável sem mexer nos outros bits
+chmod +x backup.sh
+
+# Proteger chave privada SSH (se não for 600, o próprio SSH recusa conectar!)
+chmod 600 ~/.ssh/id_ed25519
+
+# Trocar o dono e o grupo de uma pasta inteira (-R = recursivo)
+sudo chown -R www-data:www-data /var/www/meu-site</code></pre>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Por que o SSH recusa minha chave privada com erro "Permissions are too open"?</summary>
+        <p>Por segurança, o cliente SSH exige que a chave privada só possa ser lida pelo seu usuário. Rodar <code>chmod 600 ~/.ssh/id_ed25519</code> corrige na hora.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre chmod e chown?</summary>
+        <p><code>chmod</code> (<em>change mode</em>) muda <strong>o que</strong> pode ser feito no arquivo (ler, editar, executar). <code>chown</code> (<em>change owner</em>) muda <strong>quem</strong> é o dono e o grupo do arquivo.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quando um servidor web (Nginx/Apache) devolver erro <code>403 Forbidden</code> mesmo com o arquivo lá dentro, 8 em cada 10 vezes o culpado é dono errado (<code>chown</code>) ou permissão de pasta sem o bit de execução (<code>755</code>).</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="linux-permissoes"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="linux-help" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como decifrar o <code>--help</code></h1>
+    <p class="lead">Ninguém que trabalha com TI decora todas as opções de todos os comandos do Linux. O segredo de quem parece saber tudo de cabeça é bem mais simples: entender como o sistema está organizado por dentro e saber ler a ajuda embutida no próprio terminal em poucos segundos.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Anatomia de um comando"><div class="txt">
+      <figure data-il="terminalAnatomia"></figure>
+      <h2>Todo comando segue o mesmo molde</h2>
+      <p>Por mais assustador que um comando de Linux pareça na tela de alguém experiente, ele quase sempre se encaixa nesta estrutura simples de três pedaços:</p>
+      <div class="formula">comando [OPÇÕES] &lt;ARGUMENTOS&gt;</div>
+      <p>Veja isso funcionando em um comando real do dia a dia, como <code>ls -lh /var/log</code>:</p>
+      <ul>
+        <li><strong>Comando (<code>ls</code>):</strong> qual programa você está chamando (o verbo da frase: "listar").</li>
+        <li><strong>Opções ou flags (<code>-lh</code>):</strong> como você quer que ele trabalhe (os adjetivos: "em lista detalhada e com tamanhos fáceis de ler").</li>
+        <li><strong>Argumentos (<code>/var/log</code>):</strong> em cima de quem ele vai agir (o alvo: "na pasta de logs").</li>
+      </ul>
+
+      <h2>Flag curta (<code>-a</code>) vs flag longa (<code>--all</code>)</h2>
+      <p>Você vai reparar rápido que quase toda opção no Linux tem dois jeitos de escrever: uma versão curta com <strong>um traço</strong> e uma letra só, e uma versão longa com <strong>dois traços</strong> e uma palavra inteira.</p>
+      <dl class="variacoes">
+        <dt>Traço simples (<code>-l</code>, <code>-a</code>, <code>-h</code>)</dt><dd>Usa apenas uma letra. É feita para digitar rápido no dia a dia. O melhor truque: quando várias flags curtas não pedem valor extra, você pode grudar todas atrás de um único traço. Escrever <code>ls -l -a -h</code> é exatamente a mesma coisa que escrever <code>ls -lah</code> (e a ordem delas não muda o resultado).</dd>
+        <dt>Traço duplo (<code>--all</code>, <code>--human-readable</code>)</dt><dd>Usa o nome por extenso em inglês. Não dá para grudar uma na outra, então fica mais comprida para digitar na hora. Em compensação, é excelente dentro de scripts e anotações da empresa: quem abrir seu script seis meses depois bate o olho em <code>grep --ignore-case --line-number</code> e entende na hora sem precisar consultar manual.</dd>
+      </dl>
+
+      <h2>Flags que pedem um valor logo depois</h2>
+      <p>Algumas opções funcionam como liga e desliga (tipo <code>-a</code> para mostrar ocultos). Outras precisam de um número ou nome logo depois para fazer sentido:</p>
+      <ul>
+        <li><code>ping -c 4 192.168.0.1</code>: a flag <code>-c</code> pede a quantidade de pacotes (<code>4</code>).</li>
+        <li><code>tail -n 20 /var/log/syslog</code>: a flag <code>-n</code> pede quantas linhas mostrar no final do arquivo (<code>20</code>).</li>
+        <li><code>tar -f backup.tar.gz</code>: a flag <code>-f</code> exige o nome do arquivo logo depois dela.</li>
+        <li><code>grep --max-count=5 "erro" syslog</code>: na versão longa, o valor costuma aparecer com sinal de igual (<code>=</code>), mas um espaço no lugar do igual também funciona na maioria dos comandos.</li>
+      </ul>
+
+      <h2>Por que a ordem importa no <code>tar -czvf</code></h2>
+      <p>Quando você gruda várias flags curtas e <strong>uma delas exige valor</strong>, essa flag precisa ficar por último no bloco, encostada no valor dela:</p>
+      <pre># CERTO: o f fica por último, encostado em backup.tar.gz
+tar -czvf backup.tar.gz pasta/
+
+# ERRADO: o tar acha que "vz" é o nome do arquivo!
+tar -cfvz backup.tar.gz pasta/</pre>
+      <p>Em <code>tar -czvf</code>, <code>-c</code> (criar), <code>-z</code> (comprimir com gzip) e <code>-v</code> (mostrar os arquivos) são só liga/desliga, então podem ficar em qualquer ordem entre si. Já o <code>-f</code> (<em>file</em>) consome a próxima palavra como nome do arquivo, por isso sempre fecha o bloco.</p>
+    </div></section>
+
+    <section data-aba="Os 6 símbolos do --help"><div class="txt">
+      <h2>O código secreto que não é secreto</h2>
+      <p>Todo mundo que começa no Linux já passou por isso: você esquece como usar um comando, digita <code>grep --help</code> para pedir ajuda e recebe na cara uma linha cheia de colchetes, reticências e letras maiúsculas:</p>
+      <pre>Usage: grep [OPTION]... PATTERNS [FILE]...</pre>
+      <p>A primeira reação de muita gente é tentar digitar os colchetes no terminal e receber um erro. Calma: aquela linha não é para copiar ao pé da letra. Ela é uma <strong>notação padrão</strong> usada em praticamente todo programa de terminal do mundo. Bastam seis símbolos para ler qualquer <code>--help</code> ou <code>man</code> sem tropeçar:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Símbolo no <code>--help</code></th>
+            <th>O que significa</th>
+            <th>Exemplo real</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>[opcional]</code></td>
+            <td>Tudo que está dentro de colchetes é <strong>opcional</strong>. Você pode usar ou omitir, e <strong>nunca</strong> digita os colchetes no terminal.</td>
+            <td><code>ls [FILE]</code> permite rodar só <code>ls</code> ou <code>ls /etc</code></td>
+          </tr>
+          <tr>
+            <td><code>&lt;obrigatório&gt;</code> ou <code>MAIÚSCULA</code></td>
+            <td>Você <strong>precisa</strong> substituir por um valor real (sem digitar <code>&lt;</code> nem <code>&gt;</code>). Se deixar vazio, o comando reclama.</td>
+            <td>Em <code>ping &lt;destination&gt;</code>, você troca por <code>8.8.8.8</code></td>
+          </tr>
+          <tr>
+            <td><code>...</code></td>
+            <td><strong>Repetível:</strong> pode passar vários itens daquele tipo em sequência, separados por espaço.</td>
+            <td><code>cp SOURCE... DIRECTORY</code> aceita <code>cp a.txt b.txt backup/</code></td>
+          </tr>
+          <tr>
+            <td><code>|</code></td>
+            <td><strong>Ou um ou outro:</strong> escolha apenas uma opção daquele grupo. Não digite a barra vertical.</td>
+            <td><code>tar -c|-x</code> significa: use <code>-c</code> para criar ou <code>-x</code> para extrair</td>
+          </tr>
+          <tr>
+            <td><code>-x</code></td>
+            <td><strong>Flag curta:</strong> um traço e uma letra. Se não exigir valor, pode combinar várias num bloco só.</td>
+            <td><code>ls -l -a -h</code> pode virar <code>ls -lah</code></td>
+          </tr>
+          <tr>
+            <td><code>--opcao=VALOR</code></td>
+            <td><strong>Flag longa com valor:</strong> traço duplo seguido do parâmetro esperado (em geral, espaço funciona igual ao <code>=</code>).</td>
+            <td><code>grep --max-count=5 "erro" syslog</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>O que o manual escreve vs o que você digita</h2>
+      <p>O erro número 1 de quem está começando é copiar os símbolos <code>[ ]</code> ou <code>&lt; &gt;</code> para o terminal. Compare lado a lado como a linha do manual vira um comando real:</p>
+      <div class="hd-comp">
+        <div class="hd-comp-card">
+          <p class="hd-comp-tit">O que o manual escreve</p>
+          <pre>Usage: grep [OPTION]... PATTERNS [FILE]...</pre>
+          <p class="hd-comp-nota">Os colchetes avisam que <code>OPTION</code> e <code>FILE</code> são opcionais. <code>PATTERNS</code> sem colchetes é obrigatório.</p>
+        </div>
+        <div class="hd-comp-card">
+          <p class="hd-comp-tit">O que você digita no terminal</p>
+          <p class="hd-comp-linha hd-comp-err"><span>ERRADO</span> <code>grep [-i] erro [syslog]</code></p>
+          <p class="hd-comp-linha hd-comp-ok"><span>CERTO</span> <code>grep -i "erro" /var/log/syslog</code></p>
+          <p class="hd-comp-nota">Nunca digite <code>[</code>, <code>]</code>, <code>&lt;</code>, <code>&gt;</code> ou <code>...</code>. Eles são só a legenda do manual.</p>
+        </div>
+      </div>
+
+      <div class="hd-comp">
+        <div class="hd-comp-card">
+          <p class="hd-comp-tit">O que o manual escreve</p>
+          <pre>Usage: ping [options] &lt;destination&gt;</pre>
+          <p class="hd-comp-nota"><code>[options]</code> pode ficar vazio ou receber flags como <code>-c 4</code>. <code>&lt;destination&gt;</code> é obrigatório.</p>
+        </div>
+        <div class="hd-comp-card">
+          <p class="hd-comp-tit">O que você digita no terminal</p>
+          <p class="hd-comp-linha hd-comp-err"><span>ERRADO</span> <code>ping [-c 4] &lt;8.8.8.8&gt;</code></p>
+          <p class="hd-comp-linha hd-comp-ok"><span>CERTO</span> <code>ping -c 4 8.8.8.8</code></p>
+          <p class="hd-comp-nota">No bash, <code>&lt;</code> e <code>&gt;</code> significam redirecionamento de arquivo! Digitá-los aqui quebra o comando.</p>
+        </div>
+      </div>
+    </div></section>
+
+    <section data-aba="Decifrador de --help real"><div class="txt">
+      <h2>Explore saídas reais de <code>--help</code> sem medo</h2>
+      <p>Escolha qualquer um dos seis comandos do dia a dia abaixo. Clique nos blocos coloridos da linha <code>Usage:</code> ou em qualquer linha da lista de opções para ler a tradução em português claro. Depois, ligue e desligue as flags na barra de montagem para ver o comando real se formando ao vivo:</p>
+    </div>
+
+    <div id="decifrador-help"></div>
+    </section>
+
+    <section data-aba="Lendo man pages sem travar"><div class="txt">
+      <h2>A estrutura real de uma página <code>man</code></h2>
+      <p>Enquanto o <code>--help</code> mostra um resumo rápido na própria tela, o comando <code>man</code> (de <em>manual</em>) abre a documentação completa do programa em uma tela separada, como <code>man ls</code> ou <code>man ssh</code>.</p>
+      <p>Ninguém lê uma página <code>man</code> do começo ao fim como se fosse um livro. Toda página <code>man</code> segue as mesmas seções padrão, então você pula direto para o que precisa:</p>
+      <dl class="variacoes">
+        <dt><code>NAME</code></dt><dd>Uma única linha dizendo o nome do comando e o que ele faz (ótimo para confirmar se você abriu a ferramenta certa).</dd>
+        <dt><code>SYNOPSIS</code></dt><dd>A linha oficial de uso com colchetes, chaves e argumentos, no mesmo formato que você acabou de decifrar no <code>--help</code>.</dd>
+        <dt><code>DESCRIPTION</code></dt><dd>Explica em detalhes o comportamento padrão do comando e casos especiais.</dd>
+        <dt><code>OPTIONS</code></dt><dd>A lista completa de todas as flags curtas e longas em ordem alfabética (em geral a parte mais longa do manual).</dd>
+        <dt><code>EXAMPLES</code></dt><dd>Fica perto do final da página e costuma ser ouro puro: comandos prontos mostrando usos reais.</dd>
+        <dt><code>EXIT STATUS</code></dt><dd>Os códigos numéricos que o programa devolve ao terminar (<code>0</code> quase sempre significa sucesso; diferente de zero indica erro, muito usado em scripts).</dd>
+      </dl>
+
+      <h2>Como navegar no <code>less</code> sem achar que travou</h2>
+      <p>Quem abre o <code>man</code> pela primeira vez quase sempre acha que o terminal travou, porque o prompt some e digitar comandos não faz nada. Ele não travou: você só está dentro do leitor de páginas (<code>less</code>). Guarde estas seis teclas e você domina qualquer manual:</p>
+      <dl class="variacoes">
+        <dt><code>Espaço</code> (ou <code>Page Down</code>)</dt><dd>Avança uma tela inteira para baixo.</dd>
+        <dt><code>b</code> (de <em>back</em>)</dt><dd>Volta uma tela inteira para cima.</dd>
+        <dt><code>/palavra</code> + Enter</dt><dd>Busca uma palavra dentro do manual inteiro. Por exemplo, digite <code>/EXAMPLES</code> ou <code>/size</code> e aperte Enter para pular direto para lá.</dd>
+        <dt><code>n</code></dt><dd>Pula para o próximo resultado da busca.</dd>
+        <dt><code>N</code> (<code>Shift + N</code>)</dt><dd>Volta para o resultado anterior da busca.</dd>
+        <dt><code>q</code></dt><dd>Sai do manual na hora e devolve o terminal normal (vem de <em>quit</em>).</dd>
+      </dl>
+
+      <h2>Quando usar <code>--help</code>, <code>man</code>, <code>tldr</code> ou <code>apropos</code></h2>
+      <p>Cada ferramenta de ajuda resolve uma situação diferente no trabalho:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Ferramenta</th>
+            <th>Quando usar</th>
+            <th>Exemplo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--help</code></td>
+            <td>Você já conhece o comando e só quer lembrar uma flag rápida sem sair do prompt.</td>
+            <td><code>ls --help | grep -i size</code></td>
+          </tr>
+          <tr>
+            <td><code>man</code></td>
+            <td>Você precisa entender um detalhe profundo, código de saída ou flag rara.</td>
+            <td><code>man grep</code></td>
+          </tr>
+          <tr>
+            <td><code>tldr</code></td>
+            <td>Você quer 5 exemplos prontos de uso real (instala com <code>sudo apt install tldr</code>).</td>
+            <td><code>tldr tar</code></td>
+          </tr>
+          <tr>
+            <td><code>apropos</code></td>
+            <td>Você <strong>não lembra o nome do comando</strong> e quer pesquisar manuais por palavra-chave.</td>
+            <td><code>apropos compress</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>O macete de 2 segundos: <code>--help | grep -i</code></h2>
+      <p>Ninguém quer ler 300 linhas de manual só para lembrar qual letra ordena por tamanho ou mostra números de linha. O truque que técnicos experientes usam o dia inteiro é juntar o <code>--help</code> com o <code>grep -i</code> usando o pipe (<code>|</code>), que pega a saída do primeiro comando e entrega filtrada para o segundo:</p>
+      <pre>ls --help | grep -i size
+grep --help | grep -i line
+tar --help | grep -i extract</pre>
+      <p>Em menos de dois segundos, em vez de três telas de texto, aparecem só as 2 ou 3 linhas que mencionam exatamente o que você está procurando.</p>
+
+      <h2>Pratique sem medo no terminal</h2>
+      <p>Teste agora mesmo no terminal abaixo. Experimente rodar <code>man ls</code>, <code>man grep</code>, <code>ls -lah</code>, <code>grep -i erro /var/log/syslog</code> e <code>ping -c 4 192.168.0.1</code> para comparar o antes e o depois com tranquilidade:</p>
+    </div>
+
+    <div data-terminal="bash"></div>
+    </section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Preciso digitar os colchetes <code>[ ]</code> ou os sinais <code>&lt; &gt;</code> que aparecem no <code>--help</code>?</summary>
+        <p>Não, nunca digite esses símbolos. Eles servem apenas como legenda visual da documentação: colchetes <code>[ ]</code> avisam que o item é opcional, e <code>&lt; &gt;</code> ou palavras em MAIÚSCULAS avisam que aquele campo é obrigatório e precisa ser trocado pelo nome real de um arquivo, pasta ou IP.</p>
+      </details>
+      <details>
+        <summary>Por que <code>--help</code> funciona em quase tudo, mas em alguns comandos aparece <code>-h</code> ou dá erro?</summary>
+        <p>A maioria das ferramentas modernas do Linux (do projeto GNU) aceita <code>--help</code>. Porém, alguns programas mais antigos ou minimalistas (como o <code>ssh</code> do OpenSSH) usam <code>-?</code> ou exigem rodar <code>man comando</code>. Uma dica útil: no <code>ls</code> e no <code>df</code>, <code>-h</code> significa "human-readable" (tamanho legível), então para ajuda neles use sempre <code>--help</code>.</p>
+      </details>
+      <details>
+        <summary>Abri o <code>man</code> e o terminal parou de aceitar meus comandos. Travou?</summary>
+        <p>Não travou. O <code>man</code> abre o texto dentro de um visualizador de tela cheia chamado <code>less</code>. Basta apertar a tecla <code>q</code> (de <em>quit</em>) uma vez para fechar o manual e voltar imediatamente ao prompt normal.</p>
+      </details>
+      <details>
+        <summary>Preciso decorar todas as flags dos comandos de Linux para trabalhar com TI?</summary>
+        <p>De jeito nenhum. Com o uso diário você acaba memorizando naturalmente uma dúzia de combinações mais frequentes (como <code>ls -lh</code>, <code>grep -rn</code>, <code>ping -c 4</code>, <code>tar -xzvf</code> e <code>ssh -i</code>). Para todo o resto, saber usar <code>comando --help | grep -i palavra</code>, <code>man</code>, <code>tldr</code> e <code>apropos</code> resolve qualquer tarefa no trabalho.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="linux-help"></div><div class="rodape-aula"></div></div>
+</article>
+
+<article data-rota="linux-servicos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Processos, Serviços e Logs no Linux</h1>
+    <p class="lead">Num servidor Linux real, os três pedidos mais comuns são: "o site caiu", "o servidor está lento" e "o que aconteceu de madrugada?". Esta aula mostra os comandos que respondem cada um deles, na ordem em que um SysAdmin usaria.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Processos: o que está rodando"><div class="txt">
+      <h2>Todo programa aberto é um processo</h2>
+      <p>Cada programa rodando ganha um número chamado <strong>PID</strong> (identificador do processo). É o mesmo conceito do Gerenciador de Tarefas do Windows, só que no terminal.</p>
+      <dl class="variacoes">
+        <dt><code>ps aux</code></dt><dd>Lista todos os processos, de todos os usuários, com o uso de CPU e memória. Combine com o filtro: <code>ps aux | grep nginx</code>.</dd>
+        <dt><code>top</code> e <code>htop</code></dt><dd>Painel ao vivo, atualizado a cada segundo, com quem está comendo mais CPU e memória no topo. O <code>htop</code> é colorido e aceita o mouse (instale com <code>sudo apt install htop</code>). Sai com <code>q</code>.</dd>
+        <dt><code>free -h</code></dt><dd>Memória total, usada e livre, em GB legíveis.</dd>
+        <dt><code>df -h</code></dt><dd>Espaço em cada disco. Disco em 100% é uma causa clássica de serviço que para de repente.</dd>
+      </dl>
+      <figure data-il="linuxProcessos"></figure>
+      <h2>Encerrar um processo travado</h2>
+      <p>Achou o PID do programa travado? Peça para ele encerrar com educação primeiro:</p>
+      <pre>kill 4821</pre>
+      <p>O <code>kill</code> sozinho envia um pedido para o programa fechar salvando o que precisa. Só se ele ignorar, use o <code>kill -9 4821</code>, que mata na hora, sem dar chance de salvar nada. É o equivalente ao "Finalizar tarefa" forçado.</p>
+      <div class="destaque"><strong>Ordem de quem tem experiência</strong>Primeiro <code>kill</code>, espera alguns segundos, confere com <code>ps</code>, e só então <code>kill -9</code>. Usar o -9 direto num banco de dados pode corromper arquivos.</div>
+    </div></section>
+
+    <section data-aba="Serviços com systemctl"><div class="txt">
+      <h2>Serviço é um programa que roda sozinho em segundo plano</h2>
+      <p>Servidor web (nginx), banco de dados, SSH e agendador de tarefas são <strong>serviços</strong>: ligam junto com o sistema e ficam rodando sem ninguém logado. Na maioria das distros atuais, quem cuida deles é o <strong>systemd</strong>, e você conversa com ele pelo comando <code>systemctl</code>.</p>
+      <figure data-il="linuxServicos"></figure>
+
+      <table class="tabela">
+        <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><td><code>sudo systemctl status nginx</code></td><td>Mostra se está ativo (<code>active (running)</code>) ou parado, desde quando, e as últimas linhas do log.</td></tr>
+          <tr><td><code>sudo systemctl restart nginx</code></td><td>Para e liga de novo. Primeira tentativa quando o serviço travou.</td></tr>
+          <tr><td><code>sudo systemctl start</code> / <code>stop nginx</code></td><td>Liga ou desliga agora, sem mexer no que acontece no próximo boot.</td></tr>
+          <tr><td><code>sudo systemctl enable nginx</code></td><td>Faz o serviço ligar sozinho em todo boot. O <code>disable</code> desfaz.</td></tr>
+          <tr><td><code>systemctl --failed</code></td><td>Lista todos os serviços que falharam. Ótimo primeiro comando depois de um reinício.</td></tr>
+        </tbody>
+      </table>
+      <div class="destaque"><strong>A pegadinha do start sem enable</strong>Você ligou o serviço com <code>start</code>, testou, tudo certo. Na próxima queda de energia, o servidor volta e o serviço não. Faltou o <code>enable</code>. Dá para fazer os dois de uma vez: <code>sudo systemctl enable --now nginx</code>.</div>
+    </div></section>
+
+    <section data-aba="Logs com journalctl"><div class="txt">
+      <h2>Ler o log antes de sair reiniciando</h2>
+      <p>Reiniciar resolve o sintoma, mas apaga a pista. Antes, olhe o que o serviço disse ao cair. O systemd guarda os logs de todos os serviços num lugar só, e o <code>journalctl</code> lê esses logs:</p>
+      <dl class="variacoes">
+        <dt><code>journalctl -u nginx</code></dt><dd>Só os logs do serviço nginx. O <code>-u</code> vem de "unit" (unidade).</dd>
+        <dt><code>journalctl -u nginx --since "1 hour ago"</code></dt><dd>Só a última hora. Aceita também <code>--since today</code> ou uma data.</dd>
+        <dt><code>journalctl -f</code></dt><dd>Acompanha o log ao vivo, como o <code>tail -f</code>. Sai com <code>Ctrl + C</code>.</dd>
+        <dt><code>journalctl -p err -b</code></dt><dd>Só erros (<code>-p err</code>) desde o último boot (<code>-b</code>).</dd>
+      </dl>
+      <p>Alguns programas ainda escrevem em arquivos próprios dentro de <code>/var/log</code>, como <code>/var/log/nginx/error.log</code>. Esses você lê com <code>tail -n 50</code> ou filtra com <code>grep -i erro</code>.</p>
+      <h2>O roteiro do "o site caiu"</h2>
+      <ol>
+        <li><code>systemctl status nginx</code>: está rodando?</li>
+        <li><code>journalctl -u nginx --since "30 min ago"</code>: o que ele disse antes de cair?</li>
+        <li><code>df -h</code> e <code>free -h</code>: falta disco ou memória?</li>
+        <li>Corrigiu a causa? Agora sim: <code>sudo systemctl restart nginx</code> e confira o status de novo.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Qual a diferença entre restart e reload?</summary>
+        <p>O <code>restart</code> derruba e sobe o serviço, cortando quem está conectado. O <code>reload</code> só relê o arquivo de configuração sem derrubar nada. Nem todo serviço aceita <code>reload</code>; o nginx aceita, e é o preferido em produção depois de editar a configuração.</p>
+      </details>
+      <details>
+        <summary>O htop mostra a CPU em 100%. É problema?</summary>
+        <p>Por alguns segundos, não. Durante uma atualização ou backup, é normal. Vira problema quando fica assim por minutos e o mesmo processo está sempre no topo. Anote o nome e o PID, e veja o log dele antes de matar.</p>
+      </details>
+      <details>
+        <summary>Aparece "Permission denied" no journalctl ou no systemctl.</summary>
+        <p>Ver o status geralmente funciona sem sudo, mas ligar, desligar e ler todos os logs pede administrador. Repita o comando com <code>sudo</code> na frente.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="linux-servicos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="lab-terminal" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Laboratório prático: laboratório de terminal</h1>
+    <p class="lead">A aula final junta o Prompt do Windows e o terminal do Linux. Primeiro, duas missões de verdade: um PC lento e sem internet, e um site que caiu. Depois, o desafio: para cada problema, qual comando você usa primeiro? No fim, o laboratório livre, com os dois terminais lado a lado.</p>
+    <h2>Missão 1: o PC lento e sem internet</h2>
+  </div>
+  <div data-terminal="cmd" data-roteiro="final-cmd"></div>
+  <div class="txt">
+    <h2>Missão 2: o site do servidor caiu</h2>
+  </div>
+  <div data-terminal="bash" data-roteiro="final-linux"></div>
+  <div class="txt">
+    <h2>Desafio final: qual comando primeiro?</h2>
+    <p>Veja o problema e as pistas e escolha o comando que você digitaria primeiro.</p>
+    <div data-desafio="term"></div>
+    <h2>Laboratório livre</h2>
+    <p>Teste o que quiser, sem medo de quebrar nada. Alterne entre o Prompt e o bash, ou abra os dois lado a lado para comparar as saídas.</p>
+  </div>
+
+  <div data-terminal="ambos"></div>
+
+  <div class="txt">
+    <h2>Equivalência entre Windows (cmd) e Linux (bash)</h2>
+    <p>Se você já conhece um dos dois sistemas, esta tabela ajuda a traduzir o comando na hora do atendimento:</p>
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th>O que você quer fazer</th>
+          <th>Windows (cmd)</th>
+          <th>Linux (bash)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Listar arquivos da pasta</td><td><code>dir</code></td><td><code>ls</code> ou <code>ls -la</code></td></tr>
+        <tr><td>Mostrar em qual pasta está</td><td><code>cd</code></td><td><code>pwd</code></td></tr>
+        <tr><td>Entrar em uma pasta</td><td><code>cd Documentos</code></td><td><code>cd Documentos</code></td></tr>
+        <tr><td>Criar uma pasta</td><td><code>mkdir pasta</code></td><td><code>mkdir pasta</code></td></tr>
+        <tr><td>Ler um arquivo de texto</td><td><code>type arquivo.txt</code></td><td><code>cat arquivo.txt</code></td></tr>
+        <tr><td>Copiar arquivo</td><td><code>copy a.txt b.txt</code></td><td><code>cp a.txt b.txt</code></td></tr>
+        <tr><td>Mover ou renomear</td><td><code>move a.txt b.txt</code></td><td><code>mv a.txt b.txt</code></td></tr>
+        <tr><td>Apagar arquivo</td><td><code>del arquivo.txt</code></td><td><code>rm arquivo.txt</code></td></tr>
+        <tr><td>Limpar a tela</td><td><code>cls</code></td><td><code>clear</code></td></tr>
+        <tr><td>Ver IP e placas de rede</td><td><code>ipconfig</code> / <code>ipconfig /all</code></td><td><code>ip a</code></td></tr>
+        <tr><td>Ver gateway e rotas</td><td><code>ipconfig</code></td><td><code>ip r</code></td></tr>
+        <tr><td>Testar conexão com 4 pacotes</td><td><code>ping 192.168.0.1</code></td><td><code>ping -c 4 192.168.0.1</code></td></tr>
+        <tr><td>Ver o caminho até um destino</td><td><code>tracert 8.8.8.8</code></td><td><code>traceroute 8.8.8.8</code></td></tr>
+        <tr><td>Consultar DNS</td><td><code>nslookup google.com</code></td><td><code>nslookup google.com</code> / <code>dig</code></td></tr>
+        <tr><td>Ver processos rodando</td><td><code>tasklist</code></td><td><code>ps aux</code> / <code>top</code></td></tr>
+        <tr><td>Ver portas abertas</td><td><code>netstat</code></td><td><code>ss -tuln</code></td></tr>
+        <tr><td>Procurar texto em arquivo</td><td><code>findstr</code></td><td><code>grep</code></td></tr>
+        <tr><td>Ver ajuda</td><td><code>help</code></td><td><code>help</code> / <code>man comando</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2>Ideias para experimentar</h2>
+    <ul class="rotina">
+      <li>No <strong>cmd</strong>, rode <code>echo Teste de anotacao &gt; nota.txt</code> e depois leia com <code>type nota.txt</code>. Tente encerrar o Bloco de Notas com <code>taskkill /im notepad.exe /f</code> e confira de novo no <code>tasklist</code>.</li>
+      <li>No <strong>bash</strong>, procure por erros nos logs com <code>grep -i dns /var/log/syslog</code>, veja as últimas 4 linhas com <code>tail -n 4 /var/log/syslog</code> e teste mudar permissões com <code>chmod +x Documentos/notas.txt</code> seguido de <code>ls -l Documentos</code>.</li>
+      <li>Compare nos dois terminais o que acontece ao disparar <code>ping 192.168.0.1</code> (roteador no ar) e <code>ping 192.168.0.250</code> (endereço que não responde na rede).</li>
+      <li>No <strong>bash</strong>, instale um pacote simulado com <code>sudo apt install htop</code> e ligue o servidor web com <code>sudo systemctl start nginx</code>, depois confira a porta 80 aparecendo em <code>ss -tuln</code>.</li>
+    </ul>
+
+    <p>Se quiser revisar a teoria por trás dos testes de rede, volte para a aula <a href="#infra-4">o que testar quando a rede cair</a> ou passe pela <a href="#infra-roteador">aula do roteador</a>.</p>
+
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>

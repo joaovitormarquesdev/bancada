@@ -1,141 +1,4 @@
-<!-- ============ TRILHA: ACTIVE DIRECTORY E SERVIDORES ============ -->
-
-<article data-rota="ad-gpo" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde"></p>
-    <h1>Usuários, grupos e OUs</h1>
-    <p class="lead">Organizar o domínio é o que deixa o resto fácil. Esta aula mostra a árvore de OUs, a regra de ouro dos grupos de segurança e um simulador para criar usuários e dar acesso do jeito certo.</p>
-  </div>
-  <div class="abas-host" data-abas>
-    <section data-aba="Árvore do domínio (OUs)"><div class="txt">
-      <h2>O prédio da empresa dentro de um painel</h2>
-      <p>Imagine um prédio comercial com 150 funcionários. Se o síndico jogasse todas as chaves, crachás e contratos dentro de uma única gaveta gigante, achar qualquer coisa seria um sofrimento. No <strong>Active Directory (AD)</strong>, a ferramenta clássica chamada <strong>ADUC</strong> (<em>Active Directory Users and Computers</em>) resolve isso usando uma árvore organizada por <strong>Unidades Organizacionais (OUs)</strong>.</p>
-      <p>No topo da árvore fica o nome do domínio (por exemplo, <code>empresa.local</code>). Logo abaixo, você cria OUs que espelham a estrutura real da empresa: <code>Financeiro</code>, <code>RH</code>, <code>Operação</code>, <code>TI</code>, ou até seções separadas para <code>Usuarios</code> e <code>Computadores</code>. Cada OU funciona como uma pasta de arquivo onde você guarda contas de usuários e contas de máquinas daquele setor.</p>
-
-      <figure data-il="adOuGrupos"></figure>
-
-      <p>Se ainda não ficou clara a diferença entre conta local e conta do domínio, o desenho está na aula <a href="#sys-ad-pastas">Domínio Windows (Active Directory)</a>.</p>
-
-      <h2>Para que servem as OUs de verdade?</h2>
-      <p>Muita gente acha que OU serve só para deixar a tela bonita, mas ela tem dois poderes práticos gigantescos no dia a dia:</p>
-      <dl class="variacoes">
-        <dt>Alvo de GPOs (regras automáticas)</dt><dd>Você pendura uma regra na OU do Financeiro e todos os computadores ou usuários que moram lá dentro recebem aquela configuração automaticamente. Se alguém muda de setor, você só arrasta a conta dela para a OU do RH e as regras acompanham.</dd>
-        <dt>Delegação de tarefas</dt><dd>Dá para dar permissão para um técnico júnior resetar senhas apenas da OU <code>Operação</code>, sem risco de ele mexer sem querer na conta da Diretoria ou do administrador do servidor.</dd>
-      </dl>
-
-      <h2>Contas de usuário e boas práticas de criação</h2>
-      <p>Quando chega um funcionário novo, o técnico cria a conta dele dentro da OU do setor usando um padrão limpo de login, como <code>nome.sobrenome</code> (ex.: <code>carla.mendes</code>). Evite acentos, espaços ou nomes genéricos tipo <code>financeiro1</code>: se duas pessoas usam o mesmo login, você nunca descobre quem apagou uma planilha importante.</p>
-      <p>Outra regra de ouro: quando um funcionário sai da empresa, <strong>nunca apague a conta de imediato</strong>. Desative a conta e mova para uma OU chamada <code>Desligados</code>. Assim o acesso morre na hora, mas você preserva o histórico de auditoria, e-mails e arquivos daquela pessoa caso o gestor precise resgatar algo na semana seguinte.</p>
-
-      <div class="seguranca"><strong>Cuidado com a pasta padrão "Users" e "Computers"</strong>Logo que você instala o AD, o Windows cria contêineres padrão chamados <code>Users</code> e <code>Computers</code> (eles têm um ícone de pasta comum, sem o símbolo de livrinho das OUs). Esses contêineres padrão <strong>não aceitam GPOs diretamente</strong>. Por isso, sempre mova os PCs novos que entrarem no domínio para as suas OUs organizadas.</div>
-    </div></section>
-    <section data-aba="Grupos de segurança (regra de ouro)"><div class="txt">
-      <h2>Nunca dê permissão direto para o nome da pessoa</h2>
-      <p>Essa é a lição que separa o técnico organizado de quem passa sufoco toda sexta-feira. Imagine que a Carla entrou no Financeiro e você foi lá em 12 pastas diferentes do servidor adicionando o nome <code>carla.mendes</code> na mão. Dois meses depois, a Carla muda para o RH e entra o Lucas no lugar dela. Você vai ter que caçar cada uma das 12 pastas para tirar a Carla e colocar o Lucas.</p>
-      <p>O jeito profissional funciona como uma <strong>pulseira VIP de evento</strong>: você cria um <strong>Grupo de Segurança</strong> no AD (por exemplo, <code>GRP_Financeiro</code>), dá permissão nas pastas para o grupo <code>GRP_Financeiro</code> uma única vez e depois só coloca ou tira pessoas de dentro desse grupo.</p>
-      <p>No mundo Windows Server, a regra clássica de acesso pela rede mistura dois cadeados ao mesmo tempo: a permissão de <strong>Compartilhamento (SMB)</strong> e a permissão <strong>NTFS (aba Segurança)</strong>. Lembre das três leis:</p>
-      <ol class="rotina">
-        <li><strong>Sem grupo, sem entrada:</strong> se o usuário não participa do grupo configurado na pasta (ou se uma das trancas estiver como <code>Nenhuma</code>), o acesso é bloqueado.</li>
-        <li><strong>Negar (Deny) sempre vence:</strong> uma regra explícita de <code>Negar</code> passa por cima de qualquer permissão de <code>Liberar</code>, mesmo que o usuário tenha <code>Controle Total</code> por outro grupo.</li>
-        <li><strong>Entre Share e NTFS, vence a mais restritiva:</strong> se o Compartilhamento estiver em <code>Leitura</code> e o NTFS em <code>Controle Total</code>, pela rede a pessoa só consegue ler.</li>
-      </ol>
-      <p>O desenho das duas trancas (Compartilhamento e NTFS) está na aula <a href="#ad-smb">Pastas de rede (SMB) e permissões</a>.</p>
-      <p>Teste isso agora na prática no simulador abaixo: selecione diferentes usuários nas OUs, marque ou desmarque grupos e brinque com as duas trancas da pasta <code>\\SRV-ARQ01\Financeiro</code>.</p>
-    </div>
-
-    <div id="sim-ad"></div>
-    </section>
-    <section data-aba="Perguntas rápidas"><div class="txt">
-    <details>
-        <summary>Qual é a diferença entre OU e Grupo de Segurança? Posso dar permissão de pasta para uma OU?</summary>
-        <p>Não dá para dar permissão de pasta compartilhada para uma OU. Guarde assim: <strong>OU organiza e recebe GPOs</strong> (onde a conta mora na árvore), enquanto <strong>Grupo de Segurança dá acesso a recursos</strong> (pastas, impressoras, sistemas e VPN). Uma pessoa só pode morar em uma OU por vez, mas pode participar de quantos grupos de segurança precisar.</p>
-      </details>
-    <details>
-        <summary>Coloquei o usuário em um grupo novo no AD, rodei gpupdate /force, mas a pasta ainda dá Acesso Negado. Por quê?</summary>
-        <p>Porque o <code>gpupdate /force</code> atualiza as GPOs, mas não recria o crachá de sessão (<em>token Kerberos</em>) que o Windows gerou quando o usuário fez login. Para o Windows reconhecer que a pessoa entrou num grupo novo do AD, ela precisa fazer <strong>logoff e logon novamente</strong> (ou reiniciar o computador).</p>
-      </details>
-    </div></section>
-  </div>
-  <div class="txt">
-    <div data-quiz="ad-gpo"></div>
-    <div class="rodape-aula"></div>
-  </div>
-</article>
-
-<article data-rota="ad-gpos" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde"></p>
-    <h1>GPOs na prática</h1>
-    <p class="lead">Uma GPO configura centenas de PCs de uma vez: papel de parede, impressora, bloqueio de tela, mapeamento de pastas. Aqui você vê as GPOs do dia a dia e os comandos para conferir se foram aplicadas.</p>
-  </div>
-  <div class="abas-host" data-abas>
-    <section data-aba="GPOs do dia a dia"><div class="txt">
-      <h2>Regras automáticas sem levantar da cadeira</h2>
-      <p>Se as OUs são as salas de cada setor, a <strong>GPO</strong> (<em>Group Policy Object</em>) é o mural de regras pendurado na porta da sala. Você cria a política uma vez no console <strong>Gerenciamento de Política de Grupo (GPMC)</strong> no servidor, vincula à OU desejada e todos os computadores daquele setor obedecem sozinhos.</p>
-      <figure data-il="adGpoFluxo"></figure>
-      <p>No dia a dia de uma empresa, quase tudo o que padroniza os PCs nasce de uma GPO. Veja as mais comuns:</p>
-
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>O que a empresa precisa</th>
-            <th>Como a GPO resolve na prática</th>
-            <th>Escopo comum</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Mapear unidades de rede</strong></td><td>Cria automaticamente <code>F:\</code> (Financeiro) ou <code>P:\</code> (Pública) no login, filtrando pelo grupo do AD.</td><td>Configuração do Usuário</td></tr>
-          <tr><td><strong>Bloquear tela por inatividade</strong></td><td>Trava o Windows com senha depois de 5 ou 10 minutos sem mexer no mouse, evitando curiosos na mesa.</td><td>Configuração do Usuário / Computador</td></tr>
-          <tr><td><strong>Bloquear pendrive USB</strong></td><td>Impede gravação ou leitura em discos removíveis em setores sensíveis para evitar vazamento de dados e vírus.</td><td>Configuração do Computador</td></tr>
-          <tr><td><strong>Política de senha</strong></td><td>Exige tamanho mínimo, complexidade e bloqueio temporário após várias tentativas erradas de senha.</td><td>Raiz do Domínio (Default Domain Policy)</td></tr>
-          <tr><td><strong>Impressoras e papel de parede</strong></td><td>Instala a impressora do andar e aplica o fundo de tela corporativo em todo PC novo.</td><td>Configuração do Usuário / Computador</td></tr>
-        </tbody>
-      </table>
-
-      <h2>Configuração do Computador vs Configuração do Usuário</h2>
-      <p>Toda GPO tem duas metades dentro dela. A <strong>Configuração do Computador</strong> aplica regras para a máquina física assim que o Windows liga (independentemente de quem vai sentar nela, ótimo para travar USB ou configurar firewall). Já a <strong>Configuração do Usuário</strong> segue a pessoa: onde quer que ela digite o login e a senha dela, o papel de parede e as unidades de rede mapeadas aparecem atrás dela.</p>
-    </div></section>
-    <section data-aba="Comandos úteis (gpupdate e gpresult)"><div class="txt">
-      <h2>Os dois comandos que salvam qualquer chamado de GPO</h2>
-      <figure data-il="gpoEscopo"></figure>
-      <p>Você acabou de criar uma GPO no servidor para mapear a pasta do Financeiro, foi na máquina da Carla e nada mudou. Antes de achar que fez errado, lembre que o Windows só checa novidades de GPO a cada 90 minutos em média. Para testar na hora, abra o Prompt de Comando (CMD) na estação e use dois amigos inseparáveis:</p>
-
-      <h3>1. Forçar a atualização na hora</h3>
-<pre>gpupdate /force</pre>
-      <p>Esse comando obriga o computador a ir até o Controlador de Domínio buscar todas as políticas de novo na hora. Se a GPO mexer em algo que só entra na hora do login (como mapeamento de pastas ou bloqueio de tela), o próprio CMD avisa: <em>"Algumas políticas só podem ser aplicadas durante o logon. Deseja fazer logoff? (S/N)"</em>.</p>
-
-      <h3>2. Descobrir quais GPOs realmente chegaram na máquina</h3>
-<pre>gpresult /r</pre>
-      <p>O <code>gpresult /r</code> imprime um resumo rápido mostrando em qual OU a máquina está, em quais grupos de segurança o usuário pertence e a lista exata de <strong>Objetos de Política de Grupo Aplicados</strong>. Se a sua GPO nova não apareceu na lista, você já sabe que o problema está no vínculo da OU, no filtro de segurança ou na rede com o servidor.</p>
-
-      <h3>3. Gerar um relatório visual completo em HTML</h3>
-<pre>gpresult /h C:\Temp\relatorio-gpo.html</pre>
-      <p>Quando o ambiente tem dezenas de GPOs e você precisa ver exatamente qual regra está ganhando de qual, esse comando gera uma página HTML bem organizada que você abre no navegador para ler cada configuração aplicada e o motivo de alguma GPO ter sido ignorada.</p>
-
-      <h3>4. Conferir em quais grupos o usuário está no login atual</h3>
-<pre>whoami /groups</pre>
-      <p>Esse comando mostra na hora quais grupos do AD o crachá atual (<em>token</em>) da sessão está carregando. Se você acabou de colocar a pessoa no grupo <code>GRP_Financeiro</code> lá no servidor, mas ele ainda não aparece no <code>whoami /groups</code>, é a prova definitiva de que ela precisa fazer logoff e logon para atualizar o crachá.</p>
-
-      <div class="seguranca"><strong>Dica rápida de permissão no CMD</strong>Rodar <code>gpresult /r</code> num CMD normal mostra apenas as GPOs do <strong>Usuário</strong>. Para enxergar também as GPOs de <strong>Computador</strong>, abra o Prompt de Comando como <strong>Administrador</strong> antes de rodar o comando.</div>
-    </div></section>
-    <section data-aba="Perguntas rápidas"><div class="txt">
-    <details>
-        <summary>Se eu alterar uma GPO no servidor, todos os PCs da empresa aplicam no mesmo segundo?</summary>
-        <p>Não no mesmo segundo. Por padrão, as estações Windows atualizam as GPOs em segundo plano a cada 90 minutos (com um sorteio aleatório de até 30 minutos para não sobrecarregar o servidor com 200 PCs pedindo tudo junto). Se você precisa aplicar na hora em uma máquina específica, rode <code>gpupdate /force</code> nela.</p>
-      </details>
-    <details>
-        <summary>O que acontece se duas GPOs diferentes configurarem a mesma opção com valores opostos?</summary>
-        <p>O Windows segue uma ordem fixa chamada <strong>LSDOU</strong>: primeiro aplica a política <strong>L</strong>ocal da máquina, depois a do <strong>S</strong>ite, depois a do <strong>D</strong>omínio e por último a da <strong>OU</strong> mais próxima do usuário ou computador. A última que aplica vence. Ou seja, uma GPO ligada direto na OU do <code>TI</code> ganha de uma GPO geral ligada na raiz do domínio <code>empresa.local</code>.</p>
-      </details>
-    </div></section>
-  </div>
-  <div class="txt">
-    <div data-quiz="ad-gpos"></div>
-    <div class="rodape-aula"></div>
-  </div>
-</article>
+<!-- ============ AULAS: SERVIDORES ============ -->
 
 <article data-rota="srv-virtualizacao" class="aula" hidden>
   <div class="txt">
@@ -380,5 +243,81 @@ nslookup -type=txt _dmarc.suaempresa.com.br</pre>
   </div>
 
   <div class="txt"><div data-quiz="srv-email"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="srv-monitoramento" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Monitoramento e Logs de Servidores (Visualizador de Eventos e Zabbix)</h1>
+    <p class="lead">A TI amadora descobre que o disco do servidor lotou quando o financeiro liga dizendo que nada salva. A TI madura recebe um alerta dias antes, com o disco em 85%. A diferença está em ler logs e monitorar.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Visualizador de Eventos do Windows"><div class="txt">
+      <h2>O diário de bordo do Windows</h2>
+      <p>Tudo o que acontece de importante no Windows vira um registro no <strong>Visualizador de Eventos</strong>. Abra com <code>eventvwr.msc</code> (Win + R). Em <strong>Logs do Windows</strong>, três pastas resolvem quase tudo:</p>
+      <dl class="variacoes">
+        <dt>Sistema</dt><dd>Drivers, serviços, desligamentos, disco e rede.</dd>
+        <dt>Aplicativo</dt><dd>Programas que travaram ou deram erro (Office, ERP, banco de dados).</dd>
+        <dt>Segurança</dt><dd>Logons certos e errados, contas bloqueadas e mudanças de permissão.</dd>
+      </dl>
+      <h2>Os IDs de evento que todo técnico decora</h2>
+      <table class="tabela">
+        <thead><tr><th>ID</th><th>Onde</th><th>O que quer dizer</th></tr></thead>
+        <tbody>
+          <tr><td><code>41</code></td><td>Sistema (Kernel-Power)</td><td>A máquina desligou sem um desligamento correto: queda de energia, fonte ou superaquecimento.</td></tr>
+          <tr><td><code>6008</code></td><td>Sistema</td><td>O desligamento anterior foi inesperado. Costuma aparecer junto com o 41.</td></tr>
+          <tr><td><code>1074</code></td><td>Sistema</td><td>Alguém ou algum programa mandou reiniciar, com o nome de quem foi. Responde ao "quem reiniciou o servidor?".</td></tr>
+          <tr><td><code>4625</code></td><td>Segurança</td><td>Tentativa de logon com senha errada. Centenas em sequência = alguém tentando adivinhar senha.</td></tr>
+          <tr><td><code>4740</code></td><td>Segurança (no controlador de domínio)</td><td>Uma conta foi bloqueada. Mostra de qual máquina vieram as tentativas.</td></tr>
+        </tbody>
+      </table>
+      <figure data-il="eventosReinicio"></figure>
+      <div class="destaque"><strong>Filtre, não role a tela</strong>Clique em "Filtrar Log Atual" e escolha só Crítico e Erro, ou digite o ID do evento. Rolar milhares de avisos inofensivos esconde o que importa.</div>
+      <p>No Linux, o mesmo papel é feito pelo <code>journalctl</code>, visto na aula de <a href="#linux-servicos">Processos, Serviços e Logs no Linux</a>.</p>
+    </div></section>
+
+    <section data-aba="Monitoramento com Zabbix"><div class="txt">
+      <h2>Log conta o que aconteceu. Monitoramento avisa antes.</h2>
+      <p>Ninguém tem tempo de abrir o Visualizador de Eventos de 30 máquinas todo dia. Uma ferramenta de <strong>monitoramento</strong> faz isso sozinha, a cada minuto, e só chama você quando algo passa do limite. O <strong>Zabbix</strong> é a ferramenta gratuita mais usada em empresas brasileiras para isso.</p>
+      <ul>
+        <li>Em <strong>servidores Windows e Linux</strong>, instala-se o Zabbix Agent, que envia CPU, memória, disco, serviços e logs.</li>
+        <li>Em <strong>switches, nobreaks, impressoras e firewalls</strong>, que não aceitam agente, o Zabbix pergunta via <strong>SNMP</strong> (porta UDP 161): carga da bateria, portas caindo, toner acabando.</li>
+        <li>Um simples <strong>ping</strong> a cada minuto já avisa quando um equipamento some da rede.</li>
+      </ul>
+      <figure data-il="zabbixFluxo"></figure>
+      <h2>Gatilho e alerta</h2>
+      <p>Um <strong>gatilho</strong> é a regra: "disco C: acima de 85%", "nobreak em bateria", "serviço do banco parado". Quando o gatilho dispara, o Zabbix manda o <strong>alerta</strong> por e-mail, Telegram ou Teams. Para ver tudo bonito num painel na TV da sala da TI, muitas equipes ligam o Zabbix ao <strong>Grafana</strong>.</p>
+      <div class="destaque"><strong>Alerta demais é igual a nenhum alerta</strong>Se o celular apita 200 vezes por dia, a equipe para de olhar e perde o único alerta grave. Comece com poucos gatilhos que exigem ação de verdade: disco, serviço parado, equipamento fora do ar e nobreak em bateria.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Preciso de um servidor só para o Zabbix?</summary>
+        <p>Para uma empresa pequena, uma máquina virtual Linux com 2 núcleos e 4 GB de RAM monitora dezenas de equipamentos com folga. Ele não pode ficar no mesmo servidor que está sendo monitorado: se aquele cair, o alerta cai junto.</p>
+      </details>
+      <details>
+        <summary>O PC reinicia sozinho e o usuário diz que não foi ele. Por onde começo?</summary>
+        <p>No Visualizador de Eventos, filtre o log Sistema pelos IDs 41, 6008 e 1074. O 1074 mostra quem pediu o reinício (muitas vezes, o Windows Update). Só 41 sem 1074 aponta para energia, fonte ou temperatura.</p>
+      </details>
+      <details>
+        <summary>Os logs não enchem o disco?</summary>
+        <p>O Windows limita o tamanho de cada log e sobrescreve os mais antigos. Em servidores importantes, aumente esse limite (nas propriedades do log) para guardar alguns meses e conseguir investigar um problema antigo.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Já entrou na TI de uma empresa e viu aquelas TVs na parede cheias de gráficos verdes, amarelos e vermelhos? Quase sempre é um Zabbix mostrando servidores, internet e nobreaks em tempo real. Quando algo fica vermelho, alguém da equipe já recebeu o alerta no celular.</p>
+      <ul class="ferramentas">
+        <li><b>Zabbix</b>: gratuito e muito usado no Brasil: vigia os equipamentos e avisa quando algo sai do normal.</li>
+        <li><b>Grafana</b>: monta os painéis coloridos das TVs, muitas vezes com os dados do Zabbix.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="srv-monitoramento"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

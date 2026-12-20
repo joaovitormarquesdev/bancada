@@ -1,0 +1,379 @@
+<!-- ============ AULAS: ROTINA ============ -->
+
+<article data-rota="rotina-ti" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como funciona o dia a dia real na TI (do chamado à solução)</h1>
+    <p class="lead">Na vida real de suporte e infraestrutura, resolver o problema técnico é só metade do trabalho. A outra metade é entender o que o usuário realmente precisa, priorizar o que para a empresa, registrar o que você testou e saber a hora certa de escalar sem medo.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="1. Do pedido ao chamado (GLPI)"><div class="txt">
+      <h2>Por que tudo precisa virar chamado</h2>
+      <p>No começo, pode parecer burocracia pedir para o colega abrir um chamado no <strong>GLPI</strong> (ou Jira, Freshdesk, Milvus) em vez de resolver "rapidinho pelo WhatsApp". Mas o chamado existe para proteger você e a empresa:</p>
+      <ul>
+        <li><strong>Histórico vivo:</strong> se a impressora do financeiro travou quatro vezes no mesmo mês, o histórico prova que o equipamento precisa de manutenção ou troca.</li>
+        <li><strong>Fila justa:</strong> quem está parado trabalhando não perde a vez para quem gritou mais alto no corredor.</li>
+        <li><strong>Memória da equipe:</strong> se você sair de férias ou trocar de turno, outro técnico continua de onde você parou sem perguntar tudo de novo para o usuário.</li>
+      </ul>
+
+      <figure data-il="fluxoGlpi"></figure>
+
+      <h2>Ler o relato sem julgar: sintoma vs causa</h2>
+      <p>O usuário não tem obrigação de saber termos técnicos. Quando alguém escreve <em>"a internet caiu"</em> ou <em>"o sistema quebrou"</em>, isso é o <strong>sintoma</strong> (o que a pessoa está enxergando na tela). O seu papel é traduzir esse sintoma com calma até achar a <strong>causa</strong> real.</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>O que o usuário relata (sintoma)</th>
+            <th>Possíveis causas reais</th>
+            <th>Primeira pergunta ou teste</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>"A internet caiu aqui"</td><td>Cabo solto, Wi-Fi desconectado, DNS falhando ou só um site fora do ar.</td><td>Acontece em outros sites ou só nesse? Os colegas do lado também estão sem acesso?</td></tr>
+          <tr><td>"O computador não liga"</td><td>Monitor desligado, tomada sem energia, cabo frouxo ou fonte queimada.</td><td>Alguma luz acende no gabinete ou na tela? Houve queda de energia antes?</td></tr>
+          <tr><td>"Não consigo imprimir"</td><td>Impressora sem papel, fila do Spooler travada ou porta WSD offline.</td><td>Aparece algum erro na tela da impressora? Outras pessoas conseguem imprimir nela?</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="2. Prioridade na prática (Urgência vs Impacto)"><div class="txt">
+      <h2>Nem tudo que chega gritando é o mais urgente</h2>
+      <p>Numa segunda-feira de manhã, vários chamados chegam ao mesmo tempo e quase todo mundo marca "Urgente". Para decidir quem atender primeiro sem entrar em pânico, a TI usa dois critérios juntos: <strong>Urgência</strong> (quão rápido precisa voltar) e <strong>Impacto</strong> (quantas pessoas ou processos críticos pararam).</p>
+      <p>Exemplo clássico: um <strong>servidor de arquivos fora do ar que trava 40 pessoas</strong> do financeiro sempre vem antes de uma <strong>dúvida de fórmula numa planilha de 1 pessoa</strong>, mesmo que a pessoa da planilha tenha te mandado três mensagens seguidas.</p>
+
+      <figure data-il="matrizPrioridade"></figure>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Prioridade</th>
+            <th>Cenário típico no escritório</th>
+            <th>Como agir</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Crítica</strong></td><td>Servidor parado, link de internet da empresa caiu ou suspeita de ransomware.</td><td>Atendimento imediato. Avise a liderança e concentre a equipe até estabilizar.</td></tr>
+          <tr><td><strong>Alta</strong></td><td>Um setor inteiro sem imprimir notas fiscais ou um colaborador parado sem conseguir trabalhar.</td><td>Atender logo após incidentes críticos, mantendo o usuário informado.</td></tr>
+          <tr><td><strong>Média</strong></td><td>Um programa travando de vez em quando, mas existe alternativa para continuar trabalhando.</td><td>Entra na fila normal do dia, respeitando a ordem de chegada.</td></tr>
+          <tr><td><strong>Baixa</strong></td><td>Dúvida de uso, instalação de software opcional ou pedido de melhoria futura.</td><td>Agendar um horário combinado para não interromper incidentes maiores.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="destaque"><strong>Comunicação evita 90% do estresse</strong>Quando não puder atender um chamado menor na hora, responda em 30 segundos avisando que você viu o pedido e dando uma previsão realista. Silêncio irrita muito mais do que esperar.</div>
+    </div></section>
+
+    <section data-aba="3. Investigar, documentar e escalar"><div class="txt">
+      <h2>Teste do mais simples ao mais complexo</h2>
+      <p>O erro mais comum de quem está começando é pular direto para soluções drásticas (como formatar o PC ou trocar peça cara) antes de checar o básico. Siga sempre a escada do mais simples para o mais complexo:</p>
+      <ol class="rotina">
+        <li><strong>Camada física e básica primeiro:</strong> cabo de energia, cabo de rede, Wi-Fi ligado, botão do monitor, espaço em disco e um reinício limpo quando faz sentido.</li>
+        <li><strong>Isolar o escopo:</strong> o problema acontece só nessa máquina, só com esse usuário ou no setor inteiro? Testar outro cabo, outro navegador ou outro login corta metade dos suspeitos na hora.</li>
+        <li><strong>Testes objetivos:</strong> olhar o IP (<code>ipconfig</code>), testar <code>ping</code>, checar status do serviço ou conferir permissões antes de mexer em configurações grandes.</li>
+      </ol>
+
+      <h2>Documente tudo o que você testou</h2>
+      <p>A cada passo importante, escreva uma nota curta no chamado: patrimônio da máquina, IP, mensagem exata do erro e quais testes já deram certo ou falharam. Uma boa anotação economiza horas de retrabalho e vira referência para a equipe inteira.</p>
+
+      <h2>A hora certa de escalar (sem vergonha nenhuma)</h2>
+      <p>Ninguém sabe tudo na TI, nem quem tem 15 anos de área. Quando você já eliminou o básico e descobriu que o problema exige permissão de firewall, servidor central ou contrato com a operadora, é hora de <strong>escalar para o Nível 2 ou Infraestrutura</strong>.</p>
+      <p>A diferença entre escalar mal e escalar como profissional está no recado que vai junto: em vez de mandar <em>"não funciona, ajuda aí"</em>, mande <em>"PC PAT-0142 (192.168.10.35), cabo e switch testados, ping 8.8.8.8 OK, mas acesso ao sistema interno na porta 443 dá timeout; suspeita de regra de firewall da VLAN 10"</em>.</p>
+
+      <div class="destaque"><strong>Quer treinar isso agora na prática?</strong>Vá para a aba <a href="#pratica">Prática (GLPI)</a> e resolva 10 chamados simulados lendo relatos reais, acessando máquinas remotamente e escolhendo o diagnóstico certo.</div>
+    </div></section>
+
+    <section data-aba="4. Dúvidas comuns"><div class="txt">
+      <details>
+        <summary>Um colega me parou no corredor pedindo uma ajuda rapidinha. Atendo ou peço chamado?</summary>
+        <p>Seja educado e parceiro, mas mantenha a regra: se for algo de 1 minuto (como encaixar um cabo), você pode ajudar e abrir o chamado rápido em nome dele logo depois para registrar. Se exigir investigação, explique com simpatia: "Abre rapidinho no GLPI para eu não esquecer e conseguir te atender na fila certinha".</p>
+      </details>
+      <details>
+        <summary>O usuário está irritado e disse que o sistema é um lixo. Como responder?</summary>
+        <p>Não leve para o lado pessoal: na maioria das vezes a pessoa está pressionada por um prazo e descontando na ferramenta. Respire fundo, mostre que vocês estão do mesmo lado ("Entendi, vamos resolver isso juntos para você não atrasar") e foque nos fatos objetivos para destravar o trabalho dela.</p>
+      </details>
+      <details>
+        <summary>Não consegui resolver depois de testar o básico. Vou parecer ruim se escalar o chamado?</summary>
+        <p>Pelo contrário! Segurar um chamado parado por horas tentando adivinhar prejudica o usuário. Escalar cedo, levando as evidências, o IP, o patrimônio e a lista do que você já testou, mostra organização e faz o time de Nível 2 confiar muito mais no seu trabalho.</p>
+      </details>
+      <p>Pronto para colocar a mão na massa? Teste seu olhar de suporte na <a href="#pratica">Prática (GLPI)</a> com casos reais do escritório.</p>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="rotina-ti"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="rotina-inventario" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Inventário, Patrimônio e Documentação de TI</h1>
+    <p class="lead">"Quantos notebooks a empresa tem? Qual está com a Ana? Qual a senha do roteador?" Se a resposta depende da memória de uma pessoa, a TI está a uma demissão ou a umas férias de virar caos. Documentar é o que transforma o técnico apagador de incêndio em equipe organizada.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Inventário e etiqueta de patrimônio"><div class="txt">
+      <h2>Saber o que existe antes de consertar</h2>
+      <p><strong>Inventário</strong> é a lista de todos os equipamentos da empresa: PCs, notebooks, monitores, impressoras, switches, nobreaks e licenças de software. Cada item ganha uma <strong>etiqueta de patrimônio</strong> com número único, colada num lugar fácil de ver (embaixo do notebook, na lateral do gabinete).</p>
+      <p>Para cada equipamento, o mínimo que vale anotar:</p>
+      <ul>
+        <li>Número de patrimônio, marca, modelo e <strong>número de série</strong> (o mesmo que o fabricante pede na garantia).</li>
+        <li>Quem usa, em qual setor e desde quando.</li>
+        <li>Data de compra e fim da garantia.</li>
+        <li>Histórico: trocas de peça, formatações e chamados ligados a ele.</li>
+      </ul>
+      <figure data-il="inventarioPadrao"></figure>
+      <h2>Inventário automático com o GLPI</h2>
+      <p>Anotar tudo à mão numa planilha envelhece rápido. O <strong>GLPI</strong> tem um agente (GLPI Agent) que você instala em cada máquina. Ele envia sozinho para o servidor o processador, a memória, o disco, o número de série e os programas instalados. Quando um chamado chega, o técnico já vê no próprio chamado qual máquina é e o histórico dela.</p>
+      <div class="destaque"><strong>Ligue o chamado ao equipamento</strong>Um notebook que aparece em 6 chamados de "desligando sozinho" em 3 meses está pedindo troca de bateria ou de ventoinha. Sem o vínculo no GLPI, cada técnico atende como se fosse a primeira vez.</div>
+    </div></section>
+
+    <section data-aba="Padrão de nomes"><div class="txt">
+      <h2>Um nome que já diz onde a máquina está</h2>
+      <p>Nomes como <code>DESKTOP-8F3K2LQ</code> (o padrão do Windows) não dizem nada. Um padrão simples resolve: <strong>SETOR-TIPO-NÚMERO</strong>.</p>
+      <dl class="variacoes">
+        <dt><code>FIN-PC07</code></dt><dd>Computador de mesa número 7 do Financeiro.</dd>
+        <dt><code>REC-NB02</code></dt><dd>Notebook número 2 da Recepção.</dd>
+        <dt><code>TI-SRV01</code></dt><dd>Primeiro servidor da TI.</dd>
+        <dt><code>AND2-SW01</code></dt><dd>Switch 1 do segundo andar.</dd>
+      </dl>
+      <p>No ping, no AD, no GLPI e no relatório do antivírus, você bate o olho e sabe onde ir. O mesmo vale para os cabos: a tomada da mesa e a porta do patch panel com a mesma etiqueta (<code>A2-14</code>) poupam meia hora de "qual cabo é esse?".</p>
+      <div class="destaque"><strong>Limite do Windows</strong>O nome do computador no domínio pode ter no máximo 15 caracteres. Sem acentos, sem espaços.</div>
+    </div></section>
+
+    <section data-aba="Senhas e documentação"><div class="txt">
+      <h2>Senhas num cofre, não num caderno</h2>
+      <p>A senha do roteador, do Wi-Fi de visitantes, do administrador local, do painel do nobreak e do acesso não supervisionado precisam estar num <strong>gerenciador de senhas da equipe</strong>, como Bitwarden (com cofre compartilhado por equipe) ou KeePass (um arquivo criptografado guardado no servidor).</p>
+      <div class="seguranca"><strong>Nada de senhas.txt</strong>Planilha de senhas na pasta pública ou post-it no monitor do servidor é o primeiro lugar que um invasor (ou um ex-funcionário) procura.</div>
+      <h2>O que documentar além das senhas</h2>
+      <ul>
+        <li><strong>Mapa da rede:</strong> faixas de IP, VLANs, qual IP fixo é de quem (impressoras, servidores, câmeras).</li>
+        <li><strong>Procedimentos repetidos:</strong> "Como cadastrar um funcionário novo", "Como trocar o toner da impressora do 2º andar". Escreveu uma vez, nunca mais explica de novo.</li>
+        <li><strong>Contatos:</strong> suporte da operadora, número do contrato, técnico do nobreak, fornecedor da impressora.</li>
+      </ul>
+      <p>O GLPI tem uma <strong>Base de Conhecimento</strong> própria para isso. O importante não é a ferramenta, e sim o hábito: resolveu algo que levou mais de 30 minutos para descobrir? Vira artigo.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>A empresa é pequena, com 10 máquinas. Preciso disso tudo?</summary>
+        <p>Uma planilha com patrimônio, série, usuário e garantia já resolve 80% e leva uma tarde. O cofre de senhas é obrigatório em qualquer tamanho. O GLPI começa a valer a pena quando os chamados passam a se perder no WhatsApp.</p>
+      </details>
+      <details>
+        <summary>Onde acho o número de série sem abrir o equipamento?</summary>
+        <p>No Windows, rode <code>Get-CimInstance Win32_BIOS | Select SerialNumber</code> no PowerShell. O antigo <code>wmic bios get serialnumber</code> ainda aparece em tutoriais, mas foi removido nas versões novas do Windows 11. Em notebooks, ele também fica na etiqueta embaixo da tampa.</p>
+      </details>
+      <details>
+        <summary>Quem atualiza o inventário quando alguém troca de máquina?</summary>
+        <p>Quem faz a troca, no mesmo chamado. Se ficar para depois, não acontece. A entrega do equipamento só termina quando o GLPI mostra o novo usuário.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="rotina-inventario"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="sys-impressoras" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Impressoras de rede e Spooler</h1>
+    <p class="lead">Em praticamente toda empresa, toda semana cai o mesmo chamado: "a impressora sumiu" ou "mandei imprimir e não saiu nada". Entender por que a porta WSD falha e como destravar o Spooler resolve 90% desses casos em poucos minutos.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que ela some (WSD vs IP fixo)"><div class="txt">
+      <h2>O pesadelo da impressora "Offline" toda segunda-feira</h2>
+      <p>Você instala a impressora na sexta, a página de teste sai perfeita e você vai embora tranquilo. Na segunda de manhã, o setor inteiro liga: a impressora aparece como <strong>Offline</strong>. Ninguém mexeu em cabo nem desinstalou nada. O que houve?</p>
+      <p>Quase sempre existem dois culpados trabalhando juntos: o <strong>IP da impressora mudou</strong> (porque ficou no automático depois de uma queda de luz ou reinício do roteador) ou o Windows instalou a impressora usando uma <strong>porta WSD</strong> em vez de uma porta TCP/IP tradicional.</p>
+
+      <h2>Porta WSD vs Standard TCP/IP Port</h2>
+      <p>Quando você clica em "Adicionar impressora" no Windows e escolhe o equipamento que apareceu sozinho na lista, o Windows quase sempre cria uma porta <strong>WSD</strong> (Web Services for Devices). A ideia da Microsoft era facilitar o uso em casa: o Windows tenta descobrir a impressora sozinho na rede e acompanhar o endereço dela automaticamente.</p>
+      <p>O problema é que, em redes de empresa, o WSD vive perdendo o rastro. Basta a impressora entrar em modo de economia de energia, trocar de IP ou ficar em outra sub-rede para o Windows perder o contato e travar o status em "Offline" para sempre.</p>
+      <p>O jeito profissional de instalar impressora em empresa é usar a <strong>Standard TCP/IP Port</strong> apontando direto para um <strong>IP fixo</strong> (ou uma reserva de DHCP pelo endereço MAC, como vimos na aula de <a href="#infra-dhcp">DHCP e gateway</a>). Você pode inclusive treinar esse diagnóstico na prática no chamado <strong>#1043</strong> da página de <a href="#pratica">Prática</a>.</p>
+
+      <div class="destaque"><strong>Regra de ouro em empresa</strong>Impressora de escritório nunca deve ficar em porta WSD nem em IP automático. Sempre fixe o IP no roteador/DHCP e instale via Standard TCP/IP Port.</div>
+
+      <figure data-il="rotinaImpressoraSpooler"></figure>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>Porta WSD (descoberta automática)</th>
+            <th>Standard TCP/IP Port + IP fixo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Como é criada</td><td>Automaticamente quando o Windows acha a impressora sozinho</td><td>Manualmente, informando o IP fixo (ex.: <code>192.168.0.50</code>)</td></tr>
+          <tr><td>Estabilidade na empresa</td><td>Baixa: costuma ficar "Offline" após queda de luz ou hibernação</td><td>Alta: o Windows sempre sabe exatamente para qual endereço enviar</td></tr>
+          <tr><td>Funciona entre VLANs</td><td>Não (depende de descoberta na mesma rede local)</td><td>Sim, desde que o roteamento e o firewall liberem o IP</td></tr>
+          <tr><td>Indicação de uso</td><td>Apenas em casa, com um roteador simples</td><td>Padrão obrigatório em escritórios e empresas</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Como conferir em qual porta a impressora está</h2>
+      <p>Abra o Painel de Controle clássico (<code>control printers</code> no Executar), clique com o botão direito na impressora, vá em <strong>Propriedades da Impressora</strong> e abra a aba <strong>Portas</strong>. Se a linha marcada começar com <code>WSD-</code>, você já sabe por que ela vive sumindo. Basta clicar em <strong>Adicionar Porta</strong>, escolher <strong>Standard TCP/IP Port</strong>, digitar o IP fixo da impressora e trocar a seleção para essa nova porta.</p>
+    </div></section>
+
+    <section data-aba="O Spooler de impressão"><div class="txt">
+      <h2>A fila de comandas na cozinha do restaurante</h2>
+      <p>Quando você aperta <code>Ctrl + P</code> num PDF de 80 páginas, o Word ou o navegador não fica travado esperando cada folha sair da bandeja. Ele entrega o arquivo para um serviço interno do Windows chamado <strong>Spooler de Impressão</strong>, que guarda o trabalho numa fila e vai enviando aos poucos para a impressora.</p>
+      <p>Pense no Spooler como o <strong>gancho de comandas na cozinha de um restaurante</strong>. Os garçons (os programas e computadores) vão espetando os pedidos na ordem em que chegam, e o cozinheiro (a impressora) prepara um por vez. Agora imagine que a primeira comanda chegou rasgada, molhada ou ilegível (um arquivo corrompido ou um PDF pesado demais). O cozinheiro trava tentando entender aquela folha, e os outros 15 pedidos que chegaram depois ficam parados atrás sem sair um único prato.</p>
+
+      <figure data-il="spoolerFila"></figure>
+
+      <p>É exatamente isso que acontece quando você tenta cancelar um documento travado na janela da impressora e ele fica eternamente escrito <strong>"Excluindo..."</strong>. Enquanto o serviço do Spooler estiver segurando aquele arquivo corrompido, nada mais anda.</p>
+
+      <h2>Passo a passo real para destravar a fila</h2>
+      <p>Quando o botão "Cancelar" normal não resolve, o técnico de TI limpa a fila direto na raiz. Faça nessa ordem:</p>
+      <ol class="rotina">
+        <li>Abra o <strong>Prompt de Comando (CMD) como Administrador</strong> (botão direito no menu Iniciar ou busca por <code>cmd</code> e "Executar como administrador").</li>
+        <li>Pare o serviço do Spooler para o Windows soltar os arquivos travados:
+<pre>net stop spooler</pre>
+        </li>
+        <li>Abra o Explorador de Arquivos e cole o caminho abaixo na barra de endereço:
+<pre>C:\Windows\System32\spool\PRINTERS</pre>
+        </li>
+        <li>Selecione <strong>todos os arquivos de dentro</strong> dessa pasta (geralmente arquivos com extensão <code>.SPL</code> e <code>.SHD</code>) e apague todos eles.</li>
+        <li>Volte no Prompt de Comando e ligue o serviço de volta:
+<pre>net start spooler</pre>
+        </li>
+      </ol>
+      <p>Se preferir fazer tudo pelo próprio CMD sem nem abrir janela de pasta, você pode rodar a limpeza direto em três linhas:</p>
+<pre>net stop spooler
+del /Q /F %systemroot%\System32\spool\PRINTERS\*.*
+net start spooler</pre>
+      <p>Em segundos a fila zera e o setor volta a imprimir normalmente.</p>
+
+      <div class="seguranca"><strong>Apague só o conteúdo, nunca a pasta PRINTERS</strong>Dentro de <code>C:\Windows\System32\spool\</code> existem várias subpastas importantes do sistema. Entre na pasta <code>PRINTERS</code> e apague apenas os arquivos que estão lá dentro. Se você apagar a pasta <code>PRINTERS</code> inteira sem querer, o Spooler para de receber trabalhos até você recriar a pasta manualmente.</div>
+    </div></section>
+
+    <section data-aba="Drivers na prática"><div class="txt">
+      <h2>O tradutor entre o Windows e a impressora</h2>
+      <p>O Windows sabe desenhar textos e imagens na tela, mas cada impressora entende uma linguagem própria para transformar isso em tinta ou toner no papel. O <strong>driver</strong> é o tradutor entre os dois. Escolher o driver errado é a causa número um de impressões saindo com caracteres estranhos, páginas cortadas ou recursos faltando.</p>
+      <p>No dia a dia de suporte, você vai cruzar com três tipos de driver:</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Tipo de driver</th>
+            <th>Como funciona na prática</th>
+            <th>Quando usar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Genérico do Windows</strong> (Class Driver / IPP)</td><td>Instala sozinho em segundos assim que você adiciona a impressora. Imprime o básico, mas muitas vezes some com frente e verso, seleção de bandeja ou scanner.</td><td>Quebra-galho rápido para imprimir um documento simples sem baixar nada.</td></tr>
+          <tr><td><strong>Driver completo do fabricante</strong></td><td>Baixado no site oficial da HP, Brother, Epson, Kyocera ou Ricoh para aquele modelo exato. Traz todos os recursos, níveis de toner e aplicativo de scanner.</td><td>Quando o usuário precisa de scanner, acabamento, várias bandejas ou manutenção pelo PC.</td></tr>
+          <tr><td><strong>Driver Universal (PCL6 / PS)</strong></td><td>Um único pacote oficial da marca que conversa com dezenas de modelos corporativos diferentes da mesma fabricante.</td><td>Empresas com vários modelos HP, Brother, Kyocera ou Xerox, e em servidores de impressão.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>PCL6 ou PostScript (PS)?</h2>
+      <p>Quando você baixa um Driver Universal no site do fabricante, quase sempre aparecem duas versões: <strong>PCL6</strong> e <strong>PS (PostScript)</strong>. Qual escolher?</p>
+      <dl class="variacoes">
+        <dt>PCL6 (padrão de escritório)</dt><dd>É o mais rápido e leve para o dia a dia: planilhas do Excel, contratos no Word, notas fiscais e PDFs comuns. Na dúvida, comece sempre pelo PCL6.</dd>
+        <dt>PS / PostScript (gráficas e artes)</dt><dd>Focado em fidelidade de fontes, vetores e cores. Vale testar quando um PDF pesado, um arquivo do CorelDRAW ou um projeto do Illustrator sai com letras trocadas ou demora uma eternidade no PCL6.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>É melhor compartilhar a impressora pela USB de um PC ou colocar direto na rede?</summary>
+        <p>Sempre que a impressora tiver entrada de cabo de rede (RJ45) ou Wi-Fi corporativo, coloque direto na rede com IP fixo. Quando você compartilha pela USB de um computador da recepção, toda vez que aquele PC desliga, reinicia, atualiza o Windows ou trava o Spooler, o escritório inteiro fica sem imprimir. Compartilhamento por USB só vale como último recurso em impressoras antigas que não têm placa de rede.</p>
+      </details>
+      <details>
+        <summary>Mandei cancelar a impressão na fila, mas faz 10 minutos que está em "Excluindo...". O que faço?</summary>
+        <p>Não adianta clicar em cancelar de novo nem desligar só o monitor. O Spooler travou segurando o arquivo corrompido. Abra o CMD como Administrador, rode <code>net stop spooler</code>, apague os arquivos dentro de <code>C:\Windows\System32\spool\PRINTERS</code> e inicie de novo com <code>net start spooler</code>. Também vale desligar e ligar a impressora na tomada para limpar a memória interna dela.</p>
+      </details>
+      <details>
+        <summary>Como saber rapidamente se o problema está na impressora ou no computador do usuário?</summary>
+        <p>Faça dois testes de 30 segundos. Primeiro, imprima uma página de teste ou de configuração direto pelos botões do painel da própria impressora: se sair normal, a parte mecânica e o toner estão ok. Segundo, abra o navegador no PC do usuário e digite o IP da impressora na barra de endereço (por exemplo, <code>http://192.168.0.50</code>). Se a página web interna da impressora abrir, a rede entre o PC e ela está funcionando e o defeito está na porta, no driver ou no Spooler do Windows.</p>
+      </details>
+      <details>
+        <summary>A impressora já está com IP fixo e responde ao ping, mas o Windows ainda insiste em dizer "Offline". Por quê?</summary>
+        <p>Confira duas coisas clássicas. Primeiro, abra a fila de impressão, clique no menu <strong>Impressora</strong> e veja se alguém marcou sem querer a opção <strong>Usar Impressora Offline</strong>. Segundo, vá em <strong>Propriedades da Impressora</strong>, aba <strong>Portas</strong>, clique em <strong>Configurar Porta</strong> e desmarque a caixinha <strong>Status de SNMP ativado</strong>. Em muitos modelos, o Windows consulta o status via SNMP, não recebe resposta no formato esperado e marca a impressora como offline mesmo ela estando funcionando perfeitamente.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="sys-impressoras"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="rotina-remoto" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Acesso Remoto na Prática (AnyDesk, RustDesk, TeamViewer e RDP)</h1>
+    <p class="lead">Metade dos chamados do dia a dia se resolve sem sair da cadeira. Mas acesso remoto é uma porta aberta para dentro do computador de alguém: a ferramenta certa, a permissão certa e a educação certa fazem toda a diferença.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Assistido vs RDP: qual usar"><div class="txt">
+      <h2>Dois jeitos bem diferentes de entrar numa máquina</h2>
+      <p>O <strong>acesso assistido</strong> (AnyDesk, RustDesk, TeamViewer) mostra a mesma tela que o usuário está vendo. Vocês dois enxergam o mouse andando, o que é ótimo para ensinar e resolver junto com a pessoa. A conexão passa por um servidor intermediário na internet, então funciona até com o usuário em casa, sem abrir porta nenhuma no roteador.</p>
+      <p>O <strong>RDP</strong> (Área de Trabalho Remota do Windows, porta TCP 3389) abre uma <strong>sessão própria</strong>: quem estava na frente da máquina é deslogado ou vê a tela bloqueada. É o jeito padrão de administrar servidores Windows dentro da rede da empresa.</p>
+      <figure data-il="acessoRemoto"></figure>
+
+      <table class="tabela">
+        <thead><tr><th></th><th>Assistido (AnyDesk, RustDesk, TeamViewer)</th><th>RDP (mstsc)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>O usuário vê o que você faz?</strong></td><td>Sim, é a mesma tela.</td><td>Não, a sessão é separada.</td></tr>
+          <tr><td><strong>Onde brilha</strong></td><td>Suporte ao usuário, inclusive fora do escritório.</td><td>Servidores e máquinas da rede interna.</td></tr>
+          <tr><td><strong>Precisa abrir porta?</strong></td><td>Não, sai pela internet (443).</td><td>Sim, a 3389, e só deve ser alcançada pela rede interna ou VPN.</td></tr>
+          <tr><td><strong>Cuidado principal</strong></td><td>Golpistas usam as mesmas ferramentas.</td><td>3389 exposta na internet é alvo de ataque o dia inteiro.</td></tr>
+        </tbody>
+      </table>
+      <div class="seguranca"><strong>RDP nunca direto na internet</strong>Redirecionar a porta 3389 no roteador para um PC ou servidor é uma das portas de entrada mais comuns de ransomware. Fora do escritório, primeiro a VPN, depois o RDP.</div>
+      <p>O <strong>RustDesk</strong> é uma alternativa de código aberto que a empresa pode hospedar no próprio servidor, sem depender de licença por técnico. AnyDesk e TeamViewer são pagos para uso comercial, e o uso gratuito em empresa costuma ser bloqueado depois de um tempo.</p>
+    </div></section>
+
+    <section data-aba="Educação no atendimento remoto"><div class="txt">
+      <h2>As 5 regras de quem atende bem a distância</h2>
+      <ol>
+        <li><strong>Peça licença antes de conectar.</strong> "Posso acessar sua máquina agora?" O usuário pode estar com um documento pessoal ou um sistema sigiloso aberto.</li>
+        <li><strong>Avise antes de mexer no mouse.</strong> Nada assusta mais do que o cursor andando sozinho. Diga o que vai fazer: "Agora vou abrir as configurações de impressora".</li>
+        <li><strong>Não abra o que não é do chamado.</strong> E-mails, fotos e conversas da pessoa não são assunto seu, mesmo que estejam na tela.</li>
+        <li><strong>Feche a sessão no fim.</strong> Desconecte, confirme com o usuário que ficou resolvido e anote no chamado o que foi feito.</li>
+        <li><strong>Reinício só com aviso.</strong> Reiniciar sem avisar faz a pessoa perder o arquivo que não estava salvo.</li>
+      </ol>
+      <h2>Acesso não supervisionado</h2>
+      <p>Em servidores e máquinas sem ninguém na frente (um PC de catraca, um servidor de impressão), você configura o <strong>acesso não supervisionado</strong>: uma senha forte fixa na ferramenta, para conectar sem alguém aceitar na tela. Guarde essa senha no cofre de senhas da equipe, nunca num bloco de notas na área de trabalho.</p>
+      <div class="destaque"><strong>Lista de quem pode acessar</strong>AnyDesk e RustDesk têm uma lista de IDs permitidos (whitelist). Em máquinas com acesso não supervisionado, libere só os IDs da equipe de TI. Assim, uma senha vazada sozinha não basta.</div>
+    </div></section>
+
+    <section data-aba="O golpe do falso suporte"><div class="txt">
+      <h2>A mesma ferramenta, do outro lado</h2>
+      <p>Um golpe muito comum é alguém ligar dizendo ser do banco ou "da TI", pedir para a pessoa instalar o AnyDesk e passar o código de 9 dígitos. Em minutos o golpista está dentro do computador, com a tela do internet banking aberta.</p>
+      <p>Por isso a TI precisa combinar com todo mundo, por escrito:</p>
+      <ul>
+        <li>A TI só pede acesso remoto <strong>por chamado aberto</strong> ou por um canal interno conhecido.</li>
+        <li>A TI <strong>nunca</strong> pede para instalar programa por ligação de número desconhecido.</li>
+        <li>Na dúvida, o usuário desliga e liga de volta no ramal oficial do suporte.</li>
+      </ul>
+      <div class="seguranca"><strong>Se alguém já deu o acesso</strong>Desconectar o cabo de rede (ou desligar o Wi-Fi) na hora, avisar a TI e trocar as senhas usadas na máquina a partir de outro aparelho. É o mesmo reflexo dos primeiros 5 minutos de ransomware.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>O RDP funciona no Windows Home?</summary>
+        <p>O Windows Home só conecta em outras máquinas. Para <strong>receber</strong> conexão RDP, a máquina precisa ser Pro, Enterprise ou Server. Por isso, em casa, o suporte costuma usar AnyDesk ou RustDesk.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre o ID e a senha do AnyDesk?</summary>
+        <p>O ID é o "número de telefone" da máquina e pode ser passado para o técnico. Quem tem o ID ainda precisa que o usuário clique em Aceitar, a não ser que exista uma senha de acesso não supervisionado. Essa senha nunca se passa para ninguém por telefone.</p>
+      </details>
+      <details>
+        <summary>A conexão está lenta. O que ajusta?</summary>
+        <p>Diminua a qualidade de imagem nas opções da ferramenta, desligue o papel de parede na sessão e feche vídeos abertos na máquina remota. Na maioria das vezes o gargalo é o upload da internet do usuário, não o seu.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="rotina-remoto"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

@@ -1,0 +1,384 @@
+<!-- ============ AULAS: SISTEMA ============ -->
+
+<article data-rota="comecando" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 1, aula 1 de 2</p>
+    <h1>Ferramentas e segurança</h1>
+    <p class="lead">Para as aulas deste site você precisa de pouca coisa. O kit abaixo cabe numa caixa de sapato e custa menos que um SSD.</p>
+    <figure data-il="kit"></figure>
+    <h2>O kit mínimo</h2>
+    <ul class="pecas">
+      <li>Chave Phillips número 0 e número 1. A número 1 abre quase todo gabinete, a 0 abre quase todo notebook.</li>
+      <li>Espátula de plástico, ou um cartão velho, para soltar as travas de notebook sem riscar.</li>
+      <li>Multímetro digital simples, o amarelo de loja de eletrônica.</li>
+      <li>Álcool isopropílico, pincel e pano que não solta fiapo.</li>
+      <li>Pasta térmica, borracha branca escolar e uma lanterna.</li>
+      <li>Um potinho ou forma de gelo para separar os parafusos.</li>
+    </ul>
+    <h2>Fora da tomada, sempre</h2>
+    <p>Antes de abrir, tire o cabo de força ou o carregador. No PC de mesa, desligar o botão não basta: a fonte continua mandando 5 V para a placa enquanto estiver na tomada. Depois de tirar o cabo, aperte o botão power uma vez para gastar o que sobrou.</p>
+    <p>No notebook, tire também a bateria ou solte o conector dela na placa antes de mexer em qualquer peça.</p>
+    <h2>Eletricidade estática</h2>
+    <p>Encostar num componente depois de andar no tapete pode queimar uma memória sem você sentir nada. Antes de pegar cada peça, toque numa parte de metal sem pintura do gabinete. Segure placas pelas bordas, sem encostar nos contatos dourados.</p>
+    <div class="seguranca"><strong>Nunca abra uma fonte</strong>Os capacitores de entrada da fonte de PC e do carregador de notebook guardam tensão da tomada por minutos depois de desligados. Fonte com defeito se troca inteira. Este site só mede tensões baixas, depois da fonte.</div>
+    <h2>Parafusos</h2>
+    <p>Separe os parafusos na ordem em que saíram. No notebook eles costumam ter tamanhos diferentes, e um parafuso comprido no furo errado fura a placa por dentro.</p>
+    <div class="rodape-aula"><a href="#aulas">Voltar para a trilha</a><a class="bt" href="#pecas">Próxima: peças do dia a dia</a></div>
+  </div>
+</article>
+
+<article data-rota="desk-montagem" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Montagem de PC do zero</h1>
+    <p class="lead">Montar um computador pela primeira vez dá frio na barriga porque parece um quebra-cabeça caro. A boa notícia é que quase toda peça só encaixa de um jeito. Quando você segue a ordem certa na bancada, evita curtos, economiza suor e aperta o botão ligar sem medo.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Preparação e placa-mãe"><div class="txt">
+      <h2>A regra de ouro da energia estática</h2>
+      <p>Sabe aquele choquinho seco quando você encosta numa maçaneta ou sai do carro em dia seco? Aquilo é <strong>eletricidade estática</strong>. Para você não passa de um susto, mas para um chip minúsculo de placa-mãe ou memória RAM pode ser uma pancada forte o suficiente para danificar o componente.</p>
+      <p>Você não precisa de um laboratório de filme para se proteger, só de três hábitos simples:</p>
+      <ul>
+        <li><strong>Descarregue a estática antes de pegar nas peças:</strong> encoste a mão por alguns segundos numa parte metálica sem tinta do gabinete ou use uma pulseira antiestática presa no metal.</li>
+        <li><strong>Trabalhe em superfície seca e sem carpete:</strong> prefira mesa de madeira ou bancada limpa, e evite montar de meia em cima de tapete ou cama.</li>
+        <li><strong>Segure as peças sempre pelas bordas:</strong> evite encostar os dedos nos contatos dourados da memória, nos pinos do processador ou nos circuitos atrás da placa-mãe.</li>
+      </ul>
+
+      <h2>Monte o básico fora do gabinete primeiro</h2>
+      <p>Um erro muito comum de quem monta o primeiro PC é parafusar a placa-mãe direto dentro do gabinete e só depois tentar encaixar processador, memória e SSD num espaço apertado e escuro. Faça o contrário: <strong>use a própria caixa de papelão da placa-mãe como bancada</strong>.</p>
+      <p>Apoie a placa-mãe em cima da caixa (papelão comum é ótimo isolante e protege as soldas de baixo) e já instale ali fora o <strong>processador (CPU)</strong>, o <strong>SSD M.2</strong>, as <strong>memórias RAM</strong> e, na maioria dos casos, o <strong>cooler do processador</strong>. Trabalhar no claro e com espaço livre reduz quase a zero a chance de escorregar a chave de fenda.</p>
+
+      <div class="seguranca"><strong>Não apoie a placa em cima do saco antiestático</strong>O saquinho cinza metalizado que envolve a placa-mãe protege o que está dentro, mas a face externa dele pode ser levemente condutiva para dissipar estática. Sempre apoie a placa direto na caixa de papelão limpa, nunca em cima do saco.</div>
+
+      <figure data-il="deskMontagemPlaca"></figure>
+
+      <h2>Espaçadores de latão (standoffs): o detalhe que evita curto</h2>
+      <p>Antes de levar a placa-mãe para dentro do gabinete, encaixe primeiro o <strong>espelho traseiro (I/O shield)</strong> na janela de trás do gabinete (se a placa não vier com espelho integrado) até ouvir os quatro cantos clicarem. Esquecer o espelho obriga a desmontar tudo depois.</p>
+      <p>Agora olhe para a chapa metálica onde a placa-mãe vai apoiada. Você vai ver uns pininhos rosqueados cor de cobre ou latão chamados <strong>espaçadores (standoffs)</strong>. Eles existem para deixar a placa suspensa alguns milímetros longe da lata do gabinete.</p>
+      <p>Pense na placa-mãe como uma cidade cheia de fios desencapados passando pelo subsolo (as trilhas e soldas de trás). Se ela encostar direto no metal do gabinete, todas essas trilhas entram em contato ao mesmo tempo e fecham curto.</p>
+      <ul>
+        <li><strong>Conte e alinhe cada furo:</strong> coloque a placa-mãe por cima só para conferir. Cada furo de parafuso da placa precisa ter um espaçador embaixo dele.</li>
+        <li><strong>Retire qualquer espaçador sobrando:</strong> se o gabinete veio preparado para placa ATX grande e sua placa é Micro-ATX menor, pode sobrar um espaçador bem debaixo de uma área sem furo. Esse único pino sobrando encosta atrás da placa, fecha curto na hora e o PC nem dá sinal de vida (ou a fonte desarma por proteção).</li>
+      </ul>
+    </div></section>
+
+    <section data-aba="CPU, pasta térmica e memória RAM"><div class="txt">
+      <h2>Processador (CPU): o triângulo dourado e zero força</h2>
+      <p>O processador é a peça mais delicada da montagem, mas encaixá-lo é surpreendentemente simples se você respeitar uma regra: <strong>nunca faça força</strong>. Encaixar uma CPU é como encaixar uma peça de Lego sem usar martelo. Se você sentiu resistência, pare imediatamente.</p>
+      <ol class="rotina">
+        <li>Levante a alavanca lateral do soquete da placa-mãe (em placas Intel modernas a trava também levanta a tampa metálica de proteção; não tire a tampa plástica preta antes, ela pula fora sozinha quando você travar).</li>
+        <li>Procure um <strong>pequeno triângulo dourado</strong> em um dos cantos do processador e encontre o triângulo correspondente gravado no soquete da placa-mãe.</li>
+        <li>Alinhe triângulo com triângulo e apenas solte o processador suavemente no lugar. Ele precisa assentar reto e plano só com o próprio peso.</li>
+        <li>Abaixe a alavanca de trava. Aqui sim é normal sentir uma leve pressão firme na alavanca ao travar o processador no soquete.</li>
+      </ol>
+      <p>Se tentar forçar na posição errada, os pinos finíssimos (no soquete Intel/AM5 ou na barriga do processador AM4) entortam com facilidade e podem inutilizar a peça.</p>
+
+      <h2>Pasta térmica: a medida de uma ervilha</h2>
+      <p>Mesmo parecendo espelhos a olho nu, a tampa metálica do processador e a base do cooler têm micro ranhuras invisíveis onde o ar fica preso. Como o ar conduz mal o calor, a <strong>pasta térmica</strong> entra para preencher esses micro espaços e ajudar o calor a passar do processador para o dissipador.</p>
+      <p>Ela não é cola e não funciona melhor em excesso. A quantidade certa para a grande maioria dos processadores é <strong>uma gota do tamanho de uma ervilha bem no centro</strong>. Quando você parafusar o cooler por cima, a própria pressão espalha a pasta de maneira uniforme por toda a superfície.</p>
+      <p>Dois cuidados rápidos antes de encostar o cooler:</p>
+      <ul>
+        <li><strong>Confira se o cooler já vem com pasta pré-aplicada:</strong> coolers que vêm na caixa do processador costumam trazer uma camada cinza na base. Se já tiver, não coloque outra gota por cima.</li>
+        <li><strong>Tire o plástico protetor transparente:</strong> coolers comprados separados quase sempre vêm com um adesivo transparente na base de cobre escrito "Remove before installation". Se esquecer esse plástico lá, o processador ferve em poucos minutos.</li>
+      </ul>
+
+      <h2>Memória RAM e o segredo do Dual-Channel</h2>
+      <p>Imagine o trânsito entre o processador e a memória RAM como uma avenida. Com um único pente de RAM (ou com dois pentes ligados no mesmo canal), os carros andam em fila única numa pista só. Quando você ativa o <strong>Dual-Channel</strong> com dois pentes nos canais corretos, a avenida ganha duas pistas trabalhando em paralelo, dobrando a largura de banda e dando um ganho real de desempenho no sistema e principalmente em gráficos integrados.</p>
+      <p>Em placas-mãe com <strong>4 slots de memória</strong>, os slots são divididos em dois canais (A e B), geralmente identificados como <code>A1</code>, <code>A2</code>, <code>B1</code> e <code>B2</code>. Quase todo fabricante recomenda instalar dois pentes nos slots <strong><code>A2</code> e <code>B2</code></strong> (o segundo e o quarto slot contando a partir do processador), pulando um slot vazio entre eles, e <strong>não colados lado a lado</strong>.</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Slot (a partir da CPU)</th>
+            <th>Nome comum</th>
+            <th>Onde colocar 2 pentes?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1º slot</td><td><code>A1</code></td><td>Vazio</td></tr>
+          <tr><td>2º slot</td><td><code>A2</code></td><td class="sim">Pente 1 (aqui)</td></tr>
+          <tr><td>3º slot</td><td><code>B1</code></td><td>Vazio</td></tr>
+          <tr><td>4º slot</td><td><code>B2</code></td><td class="sim">Pente 2 (aqui)</td></tr>
+        </tbody>
+      </table>
+      <p>Na hora de encaixar o pente, abra as travas laterais do slot, alinhe o pequeno corte (chanfro) na parte dourada da memória com o dente do slot e pressione de forma firme e reta com os dois polegares até ouvir um <strong>clique seco</strong> e ver a trava fechar sozinha. Memória mal encaixada é a campeã absoluta de "PC liga mas não dá vídeo".</p>
+    </div></section>
+
+    <section data-aba="Cabos da fonte e painel frontal"><div class="txt">
+      <h2>Os cabos principais da fonte de alimentação</h2>
+      <p>Uma fonte nova sai cheia de cabos que assustam no começo, mas para o computador ligar de verdade você só precisa dominar três conectores principais (e o de discos, se usar HD ou SSD SATA):</p>
+      <figure data-il="montagemPcMapa"></figure>
+      <dl class="variacoes">
+        <dt>ATX 24 pinos (placa-mãe)</dt><dd>É o cabo mais largo da fonte, geralmente dividido em <code>20+4</code> pinos. Ele alimenta a placa-mãe inteira e fica na borda direita. Empurre com firmeza apoiando a placa por trás até a trava lateral prender no degrau do conector.</dd>
+        <dt>EPS 4+4 pinos (CPU)</dt><dd>Vai lá no canto superior esquerdo da placa-mãe, bem perto do processador, levando energia dedicada para a CPU. Quase sempre vem escrito <code>CPU</code> na lateral do conector plástico.</dd>
+        <dt>PCIe 6+2 pinos (placa de vídeo)</dt><dd>Alimenta a placa de vídeo dedicada (GPU). Vem escrito <code>PCIe</code> ou <code>VGA</code> no plugue. Placas modernas mais potentes também podem usar o cabo <code>12VHPWR</code> / <code>12V-2x6</code> de 16 pinos.</dd>
+        <dt>SATA de energia (HD / SSD 2,5")</dt><dd>Conector chato em formato de "L" que alimenta discos SATA e controladoras de ventoinhas. Se você usa só SSD M.2 direto na placa-mãe, nem precisa ligar cabo SATA.</dd>
+      </dl>
+
+      <div class="seguranca"><strong>Nunca confunda EPS 4+4 (CPU) com PCIe 6+2 (placa de vídeo)</strong>Os dois somam 8 pinos, mas têm divisões diferentes e a ordem de positivo (12 V) e terra (GND) é invertida entre eles. Se alguém forçar o cabo <code>PCIe 6+2</code> no conector da CPU (ou vice-versa), pode fechar curto imediato e queimar a placa-mãe ou a fonte. Leia sempre a etiqueta no plugue e confira se a divisão é <code>4+4</code> para CPU e <code>6+2</code> para vídeo.</div>
+
+      <h2>O temido painel frontal desmistificado</h2>
+      <p>Na parte de baixo da placa-mãe existe um bloquinho de pinos fininhos chamado <code>F_PANEL</code> (ou <code>JFP1</code>). É ali que você liga os cabinhos que vêm dos botões e luzes da frente do gabinete: <code>POWER SW</code>, <code>RESET SW</code>, <code>POWER LED</code> e <code>HDD LED</code>. Muita gente trava nessa hora, mas basta lembrar de uma única regra:</p>
+      <p><strong>Botões não têm polaridade; só os LEDs têm lado certo (+ e -).</strong></p>
+      <p>Um botão (<code>POWER SW</code> ou <code>RESET SW</code>) funciona igual a um interruptor de luz na parede: quando você aperta, ele apenas encosta um fio no outro por um instante para avisar a placa-mãe. Tanto faz o lado que você pluga. Já os LEDs são diodos (como você vê na aula de <a href="#aula-3">LED e resistor</a>) e só acendem se a corrente passar do <code>+</code> para o <code>-</code>.</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Conector do gabinete</th>
+            <th>O que faz</th>
+            <th>Tem polaridade?</th>
+            <th>Dica prática</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>POWER SW</code></td><td>Botão de ligar e desligar o PC</td><td class="sim">Não importa o lado</td><td>É o único obrigatório para o PC ligar pelo gabinete</td></tr>
+          <tr><td><code>RESET SW</code></td><td>Botão de reiniciar</td><td class="sim">Não importa o lado</td><td>Alguns gabinetes modernos nem trazem esse botão</td></tr>
+          <tr><td><code>POWER LED + / -</code></td><td>Luz que mostra o PC ligado</td><td class="nao">Sim (+ e -)</td><td>Fio colorido ou setinha gravada no plástico é o <code>+</code></td></tr>
+          <tr><td><code>HDD LED</code></td><td>Luz que pisca quando o disco trabalha</td><td class="nao">Sim (+ e -)</td><td>Se ligar invertido, não queima nada: só não acende</td></tr>
+        </tbody>
+      </table>
+      <p>Sempre olhe o desenho do bloco <code>F_PANEL</code> no manual da placa-mãe ou a pequena legenda impressa direto na placa. Na dúvida sobre o positivo do LED, procure uma <strong>pequena seta (triângulo) gravada atrás do plugue plástico</strong>: ela sempre marca o pino positivo (<code>+</code>), enquanto o fio branco ou preto é o negativo (<code>-</code>).</p>
+
+      <div class="destaque"><strong>Os dois erros que mais fazem PC recém-montado não ligar</strong>Esquecer o cabo de 8 pinos da CPU (EPS) lá no topo da placa-mãe ou deixar a chavinha traseira da fonte (O / I) desligada.</div>
+    </div></section>
+
+    <section data-aba="Fluxo de ar e primeiro boot"><div class="txt">
+      <h2>Fluxo de ar: frio entra na frente, quente sai atrás e em cima</h2>
+      <p>Um gabinete bem ventilado funciona como um corredor com janelas abertas nos dois lados: o vento entra fresco por uma ponta, passa pelas peças levando o calor embora e sai pela outra. A regra clássica que funciona em quase todo gabinete é:</p>
+      <ul>
+        <li><strong>Entrada de ar frio (intake):</strong> ventoinhas na <strong>frente</strong> e, se houver espaço, em <strong>baixo</strong> puxando ar de fora para dentro.</li>
+        <li><strong>Saída de ar quente (exhaust):</strong> ventoinhas na <strong>traseira</strong> e no <strong>topo</strong> jogando o ar quente para fora (o ar quente naturalmente sobe).</li>
+      </ul>
+      <p>Como saber para qual lado a ventoinha sopra sem precisar ligar o PC primeiro? Olhe na <strong>lateral da moldura plástica da ventoinha</strong>: quase todas têm <strong>duas setinhas gravadas em relevo</strong>. Uma mostra o sentido de giro das pás, e a outra aponta exatamente para onde o vento sai. Se a ventoinha não tiver setinhas, use a regra visual: o lado "bonito" com as pás livres puxa o ar; o lado com a grade de plástico que segura o motor é por onde o vento sai.</p>
+
+      <h2>Checklist antes de apertar o botão power pela primeira vez</h2>
+      <p>Antes de fechar a tampa lateral e ligar na tomada, passe o olho nesses seis pontos. Essa revisão de 60 segundos evita 90% dos sustos de primeiro boot:</p>
+      <ol class="rotina">
+        <li><strong>Cooler do processador ligado em <code>CPU_FAN</code>:</strong> se ligar em outro conector, algumas placas barram o boot por segurança achando que a CPU está sem ventoinha.</li>
+        <li><strong>Cabos 24 pinos e EPS 4+4 firmes até o clique:</strong> dê uma conferida visual para ver se não ficou nenhuma folga.</li>
+        <li><strong>Memórias RAM travadas nos dois lados:</strong> confirme que as travas estão alinhadas e os pentes ficaram em <code>A2</code> e <code>B2</code>.</li>
+        <li><strong>Cabo de vídeo plugado no lugar certo:</strong> se você instalou placa de vídeo dedicada, ligue o cabo HDMI ou DisplayPort <strong>na placa de vídeo</strong> (parte de baixo), nunca nas saídas da placa-mãe.</li>
+        <li><strong>Chave da fonte ligada em <code>I</code>:</strong> atrás da fonte existe uma chavinha <code>I / O</code>. Em <code>O</code> a fonte está desligada; deixe em <code>I</code>.</li>
+        <li><strong>Nenhum parafuso solto dentro do gabinete:</strong> incline levemente o gabinete e ouça se nada rola por dentro antes de energizar.</li>
+      </ol>
+      <p>Apertou o botão power e as ventoinhas giraram, mas a tela ficou preta por 30 ou 40 segundos? <strong>Calma, espere um pouco!</strong> Na primeira ligação (especialmente em plataformas DDR5), a placa-mãe faz o chamado <strong>treinamento de memória</strong> e pode até reiniciar sozinha uma ou duas vezes antes de mostrar o logotipo na tela. Se depois de uns 2 minutos nada aparecer, siga o passo a passo da aula <a href="#desk-4">Liga, mas não dá tela</a>.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Coloquei os fios do POWER LED invertidos sem querer. Posso ter queimado a placa-mãe?</summary>
+        <p>Não. O LED simplesmente não deixa a corrente passar no sentido inverso, então ele fica apagado sem causar dano nenhum. Basta desligar o PC, virar o conector de lado e ligar de novo que a luz acende normalmente.</p>
+      </details>
+      <details>
+        <summary>Minha placa-mãe só tem 2 slots de memória RAM. O Dual-Channel funciona mesmo assim?</summary>
+        <p>Sim! Em placas com 2 slots, cada slot já pertence a um canal diferente (um no canal A e outro no canal B). Basta instalar os dois pentes nos dois slots disponíveis que o Dual-Channel ativa automaticamente.</p>
+      </details>
+      <details>
+        <summary>Posso testar o PC ligado fora do gabinete, ainda em cima da caixa da placa-mãe?</summary>
+        <p>Sim, muita gente de bancada faz exatamente esse teste rápido (chamado de teste de bancada) antes de parafusar tudo no gabinete. Basta deixar CPU, cooler, RAM e fonte ligados na placa em cima da caixa de papelão e encostar brevemente a ponta de uma chave de fenda nos dois pinos de <code>POWER SW</code> para dar partida. Só lembre de nunca encostar a placa no metal nem no saco antiestático.</p>
+      </details>
+      <details>
+        <summary>O conector EPS da placa-mãe tem 8+4 pinos, mas minha fonte só tem um cabo 4+4 (8 pinos). Vai funcionar?</summary>
+        <p>Na imensa maioria dos casos, sim. O conector principal de 8 pinos (<code>4+4</code>) já fornece energia de sobra para praticamente qualquer processador em uso normal e em jogos. O conector extra de 4 pinos existe principalmente para overclock pesado em processadores topo de linha. Basta ligar o cabo <code>4+4</code> no soquete principal de 8 pinos.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="desk-montagem"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="sys-1" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Pendrive bootável</h1>
+    <p class="lead">Para instalar ou consertar o Windows, o computador precisa iniciar por um pendrive preparado. Esta aula mostra o que é a ISO, como gravar com Rufus ou Ventoy e qual combinação escolher: GPT e UEFI.</p>
+    <h2>O que é uma imagem ISO</h2>
+    <p>Pense na ISO como um DVD de instalação inteiro guardado dentro de um único arquivo (como <code>Win11_24H2_BrazilianPortuguese_x64.iso</code>). Ela não serve só para clicar duas vezes no Windows: ela traz a estrutura exata que o computador precisa para dar a partida antes mesmo de existir sistema no disco.</p>
+    <p>Sempre baixe a ISO direto do site oficial da Microsoft (para Windows) ou do site oficial da distribuição (como Linux Mint ou Ubuntu). ISO "modificada" de site aleatório costuma vir sem atualizações de segurança ou com programas indesejados escondidos.</p>
+
+    <h2>Rufus ou Ventoy: qual usar no dia a dia?</h2>
+    <p>Copiar o arquivo <code>.iso</code> solto para um pendrive comum não faz o PC iniciar por ele. Você precisa preparar o pendrive com uma ferramenta. As duas mais usadas na TI são o <strong>Rufus</strong> e o <strong>Ventoy</strong>:</p>
+    <dl class="variacoes">
+      <dt>Rufus</dt><dd>Grava uma única ISO no pendrive. Você escolhe a ISO, seleciona o esquema de partição (GPT ou MBR), ele apaga o pendrive e cria a mídia daquele sistema específico. É ótimo quando você quer um pendrive dedicado só para uma máquina ou quando precisa de alguma opção especial de compatibilidade.</dd>
+      <dt>Ventoy</dt><dd>Instala um pequeno gerenciador de boot no pendrive uma única vez. Depois disso, o pendrive volta a parecer um pendrive normal, e você só copia quantos arquivos <code>.iso</code> quiser lá para dentro. Quando o PC liga pelo pendrive, aparece um menu perguntando qual ISO você quer abrir.</dd>
+    </dl>
+    <figure data-il="ventoyBoot"></figure>
+    <div class="dica-box"><strong>Dica de bancada</strong>Monte um pendrive Ventoy de 32 GB ou 64 GB com Windows 11, Linux Mint e MemTest86 juntos. Ele vira o seu canivete suíço para formatar, testar hardware e resgatar arquivos.</div>
+
+    <h2>Escolhendo GPT e UEFI sem errar</h2>
+    <p>Na hora de preparar o pendrive ou formatar uma máquina moderna, a combinação padrão hoje é <strong>UEFI com tabela de partições GPT</strong>. O Windows 11 inclusive exige isso. Se quiser revisar por que UEFI precisa de GPT e Legacy precisa de MBR, passe na aula <a href="#boot">Como o PC encontra o Windows</a>.</p>
+    <p>Um detalhe que poupa dor de cabeça: se você usa Rufus, deixe o "Esquema de partição" em <strong>GPT</strong> e o "Sistema de destino" em <strong>UEFI</strong>. No Ventoy, você já pode instalar o Ventoy com suporte a GPT e Secure Boot ativados nas opções dele, e ele funciona tanto em máquinas UEFI quanto em máquinas antigas Legacy.</p>
+
+    <h2>Perguntas rápidas</h2>
+    <details><summary>Por que muita gente na TI prefere o Ventoy ao Rufus no pendrive do dia a dia?</summary><p>Porque no Ventoy você prepara o pendrive uma vez só e depois apenas copia várias ISOs (Windows 11, Windows 10, Linux Mint, ferramentas de teste) para dentro dele, escolhendo qual iniciar num menu. No Rufus, cada gravação apaga o pendrive para colocar uma única ISO.</p></details>
+    <div data-quiz="sys-1"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="sys-2" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>BIOS e UEFI na prática</h1>
+    <p class="lead">Muita gente trava só de ver aquela tela azul ou cinza antes do Windows abrir, com medo de estragar o computador. A verdade é que você só precisa conhecer cinco opções que aparecem toda semana na bancada, e o resto pode deixar exatamente como veio de fábrica.</p>
+
+    <h2>Como entrar na BIOS (e a diferença para o Menu de Boot)</h2>
+    <p>Assim que você aperta o botão ligar, existe uma janela curta de dois ou três segundos antes de o Windows começar a carregar. É nessa hora que você fica apertando a tecla de entrada repetidamente:</p>
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th>Marca / Placa-mãe</th>
+          <th>Entrar na BIOS / UEFI</th>
+          <th>Menu rápido de Boot</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Desktops (Asus, Gigabyte, MSI, ASRock)</td><td><code>Del</code> ou <code>F2</code></td><td><code>F8</code>, <code>F11</code> ou <code>F12</code></td></tr>
+        <tr><td>Dell</td><td><code>F2</code></td><td><code>F12</code></td></tr>
+        <tr><td>Lenovo / ThinkPad</td><td><code>F1</code> ou <code>F2</code> (ou botão Novo)</td><td><code>F12</code></td></tr>
+        <tr><td>HP</td><td><code>F10</code> ou <code>Esc</code></td><td><code>F9</code></td></tr>
+        <tr><td>Acer / Samsung</td><td><code>F2</code></td><td><code>F12</code> ou <code>Esc</code></td></tr>
+      </tbody>
+    </table>
+    <p><strong>Truque de bancada:</strong> se o computador tem SSD rápido com Fast Boot ligado e pula direto para o Windows antes de você conseguir apertar a tecla, segure a tecla <code>Shift</code> enquanto clica em <strong>Reiniciar</strong> no menu Iniciar. O Windows abre a tela azul de opções: vá em <em>Solução de Problemas &gt; Opções Avançadas &gt; Configurações de Firmware UEFI &gt; Reiniciar</em>, e ele entra direto na UEFI sozinho.</p>
+    <p>Outra dica boa: quando você só quer dar boot pelo pendrive uma única vez para formatar, usar o <strong>Menu rápido de Boot</strong> (como <code>F12</code> ou <code>F8</code>) evita até ter que alterar a ordem de boot fixa na BIOS.</p>
+
+    <figure data-il="teclasBios"></figure>
+    <h2>As 5 opções que importam no dia a dia</h2>
+    <ul>
+      <li><strong>Ordem de Boot (Boot Priority):</strong> define qual dispositivo o PC tenta ler primeiro (HD/SSD interno, pendrive USB, rede PXE). Se o pendrive não estiver acima do disco ou escolhido no menu de boot, o PC vai sempre tentar subir o Windows antigo.</li>
+      <li><strong>Modo de Boot (UEFI ou Legacy / CSM):</strong> precisa bater com o formato do disco (UEFI para GPT, Legacy para MBR), como vimos em <a href="#boot">Como o PC encontra o Windows</a>.</li>
+      <li><strong>Modo SATA (AHCI, IDE ou RAID):</strong> hoje quase toda máquina comum usa <strong>AHCI</strong>. Se alguém resetar a BIOS e ela cair para IDE ou RAID num Windows instalado em AHCI, o sistema dá tela azul <code>INACCESSIBLE_BOOT_DEVICE</code> na hora.</li>
+      <li><strong>Secure Boot:</strong> verifica a assinatura digital do sistema antes de carregar para barrar códigos maliciosos na inicialização. Só funciona em modo UEFI e é obrigatório para o Windows 11.</li>
+      <li><strong>Virtualização (Intel VT-x / AMD-V / SVM):</strong> costuma vir desligada em vários PCs de fábrica. Você liga quando precisa rodar máquinas virtuais (VirtualBox, VMware), Docker ou WSL2.</li>
+    </ul>
+
+    <h2>O que NÃO mexer sem motivo</h2>
+    <p>Se você está na BIOS só para formatar ou resolver um erro de inicialização, passe longe de tensões de processador e memória (overclock), não desative portas USB (senão o teclado para de funcionar antes do Windows!) e nunca crie senha de administrador na BIOS sem anotar em lugar seguro, porque em notebooks modernos esquecer a senha da BIOS pode bloquear a máquina inteira.</p>
+
+    <h2>Pratique agora no simulador de BIOS / UEFI</h2>
+    <p>O computador abaixo chegou na bancada sem conseguir iniciar o Windows e também precisa dar boot pelo pendrive Ventoy. Navegue pelas abas, teste as opções, veja o que acontece quando você tenta ativar o Secure Boot em Legacy e complete as quatro missões ao lado.</p>
+  </div>
+
+  <div id="sim-bios"></div>
+
+  <div class="txt">
+    <div class="seguranca"><strong>Cuidado ao atualizar a BIOS (BIOS Update / Flash)</strong>Só atualize o firmware da placa-mãe quando houver motivo real (por exemplo, suporte a um processador novo ou correção de falha grave). Se acabar a luz no meio da gravação, a placa pode não ligar mais. Em PCs de mesa, só faça com nobreak confiável; em notebooks, sempre com o carregador na tomada e a bateria carregada.</div>
+
+    <h2>Confira</h2>
+    <details><summary>Por que não consegui ativar o Secure Boot enquanto o modo estava em Legacy?</summary><p>Porque o Secure Boot é um recurso exclusivo do padrão UEFI. Enquanto o firmware estiver em Legacy (CSM), o Secure Boot fica bloqueado ou é desativado automaticamente.</p></details>
+    <details><summary>O Windows funcionava bem, alguém trocou a pilha da placa-mãe e agora dá tela azul INACCESSIBLE_BOOT_DEVICE. O que conferir?</summary><p>Quando a pilha CMOS sai, a BIOS volta para o padrão de fábrica. Confira na aba Avançado se o Modo SATA voltou para IDE ou RAID em vez de AHCI, e na aba Boot se o Modo de Boot está em UEFI (para disco GPT).</p></details>
+    <details><summary>Qual a diferença entre entrar na BIOS e abrir o Menu de Boot (F12 / F8)?</summary><p>Entrar na BIOS altera configurações permanentes da placa-mãe. O Menu de Boot só pergunta por qual dispositivo você quer ligar naquela única vez, sem bagunçar a ordem de boot salva.</p></details>
+    <details><summary>Se eu mexer em várias coisas na BIOS e ficar perdido, como desfazer sem salvar?</summary><p>Basta sair sem salvar ("Discard Changes and Exit", geralmente tecla Esc) ou usar a opção "Load Optimized Defaults" para voltar ao padrão seguro da placa.</p></details>
+
+    <div data-quiz="sys-2"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="sys-3" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Backup e clonagem</h1>
+    <p class="lead">Instalar o Windows leva vinte minutos. Perder a planilha do cliente não tem volta. Esta aula mostra onde as pessoas guardam arquivos sem perceber, como fazer um backup que funciona e quando clonar o disco em vez de formatar.</p>
+    <h2>A regra de ouro antes de formatar qualquer máquina</h2>
+    <p>Nunca acredite de olhos fechados quando alguém diz "pode apagar tudo, não tem nada importante aí". Dois dias depois, a pessoa lembra da planilha do imposto de renda, das fotos da família ou do certificado digital da empresa.</p>
+    <p>Antes de apagar qualquer partição, passe um pente-fino nos lugares onde as pessoas costumam guardar arquivos sem perceber:</p>
+    <ul>
+      <li><strong>Pastas padrão do usuário (<code>C:\Users\NomeDoUsuario</code>):</strong> <code>Área de Trabalho</code> (Desktop), <code>Documentos</code>, <code>Downloads</code>, <code>Imagens</code>, <code>Vídeos</code> e <code>Músicas</code>. Muita gente deixa a vida inteira dentro da pasta Downloads!</li>
+      <li><strong>Favoritos e perfis do navegador:</strong> exporte os favoritos do Chrome, Edge ou Firefox para um arquivo HTML (ou confirme se a conta já está sincronizada na nuvem).</li>
+      <li><strong>Certificados digitais A1:</strong> empresas e profissionais usam arquivos <code>.pfx</code> ou <code>.p12</code> para emitir nota fiscal e acessar sistemas do governo. Pergunte sempre onde está o arquivo do certificado e a senha dele.</li>
+      <li><strong>E-mails locais:</strong> quem usa Outlook clássico com conta POP guarda mensagens em arquivos <code>.pst</code> dentro de Documentos ou AppData.</li>
+      <li><strong>Pastas soltas na raiz do <code>C:\</code>:</strong> programas comerciais, contábeis e bancos de dados costumam criar pastas fora do usuário, como <code>C:\Sistema</code>, <code>C:\Notas</code>, <code>C:\Dados</code> ou <code>C:\Backup</code>. Sempre abra o <code>C:\</code> e dê uma olhada na lista de pastas antes de formatar.</li>
+    </ul>
+    <p>Se o Windows não liga mais, você ainda consegue fazer esse backup ligando a máquina com um pendrive de Linux Mint em modo live (como vimos na trilha de Comandos e Linux) ou tirando o disco e ligando num adaptador USB em outra máquina.</p>
+
+    <figure data-il="backup321"></figure>
+    <div class="destaque"><strong>Backup sem teste não é backup</strong>Sempre abra alguns arquivos aleatórios (um PDF, uma planilha e uma foto) direto do HD externo antes de formatar o disco principal.</div>
+
+    <h2>Copiar arquivos ou clonar o disco?</h2>
+    <p>Quando o cliente troca um HD lento por um SSD novo, muita gente fica na dúvida entre formatar do zero e copiar os arquivos, ou <strong>clonar</strong> o disco antigo para o novo:</p>
+    <dl class="variacoes">
+      <dt>Backup + instalação limpa</dt><dd>Você copia só os arquivos pessoais, instala o Windows do zero no SSD novo e reinstala os programas. Dá um pouco mais de trabalho, mas elimina arquivos corrompidos, lixo acumulado e vírus antigos. É a melhor escolha quando o Windows atual já estava lento, travando ou cheio de erros.</dd>
+      <dt>Clonagem de disco</dt><dd>Copia o disco inteiro bit a bit (Windows, programas instalados, configurações, licenças de sistemas chatos de reinstalar e arquivos) do HD antigo para o SSD novo, usando ferramentas como Macrium Reflect, Rescuezilla ou Clonezilla. Vale muito a pena quando o Windows atual está saudável e o cliente tem vários programas difíceis de reconfigurar.</dd>
+    </dl>
+    <p>Atenção prática na clonagem: o SSD de destino precisa ter espaço suficiente para caber todos os dados ocupados do HD antigo, e depois de clonar você deve desligar o PC, tirar o HD antigo e testar se o SSD novo sobe sozinho antes de apagar qualquer coisa.</p>
+
+    <h2>Perguntas rápidas</h2>
+    <details><summary>Quais pastas além de "Documentos" costumam esconder arquivos importantes antes de formatar?</summary><p>Área de Trabalho, Downloads, Imagens, Vídeos, favoritos do navegador, arquivos de e-mail (.pst), certificados digitais A1 (.pfx/.p12) e pastas criadas direto na raiz do C:\ por sistemas da empresa.</p></details>
+    <details><summary>Quando vale mais a pena fazer instalação limpa em vez de clonar o HD para um SSD?</summary><p>Quando o Windows antigo já estava corrompido, com telas azuis, suspeita de vírus ou muito lento por acúmulo de programas. Clonar nesse caso levaria todos os problemas junto para o SSD novo.</p></details>
+    <div data-quiz="sys-3"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="sys-particoes" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Partições e o SSD invisível</h1>
+    <p class="lead">Na instalação do Windows, a tela de partições é onde um clique errado apaga o disco do cliente. Aqui você aprende a ler essa tela sem medo e a resolver o caso clássico do SSD que não aparece.</p>
+    <h2>A tela de partições sem medo de apagar o disco errado</h2>
+    <figure data-il="particoesGpt"></figure>
+    <p>Na instalação do Windows, chega o famoso momento: "Onde você deseja instalar o Windows?". Ali aparecem linhas como <code>Unidade 0 Partição 1</code>, <code>Unidade 0 Partição 2</code>, <code>Unidade 1 Partição 1</code>. Respire fundo e leia com calma antes de clicar em Excluir:</p>
+    <ul>
+      <li><strong>Separe cada disco físico pelo número:</strong> tudo que começa com <code>Unidade 0</code> está no mesmo SSD ou HD. Tudo que começa com <code>Unidade 1</code> é outro disco físico (por exemplo, um HD secundário só de arquivos ou o próprio pendrive).</li>
+      <li><strong>Confira o tamanho total:</strong> se o computador tem um SSD de 480 GB para o sistema e um HD de 1 TB só para arquivos da empresa, o tamanho de cada partição entrega na hora qual disco é qual.</li>
+      <li><strong>Conheça as partições pequenas do Windows:</strong> em um disco GPT com Windows já instalado, é normal ver três ou quatro partições na mesma unidade: uma pequena de cerca de 100 MB (<code>Sistema</code>, a partição EFI), uma de 16 MB (<code>MSR</code>, reservada), a partição grande onde fica o Windows (<code>Primário</code>, o antigo <code>C:</code>) e uma de <code>Recuperação</code> de 500 MB a 1 GB.</li>
+      <li><strong>Quando limpar tudo:</strong> se você já fez o backup completo (ou o SSD é novo) e só quer uma instalação limpa naquele disco, exclua todas as partições daquela unidade até sobrar uma única linha de <code>Espaço não alocado</code>, selecione esse espaço e clique em <strong>Avançar</strong>. O próprio instalador cria a partição EFI, a MSR e a principal no tamanho certo.</li>
+      <li><strong>Quando existe uma partição D: de dados no mesmo disco:</strong> exclua apenas as partições do sistema (EFI, MSR, C: e Recuperação) e deixe intacta a partição grande de dados do usuário.</li>
+    </ul>
+
+    <div class="seguranca"><strong>Dica de ouro na bancada</strong>Se o PC de mesa tem um segundo HD só com arquivos importantes do cliente e você está inseguro, desligue o PC da tomada e desconecte o cabo SATA desse HD secundário antes de formatar o SSD. Quando o Windows terminar de instalar, reconecte o HD. Risco zero de apagar o disco errado.</div>
+
+    <h2>O clássico: "o SSD não aparece na instalação"</h2>
+    <p>Você entra na tela de escolher o disco e a lista está vazia, mesmo o SSD aparecendo na BIOS. Isso acontece o tempo todo em notebooks modernos com processador Intel (11ª geração em diante) por causa de um recurso chamado <strong>Intel VMD (Volume Management Device)</strong>, ligado ao driver <strong>Intel RST (IRST)</strong>.</p>
+    <p>Como o instalador padrão do Windows não traz esse driver embutido, ele não enxerga o SSD NVMe até você entregar o driver ou mudar a configuração. Você tem dois caminhos:</p>
+    <ol class="rotina">
+      <li><strong>Carregar o driver no próprio pendrive (jeito mais seguro):</strong> baixe o driver Intel RST (versão em pasta <code>.zip</code> extraída, não só o <code>.exe</code>) no site do fabricante do notebook e coloque numa pasta dentro do seu pendrive de instalação. Na tela de partições vazia, clique em <strong>Carregar driver</strong>, aponte para a pasta e o SSD aparece na hora.</li>
+      <li><strong>Desativar o VMD na BIOS:</strong> em alguns notebooks (como vários Acer e Asus), existe na BIOS a opção <code>VMD Controller</code> (às vezes escondida até você apertar <code>Ctrl + S</code> na aba Main). Desativando o VMD, o controlador passa a trabalhar em AHCI padrão e o instalador do Windows enxerga o SSD direto.</li>
+    </ol>
+
+    <h2>Perguntas rápidas</h2>
+    <details><summary>Na tela de partições, qual a diferença entre "Unidade 0" e "Unidade 1"?</summary><p>São discos físicos diferentes. Todas as partições que começam com "Unidade 0" pertencem ao mesmo disco, e as da "Unidade 1" pertencem a outro disco físico conectado na máquina.</p></details>
+    <details><summary>O notebook é novo, o SSD aparece na BIOS, mas a lista de discos do instalador do Windows vem vazia. Qual a causa mais comum?</summary><p>O recurso Intel VMD / IRST ativado na placa-mãe sem o driver correspondente no instalador do Windows. Carregar o driver Intel RST extraído no pendrive (ou desativar o VMD para usar AHCI) resolve na hora.</p></details>
+    <details><summary>Preciso criar manualmente a partição EFI de 100 MB na hora de instalar o Windows?</summary><p>Não. Se você excluir as partições antigas do sistema até ficar com "Espaço não alocado" e clicar em Avançar, o próprio instalador cria todas as partições necessárias automaticamente.</p></details>
+    <div data-quiz="sys-particoes"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="sys-drivers" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Drivers e pós-formatação</h1>
+    <p class="lead">O Windows subiu. Agora vem o que separa um trabalho bem feito: drivers na ordem certa, sem atualizador milagroso, e uma lista para não esquecer nada antes de entregar a máquina.</p>
+    <h2>Drivers na ordem certa (e sem "atualizador milagroso")</h2>
+    <p>Depois que o Windows sobe pela primeira vez, a tela pode ficar com resolução estranha ou o som pode não sair. A ordem mais limpa e segura para instalar drivers é sempre esta:</p>
+    <ol class="rotina">
+      <li><strong>Windows Update primeiro:</strong> conecte na internet (se o Wi-Fi ainda não funcionar, use cabo de rede ou compartilhe internet do celular pelo cabo USB) e rode o Windows Update. Hoje ele já baixa quase todos os drivers homologados automaticamente.</li>
+      <li><strong>Gerenciador de Dispositivos:</strong> aperte <code>Win + X</code> e abra o Gerenciador de Dispositivos. Veja se sobrou algum item com ponto de exclamação amarelo.</li>
+      <li><strong>Site oficial do fabricante:</strong> para o que faltou (geralmente vídeo dedicado NVIDIA/AMD, chipset ou teclas de função de notebook), entre no site da placa-mãe ou do fabricante do notebook (Dell, Lenovo, HP, Acer) e baixe pelo modelo exato ou número de série (Service Tag).</li>
+    </ol>
+    <figure data-il="sysDriversOrdem"></figure>
+    <div class="seguranca"><strong>Fuja de "atualizadores milagrosos de drivers"</strong>Programas gratuitos que prometem atualizar todos os drivers em um clique costumam instalar versões erradas (causando tela azul), empurrar antivírus indesejado junto e encher a máquina de propagandas. Windows Update + site oficial do fabricante resolve praticamente tudo com segurança.</div>
+
+    <h2>Checklist interativo de pós-formatação</h2>
+    <p>Use esta lista na bancada para não esquecer nenhum detalhe antes de entregar o computador. Os itens marcados ficam salvos no seu navegador.</p>
+  </div>
+  <div id="checklist-pos"></div>
+  <div class="txt">
+    <h2>Perguntas rápidas</h2>
+    <details><summary>O Windows terminou de instalar e o notebook ficou sem Wi-Fi. Como baixar o driver?</summary><p>Você pode conectar um cabo de rede direto no roteador, compartilhar a internet do celular pelo cabo USB (ancoragem USB) ou baixar o driver de Wi-Fi em outro computador usando um pendrive.</p></details>
+    <details><summary>Por que criar um ponto de restauração logo depois de terminar a pós-formatação?</summary><p>Porque o sistema está limpo, atualizado e testado. Se alguma atualização ou programa instalado depois quebrar o Windows, você consegue voltar para esse estado saudável em poucos minutos.</p></details>
+    <div data-quiz="sys-drivers"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>

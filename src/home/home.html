@@ -1,0 +1,81 @@
+<!-- ============ HOME E CATÁLOGO DE TRILHAS ============ -->
+
+<section data-rota="inicio">
+  <div class="wrap">
+    <div class="hero">
+      <h1><span>TI na prática</span> <span>no dia a dia</span></h1>
+      <p>Hardware, redes, Linux, servidores e chamados reais. Mexa nos modelos 3D e simuladores antes de encarar uma máquina de verdade.</p>
+      <div class="acoes">
+        <a class="bt" href="#trilhas">Escolher uma trilha</a>
+        <a class="bt claro" href="#pratica">Treinar em casos reais</a>
+      </div>
+    </div>
+
+    <div class="lab" id="lab-hero">
+      <div class="lab-topo">
+        <span class="n">Bancada 00</span><span class="t">Bancada interativa</span>
+        <div class="ctl">
+          <button type="button" class="bt claro peq" data-vista="c-hero">Vista inicial</button>
+          <a class="bt peq" href="#trilhas">Ver as trilhas</a>
+        </div>
+      </div>
+      <div class="lab-cena hero-cena"><div class="cena-host" data-cena="c-hero" tabindex="0" role="img" aria-label="Bancada em 3D com um mini rack de 10 polegadas, switch com luzes piscando, monitor com comandos, um ThinkPad T490 com Linux Mint e um alicate de crimpar. Arraste ou use as setas para girar."></div><span class="status ok" id="st-hero">Rede no ar</span><span class="girar">Arraste para girar</span></div>
+      <div class="bays" data-bays="hero"></div>
+    </div>
+  </div>
+
+  <div class="wrap bloco" id="inicio-trilhas">
+    <div class="continuar-host" data-continuar hidden></div>
+    <div class="inicio-trilhas-cab">
+      <div>
+        <h2>Todas as trilhas</h2>
+        <p>Cada assunto tem sua própria trilha, do básico ao intermediário, com diagramas e simuladores.</p>
+      </div>
+      <a class="bt claro peq" href="#trilhas">Ver progresso e filtros →</a>
+    </div>
+    <div class="trilhas-filtros" id="inicio-trilhas-filtros" role="group" aria-label="Filtrar trilhas na página inicial">
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="todas" aria-pressed="true">Todas (16)</button>
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="hardware" aria-pressed="false">Hardware</button>
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="redes" aria-pressed="false">Redes e Servidores</button>
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="dev" aria-pressed="false">Terminal, Git e Segurança</button>
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="dados" aria-pressed="false">Web, Dados, POO e Cloud</button>
+    </div>
+    <div class="inicio-faixas-host" id="grade-trilhas-home" data-trilhas-home></div>
+    <div class="trilhas-extras-sec" id="inicio-extras-sec">
+      <div class="trilhas-extras-cab">
+        <h3>Extras e aprofundamento</h3>
+        <p>Conteúdo opcional para quem quer ir além em medições elétricas ou consultar o <a href="#pecas">Guia visual de peças</a>.</p>
+      </div>
+      <div class="trilhas-grade" data-trilhas-extras></div>
+    </div>
+    <div class="inicio-trilhas-rod">
+      <a class="bt" href="#3d">Abrir Laboratórios e 3D →</a>
+      <a class="bt claro" href="#pecas">Guia visual de peças</a>
+    </div>
+  </div>
+</section>
+
+<section data-rota="trilhas" class="aula" hidden>
+  <p class="onde">Trilhas</p>
+  <h1>Escolha o assunto que quer destravar</h1>
+  <p class="lead">Cada trilha é independente e vai do básico ao intermediário na prática. Comece pelo assunto que mais faz sentido para o seu momento.</p>
+  <div class="continuar-host" data-continuar hidden></div>
+  <div id="progresso-global"></div>
+  <div id="caminho-sugerido-host" hidden></div>
+  <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por assunto">
+    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (16)</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="hardware" aria-pressed="false">Hardware</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="redes" aria-pressed="false">Redes e Servidores</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="dev" aria-pressed="false">Terminal, Git e Segurança</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="dados" aria-pressed="false">Web, Dados, POO e Cloud</button>
+  </div>
+  <div class="trilhas-grade grande" id="grade-trilhas" data-trilhas></div>
+  <div id="perfil-aluno-host"></div>
+  <div class="trilhas-extras-sec" id="trilhas-extras-sec">
+    <div class="trilhas-extras-cab">
+      <h2>Extras e aprofundamento</h2>
+      <p>Opcional para quem quer ir mais fundo em medições elétricas e bancada de hardware, além do <a href="#pecas">Guia de peças</a>.</p>
+    </div>
+    <div class="trilhas-grade grande" id="grade-trilhas-extras" data-trilhas-extras></div>
+  </div>
+</section>

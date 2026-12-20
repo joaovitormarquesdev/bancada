@@ -1,0 +1,417 @@
+<!-- ============ AULAS: SEGURANCA ============ -->
+
+<article data-rota="seg-dia-a-dia" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Phishing: bater o olho e desconfiar</h1>
+    <p class="lead">Quase todo ataque começa com uma mensagem bem feita: um e-mail do banco, um boleto, um aviso do RH. Esta aula mostra os sinais que entregam o golpe em segundos e o que fazer quando alguém já clicou.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Phishing: como bater o olho e desconfiar"><div class="txt">
+      <h2>A pescaria digital que aposta na sua pressa</h2>
+      <p><strong>Phishing</strong> (pronuncia-se "físhin", vindo de pescaria em inglês) é quando um golpista joga uma isca convincente por e-mail, WhatsApp, SMS ou telefone fingindo ser um banco, a Microsoft, os Correios, o RH ou até o diretor da empresa. O objetivo é fazer você digitar sua senha numa página falsa ou abrir um arquivo infectado.</p>
+      <p>Você não precisa ser paranoico, basta criar o hábito de bater o olho em quatro sinais clássicos de alerta antes de clicar em qualquer coisa:</p>
+
+      <figure data-il="phishingOlho"></figure>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Sinal de alerta</th>
+            <th>Exemplo real de golpe</th>
+            <th>O que fazer em 5 segundos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Domínio parecido (typosquatting)</strong></td><td>E-mail vindo de <code>suporte@banc0-seguro.com</code> ou <code>rh@empresa-br.xyz</code> (troca o "o" por zero ou muda o final).</td><td>Olhe o endereço completo do remetente depois do <code>@</code>, não apenas o nome bonito que aparece em cima.</td></tr>
+          <tr><td><strong>Urgência exagerada ou medo</strong></td><td>"Sua conta será bloqueada em 2 horas!", "Nota fiscal vencida hoje", "Bônus salarial expira agora".</td><td>Desconfie na hora. Golpistas criam pressa justamente para você clicar sem pensar.</td></tr>
+          <tr><td><strong>Link mascarado</strong></td><td>O texto diz <code>https://portal.empresa.com</code>, mas aponta para outro site completamente diferente.</td><td>Passe o mouse em cima do link (ou segure o dedo no celular) sem clicar para conferir o endereço real de destino.</td></tr>
+          <tr><td><strong>Anexos perigosos</strong></td><td>Arquivos <code>.zip</code>, <code>.html</code>, <code>.exe</code>, <code>.iso</code> ou planilhas pedindo para "Habilitar Macros".</td><td>Nunca abra anexos inesperados. Se tiver dúvida, ligue para a pessoa por outro canal (não responda o mesmo e-mail).</td></tr>
+        </tbody>
+      </table>
+
+      <p>Regra prática de ouro: recebeu aviso de banco, e-mail corporativo ou serviço pedindo para "atualizar cadastro" ou "desbloquear senha"? <strong>Nunca use o link da mensagem.</strong> Abra o navegador manualmente, digite o endereço oficial ou abra o aplicativo oficial no celular e confira por lá.</p>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+    <details>
+        <summary>O site tem o cadeado (HTTPS) na barra do navegador. Isso garante que ele é seguro e não é golpe?</summary>
+        <p>Não! O cadeado HTTPS significa apenas que a conexão entre o seu navegador e aquele servidor está criptografada no caminho. Hoje qualquer golpista gera um certificado HTTPS gratuito em dois minutos para um site falso como <code>banc0-seguro.com</code>. O cadeado protege o transporte, mas quem garante que o site é legítimo é conferir o <strong>endereço (domínio)</strong> correto.</p>
+      </details>
+    <details>
+        <summary>Só abri um e-mail suspeito para ler, mas não cliquei em nenhum link nem baixei anexo. Já peguei vírus?</summary>
+        <p>Na imensa maioria das vezes, não. Clientes de e-mail modernos (Gmail, Outlook, Thunderbird) bloqueiam execução automática de scripts. O perigo real acontece quando você clica num link de phishing e digita dados, ou quando baixa e abre um anexo malicioso. Se só leu, marque como spam/phishing, apague a mensagem e siga tranquilo.</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="seg-dia-a-dia"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="seg-senhas" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Senhas fortes e verificação em duas etapas</h1>
+    <p class="lead">Senha vazada é a porta de entrada mais comum. Aqui você vê como criar senhas que ninguém adivinha, como guardar sem decorar e por que a verificação em duas etapas segura até quem caiu no golpe.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Senhas fortes e 2FA"><div class="txt">
+      <h2>Por que repetir a mesma senha derruba tudo</h2>
+      <p>Muita gente cria uma senha forte com letras, números e símbolos, mas usa exatamente a mesma no e-mail da empresa, no banco, na loja de roupas e num fórum antigo. O problema é que, quando aquela loja pequena sofre um vazamento de dados, robôs pegam seu e-mail e sua senha vazada e testam automaticamente em centenas de outros sites (técnica chamada de <strong>credential stuffing</strong>).</p>
+      <p>Ninguém consegue decorar 80 senhas diferentes de 16 caracteres. É por isso que profissionais de TI usam um <strong>gerenciador de senhas</strong> (como <strong>Bitwarden</strong> na nuvem ou <strong>KeePass</strong> local):</p>
+      <ul>
+        <li>Você cria e memoriza apenas <strong>uma senha-mestra forte</strong> (por exemplo, uma frase longa fácil de lembrar e impossível de adivinhar).</li>
+        <li>O cofre gera e guarda uma senha longa, aleatória e única para cada site ou servidor que você usa.</li>
+        <li>De brinde, o gerenciador ainda te protege contra phishing: ele não preenche sua senha se o endereço do site for falso (como <code>banc0-seguro.com</code>).</li>
+      </ul>
+
+      <h2>2FA (autenticação em dois fatores): a segunda fechadura</h2>
+      <figure data-il="senhas2fa"></figure>
+      <p>Mesmo que um golpista descubra sua senha, o <strong>2FA</strong> (ou MFA) exige uma segunda prova de que é realmente você entrando: algo que você <strong>sabe</strong> (a senha) + algo que você <strong>tem</strong> (seu celular ou uma chave física). Mas nem todo 2FA tem o mesmo nível de proteção:</p>
+      <dl class="variacoes">
+        <dt>SMS (melhor que nada, mas o mais fraco)</dt>
+        <dd>Códigos por mensagem de texto podem ser interceptados ou roubados em golpes de clonagem/troca de chip na operadora (<strong>SIM swap</strong>). Use apenas se o site não oferecer opção melhor.</dd>
+
+        <dt>Aplicativo autenticador (recomendado no dia a dia)</dt>
+        <dd>Apps como <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong> ou <strong>Ente Auth</strong> geram códigos temporários de 6 dígitos direto no aparelho, sem depender da rede de telefonia.</dd>
+
+        <dt>Chave física de segurança (nível máximo)</dt>
+        <dd>Dispositivos USB/NFC como <strong>YubiKey</strong> ou passkeys. Só funcionam no domínio verdadeiro, sendo praticamente imunes até a páginas de phishing muito bem feitas.</dd>
+      </dl>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+    <details>
+        <summary>E se eu perder ou quebrar o celular onde está o aplicativo de 2FA?</summary>
+        <p>Quando você ativa o 2FA em qualquer conta importante (e-mail, GitHub, Microsoft 365, banco), o site oferece <strong>códigos de recuperação (backup codes)</strong>. Guarde esses códigos em um lugar seguro fora do celular (como no seu gerenciador de senhas ou anotados num papel guardado em casa). Além disso, apps modernos como Google Authenticator, Microsoft Authenticator e Ente Auth permitem backup criptografado na nuvem.</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="seg-senhas"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="seg-acessos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Privilégio Mínimo, VPN e Boas Práticas no Escritório</h1>
+    <p class="lead">Segurança não é só firewall caro na sala do servidor. No dia a dia, boa parte dos problemas some quando cada pessoa tem só o acesso que precisa, trabalha protegida fora do escritório e sabe reconhecer um pedido suspeito antes de entregar a chave do prédio.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que usuário comum não deve ser Admin"><div class="txt">
+      <h2>A analogia da chave-mestra do prédio inteiro</h2>
+      <p>Imagine um prédio comercial com 80 funcionários. Você daria uma cópia da chave-mestra que abre o cofre, a casa de máquinas e todas as salas para todo mundo que entra pela recepção? Claro que não. Cada pessoa recebe o crachá só das portas onde realmente trabalha.</p>
+      <p>Em TI, isso se chama <strong>Princípio do Privilégio Mínimo</strong>: a conta do dia a dia deve ter permissão apenas para usar os programas e pastas do trabalho, e não permissão de <strong>Administrador</strong> da máquina ou da rede.</p>
+
+      <figure data-il="segPrivilegioVpn"></figure>
+
+      <h2>O que muda quando alguém clica num .exe malicioso</h2>
+      <p>Na prática, a diferença entre trabalhar como usuário padrão e como administrador aparece no segundo em que alguém baixa um arquivo ruim sem querer:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Situação</th>
+            <th>Conta Padrão (Recomendado)</th>
+            <th>Conta Administrador (Perigoso)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Abrir um instalador desconhecido</strong></td><td>O Windows abre a tela do <strong>UAC</strong> pedindo senha de administrador da TI e trava a instalação.</td><td>O programa instala silenciosamente, mexe no registro e pode desativar o antivírus.</td></tr>
+          <tr><td><strong>Acesso a pastas de rede</strong></td><td>Só enxerga e edita as pastas do próprio setor.</td><td>Pode apagar ou criptografar pastas de vários setores ao mesmo tempo.</td></tr>
+          <tr><td><strong>Alteração de rede e firewall</strong></td><td>Bloqueada, mantendo a configuração estável e segura.</td><td>Qualquer script malicioso pode abrir portas ou trocar DNS sem avisar.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="destaque"><strong>Nem o técnico de TI deve navegar na internet logado como Admin</strong>No dia a dia, até quem é da TI usa conta comum para ler e-mail e navegar, elevando para a conta administrativa só no momento exato de instalar algo ou configurar um servidor.</div>
+    </div></section>
+
+    <section data-aba="VPN, Wi-Fi público e bloqueio de tela"><div class="txt">
+      <h2>O risco do Wi-Fi grátis de café, hotel e aeroporto</h2>
+      <p>Trabalhar do café ou do aeroporto usando o Wi-Fi aberto parece inofensivo, mas você não faz ideia de quem controla aquele roteador nem quem mais está conectado na mesma rede. Um atacante na mesma rede pode criar um Wi-Fi falso com nome parecido (como <code>Cafe_Gratis_5G</code>) para espionar conexões desprotegidas ou redirecionar você para páginas falsas.</p>
+
+      <h2>Como a VPN resolve isso na prática</h2>
+      <p>A <strong>VPN (Rede Privada Virtual)</strong> cria um <strong>túnel criptografado</strong> direto do seu notebook até o servidor da empresa. Mesmo que você esteja num Wi-Fi público suspeito, tudo o que passa por dentro desse túnel vira código embaralhado para quem estiver bisbilhotando a rede do café.</p>
+      <ul>
+        <li>Use sempre a VPN da empresa quando trabalhar fora do escritório ou precisar acessar sistemas internos e pastas do servidor.</li>
+        <li>Evite fazer logins críticos ou acessar sistemas financeiros em redes abertas se a VPN estiver desligada.</li>
+      </ul>
+
+      <figure data-il="segVpnZeroTrust"></figure>
+
+      <h2>O hábito de ouro: Win + L antes de levantar</h2>
+      <p>Vai pegar um café, ir ao banheiro ou conversar na mesa ao lado? Aperte <strong><code>Win + L</code></strong> no Windows (ou <code>Ctrl + Cmd + Q</code> no Mac) antes de tirar as mãos do teclado. Leva meio segundo e impede que qualquer pessoa passando pelo corredor veja dados confidenciais, envie uma mensagem no seu nome ou altere uma planilha aberta.</p>
+    </div></section>
+
+    <section data-aba="Pendrives, engenharia social e cultura"><div class="txt">
+      <h2>Pendrive achado no chão não é presente</h2>
+      <p>Um clássico dos testes de segurança em empresas é deixar dois ou três pendrives "esquecidos" no estacionamento ou na recepção. Muita gente espeta no PC do trabalho por curiosidade para "ver de quem é" e acaba executando um malware ou até um dispositivo que se passa por teclado para digitar comandos maliciosos em segundos.</p>
+      <p>Regra simples: <strong>nunca conecte pendrives desconhecidos</strong> no computador corporativo. Se achar um, entregue direto para a equipe de TI ou segurança.</p>
+
+      <h2>Engenharia social: o golpe da ligação "do suporte"</h2>
+      <p><strong>Engenharia social</strong> é quando o golpista não ataca o computador, mas sim a boa vontade das pessoas. Um exemplo clássico é alguém ligar se passando pela TI dizendo: <em>"Oi, aqui é do suporte, estamos atualizando o servidor agora, me passa sua senha rapidinho para eu testar seu acesso?"</em>.</p>
+
+      <div class="seguranca"><strong>A TI de verdade NUNCA pede sua senha</strong>Se o suporte precisar acessar seu perfil ou resetar seu acesso, existem ferramentas administrativas próprias. Ninguém precisa saber a sua senha pessoal nem receber código de 2FA por telefone ou WhatsApp.</div>
+
+      <h2>Como a TI ensina sem dar bronca</h2>
+      <p>Muita empresa erra feio tratando usuário como "culpado" quando acontece um clique errado. Quando o pessoal tem medo de levar bronca da TI, o que acontece? Na próxima vez que clicarem em algo suspeito, eles <strong>escondem o problema</strong> até virar um incêndio enorme.</p>
+      <p>O papel de um bom profissional de TI é explicar o porquê das regras com calma, sem humilhar ninguém, e agradecer sempre que alguém avisar de um e-mail estranho ou de um clique acidental. Cultura de confiança protege muito mais do que cultura de medo.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Mas se eu tirar permissão de administrador do usuário, ele não vai abrir chamado toda hora?</summary>
+        <p>Nos primeiros dias pode haver alguns chamados para instalar programas legítimos que faltavam, mas depois a rotina estabiliza rápido. Em troca, você elimina uma montanha de chamados muito piores: PCs cheios de adware, programas piratas, configurações quebradas e incidentes de malware.</p>
+      </details>
+      <details>
+        <summary>Se eu usar o 4G/5G roteado do meu celular em vez do Wi-Fi do café, fico mais seguro?</summary>
+        <p>Sim! A rede móvel da operadora é muito mais difícil de ser interceptada do que um Wi-Fi aberto de local público. Ainda assim, para acessar recursos internos da empresa (servidor de arquivos, ERP local, RDP), continue usando a VPN corporativa.</p>
+      </details>
+      <details>
+        <summary>Preciso mesmo bloquear a tela se trabalho numa sala pequena só com colegas de confiança?</summary>
+        <p>Sim, porque hábito bom não depende de escolher a hora. Mesmo entre colegas de confiança, clientes, visitantes, prestadores de manutenção ou alguém passando atrás da mesa podem ver informações sensíveis de RH, financeiro ou senhas. Criar o reflexo automático do <code>Win + L</code> protege você em qualquer ambiente.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="seg-acessos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="seg-ransomware" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Ransomware, Malware e Resposta a Incidentes</h1>
+    <p class="lead">Quando um ransomware entra numa empresa, o relógio começa a correr contra a rede inteira. Entender por onde ele entra, como ele se espalha pelas pastas compartilhadas e exatamente o que fazer nos primeiros 5 minutos evita que um susto vire uma parada de dias.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Como o ransomware age na rede"><div class="txt">
+      <h2>As três portas de entrada mais comuns</h2>
+      <p>Ransomware não aparece do nada por mágica. Na imensa maioria dos casos reais de suporte e infraestrutura, ele entra por uma destas três brechas bem conhecidas:</p>
+      <dl class="variacoes">
+        <dt>Anexo falso ou link de phishing</dt>
+        <dd>Um boleto vencido, nota fiscal em <code>.zip</code>, documento pedindo para habilitar macros ou um falso comprovante de entrega. Basta um clique apressado para o malware rodar em segundo plano.</dd>
+
+        <dt>Programa pirateado ou ativador "milagroso"</dt>
+        <dd>Aquele ativador de Office, editor de PDF "crackeado" ou jogo baixado fora da loja oficial quase sempre vem recheado de malware escondido junto do instalador.</dd>
+
+        <dt>Porta RDP (3389) aberta direto na internet</dt>
+        <dd>Deixar a Área de Trabalho Remota exposta sem VPN é convite aberto. Robôs varrem a internet 24 horas por dia testando senhas fracas ou falhas conhecidas até entrar no servidor.</dd>
+      </dl>
+
+      <h2>Por que um único PC infectado derruba o servidor inteiro</h2>
+      <p>Quando o ransomware começa a rodar em um computador do escritório, ele não fica satisfeito em travar só os arquivos do disco <code>C:\</code>. Ele faz uma varredura imediata em todas as <strong>pastas de rede SMB mapeadas</strong> que aquele usuário consegue abrir, como <code>\\servidor\financeiro</code>, <code>\\servidor\comercial</code> ou <code>P:\Publica</code>.</p>
+      <p>Tudo que aquele usuário tiver permissão de escrita começa a ser criptografado em velocidade assustadora, ganhando extensões estranhas (como <code>.locked</code> ou <code>.enc</code>) e deixando um arquivo de texto pedindo resgate.</p>
+
+      <div class="destaque"><strong>Quanto menos permissão o usuário tiver, menor o estrago</strong>Se o computador infectado só tem acesso à pasta do próprio setor (e não ao servidor inteiro), o impacto do incidente cai drasticamente.</div>
+
+      <figure data-il="segRansomwareFluxo"></figure>
+    </div></section>
+
+    <section data-aba="Os primeiros 5 minutos na prática"><div class="txt">
+      <h2>Checklist de resposta rápida sem pânico</h2>
+      <p>Apareceu um bilhete de resgate, os ícones dos arquivos mudaram todos de uma vez ou o antivírus disparou alerta crítico de criptografia? Respire fundo e siga esta ordem exata:</p>
+      <ol class="rotina">
+        <li><strong>Desconectar cabo de rede e Wi-Fi imediatamente:</strong> puxe o cabo RJ45 da traseira do PC e desligue o Wi-Fi (ou ative o Modo Avião) na hora. Cortar a rede é o que impede o malware de continuar criptografando o servidor de arquivos.</li>
+        <li><strong>Não desligar de vez nem apagar logs sem falar com a infra:</strong> evite sair formatando, limpando pasta temporária ou desligando na tomada antes de avisar o time responsável. A memória e os logs ajudam a descobrir por onde o ataque entrou e se outras máquinas também foram tocadas.</li>
+        <li><strong>Avisar o time de TI e o gestor na hora:</strong> relate com clareza o horário, o patrimônio da máquina e o que foi clicado ou baixado. Em incidente de segurança, esconder o erro por vergonha só faz o prejuízo multiplicar.</li>
+        <li><strong>Trocar senhas usando outro aparelho limpo:</strong> mude a senha do usuário no AD, e-mail corporativo, VPN e sistemas críticos a partir de um computador ou celular seguro (nunca na máquina suspeita) e encerre todas as sessões abertas.</li>
+        <li><strong>Restaurar de backup offline ou imutável:</strong> depois que a equipe confirmar que a máquina foi limpa/reinstalada e a brecha foi fechada, os arquivos voltam a partir de uma cópia de backup íntegra e isolada.</li>
+      </ol>
+
+      <div class="seguranca"><strong>Nunca negocie nem pague resgate</strong>Pagar criminosos não garante que você vai receber a chave de volta, muitas vezes o decodificador deles falha e ainda marca a empresa como alvo lucrativo para novos ataques.</div>
+    </div></section>
+
+    <section data-aba="Backup contra ransomware (3-2-1)"><div class="txt">
+      <h2>Por que o HD externo plugado o tempo todo não te salva</h2>
+      <p>É super comum encontrar pequenas empresas que fazem backup num HD externo USB que fica espetado atrás do servidor 24 horas por dia, na letra <code>E:\</code>. Parece seguro, mas para um ransomware esse HD externo é só mais um disco normal.</p>
+      <p>Na hora que o ataque acontece, o malware criptografa o servidor e, dois minutos depois, criptografa também o HD externo que estava plugado. Resultado: você perde os dados originais e o backup na mesma noite.</p>
+
+      <h2>A regra 3-2-1 com cópia offline ou imutável</h2>
+      <figure data-il="backup321"></figure>
+      <p>Para dormir tranquilo de verdade, a infraestrutura usa a clássica <strong>regra 3-2-1</strong> atualizada para a era do ransomware:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Número</th>
+            <th>O que significa</th>
+            <th>Exemplo prático no escritório</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>3 cópias</strong></td><td>O dado original mais duas cópias de segurança.</td><td>Arquivos no servidor + backup local no NAS + backup na nuvem.</td></tr>
+          <tr><td><strong>2 mídias diferentes</strong></td><td>Não guardar tudo no mesmo disco ou no mesmo servidor.</td><td>Disco do servidor principal + storage dedicado ou HD externo rotativo.</td></tr>
+          <tr><td><strong>1 cópia fora e isolada</strong></td><td>Cópia offline (desconectada) ou em nuvem com versionamento/imutabilidade.</td><td>Nuvem com retenção imutável (onde nem o admin consegue apagar antes do prazo) ou HD guardado fora do servidor.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="destaque"><strong>Backup que ninguém testou é só esperança</strong>Uma vez por mês, escolha um arquivo ou pasta real e teste restaurar do backup. Descobrir que o backup estava corrompido no dia do ransomware é tarde demais.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Se eu desligar o computador da tomada na hora, o ransomware para de espalhar?</summary>
+        <p>Puxar o cabo de rede e desligar o Wi-Fi já corta a propagação pela rede instantaneamente, sem destruir as informações que estão na memória RAM (úteis para investigação). Só desligue o equipamento se a equipe de segurança ou infraestrutura pedir, ou se você perceber que o malware continua destruindo arquivos locais importantes e não há investigação forense prevista.</p>
+      </details>
+      <details>
+        <summary>Ter antivírus pago garante 100% de proteção contra ransomware?</summary>
+        <p>Não existe proteção 100% com uma única ferramenta. Um bom antivírus/EDR barra a grande maioria das ameaças, mas segurança funciona em camadas: sistema atualizado, usuário sem permissão de administrador, 2FA, porta RDP fechada e backup 3-2-1 isolado.</p>
+      </details>
+      <details>
+        <summary>O OneDrive ou Google Drive sincronizado conta como backup contra ransomware?</summary>
+        <p>Sozinho, com cautela: se o ransomware criptografar os arquivos da pasta local, o aplicativo sincroniza os arquivos criptografados para a nuvem também. O que salva nesse caso é o recurso de <strong>histórico de versões / restauração de ponto no tempo</strong> do serviço, mas para servidores críticos o ideal continua sendo um backup dedicado e imutável.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="seg-ransomware"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="seg-updates" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Atualizações e antivírus/EDR</h1>
+    <p class="lead">A maioria dos ataques usa falhas que já têm correção. Esta aula mostra por que atualizar não é opcional e a diferença entre o antivírus comum e o EDR das empresas.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que atualizar (patches e CVEs)"><div class="txt">
+      <h2>Atualização é conserto de fechadura</h2>
+      <p>Quando alguém descobre uma falha de segurança num programa, ela ganha um código público chamado <strong>CVE</strong> (por exemplo, <code>CVE-2024-12345</code>). O fabricante lança a correção, a <strong>atualização</strong> (ou <em>patch</em>). A partir desse dia, os atacantes sabem exatamente qual fechadura está quebrada em quem não atualizou.</p>
+      <p>Ou seja: adiar atualização não é "evitar risco de quebrar algo". É deixar aberta uma porta que o mundo inteiro já sabe que existe.</p>
+      <figure data-il="patchCiclo"></figure>
+
+      <h2>Como a empresa organiza isso</h2>
+      <ul>
+        <li>A Microsoft lança as correções de segurança todo mês, na <strong>segunda terça-feira</strong> (o famoso <em>Patch Tuesday</em>).</li>
+        <li>Empresas maiores controlam a distribuição com WSUS ou Intune: as atualizações vão primeiro para um grupo pequeno de teste e, se nada quebrar em alguns dias, para todo mundo.</li>
+        <li>Navegador, leitor de PDF, Java e o firmware do roteador e do firewall também precisam de atualização. Não é só o Windows.</li>
+      </ul>
+      <div class="destaque"><strong>Servidor também atualiza</strong>Combine uma janela de manutenção fixa (por exemplo, quarta à noite), avise os usuários e tenha backup testado antes. Servidor "que nunca reinicia" costuma ser servidor sem atualização há anos.</div>
+    </div></section>
+    <section data-aba="Antivírus vs EDR"><div class="txt">
+      <h2>O porteiro e o vigia com câmeras</h2>
+      <p>O <strong>antivírus tradicional</strong> funciona como um porteiro com uma lista de rostos procurados: compara cada arquivo com uma lista de vírus conhecidos (assinaturas). Funciona muito bem contra o que já é conhecido.</p>
+      <p>O <strong>EDR</strong> (detecção e resposta no endpoint) é o vigia que assiste às câmeras: observa o <strong>comportamento</strong>. Um Word que abre o PowerShell, que baixa algo da internet, que começa a renomear centenas de arquivos por minuto: isso é suspeito mesmo que o arquivo seja novo e não esteja em lista nenhuma. O EDR consegue isolar a máquina da rede sozinho e mostra para a TI a linha do tempo do ataque.</p>
+      <figure data-il="edrBitlocker"></figure>
+
+      <table class="tabela">
+        <thead><tr><th></th><th>Antivírus comum</th><th>EDR corporativo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Detecta por</strong></td><td>Assinatura de arquivo conhecido</td><td>Comportamento suspeito</td></tr>
+          <tr><td><strong>Vírus novo, nunca visto</strong></td><td>Muitas vezes passa</td><td>Grande chance de pegar pelo comportamento</td></tr>
+          <tr><td><strong>Painel central</strong></td><td>Às vezes</td><td>Sim, com histórico de cada máquina</td></tr>
+          <tr><td><strong>Exemplos</strong></td><td>Microsoft Defender (já vem no Windows)</td><td>Defender for Endpoint, CrowdStrike, SentinelOne</td></tr>
+        </tbody>
+      </table>
+      <div class="destaque"><strong>Um só, sempre</strong>Dois antivírus na mesma máquina brigam entre si e deixam o PC lento. Ao instalar um antivírus de terceiros, o Defender se desliga sozinho. Não force os dois juntos.</div>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+    <details>
+        <summary>Uma atualização quebrou um programa. Posso desativar o Windows Update?</summary>
+        <p>Desinstale só aquela atualização e pause por alguns dias enquanto o fabricante corrige. Desligar o Windows Update de vez troca um problema pequeno por um risco grande e permanente.</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="seg-updates"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="seg-bitlocker" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>BitLocker no notebook</h1>
+    <p class="lead">Notebook roubado com disco sem criptografia é vazamento de dados. Com o BitLocker, quem pega o notebook não lê nada. Aqui você vê como ligar, onde guardar a chave e o que fazer antes de mexer no hardware.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="BitLocker no notebook"><div class="txt">
+      <h2>O notebook foi roubado. E os dados?</h2>
+      <p>Sem criptografia, basta tirar o SSD do notebook roubado e ligar em outro PC: todos os arquivos estão lá, legíveis, mesmo com senha no Windows. O <strong>BitLocker</strong> embaralha o disco inteiro. Sem a chave, o SSD vira um monte de dados sem sentido.</p>
+      <p>Ele usa o chip <strong>TPM</strong> da placa-mãe para guardar a chave e destravar sozinho no boot, então o usuário nem percebe que está ligado. Vem no Windows Pro, Enterprise e Education. No Windows Home existe uma versão mais simples, a "Criptografia do dispositivo", em máquinas compatíveis.</p>
+      <h2>A chave de recuperação de 48 dígitos</h2>
+      <figure data-il="bitlockerChave"></figure>
+      <p>Se a placa-mãe for trocada, o TPM for limpo ou algumas opções da BIOS mudarem, o BitLocker pede a <strong>chave de recuperação</strong>, um número de 48 dígitos. Sem ela, nem a TI recupera os arquivos.</p>
+      <div class="seguranca"><strong>Guarde a chave antes de precisar</strong>Em empresa, configure por GPO para a chave ir automaticamente para o Active Directory (ou para o Entra ID/Intune). Em máquina pessoal, ela fica na conta Microsoft. Formatar a BIOS ou trocar a placa sem a chave guardada = dados perdidos para sempre.</div>
+      <p>Para conferir o estado, no Prompt como administrador: <code>manage-bde -status</code>. A linha "Status da Proteção" mostra se o disco está protegido.</p>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+    <details>
+        <summary>O BitLocker deixa o SSD mais lento?</summary>
+        <p>Nos processadores atuais, a diferença é tão pequena que ninguém percebe no uso normal. A criptografia é feita pelo próprio processador, com instruções dedicadas.</p>
+      </details>
+    <details>
+        <summary>Vou trocar a placa-mãe ou atualizar a BIOS de um PC com BitLocker. E agora?</summary>
+        <p>Antes de mexer, suspenda a proteção com <code>manage-bde -protectors -disable C:</code> (ou "Suspender proteção" no painel do BitLocker) e confirme que a chave de recuperação está guardada. Depois do serviço, ela volta sozinha no próximo reinício.</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="seg-bitlocker"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="seg-owasp" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Segurança em Sistemas: OWASP básico (SQL Injection, XSS e segredos no Git)</h1>
+    <p class="lead">Mesmo quem não é especialista em pentest precisa reconhecer as três brechas que mais derrubam sistemas reais (OWASP Top 10) e saber como evitá-las no código e no dia a dia.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="SQL Injection, XSS e Segredos"><div class="txt">
+      <h2>As 3 falhas clássicas que você vai cruzar na carreira</h2>
+      <p>A fundação <strong>OWASP</strong> publica a lista mundial das vulnerabilidades mais exploradas em aplicações web. Três delas explicam boa parte dos incidentes reais em empresas:</p>
+
+      <figure data-il="segOwaspTop3"></figure>
+
+      <pre><code>// 1. SQL INJECTION (NUNCA concatene entrada do usuário no SQL!)
+// VULNERÁVEL: se o atacante digitar "' OR '1'='1", entra sem senha!
+const sqlRuim = "SELECT * FROM usuarios WHERE email = '" + email + "'";
+
+// SEGURO (Prepared Statement / parâmetros separados):
+const sqlSeguro = "SELECT * FROM usuarios WHERE email = $1";
+db.query(sqlSeguro, [email]);</code></pre>
+
+      <pre><code>// 2. XSS (Cross-Site Scripting)
+// VULNERÁVEL: jogar texto do usuário direto em innerHTML executa &lt;script&gt;!
+el.innerHTML = comentarioDoUsuario;
+
+// SEGURO: usar textContent ou escapar caracteres &lt; &gt; &amp; " '
+el.textContent = comentarioDoUsuario;</code></pre>
+
+      <div class="seguranca"><strong>Vazou chave ou senha no Git? Apagar no próximo commit NÃO resolve!</strong>Robôs varrem o GitHub público em segundos atrás de chaves da AWS, OpenAI e senhas de banco. Além disso, o commit antigo continua no histórico do Git. Se uma credencial vazou, <strong>revogue e gere uma chave nova imediatamente</strong>.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Usar HTTPS protege contra SQL Injection ou XSS?</summary>
+        <p>Não. O HTTPS criptografa o caminho entre o navegador e o servidor, mas se a aplicação concatenar SQL ou renderizar HTML sem escapar, o ataque chega criptografado e roda normalmente dentro do servidor ou do navegador.</p>
+      </details>
+      <details>
+        <summary>Como impedir que alguém dê commit no arquivo .env por acidente?</summary>
+        <p>Coloque <code>.env</code> no <code>.gitignore</code> logo no primeiro commit do projeto e versione apenas um arquivo <code>.env.example</code> com os nomes das variáveis vazios.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Regra de ouro em qualquer sistema: <strong>nunca confie no dado que veio da tela ou da API</strong>. Use sempre consultas parametrizadas no banco, escape qualquer texto exibido no HTML e mantenha senhas fora do código-fonte.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="seg-owasp"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

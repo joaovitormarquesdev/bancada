@@ -120,16 +120,38 @@ export const PECAS = [
   { id: 'fonte', nome: 'Fonte ATX', aula: ['fonteatx', 'Testar a fonte'],
     texto: 'Transforma os 127 V ou 220 V da tomada nas tensões baixas que o PC usa: 12 V, 5 V e 3,3 V. Fica embaixo ou em cima, na parte de trás do gabinete.',
     falha: 'Quando morre, o PC fica sem sinal nenhum. Quando enfraquece, o PC desliga no meio de um jogo ou trava.',
-    svg: () => svg(390, 190,
-      fio('M150 150 C150 176 200 182 240 176', PRETO, 9) + fio('M150 150 C155 172 205 170 250 160', AM, 3) + fio('M144 150 C150 178 196 186 236 186', VERM, 3) +
-      corpo(30, 26, 190, 126, ESC, 6) + parafuso(42, 38) + parafuso(208, 38) + parafuso(42, 140) + parafuso(208, 140) +
-      ventoinha(96, 89, 50) +
-      etiquetaTxt(156, 40, 56, 46, ['ATX 500W', '+12V 40A', '+5V 20A', '+3,3V 20A']) +
-      corpo(160, 98, 44, 28, PRETO, 3) + l(172, 106, 172, 118, '#b9bdc4', 3) + l(182, 106, 182, 118, '#b9bdc4', 3) + l(192, 106, 192, 118, '#b9bdc4', 3) +
-      corpo(166, 132, 32, 14, PRETO, 2) + t(174, 143, 'I', 'b') + t(186, 143, 'O', 'b') +
-      t(382, 30, 'ventoinha', 'h', 'end') + seta(310, 30, 140, 60, 18) +
-      t(382, 100, 'cabo de força', 'h', 'end') + seta(288, 104, 208, 110, -8) + t(382, 142, 'chave I/O', 'h', 'end') + seta(316, 146, 202, 140, 8) +
-      t(30, 16, 'vista de trás', 'm')) },
+    svg: () => {
+      let o = '';
+      // chicote de cabos saindo pela lateral esquerda (estilo real ATX)
+      o += fio('M38 128 C14 134 10 156 26 174', '#181b22', 11);
+      o += fio('M38 122 C16 126 16 146 32 164', AM, 2.6) + fio('M38 134 C18 142 20 162 40 176', VERM, 2.6);
+      // carcaça metálica preta traseira ATX (proporção real 150x86 mm)
+      o += corpo(36, 28, 224, 128, '#232834', 6) + r(44, 36, 208, 112, '#1a1e28', 3, 1.2);
+      o += parafuso(46, 38, 4) + parafuso(250, 38, 4) + parafuso(46, 146, 4) + parafuso(250, 146, 4);
+      // grade traseira colmeia real de exaustão (esquerda)
+      o += r(56, 48, 108, 88, '#12151d', 4, 1.2);
+      for (let row = 0; row < 6; row++) {
+        for (let col = 0; col < 7; col++) {
+          const hx = 66 + col * 14 + (row % 2 ? 6 : 0);
+          const hy = 58 + row * 13.5;
+          if (hx < 156) o += c(hx, hy, 4.2, '#2d3444', 0.8);
+        }
+      }
+      // conector IEC C14 (3 pinos reais em trapézio)
+      o += r(176, 54, 62, 42, '#0e1118', 4, 1.4);
+      o += p('M184 65 L191 58 H223 L230 65 V90 H184 Z', '#181c26', '#6b7280', 1.1);
+      o += r(205, 62, 4, 10, '#cfd5e0', 0.5, 0.7) + r(193, 74, 4, 10, '#cfd5e0', 0.5, 0.7) + r(217, 74, 4, 10, '#cfd5e0', 0.5, 0.7);
+      // chave gangorra I / O
+      o += r(184, 108, 46, 24, '#0e1118', 3, 1.2) + r(187, 111, 40, 18, '#262b38', 2, 1);
+      o += `<text x="197" y="124" class="mini claro" font-weight="700">I</text><text x="215" y="124" class="mini claro" font-weight="700">O</text>`;
+      o += l(207, 112, 207, 128, '#10131a', 1.4);
+      // legendas limpas
+      o += t(414, 46, 'grade de exaustão', 'h', 'end') + seta(308, 48, 152, 68, -10);
+      o += t(414, 82, 'entrada IEC (força)', 'h', 'end') + seta(302, 82, 244, 76, 0);
+      o += t(414, 124, 'chave geral I / O', 'h', 'end') + seta(308, 124, 236, 120, 4);
+      o += t(36, 18, 'traseira da fonte ATX (PFC ativo, bivolt automático)', 'm');
+      return svg(424, 188, o);
+    } },
   { id: 'con24', nome: 'Conector de 24 pinos', aula: ['fonteatx', 'Testar a fonte'],
     texto: 'O cabo mais grosso que sai da fonte e entra na placa-mãe. Cada cor é uma tensão ou um sinal: amarelo 12 V, vermelho 5 V, laranja 3,3 V, roxo os 5 V de espera, verde liga a fonte e preto é terra.',
     falha: 'Mal encaixado, o PC liga e desliga ou nem liga. Confira se a trava estalou.',
@@ -154,31 +176,70 @@ export const PECAS = [
   { id: 'sata', nome: 'Cabos SATA', aula: ['desk-6', 'O Windows não inicia'],
     texto: 'SSD de 2,5 polegadas e HD usam dois cabos. O de dados, estreito e com 7 pinos, vai na placa-mãe. O de energia, mais largo e com 15 pinos, vem da fonte.',
     falha: 'Cabo de dados frouxo faz o disco sumir da BIOS de vez em quando. Troque o cabo antes de condenar o disco.',
-    svg: () => svg(320, 214,
-      corpo(20, 36, 270, 96, ESC, 6) + etiquetaTxt(70, 52, 170, 44, ['SSD SATA III 2,5"', '480 GB  6 Gb/s', 'Made in BR'], '#d9dbe0') +
-      parafuso(34, 50, 4) + parafuso(276, 50, 4) + parafuso(34, 118, 4) + parafuso(276, 118, 4) +
-      corpo(46, 128, 54, 14, PRETO, 2) + p('M46 142 v6 h10', 'none', INK, 2) + fio('M73 142 C73 166 60 172 40 186', VERM, 6) +
-      corpo(116, 128, 96, 14, PRETO, 2) + p('M116 142 v6 h10', 'none', INK, 2) +
-      fio('M140 142 C140 170 150 176 170 190', AM, 3) + fio('M152 142 C152 170 160 176 182 190', PRETO, 3) + fio('M164 142 C164 170 172 176 194 190', VERM, 3) + fio('M176 142 C176 170 184 176 206 190', PRETO, 3) +
-      t(20, 208, 'dados, 7 pinos', 'm') + t(214, 208, 'energia, 15 pinos', 'm') +
-      t(160, 24, 'formato em L, entra de um jeito só', 'h', 'middle') + seta(190, 28, 126, 124, 24)) },
+    svg: () => {
+      let o = '';
+      // carcaça real de SSD 2,5" preto fosco
+      o += corpo(22, 30, 276, 98, '#1e222b', 7) + r(30, 38, 260, 82, '#272d3a', 4, 1);
+      o += etiquetaTxt(64, 48, 192, 54, ['SSD SATA III 2,5"', '480 GB · 6 Gb/s', '5V 1.0A · Padrão SATA'], '#eef1f6');
+      o += parafuso(36, 44, 3.6) + parafuso(284, 44, 3.6) + parafuso(36, 112, 3.6) + parafuso(284, 112, 3.6);
+      // conector SATA DADOS (7 pinos, estreito, com trava metálica prateada + cabo chato vermelho)
+      o += corpo(50, 126, 56, 22, '#14171f', 2) + r(66, 130, 24, 12, '#cfd5e0', 1.5, 1); // trava de metal
+      o += p('M52 126 v-5 h8', 'none', '#f5c84b', 2); // marcação do encaixe em L
+      o += fio('M78 148 C78 168 68 178 46 190', '#c8423a', 10) + fio('M78 148 C78 168 68 178 46 190', '#e35a52', 5);
+      // conector SATA ENERGIA (15 pinos, largo, vindo da fonte com 5 fios coloridos)
+      o += corpo(126, 126, 112, 22, '#14171f', 2);
+      o += p('M128 126 v-5 h8', 'none', '#f5c84b', 2); // marcação do encaixe em L
+      const fios = [[142, AM], [158, '#2b2f36'], [174, VERM], [190, '#2b2f36'], [206, LAR]];
+      for (const [fx, fc] of fios) o += fio(`M${fx} 148 C${fx} 170 ${fx + 14} 178 ${fx + 26} 192`, fc, 3.2);
+      o += t(78, 212, 'dados: 7 pinos', 'm', 'middle') + t(214, 212, 'energia: 15 pinos', 'm', 'middle');
+      o += t(160, 18, 'dois conectores em L: só encaixam de um jeito', 'h', 'middle');
+      return svg(340, 222, o);
+    } },
   { id: 'ram', nome: 'Memória RAM', aula: ['desk-4', 'Liga, mas não dá tela'],
     texto: 'Guarda o que está em uso enquanto o PC está ligado. O chanfro fora do centro faz o pente entrar de um jeito só, e uma DDR4 não entra num slot de DDR5.',
     falha: 'Contato sujo ou pente mal encaixado dá tela preta com as ventoinhas girando, às vezes com bipes longos.',
-    svg: () => svg(320, 160, pente(30, 40, 260, 62) + t(140, 140, 'chanfro fora do centro', 'h', 'middle') + seta(136, 128, 140, 104, -10) + t(160, 26, 'contatos dourados embaixo, chips dos dois lados', 'm', 'middle') + t(304, 140, 'trava', 'h', 'end') + seta(296, 128, 290, 80, 10)) },
+    svg: () => {
+      let o = '';
+      // PCB escuro realista de pente DDR4/DDR5 com recortes laterais das travas
+      o += `<path d="M26 38 H334 V66 H328 V76 H334 V104 H196 V94 H186 V104 H26 V76 H32 V66 H26 Z" fill="#1e3a2b" stroke="${INK}" stroke-width="2"/>`;
+      // 8 chips DRAM pretos reais + chip SPD no meio
+      for (let i = 0; i < 8; i++) {
+        const cx = 38 + i * 36 + (i >= 4 ? 10 : 0);
+        o += r(cx, 48, 28, 36, '#181b22', 2, 1.1);
+        o += `<text x="${cx + 14}" y="69" class="mini claro" text-anchor="middle">IC</text>`;
+      }
+      o += r(176, 56, 10, 16, '#181b22', 1, 0.8); // EEPROM SPD
+      // contatos dourados embaixo (interrompidos no chanfro fora do centro!)
+      for (let x = 32; x < 328; x += 4.2) {
+        if (x > 183 && x < 199) continue;
+        o += `<rect x="${x.toFixed(1)}" y="96" width="2.4" height="8" fill="${OURO}"/>`;
+      }
+      o += t(180, 22, '8 chips de memória (DRAM) e contatos dourados', 'm', 'middle');
+      o += t(136, 138, 'chanfro fora do centro', 'h', 'middle') + seta(172, 124, 191, 106, 6);
+      o += t(348, 138, 'trava lateral', 'h', 'end') + seta(334, 124, 332, 74, 12);
+      return svg(360, 150, o);
+    } },
   { id: 'm2', nome: 'SSD M.2', aula: ['desk-6', 'O Windows não inicia'],
     texto: 'Um pente fino preso direto na placa-mãe, sem cabo, com um parafuso na ponta. O mais comum tem 22 mm de largura e 80 mm de comprimento. O NVMe é bem mais rápido que o SATA.',
     falha: 'Sem o parafuso, ele fica levantado e pode não ser reconhecido. Alguns slots aceitam só NVMe.',
     svg: () => {
-      let o = placa(30, 60, 236, 46, 5);
-      for (let i = 33; i < 44; i += 2.4) if (Math.abs(i - 38) > 2) o += `<rect x="31" y="${i + 30}" width="9" height="1.6" fill="${OURO}"/>`;
-      o += `<rect x="30" y="66" width="11" height="5" fill="${B}"/>`;
-      for (let i = 0; i < 12; i++) o += `<rect x="31" y="${76 + i * 2.4}" width="9" height="1.4" fill="${OURO}"/>`;
-      o += chip(58, 68, 40, 30, 'CTRL') + chip(110, 68, 50, 30, 'NAND') + chip(172, 68, 50, 30, 'NAND') + chip(230, 74, 18, 18, '');
-      o += `<text x="140" y="104" class="mini claro">M.2 2280 NVMe PCIe</text>`;
-      o += `<path d="M266 72 a11 11 0 0 1 0 22" fill="${PCB}" stroke="${INK}" stroke-width="2"/>` + parafuso(272, 83, 6);
-      o += t(30, 46, 'encaixe com chave', 'h') + seta(80, 48, 38, 66, -10) + t(300, 136, 'parafuso', 'h', 'end') + seta(258, 124, 270, 92, 10);
-      return svg(320, 150, o);
+      let o = '';
+      // PCB preto real M.2 2280 com recorte meia-lua do parafuso na direita e chave M na esquerda
+      o += `<path d="M26 52 H298 V70 A9 9 0 0 0 298 88 V106 H26 V72 H40 V64 H26 Z" fill="#1b202b" stroke="${INK}" stroke-width="2"/>`;
+      // pinos dourados acima e abaixo da chave M
+      for (let y = 55; y <= 61; y += 2.6) o += `<rect x="27" y="${y}" width="13" height="1.6" fill="${OURO}"/>`;
+      for (let y = 75; y <= 102; y += 2.6) o += `<rect x="27" y="${y}" width="13" height="1.6" fill="${OURO}"/>`;
+      // controlador metálico + cache DRAM + 2 chips NAND Flash
+      o += r(56, 60, 36, 38, '#9ea5b3', 2, 1.2) + `<text x="74" y="82" class="mini" text-anchor="middle" font-weight="700">CTRL</text>`;
+      o += r(102, 64, 22, 30, '#2a303e', 2, 1) + `<text x="113" y="82" class="mini claro" text-anchor="middle">RAM</text>`;
+      o += r(134, 59, 64, 40, '#12151d', 2, 1.2) + `<text x="166" y="82" class="mini claro" text-anchor="middle">3D NAND</text>`;
+      o += r(208, 59, 64, 40, '#12151d', 2, 1.2) + `<text x="240" y="82" class="mini claro" text-anchor="middle">3D NAND</text>`;
+      // parafuso M2 encaixado na meia-lua à direita
+      o += parafuso(298, 79, 7.5);
+      o += t(32, 34, 'chave M (NVMe PCIe)', 'h') + seta(74, 38, 36, 66, -10);
+      o += t(136, 134, 'formato 2280 (22×80 mm)', 'm', 'middle');
+      o += t(336, 134, 'parafuso M2', 'h', 'end') + seta(300, 122, 298, 90, 8);
+      return svg(344, 148, o);
     } },
   { id: 'cmos', nome: 'Bateria do CMOS', aula: ['desk-4', 'Liga, mas não dá tela'],
     texto: 'Uma pilha CR2032 de 3 V que mantém o relógio e as configurações da BIOS quando o PC está fora da tomada.',
@@ -621,13 +682,26 @@ export const FIG = {
 
       return svg(716, 184, o);
     } },
-  eletrocalha: { legenda: 'Corte de uma eletrocalha. Os cabos de rede vão de um lado, separados por um septo de metal dos cabos de energia. Correr junto da energia induz ruído e derruba a velocidade.',
+  eletrocalha: { legenda: 'Corte de uma eletrocalha metálica com septo divisor. Os cabos de rede Cat6 correm separados dos cabos de energia para evitar interferência eletromagnética.',
     svg: () => {
-      let o = p('M40 40 V140 H300 V40', 'none', '#9aa0aa', 6) + l(170, 140, 170, 70, '#9aa0aa', 4);
-      for (let i = 0; i < 9; i++) o += c(64 + (i % 5) * 20, 128 - Math.floor(i / 5) * 20, 8, '#5b8fd6', 1.4);
-      for (let i = 0; i < 5; i++) o += c(196 + (i % 4) * 24, 126 - Math.floor(i / 4) * 22, 10, i % 2 ? PRETO : '#2b2f36', 1.4);
-      o += t(105, 30, 'rede', 'h', 'middle') + t(235, 30, 'energia', 'h', 'middle') + t(170, 166, 'septo divisor', 'm', 'middle') + seta(170, 156, 170, 104, 0);
-      return svg(340, 176, o);
+      let o = '';
+      // calha metálica galvanizada em U com abas superiores e septo central
+      o += p('M34 44 H48 V142 H312 V44 H326', 'none', '#7d8594', 7);
+      o += p('M34 44 H48 V142 H312 V44 H326', 'none', '#c7cdd8', 3.5);
+      o += l(180, 140, 180, 62, '#7d8594', 6) + l(180, 140, 180, 62, '#d4dae4', 2.8);
+      // feixe de cabos Cat6 azuis à esquerda (com ponto central)
+      for (let i = 0; i < 8; i++) {
+        const cx = 66 + (i % 4) * 26, cy = 126 - Math.floor(i / 4) * 23;
+        o += c(cx, cy, 9.5, '#2f6bb8', 1.4) + c(cx - 2, cy - 2, 2.4, '#6aa3e8', 0);
+      }
+      // feixe de cabos de energia PP pretos/cinzas à direita (3 condutores internos)
+      for (let i = 0; i < 4; i++) {
+        const cx = 208 + (i % 3) * 32, cy = 124 - Math.floor(i / 3) * 26;
+        o += c(cx, cy, 11.5, '#1e222b', 1.6) + c(cx - 3.5, cy - 2, 2.2, '#4b86d4', 0) + c(cx + 3.5, cy - 2, 2.2, '#b86b35', 0) + c(cx, cy + 4, 2.2, '#56d364', 0);
+      }
+      o += t(114, 28, 'cabos de rede (Cat6)', 'h', 'middle') + t(246, 28, 'cabos de energia', 'h', 'middle');
+      o += t(180, 174, 'septo divisor metálico (evita ruído)', 'm', 'middle') + seta(180, 160, 180, 108, 0);
+      return svg(360, 186, o);
     } },
   placaRede: { legenda: 'A traseira do gabinete. O conector da placa de rede tem duas luzes: uma acende quando há link, a outra pisca com os dados passando. Apagadas com o cabo ligado: problema no caminho físico.',
     svg: () => svg(340, 200, pc(30, 14) + fio('M58 81 C58 120 150 150 220 150', '#2a59c9', 4) + t(160, 50, 'luz de link', 'h') + seta(166, 54, 52, 74, 20) + t(230, 190, 'patch cord', 'm', 'middle')) },
@@ -639,34 +713,64 @@ export const FIG = {
       o += t(66, 210, 'principal', 'm', 'middle') + t(273, 210, 'remoto', 'm', 'middle') + t(336, 120, 'o 7 não acendeu', 'h') + seta(334, 124, 290, 150, 16);
       return svg(440, 218, o);
     } },
-  apPartes: { legenda: 'Access point de teto visto por baixo e de lado. A única ligação é o cabo de rede, que leva os dados e a energia (PoE). A luz mostra se ele está ligado e conectado.',
+  apPartes: { legenda: 'Access point corporativo de teto (estilo UniFi / Omada / Intelbras) visto por baixo e de lado. Um único cabo de rede leva dados e energia (PoE) até a porta traseira.',
     svg: () => {
-      let o = c(110, 90, 66, '#f5f2ea', 2) + c(110, 90, 30, 'none', 1.4).replace('fill="none"', 'fill="none" stroke-dasharray="3 3"') + p('M84 90 a26 26 0 0 1 52 0', 'none', '#5ab0ff', 4);
-      o += t(110, 176, 'por baixo: a luz de status', 'm', 'middle');
-      // de lado, com o suporte e o cabo
-      o += r(220, 70, 150, 14, '#f5f2ea', 6) + r(262, 56, 66, 14, '#c9ccd3', 2, 1.6) + r(286, 40, 18, 16, '#1c1d22', 2, 1.4) + fio('M295 40 C295 10 360 10 400 14', AZ, 4);
-      o += [0, 1, 2].map(i => p(`M${236 + i * 40} 84 q10 -8 20 0`, 'none', '#9aa0aa', 1.4)).join('');
-      o += t(400, 32, 'porta de rede: dados e PoE', 'm', 'end') + t(296, 110, 'suporte do teto', 'm', 'middle') + t(296, 134, 'antenas por dentro da tampa', 'm', 'middle');
-      return svg(420, 184, o);
+      let o = '';
+      // Vista por baixo: disco branco elegante com anel de LED azul brilhante (estilo UniFi U6)
+      o += c(116, 94, 68, '#eceae4', 2) + c(116, 94, 60, '#f8f7f3', 1);
+      o += c(116, 94, 26, '#e2e5ec', 1.2);
+      o += `<circle cx="116" cy="94" r="24" fill="none" stroke="#2d9cff" stroke-width="4.5"/>`;
+      o += c(116, 94, 18, '#f8f7f3', 0.8);
+      o += t(116, 182, 'por baixo: anel LED de status', 'm', 'middle');
+
+      // Vista lateral em corte: cúpula curva + suporte de teto + porta RJ45 PoE traseira
+      o += `<path d="M222 86 Q312 108 402 86 L396 74 H228 Z" fill="#f8f7f3" stroke="${INK}" stroke-width="2"/>`;
+      o += r(262, 60, 100, 14, '#c7ccd4', 3, 1.5); // suporte preso ao forro/teto
+      o += r(302, 46, 20, 16, '#181c24', 2, 1.3); // cavidade RJ45 PoE
+      o += fio('M312 46 C312 24 376 24 426 26', '#2f6bb8', 4.5);
+      // sinalização sutil das antenas internas
+      o += p('M248 84 Q260 76 272 84', 'none', '#7b879c', 1.5) + p('M352 84 Q364 76 376 84', 'none', '#7b879c', 1.5);
+      o += t(428, 14, '1 cabo só: dados + energia (PoE)', 'h', 'end');
+      o += t(312, 122, 'suporte fixado no teto', 'm', 'middle');
+      o += t(312, 142, 'antenas 2,4 e 5 GHz internas', 'mini', 'middle');
+      return svg(444, 192, o);
     } },
-  vlanSwitch: { legenda: 'Um switch só, dividido em três redes. As portas azuis só falam com as azuis, as verdes com as verdes. Para uma VLAN chegar na outra, o pacote precisa passar pelo firewall.',
+  vlanSwitch: { legenda: 'Um switch gerenciável dividido em três VLANs. Portas azuis só falam com azuis, verdes com verdes; para cruzar entre VLANs, o tráfego sobe pela porta 8 (trunk) até o firewall.',
     svg: () => {
-      const cores = [AZ, AZ, AZ, VERDE, VERDE, LAR, LAR, '#8a8f9c'];
-      let o = corpo(30, 30, 380, 60, '#e9e9ec', 6);
-      cores.forEach((cor, i) => { const x = 50 + i * 44; o += r(x, 46, 30, 26, cor, 3, 1.6) + `<text x="${x + 15}" y="${88}" class="mini" text-anchor="middle">${i + 1}</text>`; });
-      o += fio('M65 90 C65 130 110 130 110 150', AZ, 3) + fio('M153 90 v60', AZ, 3) + fio('M241 90 C241 130 280 130 280 150', VERDE, 3) + fio('M329 90 C329 130 360 130 360 150', LAR, 3);
-      o += r(84, 150, 52, 30, AZ, 4, 1.6) + r(130, 150, 46, 30, AZ, 4, 1.6) + r(256, 150, 48, 30, VERDE, 4, 1.6) + r(336, 150, 48, 30, LAR, 4, 1.6);
-      o += t(130, 202, 'VLAN 10 · Empresa', 'm', 'middle') + t(280, 202, 'VLAN 20 · RH', 'm', 'middle') + t(360, 222, 'VLAN 30 · Visitantes', 'm', 'middle') + t(394, 24, 'porta 8: trunk', 'm', 'end');
-      return svg(440, 230, o);
+      const cores = ['#2f6bb8', '#2f6bb8', '#2f6bb8', '#3c9956', '#3c9956', '#e07d2c', '#e07d2c', '#f5c84b'];
+      let o = corpo(24, 28, 412, 62, '#1f232d', 5) + r(32, 34, 396, 50, '#14171f', 3, 1);
+      cores.forEach((cor, i) => {
+        const x = 44 + i * 47;
+        o += `<text x="${x + 17}" y="46" class="mini claro" text-anchor="middle">${i === 7 ? 'TRK' : i + 1}</text>`;
+        o += r(x, 50, 34, 28, cor, 3, 1.4) + r(x + 6, 56, 22, 16, '#0b0e14', 1.5, 0.9);
+      });
+      o += fio('M61 78 C61 118 106 118 106 146', '#2f6bb8', 3.2) + fio('M155 78 C155 114 134 122 134 146', '#2f6bb8', 3.2);
+      o += fio('M249 78 C249 118 274 118 274 146', '#3c9956', 3.2) + fio('M343 78 C343 118 378 118 378 146', '#e07d2c', 3.2);
+      o += corpo(72, 146, 98, 36, '#e8f1fb', 6) + `<text x="121" y="168" class="b2" text-anchor="middle">VLAN 10</text>`;
+      o += corpo(224, 146, 98, 36, '#e6f5ea', 6) + `<text x="273" y="168" class="b2" text-anchor="middle">VLAN 20</text>`;
+      o += corpo(336, 146, 102, 36, '#fff1e2', 6) + `<text x="387" y="168" class="b2" text-anchor="middle">VLAN 30</text>`;
+      o += t(121, 200, 'Empresa', 'm', 'middle') + t(273, 200, 'RH', 'm', 'middle') + t(387, 200, 'Visitantes', 'm', 'middle');
+      o += t(432, 18, 'porta 8: trunk (vai para o firewall)', 'm', 'end');
+      return svg(460, 214, o);
     } },
-  trunk: { legenda: 'Na porta access passa uma VLAN só, sem etiqueta. Na trunk passam várias no mesmo cabo, cada pacote com a etiqueta da sua VLAN.',
+  trunk: { legenda: 'Na porta access passa uma VLAN só, sem etiqueta. Na trunk passam várias VLANs no mesmo cabo, cada pacote carregando a tag 802.1Q com o número da sua rede.',
     svg: () => {
-      let o = corpo(20, 50, 110, 50, '#e9e9ec', 6) + t(75, 40, 'switch', 'h', 'middle') + corpo(310, 50, 110, 50, '#f5f2ea', 25) + t(365, 40, 'access point', 'h', 'middle');
-      o += l(130, 75, 310, 75, INK, 8) + l(130, 75, 310, 75, '#c9ccd3', 5);
-      [[160, AZ, '10'], [210, LAR, '30'], [260, AZ, '10']].forEach(([x, cor, n]) => { o += r(x - 16, 62, 32, 26, cor, 4, 1.6) + `<text x="${x}" y="79" class="b" text-anchor="middle">${n}</text>`; });
-      o += t(220, 120, 'trunk: os pacotes levam a etiqueta da VLAN', 'm', 'middle');
-      o += corpo(20, 150, 110, 40, AZ, 6) + `<text x="75" y="175" class="b" text-anchor="middle">PC</text>` + l(130, 170, 310, 170, INK, 8) + l(130, 170, 310, 170, AZ, 5) + corpo(310, 150, 110, 40, '#e9e9ec', 6) + t(220, 205, 'access: só a VLAN 10, sem etiqueta', 'm', 'middle');
-      return svg(440, 214, o);
+      let o = '';
+      // Linha 1: TRUNK (Switch -> Access Point com pacotes etiquetados)
+      o += corpo(18, 42, 114, 46, '#1f232d', 5) + `<text x="75" y="69" class="mini claro" text-anchor="middle" font-weight="700">SWITCH (TRUNK)</text>`;
+      o += c(382, 65, 28, '#f5f2ea', 2) + `<circle cx="382" cy="65" r="11" fill="none" stroke="#2d9cff" stroke-width="3"/>` + t(382, 26, 'access point', 'h', 'middle');
+      o += l(132, 65, 354, 65, INK, 8) + l(132, 65, 354, 65, '#cfd5e0', 4.5);
+      [[174, '#2f6bb8', 'V10'], [238, '#e07d2c', 'V30'], [302, '#2f6bb8', 'V10']].forEach(([x, cor, n]) => {
+        o += r(x - 20, 52, 40, 26, cor, 4, 1.5) + `<text x="${x}" y="69" class="mini claro" text-anchor="middle" font-weight="700">${n}</text>`;
+      });
+      o += t(238, 110, 'trunk (802.1Q): várias VLANs etiquetadas no mesmo cabo', 'm', 'middle');
+
+      // Linha 2: ACCESS (Switch -> PC com uma VLAN só, sem etiqueta)
+      o += corpo(18, 138, 114, 42, '#1f232d', 5) + `<text x="75" y="163" class="mini claro" text-anchor="middle" font-weight="700">SWITCH (ACCESS)</text>`;
+      o += l(132, 159, 340, 159, INK, 8) + l(132, 159, 340, 159, '#2f6bb8', 4.5);
+      o += corpo(340, 138, 86, 42, '#2f6bb8', 6) + `<text x="383" y="163" class="b" text-anchor="middle">PC</text>`;
+      o += t(238, 200, 'access: só a VLAN 10, sem etiqueta (PC comum)', 'm', 'middle');
+      return svg(444, 212, o);
     } },
   vaW: { legenda: 'W é a potência que vira trabalho. VA é a que circula no fio. O fator de potência liga as duas: W = VA × FP. Num nobreak de 1200 VA com FP 0,5, o limite real é 600 W.',
     svg: () => {
@@ -857,12 +961,26 @@ export const FIG = {
     } },
   pinagem: { legenda: 'Os pinos do conector de 24 pinos vistos pelo lado dos fios. O verde do 16 e qualquer preto, como o 15, são os dois do jumper.',
     svg: () => svg(320, 180, conector24(62, 110, 14, true, true) + p(`M${62 + 2 * 14 + 7} ${110 + 7} q 7 -34 14 0`, 'none', '#ffffff', 5) + p(`M${62 + 2 * 14 + 7} ${110 + 7} q 7 -34 14 0`, 'none', '#9aa0aa', 3) + t(20, 168, 'clipe no 16 e no 15', 'h') + seta(70, 156, 100, 104, 14)) },
-  chaveFonte: { legenda: 'Traseira da fonte. A chave I/O desliga com um esbarrão. A seletora 127/220, quando existe, precisa bater com a tomada.',
-    svg: () => svg(340, 170, corpo(30, 18, 220, 134, ESC, 6) + parafuso(42, 30) + parafuso(238, 30) + parafuso(42, 140) + parafuso(238, 140) +
-      [0, 1, 2, 3, 4, 5].map(i => l(60, 40 + i * 9, 140, 40 + i * 9, '#2b2f36', 4)).join('') +
-      corpo(60, 98, 56, 40, PRETO, 4) + l(76, 112, 76, 126, '#b9bdc4', 3) + l(88, 112, 88, 126, '#b9bdc4', 3) + l(100, 112, 100, 126, '#b9bdc4', 3) +
-      corpo(150, 40, 36, 30, PRETO, 3) + t(158, 60, 'I', 'b') + t(172, 60, 'O', 'b') + corpo(150, 106, 60, 26, VERM, 3) + t(180, 124, '127', 'b', 'middle') +
-      t(330, 34, 'chave I/O', 'h', 'end') + seta(290, 40, 190, 54, -14) + t(330, 146, 'seletora 127/220', 'h', 'end') + seta(282, 134, 214, 120, 10)) },
+  chaveFonte: { legenda: 'Traseira da fonte ATX com chave seletora. A chave I/O desliga com um esbarrão; a chave vermelha 115/230 V (quando existe) precisa bater com a tomada antes de ligar.',
+    svg: () => {
+      let o = corpo(24, 18, 224, 134, '#232834', 6) + r(32, 26, 208, 118, '#1a1e28', 3, 1.2);
+      o += parafuso(34, 28, 3.8) + parafuso(238, 28, 3.8) + parafuso(34, 142, 3.8) + parafuso(238, 142, 3.8);
+      // grade colmeia
+      o += r(44, 36, 94, 54, '#12151d', 3, 1.1);
+      for (let row = 0; row < 3; row++) for (let col = 0; col < 6; col++) o += c(54 + col * 14 + (row % 2 ? 5 : 0), 48 + row * 14, 3.8, '#2d3444', 0.8);
+      // entrada IEC C14
+      o += r(48, 98, 60, 38, '#0e1118', 3, 1.3);
+      o += r(76, 104, 4, 9, '#cfd5e0', 0.5, 0.7) + r(64, 116, 4, 9, '#cfd5e0', 0.5, 0.7) + r(88, 116, 4, 9, '#cfd5e0', 0.5, 0.7);
+      // chave gangorra I / O
+      o += r(154, 40, 44, 26, '#0e1118', 3, 1.2) + r(157, 43, 38, 20, '#262b38', 2, 1);
+      o += `<text x="167" y="57" class="mini claro" font-weight="700">I</text><text x="184" y="57" class="mini claro" font-weight="700">O</text>`;
+      // chave seletora vermelha recuada 115V / 230V
+      o += r(150, 102, 68, 26, '#0e1118', 3, 1.2) + r(154, 106, 60, 18, VERM, 2, 1.1);
+      o += `<text x="184" y="119" class="mini claro" text-anchor="middle" font-weight="700">115V</text>`;
+      o += t(376, 36, 'chave I / O', 'h', 'end') + seta(308, 40, 202, 52, -10);
+      o += t(376, 134, 'seletora 115/230 V', 'h', 'end') + seta(284, 128, 222, 116, 8);
+      return svg(384, 170, o);
+    } },
   saidas: { legenda: 'Com placa de vídeo, o monitor vai nas saídas de baixo. As saídas de cima, da placa-mãe, ficam desligadas.', svg: figSaidas },
   bios: { legenda: 'Tela de boot de uma BIOS genérica. O disco do sistema, ou o Windows Boot Manager, precisa estar em primeiro.',
     svg: () => {
@@ -5292,7 +5410,23 @@ PECAS.push(
   { id: 'disco', secao: 'memoria', nome: 'HD e SSD', aula: ['desk-6', 'O Windows não inicia (BIOS, UEFI/Legacy e MBR/GPT)'],
     texto: 'Onde ficam o sistema e os arquivos, mesmo com o PC desligado. O HD guarda em discos que giram. O SSD guarda em chips de memória e é bem mais rápido.',
     falha: 'HD com defeito faz barulho de clique e deixa o PC lento. SSD costuma morrer de uma vez e sumir da BIOS. Os dois avisam antes pelo SMART.',
-    svg: () => svg(330, 190, disco(20, 20, 120, 160) + l(80, 70, 118, 40, '#5d6070', 4) + ssd25(180, 46, 120, 134) + t(80, 186, 'HD 3,5"', 'b2', 'middle').replace('y="186"', 'y="188"') + t(240, 188, 'SSD 2,5"', 'b2', 'middle')) },
+    svg: () => {
+      let o = '';
+      // HD 3,5" mecânico realista (carcaça alumínio + prato espelhado + braço atuador)
+      o += corpo(20, 16, 124, 152, '#3a404e', 6) + r(26, 22, 112, 140, '#c7cdd8', 4, 1.2);
+      o += parafuso(32, 28, 3) + parafuso(132, 28, 3) + parafuso(32, 156, 3) + parafuso(132, 156, 3);
+      o += c(82, 76, 44, '#e5e9f0', 1.5) + c(82, 76, 14, '#8d96a6', 1.2) + c(82, 76, 5, '#2b303c', 0.8);
+      // braço atuador de leitura
+      o += c(46, 136, 12, '#4a5264', 1.2) + p('M46 136 L78 88 L83 91 L54 140 Z', '#6b7280', INK, 1.2);
+      o += t(82, 186, 'HD 3,5" (prato gira)', 'b2', 'middle');
+
+      // SSD 2,5" moderno preto fosco (sem peças móveis)
+      o += corpo(188, 36, 114, 132, '#1e222b', 7) + r(195, 43, 100, 118, '#262c38', 4, 1);
+      o += etiquetaTxt(204, 64, 82, 56, ['SSD 2,5"', 'SATA III', '480 GB · FLASH'], '#eef1f6');
+      o += r(214, 154, 24, 6, OURO, 1, 0.8) + r(244, 154, 42, 6, OURO, 1, 0.8); // conectores SATA
+      o += t(245, 186, 'SSD 2,5" (chips flash)', 'b2', 'middle');
+      return svg(334, 198, o);
+    } },
   { id: 'firmware', secao: 'sistema', nome: 'BIOS e UEFI', aula: ['desk-6', 'O Windows não inicia (BIOS, UEFI/Legacy e MBR/GPT)'],
     texto: 'O programa gravado num chip da placa-mãe que roda antes do Windows: testa as peças e procura um disco para dar a partida. A BIOS é a versão antiga, a UEFI é a atual.',
     falha: 'Configuração errada depois de limpar a CMOS ou atualizar, como o CSM ligado ou a ordem de boot trocada, faz o PC dizer que não há sistema com o disco bom.',
@@ -5497,9 +5631,33 @@ PECAS.push(
   { id: 'patchpanel', secao: 'rede', nome: 'Patch panel', aula: ['infra-patch', 'Patch panel e tomada'],
     texto: 'Um painel de tomadas de rede preso no rack, sem eletrônica nenhuma. Atrás chegam os cabos fixos que vêm das salas. Na frente, cada porta tem o mesmo número da tomada na parede.',
     falha: 'Fio mal encaixado atrás, depois de alguém mexer, e etiquetas apagadas ou erradas, que fazem você procurar o ponto 07 na porta 17.',
-    svg: () => svg(360, 170, painelPortas(20, 30, 12, 320, '#d9dbe0', true) + t(30, 98, 'frente: o patch cord encaixa aqui', 'm') +
-      corpo(20, 110, 320, 30, '#c9ccd3', 3) + [...Array(12)].map((_, i) => r(42 + i * 25, 116, 20, 18, '#f2efe8', 2, 1) + [0, 1, 2, 3].map(j => l(45 + i * 25 + j * 4.5, 118, 45 + i * 25 + j * 4.5, 132, [LAR, VERDE, AZ, '#7a4a2a'][j], 1.6)).join('')).join('') +
-      t(30, 160, 'trás: entra o cabo fixo, fio por fio', 'm')) },
+    svg: () => {
+      let o = '';
+      // Frente real 1U preta com orelhas de rack, etiquetas brancas e 2 blocos de 6 portas RJ45
+      o += corpo(14, 18, 372, 46, '#1f232d', 4);
+      o += c(24, 30, 3, '#e6e2d8', 1) + c(24, 52, 3, '#e6e2d8', 1) + c(376, 30, 3, '#e6e2d8', 1) + c(376, 52, 3, '#e6e2d8', 1);
+      // faixas de etiqueta branca acima dos dois grupos (01-06 e 07-12)
+      o += r(42, 23, 146, 10, '#f4f1ea', 1.5, 0.8) + r(212, 23, 146, 10, '#f4f1ea', 1.5, 0.8);
+      for (let i = 0; i < 12; i++) {
+        const px = (i < 6 ? 46 + i * 23.5 : 216 + (i - 6) * 23.5);
+        o += `<text x="${px + 9.5}" y="31" class="mini" text-anchor="middle">${String(i + 1).padStart(2, '0')}</text>`;
+        o += r(px, 37, 19, 18, '#0b0e14', 1.5, 1.1) + r(px + 5, 51, 9, 4, '#242936', 0.5, 0.5);
+        for (let p0 = 0; p0 < 4; p0++) o += l(px + 4 + p0 * 3.5, 39, px + 4 + p0 * 3.5, 43, OURO, 0.9);
+      }
+      o += t(200, 82, 'frente (1U): patch cords ligam daqui até o switch', 'm', 'middle');
+
+      // Traseira real com blocos IDC 110 (punch-down) coloridos + guia de cabos
+      o += corpo(14, 98, 372, 44, '#2b303c', 4);
+      for (let i = 0; i < 12; i++) {
+        const px = (i < 6 ? 46 + i * 23.5 : 216 + (i - 6) * 23.5);
+        o += r(px, 106, 19, 28, '#f4f1ea', 2, 1);
+        [LAR, VERDE, AZ, '#7a4a2a'].forEach((cor, j) => {
+          o += l(px + 3.5 + j * 4, 109, px + 3.5 + j * 4, 131, cor, 1.8);
+        });
+      }
+      o += t(200, 162, 'traseira: blocos IDC 110 onde o cabo fixo da parede é crimpado', 'm', 'middle');
+      return svg(400, 174, o);
+    } },
   { id: 'cabo', secao: 'rede', nome: 'Cabo de rede e conector RJ45', aula: ['infra-6', 'Crimpar e testar cabo de rede'],
     texto: 'Quatro pares de fios trançados dentro de uma capa, com um conector RJ45 de 8 vias em cada ponta. O cabo fixo tem fio sólido. O patch cord tem fio flexível, feito para dobrar.',
     falha: 'Travinha quebrada que deixa o conector solto, cabo amassado por porta ou cadeira, e conector mal crimpado, em que a rede funciona a 100 Mb/s em vez de 1 Gb/s.',
@@ -5507,7 +5665,21 @@ PECAS.push(
   { id: 'tomada', secao: 'rede', nome: 'Tomada de rede', aula: ['infra-patch', 'Patch panel e tomada'],
     texto: 'Onde o cabo fixo termina na sala. Por dentro tem um conector fêmea, o keystone, encaixado num espelho como os de tomada de energia. Cada uma tem um número igual ao da porta no patch panel.',
     falha: 'Keystone solto dentro da caixa, contatos oxidados e espelho sem número. Uma tomada sem número vira uma caça ao tesouro no rack.',
-    svg: () => svg(260, 180, corpo(70, 20, 120, 120, '#f5f2ea', 8) + parafuso(130, 34, 4) + parafuso(130, 126, 4) + corpo(104, 60, 52, 42, '#f2efe8', 4) + r(116, 70, 28, 22, PRETO, 2, 1.2) + `<rect x="124" y="88" width="12" height="4" fill="#2b2f36"/>` + etiquetaTxt(108, 106, 44, 14, ['PONTO 07']) + t(130, 166, 'espelho 4x2 com um keystone', 'm', 'middle')) },
+    svg: () => {
+      let o = '';
+      // Espelho 4x2 branco real com moldura interna e parafusos ocultos/discretos
+      o += corpo(76, 16, 128, 136, '#f6f4ef', 10) + r(86, 26, 108, 116, '#ede9e0', 6, 1.1);
+      o += c(140, 36, 3.2, '#c7c2b6', 1) + c(140, 132, 3.2, '#c7c2b6', 1);
+      // Módulo central do Keystone RJ45 fêmea com portinhola e 8 pinos dourados
+      o += corpo(112, 54, 56, 58, '#fbfaf7', 4);
+      o += r(124, 64, 32, 26, '#14171f', 2, 1.3);
+      o += r(132, 86, 16, 5, '#2b303c', 1, 0.8); // recorte da trava do RJ45
+      for (let i = 0; i < 6; i++) o += l(129 + i * 4.2, 66, 129 + i * 4.2, 72, OURO, 1.1);
+      // Etiqueta de identificação no espelho
+      o += r(116, 95, 48, 13, '#fff3c9', 2, 1) + `<text x="140" y="105" class="mini" text-anchor="middle" font-weight="700">PT-07</text>`;
+      o += t(140, 170, 'espelho 4x2 com keystone RJ45 etiquetado', 'm', 'middle');
+      return svg(280, 180, o);
+    } },
   { id: 'rack', secao: 'rede', nome: 'Rack', aula: ['infra-5', 'Rack, servidor e sala técnica'],
     texto: 'O armário de metal dos equipamentos de rede. A largura padrão é 19 polegadas, e a altura é contada em U: 1U tem 4,45 cm. Um switch ou um patch panel comum ocupa 1U.',
     falha: 'Rack sem ventilação esquenta switch e roteador. Cabos sem organização impedem de achar uma porta e derrubam outros cabos quando você puxa um.',

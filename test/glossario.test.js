@@ -1,11 +1,25 @@
 import assert from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { TERMOS, CATEGORIAS } from '../src/glossario.js';
 import { normalizar } from '../src/apoio.js';
 import { FIG, PECAS } from '../src/ilustra.js';
 
-const html = ['../index.html', '../src/paginas/comandos.html', '../src/paginas/linuxEscolher.html', '../src/paginas/linuxHelp.html', '../src/paginas/montagemPc.html', '../src/paginas/redeEmpresa.html', '../src/paginas/sistema.html', '../src/paginas/redeTeoria.html', '../src/paginas/diaAdia.html', '../src/paginas/adModulo.html', '../src/paginas/cola.html', '../src/paginas/pratica.html', '../src/paginas/extrasAuditoria.html', '../src/paginas/webDados.html', '../src/paginas/bancoDados.html', '../src/paginas/cloudDocker.html', '../src/paginas/umlProjetos.html', '../src/paginas/pooPratica.html']
-  .map(p => readFileSync(new URL(p, import.meta.url), 'utf8')).join('\n');
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+function lerHtmlRec(dir) {
+  let out = '';
+  for (const ent of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) out += lerHtmlRec(full);
+    else if (ent.name.endsWith('.html')) out += '\n' + readFileSync(full, 'utf8');
+  }
+  return out;
+}
+const html = readFileSync(path.join(raiz, 'index.html'), 'utf8')
+  + lerHtmlRec(path.join(raiz, 'src/home'))
+  + lerHtmlRec(path.join(raiz, 'src/trilhas'))
+  + lerHtmlRec(path.join(raiz, 'src/paginas'));
 const pecasIds = new Set(PECAS.map(p => p.id));
 const nomes = new Set();
 for (const [t, c, d, r, fig] of TERMOS) {

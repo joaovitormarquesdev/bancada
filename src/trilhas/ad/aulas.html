@@ -1,0 +1,243 @@
+<!-- ============ AULAS: AD ============ -->
+
+<article data-rota="sys-ad-pastas" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Domínio Windows (Active Directory)</h1>
+    <p class="lead">Em casa, cada PC tem os próprios usuários. Na empresa, um servidor guarda todas as contas e todo mundo entra com o mesmo login em qualquer máquina. Esta aula mostra a diferença entre conta local e domínio e os problemas mais comuns de login.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Conta local vs Domínio"><div class="txt">
+      <h2>O caderno separado vs o crachá único da empresa</h2>
+      <p>Quando você liga um computador pessoal em casa, cria um usuário e uma senha que ficam salvos dentro daquele único PC. Isso é uma <strong>conta local</strong> (o Windows chama esse modo sem servidor de <strong>Grupo de Trabalho</strong> ou <em>Workgroup</em>). Imagine um prédio onde cada sala tem um caderninho próprio na porta: se você entra para trabalhar lá, alguém precisa escrever seu nome em 40 cadernos diferentes. Se você mudar de senha ou sair da empresa, o TI precisa ir de mesa em mesa riscando seu nome.</p>
+      <p>Agora imagine outro cenário: a empresa instala uma portaria central que emite um <strong>crachá único</strong> para cada funcionário. Você encosta o crachá em qualquer computador do escritório e ele pergunta para a portaria: "Essa pessoa trabalha aqui e a senha está certa?". A portaria confirma e libera o acesso na hora. No mundo Windows, essa portaria central é o <strong>Active Directory (AD)</strong>, rodando em um servidor chamado <strong>Controlador de Domínio (DC)</strong>.</p>
+      <p>Quando um funcionário é desligado da empresa, o técnico não precisa correr atrás de 50 máquinas nem trocar senha de pasta compartilhada: basta desativar aquela única conta no Active Directory e, em instantes, o crachá dele deixa de funcionar em toda a empresa.</p>
+
+      <figure data-il="adDominio"></figure>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>Conta local (Grupo de Trabalho)</th>
+            <th>Domínio (Active Directory)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Onde ficam usuários e senhas</td><td>Salvos separadamente em cada computador</td><td>Centralizados no servidor (Controlador de Domínio)</td></tr>
+          <tr><td>Trocar de mesa</td><td>Precisa criar usuário novo no outro PC</td><td>Basta digitar seu login e senha em qualquer PC do domínio</td></tr>
+          <tr><td>Acesso a pastas de rede</td><td>Exige criar senhas iguais ou compartilhar "para todos"</td><td>O servidor reconhece seu crachá automaticamente, sem pedir senha toda hora</td></tr>
+          <tr><td>Gerenciamento de regras</td><td>Configuração manual em cada máquina</td><td>Automático e centralizado via GPOs</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+    <details>
+        <summary>Qual a diferença entre digitar empresa\usuario e .\usuario na tela de login?</summary>
+        <p>Quando o computador está no domínio, colocar o nome do domínio antes da barra (como <code>empresa\joao</code> ou <code>joao@empresa.local</code>) avisa o Windows para validar a senha lá no servidor (Active Directory). Já o ponto seguido de barra invertida (<code>.\administrador</code> ou <code>.\suporte</code>) é um atalho que diz: "Esqueça o domínio e procure essa conta no caderno local deste computador". Esse truque salva a vida quando a máquina perdeu rede e você precisa entrar com a conta de administrador local para fazer manutenção.</p>
+      </details>
+    <details>
+        <summary>Se o notebook está no domínio, por que o funcionário ainda consegue fazer login em casa sem internet?</summary>
+        <p>Porque o Windows guarda uma cópia criptografada dos últimos logins bem-sucedidos no próprio computador, chamada de <strong>credencial em cache</strong> (por padrão, os últimos 10 usuários que logaram naquela máquina). Assim, quem já entrou naquele notebook dentro da empresa consegue continuar trabalhando em viagens ou home office mesmo sem alcançar o Controlador de Domínio. Só não dá para logar pela <em>primeira vez</em> numa máquina nova sem estar conectado na rede da empresa ou na VPN.</p>
+      </details>
+    <details>
+        <summary>Apareceu o erro "A relação de confiança entre esta estação de trabalho e o domínio primário falhou". O que é isso?</summary>
+        <p>Além dos usuários, cada computador no domínio também tem uma "senha secreta" interna que ele troca automaticamente com o servidor de tempos em tempos. Se o PC ficar meses desligado no almoxarifado, ou se alguém restaurar um backup antigo do Windows, a senha do computador fica fora de sincronia com o AD e o servidor recusa o login. Para resolver, entre usando a conta local (<code>.\administrador</code>), tire a máquina do domínio colocando num Grupo de Trabalho temporário, reinicie e coloque no domínio de novo (ou, pelo PowerShell como admin, tente reparar direto com <code>Test-ComputerSecureChannel -Repair</code>).</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="sys-ad-pastas"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="ad-gpo" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Usuários, grupos e OUs</h1>
+    <p class="lead">Organizar o domínio é o que deixa o resto fácil. Esta aula mostra a árvore de OUs, a regra de ouro dos grupos de segurança e um simulador para criar usuários e dar acesso do jeito certo.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Árvore do domínio (OUs)"><div class="txt">
+      <h2>O prédio da empresa dentro de um painel</h2>
+      <p>Imagine um prédio comercial com 150 funcionários. Se o síndico jogasse todas as chaves, crachás e contratos dentro de uma única gaveta gigante, achar qualquer coisa seria um sofrimento. No <strong>Active Directory (AD)</strong>, a ferramenta clássica chamada <strong>ADUC</strong> (<em>Active Directory Users and Computers</em>) resolve isso usando uma árvore organizada por <strong>Unidades Organizacionais (OUs)</strong>.</p>
+      <p>No topo da árvore fica o nome do domínio (por exemplo, <code>empresa.local</code>). Logo abaixo, você cria OUs que espelham a estrutura real da empresa: <code>Financeiro</code>, <code>RH</code>, <code>Operação</code>, <code>TI</code>, ou até seções separadas para <code>Usuarios</code> e <code>Computadores</code>. Cada OU funciona como uma pasta de arquivo onde você guarda contas de usuários e contas de máquinas daquele setor.</p>
+
+      <figure data-il="adOuGrupos"></figure>
+
+      <p>Se ainda não ficou clara a diferença entre conta local e conta do domínio, o desenho está na aula <a href="#sys-ad-pastas">Domínio Windows (Active Directory)</a>.</p>
+
+      <h2>Para que servem as OUs de verdade?</h2>
+      <p>Muita gente acha que OU serve só para deixar a tela bonita, mas ela tem dois poderes práticos gigantescos no dia a dia:</p>
+      <dl class="variacoes">
+        <dt>Alvo de GPOs (regras automáticas)</dt><dd>Você pendura uma regra na OU do Financeiro e todos os computadores ou usuários que moram lá dentro recebem aquela configuração automaticamente. Se alguém muda de setor, você só arrasta a conta dela para a OU do RH e as regras acompanham.</dd>
+        <dt>Delegação de tarefas</dt><dd>Dá para dar permissão para um técnico júnior resetar senhas apenas da OU <code>Operação</code>, sem risco de ele mexer sem querer na conta da Diretoria ou do administrador do servidor.</dd>
+      </dl>
+
+      <h2>Contas de usuário e boas práticas de criação</h2>
+      <p>Quando chega um funcionário novo, o técnico cria a conta dele dentro da OU do setor usando um padrão limpo de login, como <code>nome.sobrenome</code> (ex.: <code>carla.mendes</code>). Evite acentos, espaços ou nomes genéricos tipo <code>financeiro1</code>: se duas pessoas usam o mesmo login, você nunca descobre quem apagou uma planilha importante.</p>
+      <p>Outra regra de ouro: quando um funcionário sai da empresa, <strong>nunca apague a conta de imediato</strong>. Desative a conta e mova para uma OU chamada <code>Desligados</code>. Assim o acesso morre na hora, mas você preserva o histórico de auditoria, e-mails e arquivos daquela pessoa caso o gestor precise resgatar algo na semana seguinte.</p>
+
+      <div class="seguranca"><strong>Cuidado com a pasta padrão "Users" e "Computers"</strong>Logo que você instala o AD, o Windows cria contêineres padrão chamados <code>Users</code> e <code>Computers</code> (eles têm um ícone de pasta comum, sem o símbolo de livrinho das OUs). Esses contêineres padrão <strong>não aceitam GPOs diretamente</strong>. Por isso, sempre mova os PCs novos que entrarem no domínio para as suas OUs organizadas.</div>
+    </div></section>
+    <section data-aba="Grupos de segurança (regra de ouro)"><div class="txt">
+      <h2>Nunca dê permissão direto para o nome da pessoa</h2>
+      <p>Essa é a lição que separa o técnico organizado de quem passa sufoco toda sexta-feira. Imagine que a Carla entrou no Financeiro e você foi lá em 12 pastas diferentes do servidor adicionando o nome <code>carla.mendes</code> na mão. Dois meses depois, a Carla muda para o RH e entra o Lucas no lugar dela. Você vai ter que caçar cada uma das 12 pastas para tirar a Carla e colocar o Lucas.</p>
+      <p>O jeito profissional funciona como uma <strong>pulseira VIP de evento</strong>: você cria um <strong>Grupo de Segurança</strong> no AD (por exemplo, <code>GRP_Financeiro</code>), dá permissão nas pastas para o grupo <code>GRP_Financeiro</code> uma única vez e depois só coloca ou tira pessoas de dentro desse grupo.</p>
+      <p>No mundo Windows Server, a regra clássica de acesso pela rede mistura dois cadeados ao mesmo tempo: a permissão de <strong>Compartilhamento (SMB)</strong> e a permissão <strong>NTFS (aba Segurança)</strong>. Lembre das três leis:</p>
+      <ol class="rotina">
+        <li><strong>Sem grupo, sem entrada:</strong> se o usuário não participa do grupo configurado na pasta (ou se uma das trancas estiver como <code>Nenhuma</code>), o acesso é bloqueado.</li>
+        <li><strong>Negar (Deny) sempre vence:</strong> uma regra explícita de <code>Negar</code> passa por cima de qualquer permissão de <code>Liberar</code>, mesmo que o usuário tenha <code>Controle Total</code> por outro grupo.</li>
+        <li><strong>Entre Share e NTFS, vence a mais restritiva:</strong> se o Compartilhamento estiver em <code>Leitura</code> e o NTFS em <code>Controle Total</code>, pela rede a pessoa só consegue ler.</li>
+      </ol>
+      <p>O desenho das duas trancas (Compartilhamento e NTFS) está na aula <a href="#ad-smb">Pastas de rede (SMB) e permissões</a>.</p>
+      <p>Teste isso agora na prática no simulador abaixo: selecione diferentes usuários nas OUs, marque ou desmarque grupos e brinque com as duas trancas da pasta <code>\\SRV-ARQ01\Financeiro</code>.</p>
+    </div>
+
+    <div id="sim-ad"></div>
+    </section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+    <details>
+        <summary>Qual é a diferença entre OU e Grupo de Segurança? Posso dar permissão de pasta para uma OU?</summary>
+        <p>Não dá para dar permissão de pasta compartilhada para uma OU. Guarde assim: <strong>OU organiza e recebe GPOs</strong> (onde a conta mora na árvore), enquanto <strong>Grupo de Segurança dá acesso a recursos</strong> (pastas, impressoras, sistemas e VPN). Uma pessoa só pode morar em uma OU por vez, mas pode participar de quantos grupos de segurança precisar.</p>
+      </details>
+    <details>
+        <summary>Coloquei o usuário em um grupo novo no AD, rodei gpupdate /force, mas a pasta ainda dá Acesso Negado. Por quê?</summary>
+        <p>Porque o <code>gpupdate /force</code> atualiza as GPOs, mas não recria o crachá de sessão (<em>token Kerberos</em>) que o Windows gerou quando o usuário fez login. Para o Windows reconhecer que a pessoa entrou num grupo novo do AD, ela precisa fazer <strong>logoff e logon novamente</strong> (ou reiniciar o computador).</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="ad-gpo"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="ad-smb" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Pastas de rede (SMB) e permissões</h1>
+    <p class="lead">A pasta do Financeiro no servidor, mapeada como unidade F: em todos os PCs do setor. Aqui você vê como as pastas de rede funcionam, como dar permissão pelo grupo certo e por que o Acesso negado aparece.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Pastas de rede (SMB) e permissões"><div class="txt">
+      <h2>Acessando pastas pela rede (SMB) e mapeando unidades</h2>
+      <p>No Windows, o protocolo que faz os computadores enxergarem pastas e arquivos de um servidor na rede se chama <strong>SMB</strong> (Server Message Block). Para abrir uma pasta compartilhada, você digita o caminho de rede (chamado de caminho <strong>UNC</strong>) na barra do Explorador de Arquivos ou no Executar (<code>Win + R</code>), sempre começando com duas barras invertidas:</p>
+<pre>\\servidor-arquivos\financeiro</pre>
+      <p>Se o DNS interno não estiver respondendo ou você quiser testar direto pelo endereço numérico, também funciona com o IP do servidor, como <code>\\192.168.0.10\financeiro</code>.</p>
+      <p>Como ninguém merece digitar <code>\\servidor-arquivos\financeiro</code> toda vez que precisa abrir uma planilha, o TI costuma <strong>mapear uma unidade de rede</strong>. Mapear nada mais é do que dar uma letra de disco (como <code>Z:\</code>, <code>P:\</code> ou <code>F:\</code>) para aquele caminho de rede. Para o usuário, a pasta passa a aparecer em "Este Computador" como se fosse um HD extra ligado na máquina, embora os arquivos continuem salvos com segurança lá no servidor.</p>
+      <p>No dia a dia, você também pode mapear ou listar unidades direto pelo Prompt de Comando com <code>net use</code> (muito útil para scripts de logon ou testes rápidos):</p>
+<pre>net use Z: \\srv-arq01\financeiro /persistent:yes</pre>
+
+      <h2>A porta TCP 445 e o cuidado no Firewall</h2>
+      <figure data-il="smbMapeamento"></figure>
+      <p>Todo o tráfego de pastas compartilhadas SMB passa pela <strong>porta TCP 445</strong>. Se uma VLAN nova não consegue abrir nenhuma pasta do servidor, quase sempre o bloqueio está na porta 445 entre aquela rede e o servidor de arquivos. Como vimos na aula de <a href="#infra-firewall">Firewall</a>, a porta 445 deve ficar liberada <strong>somente na rede interna</strong> (ou por dentro de uma VPN fechada) e nunca aberta para a internet.</p>
+
+      <h2>A pegadinha clássica do "Acesso negado": Compartilhamento vs NTFS</h2>
+      <p>Essa é uma das pegadinhas que mais derruba iniciantes em TI. Você vai nas propriedades da pasta no servidor, olha a aba <strong>Segurança</strong>, vê que o usuário tem permissão de <strong>Controle Total</strong>, mas quando ele tenta salvar um arquivo pela rede, leva um <strong>Acesso negado</strong> na cara. Por quê?</p>
+      <p>Porque uma pasta compartilhada no Windows tem <strong>duas trancas diferentes</strong> trabalhando ao mesmo tempo:</p>
+      <dl class="variacoes">
+        <dt>Permissão de Compartilhamento (aba Compartilhamento)</dt><dd>É a <strong>porta de entrada da sala</strong>. Ela só é conferida quando alguém tenta entrar vindo pela rede (<code>\\servidor\pasta</code>). Se estiver marcada apenas como "Leitura", ninguém que vem pela rede consegue gravar ou apagar nada lá dentro.</dd>
+        <dt>Permissão NTFS (aba Segurança)</dt><dd>É o <strong>cadeado de cada gaveta e pasta lá dentro</strong>. Vale tanto para quem acessa pela rede quanto para quem senta direto no servidor, e permite dar controle fino em subpastas específicas.</dd>
+      </dl>
+      <p>A regra de ouro do Windows quando alguém acessa pela rede é simples: <strong>as duas trancas são conferidas juntas, e sempre vence a mais restritiva</strong>.</p>
+      <p>Veja um exemplo prático: se na porta da sala (Compartilhamento) o grupo Financeiro tem só <strong>Leitura</strong>, e na gaveta (NTFS) tem <strong>Modificar</strong>, o resultado final pela rede é <strong>apenas Leitura</strong>. O contrário também vale: se o Compartilhamento liberar tudo, mas o NTFS der apenas Leitura, vence a Leitura.</p>
+
+      <figure data-il="smbNtfs"></figure>
+
+      <p>Para testar essas duas trancas com usuários e grupos de verdade, abra o simulador de Active Directory na aula <a href="#ad-gpo">Usuários, Grupos, OUs e GPOs na prática</a>.</p>
+    </div>
+
+    <div class="txt">
+      <div class="seguranca"><strong>Boa prática de mercado para nunca se perder</strong>Para não ficar brigando com duas listas diferentes, a prática adotada na maioria das empresas é deixar a <strong>Permissão de Compartilhamento</strong> mais aberta para quem tem crachá válido (por exemplo, <code>Usuários Autenticados</code> com permissão de <strong>Alteração</strong>) e fazer todo o controle fino de quem pode ler, gravar ou ficar de fora exclusivamente na aba <strong>Segurança (NTFS)</strong>, sempre usando <strong>grupos do AD</strong> em vez de colocar usuário por usuário na mão.</div>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+    <details>
+        <summary>Coloquei o usuário no grupo do Financeiro no AD, mas ele ainda recebe "Acesso negado" na pasta. Por quê?</summary>
+        <p>Porque o "crachá" digital do usuário (chamado de <em>token de acesso</em>) é carimbado com a lista de grupos dele no momento em que ele faz login no Windows. Mudar o grupo no servidor não atualiza automaticamente o crachá que já está aberto na mesa dele. Peça para o usuário salvar o que está fazendo, fazer <strong>logoff e logon novamente</strong> (ou reiniciar o computador) e testar de novo: na hora que ele entrar, o Windows gera um crachá novo já com o grupo do Financeiro e a pasta abre.</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="ad-smb"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>
+
+<article data-rota="ad-gpos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>GPOs na prática</h1>
+    <p class="lead">Uma GPO configura centenas de PCs de uma vez: papel de parede, impressora, bloqueio de tela, mapeamento de pastas. Aqui você vê as GPOs do dia a dia e os comandos para conferir se foram aplicadas.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="GPOs do dia a dia"><div class="txt">
+      <h2>Regras automáticas sem levantar da cadeira</h2>
+      <p>Se as OUs são as salas de cada setor, a <strong>GPO</strong> (<em>Group Policy Object</em>) é o mural de regras pendurado na porta da sala. Você cria a política uma vez no console <strong>Gerenciamento de Política de Grupo (GPMC)</strong> no servidor, vincula à OU desejada e todos os computadores daquele setor obedecem sozinhos.</p>
+      <figure data-il="adGpoFluxo"></figure>
+      <p>No dia a dia de uma empresa, quase tudo o que padroniza os PCs nasce de uma GPO. Veja as mais comuns:</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>O que a empresa precisa</th>
+            <th>Como a GPO resolve na prática</th>
+            <th>Escopo comum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Mapear unidades de rede</strong></td><td>Cria automaticamente <code>F:\</code> (Financeiro) ou <code>P:\</code> (Pública) no login, filtrando pelo grupo do AD.</td><td>Configuração do Usuário</td></tr>
+          <tr><td><strong>Bloquear tela por inatividade</strong></td><td>Trava o Windows com senha depois de 5 ou 10 minutos sem mexer no mouse, evitando curiosos na mesa.</td><td>Configuração do Usuário / Computador</td></tr>
+          <tr><td><strong>Bloquear pendrive USB</strong></td><td>Impede gravação ou leitura em discos removíveis em setores sensíveis para evitar vazamento de dados e vírus.</td><td>Configuração do Computador</td></tr>
+          <tr><td><strong>Política de senha</strong></td><td>Exige tamanho mínimo, complexidade e bloqueio temporário após várias tentativas erradas de senha.</td><td>Raiz do Domínio (Default Domain Policy)</td></tr>
+          <tr><td><strong>Impressoras e papel de parede</strong></td><td>Instala a impressora do andar e aplica o fundo de tela corporativo em todo PC novo.</td><td>Configuração do Usuário / Computador</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Configuração do Computador vs Configuração do Usuário</h2>
+      <p>Toda GPO tem duas metades dentro dela. A <strong>Configuração do Computador</strong> aplica regras para a máquina física assim que o Windows liga (independentemente de quem vai sentar nela, ótimo para travar USB ou configurar firewall). Já a <strong>Configuração do Usuário</strong> segue a pessoa: onde quer que ela digite o login e a senha dela, o papel de parede e as unidades de rede mapeadas aparecem atrás dela.</p>
+    </div></section>
+    <section data-aba="Comandos úteis (gpupdate e gpresult)"><div class="txt">
+      <h2>Os dois comandos que salvam qualquer chamado de GPO</h2>
+      <figure data-il="gpoEscopo"></figure>
+      <p>Você acabou de criar uma GPO no servidor para mapear a pasta do Financeiro, foi na máquina da Carla e nada mudou. Antes de achar que fez errado, lembre que o Windows só checa novidades de GPO a cada 90 minutos em média. Para testar na hora, abra o Prompt de Comando (CMD) na estação e use dois amigos inseparáveis:</p>
+
+      <h3>1. Forçar a atualização na hora</h3>
+<pre>gpupdate /force</pre>
+      <p>Esse comando obriga o computador a ir até o Controlador de Domínio buscar todas as políticas de novo na hora. Se a GPO mexer em algo que só entra na hora do login (como mapeamento de pastas ou bloqueio de tela), o próprio CMD avisa: <em>"Algumas políticas só podem ser aplicadas durante o logon. Deseja fazer logoff? (S/N)"</em>.</p>
+
+      <h3>2. Descobrir quais GPOs realmente chegaram na máquina</h3>
+<pre>gpresult /r</pre>
+      <p>O <code>gpresult /r</code> imprime um resumo rápido mostrando em qual OU a máquina está, em quais grupos de segurança o usuário pertence e a lista exata de <strong>Objetos de Política de Grupo Aplicados</strong>. Se a sua GPO nova não apareceu na lista, você já sabe que o problema está no vínculo da OU, no filtro de segurança ou na rede com o servidor.</p>
+
+      <h3>3. Gerar um relatório visual completo em HTML</h3>
+<pre>gpresult /h C:\Temp\relatorio-gpo.html</pre>
+      <p>Quando o ambiente tem dezenas de GPOs e você precisa ver exatamente qual regra está ganhando de qual, esse comando gera uma página HTML bem organizada que você abre no navegador para ler cada configuração aplicada e o motivo de alguma GPO ter sido ignorada.</p>
+
+      <h3>4. Conferir em quais grupos o usuário está no login atual</h3>
+<pre>whoami /groups</pre>
+      <p>Esse comando mostra na hora quais grupos do AD o crachá atual (<em>token</em>) da sessão está carregando. Se você acabou de colocar a pessoa no grupo <code>GRP_Financeiro</code> lá no servidor, mas ele ainda não aparece no <code>whoami /groups</code>, é a prova definitiva de que ela precisa fazer logoff e logon para atualizar o crachá.</p>
+
+      <div class="seguranca"><strong>Dica rápida de permissão no CMD</strong>Rodar <code>gpresult /r</code> num CMD normal mostra apenas as GPOs do <strong>Usuário</strong>. Para enxergar também as GPOs de <strong>Computador</strong>, abra o Prompt de Comando como <strong>Administrador</strong> antes de rodar o comando.</div>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+    <details>
+        <summary>Se eu alterar uma GPO no servidor, todos os PCs da empresa aplicam no mesmo segundo?</summary>
+        <p>Não no mesmo segundo. Por padrão, as estações Windows atualizam as GPOs em segundo plano a cada 90 minutos (com um sorteio aleatório de até 30 minutos para não sobrecarregar o servidor com 200 PCs pedindo tudo junto). Se você precisa aplicar na hora em uma máquina específica, rode <code>gpupdate /force</code> nela.</p>
+      </details>
+    <details>
+        <summary>O que acontece se duas GPOs diferentes configurarem a mesma opção com valores opostos?</summary>
+        <p>O Windows segue uma ordem fixa chamada <strong>LSDOU</strong>: primeiro aplica a política <strong>L</strong>ocal da máquina, depois a do <strong>S</strong>ite, depois a do <strong>D</strong>omínio e por último a da <strong>OU</strong> mais próxima do usuário ou computador. A última que aplica vence. Ou seja, uma GPO ligada direto na OU do <code>TI</code> ganha de uma GPO geral ligada na raiz do domínio <code>empresa.local</code>.</p>
+      </details>
+    </div></section>
+  </div>
+  <div class="txt">
+    <div data-quiz="ad-gpos"></div>
+    <div class="rodape-aula"></div>
+  </div>
+</article>

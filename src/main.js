@@ -13,25 +13,6 @@ import { montarCrimparSim } from './crimparSim.js';
 import { CASOS } from './praticaData.js';
 import { TERMOS } from './glossario.js';
 import { montarBusca } from './busca.js';
-import comandosHTML from './paginas/comandos.html?raw';
-import linuxEscolherHTML from './paginas/linuxEscolher.html?raw';
-import linuxHelpHTML from './paginas/linuxHelp.html?raw';
-import montagemPcHTML from './paginas/montagemPc.html?raw';
-import redeEmpresaHTML from './paginas/redeEmpresa.html?raw';
-import redeTeoriaHTML from './paginas/redeTeoria.html?raw';
-import sistemaHTML from './paginas/sistema.html?raw';
-import diaAdiaHTML from './paginas/diaAdia.html?raw';
-import adModuloHTML from './paginas/adModulo.html?raw';
-import colaHTML from './paginas/cola.html?raw';
-import praticaHTML from './paginas/pratica.html?raw';
-import extrasAuditoriaHTML from './paginas/extrasAuditoria.html?raw';
-import vitrineHTML from './paginas/vitrine.html?raw';
-import finaisHTML from './paginas/finais.html?raw';
-import webDadosHTML from './paginas/webDados.html?raw';
-import bancoDadosHTML from './paginas/bancoDados.html?raw';
-import cloudDockerHTML from './paginas/cloudDocker.html?raw';
-import umlProjetosHTML from './paginas/umlProjetos.html?raw';
-import pooPraticaHTML from './paginas/pooPratica.html?raw';
 import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 import { montarMiniQuizzes } from './miniQuiz.js';
@@ -42,8 +23,11 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML + webDadosHTML + bancoDadosHTML + cloudDockerHTML + umlProjetosHTML + pooPraticaHTML);
+// carrega automaticamente a Home (src/home/), todas as trilhas (src/trilhas/<trilha>/) e as páginas globais (src/paginas/)
+const htmlHome = Object.values(import.meta.glob('./home/*.html', { query: '?raw', import: 'default', eager: true })).join('\n');
+const htmlTrilhas = Object.values(import.meta.glob('./trilhas/**/*.html', { query: '?raw', import: 'default', eager: true })).join('\n');
+const htmlPaginas = Object.values(import.meta.glob('./paginas/*.html', { query: '?raw', import: 'default', eager: true })).join('\n');
+$('#conteudo')?.insertAdjacentHTML('beforeend', htmlHome + '\n' + htmlTrilhas + '\n' + htmlPaginas);
 
 // Trilhas independentes por assunto (sem numeração forçada)
 const TRILHAS = [

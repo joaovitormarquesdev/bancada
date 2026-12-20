@@ -1,0 +1,69 @@
+<!-- ============ PÁGINAS GLOBAIS (PEÇAS, GLOSSÁRIO, APOIE) ============ -->
+
+<article data-rota="peca" class="aula" hidden></article>
+
+<section data-rota="pecas" class="aula" hidden>
+  <div class="wrap">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 1, aula 2 de 2</p>
+    <h1>Guia de peças</h1>
+    <p class="lead">As peças e os conceitos que aparecem quase toda vez que você abre um computador, separados por assunto. Cada um tem uma página com como funciona, as variações que existem e a aula onde ele é testado.</p>
+    <div id="grade-pecas"></div>
+    <div class="rodape-aula"><a href="#comecando">Anterior: ferramentas e segurança</a><a class="bt" href="#aula-1">Próximo módulo: eletrônica</a></div>
+  </div>
+</section>
+
+<section data-rota="glossario" class="aula" hidden>
+  <div class="txt">
+    <h1>Glossário</h1>
+    <p class="lead">Os termos que aparecem nas aulas. Cada um leva para a aula onde ele é explicado com calma.</p>
+  </div>
+  <div class="glo-ctl">
+    <label class="glo-busca">Procurar um termo<input type="search" id="glo-q" placeholder="VLAN, fator de potência, UEFI..." autocomplete="off"></label>
+    <div class="glo-cats" role="group" aria-label="Filtrar por assunto"></div>
+  </div>
+  <p class="glo-cont" id="glo-cont" aria-live="polite"></p>
+  <dl class="glo" id="glo-lista"></dl>
+</section>
+
+<section data-rota="apoie" class="aula" hidden>
+  <div class="txt">
+    <h1>Apoie a Bancada</h1>
+    <p class="lead">A Bancada é gratuita e o código é aberto no GitHub. Dá para ajudar sem programar: apontando um erro, sugerindo uma aula ou contando para quem está começando na TI.</p>
+    <div class="apoio-acoes">
+      <a class="bt" href="https://github.com/joaovitormarquesdev/bancada" target="_blank" rel="noopener">Dar uma estrela no GitHub</a>
+      <button type="button" class="bt claro" id="compartilhar">Compartilhar o site</button>
+      <span class="apoio-aviso" id="compartilhar-ok" aria-live="polite"></span>
+    </div>
+
+    <h2>O que está aberto agora</h2>
+    <p>Pedidos e correções que já estão no GitHub. Se o seu já estiver na lista, comente nele em vez de abrir outro.</p>
+    <div class="issues" id="issues"><p class="issues-msg">Carregando as issues...</p></div>
+
+    <h2>Ideias que ajudariam</h2>
+    <dl class="variacoes">
+      <dt>Revisar o conteúdo</dt><dd>Trabalha com manutenção ou rede? Leia uma aula e aponte o que está errado, incompleto ou diferente do que você vê no dia a dia.</dd>
+      <dt>Sugerir aulas</dt><dd>Já estão na fila: solda básica, montar e desmontar um PC do zero e manutenção de impressoras. Diga o que faltou quando você começou na TI.</dd>
+      <dt>Fotos de equipamentos</dt><dd>Fotos suas de rack, patch panel, nobreak aberto ou placa com defeito ajudam a deixar os desenhos e os modelos 3D mais fiéis.</dd>
+      <dt>Testar no celular</dt><dd>As aulas em 3D precisam rodar em aparelho simples. Conte o modelo do celular e se alguma aula travou.</dd>
+      <dt>Acessibilidade</dt><dd>Usa leitor de tela ou navega só pelo teclado? Qualquer ponto em que você ficou preso vale uma issue.</dd>
+      <dt>Código</dt><dd>O site é HTML, CSS e JavaScript com three.js, sem framework. Para começar por algo pequeno, comente numa issue pedindo uma tarefa simples.</dd>
+    </dl>
+
+    <h2>Como abrir uma issue</h2>
+    <ol class="rotina">
+      <li>Crie uma conta grátis no <a href="https://github.com/signup" target="_blank" rel="noopener">GitHub</a>, se ainda não tiver.</li>
+      <li>Abra a <a href="https://github.com/joaovitormarquesdev/bancada/issues/new/choose" target="_blank" rel="noopener">página de nova issue</a> do projeto.</li>
+      <li>Escolha o modelo: "Erro no site" ou "Sugestão de aula".</li>
+      <li>Escreva um título que diga o problema, como "Aula do nobreak: conta de VA errada".</li>
+      <li>Conte em qual página foi, o que você esperava e o que aconteceu. Diga o aparelho e o navegador.</li>
+      <li>Se puder, cole um print. Dá para colar direto na caixa de texto.</li>
+    </ol>
+
+    <section class="pix" id="apoio-financeiro" hidden>
+      <h2>Apoio financeiro</h2>
+      <p>Se quiser ajudar a pagar a hospedagem e o tempo das aulas novas, qualquer valor ajuda.</p>
+      <p class="pix-chave">Chave Pix: <code id="pix-chave"></code> <button type="button" class="bt claro peq" id="pix-copiar">Copiar</button></p>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,195 @@
+<!-- ============ AULAS: NOTEBOOKS ============ -->
+
+<article data-rota="note-1" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Laboratório prático: diagnóstico guiado</h1>
+    <p class="lead">Seis notebooks com defeito na bancada 3D. Escolha a ordem dos testes, meça na hora e feche o diagnóstico.</p>
+  </div>
+  <div data-bancada-desafio="note"></div>
+  <div class="txt">
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="note-2" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 2 de 7</p>
+    <h1>Testar o carregador</h1>
+    <p class="lead">Antes de abrir um notebook que não liga, teste o carregador. É o teste mais rápido da lista: um minuto com o multímetro e você sabe se ele entrega a tensão da etiqueta.</p>
+    <h2>O que diz a etiqueta</h2>
+    <p>Todo carregador tem a saída escrita na etiqueta, como OUTPUT 19V ⎓ 3.42A. O número em volts é a tensão que ele deve entregar no plugue. A maioria dos notebooks usa entre 19 e 20 V.</p>
+    <figure data-il="carregador"></figure>
+    <p>O desenho com o círculo e os sinais de + e − mostra a polaridade. No plugue redondo comum, o centro é o positivo e a parte de fora é o negativo.</p>
+    <h2>Como medir</h2>
+    <ol>
+      <li>Ligue o carregador na tomada, sem o notebook.</li>
+      <li>Chave em V⎓ 20 (a de 20 V cobre até 19,99, então serve para 19 V).</li>
+      <li>Ponta vermelha no borne VΩmA e encostada dentro do furo do plugue. Ponta preta no COM e encostada na parte de fora.</li>
+      <li>O visor deve mostrar perto do valor da etiqueta. Um pouco acima, como 19,6, é normal sem carga.</li>
+    </ol>
+  </div>
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Notebook 02</span><span class="t">Plugue do carregador no multímetro</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn2">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="cn2" tabindex="0" role="img" aria-label="Carregador de notebook com o plugue medido pelo multímetro amarelo. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+    <div class="multi" style="border-top:1px solid var(--linha)"><div class="frente"><div id="mm2-host"></div></div>
+      <div class="lab-ctl" style="border-top:0">
+        <label>Carregador<select id="n2-alvo"><option value="p4">Carregador bom</option><option value="p4ruim">Carregador com defeito</option></select></label>
+        <div class="acoes-lab">
+          <button type="button" class="bt claro peq" id="n2-inv" aria-pressed="false">Inverter as pontas</button>
+          <div class="seg" role="group" aria-label="Borne da ponta vermelha"><button type="button" data-jack2="v" aria-pressed="true">VΩmA</button><button type="button" data-jack2="a10" aria-pressed="false">10A</button></div>
+        </div>
+        <p class="alerta ok" id="n2-nota" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="bays" data-bays="n2"></div>
+  </div>
+  <div class="txt">
+    <div class="seguranca"><strong>Segurança</strong>Não meça o carregador com a ponta vermelha no borne 10A: é curto direto na saída dele. E não abra o carregador ligado na tomada: dentro dele tem tensão da rede.</div>
+    <h2>Quando a luz do carregador apaga</h2>
+    <p>Se o LED do carregador acende sozinho, mas apaga quando você liga no notebook, o carregador está se protegendo de um curto. O problema costuma estar no notebook: bateria, conector de carga ou algo na placa. Tente sem a bateria antes de culpar o carregador.</p>
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="n2"></div>
+    <div class="rodape-aula"><a href="#note-1">Anterior: diagnóstico guiado</a><a class="bt" href="#dcjack">Próxima: entrada de energia</a></div>
+  </div>
+</article>
+
+<article data-rota="dcjack" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 3 de 7, animada</p>
+    <h1>Testar a entrada de energia do notebook</h1>
+    <p class="lead">O carregador está bom e o notebook não dá sinal de vida. Antes de culpar a placa, confira se a energia chega pelo DC jack e se passa da proteção de entrada. São dez passos e cada um tem a sua animação.</p>
+  </div>
+  <div data-animada="dcjack"></div>
+  <div class="txt">
+    <div class="seguranca"><strong>Segurança</strong>Com o carregador ligado, a placa está energizada. Encoste uma ponta de cada vez e não deixe a vermelha escorregar para os componentes vizinhos: um curto ali queima a placa.</div>
+    <h2>Por que medir em dois pontos</h2>
+    <p>A primeira medida, no conector do cabinho, mostra se a energia passou pelo DC jack. A segunda, depois da proteção, mostra se a placa deixa a energia seguir. Com as duas você separa três suspeitos: carregador, DC jack com cabinho, e placa.</p>
+    <p>O DC jack de plugue redondo é o mais comum em notebooks de entrada. Em alguns modelos ele vem soldado direto na placa, sem cabinho. Aí a primeira medida é feita nos pinos de solda do próprio conector, pelo lado de baixo.</p>
+    <p>Notebooks que carregam pela USB-C passam por uma etapa a mais: o carregador começa em 5 V e só sobe a tensão depois de conversar com o notebook. Se você medir 5 V ali, a conversa falhou.</p>
+    <div class="rodape-aula"><a href="#note-2">Antes: testar o carregador</a><a class="bt" href="#power">Próxima: testar o botão power</a></div>
+  </div>
+</article>
+
+<article data-rota="power" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 4 de 7, animada</p>
+    <h1>Testar o botão power</h1>
+    <p class="lead">A energia chega na placa e mesmo assim nada acontece quando você aperta o botão. Na maioria dos notebooks o botão fica numa plaquinha separada, ligada por um cabo flat. Dá para testar só ela, fora do notebook, com o multímetro em continuidade.</p>
+  </div>
+  <div data-animada="power"></div>
+  <div class="txt">
+    <h2>Por que um curto liga o notebook</h2>
+    <p>O botão power não passa energia para o notebook. Ele só liga um fio de sinal ao terra. Esse fio fica em 3,3 V o tempo todo, mantido por um resistor dentro da placa. Quando você aperta, o fio vai a 0 V por um instante.</p>
+    <p>Quem presta atenção nisso é o controlador da placa, o EC. Ele é um chip pequeno que continua ligado com o notebook desligado, alimentado pela bateria ou pelo carregador. Quando vê o sinal cair, ele liga as outras tensões da placa numa ordem certa, e só então o processador parte.</p>
+    <figure data-il="botaoSinal"></figure>
+    <p>Por isso o teste da pinça funciona: encostar nos dois pinos faz o mesmo curto que o botão. No PC de mesa é igual, com os pinos PWR_SW do painel frontal no lugar do cabo flat.</p>
+    <h2>Teste rápido sem multímetro</h2>
+    <p>Com a plaquinha solta, alguns técnicos encostam uma pinça nos dois pinos do botão no conector da placa-mãe, com o carregador ligado. Se o notebook liga assim, o defeito está no botão ou no cabo flat. Faça isso só se souber exatamente quais são os pinos, porque o conector tem outros sinais ao lado.</p>
+    <p>Cabo flat dobrado ou com a trilha rachada dá o mesmo sintoma do botão gasto. Olhe o cabo contra a luz antes de trocar a plaquinha.</p>
+    <div class="rodape-aula"><a href="#dcjack">Antes: entrada de energia</a><a class="bt" href="#note-3">Próxima: sem sinal de vida</a></div>
+  </div>
+</article>
+
+<article data-rota="note-3" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 5 de 7</p>
+    <h1>Sem sinal de vida</h1>
+    <p class="lead">O carregador está bom e o notebook não reage. Agora entram a bateria, o conector de carga e o botão power.</p>
+    <h2>Tire a bateria</h2>
+    <p>Bateria em curto puxa toda a energia e o notebook não liga. Com ele desligado e fora da tomada, tire a bateria (ou desconecte o cabo dela na placa, nos modelos de bateria interna). Segure o power por 30 segundos para descarregar o que sobrou e ligue só no carregador.</p>
+    <h2>Conector de carga (DC jack)</h2>
+    <p>O plugue do carregador entra no DC jack. Com o tempo ele folga e a solda pode trincar. Desconfie dele quando o notebook só carrega com o cabo numa certa posição, ou quando a luz de carga apaga se você mexe no plugue. A <a href="#dcjack">aula animada da entrada de energia</a> mostra onde medir para ter certeza.</p>
+    <figure data-il="dcjack"></figure>
+    <h2>Botão power</h2>
+    <p>Em muitos notebooks o botão fica numa plaquinha à parte, ligada por cabo flat. Se a trava do conector abriu ou o cabo rachou, o notebook fica com cara de placa morta. Na <a href="#power">aula animada do botão power</a> você testa a plaquinha fora do notebook.</p>
+    <figure data-il="flat"></figure>
+  </div>
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Notebook 03</span><span class="t">Bateria e conector de carga</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn3">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="cn3" tabindex="0" role="img" aria-label="Notebook em 3D com bateria e conector de carga. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl"><div class="acoes-lab">
+      <button type="button" class="bt claro peq" id="n3-bat" aria-pressed="false">Tirar a bateria</button>
+      <button type="button" class="bt claro peq" id="n3-abrir" aria-pressed="false">Abrir por baixo</button>
+    </div></div>
+    <div class="bays" data-bays="n3"></div>
+  </div>
+  <div class="txt">
+    <div class="seguranca"><strong>Segurança</strong>Dar um toque nos dois pinos do power com uma chave é um teste que técnicos usam, mas um deslize encosta em outro ponto da placa. Faça só quando tiver certeza do ponto.</div>
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="n3"></div>
+    <div class="rodape-aula"><a href="#power">Anterior: botão power</a><a class="bt" href="#note-4">Próxima: liga sem imagem</a></div>
+  </div>
+</article>
+
+<article data-rota="note-4" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 6 de 7</p>
+    <h1>Liga, mas não dá imagem</h1>
+    <p class="lead">O LED acende e a ventoinha gira, mas a tela fica preta. O primeiro teste separa tela de placa.</p>
+    <figure data-il="telaExterna"></figure>
+    <h2>Monitor externo primeiro</h2>
+    <p>Ligue um monitor ou TV pelo HDMI. Se aparecer imagem lá, o notebook está funcionando e o defeito está na tela: cabo flat, luz de fundo ou o próprio painel. Com uma lanterna bem perto da tela, às vezes dá para ver a imagem fraca: isso indica luz de fundo apagada.</p>
+    <h2>Sem imagem em lugar nenhum</h2>
+    <p>Aí entra a memória. Desligue, tire carregador e bateria, remova os pentes, limpe os contatos com borracha branca e álcool isopropílico e teste um pente por vez em cada slot. Depois resete a BIOS. A luz do Caps Lock ajuda: se ela acende e apaga quando você aperta, o sistema chegou a rodar algo.</p>
+  </div>
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Notebook 04</span><span class="t">Monitor externo e memória</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn4">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="cn4" tabindex="0" role="img" aria-label="Notebook em 3D com monitor externo e memórias. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl"><div class="acoes-lab">
+      <button type="button" class="bt claro peq" id="n4-mon" aria-pressed="false">Ligar monitor externo</button>
+      <button type="button" class="bt claro peq" id="n4-img" aria-pressed="false">Monitor mostra imagem</button>
+      <button type="button" class="bt claro peq" id="n4-ram" aria-pressed="false">Abrir e ver a memória</button>
+    </div></div>
+    <div class="bays" data-bays="n4"></div>
+  </div>
+  <div class="txt">
+    <div class="seguranca"><strong>Segurança</strong>Memória e placa não gostam de eletricidade estática. Toque em uma parte metálica sem pintura antes de mexer e segure os pentes pelas bordas.</div>
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="n4"></div>
+    <div class="rodape-aula"><a href="#note-3">Anterior</a><a class="bt" href="#note-5">Próxima: não carrega o Windows</a></div>
+  </div>
+</article>
+
+<article data-rota="note-5" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde">Módulo 4, aula 7 de 7</p>
+    <h1>Dá imagem, mas o Windows não carrega</h1>
+    <p class="lead">A tela acende, aparece o logo e para por aí, reinicia ou dá tela azul.</p>
+    <h2>O disco aparece na BIOS?</h2>
+    <p>Entre na BIOS ao ligar (normalmente F2, Del ou F10) e procure o SSD ou HD. Se ele não aparece, o problema é físico: encaixe, cabo, adaptador ou o próprio disco. Teste em outro computador com um case USB.</p>
+    <h2>Configuração de boot</h2>
+    <p>Se o disco aparece, confira o modo de boot (UEFI na maioria dos notebooks recentes), o SATA em AHCI e a ordem: Windows Boot Manager primeiro. Um reset de BIOS muda essas opções e o Windows some.</p>
+    <h2>Tela azul e desligamentos</h2>
+    <p>Tela azul recorrente costuma vir do disco, da memória ou de um driver. Desligar sozinho com o notebook quente é temperatura: ventoinha suja e pasta térmica seca.</p>
+  </div>
+  <div class="lab">
+    <div class="lab-topo"><span class="n">Notebook 05</span><span class="t">BIOS, tela azul e temperatura</span>
+      <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn5">Vista inicial</button></div></div>
+    <div class="lab-cena"><div class="cena-host" data-cena="cn5" tabindex="0" role="img" aria-label="Notebook em 3D mostrando a BIOS ou uma tela azul. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl"><div class="seg" role="group" aria-label="O que a tela mostra">
+      <button type="button" data-tela="logo" aria-pressed="true">Para no logo</button>
+      <button type="button" data-tela="bios" aria-pressed="false">Entrar na BIOS</button>
+      <button type="button" data-tela="azul" aria-pressed="false">Tela azul</button>
+      <button type="button" data-tela="ssd" aria-pressed="false">Abrir: SSD</button>
+      <button type="button" data-tela="fan" aria-pressed="false">Abrir: ventoinha</button>
+    </div></div>
+    <div class="bays" data-bays="n5"></div>
+  </div>
+  <div class="txt">
+    <div class="seguranca"><strong>Antes de formatar</strong>Pergunte sobre os arquivos do cliente. Formatar sem backup apaga fotos e documentos que ninguém vai recuperar depois.</div>
+    <h2>Para ver em vídeo</h2>
+    <div class="videos" data-videos="n5"></div>
+    <div class="rodape-aula"><a href="#note-4">Anterior</a><a class="bt" href="#infra-1">Próximo módulo: rede e infraestrutura</a></div>
+  </div>
+</article>

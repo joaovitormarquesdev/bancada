@@ -72,7 +72,8 @@ console.log('OK rede');
 {
   const { DESAFIOS } = await import('../src/desafiosTrilhas.js');
   const { readFileSync, readdirSync } = await import('node:fs');
-  const html = [readFileSync('index.html', 'utf8'), ...readdirSync('src/paginas').map(f => readFileSync('src/paginas/' + f, 'utf8'))].join('');
+  const lerRec = dir => readdirSync(dir, { withFileTypes: true }).map(e => e.isDirectory() ? lerRec(`${dir}/${e.name}`) : e.name.endsWith('.html') ? readFileSync(`${dir}/${e.name}`, 'utf8') : '').join('');
+  const html = readFileSync('index.html', 'utf8') + lerRec('src/home') + lerRec('src/trilhas') + lerRec('src/paginas');
   const SIM_FINAIS = {
     sys: 'data-sim-bios',
     rotina: 'data-sim-pratica',

@@ -1,0 +1,391 @@
+<!-- ============ AULAS: GIT ============ -->
+
+<article data-rota="git-basico" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Git e GitHub básico para iniciantes</h1>
+    <p class="lead">Você não precisa ser programador sênior para usar Git. Hoje quase todo script de automação, documentação de TI e ferramenta open source vive no GitHub. Entender seis comandos básicos já te dá superpoderes para baixar projetos, versionar seus arquivos e nunca mais criar pasta chamada <code>script_final_v3_agora_vai.ps1</code>.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que é Git (e diferença para GitHub)"><div class="txt">
+      <h2>A máquina do tempo dos seus arquivos</h2>
+      <p>Sabe quando você está editando um script ou um documento importante e vai salvando várias cópias tipo <code>backup_v1</code>, <code>backup_v2_corrigido</code>, <code>backup_final_mesmo</code> com medo de estragar tudo? O <strong>Git</strong> nasceu exatamente para acabar com essa bagunça.</p>
+      <p>Pense no Git como um sistema de <strong>save game (ponto de salvamento)</strong> instalado no seu computador. A cada alteração importante que você faz em uma pasta de projeto, você grava um "save" com uma mensagem curta explicando o que mudou. Se amanhã você quebrar alguma coisa sem querer, o Git funciona como uma <strong>máquina do tempo</strong>: você olha exatamente qual linha mudou e volta para o ponto anterior em segundos.</p>
+
+      <h2>Git e GitHub são a mesma coisa?</h2>
+      <p>Essa é a confusão número um de quem está começando, mas a diferença é bem simples: o <strong>Git</strong> é o programa que roda no seu computador controlando o histórico; o <strong>GitHub</strong> é o site na nuvem onde você guarda esses saves para ter backup online e compartilhar com outras pessoas (assim como o save do seu jogo fica no console, e a nuvem sincroniza para você jogar em outro lugar).</p>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Ferramenta</th>
+            <th>Onde fica</th>
+            <th>Para que serve na prática</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Git</strong></td><td>Instalado no seu computador (Windows, Linux ou Mac)</td><td>Controla as versões dos arquivos localmente, cria commits e registra o histórico de mudanças.</td></tr>
+          <tr><td><strong>GitHub</strong> (ou GitLab / Bitbucket)</td><td>Site na internet (nuvem)</td><td>Hospeda seus repositórios online, facilita trabalho em equipe, revisões e compartilhamento de scripts.</td></tr>
+        </tbody>
+      </table>
+
+      <p>Para começar no Windows, basta instalar o <strong>Git for Windows</strong> (que também traz o terminal <em>Git Bash</em>) ou usar o comando <code>winget install Git.Git</code>. No Linux (Ubuntu/Debian), um simples <code>sudo apt install git</code> já resolve. Na primeira vez que for gravar alterações, diga quem você é para o Git assinar seus saves:</p>
+
+      <figure data-il="gitFluxoBasico"></figure>
+<pre>git config --global user.name "Seu Nome"
+git config --global user.email "seuemail@exemplo.com"</pre>
+    </div></section>
+
+    <section data-aba="Os 6 comandos do dia a dia"><div class="txt">
+      <h2>Os 6 comandos que resolvem 95% da rotina</h2>
+      <figure data-il="gitFluxo"></figure>
+      <p>O Git tem dezenas de comandos avançados, mas no dia a dia de suporte, redes, scripts e primeiros projetos você vai usar quase sempre estes seis:</p>
+
+      <dl class="variacoes">
+        <dt><code>git clone &lt;url&gt;</code></dt>
+        <dd>Baixa um repositório inteiro da internet (GitHub) para uma pasta nova no seu computador, já trazendo todo o histórico e o endereço da nuvem configurado.</dd>
+
+        <dt><code>git status</code></dt>
+        <dd>Seu melhor amigo. Mostra na hora o que está acontecendo na pasta: quais arquivos foram alterados, quais são novos e o que já está pronto para ser salvo. Na dúvida, rode <code>git status</code>.</dd>
+
+        <dt><code>git add .</code></dt>
+        <dd>Prepara os arquivos alterados para o próximo save (coloca tudo na "caixa" antes de fechar, a chamada <em>staging area</em>). Se quiser preparar só um arquivo específico, use <code>git add script.ps1</code>.</dd>
+
+        <dt><code>git commit -m "mensagem clara"</code></dt>
+        <dd>Fecha a caixa e grava o ponto de salvamento no histórico do seu PC. Escreva mensagens úteis de verdade, como <code>"Adiciona checagem de DNS no script"</code>, em vez de <code>"ajustes"</code>.</dd>
+
+        <dt><code>git push</code></dt>
+        <dd>Envia os commits que você gravou no seu computador para o repositório remoto no GitHub (sobe o seu save local para a nuvem).</dd>
+
+        <dt><code>git pull</code></dt>
+        <dd>Puxa do GitHub para o seu computador as novidades que outra pessoa (ou você mesmo em outro PC) enviou lá para cima.</dd>
+      </dl>
+
+      <h2>O fluxo completo em um exemplo real</h2>
+      <p>Imagine que você baixou uma pasta de scripts de TI da equipe, corrigiu um comando de limpeza de spooler no arquivo <code>limpa-spooler.bat</code> e quer mandar essa melhoria para o GitHub:</p>
+<pre># 1. Conferir o que foi modificado na pasta
+git status
+
+# 2. Colocar as alterações na área de preparação
+git add .
+
+# 3. Gravar o save com uma explicação curta
+git commit -m "Corrige caminho da pasta PRINTERS no script de spooler"
+
+# 4. Enviar o save para a nuvem (GitHub)
+git push</pre>
+      <div class="destaque"><strong>O combo que resolve 90% do seu dia no Git</strong><code>git status</code> para ver o que mudou, <code>git add .</code> para preparar, <code>git commit -m "resumo"</code> para salvar e <code>git push</code> para enviar.</div>
+    </div></section>
+
+    <section data-aba="Baixar scripts, .gitignore e cuidados"><div class="txt">
+      <h2>Como baixar scripts e ferramentas do GitHub</h2>
+      <p>No dia a dia de TI, você vai encontrar muitos scripts úteis no GitHub (automação de Windows, monitoramento Zabbix, checagem de rede, listas de comandos). Em vez de clicar em "Download ZIP" e ficar sem atualização, abra o terminal na pasta onde guarda suas ferramentas e rode:</p>
+<pre>git clone https://github.com/usuario/nome-do-repositorio.git</pre>
+      <p>A grande vantagem do <code>git clone</code> é que, meses depois, quando o autor corrigir um bug no script, você só entra na pasta e roda <code>git pull</code> para atualizar tudo em dois segundos.</p>
+
+      <h2>O arquivo .gitignore: o que NUNCA deve subir</h2>
+      <p>Dentro da maioria dos projetos existe um arquivo oculto chamado <code>.gitignore</code>. Ele é uma lista de arquivos e pastas que o Git deve ignorar completamente na hora do <code>git add .</code>. Ele existe por dois motivos essenciais:</p>
+      <ul>
+        <li><strong>Segurança:</strong> impedir que você envie senhas, tokens de API, chaves privadas SSH ou arquivos <code>.env</code> de configuração para um repositório público.</li>
+        <li><strong>Limpeza e peso:</strong> evitar subir pastas gigantes que qualquer computador baixa sozinho depois (como <code>node_modules/</code>), arquivos temporários, logs ou caches do sistema.</li>
+      </ul>
+<pre># Exemplo de conteúdo de um arquivo .gitignore
+.env
+*.log
+node_modules/
+senhas-locais.txt</pre>
+
+      <div class="seguranca"><strong>Nunca suba senhas ou chaves no GitHub</strong>Se você der <code>git push</code> em um arquivo com senha de banco, token ou chave privada num repositório público, robôs na internet encontram em questão de segundos. Apagar o arquivo num commit seguinte não resolve sozinho porque ele continua visível no histórico! Se isso acontecer por acidente, considere aquela senha vazada e <strong>troque ou revogue a credencial imediatamente</strong>.</div>
+
+      <h2>Sem pânico com o erro "rejected / fetch first"</h2>
+      <p>Um susto bem comum de iniciante é rodar <code>git push</code> e o terminal responder em vermelho algo como <code>! [rejected] ... Updates were rejected because the remote contains work that you do not have locally</code>.</p>
+      <p>Calma, você não quebrou nada! Isso significa apenas que existe alguma alteração nova lá no GitHub (feita por um colega ou editada direto pelo navegador) que ainda não está no seu PC. O Git bloqueia o envio só para você não atropelar o trabalho que está na nuvem. Para resolver:</p>
+      <ol class="rotina">
+        <li>Rode <code>git pull</code> para trazer as novidades da nuvem para a sua máquina.</li>
+        <li>Se o Git juntar tudo automaticamente, ótimo. Se ele avisar que duas pessoas mexeram na mesma linha (conflito), abra o arquivo, escolha qual versão fica e faça um novo <code>git add .</code> e <code>git commit</code>.</li>
+        <li>Agora sim rode <code>git push</code> de novo e pronto.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Eu trabalho com suporte e infraestrutura, não sou dev. Vale a pena aprender Git mesmo assim?</summary>
+        <p>Vale muito. Em TI moderna, quase tudo vira texto: scripts de PowerShell e Bash, arquivos de configuração de servidores Linux, inventários, documentação interna e automações. Saber clonar um repositório, ler um README e versionar seus próprios scripts te coloca vários degraus à frente no mercado.</p>
+      </details>
+      <details>
+        <summary>Qual é a diferença entre git clone e git pull?</summary>
+        <p>Você usa <code>git clone</code> <strong>uma única vez</strong>, quando o projeto ainda não existe no seu computador e você quer baixar a pasta inteira do zero. Depois que a pasta já está no seu PC, você usa <code>git pull</code> sempre que quiser puxar apenas as atualizações novas que apareceram lá no GitHub.</p>
+      </details>
+      <details>
+        <summary>O que acontece se eu fizer git commit mas esquecer de rodar git push?</summary>
+        <p>Seu save ficou salvo com segurança no histórico do <strong>seu computador</strong>, mas ainda não foi enviado para o GitHub. Se você abrir o site do GitHub ou tentar acessar de outro PC, aquela alteração ainda não vai aparecer lá até você rodar <code>git push</code>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="git-basico"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="git-rotina" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Histórico, .gitignore e Projetos Reais no GitHub</h1>
+    <p class="lead">Depois de dominar o básico de commits e branches, o próximo salto é usar o Git para investigar o que mudou, desfazer erros sem medo de perder a pasta inteira e organizar seus repositórios no GitHub com cara de projeto profissional.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Olhando o histórico (git log e git diff)"><div class="txt">
+      <h2>Conferindo o que mudou antes do commit com git diff</h2>
+      <p>Sabe quando você mexeu em três arquivos diferentes, recebeu uma ligação no meio e depois não lembra mais exatamente qual linha alterou? Antes de rodar <code>git add .</code>, use o <strong><code>git diff</code></strong>.</p>
+      <p>Ele mostra linha por linha tudo o que você modificou e ainda não gravou no commit: linhas em vermelho com sinal de menos (<code>-</code>) foram removidas, e linhas em verde com sinal de mais (<code>+</code>) foram adicionadas.</p>
+<pre># Ver todas as mudancas feitas na pasta antes do commit
+git diff
+
+# Ver mudancas apenas de um arquivo especifico
+git diff script-backup.ps1</pre>
+
+      <h2>Lendo a linha do tempo com git log --oneline</h2>
+      <p>O comando <code>git log</code> puro mostra uma lista bem longa com autor, data e texto completo. No dia a dia, o formato que todo mundo usa para bater o olho na história do projeto é o <strong><code>git log --oneline</code></strong>, que coloca um commit por linha com o código curto (hash) e a mensagem:</p>
+<pre>git log --oneline -n 5
+
+# Exemplo de saida no terminal:
+a4f91c2 Adiciona verificacao de espaco em disco
+8b20e14 Corrige caminho da pasta de logs no Windows
+3d71a09 Cria script inicial de limpeza de spooler</pre>
+
+      <figure data-il="gitRotinaFluxo"></figure>
+
+      <div class="destaque"><strong>Por que boas mensagens de commit importam tanto</strong>Quando você roda <code>git log --oneline</code> dois meses depois procurando quando um bug começou, ler "Corrige timeout de DNS" te ajuda na hora; ler cinco commits seguidos escritos "ajustes" não ajuda ninguém.</div>
+    </div></section>
+
+    <section data-aba="Desfazendo erros com calma (git restore)"><div class="txt">
+      <h2>Errou na edição? Não apague a pasta do projeto</h2>
+      <p>Um hábito clássico de quem está começando é estragar um arquivo editando, bater o desespero e apagar a pasta inteira para fazer <code>git clone</code> de novo. Você não precisa disso!</p>
+      <p>Se você editou um arquivo, salvou, testou e viu que quebrou tudo (e ainda não deu commit), o comando <strong><code>git restore</code></strong> devolve aquele arquivo exatamente para a última versão salva no Git em menos de um segundo:</p>
+<pre># Desfaz as alteracoes locais de um arquivo antes do commit
+git restore script-backup.ps1
+
+# Se ja deu git add por engano e quer apenas tirar da area de preparacao
+git restore --staged script-backup.ps1</pre>
+      <p>Repare na diferença importante: <code>git restore --staged arquivo</code> apenas tira o arquivo da fila do próximo commit sem apagar o que você escreveu; já <code>git restore arquivo</code> descarta as edições feitas naquele arquivo desde o último commit.</p>
+
+      <div class="seguranca"><strong>Cuidado ao usar git restore sem --staged</strong>Como as mudanças ainda não tinham virado commit, o <code>git restore arquivo.txt</code> descarta permanentemente o que você alterou naquele arquivo desde o último save. Confira antes com <code>git diff</code> se não há nada que queira aproveitar.</div>
+    </div></section>
+
+    <section data-aba=".gitignore, README e colaboração open-source"><div class="txt">
+      <h2>.gitignore: o escudo contra vazamento de senhas</h2>
+      <p>Em projetos reais, quase sempre existem arquivos locais com senhas de banco, chaves de API ou configurações da sua máquina (como <code>.env</code>, <code>config.local.json</code> ou pastas pesadas como <code>node_modules/</code> e <code>dist/</code>). Listar esses padrões no arquivo <strong><code>.gitignore</code></strong> impede que o <code>git add .</code> capture esses arquivos por acidente.</p>
+<pre># Exemplo pratico de .gitignore
+.env
+.env.local
+*.log
+node_modules/
+.DS_Store</pre>
+
+      <h2>O cartão de visitas do projeto: README.md</h2>
+      <p>Quando alguém abre seu repositório no GitHub, a primeira coisa que aparece na tela é o arquivo <strong><code>README.md</code></strong>. Um README simples e bem feito vale ouro, tanto para colegas de equipe quanto para recrutadores. Ele só precisa responder quatro perguntas diretas:</p>
+      <ol class="rotina">
+        <li><strong>O que é este projeto?</strong> Uma ou duas frases claras explicando qual problema ele resolve.</li>
+        <li><strong>Como instalar ou rodar?</strong> Os comandos exatos para outra pessoa testar na máquina dela.</li>
+        <li><strong>O que precisa configurar?</strong> Se exige alguma variável de ambiente ou ferramenta (como Node, Python ou PowerShell).</li>
+        <li><strong>Como contribuir ou reportar erros?</strong> Um convite rápido para abrir Issue ou Pull Request.</li>
+      </ol>
+
+      <h2>Como contribuir em projetos abertos (como o Bancada)</h2>
+      <p>Encontrou um erro de digitação, uma ideia de melhoria ou um bug em um projeto aberto no GitHub? Você não precisa ser dono do repositório para ajudar. O fluxo da comunidade open source segue quatro passos simples:</p>
+      <ul>
+        <li><strong>Issue:</strong> abra uma "Issue" no repositório descrevendo o bug ou sugerindo a melhoria.</li>
+        <li><strong>Fork:</strong> clique em <em>Fork</em> no GitHub para criar uma cópia daquele projeto na sua própria conta.</li>
+        <li><strong>Branch e commits:</strong> faça <code>git clone</code> do seu fork, crie uma branch nova, faça o ajuste e dê <code>git push</code>.</li>
+        <li><strong>Pull Request:</strong> abra um PR do seu fork para o repositório original explicando de forma objetiva o que você melhorou.</li>
+      </ul>
+
+      <div class="destaque"><strong>Seu GitHub é seu portfólio vivo</strong>Mesmo quem está começando na TI pode subir scripts de suporte, anotações de laboratório em Markdown ou pequenas contribuições em projetos abertos. Mostrar código e documentação organizados vale muito em entrevistas.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Coloquei um arquivo no .gitignore, mas o Git continua rastreando ele. Por quê?</summary>
+        <p>O <code>.gitignore</code> só ignora arquivos que ainda não foram commitados antes. Se o arquivo já tinha entrado no histórico do Git, você precisa remover o rastreamento dele (sem apagar do seu PC) usando <code>git rm --cached nome-do-arquivo</code> e fazer um novo commit.</p>
+      </details>
+      <details>
+        <summary>Se eu já dei commit com um erro de digitação na mensagem, consigo arrumar?</summary>
+        <p>Sim! Se você ainda não enviou esse commit com <code>git push</code>, basta rodar <code>git commit --amend -m "Nova mensagem corrigida"</code> que o Git substitui a mensagem do último commit local de forma limpa.</p>
+      </details>
+      <details>
+        <summary>Preciso saber programar muito bem para abrir uma Issue ou contribuir no GitHub?</summary>
+        <p>De jeito nenhum! Reportar um bug bem explicado, corrigir um texto de documentação, melhorar um README ou traduzir uma explicação já são contribuições super valiosas em qualquer projeto open source.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="git-rotina"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="git-branches" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Branches, Merge e Pull Request sem medo</h1>
+    <p class="lead">Trabalhar direto na branch principal funciona quando você está sozinho fazendo testes simples, mas basta uma mudança maior ou um colega no mesmo projeto para dar dor de cabeça. Aprender branches, merge e Pull Request deixa você experimentar à vontade sem risco de quebrar o que já funciona.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que é uma branch (rascunho seguro)"><div class="txt">
+      <h2>A fotocópia da planta oficial</h2>
+      <p>Imagine que você tem a planta oficial de uma casa já aprovada na mesa. Essa planta oficial é a branch <strong><code>main</code></strong>: ela representa a versão estável e funcionando do projeto.</p>
+      <p>Agora você quer testar como ficaria abrir uma janela nova na cozinha. Você rabisca de caneta direto na planta oficial? Não! Você tira uma <strong>fotocópia</strong>, testa o desenho ali, mostra para a equipe e, só quando todo mundo aprovar que ficou bom, passa a limpo na planta oficial.</p>
+      <p>No Git, essa fotocópia se chama <strong>branch</strong> (ramo). Você cria uma branch nova para cada tarefa, correção ou ideia. Se o experimento der errado, basta apagar a branch e a <code>main</code> continua intacta, como se nada tivesse acontecido.</p>
+
+      <figure data-il="gitBranches"></figure>
+
+      <div class="destaque"><strong>Regra prática de ouro</strong>Deixe a <code>main</code> sempre funcionando. Qualquer alteração nova nasce numa branch separada com um nome claro, como <code>corrige-script-backup</code> ou <code>adiciona-aula-vpn</code>.</div>
+    </div></section>
+
+    <section data-aba="Comandos de branch e merge no dia a dia"><div class="txt">
+      <h2>Os quatro comandos que você vai usar o tempo todo</h2>
+      <p>Não precisa decorar dezenas de opções. Com estes comandos você cria, alterna e junta branches tranquilamente:</p>
+      <dl class="variacoes">
+        <dt><code>git branch</code></dt>
+        <dd>Lista todas as branches do seu computador e marca com um asterisco (<code>*</code>) em qual você está trabalhando agora.</dd>
+
+        <dt><code>git switch -c nova-funcao</code> (ou o clássico <code>git checkout -b nova-funcao</code>)</dt>
+        <dd>Cria uma branch nova chamada <code>nova-funcao</code> a partir de onde você está e já entra nela na mesma hora.</dd>
+
+        <dt><code>git switch main</code> (ou <code>git checkout main</code>)</dt>
+        <dd>Volta para a branch principal <code>main</code> sem apagar o trabalho que você fez na outra branch.</dd>
+
+        <dt><code>git merge nova-funcao</code></dt>
+        <dd>Estando dentro da <code>main</code>, traz os commits da branch <code>nova-funcao</code> e junta tudo na versão oficial.</dd>
+      </dl>
+
+      <h2>Exemplo real do começo ao fim</h2>
+      <p>Veja como fica uma rotina completa criando uma branch para melhorar um script de diagnóstico, salvando o commit e juntando de volta na <code>main</code>:</p>
+<pre># 1. Conferir em qual branch estou agora
+git branch
+
+# 2. Criar uma branch nova e entrar nela
+git switch -c melhora-diagnostico
+
+# 3. Depois de editar os arquivos, salvar o commit normalmente
+git add .
+git commit -m "Adiciona teste de DNS no script de diagnostico"
+
+# 4. Voltar para a main e trazer a melhoria
+git switch main
+git merge melhora-diagnostico
+
+# 5. Enviar a main atualizada para o GitHub
+git push</pre>
+      <p>Se quiser, depois do merge você pode apagar a branch antiga que já cumpriu o papel dela rodando <code>git branch -d melhora-diagnostico</code>.</p>
+    </div></section>
+
+    <section data-aba="Pull Request e conflitos sem pânico"><div class="txt">
+      <h2>O que é um Pull Request (PR) no GitHub</h2>
+      <p>Quando você trabalha em equipe (ou contribui para um projeto open source), em vez de fazer o merge direto na <code>main</code> do seu PC, você sobe a sua branch para o GitHub com <code>git push -u origin nome-da-branch</code> e abre um <strong>Pull Request (PR)</strong>.</p>
+      <p>O Pull Request é basicamente um pedido educado: <em>"Pessoal, fiz essa melhoria na minha branch, podem dar uma olhada antes de juntar na main?"</em>. Ali os colegas conseguem ver exatamente quais linhas mudaram, deixar comentários, sugerir ajustes e clicar no botão verde de Merge quando estiver tudo redondo.</p>
+
+      <h2>O temido conflito de merge (e por que não precisa assustar)</h2>
+      <p>Um <strong>conflito</strong> só acontece quando duas pessoas alteram exatamente a mesma linha do mesmo arquivo em branches diferentes. O Git não quer chutar qual das duas versões está certa, então ele pausa o merge e coloca marcações bem visíveis dentro do arquivo para você decidir:</p>
+<pre>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+const portaPadrao = 8080;
+=======
+const portaPadrao = 3000;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; ajusta-porta</pre>
+      <p>Olhando com calma, é bem simples de ler:</p>
+      <ul>
+        <li>Entre <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> e <code>=======</code> está o que já existia na sua branch atual.</li>
+        <li>Entre <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; ajusta-porta</code> está o que veio da outra branch.</li>
+      </ul>
+      <figure data-il="gitConflito"></figure>
+      <p>Para resolver, basta apagar as três linhas de marcação do Git (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>), deixar o texto final do jeito certo (por exemplo, só <code>const portaPadrao = 3000;</code>), salvar o arquivo e finalizar com:</p>
+<pre>git add .
+git commit -m "Resolve conflito na porta padrao"</pre>
+
+      <div class="destaque"><strong>Dica prática no VS Code</strong>Se você abrir o arquivo com conflito no VS Code, ele destaca os dois blocos em cores diferentes e mostra botões clicáveis como "Accept Current Change" ou "Accept Incoming Change", deixando tudo ainda mais fácil.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Qual é a diferença entre git switch e git checkout?</summary>
+        <p>O <code>git checkout</code> é o comando mais antigo e fazia várias coisas diferentes (trocar de branch e também desfazer arquivos), o que confundia muita gente. Por isso o Git criou o <code>git switch</code> focado só em trocar e criar branches, e o <code>git restore</code> focado em desfazer arquivos. Os dois funcionam, mas <code>git switch</code> é mais claro para começar.</p>
+      </details>
+      <details>
+        <summary>Posso criar uma branch mesmo trabalhando sozinho num projeto pessoal?</summary>
+        <p>Com certeza! Criar uma branch para testar uma mudança grande no seu próprio script ou site evita dor de cabeça. Se no meio do caminho você desistir da ideia, basta voltar para a <code>main</code> e continuar de onde estava limpo.</p>
+      </details>
+      <details>
+        <summary>Se eu resolver um conflito errado, perdi tudo para sempre?</summary>
+        <p>Não! Antes de dar o commit do merge, você pode cancelar tudo e voltar exatamente para como estava antes rodando <code>git merge --abort</code>. E mesmo depois do commit, todo o histórico antigo continua salvo no Git.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="git-branches"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="git-conflitos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Conflitos de merge, stash e reset vs revert</h1>
+    <p class="lead">Trabalhar em equipe com Git significa lidar com duas pessoas editando o mesmo arquivo, precisar trocar de branch no meio de uma tarefa inacabada e desfazer commits sem destruir o histórico dos colegas.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Resolvendo conflitos sem pânico"><div class="txt">
+      <h2>O que o Git está tentando te dizer com &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</h2>
+      <p>Um <strong>conflito de merge</strong> não significa que você estragou o repositório. Ele só acontece quando duas branches mudaram a <strong>mesma linha do mesmo arquivo</strong> e o Git pede para um humano decidir qual versão fica.</p>
+
+      <figure data-il="gitConflitoMerge"></figure>
+
+      <pre><code># 1. Veja quais arquivos estão em conflito
+git status
+
+# 2. Abra o arquivo, deixe apenas o código final e apague os marcadores &lt;&lt;&lt; === &gt;&gt;&gt;
+# 3. Avise o Git que o conflito foi resolvido e feche o merge
+git add frete.js
+git commit -m "Resolve conflito de taxa de entrega"
+
+# Se mudou de ideia no meio do caminho e quer voltar tudo como estava antes:
+git merge --abort</code></pre>
+    </div></section>
+
+    <section data-aba="git stash e reset vs revert"><div class="txt">
+      <h2>A gaveta temporária (stash) e o jeito seguro de desfazer commits</h2>
+      <dl class="variacoes">
+        <dt><code>git stash</code> e <code>git stash pop</code></dt>
+        <dd>Você está no meio de uma tela nova (sem terminar para dar commit), mas surgiu um bug urgente na branch <code>main</code>. Rode <code>git stash</code> para guardar suas alterações na gaveta, troque de branch, resolva o bug e depois volte e rode <code>git stash pop</code> para tirar tudo da gaveta de volta.</dd>
+        <dt><code>git revert &lt;hash&gt;</code> (Seguro para branches compartilhadas)</dt>
+        <dd>Cria um <strong>novo commit</strong> que desfaz exatamente as mudanças do commit anterior, sem apagar o histórico. É o padrão seguro depois que o código já subiu com <code>git push</code> para a equipe.</dd>
+        <dt><code>git reset --soft / --hard</code> (Apenas para commits locais)</dt>
+        <dd>Reescreve o histórico voltando o ponteiro da branch para trás. <code>--soft</code> mantém suas alterações prontas para commitar de novo; <code>--hard</code> descarta tudo sem volta. Nunca use <code>reset</code> + <code>push --force</code> na branch <code>main</code> da equipe.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Como evitar ter conflitos gigantes no fim da semana?</summary>
+        <p>Faça Pull Requests pequenos e atualize sua branch com a <code>main</code> com frequência (<code>git pull origin main</code>). Quanto menos dias sua branch ficar isolada, menores e mais fáceis serão eventuais conflitos.</p>
+      </details>
+      <details>
+        <summary>Quando devo usar git revert em vez de git reset?</summary>
+        <p>Regra prática: se o commit ainda existe só no seu computador (nunca deu <code>push</code>), pode usar <code>git reset</code>. Se já deu <code>push</code> para o GitHub ou para uma branch compartilhada, use sempre <code>git revert</code>.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>O editor (VS Code) destaca os conflitos com botões "Accept Current", "Accept Incoming" e "Accept Both", mas sempre leia as duas versões antes de clicar e rode os testes depois de fechar o merge.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="git-conflitos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>

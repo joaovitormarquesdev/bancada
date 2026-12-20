@@ -14,6 +14,12 @@
     <a class="cola-pill" href="#cola-portas"><span>4</span> Portas TCP/UDP</a>
     <a class="cola-pill" href="#cola-cmd"><span>5</span> cmd × bash</a>
     <a class="cola-pill" href="#cola-ip"><span>6</span> IPs e máscaras</a>
+    <a class="cola-pill" href="#cola-linux"><span>7</span> Linux (/) e chmod</a>
+    <a class="cola-pill" href="#cola-ps"><span>8</span> PowerShell</a>
+    <a class="cola-pill" href="#cola-sql"><span>9</span> SQL essencial</a>
+    <a class="cola-pill" href="#cola-http"><span>10</span> Códigos HTTP</a>
+    <a class="cola-pill" href="#cola-git"><span>11</span> Git no dia a dia</a>
+    <a class="cola-pill" href="#cola-docker"><span>12</span> Docker e Compose</a>
   </nav>
 
   <div class="cola-grade">
@@ -359,6 +365,194 @@
 
       <footer class="cola-rod">
         <a href="#infra-enderecos">Ver aula de endereço IP e máscara →</a>
+      </footer>
+    </article>
+
+    <!-- 7. Pastas e permissões no Linux (/) -->
+    <article id="cola-linux" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">7</span>
+        <div>
+          <h2>Pastas do Linux (<code>/</code>) e <code>chmod</code></h2>
+          <p class="cola-sub">Onde moram os arquivos sem <code>C:\</code> e os 3 códigos de permissão que resolvem tudo.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr><th>Caminho / Código</th><th>Para que serve</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/home/usuario</code> (<code>~</code>)</td><td>Seus arquivos pessoais (equivalente a <code>C:\Users</code>)</td></tr>
+            <tr><td><code>/etc</code></td><td>Configurações do sistema e serviços em texto puro</td></tr>
+            <tr><td><code>/var/log</code></td><td>Logs para investigar erros do sistema e servidores</td></tr>
+            <tr><td><code>/mnt</code> e <code>/media</code></td><td>Onde pendrives e discos extras aparecem montados</td></tr>
+            <tr><td><code>chmod 755</code></td><td>Dono faz tudo; resto lê/executa (scripts e pastas)</td></tr>
+            <tr><td><code>chmod 644</code></td><td>Dono edita; resto só lê (arquivos de texto e configs)</td></tr>
+            <tr><td><code>chmod 600</code></td><td>Só o dono lê e edita (chaves SSH e <code>.env</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#linux-pastas">Ver aula da árvore de pastas do Linux →</a>
+      </footer>
+    </article>
+
+    <!-- 8. PowerShell no dia a dia -->
+    <article id="cola-ps" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">8</span>
+        <div>
+          <h2>PowerShell essencial</h2>
+          <p class="cola-sub">Padrão Verbo-Substantivo para diagnosticar Windows e redes.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr><th>Cmdlet</th><th>O que faz</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Get-NetIPAddress</code></td><td>Lista IPs de todas as interfaces de rede</td></tr>
+            <tr><td><code>Test-NetConnection host -Port 443</code></td><td>Testa se uma porta TCP está aberta no destino</td></tr>
+            <tr><td><code>Get-Service Spooler</code></td><td>Mostra status de um serviço do Windows</td></tr>
+            <tr><td><code>Restart-Service Spooler</code></td><td>Reinicia um serviço travado (ex.: fila de impressão)</td></tr>
+            <tr><td><code>Get-Process | Sort CPU -Desc</code></td><td>Mostra processos ordenados pelo uso de CPU</td></tr>
+            <tr><td><code>Get-ChildItem</code></td><td>Lista arquivos e pastas (apelido: <code>ls</code> ou <code>dir</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#cmd-powershell">Ver aula de PowerShell essencial →</a>
+      </footer>
+    </article>
+
+    <!-- 9. SQL essencial -->
+    <article id="cola-sql" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">9</span>
+        <div>
+          <h2>SQL essencial na ponta da língua</h2>
+          <p class="cola-sub">Os blocos que cobrem 90% das consultas e relatórios reais.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr><th>Cláusula</th><th>Exemplo prático</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Filtrar e limitar</strong></td><td><code>SELECT nome FROM clientes WHERE ativo = 1 LIMIT 20;</code></td></tr>
+            <tr><td><strong>Campo vazio</strong></td><td><code>WHERE telefone IS NULL</code> (nunca <code>= NULL</code>)</td></tr>
+            <tr><td><strong>Agrupar e filtrar</strong></td><td><code>GROUP BY status HAVING COUNT(*) &gt;= 5</code></td></tr>
+            <tr><td><strong>Cruzar tabelas</strong></td><td><code>FROM pedidos p INNER JOIN clientes c ON c.id = p.cliente_id</code></td></tr>
+            <tr><td><strong>Manter sem par</strong></td><td><code>LEFT JOIN</code> traz clientes mesmo com 0 pedidos</td></tr>
+            <tr><td><strong>Alterar com segurança</strong></td><td><code>BEGIN; ...</code> confira com <code>SELECT</code>, depois <code>COMMIT;</code> ou <code>ROLLBACK;</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#db-junta">Praticar no SQL Sandbox (DB Browser) →</a>
+      </footer>
+    </article>
+
+    <!-- 10. Códigos HTTP -->
+    <article id="cola-http" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">10</span>
+        <div>
+          <h2>Códigos HTTP mais comuns</h2>
+          <p class="cola-sub">4xx costuma ser cliente/permissão; 5xx é servidor ou infraestrutura.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr><th>Código</th><th>Significado prático</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>200</code> / <code>201</code></td><td>OK / Novo recurso criado com sucesso</td></tr>
+            <tr><td><code>400</code></td><td>Pedido malformado ou campo obrigatório faltando</td></tr>
+            <tr><td><code>401</code></td><td>Sem login ou token expirado (quem é você?)</td></tr>
+            <tr><td><code>403</code></td><td>Logado, mas sem permissão para aquela área</td></tr>
+            <tr><td><code>404</code></td><td>Página ou rota não existe nesse servidor</td></tr>
+            <tr><td><code>500</code></td><td>Erro interno no código do servidor / backend</td></tr>
+            <tr><td><code>502</code></td><td>Proxy/Nginx vivo, mas o serviço atrás dele caiu</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#web-http-apis">Ver aula de métodos e códigos HTTP →</a>
+      </footer>
+    </article>
+
+    <!-- 11. Git no dia a dia -->
+    <article id="cola-git" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">11</span>
+        <div>
+          <h2>Git no dia a dia</h2>
+          <p class="cola-sub">Os comandos de rotina para versionar sem medo de perder trabalho.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr><th>Comando</th><th>O que faz</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>git status</code></td><td>Mostra o que mudou e o que está pronto para commit</td></tr>
+            <tr><td><code>git add .</code></td><td>Coloca arquivos alterados na área de preparo (stage)</td></tr>
+            <tr><td><code>git commit -m "msg"</code></td><td>Salva o ponto no histórico local com descrição</td></tr>
+            <tr><td><code>git switch -c feat</code></td><td>Cria e já entra numa branch nova de rascunho</td></tr>
+            <tr><td><code>git pull</code> / <code>git push</code></td><td>Baixa atualizações / envia commits para o GitHub</td></tr>
+            <tr><td><code>git stash</code> / <code>stash pop</code></td><td>Guarda rascunho temporário / traz de volta depois</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#git-junta">Praticar no Git Sandbox →</a>
+      </footer>
+    </article>
+
+    <!-- 12. Docker e Compose -->
+    <article id="cola-docker" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">12</span>
+        <div>
+          <h2>Docker e Docker Compose</h2>
+          <p class="cola-sub">Subir serviços, ler logs e entrar em contêineres sem travar.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr><th>Comando</th><th>O que faz</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>docker ps -a</code></td><td>Lista todos os contêineres (rodando e parados)</td></tr>
+            <tr><td><code>docker logs -f app</code></td><td>Acompanha os logs do contêiner em tempo real</td></tr>
+            <tr><td><code>docker exec -it app sh</code></td><td>Abre um terminal dentro do contêiner em execução</td></tr>
+            <tr><td><code>docker compose up -d</code></td><td>Sobe todos os serviços do projeto em segundo plano</td></tr>
+            <tr><td><code>docker compose down</code></td><td>Para e remove os contêineres da stack</td></tr>
+            <tr><td><code>docker inspect app</code></td><td>Mostra IP interno, volumes e variáveis de ambiente</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#cloud-junta">Praticar no Docker Sandbox →</a>
       </footer>
     </article>
   </div>

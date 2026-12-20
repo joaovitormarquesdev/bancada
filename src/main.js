@@ -9,17 +9,7 @@ import { DETALHE } from './pecasDetalhe.js';
 import { montarAbas, montarNobreak, montarVlan, montarPlanejar, montarCalcSubrede } from './redeUI.js';
 import { montarGlossario, montarApoie, carregarIssues } from './apoio.js';
 import { montarGlossarioInline, anotarElemento } from './glossarioInline.js';
-import { montarTerminais } from './terminal.js';
-import { montarHelpDecoder } from './helpDecoder.js';
-import { montarLinuxQuiz } from './linuxQuiz.js';
 import { montarCrimparSim } from './crimparSim.js';
-import { montarControladora } from './controladoraUI.js';
-import { montarNatSim } from './natSim.js';
-import { montarDesafios } from './desafio.js';
-import './desafio.css';
-import { montarBiosSim, montarChecklistPos } from './biosSim.js';
-import { montarAdSim } from './adSim.js';
-import { montarPratica } from './praticaUI.js';
 import { CASOS } from './praticaData.js';
 import { TERMOS } from './glossario.js';
 import { montarBusca } from './busca.js';
@@ -1243,22 +1233,12 @@ montarNobreak();
 montarVlan();
 montarPlanejar();
 montarCalcSubrede();
-montarControladora();
-montarNatSim();
-montarDesafios();
-montarBiosSim();
-montarChecklistPos();
-montarAdSim();
-montarPratica();
 montarGlossario();
 montarApoie();
 montarIlustracoes();
 montarExpandir3D();
 montarMiniQuizzes();
 montarCmd();
-montarTerminais();
-montarHelpDecoder();
-montarLinuxQuiz();
 montarCrimparSim();
 // desafio "Monte você mesmo" em 3D: a mesma bancada da aula animada, com os fios na ordem que o aluno montou
 {
@@ -1429,14 +1409,9 @@ montarBusca([
 ]);
 
 // ---------- rotas ----------
-let carregarBancadaDesafio;
-let carregarGitSim;
-let carregarSqlSim;
-let carregarDockerSim;
-let carregarUmlSim;
-let carregarHttpSim;
-let carregarSegSim;
-let carregarPooSim;
+// Carregamento sob demanda de todos os simuladores pesados (code-splitting)
+const loaders = {};
+const lazy = (chave, fn) => (loaders[chave] ||= fn());
 const ALIAS_ROTA = {
   manutencoes: 'trilha-manutencao',
   'trilha-bancada': 'trilha-sistema',
@@ -1464,30 +1439,29 @@ function rota() {
   if (ROTAS_MOD[h]) salvarUltimaAula(h);
   paginaVista(ehPeca ? 'peca' : h);
   if (h === 'apoie') carregarIssues();
-  if ($('[data-bancada-desafio]', alvo)) {
-    (carregarBancadaDesafio ||= import('./bancadaDesafio.js')).then(m => m.montarBancadasDesafio(alvo));
+  if ($('[data-bancada-desafio]', alvo)) lazy('bancada', () => import('./bancadaDesafio.js')).then(m => m.montarBancadasDesafio(alvo));
+  if ($('[data-git-sim]', alvo)) lazy('git', () => import('./gitSim.js')).then(m => m.montarGitSim(alvo));
+  if ($('[data-sql-sim]', alvo)) lazy('sql', () => import('./sqlSim.js')).then(m => m.montarSqlSim(alvo));
+  if ($('[data-docker-sim]', alvo)) lazy('docker', () => import('./dockerSim.js')).then(m => m.montarDockerSim(alvo));
+  if ($('[data-uml-sim]', alvo)) lazy('uml', () => import('./umlSim.js')).then(m => m.montarUmlSim(alvo));
+  if ($('[data-http-sim]', alvo)) lazy('http', () => import('./httpSim.js')).then(m => m.montarHttpSim(alvo));
+  if ($('[data-seg-sim]', alvo)) lazy('seg', () => import('./segSim.js')).then(m => m.montarSegSim(alvo));
+  if ($('[data-poo-sim]', alvo)) lazy('poo', () => import('./pooSim.js')).then(m => m.montarPooSim(alvo));
+  if ($('[data-terminal]', alvo)) lazy('terminal', () => import('./terminal.js')).then(m => m.montarTerminais(alvo));
+  if ($('#sim-ad, [data-sim-ad]', alvo)) lazy('ad', () => import('./adSim.js')).then(m => m.montarAdSim(alvo));
+  if ($('#pratica-app, [data-sim-pratica]', alvo)) lazy('pratica', () => import('./praticaUI.js')).then(m => m.montarPratica(alvo));
+  if ($('#sim-bios, [data-sim-bios], #checklist-pos', alvo)) lazy('bios', () => import('./biosSim.js')).then(m => { m.montarBiosSim(alvo); m.montarChecklistPos(alvo); });
+  if ($('#decifrador-help', alvo)) lazy('help', () => import('./helpDecoder.js')).then(m => m.montarHelpDecoder(alvo));
+  if ($('#quiz-linux', alvo) && !$('#quiz-linux', alvo).dataset.montado) {
+    $('#quiz-linux', alvo).dataset.montado = '1';
+    lazy('linuxQuiz', () => import('./linuxQuiz.js')).then(m => m.montarLinuxQuiz(alvo));
   }
-  if ($('[data-git-sim]', alvo)) {
-    (carregarGitSim ||= import('./gitSim.js')).then(m => m.montarGitSim(alvo));
+  if ($('#sim-controladora', alvo)) lazy('controladora', () => import('./controladoraUI.js')).then(m => m.montarControladora(alvo));
+  if ($('#sim-nat', alvo) && !$('#sim-nat', alvo).dataset.montado) {
+    $('#sim-nat', alvo).dataset.montado = '1';
+    lazy('nat', () => import('./natSim.js')).then(m => m.montarNatSim());
   }
-  if ($('[data-sql-sim]', alvo)) {
-    (carregarSqlSim ||= import('./sqlSim.js')).then(m => m.montarSqlSim(alvo));
-  }
-  if ($('[data-docker-sim]', alvo)) {
-    (carregarDockerSim ||= import('./dockerSim.js')).then(m => m.montarDockerSim(alvo));
-  }
-  if ($('[data-uml-sim]', alvo)) {
-    (carregarUmlSim ||= import('./umlSim.js')).then(m => m.montarUmlSim(alvo));
-  }
-  if ($('[data-http-sim]', alvo)) {
-    (carregarHttpSim ||= import('./httpSim.js')).then(m => m.montarHttpSim(alvo));
-  }
-  if ($('[data-seg-sim]', alvo)) {
-    (carregarSegSim ||= import('./segSim.js')).then(m => m.montarSegSim(alvo));
-  }
-  if ($('[data-poo-sim]', alvo)) {
-    (carregarPooSim ||= import('./pooSim.js')).then(m => m.montarPooSim(alvo));
-  }
+  if ($('[data-desafio]', alvo)) lazy('desafio', () => Promise.all([import('./desafio.js'), import('./desafio.css')]).then(([m]) => m)).then(m => m.montarDesafios(alvo));
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }
   window.scrollTo(0, 0);

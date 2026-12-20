@@ -556,3 +556,49 @@
     justify-content: flex-start;
   }
 }
+
+/* Live PlantUML / SQL DDL bar */
+.uml-live-bar {
+  margin-bottom: 16px;
+  border: 1px solid #2b2940;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #171626;
+  color: #e2e8f0;
+}
+.uml-live-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  background: #201e33;
+  border-bottom: 1px solid #2e2c48;
+  font: 700 0.76rem var(--mono, monospace);
+}
+.uml-live-tit { color: #c7d2fe; }
+.uml-live-tabs { display: inline-flex; gap: 6px; }
+.uml-live-tab {
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid #3a375c;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font: 700 0.74rem var(--mono, monospace);
+  cursor: pointer;
+}
+.uml-live-tab.ativo {
+  background: #4f46e5;
+  color: #ffffff;
+  border-color: #4f46e5;
+}
+.uml-live-pre {
+  margin: 0;
+  padding: 11px 14px;
+  background: transparent;
+  border: 0;
+  font: 0.79rem/1.5 var(--mono, monospace);
+  color: #e2e8f0;
+  overflow-x: auto;
+}

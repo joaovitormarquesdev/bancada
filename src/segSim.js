@@ -442,14 +442,26 @@ function criarSegSim(host) {
     const ok = estado.resolvidos.has(inc.id);
     const temProximo = estado.abaAtual < INCIDENTES.length - 1;
 
+    const sev = inc.nivel === 'Produção' ? 'CRÍTICA' : inc.nivel === 'Intermediário' ? 'ALTA' : 'MÉDIA';
+    const sevCls = inc.nivel === 'Produção' ? 'crit' : inc.nivel === 'Intermediário' ? 'alta' : 'media';
+
     q('palco').innerHTML = `
+      <div class="seg-soc-bar">
+        <span class="seg-soc-id">SOC-SIEM · INC-${String(inc.num).padStart(3, '0')}</span>
+        <span class="seg-soc-sev ${sevCls}">Severidade: ${sev}</span>
+        <span class="seg-soc-st ${ok ? 'contido' : 'aberto'}">${ok ? 'STATUS: CONTIDO ✓' : 'STATUS: EM INVESTIGAÇÃO'}</span>
+        <label class="seg-soc-busca">
+          <input type="search" data-soc-filtro placeholder="Filtrar evidência (ex: FAIL, 3389, IP)..." aria-label="Filtrar evidência ou log">
+        </label>
+      </div>
+
       <div class="seg-sim-cab">
         <div><span class="${classeNivel(inc.nivel)}">${esc(inc.nivel)}</span></div>
         <h3>${esc(inc.titulo)}</h3>
         <p>${esc(inc.resumo)}</p>
       </div>
 
-      ${inc.evidenciaHtml}
+      <div data-soc-evidencia>${inc.evidenciaHtml}</div>
 
       <div class="seg-sim-acao">
         <div class="seg-sim-pergunta">${esc(inc.pergunta)}</div>
@@ -527,6 +539,26 @@ function criarSegSim(host) {
     estado.abaAtual = Number(btn.dataset.abaIdx);
     renderAbas();
     renderPalco();
+  });
+
+  q('palco').addEventListener('input', (e) => {
+    const inp = e.target.closest('[data-soc-filtro]');
+    if (!inp) return;
+    const termo = inp.value.trim().toLowerCase();
+    const wrap = q('palco').querySelector('[data-soc-evidencia]');
+    if (!wrap) return;
+    const pre = wrap.querySelector('pre');
+    if (pre) {
+      if (!pre.dataset.origHtml) pre.dataset.origHtml = pre.innerHTML;
+      if (!termo) { pre.innerHTML = pre.dataset.origHtml; return; }
+      const linhas = pre.dataset.origHtml.split('\n');
+      const filtradas = linhas.filter(l => l.replace(/<[^>]+>/g, '').toLowerCase().includes(termo));
+      pre.innerHTML = filtradas.length ? filtradas.join('\n') : '<span class="seg-hl-alerta">Nenhuma linha corresponde ao filtro no log.</span>';
+      return;
+    }
+    wrap.querySelectorAll('tbody tr').forEach(tr => {
+      tr.style.display = !termo || tr.textContent.toLowerCase().includes(termo) ? '' : 'none';
+    });
   });
 
   q('palco').addEventListener('change', (e) => {

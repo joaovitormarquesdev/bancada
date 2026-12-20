@@ -1202,13 +1202,66 @@ function montarInstancia(container) {
 
     const rotuloValidar = ativa === 'req' ? 'Validar escopo' : 'Validar etapa';
     const totalEtapas = ETAPAS.length;
+    const modoPreview = estado.modoPreview || 'plantuml';
+
+    const PREVIEW_UML = {
+      req: {
+        plantuml: '@startuml\npackage "Escopo do Sistema" {\n  [RF] Carrinho e Comprovante\n  [RNF] Resposta <= 2s + HTTPS\n  [RN] Frete gratis > R$ 250\n}\n@enduml',
+        sql: '-- Requisitos validados viram casos de teste e contratos de API\n-- RF  -> POST /api/pedidos (status 201)\n-- RNF -> SLA p95 <= 2000ms | TLS 1.3 + bcrypt\n-- RN  -> IF subtotal > 250 THEN frete = 0;',
+      },
+      uc: {
+        plantuml: '@startuml\nactor Cliente\nCliente --> (Finalizar Compra)\n(Finalizar Compra) .> (Autenticar Usuario) : <<include>>\n(Aplicar Cupom) .> (Finalizar Compra) : <<extend>>\n@enduml',
+        sql: '-- Casos de uso mapeiam endpoints e middlewares:\n-- <<include>> Autenticar -> Middleware JWT obrigatorio\n-- <<extend>>  Cupom      -> Campo cupom_id NULL na tabela pedidos',
+      },
+      cls: {
+        plantuml: '@startuml\nPedido "1" *-- "1..*" ItemPedido : composicao\nPessoa <|-- ClientePF : heranca\nEquipe "1" o-- "1..*" Analista : agregacao\n@enduml',
+        sql: 'CREATE TABLE pedidos (\n  id SERIAL PRIMARY KEY,\n  cliente_id INT NOT NULL REFERENCES clientes(id)\n);\nCREATE TABLE itens_pedido (\n  pedido_id INT REFERENCES pedidos(id) ON DELETE CASCADE,\n  produto_id INT REFERENCES produtos(id)\n);',
+      },
+      bd: {
+        plantuml: '@startuml\nentity clientes { *id PK }\nentity pedidos  { *id PK / cliente_id FK }\nentity produtos { *id PK }\nclientes ||--o{ pedidos : 1:N\npedidos }o--o{ produtos : N:N (itens_pedido)\n@enduml',
+        sql: '-- Ponte 1:N -> FK vai sempre no lado N (pedidos)\nALTER TABLE pedidos ADD FOREIGN KEY (cliente_id) REFERENCES clientes(id);\n-- Ponte N:N -> Tabela intermediaria com 2 FKs\nCREATE TABLE itens_pedido (pedido_id INT, produto_id INT, PRIMARY KEY (pedido_id, produto_id));',
+      },
+      est: {
+        plantuml: '@startuml\n[*] --> Criado\nCriado --> Pago : confirmarPagamento()\nPago --> Enviado : despachar()\nEnviado --> Entregue : confirmarEntrega()\n@enduml',
+        sql: 'ALTER TABLE pedidos ADD CONSTRAINT chk_status\n  CHECK (status IN (\'CRIADO\', \'PAGO\', \'ENVIADO\', \'ENTREGUE\', \'CANCELADO\'));',
+      },
+      seq: {
+        plantuml: '@startuml\nApp -> API : POST /pix (sincrono)\nAPI -> Banco : gerarCob() [timeout 5s]\nBanco -->> API : Webhook PAGO (assincrono)\n@enduml',
+        sql: '-- Protecao por idempotencia no banco para evitar cobranca dupla:\nCREATE UNIQUE INDEX idx_pix_idempotency ON pagamentos (idempotency_key);',
+      },
+      gest: {
+        plantuml: '@startuml\nstate "Kanban WIP <= 2" as K {\n  A_Fazer --> Fazendo : puxar\n  Fazendo --> Revisao : PR aberto\n  Revisao --> Feito : aprovado\n}\n@enduml',
+        sql: '-- Metricas de fluxo (Lead Time e Debito Tecnico):\nSELECT sprint, AVG(lead_time_horas) FROM entregas GROUP BY sprint;',
+      },
+    };
+    const prev = PREVIEW_UML[ativa] || PREVIEW_UML.cls;
+    const etapaOk = Boolean(estado.concluidas[ativa]);
+    const esqueleto = {
+      plantuml: `@startuml\n' Etapa em andamento: ${ETAPAS.find(e => e.id === ativa)?.titulo || ativa}\n' Defina as relações abaixo e clique em "Validar" para gerar o PlantUML completo.\nclass EntidadeA .. EntidadeB : ???\n@enduml`,
+      sql: `-- Etapa em andamento: ${ETAPAS.find(e => e.id === ativa)?.titulo || ativa}\n-- Valide suas escolhas abaixo para gerar o DDL SQL oficial (CREATE TABLE / FOREIGN KEY).`,
+    };
+    const codigoPrev = etapaOk
+      ? (modoPreview === 'sql' ? prev.sql : prev.plantuml)
+      : (modoPreview === 'sql' ? esqueleto.sql : esqueleto.plantuml);
+    const modeladorHtml = `
+      <div class="uml-live-bar">
+        <div class="uml-live-topo">
+          <span class="uml-live-tit">Live Code & Schema (${modoPreview === 'sql' ? 'DDL SQL gerado' : 'Notação PlantUML'})</span>
+          <div class="uml-live-tabs">
+            <button type="button" class="uml-live-tab ${modoPreview === 'plantuml' ? 'ativo' : ''}" data-preview="plantuml">PlantUML</button>
+            <button type="button" class="uml-live-tab ${modoPreview === 'sql' ? 'ativo' : ''}" data-preview="sql">SQL / DDL</button>
+          </div>
+        </div>
+        <pre class="uml-live-pre"><code>${esc(codigoPrev)}</code></pre>
+      </div>
+    `;
 
     container.innerHTML = `
       <div class="uml-sim">
         <div class="uml-topo">
           <div class="uml-titulo-wrap">
             <span class="uml-titulo">UML Workbench</span>
-            <span class="uml-badge">Análise e Modelagem</span>
+            <span class="uml-badge">Modelador UML & SQL</span>
           </div>
           <div class="uml-topo-acoes">
             <span class="uml-progresso ${concluidas === totalEtapas ? 'completo' : ''}" aria-live="polite">${concluidas}/${totalEtapas} concluídas</span>
@@ -1228,6 +1281,7 @@ function montarInstancia(container) {
             </div>
           ` : ''}
 
+          ${modeladorHtml}
           ${miolo}
 
           <div class="uml-acoes">
@@ -1255,6 +1309,12 @@ function montarInstancia(container) {
 
     if (alvo.dataset.aba) {
       estado.etapaAtiva = alvo.dataset.aba;
+      render();
+      return;
+    }
+
+    if (alvo.dataset.preview) {
+      estado.modoPreview = alvo.dataset.preview;
       render();
       return;
     }

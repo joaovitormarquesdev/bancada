@@ -478,3 +478,45 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Barra Console SOC / SIEM + filtro de evidencias */
+.seg-soc-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  background: #171626;
+  color: #e2e8f0;
+  border-radius: 9px;
+  font: 700 0.75rem var(--mono, monospace);
+}
+.seg-soc-id { color: #93c5fd; }
+.seg-soc-sev {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+}
+.seg-soc-sev.crit { background: #7f1d1d; color: #fecaca; }
+.seg-soc-sev.alta { background: #78350f; color: #fde68a; }
+.seg-soc-sev.media { background: #1e3a8a; color: #bfdbfe; }
+.seg-soc-st {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+}
+.seg-soc-st.aberto { background: #312e4a; color: #e2e8f0; }
+.seg-soc-st.contido { background: #064e3b; color: #6ee7b7; }
+.seg-soc-busca { margin-left: auto; }
+.seg-soc-busca input {
+  width: 240px;
+  max-width: 100%;
+  background: #0f0e1a;
+  color: #f8fafc;
+  border: 1px solid #353254;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font: 0.76rem var(--mono, monospace);
+}
+.seg-soc-busca input::placeholder { color: #64748b; }

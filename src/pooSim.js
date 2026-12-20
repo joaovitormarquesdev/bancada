@@ -931,12 +931,78 @@ class Pinguim extends AveVoadora {
     else if (ativa === 'solid') miolo = renderEtapaSolid();
     else if (ativa === 'review') miolo = renderEtapaReview();
 
+    const IDE_META = {
+      estado: { arq: 'ContaBancaria.ts', testes: ['Instâncias isoladas na Heap (#0x1A vs #0x2B)', 'depositar() soma só na conta alvo', 'sacar() respeita estado próprio'] },
+      encap: { arq: 'ContaSegura.ts', testes: ['Bloqueia escrita direta conta.saldo = -5000', 'Valida valor > 0 em sacar()', 'Mantém invariante de saldo >= 0'] },
+      hercomp: { arq: 'PedidoComposicao.ts', testes: ['Evita explosão de subclasses', 'Troca peça de Frete em runtime', 'Relação "tem um" desacoplada'] },
+      poli: { arq: 'Checkout.ts', testes: ['Zero if/else por tipo de pagamento', 'Pix, Cartão e Boleto executam pagar()', 'Aceita novo meio sem editar Checkout'] },
+      iface: { arq: 'MetodoPagamento.ts', testes: ['Contrato define assinatura clara', 'Todas as classes implementam pagar(valor)', 'Desacoplamento por abstração'] },
+      solid: { arq: 'PedidoService.ts', testes: ['SRP: Regra separada de Banco e E-mail', 'OCP: Extensível por novas classes', 'DIP: Aceita FakeRepo em memória (1 ms)'] },
+      review: { arq: 'PullRequest_#48.diff', testes: ['Sem atributo público mutável', 'Sem subclasse mentindo contrato (LSP)', 'Sem acoplamento duro no banco'] },
+    };
+    const ide = IDE_META[ativa] || IDE_META.estado;
+    const passou = Boolean(estado.concluidas[ativa]);
+    const linhasCod = ativa === 'encap'
+      ? [
+          'class ContaBancaria {',
+          passou ? '  private saldo: number = 500; // protegido' : '  public saldo: number = 500;  // exposto!',
+          '  sacar(valor: number) {',
+          passou ? '    if (valor <= 0 || valor > this.saldo) throw Error();' : '    this.saldo -= valor; // sem validação!',
+          '    this.saldo -= valor;',
+          '  }',
+          '}',
+        ]
+      : ativa === 'poli'
+        ? [
+            'interface MetodoPagamento { pagar(valor: number): void; }',
+            'class Checkout {',
+            '  finalizar(meio: MetodoPagamento, valor: number) {',
+            passou ? '    meio.pagar(valor); // polimorfismo limpo!' : '    if (tipo === "pix") ... else if (tipo === "cartao") ...',
+            '  }',
+            '}',
+          ]
+        : [
+            `// Arquivo ativo: ${ide.arq}`,
+            `// Etapa: ${ETAPAS.find(e => e.id === ativa)?.titulo || ativa}`,
+            'const instanciaA = new Dominio("Ana", 500);',
+            'const instanciaB = new Dominio("Bruno", 1200);',
+            passou ? '// Status: arquitetura validada e pronta para PR' : '// Ajuste o design abaixo e clique em "Executar Testes"',
+          ];
+
+    const colorirTs = (linha) =>
+      esc(linha)
+        .replace(/(\/\/.*)$/g, '<span class="tok-com">$1</span>')
+        .replace(/\b(class|interface|private|public|protected|const|new|if|throw|return|number|string|void)\b/g, '<span class="tok-kw">$1</span>');
+
+    const ideHtml = `
+      <div class="poo-ide">
+        <div class="poo-ide-bar">
+          <div class="poo-ide-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span class="poo-ide-app">VS Code · bancada-poo</span>
+          <span class="poo-ide-tab">${esc(ide.arq)}</span>
+          <span class="poo-ide-status ${passou ? 'ok' : 'pend'}">${passou ? '3/3 PASS (1 ms)' : 'Aguardando validação'}</span>
+          <button type="button" class="poo-ide-run" data-acao="validar">▶ Executar testes</button>
+        </div>
+        <div class="poo-ide-grid">
+          <div class="poo-ide-explorer" aria-label="Arquivos do projeto">
+            <div class="poo-ide-exp-tit">EXPLORER</div>
+            ${Object.entries(IDE_META).map(([k, m]) => `<button type="button" class="poo-ide-file ${k === ativa ? 'ativo' : ''}" data-aba="${k}">${esc(m.arq)}</button>`).join('')}
+          </div>
+          <div class="poo-ide-code"><pre>${linhasCod.map((l, idx) => `<span><em>${idx + 1}</em>${colorirTs(l)}</span>`).join('')}</pre></div>
+          <div class="poo-ide-tests">
+            <div class="poo-ide-tests-tit">Test Runner (Unitários + Heap)</div>
+            <ul>${ide.testes.map(t => `<li class="${passou ? 'ok' : ''}"><span>${passou ? '✓' : '○'}</span>${esc(t)}</li>`).join('')}</ul>
+          </div>
+        </div>
+      </div>
+    `;
+
     container.innerHTML = `
       <div class="poo-sim">
         <div class="poo-topo">
           <div class="poo-titulo-wrap">
             <span class="poo-titulo">POO Workbench</span>
-            <span class="poo-badge">Orientação a Objetos</span>
+            <span class="poo-badge">Mini-IDE & Test Runner</span>
           </div>
           <div class="poo-topo-acoes">
             <span class="poo-progresso ${concluidas === total ? 'completo' : ''}" aria-live="polite">${concluidas}/${total} concluídas</span>
@@ -956,6 +1022,7 @@ class Pinguim extends AveVoadora {
             </div>
           ` : ''}
 
+          ${ideHtml}
           ${miolo}
 
           <div class="poo-acoes">

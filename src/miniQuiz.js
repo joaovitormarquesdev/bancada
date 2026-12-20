@@ -1676,6 +1676,102 @@ const QUIZZES = {
       explicacao: 'Sem limite de WIP na coluna Fazendo, cada analista fica pulando entre 4 ou 5 tarefas simultâneas e quase nada chega em Feito. Travar o WIP força o time a terminar antes de puxar coisa nova.',
     },
   ],
+  'poo-classes-objetos': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Um dev quis criar uma segunda conta independente para o João, mas ao depositar na conta do João o saldo da Ana também mudou. Clique na linha que causou o bug:',
+      tela: 'terminal',
+      tituloTela: 'Revisão de código · contas.js',
+      linhas: [
+        { texto: 'const contaAna = new ContaBancaria("Ana Silva", 500);' },
+        { texto: 'const contaJoao = contaAna;', correto: true },
+        { texto: 'contaJoao.depositar(200);' },
+        { texto: 'console.log(contaAna.saldo); // imprimiu 700 em vez de 500' },
+      ],
+      explicacao: 'Fazer contaJoao = contaAna copia apenas a referência de memória: as duas variáveis apontam para o mesmo objeto. Para criar uma instância independente, é preciso chamar new ContaBancaria(...).',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte o trecho que instancia um novo objeto Pedido usando o construtor e executa o método calcularTotal():',
+      prompt: 'poo>',
+      sequencia: ['const pedido =', 'new Pedido(101)', ';', 'pedido.calcularTotal()'],
+      extras: ['Pedido.novo(101)', 'class Pedido(101)', 'SELECT * FROM pedidos'],
+      saida: 'Objeto criado na memória (#0x4F) e método calcularTotal() executado sobre essa instância.',
+      explicacao: 'O operador new chama o construtor da classe para criar o objeto na memória; depois chamamos os métodos diretamente sobre a instância criada (pedido.calcularTotal()).',
+    },
+  ],
+  'poo-encapsulamento': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Na auditoria da classe ContaBancaria, um saldo negativo de R$ -9999 apareceu no banco de dados sem nenhum erro. Clique na linha que quebra o encapsulamento:',
+      tela: 'painel',
+      tituloTela: 'Code Review · ContaBancaria.ts',
+      linhas: [
+        { rotulo: 'Atributo', texto: 'public saldo: number = 0; // alterado direto por qualquer tela', correto: true },
+        { rotulo: 'Leitura', texto: 'public consultarSaldo(): number { return this.saldo; }' },
+        { rotulo: 'Depósito', texto: 'public depositar(valor: number) { if (valor <= 0) throw new Error(); ... }' },
+        { rotulo: 'Saque', texto: 'public sacar(valor: number) { if (valor > this.saldo) throw new Error(); ... }' },
+      ],
+      explicacao: 'Com saldo marcado como public, qualquer parte do sistema pode escrever conta.saldo = -9999 pulando as validações de depositar() e sacar(). O atributo precisa ser private (-).',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte a proteção encapsulada correta para trancar o saldo e validar o saque dentro da classe:',
+      prompt: 'encap>',
+      sequencia: ['private saldo = 0;', 'public sacar(valor)', '{ if (valor > this.saldo)', 'throw new Error("Sem saldo"); }'],
+      extras: ['public saldo = 0;', 'setSaldo(-9999);', 'GRANT ALL ON saldo'],
+      saida: 'Estado protegido: nenhuma tela externa consegue deixar o saldo negativo por fora da regra.',
+      explicacao: 'Marcar o atributo como private (-) impede escrita direta de fora, e o método de negócio sacar(valor) concentra a regra que bloqueia valores acima do saldo disponível.',
+    },
+  ],
+  'poo-heranca-polimorfismo': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O time está revisando a modelagem OO de um e-commerce. Clique na decisão de arquitetura que viola o uso correto de Herança e Polimorfismo:',
+      tela: 'painel',
+      tituloTela: 'Revisão de Arquitetura · Loja Online',
+      linhas: [
+        { rotulo: 'Composição', texto: 'Pedido tem um Cliente e uma lista de ItemPedido.' },
+        { rotulo: 'Herança ruim', texto: 'class Pedido extends Cliente (para herdar o nome do cliente)', correto: true },
+        { rotulo: 'Interface', texto: 'interface MetodoPagamento { pagar(valor: number): void }' },
+        { rotulo: 'Polimorfismo', texto: 'Checkout chama metodoPagamento.pagar(valor) sem if/else por tipo.' },
+      ],
+      explicacao: 'Um Pedido não "é um" Cliente, ele "tem um" Cliente. Usar herança só para reaproveitar campos cria acoplamento errado; nesse caso a relação correta é Composição.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte o contrato polimórfico que permite plugar PagamentoPix no Checkout sem usar if/else:',
+      prompt: 'poli>',
+      sequencia: ['interface MetodoPagamento', '{ pagar(valor): void }', 'class PagamentoPix', 'implements MetodoPagamento'],
+      extras: ['if (tipo === "pix")', 'extends Checkout', 'DROP INTERFACE'],
+      saida: 'Contrato aplicado: Checkout agora aceita PagamentoPix, Cartao ou Boleto usando apenas metodo.pagar(valor).',
+      explicacao: 'Definir a interface MetodoPagamento e fazer PagamentoPix implementá-la garante o mesmo método pagar(valor), eliminando blocos gigantes de if/else no Checkout.',
+    },
+  ],
+  'poo-solid-boas-praticas': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Uma alteração simples no rodapé do e-mail acabou quebrando o cálculo de impostos do pedido. Clique na classe que está violando o princípio S (Responsabilidade Única):',
+      tela: 'painel',
+      tituloTela: 'Diagnóstico SOLID · Serviços do Backend',
+      linhas: [
+        { rotulo: 'FreteSedex', texto: 'Calcula apenas prazo e valor de entrega via Sedex.' },
+        { rotulo: 'PedidoTudoEmUm', texto: 'Calcula imposto, executa SQL, gera PDF e envia e-mail SMTP.', correto: true },
+        { rotulo: 'PedidoRepo', texto: 'Apenas salva e busca pedidos no banco PostgreSQL.' },
+        { rotulo: 'Checkout', texto: 'Recebe a interface MetodoPagamento e chama pagar(valor).' },
+      ],
+      explicacao: 'PedidoTudoEmUm é uma clássica "Classe Deus" com quatro motivos diferentes para mudar (regra fiscal, banco, PDF e e-mail). Separar cada responsabilidade evita efeitos colaterais.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte o construtor de PedidoService aplicando Inversão de Dependência (D do SOLID) para facilitar testes sem banco:',
+      prompt: 'solid>',
+      sequencia: ['class PedidoService', '{ constructor(repo: PedidoRepo)', '{ this.repo = repo; } }'],
+      extras: ['new MySQLConnection("prod")', 'if (tipo === "mysql")', 'extends BancoDeDados'],
+      saida: 'DIP aplicado: PedidoService depende da interface PedidoRepo, aceitando Postgres em produção e Memória nos testes.',
+      explicacao: 'Na Inversão de Dependência (DIP), a classe de negócio recebe a interface do repositório no construtor em vez de dar new num driver fixo de banco dentro dela.',
+    },
+  ],
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];

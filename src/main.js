@@ -41,6 +41,7 @@ import webDadosHTML from './paginas/webDados.html?raw';
 import bancoDadosHTML from './paginas/bancoDados.html?raw';
 import cloudDockerHTML from './paginas/cloudDocker.html?raw';
 import umlProjetosHTML from './paginas/umlProjetos.html?raw';
+import pooPraticaHTML from './paginas/pooPratica.html?raw';
 import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 import { montarMiniQuizzes } from './miniQuiz.js';
@@ -52,7 +53,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // injeta as páginas extras antes de montar módulos e rotas
-$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML + webDadosHTML + bancoDadosHTML + cloudDockerHTML + umlProjetosHTML);
+$('#conteudo')?.insertAdjacentHTML('beforeend', comandosHTML + linuxEscolherHTML + linuxHelpHTML + montagemPcHTML + redeEmpresaHTML + redeTeoriaHTML + sistemaHTML + diaAdiaHTML + adModuloHTML + colaHTML + praticaHTML + extrasAuditoriaHTML + vitrineHTML + finaisHTML + webDadosHTML + bancoDadosHTML + cloudDockerHTML + umlProjetosHTML + pooPraticaHTML);
 
 // Trilhas independentes por assunto (sem numeração forçada)
 const TRILHAS = [
@@ -67,6 +68,7 @@ const TRILHAS = [
   { id: 'web', rota: 'trilha-web', grupo: 'dados', nivel: 'Intermediário', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, APIs REST, JSON, códigos HTTP (401, 403, 404, 500, 502) e diagnóstico no DevTools.', listas: ['lista-web', 'lista-web-junta'] },
   { id: 'dados', rota: 'trilha-dados', grupo: 'dados', nivel: 'Intermediário', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, Relacional vs NoSQL, SELECT/WHERE/GROUP BY, JOIN sem erro, transações ACID, índices e SQL Sandbox ao vivo.', listas: ['lista-dados', 'lista-dados-junta'] },
   { id: 'uml', rota: 'trilha-uml', grupo: 'dados', nivel: 'Intermediário', tag: 'UML e Projetos', titulo: 'Análise de Sistemas, UML e Projetos', resumo: 'Requisitos (RF/RNF/RN), Casos de Uso, Sequência, Diagrama de Classes (OO) ligado ao Banco de Dados, Estados, Scrum/Kanban e UML Workbench.', listas: ['lista-uml', 'lista-uml-junta'] },
+  { id: 'poo', rota: 'trilha-poo', grupo: 'dados', nivel: 'Intermediário', tag: 'POO', titulo: 'Programação Orientada a Objetos (POO)', resumo: 'Classes e objetos, encapsulamento, herança vs composição, polimorfismo, interfaces, SOLID sem decoreba e POO Workbench.', listas: ['lista-poo', 'lista-poo-junta'] },
   { id: 'cloud', rota: 'trilha-cloud', grupo: 'dados', nivel: 'Intermediário', tag: 'Cloud e Docker', titulo: 'Cloud e Contêineres (Docker & Nuvem)', resumo: 'IaaS/PaaS/SaaS, FinOps, Contêiner vs VM, Docker, volumes, Docker Compose, .env, CI/CD, Proxy Reverso e Docker Sandbox ao vivo.', listas: ['lista-cloud', 'lista-cloud-junta'] },
   { id: 'infra', rota: 'trilha-infra', grupo: 'redes', nivel: 'Avançado', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, access point em 3D, nobreak até 10 kVA, rack 3D, VLANs com simulador, controladora Wi-Fi e planejamento.', listas: ['lista-infra-corp', 'lista-infra-real'] },
   { id: 'ad', rota: 'trilha-ad', grupo: 'redes', nivel: 'Avançado', tag: 'Servidores', titulo: 'Active Directory e Servidores', resumo: 'Domínio Windows, OUs, GPOs, permissões SMB × NTFS com simulador, virtualização, SSH/SCP, e-mail e monitoramento.', listas: ['lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta'] },
@@ -162,7 +164,7 @@ const MODULOS = {
     ['web-devtools', 'Investigando problemas no navegador (DevTools)', 'Aba Network, Console, CORS, cache e cookies para isolar falhas em segundos.'],
   ],
   'lista-web-junta': [
-    ['web-junta', 'Laboratório prático: sistema fora do ar', 'Desafio final com oito falhas reais de Web, HTTP, API, CORS e cache.'],
+    ['web-junta', 'Laboratório prático: API & HTTP Inspector', 'Envie requisições GET/POST, ajuste headers, leia JSON e resolva 7 missões progressivas (401, 403, 404, 502 e CORS).'],
   ],
   'lista-dados': [
     ['db-fundamentos', 'Como um banco de dados funciona (Tabelas, Chaves e NoSQL)', 'Tabelas, PK e FK, relacionamentos 1:N e quando usar Relacional vs NoSQL.'],
@@ -181,6 +183,15 @@ const MODULOS = {
   ],
   'lista-uml-junta': [
     ['uml-junta', 'Laboratório prático: UML Workbench na prática', 'Classifique requisitos, monte relações UML ao vivo e traduza classes para tabelas de banco.'],
+  ],
+  'lista-poo': [
+    ['poo-classes-objetos', 'Classes, Objetos, Atributos e Métodos', 'O molde e as instâncias na memória, estado, comportamento e ponte com UML e Banco de Dados.'],
+    ['poo-encapsulamento', 'Encapsulamento e Visibilidade', 'Protegendo o estado do objeto com public, private, protected e métodos de negócio seguros.'],
+    ['poo-heranca-polimorfismo', 'Herança, Composição, Polimorfismo e Interfaces', 'Quando preferir Composição sobre Herança e como eliminar blocos gigantes de if/else.'],
+    ['poo-solid-boas-praticas', 'Princípios SOLID na prática (sem decoreba)', 'SRP, OCP, Liskov, Segregação de Interfaces e Inversão de Dependência em código real.'],
+  ],
+  'lista-poo-junta': [
+    ['poo-junta', 'Laboratório prático: POO Workbench', 'Sete etapas progressivas de encapsulamento, herança vs composição, polimorfismo, interfaces e SOLID.'],
   ],
   'lista-cloud': [
     ['cloud-fundamentos', 'Nuvem na prática: IaaS, PaaS, SaaS, Regiões e Custos', 'Aluguel de infraestrutura em nuvem, alta disponibilidade, Security Group e FinOps sem susto na fatura.'],
@@ -221,7 +232,7 @@ const MODULOS = {
     ['seg-bitlocker', 'BitLocker no notebook', 'Criptografia do disco, onde guardar a chave e o cuidado antes de trocar peça.'],
   ],
   'lista-seg-junta': [
-    ['seg-junta', 'Laboratório prático: segurança na prática', 'Desafio final com oito casos reais de phishing, ransomware, VPN e BitLocker.'],
+    ['seg-junta', 'Laboratório prático: Incidentes de Segurança', 'Analise cabeçalhos de phishing, logs suspeitos, BitLocker, ransomware e firewall em 7 incidentes progressivos.'],
   ],
   'lista-ad-dominio': [
     ['sys-ad-pastas', 'Domínio Windows (Active Directory)', 'Conta local ou de domínio e os problemas mais comuns de login.'],
@@ -326,6 +337,11 @@ const META_AULAS = {
   'uml-classes-oo': { tempo: '~9 min', tipo: 'Desafio', classe: 'quiz' },
   'uml-estados-projetos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'uml-junta': { tempo: '~12 min', tipo: 'Laboratório UML', classe: 'sim' },
+  'poo-classes-objetos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'poo-encapsulamento': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'poo-heranca-polimorfismo': { tempo: '~9 min', tipo: 'Desafio', classe: 'quiz' },
+  'poo-solid-boas-praticas': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
+  'poo-junta': { tempo: '~14 min', tipo: 'Laboratório POO', classe: 'sim' },
   'cloud-fundamentos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'cloud-containers': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
   'cloud-compose-env': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
@@ -1297,6 +1313,8 @@ const SECAO_MOD = {
   'lista-dados-junta': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Laboratório prático'],
   'lista-uml': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Requisitos, diagramas UML, OO e gestão'],
   'lista-uml-junta': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Laboratório prático'],
+  'lista-poo': ['trilha-poo', 'Programação Orientada a Objetos (POO)', 'Classes, encapsulamento, polimorfismo e SOLID'],
+  'lista-poo-junta': ['trilha-poo', 'Programação Orientada a Objetos (POO)', 'Laboratório prático'],
   'lista-cloud': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Nuvem, Docker, Compose e CI/CD'],
   'lista-cloud-junta': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Laboratório prático'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Servidores', 'Active Directory e pastas de rede'],
@@ -1313,7 +1331,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seguranca', 'lista-seg-junta', 'lista-git', 'lista-git-junta', 'lista-web', 'lista-web-junta', 'lista-dados', 'lista-dados-junta', 'lista-uml', 'lista-uml-junta', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seguranca', 'lista-seg-junta', 'lista-git', 'lista-git-junta', 'lista-web', 'lista-web-junta', 'lista-dados', 'lista-dados-junta', 'lista-uml', 'lista-uml-junta', 'lista-poo', 'lista-poo-junta', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-servidores', 'lista-ad-junta', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;
@@ -1416,6 +1434,9 @@ let carregarGitSim;
 let carregarSqlSim;
 let carregarDockerSim;
 let carregarUmlSim;
+let carregarHttpSim;
+let carregarSegSim;
+let carregarPooSim;
 const ALIAS_ROTA = {
   manutencoes: 'trilha-manutencao',
   'trilha-bancada': 'trilha-sistema',
@@ -1457,6 +1478,15 @@ function rota() {
   }
   if ($('[data-uml-sim]', alvo)) {
     (carregarUmlSim ||= import('./umlSim.js')).then(m => m.montarUmlSim(alvo));
+  }
+  if ($('[data-http-sim]', alvo)) {
+    (carregarHttpSim ||= import('./httpSim.js')).then(m => m.montarHttpSim(alvo));
+  }
+  if ($('[data-seg-sim]', alvo)) {
+    (carregarSegSim ||= import('./segSim.js')).then(m => m.montarSegSim(alvo));
+  }
+  if ($('[data-poo-sim]', alvo)) {
+    (carregarPooSim ||= import('./pooSim.js')).then(m => m.montarPooSim(alvo));
   }
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }

@@ -80,6 +80,8 @@ console.log('OK rede');
     ad: 'data-sim-ad',
     db: 'data-sql-sim',
     cloud: 'data-docker-sim',
+    web: 'data-http-sim',
+    seg: 'data-seg-sim',
   };
   for (const [id, D] of Object.entries(DESAFIOS)) {
     for (const o of Object.values(D.opcoes)) assert.ok(html.includes(`data-rota="${o.aula[0]}"`), `${id}: aula inexistente ${o.aula[0]}`);

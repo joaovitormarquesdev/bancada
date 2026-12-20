@@ -1,0 +1,480 @@
+/* Laboratorio de Incidentes de Seguranca */
+
+.seg-sim {
+  background: var(--branco);
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 var(--roxo);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  margin: 16px 6px 24px 0;
+  color: var(--tinta);
+}
+
+/* Cabecalho */
+.seg-sim-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  background: #fbf8f1;
+  border-bottom: 1.5px solid var(--tinta);
+  flex-wrap: wrap;
+}
+
+.seg-sim-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 15.5px var(--texto);
+  color: var(--tinta);
+}
+
+.seg-sim-badge {
+  font: 600 11.5px var(--mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.2px solid var(--tinta);
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+.seg-sim-topo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.seg-sim-pill {
+  font: 600 11.5px var(--mono);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #efedfb;
+  color: var(--roxo);
+  border: 1.2px solid rgba(87, 83, 201, 0.45);
+}
+
+.seg-sim-btn-reset {
+  font: 600 12px var(--mono);
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1.2px solid var(--tinta);
+  background: var(--branco);
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.seg-sim-btn-reset:hover {
+  background: var(--amarelo);
+}
+
+/* Barra de abas dos 7 incidentes */
+.seg-sim-abas {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #fcfaf4;
+  border-bottom: 1.5px solid var(--linha);
+  overflow-x: auto;
+  flex-wrap: wrap;
+}
+
+.seg-sim-aba {
+  font: 600 12px var(--mono);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1.2px solid var(--borda);
+  background: var(--branco);
+  color: var(--tinta);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.seg-sim-aba:hover {
+  border-color: var(--tinta);
+  background: #f3ede0;
+}
+
+.seg-sim-aba.ativa {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #ffffff;
+}
+
+.seg-sim-aba.resolvida {
+  border-color: var(--verde);
+  background: #e7f6eb;
+  color: #1a562c;
+}
+
+.seg-sim-aba.ativa.resolvida {
+  background: var(--verde);
+  border-color: var(--tinta);
+  color: #ffffff;
+}
+
+.seg-sim-aba-check {
+  font-weight: 700;
+}
+
+/* Palco do incidente ativo */
+.seg-sim-palco {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.seg-sim-cab {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seg-sim-cab h3 {
+  font: 700 18px/1.25 var(--texto);
+  margin: 0;
+  color: var(--tinta);
+}
+
+.seg-sim-cab p {
+  margin: 0;
+  font: 450 14.5px/1.5 var(--texto);
+  color: var(--tinta-2);
+}
+
+/* Bloco de evidencia tecnica */
+.seg-sim-evidencia {
+  background: #1d2030;
+  color: #f3f1ea;
+  border: 1.5px solid var(--tinta);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.seg-sim-ev-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #282c42;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font: 600 11.5px var(--mono);
+  color: #d7d4cb;
+}
+
+.seg-sim-ev-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(245, 200, 75, 0.2);
+  color: var(--amarelo);
+  border: 1px solid rgba(245, 200, 75, 0.5);
+  font-size: 11px;
+}
+
+.seg-sim-ev-tag.crit {
+  background: rgba(200, 66, 58, 0.28);
+  color: #ff9c96;
+  border-color: rgba(200, 66, 58, 0.65);
+}
+
+.seg-sim-ev-corpo {
+  padding: 12px 14px;
+  font: 500 12.5px/1.55 var(--mono);
+  overflow-x: auto;
+}
+
+.seg-sim-ev-corpo pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+}
+
+.seg-hl-erro { color: #ff8e87; font-weight: 700; }
+.seg-hl-alerta { color: #f7c96e; font-weight: 700; }
+.seg-hl-ok { color: #8fe0a4; font-weight: 700; }
+.seg-hl-chave { color: #9ecbff; }
+
+/* Tabela tecnica dentro de evidencias claras (contas / firewall) */
+.seg-sim-tabela-wrap {
+  overflow-x: auto;
+  border: 1.2px solid var(--borda);
+  border-radius: 9px;
+  background: var(--branco);
+}
+
+.seg-sim-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font: 500 13px/1.4 var(--texto);
+}
+
+.seg-sim-tabela th,
+.seg-sim-tabela td {
+  padding: 9px 11px;
+  text-align: left;
+  border-bottom: 1px solid var(--linha);
+}
+
+.seg-sim-tabela th {
+  background: #f5efe2;
+  font: 700 11.5px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--tinta-2);
+}
+
+.seg-sim-tabela tr:last-child td {
+  border-bottom: 0;
+}
+
+.seg-tag-status {
+  font: 600 11px var(--mono);
+  padding: 2px 7px;
+  border-radius: 999px;
+  display: inline-block;
+  border: 1px solid var(--borda);
+}
+
+.seg-tag-status.ok {
+  background: #dff3e4;
+  color: #1a562c;
+  border-color: var(--verde);
+}
+
+.seg-tag-status.alerta {
+  background: #fff3c9;
+  color: #7c4a03;
+  border-color: #d9a016;
+}
+
+.seg-tag-status.crit {
+  background: #fbe2e0;
+  color: #8f2620;
+  border-color: var(--vermelho);
+}
+
+/* Area de interacao */
+.seg-sim-acao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.seg-sim-pergunta {
+  font: 650 14.5px/1.4 var(--texto);
+  color: var(--tinta);
+}
+
+/* Checklist / multi-selecao e opcoes unicas */
+.seg-sim-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seg-sim-opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1.3px solid var(--borda);
+  background: #fcfaf4;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+  font: 500 14px/1.45 var(--texto);
+  color: var(--tinta);
+  text-align: left;
+  width: 100%;
+}
+
+.seg-sim-opcao:hover {
+  border-color: var(--tinta);
+  background: #f5efe2;
+}
+
+.seg-sim-opcao.selecionada {
+  border-color: var(--roxo);
+  background: #efedfb;
+}
+
+.seg-sim-opcao input[type="checkbox"],
+.seg-sim-opcao input[type="radio"] {
+  margin-top: 3px;
+  accent-color: var(--roxo);
+  flex: none;
+}
+
+/* Construtor de sequencia ordenada (incidentes 3 e 6) */
+.seg-seq-fila {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1.3px dashed var(--roxo);
+  background: #f6f4fd;
+  min-height: 54px;
+}
+
+.seg-seq-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--branco);
+  border: 1.2px solid var(--roxo);
+  font: 600 13.5px/1.35 var(--texto);
+}
+
+.seg-seq-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--roxo);
+  color: #ffffff;
+  font: 700 12px var(--mono);
+  flex: none;
+}
+
+.seg-seq-remover {
+  font: 600 11.5px var(--mono);
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--borda);
+  background: var(--branco);
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+
+.seg-seq-remover:hover {
+  border-color: var(--vermelho);
+  color: var(--vermelho);
+}
+
+.seg-seq-vazio {
+  font: 500 13px var(--mono);
+  color: var(--tinta-2);
+}
+
+/* Controles de firewall (incidente 7) */
+.seg-fw-controles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.seg-fw-card {
+  border: 1.3px solid var(--borda);
+  border-radius: 9px;
+  padding: 11px 12px;
+  background: #fcfaf4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seg-fw-card label {
+  font: 700 12.5px var(--mono);
+  color: var(--tinta);
+}
+
+.seg-fw-card select {
+  font: 600 13px var(--mono);
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1.3px solid var(--tinta);
+  background: var(--branco);
+  color: var(--tinta);
+}
+
+/* Botoes de acao e feedback */
+.seg-sim-botoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.seg-sim-btn-validar {
+  font: 700 14px var(--texto);
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tinta);
+  background: var(--roxo);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+.seg-sim-btn-validar:hover {
+  background: #4642b5;
+}
+
+.seg-sim-btn-prox {
+  font: 700 14px var(--texto);
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tinta);
+  background: var(--amarelo);
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.seg-sim-btn-sec {
+  font: 600 13px var(--mono);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1.2px solid var(--borda);
+  background: var(--branco);
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.seg-sim-feedback {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1.3px solid var(--borda);
+  font: 500 14px/1.5 var(--texto);
+}
+
+.seg-sim-feedback.ok {
+  background: #e6f6ea;
+  border-color: var(--verde);
+  color: #194d29;
+}
+
+.seg-sim-feedback.erro {
+  background: #fdeceb;
+  border-color: var(--vermelho);
+  color: #82221c;
+}
+
+.seg-sim-fim {
+  margin: 0 16px 16px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #e6f6ea;
+  border: 1.5px solid var(--verde);
+  color: #194d29;
+  font: 600 14px/1.5 var(--texto);
+}
+
+@media (max-width: 720px) {
+  .seg-fw-controles {
+    grid-template-columns: 1fr;
+  }
+}

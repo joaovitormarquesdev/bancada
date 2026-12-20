@@ -2740,6 +2740,303 @@ export const FIG = {
       o += t(488, 273, 'Se não existe seta no diagrama, a API devolve erro 409/422.', 'mini');
       return svg(860, 320, o);
     } },
+  pooMoldeObjetos: { legenda: 'Uma única Classe (o molde) fabrica vários Objetos independentes na memória com new: cada instância guarda seu próprio estado e corresponde a uma linha na tabela do banco.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'CLASSE (MOLDE) -> OBJETOS NA MEMÓRIA (INSTÂNCIAS)', 'b2', 'middle');
+
+      // Esquerda: Classe (Planta/Molde)
+      o += sombra(24, 48, 246, 220, 8);
+      o += `<rect x="24" y="48" width="246" height="220" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
+      o += `<rect x="24" y="48" width="246" height="32" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="25" y="70" width="244" height="10" fill="${IND}"/>`;
+      o += t(147, 69, 'class ContaBancaria', 'b2 claro', 'middle');
+
+      o += t(36, 98, 'ATRIBUTOS (estado)', 'mini');
+      o += t(36, 118, '- titular: String', 'mini');
+      o += t(36, 136, '- numero: String', 'mini');
+      o += t(36, 154, '- saldo: Decimal', 'mini');
+      o += l(24, 168, 270, 168, BORDA, 1.4);
+      o += t(36, 186, 'MÉTODOS (comportamento)', 'mini');
+      o += t(36, 206, '+ constructor(titular, saldo)', 'mini');
+      o += t(36, 224, '+ depositar(valor)', 'mini');
+      o += t(36, 242, '+ sacar(valor)', 'mini');
+      o += t(147, 290, '1 único molde no código', 'mini', 'middle');
+
+      // Setas de instanciação (new)
+      const setaDir = (y2, lbl) =>
+        p(`M272 158 C312 158 312 ${y2} 356 ${y2}`, 'none', ROX2, 2) +
+        p(`M349 ${y2 - 5} L358 ${y2} L349 ${y2 + 5}`, 'none', ROX2, 2) +
+        `<rect x="288" y="${Math.round((158 + y2) / 2) - 10}" width="46" height="16" rx="4" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1"/>` +
+        t(311, Math.round((158 + y2) / 2) + 2, lbl, 'mini', 'middle');
+      o += setaDir(84, 'new');
+      o += setaDir(162, 'new');
+      o += setaDir(240, 'new');
+
+      // Direita: 3 Objetos independentes na memória
+      const objCard = (y, nome, addr, tit, num, saldo, cor, bg) => {
+        let s = sombra(360, y, 270, 68, 8);
+        s += `<rect x="360" y="${y}" width="270" height="68" rx="8" fill="${bg}" stroke="${cor}" stroke-width="1.8"/>`;
+        s += `<rect x="360" y="${y}" width="270" height="22" rx="8" fill="${cor}"/>`;
+        s += `<rect x="361" y="${y + 13}" width="268" height="9" fill="${cor}"/>`;
+        s += t(372, y + 15, `${nome}  (${addr})`, 'mini claro');
+        s += t(372, y + 39, `titular: "${tit}"   |   numero: "${num}"`, 'mini');
+        s += t(372, y + 57, `saldo: R$ ${saldo}`, 'b2');
+        return s;
+      };
+      o += objCard(48, 'contaAna', 'mem #0x1A', 'Ana Silva', '001-2', '700,00', TEAL, '#ecfdf5');
+      o += objCard(126, 'contaJoao', 'mem #0x2B', 'Joao Lima', '004-9', '1.200,00', AMB, '#fffbeb');
+      o += objCard(204, 'contaMaria', 'mem #0x3C', 'Maria Souza', '009-1', '350,00', IND, '#eef2ff');
+
+      // Painel extremo direito: Ponte com Tabela SQL
+      o += sombra(652, 48, 184, 224, 8);
+      o += `<rect x="652" y="48" width="184" height="224" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="652" y="48" width="184" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="653" y="67" width="182" height="9" fill="${TEAL}"/>`;
+      o += t(744, 66, 'Tabela: contas (SQL)', 'mini claro', 'middle');
+      o += t(662, 94, 'titular  |  saldo', 'b2');
+      o += l(652, 102, 836, 102, BORDA, 1);
+      o += `<rect x="660" y="110" width="168" height="26" rx="4" fill="#ecfdf5"/>` + t(668, 127, 'Ana Silva | 700.00', 'mini');
+      o += `<rect x="660" y="144" width="168" height="26" rx="4" fill="#fffbeb"/>` + t(668, 161, 'Joao Lima | 1200.00', 'mini');
+      o += `<rect x="660" y="178" width="168" height="26" rx="4" fill="#eef2ff"/>` + t(668, 195, 'Maria     | 350.00', 'mini');
+      o += t(744, 232, 'Cada objeto instanciado', 'mini', 'middle');
+      o += t(744, 248, 'vira 1 linha no banco.', 'mini', 'middle');
+
+      // Nota inferior
+      o += t(495, 294, 'Alterar contaAna.saldo nunca altera contaJoao nem contaMaria.', 'mini', 'middle');
+      return svg(860, 320, o);
+    } },
+  pooEncapsulamento: { legenda: 'Sem encapsulamento, qualquer tela sobrescreve o saldo direto e cria bugs silenciosos. Com atributos privados (-), só os métodos validados podem alterar o estado.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'ENCAPSULAMENTO: ATRIBUTO PÚBLICO EXPOSTO VS ESTADO PROTEGIDO', 'b2', 'middle');
+
+      // Lado Esquerdo: SEM Encapsulamento (perigo)
+      o += sombra(22, 46, 392, 248, 8);
+      o += `<rect x="22" y="46" width="392" height="248" rx="8" fill="#fef2f2" stroke="${RED}" stroke-width="1.8"/>`;
+      o += `<rect x="22" y="46" width="392" height="30" rx="8" fill="${RED}"/>`;
+      o += `<rect x="23" y="66" width="390" height="10" fill="${RED}"/>`;
+      o += t(218, 65, 'SEM ENCAPSULAMENTO (+ saldo público)', 'b2 claro', 'middle');
+
+      o += r(38, 92, 134, 44, '#ffffff', 6, 1.4) + t(105, 110, 'Tela Reembolso', 'b2', 'middle') + t(105, 126, 'conta.saldo = -9999', 'mini', 'middle');
+      o += r(38, 152, 134, 44, '#ffffff', 6, 1.4) + t(105, 170, 'Script Rotina', 'b2', 'middle') + t(105, 186, 'conta.saldo = "abc"', 'mini', 'middle');
+
+      o += p('M172 114 L232 142', 'none', RED, 2) + p('M224 135 L234 143 L222 145', 'none', RED, 2);
+      o += p('M172 174 L232 154', 'none', RED, 2) + p('M222 151 L234 153 L225 161', 'none', RED, 2);
+
+      o += r(236, 108, 162, 84, '#ffffff', 8, 1.8);
+      o += t(317, 128, 'ContaBancaria', 'b2', 'middle') + l(236, 136, 398, 136, BORDA, 1);
+      o += t(248, 156, '+ saldo: -9999', 'b2');
+      o += t(248, 176, 'Nenhuma regra barrou!', 'mini');
+
+      o += `<rect x="38" y="214" width="360" height="64" rx="6" fill="#ffffff" stroke="${RED}" stroke-width="1.2"/>`;
+      o += xis(62, 246, 9);
+      o += t(82, 236, 'Bug silencioso em produção:', 'b2');
+      o += t(82, 254, 'O saldo corrompido vai para o banco sem erro e ninguém', 'mini');
+      o += t(82, 269, 'sabe qual das telas alterou o valor por fora.', 'mini');
+
+      // Lado Direito: COM Encapsulamento (seguro)
+      o += sombra(446, 46, 392, 248, 8);
+      o += `<rect x="446" y="46" width="392" height="248" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += `<rect x="446" y="46" width="392" height="30" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="447" y="66" width="390" height="10" fill="${TEAL}"/>`;
+      o += t(642, 65, 'COM ENCAPSULAMENTO (- saldo privado)', 'b2 claro', 'middle');
+
+      o += r(462, 96, 120, 42, '#ffffff', 6, 1.4) + t(522, 114, 'Código Externo', 'b2', 'middle') + t(522, 130, 'sacar(200)', 'mini', 'middle');
+      o += r(462, 152, 120, 42, '#ffffff', 6, 1.4) + t(522, 170, 'Código Externo', 'b2', 'middle') + t(522, 186, 'depositar(-50)', 'mini', 'middle');
+
+      o += p('M582 117 L618 117', 'none', TEAL, 2) + p('M611 112 L620 117 L611 122', 'none', TEAL, 2);
+      o += p('M582 173 L618 173', 'none', AMB, 2) + p('M611 168 L620 173 L611 178', 'none', AMB, 2);
+
+      // Cofre / Classe encapsulada
+      o += r(622, 88, 200, 114, '#ffffff', 8, 1.8);
+      o += t(722, 106, 'ContaBancaria', 'b2', 'middle') + l(622, 113, 822, 113, BORDA, 1);
+      o += `<rect x="632" y="120" width="180" height="26" rx="5" fill="#eef2ff" stroke="${IND}" stroke-width="1.3"/>`;
+      o += t(722, 137, '+ depositar()  |  + sacar()', 'mini', 'middle');
+      o += `<rect x="632" y="154" width="180" height="38" rx="5" fill="#fef3c7" stroke="${AMB}" stroke-width="1.3"/>`;
+      o += t(722, 170, '- saldo: R$ 500,00', 'b2', 'middle');
+      o += t(722, 185, 'Trancado: só a classe mexe', 'mini', 'middle');
+
+      o += `<rect x="462" y="214" width="360" height="64" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="1.2"/>`;
+      o += ok(484, 246);
+      o += t(506, 236, 'Portas controladas com validação:', 'b2');
+      o += t(506, 254, 'sacar() checa limite; depositar(-50) lança erro na hora.', 'mini');
+      o += t(506, 269, '+ público  |  - privado (padrão)  |  # protegido (filhas)', 'mini');
+
+      return svg(860, 320, o);
+    } },
+  pooComposicaoHeranca: { legenda: 'Use Herança apenas quando a relação "é um" for verdadeira e rasa. Na maioria dos casos, Composição ("tem um") cria código mais flexível e fácil de trocar.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'HERANÇA ("É UM") VS COMPOSIÇÃO ("TEM UM")', 'b2', 'middle');
+
+      // Esquerda: Herança
+      o += sombra(22, 46, 390, 250, 8);
+      o += `<rect x="22" y="46" width="390" height="250" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="22" y="46" width="390" height="28" rx="8" fill="${ROX2}"/>`;
+      o += `<rect x="23" y="65" width="388" height="9" fill="${ROX2}"/>`;
+      o += t(217, 64, 'HERANÇA ("é um" · extends)', 'b2 claro', 'middle');
+
+      // Pai: Conta
+      o += r(142, 88, 150, 44, '#f5f3ff', 6, 1.6);
+      o += t(217, 106, 'Conta (mãe)', 'b2', 'middle') + t(217, 122, 'titular, saldo, sacar()', 'mini', 'middle');
+
+      // Triângulo branco de herança
+      o += `<polygon points="217,132 209,144 225,144" fill="#ffffff" stroke="${ROX2}" stroke-width="1.8"/>`;
+      o += l(217, 144, 217, 162, ROX2, 1.8);
+      o += l(118, 162, 316, 162, ROX2, 1.8);
+      o += l(118, 162, 118, 178, ROX2, 1.8) + l(316, 162, 316, 178, ROX2, 1.8);
+
+      // Filhas
+      o += r(42, 178, 152, 48, '#ffffff', 6, 1.5);
+      o += t(118, 196, 'ContaCorrente', 'b2', 'middle') + t(118, 214, '+ limiteChequeEspecial', 'mini', 'middle');
+      o += r(240, 178, 152, 48, '#ffffff', 6, 1.5);
+      o += t(316, 196, 'ContaPoupanca', 'b2', 'middle') + t(316, 214, '+ renderJuros()', 'mini', 'middle');
+
+      o += `<rect x="38" y="238" width="358" height="46" rx="6" fill="#f5f3ff"/>`;
+      o += t(217, 256, 'Atenção: árvores fundas acoplam tudo à classe mãe.', 'mini', 'middle');
+      o += t(217, 272, 'Use só quando a filha realmente É um tipo da mãe.', 'mini', 'middle');
+
+      // Direita: Composição
+      o += sombra(448, 46, 390, 250, 8);
+      o += `<rect x="448" y="46" width="390" height="250" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
+      o += `<rect x="448" y="46" width="390" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="449" y="65" width="388" height="9" fill="${TEAL}"/>`;
+      o += t(643, 64, 'COMPOSIÇÃO ("tem um" · peças encaixáveis)', 'b2 claro', 'middle');
+
+      // Todo: Pedido
+      o += r(568, 88, 150, 44, '#ecfdf5', 6, 1.6);
+      o += t(643, 106, 'Pedido', 'b2', 'middle') + t(643, 122, 'coordena as peças', 'mini', 'middle');
+
+      // Losango preto + 3 peças
+      o += `<polygon points="643,132 636,141 643,150 650,141" fill="${BORDA}" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += l(643, 150, 643, 164, BORDA, 1.8);
+      o += l(520, 164, 766, 164, BORDA, 1.8);
+      o += l(520, 164, 520, 178, BORDA, 1.8) + l(643, 164, 643, 178, BORDA, 1.8) + l(766, 164, 766, 178, BORDA, 1.8);
+
+      o += r(464, 178, 112, 48, '#eef2ff', 6, 1.5) + t(520, 198, 'Cliente', 'b2', 'middle') + t(520, 214, 'tem 1 cliente', 'mini', 'middle');
+      o += r(587, 178, 112, 48, '#fffbeb', 6, 1.5) + t(643, 198, 'ItemPedido[]', 'b2', 'middle') + t(643, 214, 'tem N itens', 'mini', 'middle');
+      o += r(710, 178, 112, 48, '#ecfdf5', 6, 1.5) + t(766, 198, 'Frete', 'b2', 'middle') + t(766, 214, 'troca fácil', 'mini', 'middle');
+
+      o += `<rect x="464" y="238" width="358" height="46" rx="6" fill="#ecfdf5"/>`;
+      o += t(643, 256, 'Preferida no mercado: você troca o Frete ou Pagamento', 'mini', 'middle');
+      o += t(643, 272, 'como peças de Lego sem mexer no resto do Pedido.', 'mini', 'middle');
+
+      return svg(860, 320, o);
+    } },
+  pooPolimorfismo: { legenda: 'Com Interface e Polimorfismo, o Checkout chama apenas metodo.pagar(valor), eliminando blocos gigantes de if/else e permitindo plugar novos pagamentos sem editar o núcleo.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626', ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'POLIMORFISMO E INTERFACES: FIM DOS IF/ELSE GIGANTES', 'b2', 'middle');
+
+      // Esquerda: Jeito acoplado (if/else)
+      o += sombra(22, 48, 260, 246, 8);
+      o += `<rect x="22" y="48" width="260" height="246" rx="8" fill="#fef2f2" stroke="${RED}" stroke-width="1.7"/>`;
+      o += `<rect x="22" y="48" width="260" height="28" rx="8" fill="${RED}"/>`;
+      o += `<rect x="23" y="67" width="258" height="9" fill="${RED}"/>`;
+      o += t(152, 66, 'ANTES: if / else por tipo', 'b2 claro', 'middle');
+
+      o += r(36, 90, 232, 134, '#ffffff', 6, 1.3);
+      o += t(46, 110, 'if (tipo === "pix") {', 'mini');
+      o += t(56, 126, 'gerarQrCodePix(valor);', 'mini');
+      o += t(46, 144, '} else if (tipo === "cartao") {', 'mini');
+      o += t(56, 160, 'cobrarCartao(valor);', 'mini');
+      o += t(46, 178, '} else if (tipo === "boleto") {', 'mini');
+      o += t(56, 194, 'emitirBoleto(valor);', 'mini');
+      o += t(46, 210, '}', 'mini');
+
+      o += xis(48, 256, 8);
+      o += t(66, 250, 'Cada meio novo obriga editar', 'mini');
+      o += t(66, 266, 'esta função e arrisca quebrar', 'mini');
+      o += t(66, 280, 'os meios que já funcionavam.', 'mini');
+
+      // Seta de evolução no meio
+      o += p('M292 170 L328 170', 'none', TEAL, 3) + p('M320 163 L331 170 L320 177', 'none', TEAL, 3);
+
+      // Direita: Polimorfismo com Interface
+      o += sombra(338, 48, 500, 246, 8);
+      o += `<rect x="338" y="48" width="500" height="246" rx="8" fill="#ffffff" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += `<rect x="338" y="48" width="500" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="339" y="67" width="498" height="9" fill="${TEAL}"/>`;
+      o += t(588, 66, 'DEPOIS: Interface + Polimorfismo', 'b2 claro', 'middle');
+
+      // Checkout
+      o += r(356, 102, 146, 66, '#eef2ff', 6, 1.6);
+      o += t(429, 122, 'Checkout', 'b2', 'middle');
+      o += t(429, 140, 'metodo.pagar(valor)', 'mini', 'middle');
+      o += t(429, 156, 'zero if/else!', 'mini', 'middle');
+
+      // Seta Checkout -> Interface
+      o += p('M502 135 L548 135', 'none', IND, 2) + p('M541 130 L550 135 L541 140', 'none', IND, 2);
+      o += t(525, 126, 'usa', 'mini', 'middle');
+
+      // Interface MetodoPagamento
+      o += `<rect x="552" y="92" width="268" height="58" rx="6" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.8" stroke-dasharray="5 3"/>`;
+      o += t(686, 110, '<<interface>> MetodoPagamento', 'b2', 'middle');
+      o += l(552, 118, 820, 118, ROX2, 1);
+      o += t(686, 138, '+ pagar(valor: Decimal): void', 'mini', 'middle');
+
+      // Setas tracejadas das implementações até a interface
+      const implX = [576, 686, 796];
+      implX.forEach(cx => {
+        o += `<line x1="${cx}" y1="202" x2="${cx}" y2="160" stroke="${ROX2}" stroke-width="1.7" stroke-dasharray="4 3"/>`;
+        o += `<polygon points="${cx},150 ${cx - 6},160 ${cx + 6},160" fill="#ffffff" stroke="${ROX2}" stroke-width="1.6"/>`;
+      });
+
+      // 3 Implementações concretas
+      const impl = (x, tit, sub, bg, cor) =>
+        r(x, 202, 102, 52, bg, 6, 1.5) + t(x + 51, 222, tit, 'b2', 'middle') + t(x + 51, 240, sub, 'mini', 'middle');
+      o += impl(525, 'Pix', 'gera QR Code', '#ecfdf5', TEAL);
+      o += impl(635, 'Cartao', 'cobra gateway', '#eef2ff', IND);
+      o += impl(745, 'Boleto', 'gera linha dig.', '#fffbeb', AMB);
+
+      o += ok(364, 274) + t(384, 278, 'Novo pagamento (ApplePay)? Crie uma classe nova sem tocar no Checkout.', 'mini');
+      return svg(860, 320, o);
+    } },
+  pooSolidMapa: { legenda: 'Os cinco princípios SOLID traduzidos para decisões práticas do dia a dia: classes focadas, código extensível, herança honesta, interfaces enxutas e dependências injetadas.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', AZ2 = '#2563eb';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'OS 5 PRINCÍPIOS SOLID NA PRÁTICA', 'b2', 'middle');
+
+      const itens = [
+        ['S', 'Responsabilidade', 'Única (SRP)', IND, '#eef2ff', '1 motivo para', 'mudar por classe.', 'Evita "Classe Deus"', 'Pedido + Repo +', 'Email separados.'],
+        ['O', 'Aberto / Fechado', '(OCP)', TEAL, '#ecfdf5', 'Estenda sem editar', 'o que já funciona.', 'Novo pagamento PIX', 'sem mexer no', 'Checkout antigo.'],
+        ['L', 'Substituição de', 'Liskov (LSP)', AMB, '#fffbeb', 'Filha não quebra', 'contrato da mãe.', 'Pinguim não herda', 'voar() lançando', 'erro inesperado.'],
+        ['I', 'Segregação de', 'Interfaces (ISP)', ROX2, '#f5f3ff', 'Contratos curtos', 'e específicos.', 'Separe Imprimivel', 'de Escaneavel em', 'vez de 1 gigante.'],
+        ['D', 'Inversão de', 'Dependência (DIP)', AZ2, '#eff6ff', 'Dependa de', 'interface, não lib.', 'Injete Repositorio', 'no construtor para', 'testar sem banco.'],
+      ];
+
+      itens.forEach(([letra, t1, t2, cor, bg, d1, d2, e1, e2, e3], i) => {
+        const x = 20 + i * 166;
+        o += sombra(x, 48, 154, 248, 8);
+        o += `<rect x="${x}" y="48" width="154" height="248" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+        o += `<rect x="${x}" y="48" width="154" height="44" rx="8" fill="${cor}"/>`;
+        o += `<rect x="${x + 1}" y="82" width="152" height="10" fill="${cor}"/>`;
+        o += `<circle cx="${x + 26}" cy="70" r="15" fill="#ffffff"/>`;
+        o += `<text x="${x + 26}" y="75" class="b2" text-anchor="middle" fill="${cor}">${letra}</text>`;
+        o += t(x + 48, 66, t1, 'mini claro');
+        o += t(x + 48, 80, t2, 'mini claro');
+
+        o += `<rect x="${x + 10}" y="104" width="134" height="54" rx="6" fill="${bg}"/>`;
+        o += t(x + 77, 126, d1, 'b2', 'middle');
+        o += t(x + 77, 144, d2, 'b2', 'middle');
+
+        o += t(x + 77, 182, 'Exemplo real:', 'mini', 'middle');
+        o += l(x + 18, 190, x + 136, 190, BORDA, 0.8);
+        o += t(x + 77, 214, e1, 'mini', 'middle');
+        o += t(x + 77, 232, e2, 'mini', 'middle');
+        o += t(x + 77, 250, e3, 'mini', 'middle');
+
+        o += ok(x + 77, 276);
+      });
+
+      return svg(860, 320, o);
+    } },
   gitRotinaFluxo: { legenda: 'Antes do commit, confira tudo com git diff, desfaça erros locais com git restore, proteja segredos com .gitignore e acompanhe a linha do tempo com git log --oneline.',
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';

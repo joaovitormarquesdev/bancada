@@ -995,6 +995,41 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 }
 .inicio-trilhas-cab h2 { margin-bottom: 4px; }
 .inicio-trilhas-cab p { margin: 0; }
+.inicio-faixas-host {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin-top: 18px;
+}
+.trilhas-faixa-cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--borda, #d8d1c2);
+}
+.trilhas-faixa-cab h3 {
+  margin: 0 0 2px;
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+}
+.trilhas-faixa-cab p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--mutado, #66625a);
+}
+.trilhas-faixa-cab .tf-qtd {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--mutado, #66625a);
+  white-space: nowrap;
+}
+.trilhas-faixa .trilhas-grade {
+  margin-top: 0;
+}
 .inicio-trilhas-rod {
   display: flex;
   gap: 12px;

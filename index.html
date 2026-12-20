@@ -71,14 +71,28 @@
     <div class="continuar-host" data-continuar hidden></div>
     <div class="inicio-trilhas-cab">
       <div>
-        <h2>Trilhas em destaque</h2>
-        <p>Cada assunto tem sua própria trilha com diagramas, prática e simuladores.</p>
+        <h2>Todas as trilhas</h2>
+        <p>Cada assunto tem sua própria trilha, do básico ao intermediário, com diagramas e simuladores.</p>
       </div>
-      <a class="bt claro peq" href="#trilhas">Ver todas as trilhas →</a>
+      <a class="bt claro peq" href="#trilhas">Ver progresso e filtros →</a>
     </div>
-    <div class="trilhas-grade" id="grade-trilhas-home" data-trilhas-home></div>
+    <div class="trilhas-filtros" id="inicio-trilhas-filtros" role="group" aria-label="Filtrar trilhas na página inicial">
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="todas" aria-pressed="true">Todas (16)</button>
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="hardware" aria-pressed="false">Hardware</button>
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="redes" aria-pressed="false">Redes e Servidores</button>
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="dev" aria-pressed="false">Terminal, Git e Segurança</button>
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="dados" aria-pressed="false">Web, Dados, POO e Cloud</button>
+    </div>
+    <div class="inicio-faixas-host" id="grade-trilhas-home" data-trilhas-home></div>
+    <div class="trilhas-extras-sec" id="inicio-extras-sec">
+      <div class="trilhas-extras-cab">
+        <h3>Extras e aprofundamento</h3>
+        <p>Conteúdo opcional para quem quer ir além em medições elétricas ou consultar o <a href="#pecas">Guia visual de peças</a>.</p>
+      </div>
+      <div class="trilhas-grade" data-trilhas-extras></div>
+    </div>
     <div class="inicio-trilhas-rod">
-      <a class="bt" href="#trilhas">Explorar todas as 15 trilhas →</a>
+      <a class="bt" href="#3d">Abrir Laboratórios e 3D →</a>
       <a class="bt claro" href="#pecas">Guia visual de peças</a>
     </div>
   </div>
@@ -93,7 +107,7 @@
   <div id="progresso-global"></div>
   <div id="caminho-sugerido-host" hidden></div>
   <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por assunto">
-    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (15)</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (16)</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="hardware" aria-pressed="false">Hardware</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="redes" aria-pressed="false">Redes e Servidores</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="dev" aria-pressed="false">Terminal, Git e Segurança</button>
@@ -156,8 +170,9 @@
   <div class="trilha-prog" data-prog="infra"></div>
   <figure class="il trilha-fig" data-il="vlanSwitch"></figure>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Firewall, NAT, VLANs, controladora Wi-Fi, nobreak, rack e planejamento de rede.</p><ol class="aulas-mod" id="lista-infra-corp"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Laboratório prático</h3><p>Andar de empresa em 3D e desafio final com oito problemas reais.</p><ol class="aulas-mod" id="lista-infra-real"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Segurança de rede e segmentação</h3><p>Firewall, portas com NAT/redirecionamento e segmentação de setores por VLAN no switch.</p><ol class="aulas-mod" id="lista-infra-seg"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Wi-Fi, energia e sala técnica</h3><p>Access point em 3D, controladora Wi-Fi, nobreak até 10 kVA, rack 3D e planejamento de escritório.</p><ol class="aulas-mod" id="lista-infra-corp"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Andar de empresa em 3D e desafio final com oito problemas reais.</p><ol class="aulas-mod" id="lista-infra-real"></ol></div></li>
   </ol>
 </section>
 
@@ -282,21 +297,33 @@
   <p class="lead">Ferramentas e segurança, montagem de PC do zero, pendrive bootável, simulador de BIOS, backup e pós-formatação.</p>
   <div class="trilha-prog" data-prog="sistema"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Uma coisa de cada vez</h3><p>Ferramentas, montagem, BIOS, backup, pendrive, partições e drivers na ordem da bancada.</p><ol class="aulas-mod" id="lista-sys"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Laboratório prático</h3><p>Simulador interativo de BIOS com missões práticas sem cola.</p><ol class="aulas-mod" id="lista-sys-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Hardware, montagem e BIOS</h3><p>Ferramentas e cuidados com estática, montagem de PC do zero e configuração de BIOS e UEFI.</p><ol class="aulas-mod" id="lista-sys-hw"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Backup, formatação e pós-instalação</h3><p>Backup e clonagem, pendrive bootável (Rufus e Ventoy), partições/GPT e drivers na ordem certa.</p><ol class="aulas-mod" id="lista-sys"></ol></div></li>
+    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Simulador interativo de BIOS com missões práticas sem cola.</p><ol class="aulas-mod" id="lista-sys-junta"></ol></div></li>
   </ol>
 </section>
 
 <section data-rota="trilha-ad" class="aula trilha-pag" hidden>
   <a class="volta" href="#trilhas">Todas as trilhas</a>
-  <p class="onde">Trilha de servidores e domínio</p>
-  <h1>Active Directory e Servidores</h1>
-  <p class="lead">Active Directory, OUs, GPOs, permissões SMB e NTFS, virtualização, SSH, e-mail corporativo e monitoramento.</p>
+  <p class="onde">Trilha de domínio Windows</p>
+  <h1>Active Directory e Windows Server</h1>
+  <p class="lead">Domínio Windows na prática: contas de domínio, OUs, grupos de segurança, GPOs e permissões SMB e NTFS com simulador ADUC. Para virtualização, SSH, e-mail e monitoramento, siga para <a href="#trilha-servidores">Servidores Linux, Virtualização e Monitoramento</a>.</p>
   <div class="trilha-prog" data-prog="ad"></div>
   <ol class="rota">
-    <li class="mod"><span class="pad">1</span><div><h3>Active Directory e pastas de rede</h3><p>Domínio Windows, OUs, grupos de segurança, GPOs e permissões SMB e NTFS.</p><ol class="aulas-mod" id="lista-ad-dominio"></ol></div></li>
-    <li class="mod"><span class="pad">2</span><div><h3>Servidores, virtualização, SSH, e-mail e monitoramento</h3><p>Máquinas virtuais, SSH/scp, DNS de e-mail e monitoramento com alertas.</p><ol class="aulas-mod" id="lista-ad-servidores"></ol></div></li>
-    <li class="mod"><span class="pad">3</span><div><h3>Laboratório prático</h3><p>Simulador de Active Directory e desafio final com oito cenários de empresa.</p><ol class="aulas-mod" id="lista-ad-junta"></ol></div></li>
+    <li class="mod"><span class="pad">1</span><div><h3>Domínio, pastas SMB, OUs e GPOs</h3><p>Active Directory na prática: contas de domínio, compartilhamentos SMB/NTFS, árvore de OUs, grupos de segurança e GPOs.</p><ol class="aulas-mod" id="lista-ad-dominio"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>Laboratório prático</h3><p>Simulador de Active Directory (ADUC) com missões reais de usuários, OUs, grupos e permissões.</p><ol class="aulas-mod" id="lista-ad-junta"></ol></div></li>
+  </ol>
+</section>
+
+<section data-rota="trilha-servidores" class="aula trilha-pag" hidden>
+  <a class="volta" href="#trilhas">Todas as trilhas</a>
+  <p class="onde">Trilha de servidores e infraestrutura</p>
+  <h1>Servidores Linux, Virtualização e Monitoramento</h1>
+  <p class="lead">Como administrar servidores no dia a dia: máquinas virtuais e snapshots, acesso seguro com SSH/scp, DNS de e-mail corporativo (MX, SPF, DKIM) e monitoramento com Event Viewer e Zabbix.</p>
+  <div class="trilha-prog" data-prog="servidores"></div>
+  <ol class="rota">
+    <li class="mod"><span class="pad">1</span><div><h3>Virtualização e acesso remoto seguro</h3><p>Hypervisors (VirtualBox, Hyper-V, Proxmox), snapshots, rede NAT vs Bridge e administração por SSH e scp.</p><ol class="aulas-mod" id="lista-servidores-infra"></ol></div></li>
+    <li class="mod"><span class="pad">2</span><div><h3>E-mail corporativo e monitoramento</h3><p>Registros MX, SPF, DKIM e DMARC no DNS e monitoramento com Event Viewer, Zabbix e SNMP.</p><ol class="aulas-mod" id="lista-servidores-ops"></ol></div></li>
   </ol>
 </section>
 

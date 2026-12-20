@@ -815,7 +815,7 @@
   font: 0.8rem/1.55 var(--mono, monospace);
   color: #e2e8f0;
 }
-.poo-ide-code pre span { display: block; white-space: pre; }
+.poo-ide-code pre > span { display: block; white-space: pre; }
 .poo-ide-code pre em {
   display: inline-block;
   width: 22px;

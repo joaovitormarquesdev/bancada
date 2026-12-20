@@ -832,6 +832,31 @@ function executarComando(estado, entradaBruta) {
     return executarDockerExec(estado, subArgs);
   }
 
+  if (sub === 'inspect') {
+    const alvo = subArgs.find((a) => !a.startsWith('-'));
+    if (!alvo) {
+      return { linhas: [{ tipo: 'err', txt: 'Uso: docker inspect <nome-ou-id>' }] };
+    }
+    const c = encontrarConteiner(estado, alvo);
+    if (!c) {
+      return { linhas: [{ tipo: 'err', txt: `Error: No such object: ${alvo}` }] };
+    }
+    const json = JSON.stringify([
+      {
+        Id: c.id,
+        Name: '/' + c.nome,
+        Image: c.imagem,
+        State: { Status: c.status, Running: c.status === 'running' },
+        NetworkSettings: {
+          Networks: { [c.rede || 'bridge']: { IPAddress: c.ip || '172.18.0.2' } },
+          Ports: c.portas || [],
+        },
+        Mounts: c.volumes || [],
+      },
+    ], null, 2);
+    return { linhas: json.split('\n').map((l) => ({ tipo: 'info', txt: l })) };
+  }
+
   if (sub === 'stop') {
     const alvo = subArgs[0];
     if (!alvo) {
@@ -999,6 +1024,29 @@ function montarInstancia(container) {
           </div>
         </div>
         <div class="docker-sim-grade" data-dk-grade></div>
+        <details class="dk-files-box">
+          <summary>Ver arquivos do projeto (docker-compose.yml &amp; Dockerfile)</summary>
+          <div class="dk-files-grid">
+            <pre><code># docker-compose.yml
+services:
+  api:
+    build: .
+    ports: ["3000:3000"]
+    env_file: [.env]
+    depends_on: [db]
+  db:
+    image: postgres:16-alpine
+    volumes: ["pg_data:/var/lib/postgresql/data"]</code></pre>
+            <pre><code># Dockerfile (api)
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+EXPOSE 3000
+CMD ["node", "server.js"]</code></pre>
+          </div>
+        </details>
       </div>
 
       <div class="docker-sim-term">

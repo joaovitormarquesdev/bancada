@@ -1205,6 +1205,40 @@ function executarDelete(banco, ast) {
 }
 
 function executarSQL(banco, sql) {
+  const mExp = String(sql || '').trim().match(/^EXPLAIN(?:\s+ANALYZE)?\s+([\s\S]+)$/i);
+  if (mExp) {
+    const innerSql = mExp[1];
+    const ast = parseSQL(innerSql);
+    const res = ast.tipo === 'SELECT' ? executarSelect(banco, ast) : null;
+    const tabela = ast.from?.tabela || ast.tabela || 'tabela';
+    const usaId = ast.where ? exprUsaColuna(ast.where, 'id') : false;
+    const temJoin = Array.isArray(ast.joins) && ast.joins.length > 0;
+    const linhasPlano = [
+      [
+        1,
+        usaId ? `Index Scan using ${tabela}_pkey on ${tabela}` : `Seq Scan (Full Table Scan) on ${tabela}`,
+        usaId ? '0.15..8.17' : '0.00..42.80',
+        res ? res.linhas.length : 1,
+        usaId ? 'Usou indice da chave primaria (rapido)' : 'Leu todas as linhas (em tabelas grandes, crie um INDEX na coluna do WHERE)',
+      ],
+    ];
+    if (temJoin) {
+      linhasPlano.push([
+        2,
+        `${ast.joins[0].tipo} Hash Join on ${ast.joins[0].tabela}`,
+        '1.12..18.40',
+        res ? res.linhas.length : 1,
+        'Cruza chave estrangeira (FK) com chave primaria (PK)',
+      ]);
+    }
+    return {
+      tipo: 'SELECT',
+      colunas: ['etapa', 'operacao', 'custo', 'linhas', 'nota'],
+      linhas: linhasPlano,
+      ast,
+      explain: true,
+    };
+  }
   const ast = parseSQL(sql);
   if (ast.tipo === 'SELECT') return executarSelect(banco, ast);
   if (ast.tipo === 'INSERT') return executarInsert(banco, ast);
@@ -1366,19 +1400,55 @@ function montarInstancia(container) {
   };
 
   container.innerHTML = `
-    <div class="sql-sim" role="region" aria-label="Simulador interativo de SQL">
-      <div class="sql-sim-topo">
+    <div class="sql-sim sql-db4s" role="region" aria-label="Simulador interativo estilo DB Browser for SQLite">
+      <div class="sql-sim-topo sql-db4s-topo">
         <div class="sql-sim-titulo">
-          <span>SQL Sandbox</span>
-          <span class="sql-sim-badge">Banco em memoria</span>
+          <span>DB Browser for SQLite</span>
+          <span class="sql-sim-badge">bancada.db</span>
         </div>
         <div class="sql-sim-topo-acoes">
-          <span class="sql-sim-pill-engine">3 tabelas relacionais</span>
-          <button type="button" class="sql-sim-btn-reset-topo" data-sql-reset>Restaurar backup (Reset)</button>
+          <span class="sql-sim-pill-engine">SQLite 3 · 3 tabelas</span>
+          <button type="button" class="sql-sim-btn-reset-topo" data-sql-reset>Reverter alterações</button>
         </div>
       </div>
 
-      <div class="sql-sim-tabelas-box">
+      <div class="sql-db4s-tabs" role="tablist" aria-label="Visões do DB Browser">
+        <button type="button" class="sql-db4s-tab" data-db4s-aba="estrutura" aria-selected="false">Estrutura do Banco de Dados</button>
+        <button type="button" class="sql-db4s-tab" data-db4s-aba="dados" aria-selected="false">Navegar dados</button>
+        <button type="button" class="sql-db4s-tab ativo" data-db4s-aba="sql" aria-selected="true">Executar SQL</button>
+      </div>
+
+      <div class="sql-db4s-pane" data-db4s-pane="estrutura" hidden>
+        <table class="sql-db4s-tree">
+          <thead>
+            <tr><th>Nome</th><th>Tipo</th><th>Esquema (SQL)</th></tr>
+          </thead>
+          <tbody>
+            <tr class="grp"><td colspan="3">▼ Tabelas (3)</td></tr>
+            <tr>
+              <td><button type="button" class="sql-db4s-link" data-sql-ins="clientes">clientes</button></td>
+              <td>table</td>
+              <td><code>CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT, cidade TEXT, ativo INTEGER)</code></td>
+            </tr>
+            <tr>
+              <td><button type="button" class="sql-db4s-link" data-sql-ins="pedidos">pedidos</button></td>
+              <td>table</td>
+              <td><code>CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER REFERENCES clientes(id), produto_id INTEGER REFERENCES produtos(id), status TEXT, valor REAL)</code></td>
+            </tr>
+            <tr>
+              <td><button type="button" class="sql-db4s-link" data-sql-ins="produtos">produtos</button></td>
+              <td>table</td>
+              <td><code>CREATE TABLE produtos (id INTEGER PRIMARY KEY, nome TEXT, categoria TEXT, preco REAL)</code></td>
+            </tr>
+            <tr class="grp"><td colspan="3">▼ Índices (3)</td></tr>
+            <tr><td>sqlite_autoindex_clientes_1</td><td>index</td><td><code>PRIMARY KEY (id) ON clientes</code></td></tr>
+            <tr><td>sqlite_autoindex_pedidos_1</td><td>index</td><td><code>PRIMARY KEY (id) ON pedidos</code></td></tr>
+            <tr><td>sqlite_autoindex_produtos_1</td><td>index</td><td><code>PRIMARY KEY (id) ON produtos</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sql-db4s-pane sql-sim-tabelas-box" data-db4s-pane="dados" hidden>
         <div class="sql-sim-tabelas-cab">
           <div class="sql-sim-abas" role="tablist" aria-label="Tabelas do banco" data-sql-abas></div>
           <div class="sql-sim-legenda-chaves">
@@ -1389,52 +1459,49 @@ function montarInstancia(container) {
         <div class="sql-sim-grade-scroll" data-sql-tabela-live></div>
       </div>
 
-      <div class="sql-sim-editor-box">
-        <div class="sql-sim-atalhos" data-sql-atalhos>
-          ${ATALHOS.map(
-            (a, idx) =>
-              `<button type="button" class="sql-sim-atalho${a.perigo ? ' perigo' : ''}" data-sql-atalho="${idx}">${esc(a.rotulo)}</button>`
-          ).join('')}
-        </div>
-
-        <div class="sql-sim-textarea-wrap">
-          <div class="sql-sim-label-editor">
-            <span>Editor SQL</span>
-            <span>Ctrl+Enter para executar</span>
+      <div class="sql-db4s-pane" data-db4s-pane="sql">
+        <div class="sql-sim-editor-box sql-db4s-editor-box">
+          <div class="sql-db4s-toolbar">
+            <button type="button" class="sql-sim-btn-rodar" data-sql-executar>▶ Executar SQL (Ctrl+Enter)</button>
+            <button type="button" class="sql-db4s-tbtn" data-sql-explain>⚡ EXPLAIN</button>
+            <button type="button" class="sql-db4s-tbtn" data-sql-reset-editor>↺ Reverter</button>
+            <div class="sql-sim-atalhos" data-sql-atalhos>
+              ${ATALHOS.map(
+                (a, idx) =>
+                  `<button type="button" class="sql-sim-atalho${a.perigo ? ' perigo' : ''}" data-sql-atalho="${idx}">${esc(a.rotulo)}</button>`
+              ).join('')}
+            </div>
           </div>
-          <textarea
-            class="sql-sim-textarea"
-            data-sql-editor
-            rows="3"
-            spellcheck="false"
-            aria-label="Editor de consultas SQL"
-            placeholder="Escreva sua consulta SQL aqui (ex: SELECT * FROM clientes;)"
-          ></textarea>
-        </div>
 
-        <div class="sql-sim-controles">
-          <div class="sql-sim-controles-esq">
-            <button type="button" class="sql-sim-btn-rodar" data-sql-executar>Executar (Ctrl+Enter)</button>
-            <button type="button" class="sql-sim-btn-sec" data-sql-reset-editor>Restaurar backup</button>
-          </div>
-          <div class="sql-sim-controles-dir">
-            <span class="sql-sim-dica-atalho">Suporta SELECT, JOIN, WHERE, GROUP BY, ORDER BY, LIMIT, INSERT, UPDATE e DELETE</span>
+          <div class="sql-sim-textarea-wrap sql-db4s-wrap">
+            <div class="sql-sim-label-editor sql-db4s-lbl">
+              <span>SQL 1 · bancada.db (Tabelas: clientes, pedidos, produtos)</span>
+              <span>Ctrl+Enter · Suporta SELECT, EXPLAIN, JOIN, GROUP BY, INSERT, UPDATE, DELETE</span>
+            </div>
+            <textarea
+              class="sql-sim-textarea sql-db4s-ta"
+              data-sql-editor
+              rows="5"
+              spellcheck="false"
+              aria-label="Editor de consultas SQL"
+              placeholder="Escreva sua consulta SQL aqui (ex: SELECT * FROM clientes WHERE ativo = 1;)"
+            ></textarea>
           </div>
         </div>
-      </div>
 
-      <div class="sql-sim-alerta-prod" data-sql-alerta-prod hidden>
-        <div class="sql-sim-alerta-prod-txt" data-sql-alerta-txt></div>
-        <button type="button" class="sql-sim-btn-backup" data-sql-reset-alerta>Restaurar backup (Reset)</button>
-      </div>
-
-      <div class="sql-sim-resultado-box">
-        <div class="sql-sim-resultado-cab">
-          <span class="sql-sim-sub">Resultado da consulta</span>
-          <span class="sql-sim-meta" data-sql-meta>Pronto para executar</span>
+        <div class="sql-sim-alerta-prod" data-sql-alerta-prod hidden>
+          <div class="sql-sim-alerta-prod-txt" data-sql-alerta-txt></div>
+          <button type="button" class="sql-sim-btn-backup" data-sql-reset-alerta>Reverter banco (Reset)</button>
         </div>
-        <div data-sql-resultado>
-          <div class="sql-sim-msg info">Clique em "Executar (Ctrl+Enter)" ou escolha uma missao abaixo para testar sua primeira consulta SQL.</div>
+
+        <div class="sql-sim-resultado-box">
+          <div class="sql-sim-resultado-cab">
+            <span class="sql-sim-sub">Resultado da consulta</span>
+            <span class="sql-sim-meta" data-sql-meta>Pronto para executar</span>
+          </div>
+          <div data-sql-resultado>
+            <div class="sql-sim-msg info">Clique em "▶ Executar SQL (Ctrl+Enter)" ou use as abas "Estrutura do Banco" e "Navegar dados" acima.</div>
+          </div>
         </div>
       </div>
 
@@ -1681,6 +1748,38 @@ function montarInstancia(container) {
     const atalho = ATALHOS[Number(btn.dataset.sqlAtalho)];
     if (!atalho) return;
     elEditor.value = atalho.query;
+    elEditor.focus();
+    executarConsultaAtual();
+  });
+
+  container.addEventListener('click', (e) => {
+    const abaBtn = e.target.closest('button[data-db4s-aba]');
+    if (abaBtn) {
+      const alvo = abaBtn.dataset.db4sAba;
+      container.querySelectorAll('button[data-db4s-aba]').forEach((b) => {
+        const on = b === abaBtn;
+        b.classList.toggle('ativo', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      container.querySelectorAll('[data-db4s-pane]').forEach((p) => {
+        p.hidden = p.dataset.db4sPane !== alvo;
+      });
+      return;
+    }
+
+    const expBtn = e.target.closest('button[data-sql-explain]');
+    if (expBtn) {
+      const cur = elEditor.value.trim() || 'SELECT * FROM pedidos WHERE id = 101;';
+      elEditor.value = /^EXPLAIN\b/i.test(cur) ? cur : `EXPLAIN ${cur}`;
+      executarConsultaAtual();
+      return;
+    }
+
+    const ins = e.target.closest('button[data-sql-ins]');
+    if (!ins) return;
+    const val = ins.dataset.sqlIns;
+    container.querySelector('button[data-db4s-aba="sql"]')?.click();
+    elEditor.value = `SELECT * FROM ${val} LIMIT 10;`;
     elEditor.focus();
     executarConsultaAtual();
   });

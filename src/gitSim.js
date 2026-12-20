@@ -478,6 +478,57 @@ function executarComando(estado, entradaBruta) {
     return { linhas };
   }
 
+  if (sub === 'stash') {
+    if (!Array.isArray(estado.stashes)) estado.stashes = [];
+    const acao = subArgs[0] || 'push';
+    const headArquivos = commitHead(estado)?.arquivos || {};
+    if (acao === 'list') {
+      if (!estado.stashes.length) {
+        return { linhas: [{ tipo: 'info', txt: '(nenhum rascunho salvo no stash)' }] };
+      }
+      return {
+        linhas: estado.stashes.map((s, i) => ({
+          tipo: 'info',
+          txt: `stash@{${i}}: WIP on ${s.branch}: ${s.resumo}`,
+        })),
+      };
+    }
+    if (acao === 'pop' || acao === 'apply') {
+      if (!estado.stashes.length) {
+        return { linhas: [{ tipo: 'err', txt: 'error: No stash entries found.' }] };
+      }
+      const item = acao === 'pop' ? estado.stashes.shift() : estado.stashes[0];
+      Object.assign(estado.workingTree, item.mudancas);
+      return {
+        linhas: [
+          { tipo: 'ok', txt: `Restaurado stash@{0} (${item.resumo}) para a pasta de trabalho.` },
+          { tipo: 'info', txt: acao === 'pop' ? 'Dropped refs/stash@{0}' : 'Mantido na pilha (apply).' },
+        ],
+      };
+    }
+    const mudancas = {};
+    for (const [arq, conteudo] of Object.entries(estado.workingTree)) {
+      if (estado.ignorados.has(arq)) continue;
+      if (headArquivos[arq] !== conteudo) mudancas[arq] = conteudo;
+    }
+    const nomes = Object.keys(mudancas);
+    if (!nomes.length) {
+      return { linhas: [{ tipo: 'info', txt: 'No local changes to save' }] };
+    }
+    estado.stashes.unshift({ branch: estado.head, resumo: nomes.join(', '), mudancas });
+    for (const arq of nomes) {
+      if (headArquivos[arq] !== undefined) estado.workingTree[arq] = headArquivos[arq];
+      else delete estado.workingTree[arq];
+      delete estado.staged[arq];
+    }
+    return {
+      linhas: [
+        { tipo: 'ok', txt: `Saved working directory and index state WIP on ${estado.head}: ${nomes.join(', ')}` },
+        { tipo: 'info', txt: 'Pasta limpa! Use "git stash pop" quando quiser trazer de volta.' },
+      ],
+    };
+  }
+
   if (sub === 'add') {
     if (!subArgs.length) {
       return {

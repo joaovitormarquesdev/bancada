@@ -969,10 +969,13 @@ class Pinguim extends AveVoadora {
             passou ? '// Status: arquitetura validada e pronta para PR' : '// Ajuste o design abaixo e clique em "Executar Testes"',
           ];
 
-    const colorirTs = (linha) =>
-      esc(linha)
-        .replace(/(\/\/.*)$/g, '<span class="tok-com">$1</span>')
-        .replace(/\b(class|interface|private|public|protected|const|new|if|throw|return|number|string|void)\b/g, '<span class="tok-kw">$1</span>');
+    const colorirTs = (linha) => {
+      const idx = linha.indexOf('//');
+      const cod = idx >= 0 ? linha.slice(0, idx) : linha;
+      const com = idx >= 0 ? linha.slice(idx) : '';
+      const codHtml = esc(cod).replace(/\b(class|interface|private|public|protected|const|new|if|throw|return|number|string|void)\b/g, '<span class="tok-kw">$1</span>');
+      return codHtml + (com ? `<span class="tok-com">${esc(com)}</span>` : '');
+    };
 
     const ideHtml = `
       <div class="poo-ide">

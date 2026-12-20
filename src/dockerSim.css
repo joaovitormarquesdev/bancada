@@ -511,3 +511,33 @@
   border-color: var(--roxo);
   color: #ffffff;
 }
+
+/* Visualizador de Dockerfile e docker-compose.yml */
+.dk-files-box {
+  margin-top: 10px;
+  border-top: 1px dashed var(--borda, #d8d1c2);
+  padding-top: 8px;
+}
+.dk-files-box summary {
+  cursor: pointer;
+  font: 700 0.78rem var(--mono, monospace);
+  color: #4f46e5;
+}
+.dk-files-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.dk-files-grid pre {
+  margin: 0;
+  padding: 10px 12px;
+  background: #171626;
+  color: #e2e8f0;
+  border-radius: 8px;
+  font: 0.74rem/1.45 var(--mono, monospace);
+  overflow-x: auto;
+}
+@media (max-width: 720px) {
+  .dk-files-grid { grid-template-columns: 1fr; }
+}

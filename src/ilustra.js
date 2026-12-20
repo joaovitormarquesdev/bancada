@@ -3552,6 +3552,761 @@ export const FIG = {
       o += t(640, 272, 'Regra de ouro: pare de começar e comece a terminar.', 'mini', 'middle');
       return svg(860, 320, o);
     } },
+  dbPlanilhaVsBanco: { legenda: 'Na planilha, repetir o cliente em cada linha gera telefones divergentes e nomes duplicados. No banco relacional, a Ana existe uma única vez em clientes e cada pedido aponta para id=10.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'PLANILHA COM DADOS REPETIDOS VS BANCO RELACIONAL ORGANIZADO', 'b2', 'middle');
+
+      // Lado Esquerdo: Planilha bagunçada
+      o += sombra(22, 46, 382, 248, 8);
+      o += `<rect x="22" y="46" width="382" height="248" rx="8" fill="#ffffff" stroke="${RED}" stroke-width="1.7"/>`;
+      o += `<rect x="22" y="46" width="382" height="28" rx="8" fill="${RED}"/>`;
+      o += `<rect x="23" y="64" width="380" height="10" fill="${RED}"/>`;
+      o += t(36, 65, 'Planilha unica (dados repetidos e conflitantes)', 'b2 claro');
+
+      o += `<rect x="34" y="84" width="358" height="22" rx="4" fill="#fee2e2"/>`;
+      o += t(44, 99, 'pedido', 'b2') + t(104, 99, 'cliente', 'b2') + t(198, 99, 'telefone', 'b2') + t(324, 99, 'valor', 'b2');
+
+      const linhas = [
+        { y: 110, id: '101', nome: 'Ana Silva', tel: '(11) 98888-1111', val: 'R$ 200', err: false },
+        { y: 136, id: '102', nome: 'Ana Silva', tel: '(11) 98888-1111', val: 'R$ 350', err: false },
+        { y: 162, id: '...', nome: 'Ana Silva', tel: '(11) 98888-1111', val: '...', err: false },
+        { y: 188, id: '130', nome: 'Ana S. (!)', tel: '(11) 97777-2222', val: 'R$ 150', err: true }
+      ];
+      linhas.forEach(ln => {
+        o += `<rect x="34" y="${ln.y}" width="358" height="23" rx="4" fill="${ln.err ? '#fef2f2' : '#f8fafc'}" stroke="${ln.err ? RED : '#e2e8f0'}" stroke-width="${ln.err ? 1.4 : 1}"/>`;
+        o += t(44, ln.y + 15, ln.id, 'mini') + t(104, ln.y + 15, ln.nome, ln.err ? 'b2' : 'mini') + t(198, ln.y + 15, ln.tel, ln.err ? 'b2' : 'mini') + t(324, ln.y + 15, ln.val, 'mini');
+      });
+
+      o += `<rect x="34" y="224" width="358" height="56" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.3"/>`;
+      o += xis(52, 252, 7);
+      o += t(70, 244, 'Telefone novo só na linha 130 + nome "Ana S."', 'b2');
+      o += t(70, 263, '29 linhas desatualizadas e soma da Ana quebra.', 'mini');
+
+      // Seta central
+      o += p('M408 170 H442', 'none', TEAL, 2.6) + p('M434 164 L444 170 L434 176', 'none', TEAL, 2.2);
+
+      // Lado Direito: Banco relacional (2 tabelas ligadas)
+      o += sombra(448, 46, 390, 248, 8);
+      o += `<rect x="448" y="46" width="390" height="248" rx="8" fill="#ffffff" stroke="${TEAL}" stroke-width="1.7"/>`;
+      o += `<rect x="448" y="46" width="390" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="449" y="64" width="388" height="10" fill="${TEAL}"/>`;
+      o += t(462, 65, 'Banco Relacional (cada assunto na sua tabela)', 'b2 claro');
+
+      // Tabela clientes
+      o += `<rect x="462" y="84" width="362" height="58" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.5"/>`;
+      o += `<rect x="462" y="84" width="362" height="22" rx="6" fill="${IND}"/>`;
+      o += `<rect x="463" y="96" width="360" height="10" fill="${IND}"/>`;
+      o += t(474, 99, 'Tabela: clientes (1 única linha por pessoa)', 'mini claro');
+      o += t(474, 127, 'id=10 (PK)   |   Ana Silva   |   (11) 97777-2222', 'b2');
+
+      // Seta FK -> PK
+      o += p('M510 166 V146', 'none', AMB, 2.2) + p('M505 152 L510 144 L515 152', 'none', AMB, 2);
+      o += `<rect x="522" y="146" width="176" height="18" rx="4" fill="#fffbeb" stroke="${AMB}" stroke-width="1"/>`;
+      o += t(610, 159, 'cliente_id aponta para id = 10', 'mini', 'middle');
+
+      // Tabela pedidos
+      o += `<rect x="462" y="168" width="362" height="72" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.5"/>`;
+      o += `<rect x="462" y="168" width="362" height="22" rx="6" fill="${TEAL}"/>`;
+      o += `<rect x="463" y="180" width="360" height="10" fill="${TEAL}"/>`;
+      o += t(474, 183, 'Tabela: pedidos (guarda só o número cliente_id)', 'mini claro');
+      o += t(474, 206, 'pedido 101  |  cliente_id = 10 (FK)  |  R$ 200,00', 'mini');
+      o += t(474, 222, 'pedido 102  |  cliente_id = 10 (FK)  |  R$ 350,00', 'mini');
+      o += t(474, 236, 'pedido 130  |  cliente_id = 10 (FK)  |  R$ 150,00', 'mini');
+
+      o += ok(472, 266);
+      o += t(492, 270, 'Mudou o telefone? Atualiza 1 linha e corrige 30 pedidos.', 'b2');
+      return svg(860, 320, o);
+    } },
+  dbCacheRedisFluxo: { legenda: 'No padrão Cache-Aside, a aplicação pergunta primeiro ao Redis em RAM (< 1 ms). Só quando não encontra (Cache Miss) ela consulta o PostgreSQL e grava no Redis com prazo TTL.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 28, 'ARQUITETURA HÍBRIDA: APP + REDIS (CACHE EM RAM) + POSTGRESQL', 'b2', 'middle');
+
+      // Box App esquerda
+      o += sombra(24, 96, 174, 126, 8);
+      o += `<rect x="24" y="96" width="174" height="126" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.8"/>`;
+      o += `<rect x="24" y="96" width="174" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="25" y="114" width="172" height="10" fill="${IND}"/>`;
+      o += t(111, 114, 'Aplicacao / API', 'b2 claro', 'middle');
+      o += t(111, 148, '10.000 usuarios', 'b2', 'middle');
+      o += t(111, 168, 'abrindo o catalogo', 'mini', 'middle');
+      o += t(111, 188, 'ou checando login', 'mini', 'middle');
+
+      // Caminho superior: CACHE HIT (Redis)
+      o += p('M198 130 C248 130 248 92 316 92', 'none', TEAL, 2.4) + p('M309 87 L318 92 L309 97', 'none', TEAL, 2);
+      o += `<rect x="218" y="64" width="88" height="20" rx="4" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1"/>`;
+      o += t(262, 78, '1. GET chave', 'mini', 'middle');
+
+      o += sombra(320, 48, 232, 102, 8);
+      o += `<rect x="320" y="48" width="232" height="102" rx="8" fill="#fef2f2" stroke="${RED}" stroke-width="1.8"/>`;
+      o += `<rect x="320" y="48" width="232" height="26" rx="8" fill="${RED}"/>`;
+      o += `<rect x="321" y="64" width="230" height="10" fill="${RED}"/>`;
+      o += t(436, 65, 'Redis (Memoria RAM)', 'b2 claro', 'middle');
+      o += t(334, 94, 'sessao:tk_9f2a -> {user:42}', 'mini');
+      o += t(334, 114, 'catalogo:home  -> [produtos]', 'mini');
+      o += `<rect x="334" y="122" width="204" height="20" rx="4" fill="#ffffff" stroke="${RED}" stroke-width="1"/>`;
+      o += t(436, 136, 'TTL: EX 300 (expira em 5 min)', 'mini', 'middle');
+
+      // Painel direita superior: HIT
+      o += p('M552 92 H600', 'none', TEAL, 2.4) + p('M593 87 L602 92 L593 97', 'none', TEAL, 2);
+      o += sombra(606, 48, 230, 102, 8);
+      o += `<rect x="606" y="48" width="230" height="102" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += ok(626, 72);
+      o += t(646, 76, 'CACHE HIT (achou!)', 'b2');
+      o += t(620, 102, 'Responde em menos de 1 ms.', 'mini');
+      o += t(620, 120, 'PostgreSQL nem foi incomodado!', 'mini');
+      o += t(620, 138, 'Aguenta milhares de acessos/seg.', 'mini');
+
+      // Caminho inferior: CACHE MISS (PostgreSQL)
+      o += p('M198 188 C248 188 248 228 316 228', 'none', AMB, 2.4) + p('M309 223 L318 228 L309 233', 'none', AMB, 2);
+      o += `<rect x="208" y="218" width="102" height="20" rx="4" fill="#fffbeb" stroke="${AMB}" stroke-width="1"/>`;
+      o += t(259, 232, '2. MISS -> SQL', 'mini', 'middle');
+
+      o += sombra(320, 180, 232, 110, 8);
+      o += `<rect x="320" y="180" width="232" height="110" rx="8" fill="#eef2ff" stroke="${IND}" stroke-width="1.8"/>`;
+      o += `<rect x="320" y="180" width="232" height="26" rx="8" fill="${IND}"/>`;
+      o += `<rect x="321" y="196" width="230" height="10" fill="${IND}"/>`;
+      o += t(436, 197, 'PostgreSQL (Disco / Oficial)', 'b2 claro', 'middle');
+      o += t(334, 224, 'Fonte oficial da verdade.', 'b2');
+      o += t(334, 244, 'Guarda pedidos, notas, clientes', 'mini');
+      o += t(334, 262, 'com seguranca e backup.', 'mini');
+      o += t(334, 280, 'Consulta leva ~15 a 50 ms.', 'mini');
+
+      // Seta subindo do Postgres para o Redis (grava cache)
+      o += p('M436 180 V154', 'none', AMB, 2.2) + p('M431 160 L436 152 L441 160', 'none', AMB, 2);
+      o += `<rect x="446" y="156" width="142" height="18" rx="4" fill="#fffbeb" stroke="${AMB}" stroke-width="1"/>`;
+      o += t(517, 169, '3. Salva no Redis (EX 300)', 'mini', 'middle');
+
+      // Painel direita inferior: MISS resumo
+      o += sombra(606, 180, 230, 110, 8);
+      o += `<rect x="606" y="180" width="230" height="110" rx="8" fill="#fffbeb" stroke="${AMB}" stroke-width="1.6"/>`;
+      o += t(620, 206, 'CACHE MISS (1a vez ou expirou)', 'b2');
+      o += t(620, 228, '1. Busca dado real no Postgres.', 'mini');
+      o += t(620, 248, '2. Copia para o Redis com TTL.', 'mini');
+      o += t(620, 268, '3. Proximos 9.999 cliques viram HIT.', 'mini');
+      return svg(860, 320, o);
+    } },
+  sqlFunilFiltro: { legenda: 'Uma consulta SQL funciona como um funil: FROM traz todas as linhas, WHERE descarta o que não interessa, ORDER BY organiza e LIMIT entrega apenas o topo pedido.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'COMO SELECT, WHERE, ORDER BY E LIMIT FILTRAM UMA TABELA', 'b2', 'middle');
+
+      // Coluna 1: Tabela inicial (FROM pedidos - 6 linhas)
+      o += sombra(18, 44, 210, 254, 8);
+      o += `<rect x="18" y="44" width="210" height="254" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
+      o += `<rect x="18" y="44" width="210" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="19" y="62" width="208" height="10" fill="${IND}"/>`;
+      o += t(123, 62, '1. FROM pedidos (6 linhas)', 'mini claro', 'middle');
+
+      const rows1 = [
+        ['#1 | pago | 300', true],
+        ['#2 | cancelado | 900', false],
+        ['#3 | pago | 150', true],
+        ['#4 | pendente | 80', false],
+        ['#5 | pendente | 220', true],
+        ['#6 | enviado | 400', true]
+      ];
+      rows1.forEach(([txt, fica], i) => {
+        const y = 84 + i * 33;
+        o += `<rect x="28" y="${y}" width="190" height="25" rx="4" fill="${fica ? '#eef2ff' : '#fef2f2'}" stroke="${fica ? IND : RED}" stroke-width="1.1"/>`;
+        o += t(36, y + 16, txt, 'mini');
+        if (!fica) o += l(34, y + 13, 206, y + 13, RED, 1.3);
+      });
+
+      // Seta 1 -> 2
+      o += p('M232 168 H254', 'none', IND, 2.2) + p('M248 163 L256 168 L248 173', 'none', IND, 2);
+
+      // Coluna 2: WHERE (sobram 4 linhas)
+      o += sombra(260, 44, 204, 254, 8);
+      o += `<rect x="260" y="44" width="204" height="254" rx="8" fill="#ffffff" stroke="${AMB}" stroke-width="1.7"/>`;
+      o += `<rect x="260" y="44" width="204" height="28" rx="8" fill="${AMB}"/>`;
+      o += `<rect x="261" y="62" width="202" height="10" fill="${AMB}"/>`;
+      o += t(362, 62, '2. WHERE (descarta 2)', 'mini claro', 'middle');
+
+      o += `<rect x="270" y="80" width="184" height="32" rx="4" fill="#fffbeb" stroke="${AMB}" stroke-width="1"/>`;
+      o += t(362, 94, "status <> 'cancelado'", 'mini', 'middle');
+      o += t(362, 107, 'AND valor >= 100', 'mini', 'middle');
+
+      const rows2 = ['#1 | pago | 300', '#3 | pago | 150', '#5 | pendente | 220', '#6 | enviado | 400'];
+      rows2.forEach((txt, i) => {
+        const y = 124 + i * 34;
+        o += `<rect x="270" y="${y}" width="184" height="26" rx="4" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.1"/>`;
+        o += t(280, y + 17, txt, 'mini');
+      });
+      o += t(362, 282, 'Sairam #2 (cancelado) e #4 (80)', 'mini', 'middle');
+
+      // Seta 2 -> 3
+      o += p('M468 168 H490', 'none', AMB, 2.2) + p('M484 163 L492 168 L484 173', 'none', AMB, 2);
+
+      // Coluna 3: ORDER BY DESC
+      o += sombra(496, 44, 166, 254, 8);
+      o += `<rect x="496" y="44" width="166" height="254" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
+      o += `<rect x="496" y="44" width="166" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="497" y="62" width="164" height="10" fill="${IND}"/>`;
+      o += t(579, 62, '3. ORDER BY DESC', 'mini claro', 'middle');
+
+      const rows3 = ['#6 | 400 (1o)', '#1 | 300 (2o)', '#5 | 220 (3o)', '#3 | 150 (4o)'];
+      rows3.forEach((txt, i) => {
+        const y = 94 + i * 42;
+        const top = i < 2;
+        o += `<rect x="506" y="${y}" width="146" height="30" rx="5" fill="${top ? '#eef2ff' : '#f8fafc'}" stroke="${top ? IND : '#cbd5e1'}" stroke-width="${top ? 1.5 : 1}"/>`;
+        o += t(579, y + 19, txt, top ? 'b2' : 'mini', 'middle');
+      });
+      o += l(504, 173, 654, 173, RED, 1.5, '4 3');
+      o += t(579, 282, 'Corte do LIMIT 2', 'mini', 'middle');
+
+      // Seta 3 -> 4
+      o += p('M666 126 H688', 'none', TEAL, 2.2) + p('M682 121 L690 126 L682 131', 'none', TEAL, 2);
+
+      // Coluna 4: LIMIT 2 (Resultado final)
+      o += sombra(694, 68, 148, 180, 8);
+      o += `<rect x="694" y="68" width="148" height="180" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.9"/>`;
+      o += `<rect x="694" y="68" width="148" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="695" y="86" width="146" height="10" fill="${TEAL}"/>`;
+      o += t(768, 86, '4. LIMIT 2 (Saida)', 'mini claro', 'middle');
+
+      o += `<rect x="704" y="110" width="128" height="32" rx="5" fill="#ffffff" stroke="${TEAL}" stroke-width="1.3"/>`;
+      o += t(768, 130, '#6  |  R$ 400', 'b2', 'middle');
+      o += `<rect x="704" y="152" width="128" height="32" rx="5" fill="#ffffff" stroke="${TEAL}" stroke-width="1.3"/>`;
+      o += t(768, 172, '#1  |  R$ 300', 'b2', 'middle');
+      o += ok(714, 214);
+      o += t(732, 218, 'Tela rapida,', 'mini');
+      o += t(732, 232, 'so 2 linhas!', 'mini');
+      return svg(860, 320, o);
+    } },
+  sqlGroupByBaldes: { legenda: 'O GROUP BY separa as linhas em baldes por categoria, calcula COUNT e SUM em cada balde e depois o HAVING filtra apenas os grupos prontos que batem na condição.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'GROUP BY EM BALDES + SUM/COUNT + FILTRO HAVING', 'b2', 'middle');
+
+      // Esquerda: Linhas soltas
+      o += sombra(20, 48, 214, 246, 8);
+      o += `<rect x="20" y="48" width="214" height="246" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="20" y="48" width="214" height="26" rx="8" fill="${IND}"/>`;
+      o += `<rect x="21" y="64" width="212" height="10" fill="${IND}"/>`;
+      o += t(127, 65, 'Linhas filtradas (WHERE)', 'mini claro', 'middle');
+
+      const itens = [
+        ['#1 | pago | 300', '#ecfdf5', TEAL],
+        ['#3 | pago | 150', '#ecfdf5', TEAL],
+        ['#7 | pago | 250', '#ecfdf5', TEAL],
+        ['#6 | enviado | 400', '#eef2ff', IND],
+        ['#5 | pendente | 220', '#fffbeb', AMB]
+      ];
+      itens.forEach(([txt, bg, cor], i) => {
+        const y = 86 + i * 38;
+        o += `<rect x="30" y="${y}" width="194" height="28" rx="5" fill="${bg}" stroke="${cor}" stroke-width="1.3"/>`;
+        o += t(127, y + 18, txt, 'mini', 'middle');
+      });
+
+      // Setas para os 3 baldes
+      o += p('M236 112 H286', 'none', TEAL, 2.2) + p('M280 107 L288 112 L280 117', 'none', TEAL, 2);
+      o += p('M236 186 H286', 'none', IND, 2.2) + p('M280 181 L288 186 L280 191', 'none', IND, 2);
+      o += p('M236 254 H286', 'none', AMB, 2.2) + p('M280 249 L288 254 L280 259', 'none', AMB, 2);
+
+      // Centro: 3 Baldes do GROUP BY status
+      const balde = (y, tit, cor, bg, linhasTxt, resumo) => {
+        let s = sombra(292, y, 274, 72, 8);
+        s += `<rect x="292" y="${y}" width="274" height="72" rx="8" fill="${bg}" stroke="${cor}" stroke-width="1.7"/>`;
+        s += `<rect x="292" y="${y}" width="274" height="22" rx="8" fill="${cor}"/>`;
+        s += `<rect x="293" y="${y + 12}" width="272" height="10" fill="${cor}"/>`;
+        s += t(304, y + 15, tit, 'mini claro');
+        s += t(304, y + 40, linhasTxt, 'mini');
+        s += t(304, y + 59, resumo, 'b2');
+        return s;
+      };
+      o += balde(52, 'Balde: status = "pago"', TEAL, '#ecfdf5', 'Entraram: 300 + 150 + 250', 'COUNT = 3   |   SUM = R$ 700');
+      o += balde(138, 'Balde: status = "enviado"', IND, '#eef2ff', 'Entrou: 400', 'COUNT = 1   |   SUM = R$ 400');
+      o += balde(224, 'Balde: status = "pendente"', AMB, '#fffbeb', 'Entrou: 220', 'COUNT = 1   |   SUM = R$ 220');
+
+      // Seta para HAVING
+      o += p('M568 170 H604', 'none', BORDA, 2.2) + p('M598 165 L606 170 L598 175', 'none', BORDA, 2);
+
+      // Direita: HAVING COUNT(*) >= 2
+      o += sombra(610, 48, 228, 246, 8);
+      o += `<rect x="610" y="48" width="228" height="246" rx="8" fill="#ffffff" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += `<rect x="610" y="48" width="228" height="26" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="611" y="64" width="226" height="10" fill="${TEAL}"/>`;
+      o += t(724, 65, 'HAVING COUNT(*) >= 2', 'mini claro', 'middle');
+
+      o += `<rect x="622" y="88" width="204" height="58" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.5"/>`;
+      o += ok(640, 117);
+      o += t(658, 111, 'pago (3 pedidos)', 'b2');
+      o += t(658, 130, 'PASSA! Total = R$ 700', 'mini');
+
+      o += `<rect x="622" y="160" width="204" height="52" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.2"/>`;
+      o += xis(640, 186, 7);
+      o += t(658, 181, 'enviado (1) e pendente (1)', 'b2');
+      o += t(658, 199, 'Ficam de fora do HAVING.', 'mini');
+
+      o += `<rect x="622" y="226" width="204" height="54" rx="6" fill="#f8fafc" stroke="${BORDA}" stroke-width="1.1"/>`;
+      o += t(724, 248, 'WHERE filtra LINHAS antes.', 'b2', 'middle');
+      o += t(724, 266, 'HAVING filtra BALDES depois.', 'mini', 'middle');
+      return svg(860, 320, o);
+    } },
+  sqlTransacaoPix: { legenda: 'Numa transferência PIX dentro de BEGIN...COMMIT, se faltar luz no meio o ROLLBACK devolve o dinheiro para a Ana. E na escrita manual, o WHERE decide se altera 1 linha ou a tabela inteira.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'TRANSAÇÃO ACID (EXEMPLO DO PIX) E O PERIGO DO UPDATE SEM WHERE', 'b2', 'middle');
+
+      // Painel Esquerdo: Transação PIX (BEGIN -> COMMIT / ROLLBACK)
+      o += sombra(20, 44, 494, 254, 8);
+      o += `<rect x="20" y="44" width="494" height="254" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
+      o += `<rect x="20" y="44" width="494" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="21" y="62" width="492" height="10" fill="${IND}"/>`;
+      o += t(34, 63, '1. Transacao ACID: PIX de R$ 500 da Ana para o Carlos', 'b2 claro');
+
+      // Passo 1: BEGIN
+      o += `<rect x="34" y="84" width="136" height="62" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.4"/>`;
+      o += t(102, 104, 'BEGIN;', 'b2', 'middle');
+      o += t(102, 122, 'Ana: R$ 1.000', 'mini', 'middle');
+      o += t(102, 137, 'Carlos: R$ 200', 'mini', 'middle');
+
+      o += p('M172 115 H196', 'none', IND, 2.2) + p('M190 110 L198 115 L190 120', 'none', IND, 2);
+
+      // Passo 2: 2 UPDATEs
+      o += `<rect x="200" y="84" width="154" height="62" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.4"/>`;
+      o += t(277, 103, 'Operacoes em lote:', 'b2', 'middle');
+      o += t(277, 121, '1) Ana: -500 (500)', 'mini', 'middle');
+      o += t(277, 137, '2) Carlos: +500 (700)', 'mini', 'middle');
+
+      // Bifurcação: COMMIT vs ROLLBACK
+      o += p('M356 104 L388 104', 'none', TEAL, 2.2) + p('M382 99 L390 104 L382 109', 'none', TEAL, 2);
+      o += p('M277 148 V212 H388', 'none', RED, 2.2) + p('M382 207 L390 212 L382 217', 'none', RED, 2);
+      o += `<rect x="200" y="164" width="154" height="24" rx="4" fill="#fef2f2" stroke="${RED}" stroke-width="1.1"/>`;
+      o += t(277, 180, 'Caiu a luz no passo 2!', 'mini', 'middle');
+
+      // COMMIT box
+      o += `<rect x="394" y="80" width="108" height="74" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.5"/>`;
+      o += ok(410, 99);
+      o += t(426, 103, 'COMMIT;', 'b2');
+      o += t(404, 124, 'Ana: R$ 500', 'mini');
+      o += t(404, 141, 'Carlos: R$ 700', 'mini');
+
+      // ROLLBACK box
+      o += `<rect x="394" y="176" width="108" height="78" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.5"/>`;
+      o += xis(410, 196, 6);
+      o += t(424, 200, 'ROLLBACK;', 'b2');
+      o += t(404, 220, 'Desfaz tudo!', 'mini');
+      o += t(404, 237, 'Ana volta 1.000', 'mini');
+
+      o += `<rect x="34" y="264" width="468" height="24" rx="4" fill="#f8fafc" stroke="${BORDA}" stroke-width="1"/>`;
+      o += t(268, 280, 'Regra ACID: ou os dois UPDATEs gravam juntos, ou nenhum grava.', 'mini', 'middle');
+
+      // Painel Direito: UPDATE sem WHERE vs com WHERE
+      o += sombra(530, 44, 310, 254, 8);
+      o += `<rect x="530" y="44" width="310" height="254" rx="8" fill="#ffffff" stroke="${RED}" stroke-width="1.7"/>`;
+      o += `<rect x="530" y="44" width="310" height="28" rx="8" fill="${RED}"/>`;
+      o += `<rect x="531" y="62" width="308" height="10" fill="${RED}"/>`;
+      o += t(544, 63, '2. UPDATE sem WHERE vs com WHERE', 'b2 claro');
+
+      // Sem WHERE (perigo)
+      o += `<rect x="544" y="84" width="282" height="86" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.4"/>`;
+      o += xis(562, 104, 7);
+      o += t(578, 108, 'UPDATE clientes SET ativo = 0;', 'b2');
+      o += t(556, 128, '[id=1] ativo=0   [id=2] ativo=0', 'mini');
+      o += t(556, 144, '[id=3] ativo=0   [id=42] ativo=0', 'mini');
+      o += t(556, 162, 'ZEROU TODOS OS 840 CLIENTES!', 'b2');
+
+      // Com WHERE (seguro)
+      o += `<rect x="544" y="182" width="282" height="102" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.5"/>`;
+      o += ok(562, 202);
+      o += t(578, 206, '... WHERE id = 42;', 'b2');
+      o += t(556, 226, '[id=1] intacto   [id=2] intacto', 'mini');
+      o += t(556, 242, '[id=3] intacto   [id=42] ATUALIZADO', 'b2');
+      o += t(556, 266, 'Sempre rode SELECT com o mesmo WHERE antes!', 'mini');
+      return svg(860, 320, o);
+    } },
+  dbBackupRegra321: { legenda: 'A regra 3-2-1 protege o banco contra falha de disco e ransomware, mas o backup só é confiável depois de passar por um teste real de restore em homologação.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'REGRA DE BACKUP 3-2-1, TESTE DE RESTORE E RPO VS RTO', 'b2', 'middle');
+
+      // Topo: 3 cópias em fluxo
+      const box = (x, w, cor, bg, tit, l1, l2) => {
+        let s = sombra(x, 46, w, 92, 8);
+        s += `<rect x="${x}" y="46" width="${w}" height="92" rx="8" fill="${bg}" stroke="${cor}" stroke-width="1.6"/>`;
+        s += `<rect x="${x}" y="46" width="${w}" height="24" rx="8" fill="${cor}"/>`;
+        s += `<rect x="${x + 1}" y="60" width="${w - 2}" height="10" fill="${cor}"/>`;
+        s += t(x + w / 2, 62, tit, 'mini claro', 'middle');
+        s += t(x + w / 2, 92, l1, 'b2', 'middle');
+        s += t(x + w / 2, 114, l2, 'mini', 'middle');
+        return s;
+      };
+      o += box(22, 184, IND, '#eef2ff', 'Copia 1: Producao', 'PostgreSQL / MySQL', 'Servidor principal (ativo)');
+      o += p('M208 92 H234', 'none', IND, 2.2) + p('M228 87 L236 92 L228 97', 'none', IND, 2);
+      o += box(238, 184, AMB, '#fffbeb', 'Copia 2: Local (NAS)', 'pg_dump / mysqldump', 'Disco separado da VM');
+      o += p('M424 92 H450', 'none', TEAL, 2.2) + p('M444 87 L452 92 L444 97', 'none', TEAL, 2);
+      o += box(454, 184, TEAL, '#ecfdf5', 'Copia 3: Fora (Nuvem)', 'S3 / Blob Imutavel', 'Protegida de ransomware');
+      o += p('M640 92 H666', 'none', TEAL, 2.2) + p('M660 87 L668 92 L660 97', 'none', TEAL, 2);
+      o += box(670, 168, TEAL, '#ffffff', 'Teste de Restore', 'pg_restore mensal', 'Valida se sobe limpo!');
+
+      // Base: Linha do tempo RPO vs RTO
+      o += sombra(22, 158, 816, 138, 8);
+      o += `<rect x="22" y="158" width="816" height="138" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<rect x="22" y="158" width="816" height="26" rx="8" fill="${BORDA}"/>`;
+      o += `<rect x="23" y="174" width="814" height="10" fill="${BORDA}"/>`;
+      o += t(36, 175, 'Linha do tempo de um desastre: entendendo RPO e RTO', 'b2 claro');
+
+      // Eixo horizontal
+      o += l(60, 232, 800, 232, BORDA, 2.4);
+
+      // Marco 1: Ultimo backup (03:00)
+      o += `<circle cx="120" cy="232" r="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += t(120, 214, 'Ultimo Backup', 'b2', 'middle');
+      o += t(120, 256, '03:00', 'mini', 'middle');
+
+      // Faixa RPO
+      o += `<rect x="134" y="218" width="280" height="28" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.5"/>`;
+      o += t(274, 236, 'RPO: dados perdidos (ate 13h)', 'b2', 'middle');
+
+      // Marco 2: Desastre (16:00)
+      o += `<circle cx="428" cy="232" r="9" fill="${RED}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += t(428, 212, 'Servidor caiu!', 'b2', 'middle');
+      o += t(428, 256, '16:00', 'mini', 'middle');
+
+      // Faixa RTO
+      o += `<rect x="444" y="218" width="276" height="28" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.5"/>`;
+      o += t(582, 236, 'RTO: tempo para voltar no ar', 'b2', 'middle');
+
+      // Marco 3: Sistema restaurado (16:45)
+      o += `<circle cx="736" cy="232" r="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += t(736, 214, 'Sistema Online', 'b2', 'middle');
+      o += t(736, 256, '16:45', 'mini', 'middle');
+
+      o += t(430, 282, 'RPO mede quanto dado voce perde para tras. RTO mede quanto tempo o sistema fica parado para frente.', 'mini', 'middle');
+      return svg(860, 320, o);
+    } },
+  pooMundoRealParaCodigo: { legenda: 'POO começa no mundo real: primeiro você enxerga os dados e ações de uma coisa real (uma ficha de consulta), transforma em um molde neutro e só depois escreve na linguagem do projeto.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 328, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'DO MUNDO REAL AO CÓDIGO: COMO NASCE UMA CLASSE EM POO', 'b2', 'middle');
+
+      // Etapa 1: Mundo Real (Ficha física na clínica)
+      o += sombra(20, 46, 246, 264, 8);
+      o += `<rect x="20" y="46" width="246" height="264" rx="8" fill="#fffbeb" stroke="${AMB}" stroke-width="1.8"/>`;
+      o += `<rect x="20" y="46" width="246" height="28" rx="8" fill="${AMB}"/>`;
+      o += `<rect x="21" y="64" width="244" height="10" fill="${AMB}"/>`;
+      o += t(143, 64, '1. Mundo Real (na recepcao)', 'b2 claro', 'middle');
+
+      // Desenho de prancheta / ficha
+      o += `<rect x="38" y="88" width="210" height="148" rx="6" fill="#ffffff" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<rect x="108" y="80" width="70" height="14" rx="4" fill="${BORDA}"/>`;
+      o += t(143, 112, 'FICHA DE CONSULTA', 'b2', 'middle');
+      o += l(48, 120, 238, 120, '#cbd5e1', 1);
+      o += t(50, 138, 'Paciente: Carla Souza', 'mini');
+      o += t(50, 156, 'Medico: Dr. Marcos', 'mini');
+      o += t(50, 174, 'Horario: 14:00', 'mini');
+      o += t(50, 192, 'Status: Agendada', 'mini');
+      o += `<rect x="50" y="204" width="84" height="22" rx="4" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1"/>`;
+      o += t(92, 219, '[Confirmar]', 'mini', 'middle');
+      o += `<rect x="142" y="204" width="92" height="22" rx="4" fill="#eef2ff" stroke="${IND}" stroke-width="1"/>`;
+      o += t(188, 219, '[Remarcar]', 'mini', 'middle');
+
+      o += t(143, 258, 'Na vida real, toda ficha ja tem', 'mini', 'middle');
+      o += t(143, 274, 'DADOS anotados + ACOES possiveis.', 'b2', 'middle');
+      o += t(143, 294, '(Ainda nao falamos de codigo!)', 'mini', 'middle');
+
+      // Seta 1 -> 2
+      o += p('M270 174 H296', 'none', AMB, 2.4) + p('M290 169 L298 174 L290 179', 'none', AMB, 2);
+
+      // Etapa 2: Molde Conceitual (independente de linguagem)
+      o += sombra(302, 46, 236, 264, 8);
+      o += `<rect x="302" y="46" width="236" height="264" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.8"/>`;
+      o += `<rect x="302" y="46" width="236" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="303" y="64" width="234" height="10" fill="${IND}"/>`;
+      o += t(420, 64, '2. Molde (sem linguagem)', 'b2 claro', 'middle');
+
+      o += `<rect x="318" y="88" width="204" height="148" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.5"/>`;
+      o += t(420, 108, 'CLASSE: ConsultaMedica', 'b2', 'middle');
+      o += l(318, 118, 522, 118, IND, 1.2);
+      o += t(330, 136, 'Atributos (o que ela TEM):', 'b2');
+      o += t(330, 154, '- paciente, medico, horario', 'mini');
+      o += t(330, 170, '- confirmada (sim/nao)', 'mini');
+      o += l(318, 180, 522, 180, IND, 1.2);
+      o += t(330, 198, 'Metodos (o que ela FAZ):', 'b2');
+      o += t(330, 216, '+ confirmar()   + remarcar()', 'mini');
+
+      o += t(420, 258, 'Esse desenho e universal:', 'mini', 'middle');
+      o += t(420, 274, 'vale para Java, Python, C# e JS.', 'b2', 'middle');
+      o += t(420, 294, 'So muda a roupa da sintaxe.', 'mini', 'middle');
+
+      // Seta 2 -> 3
+      o += p('M542 174 H568', 'none', ROX2, 2.4) + p('M562 169 L570 174 L562 179', 'none', ROX2, 2);
+
+      // Etapa 3: Código em 3 linguagens
+      o += sombra(574, 46, 266, 264, 8);
+      o += `<rect x="574" y="46" width="266" height="264" rx="8" fill="#ffffff" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += `<rect x="574" y="46" width="266" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="575" y="64" width="264" height="10" fill="${TEAL}"/>`;
+      o += t(707, 64, '3. Vira codigo em qualquer lingua', 'b2 claro', 'middle');
+
+      // Mini card Python
+      o += `<rect x="588" y="86" width="238" height="62" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.2"/>`;
+      o += t(598, 102, 'Python:', 'b2');
+      o += t(598, 118, 'class ConsultaMedica:', 'mini');
+      o += t(598, 134, '  def confirmar(self): ...', 'mini');
+
+      // Mini card Java / C#
+      o += `<rect x="588" y="156" width="238" height="62" rx="6" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.2"/>`;
+      o += t(598, 172, 'Java / C#:', 'b2');
+      o += t(598, 188, 'class ConsultaMedica {', 'mini');
+      o += t(598, 204, '  void confirmar() { ... } }', 'mini');
+
+      // Mini card JS / TS
+      o += `<rect x="588" y="226" width="238" height="62" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.2"/>`;
+      o += t(598, 242, 'JavaScript / TypeScript:', 'b2');
+      o += t(598, 258, 'class ConsultaMedica {', 'mini');
+      o += t(598, 274, '  confirmar() { ... } }', 'mini');
+
+      o += t(707, 302, 'Mesmo conceito, 3 sintaxes!', 'mini', 'middle');
+      return svg(860, 340, o);
+    } },
+  pooCofreVidaReal: { legenda: 'No mundo real, você não abre o cofre do banco com a mão para mudar seu saldo: você usa o painel do caixa eletrônico, que confere senha e saldo antes de liberar o dinheiro.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'ENCAPSULAMENTO NO MUNDO REAL: GAVETA ABERTA VS CAIXA ELETRÔNICO', 'b2', 'middle');
+
+      // Esquerda: Gaveta aberta (sem encapsulamento)
+      o += sombra(20, 46, 394, 248, 8);
+      o += `<rect x="20" y="46" width="394" height="248" rx="8" fill="#fef2f2" stroke="${RED}" stroke-width="1.8"/>`;
+      o += `<rect x="20" y="46" width="394" height="28" rx="8" fill="${RED}"/>`;
+      o += `<rect x="21" y="64" width="392" height="10" fill="${RED}"/>`;
+      o += t(36, 65, 'Sem Encapsulamento: gaveta de dinheiro destrancada', 'b2 claro');
+
+      o += `<rect x="44" y="92" width="144" height="90" rx="6" fill="#ffffff" stroke="${RED}" stroke-width="1.5"/>`;
+      o += t(116, 114, 'Qualquer pessoa', 'b2', 'middle');
+      o += t(116, 134, 'ou qualquer tela', 'mini', 'middle');
+      o += t(116, 158, 'saldo = -9999', 'b2', 'middle');
+
+      o += p('M192 138 H238', 'none', RED, 2.4) + p('M232 133 L240 138 L232 143', 'none', RED, 2);
+
+      o += `<rect x="244" y="92" width="152" height="90" rx="6" fill="#fee2e2" stroke="${RED}" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+      o += t(320, 116, 'GAVETA ABERTA', 'b2', 'middle');
+      o += t(320, 138, 'public saldo', 'mini', 'middle');
+      o += t(320, 162, 'Aceita tudo sem checar!', 'mini', 'middle');
+
+      o += `<rect x="44" y="202" width="352" height="72" rx="6" fill="#ffffff" stroke="${RED}" stroke-width="1.3"/>`;
+      o += xis(64, 238, 8);
+      o += t(84, 228, 'Resultado na vida real e no sistema:', 'b2');
+      o += t(84, 248, 'Alguem grava saldo negativo ou valor absurdo', 'mini');
+      o += t(84, 264, 'e ninguem descobre qual tela causou o prejuizo.', 'mini');
+
+      // Direita: Caixa Eletrônico (com encapsulamento)
+      o += sombra(442, 46, 398, 248, 8);
+      o += `<rect x="442" y="46" width="398" height="248" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += `<rect x="442" y="46" width="398" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="443" y="64" width="396" height="10" fill="${TEAL}"/>`;
+      o += t(458, 65, 'Com Encapsulamento: cofre trancado + painel de acoes', 'b2 claro');
+
+      // Painel publico
+      o += `<rect x="458" y="92" width="144" height="94" rx="6" fill="#ffffff" stroke="${IND}" stroke-width="1.5"/>`;
+      o += t(530, 112, 'Painel Publico (+)', 'b2', 'middle');
+      o += `<rect x="470" y="122" width="120" height="22" rx="4" fill="#eef2ff" stroke="${IND}" stroke-width="1"/>`;
+      o += t(530, 137, 'depositar(valor)', 'mini', 'middle');
+      o += `<rect x="470" y="152" width="120" height="22" rx="4" fill="#eef2ff" stroke="${IND}" stroke-width="1"/>`;
+      o += t(530, 167, 'sacar(valor)', 'mini', 'middle');
+
+      o += p('M606 138 H642', 'none', TEAL, 2.4) + p('M636 133 L644 138 L636 143', 'none', TEAL, 2);
+
+      // Cofre privado
+      o += `<rect x="648" y="92" width="176" height="94" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="2"/>`;
+      o += `<rect x="648" y="92" width="176" height="24" rx="6" fill="${TEAL}"/>`;
+      o += `<rect x="649" y="106" width="174" height="10" fill="${TEAL}"/>`;
+      o += t(736, 108, 'COFRE TRANCADO (-)', 'mini claro', 'middle');
+      o += t(736, 134, 'private saldo', 'b2', 'middle');
+      o += t(736, 154, 'Valida: valor > 0?', 'mini', 'middle');
+      o += t(736, 170, 'Valida: tem saldo?', 'mini', 'middle');
+
+      o += `<rect x="458" y="202" width="366" height="72" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="1.3"/>`;
+      o += ok(478, 238);
+      o += t(498, 228, 'A propria classe protege suas regras:', 'b2');
+      o += t(498, 248, 'So o metodo sacar() ou depositar() mexe no cofre.', 'mini');
+      o += t(498, 264, 'Conceito igual em Java, C#, Python e TypeScript.', 'mini');
+      return svg(860, 320, o);
+    } },
+  pooHerancaLegoReal: { legenda: 'No mundo real, uma loja não fabrica um carrinho fixo para cada combinação de frete e cupom: ela encaixa peças independentes (Composição) como blocos de Lego.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'NO MUNDO REAL: PEÇA RIGIDA (HERANÇA) VS BLOCOS DE ENCAIXE (COMPOSIÇÃO)', 'b2', 'middle');
+
+      // Esquerda: Herança rígida explodindo
+      o += sombra(20, 46, 386, 248, 8);
+      o += `<rect x="20" y="46" width="386" height="248" rx="8" fill="#fef2f2" stroke="${RED}" stroke-width="1.7"/>`;
+      o += `<rect x="20" y="46" width="386" height="28" rx="8" fill="${RED}"/>`;
+      o += `<rect x="21" y="64" width="384" height="10" fill="${RED}"/>`;
+      o += t(34, 65, 'Heranca forcada: 1 molde novo para cada combinacao', 'b2 claro');
+
+      o += `<rect x="148" y="86" width="130" height="28" rx="5" fill="#ffffff" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += t(213, 104, 'Pedido', 'b2', 'middle');
+      o += l(213, 114, 118, 138, RED, 1.5) + l(213, 114, 308, 138, RED, 1.5);
+
+      o += `<rect x="44" y="138" width="148" height="28" rx="5" fill="#ffffff" stroke="${RED}" stroke-width="1.3"/>`;
+      o += t(118, 156, 'PedidoSedex', 'mini', 'middle');
+      o += `<rect x="234" y="138" width="148" height="28" rx="5" fill="#ffffff" stroke="${RED}" stroke-width="1.3"/>`;
+      o += t(308, 156, 'PedidoMotoboy', 'mini', 'middle');
+
+      o += l(118, 166, 118, 188, RED, 1.5) + l(308, 166, 308, 188, RED, 1.5);
+      o += `<rect x="34" y="188" width="168" height="28" rx="5" fill="#fee2e2" stroke="${RED}" stroke-width="1.3"/>`;
+      o += t(118, 206, 'PedidoSedexComCupom', 'mini', 'middle');
+      o += `<rect x="224" y="188" width="168" height="28" rx="5" fill="#fee2e2" stroke="${RED}" stroke-width="1.3"/>`;
+      o += t(308, 206, 'PedidoMotoboyComCupom', 'mini', 'middle');
+
+      o += xis(44, 256, 7);
+      o += t(62, 251, 'Explosao de subclasses!', 'b2');
+      o += t(62, 269, 'Entrou "Frete Gratis"? Precisa duplicar tudo.', 'mini');
+
+      // Direita: Composição (Peças de Lego)
+      o += sombra(426, 46, 414, 248, 8);
+      o += `<rect x="426" y="46" width="414" height="248" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.7"/>`;
+      o += `<rect x="426" y="46" width="414" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="427" y="64" width="412" height="10" fill="${TEAL}"/>`;
+      o += t(440, 65, 'Composicao ("tem um"): encaixe de pecas independentes', 'b2 claro');
+
+      // Caixa principal Pedido
+      o += `<rect x="444" y="94" width="146" height="122" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.8"/>`;
+      o += t(517, 116, 'Pedido', 'b2', 'middle');
+      o += t(517, 138, 'tem 1 Cliente', 'mini', 'middle');
+      o += t(517, 158, 'tem 1 Frete', 'mini', 'middle');
+      o += t(517, 178, 'tem 1 Cupom', 'mini', 'middle');
+      o += t(517, 202, 'Troca sem recriar!', 'mini', 'middle');
+
+      // 3 peças encaixáveis à direita
+      const pecas = [
+        { y: 92, cor: IND, bg: '#eef2ff', tit: 'Peca: Cliente', sub: 'Ana Silva (Curitiba)' },
+        { y: 140, cor: TEAL, bg: '#ffffff', tit: 'Peca: Frete', sub: 'Sedex / Motoboy / Retira' },
+        { y: 188, cor: AMB, bg: '#fffbeb', tit: 'Peca: Desconto', sub: 'Cupom 10% / VIP / Nenhum' }
+      ];
+      pecas.forEach(pc => {
+        o += p(`M590 ${pc.y + 18} H624`, 'none', pc.cor, 2.2) + p(`M618 ${pc.y + 13} L626 ${pc.y + 18} L618 ${pc.y + 23}`, 'none', pc.cor, 2);
+        o += `<rect x="630" y="${pc.y}" width="194" height="38" rx="6" fill="${pc.bg}" stroke="${pc.cor}" stroke-width="1.5"/>`;
+        o += t(642, pc.y + 16, pc.tit, 'b2');
+        o += t(642, pc.y + 31, pc.sub, 'mini');
+      });
+
+      o += ok(448, 256);
+      o += t(468, 252, 'Pedido TEM UM Frete (nao E UM Frete).', 'b2');
+      o += t(468, 270, 'Mudou de Sedex para Motoboy? So troca a peca encaixada.', 'mini');
+      return svg(860, 320, o);
+    } },
+  pooTomadaPolimorfismo: { legenda: 'Na parede, a tomada padrão 3 pinos (Interface) aceita qualquer aparelho sem saber o circuito interno dele. No sistema, o Checkout chama pagar(valor) e cada meio executa do seu jeito.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'POLIMORFISMO NO MUNDO REAL: A TOMADA PADRÃO -> INTERFACE NO CÓDIGO', 'b2', 'middle');
+
+      // Metade superior: Mundo Real (Tomada 3 pinos)
+      o += sombra(20, 44, 820, 114, 8);
+      o += `<rect x="20" y="44" width="820" height="114" rx="8" fill="#fffbeb" stroke="${AMB}" stroke-width="1.6"/>`;
+      o += t(34, 64, '1. No mundo real: a parede nao tem "if (notebook) ... else if (monitor)"', 'b2');
+
+      // Tomada
+      o += `<rect x="44" y="78" width="184" height="64" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
+      o += `<circle cx="72" cy="110" r="14" fill="#f1f5f9" stroke="${BORDA}" stroke-width="1.4"/>`;
+      o += `<circle cx="66" cy="110" r="2.5" fill="${BORDA}"/><circle cx="78" cy="110" r="2.5" fill="${BORDA}"/><circle cx="72" cy="103" r="2.5" fill="${BORDA}"/>`;
+      o += t(96, 105, 'TOMADA PADRAO', 'b2');
+      o += t(96, 123, 'Contrato: 3 pinos', 'mini');
+
+      // Setas para 3 aparelhos
+      o += p('M232 110 H282', 'none', AMB, 2.2) + p('M276 105 L284 110 L276 115', 'none', AMB, 2);
+
+      const aparelhos = [
+        { x: 290, tit: 'Notebook', sub: 'Carrega bateria' },
+        { x: 472, tit: 'Monitor', sub: 'Acende tela IPS' },
+        { x: 654, tit: 'Cafeteira', sub: 'Esquenta agua' }
+      ];
+      aparelhos.forEach(ap => {
+        o += `<rect x="${ap.x}" y="78" width="166" height="64" rx="7" fill="#ffffff" stroke="${AMB}" stroke-width="1.4"/>`;
+        o += t(ap.x + 83, 104, ap.tit, 'b2', 'middle');
+        o += t(ap.x + 83, 124, ap.sub, 'mini', 'middle');
+      });
+
+      // Seta conectando mundo real -> código
+      o += p('M430 160 V176', 'none', IND, 2.4) + p('M425 170 L430 178 L435 170', 'none', IND, 2);
+
+      // Metade inferior: Código (Checkout -> Interface MetodoPagamento)
+      o += sombra(20, 180, 820, 118, 8);
+      o += `<rect x="20" y="180" width="820" height="118" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
+      o += t(34, 200, '2. No sistema: o Checkout so conhece o contrato pagar(valor)', 'b2');
+
+      o += `<rect x="44" y="214" width="184" height="68" rx="8" fill="#eef2ff" stroke="${IND}" stroke-width="1.6"/>`;
+      o += t(136, 238, 'Interface: Pagamento', 'b2', 'middle');
+      o += t(136, 258, 'pagar(valor)', 'b2', 'middle');
+      o += t(136, 274, '(Mesmo plugue para todos)', 'mini', 'middle');
+
+      o += p('M232 248 H282', 'none', IND, 2.2) + p('M276 243 L284 248 L276 253', 'none', IND, 2);
+
+      const meios = [
+        { x: 290, cor: TEAL, bg: '#ecfdf5', tit: 'PagamentoPix', sub: 'Gera QR Code' },
+        { x: 472, cor: IND, bg: '#eef2ff', tit: 'PagamentoCartao', sub: 'Cobra adquirente' },
+        { x: 654, cor: ROX2, bg: '#f5f3ff', tit: 'PagamentoBoleto', sub: 'Emite linha digitavel' }
+      ];
+      meios.forEach(m => {
+        o += `<rect x="${m.x}" y="214" width="166" height="68" rx="7" fill="${m.bg}" stroke="${m.cor}" stroke-width="1.5"/>`;
+        o += t(m.x + 83, 240, m.tit, 'b2', 'middle');
+        o += t(m.x + 83, 260, m.sub, 'mini', 'middle');
+      });
+      return svg(860, 320, o);
+    } },
+  pooSolidCozinhaReal: { legenda: 'Responsabilidade Única (SRP) no mundo real: em vez de uma pessoa sozinha cozinhar, cobrar no caixa e fazer entrega (Classe Deus), cada estação cuida de uma função clara.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
+      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'SOLID NO MUNDO REAL: RESTAURANTE DE 1 PESSOA VS ESTAÇÕES SEPARADAS', 'b2', 'middle');
+
+      // Esquerda: 1 pessoa faz tudo (Classe Deus)
+      o += sombra(20, 46, 366, 248, 8);
+      o += `<rect x="20" y="46" width="366" height="248" rx="8" fill="#fef2f2" stroke="${RED}" stroke-width="1.8"/>`;
+      o += `<rect x="20" y="46" width="366" height="28" rx="8" fill="${RED}"/>`;
+      o += `<rect x="21" y="64" width="364" height="10" fill="${RED}"/>`;
+      o += t(34, 65, 'Sem SRP: "Classe Deus" faz tudo sozinha', 'b2 claro');
+
+      o += `<rect x="44" y="88" width="318" height="122" rx="8" fill="#ffffff" stroke="${RED}" stroke-width="1.5"/>`;
+      o += t(203, 110, 'RestauranteTudoEmUm (2.000 linhas)', 'b2', 'middle');
+      o += t(62, 134, '1. Calcula media / fecha pedido (Regra)', 'mini');
+      o += t(62, 154, '2. Grava direto no PostgreSQL (Banco)', 'mini');
+      o += t(62, 174, '3. Dispara e-mail pelo SMTP (Aviso)', 'mini');
+      o += t(62, 194, '4. Gera PDF de boleto (Relatorio)', 'mini');
+
+      o += xis(48, 248, 7);
+      o += t(66, 242, 'Mudou o layout do e-mail?', 'b2');
+      o += t(66, 260, 'Voce arrisca quebrar o calculo de nota e o banco!', 'mini');
+
+      // Seta
+      o += p('M390 170 H424', 'none', TEAL, 2.4) + p('M418 165 L426 170 L418 175', 'none', TEAL, 2);
+
+      // Direita: Estações separadas (SRP + DIP)
+      o += sombra(430, 46, 410, 248, 8);
+      o += `<rect x="430" y="46" width="410" height="248" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.8"/>`;
+      o += `<rect x="430" y="46" width="410" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="431" y="64" width="408" height="10" fill="${TEAL}"/>`;
+      o += t(444, 65, 'Com SRP: cada peca tem 1 papel claro', 'b2 claro');
+
+      const est = [
+        { y: 88, cor: IND, bg: '#eef2ff', tit: 'Cozinha -> Boletim / Regra', desc: 'So calcula media e regras de negocio (facil de testar).' },
+        { y: 146, cor: TEAL, bg: '#ffffff', tit: 'Arquivo -> MatriculaRepository', desc: 'So salva e le dados (pode trocar Postgres por Memoria).' },
+        { y: 204, cor: AMB, bg: '#fffbeb', tit: 'Entrega -> NotificadorAluno', desc: 'So dispara aviso (e-mail, WhatsApp ou SMS).' }
+      ];
+      est.forEach(e => {
+        o += `<rect x="446" y="${e.y}" width="378" height="48" rx="6" fill="${e.bg}" stroke="${e.cor}" stroke-width="1.5"/>`;
+        o += t(458, e.y + 19, e.tit, 'b2');
+        o += t(458, e.y + 37, e.desc, 'mini');
+      });
+
+      o += ok(454, 274);
+      o += t(474, 278, 'Mudar 1 estacao nao quebra as outras duas.', 'b2');
+      return svg(860, 320, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

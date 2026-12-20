@@ -10,17 +10,44 @@
 
   <div class="abas-host" data-abas>
     <section data-aba="Classe vs Objeto"><div class="txt">
+      <h2>Primeiro no mundo real, depois no código</h2>
+      <p>Antes de escrever uma única linha de código, olhe para uma situação comum: a <strong>ficha de consulta na recepção de uma clínica</strong>. Cada ficha de papel junta duas coisas no mesmo lugar: os <strong>dados</strong> (paciente, médico, horário, se já foi confirmada) e as <strong>ações</strong> que a recepcionista pode fazer com ela (confirmar ou remarcar).</p>
+      <p>Orientação a Objetos é exatamente isso: pegar essa ficha do mundo real, transformá-la em um <strong>molde conceitual</strong> (que não depende de linguagem nenhuma) e só no final escrever esse molde na linguagem que a equipe usa (Python, Java, C#, TypeScript ou PHP).</p>
+
+      <figure data-il="pooMundoRealParaCodigo"></figure>
+
       <h2>A planta da casa não é a casa</h2>
-      <p>Pense na planta baixa de uma casa desenhada por um arquiteto. A planta descreve quantos quartos existem, onde ficam as portas e qual é o tamanho da sala, mas ninguém consegue morar dentro do papel. A partir dessa mesma planta, uma construtora pode erguer 20 casas reais no bairro, cada uma com uma cor de parede, um endereço e moradores diferentes.</p>
-      <p>Em POO, a <strong>Classe</strong> é a planta (o molde). Cada casa construída a partir dela é um <strong>Objeto</strong> (também chamado de <strong>Instância</strong>). Todo objeto junta duas coisas inseparáveis:</p>
+      <p>Pense também na planta baixa de uma casa desenhada por um arquiteto. A planta descreve quantos quartos existem, onde ficam as portas e qual é o tamanho da sala, mas ninguém consegue morar dentro do papel. A partir dessa mesma planta, uma construtora pode erguer 20 casas reais no bairro, cada uma com uma cor de parede, um endereço e moradores diferentes.</p>
+      <p>Em POO, a <strong>Classe</strong> é o molde (a ficha em branco ou a planta). Cada ficha preenchida ou casa construída a partir dela é um <strong>Objeto</strong> (também chamado de <strong>Instância</strong>). Todo objeto junta duas coisas inseparáveis:</p>
       <dl class="variacoes">
         <dt>Atributos (o estado do objeto)</dt>
         <dd>São os dados que o objeto guarda na memória naquele momento. Numa <code>ContaBancaria</code>, os atributos são <code>titular</code>, <code>numero</code> e <code>saldo</code>. Mudar o saldo da conta da Ana não altera em nada o saldo da conta do João.</dd>
         <dt>Métodos (o comportamento do objeto)</dt>
         <dd>São as ações que o objeto sabe executar usando os próprios dados. Exemplos: <code>depositar(valor)</code>, <code>sacar(valor)</code> e <code>emitirExtrato()</code>.</dd>
-        <dt>Construtor e operador <code>new</code></dt>
-        <dd>O <strong>construtor</strong> é a função especial que roda no instante em que você usa <code>new</code> para fabricar um objeto. Ele garante que o objeto já nasça com os dados mínimos obrigatórios preenchidos.</dd>
+        <dt>Construtor (como o objeto nasce)</dt>
+        <dd>É a função especial que roda no instante em que um objeto novo é criado. Ele garante que o objeto já nasça com os dados mínimos obrigatórios preenchidos.</dd>
       </dl>
+
+      <h3>A mesma ideia funciona em qualquer linguagem</h3>
+      <p>POO é um jeito de modelar o sistema, não é exclusivo de uma linguagem. Compare como o mesmo conceito muda apenas de "roupa" entre as linguagens mais usadas no mercado (nos exemplos completos desta trilha usamos sintaxe estilo JavaScript/TypeScript por ser curta e direta de ler):</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Conceito POO</th>
+            <th>Python</th>
+            <th>Java / C#</th>
+            <th>JavaScript / TypeScript</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Definir a Classe</td><td><code>class Consulta:</code></td><td><code>class Consulta { }</code></td><td><code>class Consulta { }</code></td></tr>
+          <tr><td>Construtor</td><td><code>def __init__(self, ...):</code></td><td><code>public Consulta(...)</code></td><td><code>constructor(...)</code></td></tr>
+          <tr><td>Referência ao próprio objeto</td><td><code>self.horario</code></td><td><code>this.horario</code></td><td><code>this.horario</code></td></tr>
+          <tr><td>Criar objeto (instância)</td><td><code>Consulta("Carla", "14:00")</code></td><td><code>new Consulta("Carla", "14:00")</code></td><td><code>new Consulta("Carla", "14:00")</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Agora sim: como a ficha vira código (antes vs depois)</h2>
 
       <pre><code>// ANTES (jeito bagunçado / erro clássico de iniciante):
 // Dados e regras espalhados em variáveis soltas. Com 2 consultas já vira caos!
@@ -215,9 +242,14 @@ outraConta.depositar(100);
 
   <div class="abas-host" data-abas>
     <section data-aba="Por que proteger o estado"><div class="txt">
-      <h2>O bug silencioso do atributo público</h2>
-      <p>Imagine um e-commerce onde <code>conta.saldo</code> é público. Um dev escreve na tela de reembolso <code>conta.saldo = conta.saldo + valor</code>. Outro dev, na pressa de testar um estorno, escreve <code>conta.saldo = -9999</code>. O código compila, roda sem dar erro e salva um saldo impossível no banco de dados. Quando o financeiro descobre no fim do mês, ninguém sabe qual das 15 telas do sistema corrompeu o valor.</p>
-      <p>O <strong>Encapsulamento</strong> resolve isso escondendo os atributos sensíveis dentro da classe e obrigando quem está de fora a passar por métodos que validam as regras de negócio. Os três níveis de visibilidade (os mesmos símbolos que vimos na UML) são:</p>
+      <h2>No mundo real: ninguém enfia a mão direto no cofre do banco</h2>
+      <p>Quando você vai sacar dinheiro no banco, você não abre o cofre com as próprias mãos para pegar notas nem risca seu saldo num caderno. Você usa o <strong>painel do caixa eletrônico</strong>: digita quanto quer sacar, o sistema confere sua senha e seu saldo, valida se existe limite e só então libera o dinheiro. O cofre fica trancado por dentro; só os botões oficiais ficam expostos por fora.</p>
+
+      <figure data-il="pooCofreVidaReal"></figure>
+
+      <h2>O bug silencioso do atributo público no sistema</h2>
+      <p>Agora traga essa cena para um software: imagine um e-commerce onde <code>conta.saldo</code> é público (a gaveta destrancada). Um dev escreve na tela de reembolso <code>conta.saldo = conta.saldo + valor</code>. Outro dev, na pressa de testar um estorno, escreve <code>conta.saldo = -9999</code>. O código roda sem dar erro e salva um saldo impossível no banco de dados. Quando o financeiro descobre no fim do mês, ninguém sabe qual das 15 telas do sistema corrompeu o valor.</p>
+      <p>O <strong>Encapsulamento</strong> resolve isso escondendo os atributos sensíveis dentro da classe (seja com <code>private</code> em Java/C#/TypeScript, <code>#campo</code> em JavaScript ou convenção <code>_campo</code> em Python) e obrigando quem está de fora a passar por métodos que validam as regras de negócio. Os três níveis de visibilidade (os mesmos símbolos que vimos na UML) são:</p>
       <table class="tabela">
         <thead>
           <tr>
@@ -386,6 +418,11 @@ class ConsultaMedica {
 
   <div class="abas-host" data-abas>
     <section data-aba="Herança e seus limites"><div class="txt">
+      <h2>No mundo real: molde rígido vs peças de encaixe</h2>
+      <p>Imagine uma loja que entrega por Sedex ou Motoboy e aceita Cupom de desconto ou Cliente VIP. Na vida real, ninguém manda fabricar um formulário de pedido diferente para "Pedido Sedex com Cupom" e outro para "Pedido Motoboy sem Cupom". O pedido é um só, e você simplesmente <strong>encaixa</strong> nele a forma de entrega e o cupom escolhidos pelo cliente.</p>
+
+      <figure data-il="pooHerancaLegoReal"></figure>
+
       <h2>Quando Herança ("é um") funciona e quando vira armadilha</h2>
       <p>Na <strong>Herança</strong>, uma classe filha herda atributos e métodos de uma classe mãe usando <code>extends</code>. Ela só faz sentido quando existe uma relação verdadeira de <strong>"é um"</strong>: <code>ClientePF</code> é uma <code>Pessoa</code>; <code>ContaPoupanca</code> é uma <code>Conta</code>.</p>
       <p>O problema começa quando as pessoas usam herança só para economizar digitação (ex.: fazer <code>Pedido extends Cliente</code> só para pegar o nome do cliente) ou criam árvores de 5 níveis (<code>Animal -&gt; Mamifero -&gt; Domestico -&gt; Cao -&gt; CaoPolicial</code>). Qualquer mudança na classe lá do topo quebra metade das subclasses de baixo.</p>
@@ -523,7 +560,13 @@ pedido.trocarFrete(new FreteMotoboy());
 
   <div class="abas-host" data-abas>
     <section data-aba="Interfaces e Checkout"><div class="txt">
-      <h2>Acabando com o bloco gigante de <code>if/else</code></h2>
+      <h2>No mundo real: a tomada padrão de 3 pinos</h2>
+      <p>Olhe para a tomada na parede perto da sua mesa. Ela não tem um monte de fios perguntando "se for notebook faz isso, se for monitor faz aquilo, se for cafeteira faz outro". A tomada define apenas um <strong>contrato físico</strong> (o formato dos 3 pinos e a voltagem). Qualquer aparelho que siga esse contrato funciona na hora, mesmo aparelhos que ainda nem existiam quando a casa foi construída.</p>
+      <p>Em POO, esse contrato se chama <strong>Interface</strong>, e a capacidade de vários aparelhos (ou meios de pagamento) responderem ao mesmo comando cada um do seu jeito se chama <strong>Polimorfismo</strong>:</p>
+
+      <figure data-il="pooTomadaPolimorfismo"></figure>
+
+      <h2>Como isso acaba com o bloco gigante de <code>if/else</code> no código</h2>
       <p>Veja um código clássico que cresce até virar pesadelo em sistemas de vendas:</p>
       <pre><code>// SEM POLIMORFISMO: cada novo meio de pagamento obriga editar esta função
 function finalizarCompra(tipo, valor) {
@@ -689,6 +732,11 @@ agenda.confirmarConsulta("Diego", "15:30", new AvisoEmail());</code></pre>
 
   <div class="abas-host" data-abas>
     <section data-aba="S e O: Foco e Extensão"><div class="txt">
+      <h2>No mundo real: um cozinheiro fazendo tudo vs estações separadas</h2>
+      <p>Imagine uma lanchonete pequena onde a mesma pessoa anota o pedido no caixa, frita o hambúrguer, embala, sobe na moto para entregar e ainda faz o fechamento contábil. Se a impressora do caixa travar, a comida queima na chapa. Para crescer sem caos, o restaurante separa as funções em estações claras: cozinha, arquivo/caixa e entrega.</p>
+
+      <figure data-il="pooSolidCozinhaReal"></figure>
+
       <h2>Classes focadas e abertas para crescer</h2>
       <dl class="variacoes">
         <dt>S: Responsabilidade Única (SRP)</dt>

@@ -68,6 +68,8 @@
       </table>
       <p>Se a Ana trocar de telefone de novo, você altera <strong>uma única linha</strong> na tabela <code>clientes</code> e todos os 30 pedidos dela já ficam automaticamente atualizados. Zero duplicidade e zero divergência.</p>
 
+      <figure data-il="dbPlanilhaVsBanco"></figure>
+
       <dl class="variacoes">
         <dt>Tabela</dt>
         <dd>Guarda um assunto específico, como uma aba super organizada: uma tabela <code>clientes</code>, outra <code>pedidos</code>, outra <code>produtos</code>.</dd>
@@ -254,6 +256,8 @@ EXPIRE tentativas_login:187.45.10.22 600</code></pre>
         <li><strong>Cache Hit (achou no Redis):</strong> devolve em menos de 1 ms sem incomodar o PostgreSQL.</li>
         <li><strong>Cache Miss (não estava ou expirou):</strong> consulta o <strong>PostgreSQL</strong>, grava o resultado no Redis com <code>EX 300</code> (5 minutos) e entrega ao usuário. As próximas milhares de visitas batem só no Redis.</li>
       </ol>
+
+      <figure data-il="dbCacheRedisFluxo"></figure>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -310,6 +314,8 @@ LIMIT 20;</code></pre>
         <li><strong>A pegadinha do <code>NULL</code>:</strong> vazio no banco não é igual a zero nem a texto vazio. Nunca escreva <code>WHERE telefone = NULL</code> (não volta nada!). Use sempre <code>WHERE telefone IS NULL</code> ou <code>IS NOT NULL</code>.</li>
         <li><strong><code>ORDER BY</code> + <code>LIMIT</code>:</strong> ordena o resultado (<code>ASC</code> crescente, <code>DESC</code> decrescente) e trava quantas linhas voltar. Em produção, sempre coloque <code>LIMIT</code> (ou <code>SELECT TOP 20</code> no SQL Server) para não puxar 1 milhão de linhas e travar sua tela.</li>
       </ul>
+
+      <figure data-il="sqlFunilFiltro"></figure>
 
       <h3>3 exemplos reais de filtro que você vai usar toda semana</h3>
       <pre><code>-- Exemplo 1: LIKE (busca por trecho de texto; % significa "qualquer coisa")
@@ -407,6 +413,8 @@ ORDER BY total_reais DESC;</code></pre>
         <dt><code>HAVING</code></dt>
         <dd>Filtra os grupos <strong>depois</strong> que a conta foi feita (ex.: mostrar só status com 5 ou mais pedidos). Já o <code>WHERE</code> filtra linhas individuais <strong>antes</strong> de agrupar.</dd>
       </dl>
+
+      <figure data-il="sqlGroupByBaldes"></figure>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -636,6 +644,7 @@ COMMIT;
       <h2>Tudo ou nada: o exemplo do PIX</h2>
       <p>Imagine uma transferência PIX de R$ 500 da conta da Ana para a conta do Carlos. São dois comandos <code>UPDATE</code> separados: primeiro tira R$ 500 da Ana, depois soma R$ 500 no Carlos. E se faltar luz no servidor exatamente entre o primeiro e o segundo comando? O dinheiro sumiria da Ana e nunca chegaria no Carlos.</p>
       <p>Para impedir operações pela metade, o banco usa <strong>Transações</strong>:</p>
+      <figure data-il="sqlTransacaoPix"></figure>
       <pre><code>BEGIN;
   UPDATE contas SET saldo = saldo - 500 WHERE id = 10;
   UPDATE contas SET saldo = saldo + 500 WHERE id = 11;
@@ -754,6 +763,8 @@ mysql -u root -p teste_restore &lt; backup_erp.sql</code></pre>
         <dt>RTO (Recovery Time Objective)</dt>
         <dd>Quanto tempo a equipe leva para restaurar o backup e colocar o sistema no ar de novo. Só testando o restore no relógio você sabe se seu RTO real é de 15 minutos ou 6 horas.</dd>
       </dl>
+
+      <figure data-il="dbBackupRegra321"></figure>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">

@@ -587,11 +587,18 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .trilhas-grade.grande{grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:22px; margin-top:32px}
 .trilha-card{position:relative; display:flex; flex-direction:column; gap:10px; padding:20px 22px; background:var(--branco); border:1.5px solid var(--tinta); border-radius:12px; box-shadow:6px 6px 0 var(--roxo); color:var(--tinta); text-decoration:none; transition:transform .12s, box-shadow .12s}
 .trilha-card:hover{transform:translate(-2px,-2px); box-shadow:8px 8px 0 var(--roxo)}
-.trilha-card .tc-topo{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.trilha-card .tc-topo{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+.trilha-card .tc-ico{width:44px; height:44px; border-radius:10px; background:var(--papel); border:1.5px solid var(--borda); display:grid; place-items:center; flex:none; overflow:hidden}
+.trilha-card .tc-ico svg{width:28px; height:28px; display:block}
+.trilha-card .tc-ico img{width:100%; height:100%; object-fit:cover; display:block}
+.trilha-card .tc-stack{display:flex; align-items:center; gap:6px; margin-top:2px}
+.trilha-card .tc-mini-ico{width:26px; height:26px; border-radius:6px; background:var(--papel); border:1px solid var(--borda); display:grid; place-items:center}
+.trilha-card .tc-mini-ico svg{width:17px; height:17px; display:block}
 .trilha-card .tc-num{width:34px; height:34px; border-radius:50%; background:var(--amarelo); border:2.5px solid var(--tinta); display:grid; place-items:center; font:700 13.5px var(--mono); flex:none}
 .trilha-card .tc-nivel{font:650 11.5px var(--mono); padding:3px 9px; border-radius:999px; background:var(--papel); border:1.2px solid var(--tinta); color:var(--tinta); white-space:nowrap}
 .trilha-card .tc-nivel.inicio{background:var(--amarelo); color:var(--tinta)}
-.trilha-card .tc-tag{margin-left:auto; font:600 11px var(--mono); text-transform:uppercase; color:var(--roxo); background:#efedfb; border:1px solid rgba(87,83,201,.3); padding:2px 8px; border-radius:999px}
+.trilha-card .tc-tag{margin-left:0; font:600 11px var(--mono); text-transform:uppercase; color:var(--roxo); background:#efedfb; border:1px solid rgba(87,83,201,.3); padding:2px 8px; border-radius:999px}
+.trilha-card .tc-nivel-txt{margin-left:auto}
 .trilha-card.destaque-comeco{box-shadow:6px 6px 0 var(--amarelo)}
 .trilha-card.destaque-comeco:hover{box-shadow:8px 8px 0 var(--amarelo)}
 

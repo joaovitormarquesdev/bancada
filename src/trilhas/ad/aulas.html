@@ -32,6 +32,18 @@
         </tbody>
       </table>
     </div></section>
+    <section data-aba="Ingressando um PC no domínio"><div class="txt">
+      <h2>Passo a passo real para colocar um PC no domínio</h2>
+      <p>Chegou um notebook novo na empresa e você precisa colocá-lo no Active Directory. O erro número 1 de iniciantes é ir direto digitar o nome do domínio sem conferir o DNS antes (aí o Windows diz que o domínio não foi encontrado).</p>
+      <ol class="rotina">
+        <li><strong>Confirme a edição do Windows:</strong> precisa ser <strong>Windows Pro, Enterprise ou Education</strong>. O Windows Home não ingressa em domínio AD.</li>
+        <li><strong>Aponte o DNS para o Controlador de Domínio:</strong> nas configurações da placa de rede (ou pelo DHCP da empresa), o <strong>DNS primário precisa ser o IP do servidor AD</strong> (ex.: <code>192.168.0.10</code>). Se estiver só com <code>8.8.8.8</code>, o PC nunca encontra <code>empresa.local</code>.</li>
+        <li><strong>Defina o padrão de nome e informe o domínio:</strong> aperte <code>Win + R</code>, digite <code>sysdm.cpl</code>, clique em <strong>Alterar</strong>, ajuste o nome da máquina (ex.: <code>FIN-PC08</code>), marque <strong>Domínio</strong> e digite <code>empresa.local</code>.</li>
+        <li><strong>Autentique e reinicie:</strong> digite um usuário com permissão de ingressar máquinas no domínio, aguarde a mensagem <em>"Bem-vindo ao domínio"</em> e reinicie o PC.</li>
+        <li><strong>Mova para a OU certa:</strong> no ADUC do servidor, tire o PC do contêiner padrão <code>Computers</code> e arraste para a OU do setor (para ele receber as GPOs).</li>
+      </ol>
+      <div class="seguranca"><strong>Nunca coloque DNS público junto do DNS do AD</strong>Deixar <code>192.168.0.10</code> como primário e <code>8.8.8.8</code> como secundário na placa de rede gera falhas intermitentes de login e GPO, porque o Windows alterna para o <code>8.8.8.8</code>, que não conhece o domínio interno.</div>
+    </div></section>
     <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>Qual a diferença entre digitar empresa\usuario e .\usuario na tela de login?</summary>
@@ -87,14 +99,8 @@
       <h2>Nunca dê permissão direto para o nome da pessoa</h2>
       <p>Essa é a lição que separa o técnico organizado de quem passa sufoco toda sexta-feira. Imagine que a Carla entrou no Financeiro e você foi lá em 12 pastas diferentes do servidor adicionando o nome <code>carla.mendes</code> na mão. Dois meses depois, a Carla muda para o RH e entra o Lucas no lugar dela. Você vai ter que caçar cada uma das 12 pastas para tirar a Carla e colocar o Lucas.</p>
       <p>O jeito profissional funciona como uma <strong>pulseira VIP de evento</strong>: você cria um <strong>Grupo de Segurança</strong> no AD (por exemplo, <code>GRP_Financeiro</code>), dá permissão nas pastas para o grupo <code>GRP_Financeiro</code> uma única vez e depois só coloca ou tira pessoas de dentro desse grupo.</p>
-      <p>No mundo Windows Server, a regra clássica de acesso pela rede mistura dois cadeados ao mesmo tempo: a permissão de <strong>Compartilhamento (SMB)</strong> e a permissão <strong>NTFS (aba Segurança)</strong>. Lembre das três leis:</p>
-      <ol class="rotina">
-        <li><strong>Sem grupo, sem entrada:</strong> se o usuário não participa do grupo configurado na pasta (ou se uma das trancas estiver como <code>Nenhuma</code>), o acesso é bloqueado.</li>
-        <li><strong>Negar (Deny) sempre vence:</strong> uma regra explícita de <code>Negar</code> passa por cima de qualquer permissão de <code>Liberar</code>, mesmo que o usuário tenha <code>Controle Total</code> por outro grupo.</li>
-        <li><strong>Entre Share e NTFS, vence a mais restritiva:</strong> se o Compartilhamento estiver em <code>Leitura</code> e o NTFS em <code>Controle Total</code>, pela rede a pessoa só consegue ler.</li>
-      </ol>
-      <p>O desenho das duas trancas (Compartilhamento e NTFS) está na aula <a href="#ad-smb">Pastas de rede (SMB) e permissões</a>.</p>
-      <p>Teste isso agora na prática no simulador abaixo: selecione diferentes usuários nas OUs, marque ou desmarque grupos e brinque com as duas trancas da pasta <code>\\SRV-ARQ01\Financeiro</code>.</p>
+      <p>Na próxima aula (<a href="#ad-smb">Pastas de rede SMB e permissões</a>), detalhamos como o Windows combina as duas trancas de rede (Compartilhamento e NTFS) e por que uma regra explícita de <code>Negar</code> sempre vence.</p>
+      <p>Teste isso agora na prática no simulador abaixo: selecione diferentes usuários nas OUs, marque ou desmarque grupos e veja como o acesso à pasta <code>\\SRV-ARQ01\Financeiro</code> muda na hora.</p>
     </div>
 
     <div id="sim-ad"></div>

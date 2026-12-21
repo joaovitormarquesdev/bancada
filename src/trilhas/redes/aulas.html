@@ -144,50 +144,83 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Endereço IP</h1>
-    <p class="lead">Todo aparelho na rede tem um número, como uma casa tem número na rua. Entender esse número, a máscara que vem junto com ele e o que significa um 169.254 já resolve boa parte dos "estou sem internet".</p>
-    <h2>O que é um endereço IPv4</h2>
-    <figure data-il="ipPartes"></figure>
-    <p>Todo aparelho conectado na rede precisa de um endereço para receber e enviar dados, assim como uma casa precisa de número na rua. No padrão mais usado dentro de casas e empresas, o <strong>IPv4</strong>, esse endereço é formado por quatro números de 0 a 255 separados por ponto, como <code>192.168.0.27</code>.</p>
-    <p>Mas um IP nunca anda sozinho. Ele vem sempre acompanhado da <strong>máscara de sub-rede</strong>, como <code>255.255.255.0</code> (que também aparece escrita no formato curto <code>/24</code>). A máscara serve para dividir o endereço em duas metades: onde tem <code>255</code> é o nome da rua (a rede); onde tem <code>0</code> é o número da casa (o aparelho).</p>
-    <p>No exemplo <code>192.168.0.27</code> com máscara <code>255.255.255.0</code> (<code>/24</code>), todos os aparelhos da mesma rede começam com <code>192.168.0.</code> e só muda o último número.</p>
+    <p class="lead">Todo aparelho na rede tem um número, como uma casa tem número na rua. Entender IPv4, máscara de sub-rede, o básico de IPv6 e o que significa um 169.254 já resolve boa parte dos problemas de rede.</p>
+  </div>
 
-    <h2>A metáfora do curral</h2>
-    <figure data-il="curralIp"></figure>
-    <p>Para visualizar o que é uma <strong>faixa de IP (range)</strong> sem sofrer com conta binária, imagine a sua rede como um curral numa fazenda. Os computadores, celulares, impressoras e câmeras são as vacas que você coloca lá dentro, e a máscara de sub-rede é o tamanho da cerca.</p>
-    <p>Num curral padrão <code>/24</code> (como <code>192.168.0.0/24</code>), existem 256 números no total, do <code>.0</code> ao <code>.255</code>, mas apenas <strong>254 endereços úteis</strong> para aparelhos (do <code>.1</code> ao <code>.254</code>). Dois números ficam sempre reservados:</p>
-    <dl class="variacoes">
-    <dt><code>192.168.0.0</code> (endereço de rede)</dt><dd>É a placa com o nome do curral. Nenhum computador recebe esse número.</dd>
-    <dt><code>192.168.0.255</code> (broadcast)</dt><dd>É o grito na porteira para todo mundo dentro do curral ouvir ao mesmo tempo. Serve para avisos gerais da rede, então nenhum aparelho pode ficar com ele.</dd>
-    </dl>
-    <p>Enquanto a empresa tem 40 computadores e 30 celulares, sobra espaço no curral. O problema aparece quando a empresa cresce e passa de 254 aparelhos conectados ao mesmo tempo: a cerca tem limite, e não adianta tentar empurrar mais gente para dentro. Quando o curral lota, quem trabalha com TI tem duas saídas:</p>
-    <ul>
-    <li><strong>Abrir um curral maior:</strong> mudar a máscara para <code>/23</code> (<code>255.255.254.0</code>, que comporta 510 aparelhos) ou <code>/22</code> (<code>255.255.252.0</code>, até 1.022 aparelhos).</li>
-    <li><strong>Criar currais separados:</strong> dividir os setores em sub-redes diferentes usando <a href="#infra-vlan">VLANs</a> (por exemplo, <code>192.168.10.0/24</code> para o ADM, <code>192.168.20.0/24</code> para a Operação e <code>192.168.30.0/24</code> para Visitantes). Além de dar folga nos endereços, essa opção deixa a rede mais organizada e segura.</li>
-    </ul>
+  <div class="abas-host" data-abas>
+    <section data-aba="IPv4 e máscara"><div class="txt">
+      <h2>O que é um endereço IPv4</h2>
+      <figure data-il="ipPartes"></figure>
+      <p>Todo aparelho conectado na rede precisa de um endereço para receber e enviar dados, assim como uma casa precisa de número na rua. No padrão mais usado dentro de casas e empresas, o <strong>IPv4</strong>, esse endereço é formado por quatro números de 0 a 255 separados por ponto, como <code>192.168.0.27</code>.</p>
+      <p>Mas um IP nunca anda sozinho. Ele vem sempre acompanhado da <strong>máscara de sub-rede</strong>, como <code>255.255.255.0</code> (que também aparece escrita no formato curto <code>/24</code>). A máscara serve para dividir o endereço em duas metades: onde tem <code>255</code> é o nome da rua (a rede); onde tem <code>0</code> é o número da casa (o aparelho).</p>
+      <p>No exemplo <code>192.168.0.27</code> com máscara <code>255.255.255.0</code> (<code>/24</code>), todos os aparelhos da mesma rede começam com <code>192.168.0.</code> e só muda o último número.</p>
 
-    <div data-calc-subrede></div>
+      <h2>A metáfora do curral</h2>
+      <figure data-il="curralIp"></figure>
+      <p>Para visualizar o que é uma <strong>faixa de IP (range)</strong> sem sofrer com conta binária, imagine a sua rede como um curral numa fazenda. Os computadores, celulares, impressoras e câmeras são os aparelhos lá dentro, e a máscara de sub-rede é o tamanho da cerca.</p>
+      <p>Num curral padrão <code>/24</code> (como <code>192.168.0.0/24</code>), existem 256 números no total, do <code>.0</code> ao <code>.255</code>, mas apenas <strong>254 endereços úteis</strong> para aparelhos (do <code>.1</code> ao <code>.254</code>). Dois números ficam sempre reservados:</p>
+      <dl class="variacoes">
+      <dt><code>192.168.0.0</code> (endereço de rede)</dt><dd>É a placa com o nome do curral. Nenhum computador recebe esse número.</dd>
+      <dt><code>192.168.0.255</code> (broadcast)</dt><dd>É o grito na porteira para todo mundo dentro do curral ouvir ao mesmo tempo. Serve para avisos gerais da rede, então nenhum aparelho pode ficar com ele.</dd>
+      </dl>
+      <p>Quando a empresa cresce e passa de 254 aparelhos conectados ao mesmo tempo, há duas saídas:</p>
+      <ul>
+      <li><strong>Abrir um curral maior:</strong> mudar a máscara para <code>/23</code> (<code>255.255.254.0</code>, 510 aparelhos) ou <code>/22</code> (<code>255.255.252.0</code>, até 1.022 aparelhos).</li>
+      <li><strong>Criar currais separados:</strong> dividir os setores em sub-redes diferentes usando <a href="#infra-vlan">VLANs</a> (por exemplo, <code>192.168.10.0/24</code> para o ADM, <code>192.168.20.0/24</code> para a Operação e <code>192.168.30.0/24</code> para Visitantes).</li>
+      </ul>
 
-    <h2>As três faixas de IP privado</h2>
-    <p>Os endereços que usamos dentro de casa e do escritório são <strong>IPs privados</strong>: eles valem só da porta para dentro e podem ser repetidos em milhões de empresas pelo mundo sem conflito. Já o <strong>IP público</strong> é o endereço único entregue pela operadora para sair na internet. A padronização da internet reservou três grandes blocos privados:</p>
-    <table class="tabela">
-    <thead>
-    <tr>
-    <th>Faixa privada</th>
-    <th>Intervalo de endereços</th>
-    <th>Onde costuma aparecer</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr><td><code>192.168.0.0/16</code></td><td><code>192.168.0.0</code> até <code>192.168.255.255</code></td><td>Casas, escritórios pequenos e roteadores domésticos</td></tr>
-    <tr><td><code>10.0.0.0/8</code></td><td><code>10.0.0.0</code> até <code>10.255.255.255</code></td><td>Empresas médias e grandes, redes com muitas VLANs e filiais</td></tr>
-    <tr><td><code>172.16.0.0/12</code></td><td><code>172.16.0.0</code> até <code>172.31.255.255</code></td><td>Redes corporativas, VPNs e ambientes de virtualização (como Docker)</td></tr>
-    </tbody>
-    </table>
+      <div data-calc-subrede></div>
+    </div></section>
 
-    <h2>O misterioso IP 169.254.x.x (APIPA)</h2>
-    <figure data-cmd="ipconfigApipa"></figure>
-    <p>Se um computador estiver sem internet e você abrir o prompt, rodar <code>ipconfig</code> e encontrar um endereço começando com <code>169.254.</code> (como <code>169.254.83.14</code>), acendeu uma pista enorme. Esse endereço se chama <strong>APIPA</strong> (Automatic Private IP Addressing).</p>
-    <p>Ele significa que o computador gritou na rede pedindo um IP automático, ninguém respondeu, e o próprio Windows inventou um endereço provisório só para não ficar zerado. Quando vir <code>169.254.x.x</code>, nem perca tempo testando navegador: o problema está antes, quase sempre num cabo mal encaixado, numa porta de switch na VLAN errada, no serviço de DHCP parado ou num curral de IPs que lotou.</p>
+    <section data-aba="Faixas, IPv6 e APIPA"><div class="txt">
+      <h2>As três faixas de IP privado</h2>
+      <p>Os endereços que usamos dentro de casa e do escritório são <strong>IPs privados</strong>: eles valem só da porta para dentro e podem ser repetidos em milhões de empresas pelo mundo sem conflito. Já o <strong>IP público</strong> é o endereço único entregue pela operadora para sair na internet:</p>
+      <table class="tabela">
+      <thead>
+      <tr>
+      <th>Faixa privada</th>
+      <th>Intervalo de endereços</th>
+      <th>Onde costuma aparecer</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr><td><code>192.168.0.0/16</code></td><td><code>192.168.0.0</code> até <code>192.168.255.255</code></td><td>Casas, escritórios pequenos e roteadores domésticos</td></tr>
+      <tr><td><code>10.0.0.0/8</code></td><td><code>10.0.0.0</code> até <code>10.255.255.255</code></td><td>Empresas médias e grandes, redes com muitas VLANs e filiais</td></tr>
+      <tr><td><code>172.16.0.0/12</code></td><td><code>172.16.0.0</code> até <code>172.31.255.255</code></td><td>Redes corporativas, VPNs e ambientes de virtualização (como Docker)</td></tr>
+      </tbody>
+      </table>
+
+      <h2>E aquele IP cheio de letras? O básico de IPv6</h2>
+      <p>Ao rodar <code>ipconfig</code> no Windows hoje, é quase certo ver linhas cheias de letras e dois-pontos como <code>fe80::a1b2:3c4d:5e6f</code> ou <code>2804:14d:5c60::10</code>. Isso é o <strong>IPv6</strong>.</p>
+      <p>O IPv4 tem cerca de 4,3 bilhões de endereços, que já se esgotaram com tantos celulares, servidores e dispositivos conectados. O IPv6 usa 128 bits escritos em hexadecimal (números de 0 a 9 e letras de <code>a</code> a <code>f</code>) e praticamente nunca acaba. Para o dia a dia, guarde duas pistas rápidas:</p>
+      <dl class="variacoes">
+      <dt><code>fe80::...</code> (Link-Local)</dt><dd>Existe automaticamente em toda placa de rede ligada, só para conversa local. Ver <code>fe80::</code> não significa que a internet está funcionando.</dd>
+      <dt><code>2804:...</code> ou <code>2001:...</code> (Global)</dt><dd>É um IPv6 público entregue pela operadora, alcançável na internet sem precisar de NAT.</dd>
+      </dl>
+
+      <h2>O misterioso IP 169.254.x.x (APIPA)</h2>
+      <figure data-cmd="ipconfigApipa"></figure>
+      <p>Se um computador estiver sem internet e no <code>ipconfig</code> aparecer um IPv4 começando com <code>169.254.</code> (como <code>169.254.83.14</code>), isso é o <strong>APIPA</strong> (Automatic Private IP Addressing).</p>
+      <p>Significa que o computador pediu um IP automático na rede, ninguém respondeu, e o Windows inventou esse endereço provisório para não ficar zerado. Quando vir <code>169.254.x.x</code>, o problema está antes da internet: cabo mal encaixado, porta na VLAN errada, DHCP parado ou faixa de IPs lotada.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+      <summary>Se o IP da minha casa é 192.168.0.10 e o do meu amigo também é 192.168.0.10, por que não dá conflito?</summary>
+      <p>Porque <code>192.168.0.10</code> é um IP privado que só existe dentro de cada rede local. Quando os pacotes saem para a internet, o roteador de cada casa troca esse endereço pelo IP público da operadora (NAT). Os dois endereços nunca se encontram diretamente.</p>
+      </details>
+      <details>
+      <summary>Quando a empresa passa de 254 aparelhos, qual é a melhor solução: abrir a máscara ou criar VLANs?</summary>
+      <p>Depende do cenário. Se for uma rede simples de Wi-Fi de visitantes num auditório, abrir a máscara para <code>/23</code> (510 endereços) ou <code>/22</code> (1.022 endereços) é rápido e direto. Para separar setores da empresa (Financeiro, Operação, Câmeras, Visitantes), criar sub-redes em <a href="#infra-vlan">VLANs</a> separadas é muito melhor porque organiza o tráfego e impede que um setor enxergue o outro.</p>
+      </details>
+      <details>
+      <summary>Preciso desativar o IPv6 no Windows quando a rede dá problema?</summary>
+      <p>Não. O Windows trabalha normalmente com IPv4 e IPv6 ao mesmo tempo (dual-stack). Desativar IPv6 só mascara sintomas e pode quebrar recursos internos do próprio Windows.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
     <p>Sabe quando o notebook conecta no Wi-Fi, mas aparece "Sem internet"? Quase sempre o problema está num destes números: o IP, o gateway ou o DNS.</p>
     <ul class="ferramentas">
@@ -196,15 +229,6 @@
     <li><b>Painel do roteador</b>: a lista de aparelhos conectados mostra quem está usando cada IP.</li>
     </ul>
     </aside>
-    <h2>Perguntas rápidas</h2>
-    <details>
-    <summary>Se o IP da minha casa é 192.168.0.10 e o do meu amigo também é 192.168.0.10, por que não dá conflito?</summary>
-    <p>Porque <code>192.168.0.10</code> é um IP privado que só existe dentro de cada rede local. Quando os pacotes saem para a internet, o roteador de cada casa troca esse endereço pelo IP público da operadora (NAT). Os dois endereços nunca se encontram diretamente.</p>
-    </details>
-    <details>
-    <summary>Quando a empresa passa de 254 aparelhos, qual é a melhor solução: abrir a máscara ou criar VLANs?</summary>
-    <p>Depende do cenário. Se for uma rede simples de Wi-Fi de visitantes num auditório, abrir a máscara para <code>/23</code> (510 endereços) ou <code>/22</code> (1.022 endereços) é rápido e direto. Para separar setores da empresa (Financeiro, Operação, Câmeras, Visitantes), criar sub-redes em <a href="#infra-vlan">VLANs</a> separadas é muito melhor porque organiza o tráfego e impede que um setor enxergue o outro.</p>
-    </details>
     <h2>Pratique no Prompt</h2>
     <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
   </div>
@@ -221,42 +245,60 @@
     <p class="onde"></p>
     <h1>DHCP e gateway</h1>
     <p class="lead">Quem entrega o endereço para cada aparelho, e por qual porta ele sai da rede. Os dois andam juntos: o DHCP é quem avisa ao computador qual é o gateway.</p>
-    <h2>O porteiro com bloquinho numerado</h2>
-    <p>Imagine o trabalho que seria configurar na mão o IP, a máscara, o gateway e o DNS de cada notebook e celular que entra no escritório. Quem faz isso sozinho em segundos é o <strong>DHCP</strong> (Dynamic Host Configuration Protocol).</p>
-    <p>Pense no DHCP como o porteiro de um estacionamento com um bloquinho de fichas numeradas. Quando seu notebook liga na tomada de rede ou entra no Wi-Fi, ele chega na portaria e pergunta: "Tem uma vaga livre?". O DHCP olha o bloquinho, entrega um IP disponível (por exemplo, <code>192.168.0.105</code>) junto com a máscara, o gateway e o DNS, e anota para quem entregou.</p>
-    <p>Essas fichas são <strong>emprestadas</strong>, não definitivas. Cada empréstimo tem um prazo chamado <strong>tempo de concessão (lease)</strong>, que costuma ser de algumas horas ou dias. Enquanto o notebook continua na rede, ele renova o empréstimo automaticamente. Se o aparelho vai embora e o prazo vence, o porteiro devolve aquele número para o bloquinho para entregá-lo a outro aparelho.</p>
+  </div>
 
-    <figure data-il="dhcpDora"></figure>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como o DHCP funciona"><div class="txt">
+      <h2>O porteiro com bloquinho numerado</h2>
+      <p>Imagine o trabalho que seria configurar na mão o IP, a máscara, o gateway e o DNS de cada notebook e celular que entra no escritório. Quem faz isso sozinho em segundos é o <strong>DHCP</strong> (Dynamic Host Configuration Protocol).</p>
+      <p>Pense no DHCP como o porteiro de um estacionamento com um bloquinho de fichas numeradas. Quando seu notebook liga na tomada de rede ou entra no Wi-Fi, ele chega na portaria e pergunta: "Tem uma vaga livre?". O DHCP olha o bloquinho, entrega um IP disponível (por exemplo, <code>192.168.0.105</code>) junto com a máscara, o gateway e o DNS, e anota para quem entregou.</p>
+      <p>Essas fichas são <strong>emprestadas</strong>, não definitivas. Cada empréstimo tem um prazo chamado <strong>tempo de concessão (lease)</strong>, que costuma ser de algumas horas ou dias. Enquanto o notebook continua na rede, ele renova o empréstimo automaticamente. Se o aparelho vai embora e o prazo vence, o porteiro devolve aquele número para o bloquinho para entregá-lo a outro aparelho.</p>
 
-    <h2>Quando NÃO deixar no IP automático</h2>
-    <p>Para notebooks e celulares de usuários, o IP mudar de vez em quando não faz diferença nenhuma. Já para equipamentos que todo mundo precisa encontrar no mesmo endereço todos os dias, mudar de IP é receita para problema:</p>
-    <ul>
-    <li><strong>Impressoras de rede:</strong> o Windows dos computadores aponta para o IP da impressora. Se faltar luz, o roteador reiniciar e a impressora pegar outro IP no DHCP, ninguém mais consegue imprimir.</li>
-    <li><strong>Servidores, NAS e sistemas internos:</strong> pastas compartilhadas e sistemas da empresa dependem de um endereço previsível.</li>
-    <li><strong>Câmeras, relógios de ponto e access points:</strong> precisam de IP fixo para monitoramento e manutenção rápida.</li>
-    </ul>
-    <p>Existem dois jeitos certos de garantir que esses equipamentos nunca mudem de endereço:</p>
-    <figure data-il="faixaDhcp"></figure>
-    <dl class="variacoes">
-    <dt>Reserva de DHCP pelo endereço MAC</dt><dd>O aparelho continua configurado em automático, mas você avisa o porteiro (o servidor DHCP): "Sempre que chegar a placa com o MAC tal, entregue exatamente o IP <code>192.168.0.50</code>". É prático porque toda a organização fica centralizada num lugar só.</dd>
-    <dt>IP fixo (estático) fora da faixa automática</dt><dd>Você define a faixa automática do DHCP para entregar, por exemplo, só de <code>.100</code> até <code>.220</code>. Assim, os endereços de <code>.2</code> até <code>.99</code> ficam livres para você configurar manualmente em servidores, impressoras e switches sem risco de o porteiro entregar o mesmo número para outra pessoa.</dd>
-    </dl>
+      <figure data-il="dhcpDora"></figure>
+    </div></section>
 
-    <div class="seguranca"><strong>Cuidado com conflito de IP</strong>Nunca coloque um IP fixo manualmente dentro da faixa que o DHCP distribui. Se você fixar <code>192.168.0.115</code> numa impressora e o DHCP estiver configurado para entregar de <code>.100</code> a <code>.200</code>, cedo ou tarde ele vai entregar o mesmo <code>.115</code> para um celular, e os dois aparelhos vão brigar pela rede até cair.</div>
-    <h2>A porteira de saída do curral</h2>
-    <figure data-il="gatewaySaida"></figure>
-    <p>Voltando à metáfora do curral: se o seu computador é o <code>192.168.0.27</code> e quer mandar um arquivo para a impressora <code>192.168.0.50</code>, os dois estão dentro do mesmo curral (<code>192.168.0.0/24</code>). Eles conversam direto pelo <a href="#infra-3">switch</a>, sem precisar pedir licença para ninguém.</p>
-    <p>Agora, e se você quiser abrir um site na internet ou acessar um servidor que está em outra sub-rede, como <code>10.0.20.10</code>? O computador compara o destino com a sua máscara de sub-rede e percebe na hora: "Esse endereço não mora no meu curral". Como ele não sabe o caminho lá fora, ele manda o pacote para o <strong>Gateway padrão</strong>.</p>
-    <p>O gateway é literalmente a <strong>porteira de saída</strong> da sua rede. Em casa ou em escritórios pequenos, esse papel fica com o <a href="#infra-roteador">roteador</a>. Em empresas organizadas, quem segura a porteira é o <a href="#infra-firewall">firewall</a>. Por convenção, ele quase sempre ocupa o primeiro ou o último número útil da faixa, como <code>192.168.0.1</code> ou <code>192.168.0.254</code>.</p>
+    <section data-aba="IP fixo e reservas"><div class="txt">
+      <h2>Quando NÃO deixar no IP automático</h2>
+      <p>Para notebooks e celulares de usuários, o IP mudar de vez em quando não faz diferença nenhuma. Já para equipamentos que todo mundo precisa encontrar no mesmo endereço todos os dias, mudar de IP é receita para problema:</p>
+      <ul>
+      <li><strong>Impressoras de rede:</strong> o Windows dos computadores aponta para o IP da impressora. Se faltar luz, o roteador reiniciar e a impressora pegar outro IP no DHCP, ninguém mais consegue imprimir.</li>
+      <li><strong>Servidores, NAS e sistemas internos:</strong> pastas compartilhadas e sistemas da empresa dependem de um endereço previsível.</li>
+      <li><strong>Câmeras, relógios de ponto e access points:</strong> precisam de IP fixo para monitoramento e manutenção rápida.</li>
+      </ul>
+      <p>Existem dois jeitos certos de garantir que esses equipamentos nunca mudem de endereço:</p>
+      <figure data-il="faixaDhcp"></figure>
+      <dl class="variacoes">
+      <dt>Reserva de DHCP pelo endereço MAC</dt><dd>O aparelho continua configurado em automático, mas você avisa o servidor DHCP: "Sempre que chegar a placa com o MAC tal, entregue exatamente o IP <code>192.168.0.50</code>". Toda a organização fica centralizada num lugar só.</dd>
+      <dt>IP fixo (estático) fora da faixa automática</dt><dd>Você define a faixa automática do DHCP para entregar só de <code>.100</code> até <code>.220</code>. Assim, os endereços de <code>.2</code> até <code>.99</code> ficam livres para servidores, impressoras e switches sem risco de conflito.</dd>
+      </dl>
 
-    <h2>O sintoma clássico de gateway errado</h2>
-    <p>Quando você pega um computador que consegue imprimir na impressora da sala e abrir pastas do servidor local, mas não abre nenhum site e não responde ao <code>ping 8.8.8.8</code>, olhe direto para o campo <strong>Gateway Padrão</strong> no <code>ipconfig</code>.</p>
-    <p>Se o gateway estiver em branco ou digitado errado (muito comum quando alguém coloca IP fixo na mão e esquece de preencher o gateway), o computador continua enxergando todo mundo que está dentro do mesmo curral, mas fica preso lá dentro sem saber onde fica a porteira para sair.</p>
-    <h2>Perguntas rápidas</h2>
-    <details>
-    <summary>O computador pegou IP 169.254.12.40. Colocar um IP fixo na mão resolve o problema?</summary>
-    <p>Às vezes parece que resolve temporariamente, mas na maioria das vezes só esconde o defeito real. O <code>169.254.x.x</code> indica que o PC não conseguiu alcançar o servidor DHCP. Antes de sair fixando IP, vale checar o cabo, a luz da porta no switch, se o pool do DHCP lotou ou se o serviço de DHCP travou.</p>
-    </details>
+      <div class="seguranca"><strong>Cuidado com conflito de IP</strong>Nunca coloque um IP fixo manualmente dentro da faixa que o DHCP distribui. Se você fixar <code>192.168.0.115</code> numa impressora e o DHCP entregar de <code>.100</code> a <code>.200</code>, cedo ou tarde ele vai entregar o mesmo <code>.115</code> para outro aparelho, e os dois vão brigar pela rede até cair.</div>
+    </div></section>
+
+    <section data-aba="Gateway e saída"><div class="txt">
+      <h2>A porteira de saída do curral</h2>
+      <figure data-il="gatewaySaida"></figure>
+      <p>Se o seu computador é o <code>192.168.0.27</code> e quer mandar um arquivo para a impressora <code>192.168.0.50</code>, os dois estão dentro da mesma rede (<code>192.168.0.0/24</code>). Eles conversam direto pelo <a href="#infra-3">switch</a>, sem precisar sair.</p>
+      <p>Agora, se você abrir um site na internet ou acessar um servidor em outra sub-rede (<code>10.0.20.10</code>), o computador percebe pela máscara que o destino está fora e entrega o pacote ao <strong>Gateway padrão</strong>.</p>
+      <p>O gateway é a <strong>porteira de saída</strong> da rede: em casa fica no <a href="#infra-roteador">roteador</a>; em empresas, no <a href="#infra-firewall">firewall</a>. Por convenção, quase sempre usa o primeiro ou último número útil da faixa (<code>.1</code> ou <code>.254</code>).</p>
+
+      <h2>O sintoma clássico de gateway errado</h2>
+      <p>Quando um computador consegue imprimir na impressora da sala e abrir pastas do servidor local, mas não abre nenhum site e falha no <code>ping 8.8.8.8</code>, olhe direto para o campo <strong>Gateway Padrão</strong> no <code>ipconfig</code>. Se estiver em branco ou digitado errado, o PC enxerga tudo dentro da rede local, mas não sabe por onde sair.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+      <summary>O computador pegou IP 169.254.x.x (APIPA). Colocar um IP fixo na mão resolve?</summary>
+      <p>Na maioria das vezes só esconde o defeito real. Como vimos na aula de <a href="#infra-enderecos">Endereço IP</a>, o <code>169.254.x.x</code> indica que o PC não alcançou o servidor DHCP. Antes de fixar IP, cheque o cabo, a luz da porta no switch, se a faixa do DHCP lotou ou se o serviço parou.</p>
+      </details>
+      <details>
+      <summary>Quanto tempo deve durar o lease (empréstimo) do DHCP?</summary>
+      <p>Num escritório com computadores fixos, 8 horas a 1 dia funciona muito bem. Já num Wi-Fi de visitantes ou cafeteria com muita rotatividade de celulares, use leases curtos (1 a 2 horas) para os IPs voltarem rápido para o bloquinho.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
     <h2>Pratique no Prompt</h2>
     <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
   </div>
@@ -272,33 +314,67 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>DNS</h1>
-    <p class="lead">Os computadores se encontram por números, mas as pessoas digitam nomes. O DNS é a agenda que traduz um no outro, e quando ele falha a internet parece caída mesmo estando funcionando.</p>
-    <h2>A agenda de contatos do celular</h2>
-    <figure data-il="dnsAgenda"></figure>
-    <p>Você provavelmente não decora o número de telefone de quase ninguém: você abre a agenda, toca no nome da pessoa e o celular disca o número sozinho. Na internet funciona exatamente igual. Computadores só se encontram por números IP, mas seres humanos preferem digitar nomes fáceis como <code>google.com</code> ou <code>sistema.empresa.local</code>.</p>
-    <p>O <strong>DNS</strong> (Domain Name System) é essa agenda gigante. Quando você digita um endereço no navegador, seu computador pergunta para o servidor DNS configurado na placa de rede: "Qual é o IP de <code>google.com</code>?". O DNS responde com o número (por exemplo, <code>142.250.219.46</code>) e só então o navegador abre a conexão.</p>
+    <p class="lead">Os computadores se encontram por números, mas as pessoas digitam nomes. O DNS é a agenda que traduz um no outro, e entender seus registros essenciais ajuda em redes, web, nuvem e e-mail.</p>
+  </div>
 
-    <h2>DNS interno e DNS externo</h2>
-    <p>No dia a dia de TI, você vai lidar com dois tipos de DNS trabalhando juntos:</p>
-    <dl class="variacoes">
-    <dt>DNS externo (público ou da operadora)</dt><dd>Resolve nomes da internet. Toda operadora oferece o seu, mas é muito comum usar servidores públicos rápidos e confiáveis, como o do Google (<code>8.8.8.8</code> e <code>8.8.4.4</code>), o da Cloudflare (<code>1.1.1.1</code>) ou o Quad9 (<code>9.9.9.9</code>).</dd>
-    <dt>DNS interno (da empresa)</dt><dd>Em empresas com servidor Windows (Active Directory) ou servidor Linux local, os computadores apontam primeiro para o IP do servidor interno (como <code>192.168.0.10</code>). Ele sabe traduzir nomes que só existem lá dentro, como <code>financeiro.empresa.local</code>, e quando alguém pede um site da internet ele repassa a pergunta para um DNS externo.</dd>
-    </dl>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <h2>A agenda de contatos do celular</h2>
+      <figure data-il="dnsAgenda"></figure>
+      <p>Você provavelmente não decora o número de telefone de quase ninguém: abre a agenda, toca no nome da pessoa e o celular disca sozinho. Na internet funciona igual. Computadores só se encontram por números IP, mas seres humanos digitam nomes como <code>google.com</code> ou <code>sistema.empresa.local</code>.</p>
+      <p>O <strong>DNS</strong> (Domain Name System) é essa agenda distribuída. Quando você digita um endereço no navegador, seu computador pergunta ao servidor DNS configurado na placa de rede: "Qual é o IP de <code>google.com</code>?". O DNS devolve o número (por exemplo, <code>142.250.219.46</code>) e só então o navegador abre a conexão.</p>
 
-    <h2>Como saber se só o DNS falhou</h2>
-    <p>Esse é um dos testes mais satisfatórios para quem está aprendendo rede. O usuário reclama que "a internet caiu", mas quando você testa no prompt acontece o seguinte:</p>
-    <ul>
-    <li><code>ping 8.8.8.8</code> <strong>responde normal:</strong> significa que cabo, IP, gateway e operadora estão funcionando perfeitamente.</li>
-    <li><code>ping google.com</code> <strong>falha</strong> (diz que não conseguiu encontrar o host): a internet está viva, só a agenda de contatos (DNS) parou de responder.</li>
-    </ul>
-    <figure data-cmd="pingNome"></figure>
-    <figure data-cmd="nslookup"></figure>
-    <p>Para confirmar, rode <code>nslookup google.com</code> para ver qual servidor DNS está sendo consultado e se ele devolve um IP. Se o cache do Windows estiver preso com uma resposta antiga, <code>ipconfig /flushdns</code> limpa a agenda local na hora. Você pode praticar essa sequência completa na aula de <a href="#infra-4">testes de rede no prompt</a> e na aula de <a href="#cmd-1">comandos do Windows</a>.</p>
-    <h2>Perguntas rápidas</h2>
-    <details>
-    <summary>Por que o ping para 8.8.8.8 funciona, mas nenhum site abre no navegador?</summary>
-    <p>Isso aponta direto para falha de DNS. A conexão até a internet está funcionando (o IP responde), mas o computador não está conseguindo traduzir nomes como <code>google.com</code> em endereços IP. Teste com <code>nslookup</code>, confira os endereços de DNS na placa de rede e limpe o cache com <code>ipconfig /flushdns</code>.</p>
-    </details>
+      <h2>DNS interno e DNS externo</h2>
+      <dl class="variacoes">
+      <dt>DNS externo (público ou da operadora)</dt><dd>Resolve nomes da internet. Toda operadora oferece o seu, mas é muito comum usar servidores públicos rápidos e confiáveis, como Google (<code>8.8.8.8</code> e <code>8.8.4.4</code>), Cloudflare (<code>1.1.1.1</code>) ou Quad9 (<code>9.9.9.9</code>).</dd>
+      <dt>DNS interno (da empresa)</dt><dd>Em empresas com servidor Windows (<a href="#trilha-ad">Active Directory</a>) ou DNS local em Linux, os computadores apontam primeiro para o servidor interno (como <code>192.168.0.10</code>). Ele traduz nomes internos como <code>financeiro.empresa.local</code> e repassa o que for da internet para um DNS externo.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Registros DNS essenciais"><div class="txt">
+      <h2>O que existe dentro de um domínio</h2>
+      <p>Um domínio não aponta só para um site. Dentro do painel de DNS de qualquer empresa existem diferentes tipos de <strong>registros</strong>, cada um dizendo onde mora um serviço específico:</p>
+      <figure data-il="dnsRegistros"></figure>
+      <table class="tabela">
+        <thead>
+          <tr><th>Registro</th><th>O que faz</th><th>Exemplo real</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>A</code></td><td>Aponta um nome para um endereço <strong>IPv4</strong></td><td><code>site.com -&gt; 203.0.113.10</code></td></tr>
+          <tr><td><code>AAAA</code></td><td>Aponta um nome para um endereço <strong>IPv6</strong></td><td><code>site.com -&gt; 2804:14d::10</code></td></tr>
+          <tr><td><code>CNAME</code></td><td>Cria um apelido que aponta para outro nome de domínio</td><td><code>www.site.com -&gt; site.com</code></td></tr>
+          <tr><td><code>MX</code></td><td>Indica qual servidor recebe os <strong>e-mails</strong> do domínio</td><td><code>site.com -&gt; aspmx.l.google.com</code></td></tr>
+          <tr><td><code>TXT</code></td><td>Guarda textos de validação e segurança de e-mail (SPF, DKIM, DMARC)</td><td><code>v=spf1 include:_spf.google.com ~all</code></td></tr>
+        </tbody>
+      </table>
+      <p>Esses cinco registros voltam a aparecer na trilha de <a href="#trilha-web">Web e APIs</a>, em <a href="#trilha-cloud">Cloud</a> (ao publicar um site com domínio próprio) e em <a href="#srv-email">E-mail corporativo</a>.</p>
+    </div></section>
+
+    <section data-aba="Testando falha de DNS"><div class="txt">
+      <h2>Como saber se só o DNS falhou</h2>
+      <p>O usuário reclama que "a internet caiu", mas quando você testa no prompt acontece o seguinte:</p>
+      <ul>
+      <li><code>ping 8.8.8.8</code> <strong>responde normal:</strong> cabo, IP, gateway e operadora estão funcionando perfeitamente.</li>
+      <li><code>ping google.com</code> <strong>falha</strong> (não consegue encontrar o host): a internet está viva, só a tradução de nomes (DNS) parou de responder.</li>
+      </ul>
+      <figure data-cmd="pingNome"></figure>
+      <figure data-cmd="nslookup"></figure>
+      <p>Para confirmar, rode <code>nslookup google.com</code> para ver qual servidor DNS está respondendo. Se o cache local do Windows estiver preso com um IP antigo, <code>ipconfig /flushdns</code> limpa a agenda na hora.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+      <summary>Por que o ping para 8.8.8.8 funciona, mas nenhum site abre no navegador?</summary>
+      <p>Isso aponta direto para falha de DNS. A conexão até a internet está funcionando (o IP responde), mas o computador não está conseguindo traduzir nomes em IPs. Teste com <code>nslookup</code>, confira os endereços de DNS na placa de rede e limpe o cache com <code>ipconfig /flushdns</code>.</p>
+      </details>
+      <details>
+      <summary>Mudei o registro A de um site no painel DNS, por que ele ainda abre o servidor antigo?</summary>
+      <p>Por causa do <strong>TTL (Time To Live)</strong>, o tempo em segundos que os servidores DNS e seu computador guardam a resposta em cache antes de perguntar de novo. Dependendo do TTL configurado, a propagação pode levar de poucos minutos a algumas horas.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
     <h2>Pratique no Prompt</h2>
     <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
   </div>
@@ -406,11 +482,11 @@
       <p>A operadora entrega a internet por fibra até a ONU, ou por cabo até um modem. O roteador liga a porta WAN nesse aparelho e cria a rede interna nas portas LAN. Como ele tem poucas portas, um switch multiplica as portas para os computadores, e um access point leva a rede para o Wi-Fi.</p>
       <h2>O que ele faz o tempo todo</h2>
       <dl class="variacoes">
-        <dt>DHCP</dt><dd>Entrega um endereço IP para cada aparelho que se conecta. Computador que não recebe endereço fica com um que começa com 169.254.</dd>
-        <dt>Gateway</dt><dd>É a porta de saída da rede. Todo computador tem o IP do roteador anotado como gateway padrão.</dd>
-        <dt>NAT</dt><dd>A operadora dá um endereço só. O roteador faz todos os aparelhos de dentro saírem para a internet por esse único endereço e devolve cada resposta para quem pediu.</dd>
-        <dt>DNS</dt><dd>Repassa as consultas de nome, como "google.com", para o servidor DNS da operadora ou outro configurado.</dd>
+        <dt>DHCP e Gateway</dt><dd>Entrega os IPs internos automaticamente e atua como a porta de saída da rede (detalhados na aula de <a href="#infra-dhcp">DHCP e gateway</a>).</dd>
+        <dt>NAT (Network Address Translation)</dt><dd>A operadora entrega um único IP público. O roteador traduz todos os IPs privados de dentro para esse único IP público na saída e usa a tabela de portas para devolver cada resposta ao aparelho certo.</dd>
+        <dt>DNS</dt><dd>Repassa as consultas de nome, como "google.com", para o servidor DNS configurado.</dd>
       </dl>
+      <figure data-il="natFluxo"></figure>
       <figure data-il="roteador"></figure>
     </div></section>
     <section data-aba="Tipos e diferenças"><div class="txt">
@@ -427,7 +503,6 @@
       <details><summary>Posso apertar o reset?</summary><p>Só se tiver os dados de acesso da operadora e a senha do Wi-Fi anotados. O reset apaga tudo, inclusive o usuário que a operadora configurou para a internet funcionar.</p></details>
       <details><summary>Ligar dois roteadores um atrás do outro tem problema?</summary><p>Funciona, mas cria duas camadas de NAT. Câmeras, VPN e jogos online costumam dar problema. Prefira deixar um deles em modo bridge ou como access point.</p></details>
       <details><summary>A internet cai todo dia e volta quando reinicio o roteador.</summary><p>Pode ser aquecimento, firmware antigo ou aparelho no fim da vida. Veja se ele está abafado, atualize o firmware e, se continuar, troque. Reiniciar todo dia não é solução.</p></details>
-      <details><summary>Por que a impressora muda de IP?</summary><p>Porque o DHCP entrega endereços emprestados. Crie uma reserva no roteador, amarrando o MAC da impressora a um IP fixo, e os computadores param de perder a impressora.</p></details>
     </div></section>
     <section data-aba="Na empresa"><div class="txt">
       <h2>O roteador vira firewall</h2>
@@ -653,61 +728,71 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>O que testar quando a rede cair</h1>
-    <p class="lead">"A internet caiu" é a frase mais ouvida em qualquer escritório. Esta aula serve para quem trabalha no escritório e para quem vai atender: primeiro os testes que qualquer pessoa faz em dois minutos, sem comando nenhum, e depois os comandos que mostram exatamente onde o caminho parou.</p>
-    <h2>Primeiro: é só com você?</h2>
-    <p>Antes de mexer em qualquer coisa, descubra o tamanho do problema. Pergunte a um colega do lado e abra um site no celular, pelo Wi-Fi do escritório.</p>
-    <figure data-il="soVoce"></figure>
-    <h2>Olhe o ícone de rede</h2>
-    <p>No canto direito da barra de tarefas, perto do relógio, o Windows mostra como está a conexão. Esse ícone sozinho já separa "não estou conectado" de "estou conectado, mas a internet não sai".</p>
-    <figure data-il="iconeRede"></figure>
-    <h2>Os testes sem comando</h2>
-    <ol>
-      <li><strong>Abra mais de um site.</strong> Se só um não abre, o problema provavelmente é dele. O <strong>Downdetector</strong> mostra se outras pessoas também estão reclamando.</li>
-      <li><strong>Confira o cabo ou o Wi-Fi.</strong> O cabo está bem encaixado no computador e na tomada da parede? O notebook está no Wi-Fi da empresa, e não no de visitantes ou no do vizinho?</li>
-      <li><strong>Desconecte e conecte de novo.</strong> No Wi-Fi, clique em "Desconectar" e conecte de novo. No cabo, tire e encaixe até ouvir o clique.</li>
-      <li><strong>Lenta ou caída?</strong> Se abre, mas devagar, rode o <strong>Speedtest</strong>. Compare com a velocidade contratada.</li>
-      <li><strong>Reinicie o computador.</strong> Ele renova o endereço de rede e fecha o que travou. Só reinicie o roteador se a internet caiu para todo mundo e você tiver autorização: ele derruba o escritório inteiro por alguns minutos.</li>
-    </ol>
-    <h2>No prompt de comando: onde o caminho parou</h2>
-    <p>Se os testes acima não resolveram, meia dúzia de comandos do Windows mostram em que ponto o problema está. Eles vêm instalados em qualquer computador: abra o menu Iniciar, digite <code>cmd</code> e aperte Enter. Dá para praticar no <a href="#cmd-1">laboratório de comandos do Windows</a> (e ver os equivalentes no <a href="#linux-1">Linux</a>).</p>
-    <h3>A ordem dos testes</h3>
-    <p>A ideia é ir de perto para longe: primeiro o próprio computador, depois o roteador, depois a internet e por último os nomes dos sites. O primeiro teste que falhar mostra onde está o problema.</p>
-    <figure data-il="testesRede"></figure>
-    <h3>1. ipconfig: o computador tem endereço?</h3>
-    <figure data-cmd="ipconfig"></figure>
-    <p>Esse é o resultado de um computador funcionando. Agora os dois casos que mais aparecem na bancada:</p>
-    <figure data-cmd="ipconfigMidia"></figure>
-    <figure data-cmd="ipconfigApipa"></figure>
-    <p>Quando o problema foi passageiro, como o roteador reiniciando, pedir um endereço novo resolve:</p>
-    <figure data-cmd="ipconfigRenew"></figure>
-    <h3>2. ping no roteador: a rede local funciona?</h3>
-    <figure data-cmd="pingOk"></figure>
-    <h3>3. ping na internet: o roteador está saindo?</h3>
-    <figure data-cmd="pingFalha"></figure>
-    <h3>4. ping por nome: o DNS funciona?</h3>
-    <figure data-cmd="pingNome"></figure>
-    <figure data-cmd="nslookup"></figure>
-    <h3>5. tracert: onde o caminho para</h3>
-    <figure data-cmd="tracert"></figure>
-    <h3>Para quem é da TI: MAC e vizinhos</h3>
-    <p>Para achar o endereço físico (MAC) da placa, que muitos roteadores usam para liberar acesso:</p>
-    <figure data-cmd="getmac"></figure>
-    <p>Para ver quais aparelhos o computador já encontrou na rede, com o MAC de cada um:</p>
-    <figure data-cmd="arp"></figure>
-    <h2>Como avisar a TI</h2>
-    <p>Se não resolveu, quem vai atender precisa de três informações. Com elas, metade do diagnóstico já está feito:</p>
-    <ul>
-      <li><strong>Quem está sem rede:</strong> só você, a sua sala ou o escritório inteiro.</li>
-      <li><strong>Desde quando e o que mudou:</strong> "desde que voltei do almoço", "depois que mudei de mesa".</li>
-      <li><strong>O que já testou:</strong> "outro site também não abre, o celular no Wi-Fi funciona, o ícone mostra globo com proibido". Um print da tela ajuda muito.</li>
-    </ul>
-    <div class="seguranca"><strong>Resumo</strong>Mídia desconectada: cabo. Endereço 169.254: o roteador não respondeu. Ping no roteador falha: rede local. Ping no roteador funciona e no 8.8.8.8 não: operadora. Ping no 8.8.8.8 funciona e pelo nome não: DNS.</div>
+    <p class="lead">Quando alguém diz "a internet caiu", sair reiniciando tudo é chute no escuro. Siga uma ordem fixa, de perto para longe: primeiro a triagem rápida, depois os comandos no prompt que apontam exatamente onde o caminho travou.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Triagem rápida"><div class="txt">
+      <h2>Primeiro: qual é o tamanho do problema?</h2>
+      <p>Antes de abrir terminal ou mexer no rack, descubra se a falha é numa máquina só, num setor ou na empresa inteira.</p>
+      <figure data-il="soVoce"></figure>
+      <h2>O que o ícone de rede já entrega</h2>
+      <p>No canto direito da barra de tarefas, o ícone do Windows já separa "sem ligação física" de "conectado na rede local, mas sem saída para a internet".</p>
+      <figure data-il="iconeRede"></figure>
+      <h2>Checagem de dois minutos (antes de comandar)</h2>
+      <ol>
+        <li><strong>Teste mais de um site:</strong> se só um não abre, confira no <strong>Downdetector</strong> se o serviço caiu fora da empresa.</li>
+        <li><strong>Confira o meio físico:</strong> cabo encaixado com LED aceso na placa de rede, ou notebook conectado no SSID certo da empresa (não no de visitantes).</li>
+        <li><strong>Lenta ou caída?</strong> Se abre devagar, rode um <strong>Speedtest</strong> no cabo para não confundir link lento com Wi-Fi fraco.</li>
+        <li><strong>Anote o contexto:</strong> quem está sem rede, desde quando e o que mudou antes de cair (troca de mesa, queda de energia, manutenção no rack).</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Comandos na ordem"><div class="txt">
+      <h2>De perto para longe: a escada de diagnóstico</h2>
+      <p>Abra o Prompt de Comando (<code>cmd</code>) e teste sempre do mais próximo para o mais distante. O primeiro teste que falhar mostra exatamente a camada do problema:</p>
+      <figure data-il="testesRede"></figure>
+      <h3>1. ipconfig: a máquina tem endereço válido?</h3>
+      <figure data-cmd="ipconfig"></figure>
+      <p>Quando o problema foi passageiro (roteador reiniciando, troca de porta), renovar a concessão no DHCP costuma resolver:</p>
+      <figure data-cmd="ipconfigRenew"></figure>
+      <h3>2. ping no gateway: a rede local responde?</h3>
+      <figure data-cmd="pingOk"></figure>
+      <h3>3. ping no 8.8.8.8: o roteador está saindo?</h3>
+      <figure data-cmd="pingFalha"></figure>
+      <h3>4. ping por nome e nslookup: o DNS traduz?</h3>
+      <figure data-cmd="pingNome"></figure>
+      <figure data-cmd="nslookup"></figure>
+      <div class="seguranca"><strong>Resumo da escada</strong>Mídia desconectada: camada física (cabo/porta). IP 169.254: DHCP não respondeu. Ping no gateway falha: rede local. Ping no gateway ok e 8.8.8.8 falha: link/operadora. Ping no 8.8.8.8 ok e nome falha: DNS.</div>
+    </div></section>
+
+    <section data-aba="Falhas comuns e rota"><div class="txt">
+      <h2>Os dois retornos mais comuns do ipconfig</h2>
+      <p>Bater o olho na saída do <code>ipconfig</code> já separa cabo solto de falha no DHCP:</p>
+      <figure data-cmd="ipconfigMidia"></figure>
+      <figure data-cmd="ipconfigApipa"></figure>
+      <h2>5. tracert: onde o pacote parou no caminho</h2>
+      <p>Quando a internet funciona para alguns destinos mas trava para um servidor específico (ou está muito lenta), o <code>tracert</code> mostra salto por salto até onde o pacote chegou:</p>
+      <figure data-cmd="tracert"></figure>
+    </div></section>
+
+    <section data-aba="MAC e vizinhos"><div class="txt">
+      <h2>Descobrindo o endereço MAC da máquina</h2>
+      <p>Para criar uma reserva no DHCP ou liberar um equipamento no filtro do roteador/switch, descubra o endereço físico (MAC) com <code>getmac</code>:</p>
+      <figure data-cmd="getmac"></figure>
+      <h2>Tabela ARP: quem está na mesma rede</h2>
+      <p>O comando <code>arp -a</code> lista todos os IPs e endereços MAC que o computador já encontrou recentemente na rede local, útil para confirmar conflitos de IP ou achar um equipamento:</p>
+      <figure data-cmd="arp"></figure>
+    </div></section>
+  </div>
+
+  <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Antes de dizer "a internet caiu", dois minutos de teste mostram se o problema é só no seu computador, no Wi-Fi do escritório ou na operadora. E você explica muito melhor para quem vai resolver.</p>
+      <p>Com essa sequência de cinco comandos você descobre em menos de dois minutos se o defeito é cabo, DHCP, switch, operadora ou DNS, sem reiniciar o roteador à toa.</p>
       <ul class="ferramentas">
-        <li><b>Prompt de Comando</b>: <code>ping</code> e <code>ipconfig</code> já vêm em todo Windows.</li>
-        <li><b>Speedtest</b>: mostra se a internet está lenta ou só um site.</li>
-        <li><b>Downdetector</b>: confirma se o problema é geral, de um site ou da operadora.</li>
+        <li><b>Prompt de Comando</b>: <code>ipconfig</code>, <code>ping</code>, <code>nslookup</code> e <code>tracert</code> já vêm em todo Windows.</li>
+        <li><b>Speedtest</b>: confirma se o link está lento no cabo.</li>
+        <li><b>Downdetector</b>: confirma queda geral de operadora ou serviço externo.</li>
       </ul>
     </aside>
     <h2>Pratique no Prompt</h2>
@@ -725,49 +810,26 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Laboratório prático: do cabo ao site</h1>
-    <p class="lead">A aula final da trilha junta tudo o que você viu: o endereço, o DHCP, o DNS, o switch, o patch panel e o cabo. Primeiro você percorre o caminho inteiro num escritório em 3D. Depois vem o desafio: sete defeitos de verdade, e você descobre onde está cada um.</p>
+    <p class="lead">Percorra o caminho completo de um pacote no escritório em 3D e depois resolva sete falhas reais de rede testando na ordem certa.</p>
   </div>
   <div data-animada="rede"></div>
   <div class="txt">
-    <h2>Desafio final: onde está o problema?</h2>
-    <p>Cada caso começa com o que a pessoa contou. Faça os testes um por vez, na ordem da trilha, e responda quando tiver certeza: quanto menos testes, melhor. Nos defeitos de cabo e de energia, dá para ver o mesmo defeito na cena 3D acima.</p>
+    <h2>Desafio prático: onde está o problema?</h2>
+    <p>Cada caso começa com o relato de quem está sem rede. Execute os testes um por vez, na ordem de perto para longe, e aponte a causa quando tiver certeza.</p>
     <div data-desafio="rede"></div>
 
-    <h2>Cada aula da trilha, no caminho</h2>
-    <p>Quando alguém abre um site nesta mesa, tudo o que você estudou acontece em sequência, em menos de um segundo:</p>
+    <h2>Mapa rápido da trilha</h2>
     <table class="tabela">
-      <thead><tr><th>Onde</th><th>O que acontece</th><th>Aula</th></tr></thead>
+      <thead><tr><th>Etapa</th><th>O que acontece no caminho</th><th>Aula</th></tr></thead>
       <tbody>
-        <tr><td>Mesa</td><td>O patch cord liga a placa de rede à tomada 07, e a luz da placa acende.</td><td><a href="#infra-6">Crimpar e testar cabo</a></td></tr>
-        <tr><td>Parede e sala técnica</td><td>O cabo fixo leva a tomada 07 até a porta 07 do patch panel.</td><td><a href="#infra-patch">Patch panel e tomada</a></td></tr>
-        <tr><td>Switch</td><td>A porta 07 acende e o switch aprende o MAC do PC.</td><td><a href="#infra-3">Switch</a></td></tr>
-        <tr><td>Roteador (DHCP)</td><td>O PC recebe IP, máscara, gateway e DNS emprestados.</td><td><a href="#infra-dhcp">DHCP e gateway</a></td></tr>
-        <tr><td>Endereço</td><td>192.168.0.27: a rede é 192.168.0, o aparelho é o 27.</td><td><a href="#infra-enderecos">Endereço IP</a></td></tr>
-        <tr><td>DNS</td><td>google.com vira um número antes de o PC sair da rede.</td><td><a href="#infra-dns">DNS</a></td></tr>
-        <tr><td>Roteador (saída)</td><td>O pacote sai pelo gateway, com o IP público da operadora.</td><td><a href="#infra-roteador">Roteador</a></td></tr>
+        <tr><td>Mesa</td><td>O patch cord liga a placa de rede à tomada 07, e o LED acende.</td><td><a href="#infra-6">Crimpar e testar cabo</a></td></tr>
+        <tr><td>Parede e rack</td><td>O cabo fixo leva a tomada 07 até a porta 07 do patch panel.</td><td><a href="#infra-patch">Patch panel e tomada</a></td></tr>
+        <tr><td>Switch</td><td>A porta 07 acende e o switch aprende o MAC do computador.</td><td><a href="#infra-3">Switch</a></td></tr>
+        <tr><td>DHCP e IP</td><td>O PC recebe IP, máscara, gateway e DNS emprestados na sub-rede.</td><td><a href="#infra-dhcp">DHCP e gateway</a></td></tr>
+        <tr><td>DNS</td><td><code>google.com</code> vira um endereço IP antes da conexão abrir.</td><td><a href="#infra-dns">DNS</a></td></tr>
+        <tr><td>Roteador (NAT)</td><td>O pacote sai pelo gateway trocando o IP privado pelo IP público.</td><td><a href="#infra-roteador">Roteador</a></td></tr>
       </tbody>
     </table>
-    <h2>Onde procurar quando a rede cai</h2>
-    <p>Comece pela ponta mais perto do usuário, porque é a mais fácil de trocar. A luz da placa de rede, atrás do PC, acende? Se não, troque o patch cord da mesa. Se continuar apagada, vá ao rack: confira se a porta com o mesmo número está ligada ao switch e se a luz daquela porta do switch acende. Se o switch inteiro está apagado, olhe o nobreak e a tomada dele.</p>
-    <p>Se tudo acende e mesmo assim não há internet, o problema deixa de ser físico e passa a ser de configuração. Como mostramos na <a href="#infra-4">aula de testes no prompt</a>, no Windows o comando <code>ipconfig</code> mostra o endereço do computador. Um endereço começando com 169.254 quer dizer que ele não conseguiu falar com o roteador. Depois, <code>ping</code> no endereço do roteador testa a rede local, e <code>ping 8.8.8.8</code> testa a saída para a internet.</p>
-
-    <h2>Uma rotina para quando a rede cai</h2>
-    <ol class="rotina">
-      <li>Pergunte se é só um computador ou vários. Vários ao mesmo tempo apontam para a sala técnica: o switch ou o roteador.</li>
-      <li>Olhe a luz da placa de rede atrás do PC. Apagada é problema físico. Acesa, siga para o <code>ipconfig</code>.</li>
-      <li>Troque o patch cord da mesa por um que você sabe que funciona.</li>
-      <li>Ligue um notebook na mesma tomada. Se ele também não pega, o problema não é o computador.</li>
-      <li>No rack, ache a porta com o número da tomada e confira se o patch cord está nela e no switch, e se a luz acende.</li>
-      <li>Se nada disso resolver, teste o cabo fixo com um testador, uma ponta no patch panel e a outra na tomada.</li>
-    </ol>
-        <aside class="vida-real"><strong>Na prática</strong>
-      <p>"A internet caiu" e o cabo estava solto embaixo da mesa, esmagado pela cadeira. Acontece em todo escritório, toda semana.</p>
-      <ul class="ferramentas">
-        <li><b>Seus olhos e uma lanterna</b>: siga o cabo da mesa até a tomada antes de qualquer outra coisa.</li>
-        <li><b>Um cabo de rede reserva</b>: trocar o cabinho da mesa resolve muita coisa e leva dez segundos.</li>
-        <li><b>Testador de cabo</b>: para ter certeza de qual pedaço está ruim.</li>
-      </ul>
-    </aside>
     <div class="rodape-aula" data-auto></div>
   </div>
 </article>

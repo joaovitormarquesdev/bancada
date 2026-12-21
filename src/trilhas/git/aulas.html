@@ -79,32 +79,30 @@ git push</pre>
       <div class="destaque"><strong>O combo que resolve 90% do seu dia no Git</strong><code>git status</code> para ver o que mudou, <code>git add .</code> para preparar, <code>git commit -m "resumo"</code> para salvar e <code>git push</code> para enviar.</div>
     </div></section>
 
-    <section data-aba="Baixar scripts, .gitignore e cuidados"><div class="txt">
-      <h2>Como baixar scripts e ferramentas do GitHub</h2>
-      <p>No dia a dia de TI, você vai encontrar muitos scripts úteis no GitHub (automação de Windows, monitoramento Zabbix, checagem de rede, listas de comandos). Em vez de clicar em "Download ZIP" e ficar sem atualização, abra o terminal na pasta onde guarda suas ferramentas e rode:</p>
+    <section data-aba="Começando do zero, clone e erro rejected"><div class="txt">
+      <h2>Clonar um projeto pronto vs começar uma pasta do zero</h2>
+      <p>Quando o repositório já existe no GitHub (scripts da equipe, ferramentas open source), basta baixar com <code>git clone</code> e depois atualizar com <code>git pull</code>:</p>
 <pre>git clone https://github.com/usuario/nome-do-repositorio.git</pre>
-      <p>A grande vantagem do <code>git clone</code> é que, meses depois, quando o autor corrigir um bug no script, você só entra na pasta e roda <code>git pull</code> para atualizar tudo em dois segundos.</p>
+      <p>Já quando você criou uma pasta nova no seu computador do zero e quer subir pela primeira vez para um repositório vazio no GitHub, rode:</p>
+<pre># 1. Inicia o controle do Git na pasta atual
+git init
 
-      <h2>O arquivo .gitignore: o que NUNCA deve subir</h2>
-      <p>Dentro da maioria dos projetos existe um arquivo oculto chamado <code>.gitignore</code>. Ele é uma lista de arquivos e pastas que o Git deve ignorar completamente na hora do <code>git add .</code>. Ele existe por dois motivos essenciais:</p>
-      <ul>
-        <li><strong>Segurança:</strong> impedir que você envie senhas, tokens de API, chaves privadas SSH ou arquivos <code>.env</code> de configuração para um repositório público.</li>
-        <li><strong>Limpeza e peso:</strong> evitar subir pastas gigantes que qualquer computador baixa sozinho depois (como <code>node_modules/</code>), arquivos temporários, logs ou caches do sistema.</li>
-      </ul>
-<pre># Exemplo de conteúdo de um arquivo .gitignore
-.env
-*.log
-node_modules/
-senhas-locais.txt</pre>
+# 2. Cria o primeiro commit na branch main
+git add .
+git commit -m "Versão inicial do projeto"
+git branch -M main
 
-      <div class="seguranca"><strong>Nunca suba senhas ou chaves no GitHub</strong>Se você der <code>git push</code> em um arquivo com senha de banco, token ou chave privada num repositório público, robôs na internet encontram em questão de segundos. Apagar o arquivo num commit seguinte não resolve sozinho porque ele continua visível no histórico! Se isso acontecer por acidente, considere aquela senha vazada e <strong>troque ou revogue a credencial imediatamente</strong>.</div>
+# 3. Liga a pasta local ao repositório do GitHub e envia
+git remote add origin https://github.com/usuario/meu-projeto.git
+git push -u origin main</pre>
+      <p>Antes do primeiro <code>git add .</code>, sempre crie um arquivo <code>.gitignore</code> para evitar subir senhas ou pastas pesadas (mostramos o passo a passo completo na próxima aula, <a href="#git-rotina">Histórico, .gitignore e Projetos Reais</a>).</p>
 
       <h2>Sem pânico com o erro "rejected / fetch first"</h2>
       <p>Um susto bem comum de iniciante é rodar <code>git push</code> e o terminal responder em vermelho algo como <code>! [rejected] ... Updates were rejected because the remote contains work that you do not have locally</code>.</p>
       <p>Calma, você não quebrou nada! Isso significa apenas que existe alguma alteração nova lá no GitHub (feita por um colega ou editada direto pelo navegador) que ainda não está no seu PC. O Git bloqueia o envio só para você não atropelar o trabalho que está na nuvem. Para resolver:</p>
       <ol class="rotina">
         <li>Rode <code>git pull</code> para trazer as novidades da nuvem para a sua máquina.</li>
-        <li>Se o Git juntar tudo automaticamente, ótimo. Se ele avisar que duas pessoas mexeram na mesma linha (conflito), abra o arquivo, escolha qual versão fica e faça um novo <code>git add .</code> e <code>git commit</code>.</li>
+        <li>Se o Git juntar tudo automaticamente, ótimo. Se duas pessoas mexeram na mesma linha (conflito), resolva como veremos em <a href="#git-conflitos">Conflitos de merge</a>.</li>
         <li>Agora sim rode <code>git push</code> de novo e pronto.</li>
       </ol>
     </div></section>
@@ -285,29 +283,11 @@ git push</pre>
       <p>Se quiser, depois do merge você pode apagar a branch antiga que já cumpriu o papel dela rodando <code>git branch -d melhora-diagnostico</code>.</p>
     </div></section>
 
-    <section data-aba="Pull Request e conflitos sem pânico"><div class="txt">
+    <section data-aba="Pull Request (PR) em equipe"><div class="txt">
       <h2>O que é um Pull Request (PR) no GitHub</h2>
       <p>Quando você trabalha em equipe (ou contribui para um projeto open source), em vez de fazer o merge direto na <code>main</code> do seu PC, você sobe a sua branch para o GitHub com <code>git push -u origin nome-da-branch</code> e abre um <strong>Pull Request (PR)</strong>.</p>
-      <p>O Pull Request é basicamente um pedido educado: <em>"Pessoal, fiz essa melhoria na minha branch, podem dar uma olhada antes de juntar na main?"</em>. Ali os colegas conseguem ver exatamente quais linhas mudaram, deixar comentários, sugerir ajustes e clicar no botão verde de Merge quando estiver tudo redondo.</p>
-
-      <h2>O temido conflito de merge (e por que não precisa assustar)</h2>
-      <p>Um <strong>conflito</strong> só acontece quando duas pessoas alteram exatamente a mesma linha do mesmo arquivo em branches diferentes. O Git não quer chutar qual das duas versões está certa, então ele pausa o merge e coloca marcações bem visíveis dentro do arquivo para você decidir:</p>
-<pre>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
-const portaPadrao = 8080;
-=======
-const portaPadrao = 3000;
-&gt;&gt;&gt;&gt;&gt;&gt;&gt; ajusta-porta</pre>
-      <p>Olhando com calma, é bem simples de ler:</p>
-      <ul>
-        <li>Entre <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> e <code>=======</code> está o que já existia na sua branch atual.</li>
-        <li>Entre <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; ajusta-porta</code> está o que veio da outra branch.</li>
-      </ul>
-      <figure data-il="gitConflito"></figure>
-      <p>Para resolver, basta apagar as três linhas de marcação do Git (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>), deixar o texto final do jeito certo (por exemplo, só <code>const portaPadrao = 3000;</code>), salvar o arquivo e finalizar com:</p>
-<pre>git add .
-git commit -m "Resolve conflito na porta padrao"</pre>
-
-      <div class="destaque"><strong>Dica prática no VS Code</strong>Se você abrir o arquivo com conflito no VS Code, ele destaca os dois blocos em cores diferentes e mostra botões clicáveis como "Accept Current Change" ou "Accept Incoming Change", deixando tudo ainda mais fácil.</div>
+      <p>O Pull Request é basicamente um pedido educado: <em>"Pessoal, fiz essa melhoria na minha branch, podem dar uma olhada antes de juntar na main?"</em>. Ali os colegas conseguem ver exatamente quais linhas mudaram (o diff), deixar comentários, sugerir ajustes e aprovar o Merge quando estiver tudo redondo.</p>
+      <div class="destaque"><strong>E se duas pessoas mexeram na mesma linha?</strong>Quando acontece conflito na hora do merge ou do PR, o Git pausa tudo com marcadores visíveis para você escolher o resultado certo. A próxima aula (<a href="#git-conflitos">Conflitos de merge, stash e reset vs revert</a>) mostra o passo a passo completo.</div>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">

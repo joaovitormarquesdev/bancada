@@ -192,6 +192,15 @@
       <h2>O garçom entre o navegador e o sistema</h2>
       <p>Uma <strong>API REST</strong> funciona como um garçom padronizado. Em vez de o navegador ou o aplicativo do celular entrar direto na cozinha (o banco de dados), ele faz um pedido HTTP para um endereço específico (chamado de <em>endpoint</em>, como <code>/api/clientes/42</code>).</p>
       <p>O padrão REST combina <strong>substantivos na URL</strong> (<code>/produtos</code>, <code>/pedidos</code>, <code>/clientes/42</code>) com os <strong>métodos HTTP</strong> (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>). Assim, qualquer pessoa bate o olho em <code>DELETE /clientes/42</code> e já entende na hora o que vai acontecer.</p>
+
+      <figure data-il="restAnatomia"></figure>
+
+      <h2>Path Params vs Query Params na URL</h2>
+      <p>Na prática, as APIs recebem parâmetros na própria URL de dois jeitos bem claros:</p>
+      <dl class="variacoes">
+        <dt>Path Params (<code>/produtos/42</code>)</dt><dd>Fazem parte do caminho e identificam <strong>um item específico</strong> (aqui, o produto de ID 42).</dd>
+        <dt>Query Params (<code>/produtos?categoria=mouse&amp;pagina=2</code>)</dt><dd>Vêm depois do ponto de interrogação <code>?</code> separados por <code>&amp;</code>. Servem para <strong>filtrar, ordenar ou paginar</strong> uma lista sem mudar o recurso principal.</dd>
+      </dl>
     </div></section>
 
     <section data-aba="Lendo JSON sem medo"><div class="txt">
@@ -339,8 +348,8 @@ Accept: application/json
         <p><strong>HttpOnly</strong> impede que scripts JavaScript leiam o cookie (protege contra roubo por XSS); <strong>Secure</strong> só envia o cookie em conexões HTTPS; <strong>SameSite</strong> ajuda a bloquear envios indevidos vindos de sites maliciosos (CSRF).</p>
       </details>
       <details>
-        <summary>Qual a diferença entre 401 Unauthorized e 403 Forbidden?</summary>
-        <p><strong>401</strong> significa "não sei quem você é" (faltou login, cookie sumiu ou token JWT expirou). <strong>403</strong> significa "sei quem você é, mas seu perfil não tem permissão para essa ação" (ex.: usuário comum tentando abrir rota de administrador).</p>
+        <summary>Onde guardar o token JWT no navegador: localStorage ou Cookie HttpOnly?</summary>
+        <p>O <strong>Cookie com flag HttpOnly + Secure</strong> é mais seguro porque impede que scripts maliciosos (XSS) leiam o token via JavaScript. Guardar em <code>localStorage</code> é mais fácil de implementar em protótipos e estudos, mas qualquer script rodando na página consegue ler o conteúdo.</p>
       </details>
     </div></section>
   </div>

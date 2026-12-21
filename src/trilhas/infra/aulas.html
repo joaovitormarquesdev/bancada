@@ -253,26 +253,36 @@
     <p class="onde"></p>
     <h1>VLANs: uma rede separada para cada setor</h1>
     <p class="lead">Numa empresa, o financeiro, o RH, as câmeras e os visitantes do Wi-Fi não deveriam estar na mesma rede. Comprar um switch para cada setor sairia caro. A VLAN divide um switch só em várias redes separadas.</p>
-    <h2>A ideia</h2>
-    <figure data-il="vlanSwitch"></figure>
-    <p>Cada porta do <a href="#infra-3">switch gerenciável</a> recebe um número de VLAN, de 1 a 4094. Aparelhos em portas da mesma VLAN se falam como se estivessem num switch só deles. Entre VLANs diferentes, nada passa, a não ser que um <a href="#infra-roteador">roteador ou firewall</a> deixe.</p>
-    <h2>Porta access e porta trunk</h2>
-    <figure data-il="trunk"></figure>
-    <p>A porta access pertence a uma VLAN só. É onde ficam computadores, impressoras e câmeras, que nem sabem que VLAN existe. A porta trunk leva várias VLANs no mesmo cabo, e cada pacote vai com uma etiqueta (o padrão 802.1Q) dizendo de qual VLAN ele é. Trunk liga switch com switch, switch com firewall e switch com access point.</p>
-    <h2>VLAN no access point</h2>
-    <p>O AP transmite uma rede Wi-Fi para cada VLAN: "Empresa" na VLAN 10 e "Visitantes" na 30, por exemplo. A porta do switch onde ele está precisa ser trunk com as duas. Se ela ficar como access da VLAN 10, a rede de visitantes aparece no celular mas não entrega endereço nenhum.</p>
-    <h2>Configure você</h2>
-    <p>Uma tela no estilo dos switches gerenciáveis. Mude o modo e a VLAN das portas e veja quem consegue falar com quem.</p>
   </div>
-  <div class="sim-vlan" id="sim-vlan"></div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona (Access vs Trunk)"><div class="txt">
+      <h2>A ideia</h2>
+      <figure data-il="vlanSwitch"></figure>
+      <p>Cada porta do <a href="#infra-3">switch gerenciável</a> recebe um número de VLAN, de 1 a 4094. Aparelhos em portas da mesma VLAN se falam como se estivessem num switch só deles. Entre VLANs diferentes, nada passa, a não ser que um <a href="#infra-roteador">roteador ou firewall</a> deixe.</p>
+      <h2>Porta access e porta trunk</h2>
+      <figure data-il="trunk"></figure>
+      <p>A porta access pertence a uma VLAN só. É onde ficam computadores, impressoras e câmeras, que nem sabem que VLAN existe. A porta trunk leva várias VLANs no mesmo cabo, e cada pacote vai com uma etiqueta (o padrão 802.1Q) dizendo de qual VLAN ele é. Trunk liga switch com switch, switch com firewall e switch com access point.</p>
+      <h2>VLAN no access point e roteamento</h2>
+      <p>O AP transmite uma rede Wi-Fi para cada VLAN: "Empresa" na VLAN 10 e "Visitantes" na 30, por exemplo. A porta do switch onde ele está precisa ser trunk com as duas. Cada VLAN tem sua própria faixa de IPs (ex.: <code>192.168.10.0/24</code> e <code>192.168.30.0/24</code>) e o firewall tem um gateway em cada uma para decidir quem pode falar com quem.</p>
+    </div></section>
+
+    <section data-aba="Configure você (simulador)"><div class="txt">
+      <h2>Painel de switch gerenciável simulado</h2>
+      <p>Mude o modo (Access ou Trunk) e a VLAN das portas abaixo e teste quem consegue falar com quem na rede.</p>
+    </div>
+    <div class="sim-vlan" id="sim-vlan"></div>
+    </section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details><summary>A VLAN 1 serve para quê?</summary><p>É a que vem configurada de fábrica em todas as portas. Boa prática: não usar a VLAN 1 para nada, e criar VLANs próprias.</p></details>
+      <details><summary>Preciso configurar VLAN no computador?</summary><p>Não. Em porta access, quem coloca o computador na VLAN é o switch. O computador só recebe o IP da faixa daquela VLAN.</p></details>
+      <details><summary>Mudei a porta de VLAN e o computador ficou sem rede.</summary><p>Ele ainda está com o IP da rede antiga. Desligue e ligue o cabo, ou rode <code>ipconfig /renew</code>, para ele pedir um endereço novo.</p></details>
+      <details><summary>VLAN deixa a rede mais rápida?</summary><p>Não diretamente. Ela organiza e protege. A rede melhora porque cada setor deixa de receber o tráfego de difusão dos outros.</p></details>
+    </div></section>
+  </div>
+
   <div class="txt">
-    <h2>Como as VLANs se falam</h2>
-    <p>Cada VLAN é uma rede com sua faixa de IPs, por exemplo 192.168.10.0 para a 10 e 192.168.20.0 para a 20. O firewall tem um endereço em cada uma e é o gateway delas. Ele decide: o RH chega no servidor de arquivos, os visitantes só chegam na internet, as câmeras só falam com o gravador.</p>
-    <h2>Perguntas rápidas</h2>
-    <details><summary>A VLAN 1 serve para quê?</summary><p>É a que vem configurada de fábrica em todas as portas. Boa prática: não usar a VLAN 1 para nada, e criar VLANs próprias.</p></details>
-    <details><summary>Preciso configurar VLAN no computador?</summary><p>Não. Em porta access, quem coloca o computador na VLAN é o switch. O computador só recebe o IP da faixa daquela VLAN.</p></details>
-    <details><summary>Mudei a porta de VLAN e o computador ficou sem rede.</summary><p>Ele ainda está com o IP da rede antiga. Desligue e ligue o cabo, ou rode <code>ipconfig /renew</code>, para ele pedir um endereço novo.</p></details>
-    <details><summary>VLAN deixa a rede mais rápida?</summary><p>Não diretamente. Ela organiza e protege. A rede melhora porque cada setor deixa de receber o tráfego de difusão dos outros.</p></details>
     <aside class="vida-real"><strong>Na prática</strong>
       <p>Por que o Wi-Fi de visitantes não enxerga a impressora do escritório? Porque está em outra rede (outra VLAN), de propósito: assim um celular desconhecido não chega nos computadores da empresa.</p>
       <ul class="ferramentas">
@@ -373,60 +383,68 @@
     <p class="onde"></p>
     <h1>Controladora de access points</h1>
     <p class="lead">Configurar um access point sozinho pelo navegador é fácil. O problema começa quando o escritório tem dois, cinco ou vinte APs e alguém pede para trocar a senha do Wi-Fi de visitantes ou criar uma rede nova para câmeras.</p>
-
-    <h2>Por que configurar AP por AP dá dor de cabeça</h2>
-    <p>Sem controladora, cada <a href="#infra-ap">access point</a> vive no seu próprio mundo. Se você precisar mudar a senha da rede "Empresa", tem que entrar no IP de cada AP, um por um, e torcer para não digitar uma letra errada no terceiro aparelho.</p>
-    <p>Pior ainda: quando um AP fica com uma configuração diferente dos outros, o problema parece fantasma. O funcionário anda da recepção para a sala de reunião, o Wi-Fi cai do nada e ninguém entende o motivo, até descobrir que um dos APs estava sem a <a href="#infra-vlan">VLAN</a> nova ou brigando no mesmo canal que o vizinho.</p>
-
-    <h2>O que a controladora faz na prática</h2>
-    <p>A controladora é uma tela central (como UniFi, Omada ou Aruba Instant On) que pode rodar num aparelhinho no rack, num servidor interno ou na nuvem. Você "adota" os APs nela uma vez e, a partir daí, configura tudo num lugar só:</p>
-    <ul>
-      <li><strong>Redes Wi-Fi (SSIDs) centralizadas:</strong> você cria o nome, a senha, a banda e a VLAN uma única vez, e a controladora aplica em todos os APs do escritório em segundos.</li>
-      <li><strong>Canais e potência sob controle:</strong> você enxerga todos os APs lado a lado para evitar que dois APs vizinhos briguem no mesmo canal ou gritem alto demais num andar pequeno.</li>
-      <li><strong>Diagnóstico rápido:</strong> dá para ver em qual AP cada celular ou notebook está conectado, com quanto sinal e em qual VLAN ele caiu.</li>
-    </ul>
-    <figure data-il="controladoraAps"></figure>
-
-    <h2>Teste você mesmo na controladora simulada</h2>
-    <p>O cenário abaixo já começa com dois problemas bem comuns em empresas reais: os dois APs estão no mesmo canal 2,4 GHz e com potência Alta. A tela imita uma controladora de verdade (Omada e UniFi são parecidas): em <strong>Dispositivos</strong>, clique em Configurar para trocar canal e potência de cada AP; em <strong>Redes Wi-Fi</strong>, crie e edite os SSIDs; em <strong>Clientes</strong>, clique num aparelho para ver em qual AP e VLAN ele caiu e se chega no servidor.</p>
   </div>
 
-  <div id="sim-controladora"></div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que usar controladora"><div class="txt">
+      <h2>Por que configurar AP por AP dá dor de cabeça</h2>
+      <p>Sem controladora, cada <a href="#infra-ap">access point</a> vive no seu próprio mundo. Se você precisar mudar a senha da rede "Empresa", tem que entrar no IP de cada AP, um por um, e torcer para não digitar uma letra errada no terceiro aparelho.</p>
+      <p>Pior ainda: quando um AP fica com uma configuração diferente dos outros, o funcionário anda da recepção para a sala de reunião, o Wi-Fi cai do nada e ninguém entende o motivo, até descobrir que um dos APs estava sem a <a href="#infra-vlan">VLAN</a> nova ou brigando no mesmo canal que o vizinho.</p>
+
+      <h2>O que a controladora faz na prática</h2>
+      <p>A controladora é uma tela central (como UniFi, Omada ou Aruba Instant On) que pode rodar num aparelhinho no rack, num servidor interno ou na nuvem. Você "adota" os APs nela uma vez e, a partir daí, configura tudo num lugar só:</p>
+      <ul>
+        <li><strong>Redes Wi-Fi (SSIDs) centralizadas:</strong> você cria o nome, a senha, a banda e a VLAN uma única vez, e a controladora aplica em todos os APs do escritório em segundos.</li>
+        <li><strong>Canais e potência sob controle:</strong> você enxerga todos os APs lado a lado para evitar que dois APs vizinhos briguem no mesmo canal ou gritem alto demais num andar pequeno.</li>
+        <li><strong>Diagnóstico rápido:</strong> dá para ver em qual AP cada celular ou notebook está conectado, com quanto sinal e em qual VLAN ele caiu.</li>
+      </ul>
+      <figure data-il="controladoraAps"></figure>
+    </div></section>
+
+    <section data-aba="Simulador Omada / UniFi"><div class="txt">
+      <h2>Teste você mesmo na controladora simulada</h2>
+      <p>O cenário abaixo começa com dois problemas clássicos: os dois APs estão no mesmo canal 2,4 GHz e com potência Alta. Em <strong>Dispositivos</strong>, troque canal e potência; em <strong>Redes Wi-Fi</strong>, crie e edite SSIDs; em <strong>Clientes</strong>, veja em qual AP e VLAN cada aparelho caiu.</p>
+    </div>
+    <div id="sim-controladora"></div>
+    </section>
+
+    <section data-aba="Roaming e segurança de visitantes"><div class="txt">
+      <h2>Boas práticas de roaming no escritório</h2>
+      <p>Roaming é a troca de um AP para o outro enquanto a pessoa caminha pelo andar, sem derrubar a chamada de vídeo. Três regras simples fazem o roaming funcionar liso:</p>
+      <ul>
+        <li><strong>Mesmo SSID e mesma senha em todos os APs:</strong> nunca crie "Escritorio_1" e "Escritorio_2". Com o mesmo nome, o celular sabe que se trata da mesma rede e troca sozinho.</li>
+        <li><strong>Canais 1, 6 e 11 no 2,4 GHz:</strong> são os únicos três canais que não se sobrepõem. APs vizinhos devem sempre usar canais diferentes entre esses três.</li>
+        <li><strong>Potência equilibrada, não no máximo:</strong> potência Alta numa sala pequena faz o celular continuar grudado no AP distante. Potência Média ou Baixa entrega roaming muito mais estável.</li>
+      </ul>
+
+      <h2>Segurança na rede de visitantes e IoT</h2>
+      <ol>
+        <li><strong>VLAN dedicada:</strong> coloque o SSID "Visitantes" na VLAN 30 e o SSID "IoT / Câmeras" na VLAN 40, separados da VLAN 10 da equipe.</li>
+        <li><strong>Isolar clientes (Client Isolation):</strong> ligue essa caixinha na rede de visitantes para impedir que dois celulares na recepção enxerguem um ao outro.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Por que não devemos usar o canal 3 no Wi-Fi de 2,4 GHz?</summary>
+        <p>Porque cada canal de 2,4 GHz é mais largo que o número sugere. O canal 3 sobrepõe parte do canal 1 e parte do canal 6, gerando interferência em ambos. Usando apenas 1, 6 e 11, os canais ficam limpos lado a lado.</p>
+      </details>
+      <details>
+        <summary>Se eu baixar a potência dos APs de Alta para Média, o Wi-Fi vai ficar pior?</summary>
+        <p>Pelo contrário, quando há mais de um AP no andar. Com potência muito alta, o celular fica preso no AP distante e não troca para o mais perto. Baixar a potência ajuda o celular a fazer o roaming na hora certa.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre colocar visitantes numa VLAN separada e marcar "Isolar clientes"?</summary>
+        <p>A VLAN separada impede o visitante de chegar em outras redes, como a dos computadores e servidores internos. Já o "Isolar clientes" impede também que um visitante enxergue o celular ou notebook de outro visitante na mesma rede Wi-Fi.</p>
+      </details>
+      <details>
+        <summary>Por que a rede de câmeras e IoT costuma ficar em "Só 2,4 GHz"?</summary>
+        <p>Muitos aparelhos simples (câmeras, tomadas inteligentes, sensores) só têm rádio de 2,4 GHz ou se confundem quando a mesma rede anuncia 2,4 e 5 GHz juntos. Deixar o SSID de IoT apenas em 2,4 GHz evita falhas de pareamento e queda de conexão.</p>
+      </details>
+    </div></section>
+  </div>
 
   <div class="txt">
-    <h2>Boas práticas de roaming no escritório</h2>
-    <p>Roaming é a troca de um AP para o outro enquanto a pessoa caminha pelo andar, sem derrubar a chamada de vídeo. Três regras simples fazem o roaming funcionar liso:</p>
-    <ul>
-      <li><strong>Mesmo SSID e mesma senha em todos os APs:</strong> nunca crie "Escritorio_1" e "Escritorio_2". Com o mesmo nome, o celular sabe que se trata da mesma rede e troca sozinho.</li>
-      <li><strong>Canais 1, 6 e 11 no 2,4 GHz:</strong> são os únicos três canais que não se sobrepõem. Colocar um AP no canal 3 faz ele atrapalhar quem está no 1 e no 6 ao mesmo tempo. APs vizinhos devem sempre usar canais diferentes entre esses três.</li>
-      <li><strong>Potência equilibrada, não no máximo:</strong> colocar dois APs em potência Alta numa sala pequena faz o sinal de um invadir o espaço do outro. O celular continua ouvindo o AP longe e fica grudado nele, mesmo estando embaixo do outro AP. Em escritórios, potência Média ou Baixa costuma entregar um Wi-Fi muito mais estável.</li>
-    </ul>
-
-    <h2>Segurança na rede de visitantes e IoT</h2>
-    <p>Quem visita a empresa precisa de internet, não de acesso ao servidor de arquivos ou à impressora do financeiro. Sempre combine duas proteções:</p>
-    <ol>
-      <li><strong>VLAN dedicada:</strong> coloque o SSID "Visitantes" na VLAN 30 e o SSID "IoT / Câmeras" na VLAN 40, separados da VLAN 10 da equipe. O firewall bloqueia qualquer tentativa de cruzar dessas VLANs para os servidores internos.</li>
-      <li><strong>Isolar clientes (Client Isolation):</strong> ligue essa caixinha na rede de visitantes. Assim, nem dois celulares conectados no mesmo Wi-Fi conseguem conversar entre si, o que evita ataques dentro da própria recepção.</li>
-    </ol>
-
-    <h2>Confira</h2>
-    <details>
-      <summary>Por que não devemos usar o canal 3 no Wi-Fi de 2,4 GHz?</summary>
-      <p>Porque cada canal de 2,4 GHz é mais largo que o número sugere. O canal 3 sobrepõe parte do canal 1 e parte do canal 6, gerando interferência em ambos. Usando apenas 1, 6 e 11, os canais ficam limpos lado a lado.</p>
-    </details>
-    <details>
-      <summary>Se eu baixar a potência dos APs de Alta para Média, o Wi-Fi vai ficar pior?</summary>
-      <p>Pelo contrário, quando há mais de um AP no andar. Com potência muito alta, o celular fica preso no AP distante e não troca para o mais perto. Baixar a potência ajuda o celular a fazer o roaming na hora certa.</p>
-    </details>
-    <details>
-      <summary>Qual a diferença entre colocar visitantes numa VLAN separada e marcar "Isolar clientes"?</summary>
-      <p>A VLAN separada impede o visitante de chegar em outras redes, como a dos computadores e servidores internos. Já o "Isolar clientes" impede também que um visitante enxergue o celular ou notebook de outro visitante na mesma rede Wi-Fi.</p>
-    </details>
-    <details>
-      <summary>Por que a rede de câmeras e IoT costuma ficar em "Só 2,4 GHz"?</summary>
-      <p>Muitos aparelhos simples (câmeras, tomadas inteligentes, sensores) só têm rádio de 2,4 GHz ou se confundem quando a mesma rede anuncia 2,4 e 5 GHz juntos. Deixar o SSID de IoT apenas em 2,4 GHz evita falhas de pareamento e queda de conexão.</p>
-    </details>
-
     <aside class="vida-real"><strong>Na prática</strong>
       <p>Em escritório com mais de dois access points, ninguém configura um por um. A senha do Wi-Fi de visitantes muda uma vez na controladora e todos os aparelhos recebem juntos.</p>
       <ul class="ferramentas">
@@ -657,82 +675,54 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Laboratório prático: um andar de empresa</h1>
-    <p class="lead">Quando você entra num escritório pronto, só vê mesas, tomadas na parede e dois discos brancos no teto. Por trás disso, um único rack conversa com todo mundo ao mesmo tempo sem misturar o financeiro com os visitantes da recepção.</p>
-
-    <h2>Tudo sai da mesma sala técnica</h2>
-    <p>Imagine um andar pequeno, de 18 por 11 metros. No canto fica a <a href="#infra-5">sala técnica</a> com o rack, o switch gerenciável e o firewall. Dela sai uma eletrocalha pelo alto levando os cabos até cada setor. Até aqui, fisicamente, é só cabo de rede passando junto pela mesma calha.</p>
-    <p>A mágica acontece dentro do <a href="#infra-3">switch</a>: cada porta recebe uma <a href="#infra-vlan">VLAN</a> diferente. Assim, os computadores do ADM ficam numa rede lógica (VLAN 10), a equipe de operação e a impressora ficam em outra (VLAN 20) e quem senta no sofá da recepção entra pelo Wi-Fi numa terceira rede (VLAN 30), totalmente isolada.</p>
-    <p>Clique nos filtros abaixo da maquete para acender um setor por vez e ver como o mesmo prédio separa redes lógicas sem precisar comprar um switch para cada sala.</p>
+    <p class="lead">Veja tudo o que você aprendeu na trilha funcionando junto: explore a planta 3D por VLAN, acompanhe o cabo do rack até a mesa e resolva oito falhas reais de infraestrutura corporativa.</p>
   </div>
 
-  <div class="lab" id="lab-andar">
-    <div class="lab-topo">
-      <span class="n">Rede · andar 3D</span>
-      <span class="t">Planta em 3D por VLAN</span>
-      <div class="ctl">
-        <button type="button" class="bt claro peq" data-vista="c-andar">Vista inicial</button>
+  <div class="abas-host" data-abas>
+    <section data-aba="Planta 3D por VLAN"><div class="txt">
+      <h2>Um único rack separando todos os setores</h2>
+      <p>Clique nos filtros abaixo da maquete para acender cada VLAN (ADM na 10, Operação na 20, Visitantes na 30 e links trunk/PoE em roxo) sem precisar de um switch físico por sala.</p>
+    </div>
+    <div class="lab" id="lab-andar">
+      <div class="lab-topo">
+        <span class="n">Rede · andar 3D</span>
+        <span class="t">Planta em 3D por VLAN</span>
+        <div class="ctl">
+          <button type="button" class="bt claro peq" data-vista="c-andar">Vista inicial</button>
+        </div>
       </div>
-    </div>
-    <div class="lab-cena alta">
-      <div class="cena-host" data-cena="c-andar" tabindex="0" role="img" aria-label="Maquete 3D de um andar de empresa dividido em sala técnica com rack, setor ADM na VLAN 10 azul, Operação com impressora na VLAN 20 verde, Recepção na VLAN 30 laranja e dois access points no teto ligados por cabos trunk roxos. Arraste ou use as setas para girar."></div>
-      <span class="girar">Arraste para girar</span>
-    </div>
-    <div class="lab-ctl">
-      <div class="acoes-lab">
-        <div class="seg" role="group" aria-label="Destacar VLAN no andar">
-          <button type="button" data-andar-vlan="todas" aria-pressed="true">Todas as redes</button>
-          <button type="button" data-andar-vlan="10" aria-pressed="false">VLAN 10 · ADM</button>
-          <button type="button" data-andar-vlan="20" aria-pressed="false">VLAN 20 · Operação</button>
-          <button type="button" data-andar-vlan="30" aria-pressed="false">VLAN 30 · Visitantes</button>
-          <button type="button" data-andar-vlan="trunk" aria-pressed="false">Cabos trunk e PoE</button>
+      <div class="lab-cena alta">
+        <div class="cena-host" data-cena="c-andar" tabindex="0" role="img" aria-label="Maquete 3D de um andar de empresa dividido em sala técnica com rack, setor ADM na VLAN 10 azul, Operação com impressora na VLAN 20 verde, Recepção na VLAN 30 laranja e dois access points no teto ligados por cabos trunk roxos. Arraste ou use as setas para girar."></div>
+        <span class="girar">Arraste para girar</span>
+      </div>
+      <div class="lab-ctl">
+        <div class="acoes-lab">
+          <div class="seg" role="group" aria-label="Destacar VLAN no andar">
+            <button type="button" data-andar-vlan="todas" aria-pressed="true">Todas as redes</button>
+            <button type="button" data-andar-vlan="10" aria-pressed="false">VLAN 10 · ADM</button>
+            <button type="button" data-andar-vlan="20" aria-pressed="false">VLAN 20 · Operação</button>
+            <button type="button" data-andar-vlan="30" aria-pressed="false">VLAN 30 · Visitantes</button>
+            <button type="button" data-andar-vlan="trunk" aria-pressed="false">Cabos trunk e PoE</button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-  <p class="legenda"><b>Maquete do andar.</b> Azul: VLAN 10 (ADM). Verde: VLAN 20 (Operação e impressora). Laranja: VLAN 30 (Recepção e visitantes). Roxo tracejado: links trunk e PoE ligando o switch ao firewall e aos dois APs.</p>
+    <p class="legenda"><b>Maquete do andar.</b> Azul: VLAN 10 (ADM). Verde: VLAN 20 (Operação e impressora). Laranja: VLAN 30 (Recepção e visitantes). Roxo tracejado: links trunk e PoE ligando o switch ao firewall e aos dois APs.</p>
+    </section>
 
-  <div class="txt">
-    <h2>Do rack até a mesa</h2>
-    <p>Agora de perto: o caminho de um ponto de rede dentro desse andar. O rack com patch panel, switch e roteador, o nobreak embaixo, o cabo subindo pela eletrocalha e descendo até a tomada da mesa. Simule os defeitos e veja as luzes mudarem.</p>
-  </div>
-  <div data-animada="rack-mesa"></div>
-  <div class="txt">
-    <h2>Desafio final: o que está errado?</h2>
-    <p>Oito problemas que aparecem em qualquer empresa, cada um ligado a uma aula da trilha. Veja as pistas uma por vez e responda quando tiver certeza.</p>
-    <div data-desafio="infra"></div>
-    <h2>O que acontece na prática</h2>
-    <p>No dia a dia da TI, entender essa planta evita muita dor de cabeça. Repare em quatro detalhes que aparecem em quase toda empresa:</p>
-    <ul>
-      <li><strong>Um cabo só até cada mesa (porta access):</strong> os PCs do ADM e da Operação nem sabem que existe VLAN. Eles recebem o cabo da parede e o switch já encaixa cada porta na VLAN certa. Se você trocar um PC de sala, basta mudar a porta no switch ou o patch cord no rack.</li>
-      <li><strong>Impressora na mesma VLAN da equipe:</strong> a impressora de rede fica na VLAN 20, junto com a Operação. Se o financeiro precisar imprimir nela, o firewall libera só o tráfego de impressão entre a VLAN 10 e o IP fixo da impressora, sem abrir o resto da rede.</li>
-      <li><strong>Dois APs no teto com cabo PoE em trunk:</strong> como vimos na <a href="#infra-ap">aula de access point</a>, cada AP recebe dados e energia pelo mesmo cabo de rede vindo do switch. Como o mesmo AP entrega tanto o Wi-Fi da equipe quanto o Wi-Fi de visitantes, a porta dele no switch precisa estar em modo trunk, carregando as etiquetas de todas as VLANs usadas no Wi-Fi.</li>
-      <li><strong>O firewall decide quem fala com quem:</strong> existe um cabo trunk entre o switch e o firewall dentro do rack. Tudo que precisa sair de uma VLAN para outra, ou ir para a internet, sobe até o firewall e passa pelas regras de segurança.</li>
-    </ul>
+    <section data-aba="Do rack até a mesa 3D"><div class="txt">
+      <h2>O caminho completo do ponto de rede</h2>
+      <p>Rack com patch panel, switch, roteador e nobreak embaixo, cabo subindo pela eletrocalha e descendo até a tomada da mesa. Simule os defeitos e observe as luzes.</p>
+    </div>
+    <div data-animada="rack-mesa"></div>
+    </section>
 
-    <h2>Confira</h2>
-    <details>
-      <summary>Por que os cabos dos dois access points aparecem em roxo tracejado (trunk) e não só na cor de visitantes?</summary>
-      <p>Porque o mesmo AP no teto transmite mais de uma rede Wi-Fi ao mesmo tempo, como "Empresa" (VLAN 10) e "Visitantes" (VLAN 30). Uma porta access só levaria uma VLAN. Em modo trunk, um único cabo transporta todas elas com etiqueta 802.1Q, além da energia PoE.</p>
-    </details>
-    <details>
-      <summary>Se um visitante conectar no Wi-Fi da recepção, ele consegue ver os computadores do ADM na rede?</summary>
-      <p>Não. O visitante cai na VLAN 30 e o ADM está na VLAN 10. Como o switch separa o tráfego por VLAN e o firewall bloqueia a VLAN 30 de chegar nas redes internas, o visitante só consegue sair para a internet.</p>
-    </details>
-    <details>
-      <summary>Preciso comprar um switch diferente para cada cor que aparece na maquete?</summary>
-      <p>Não. Essa é justamente a vantagem do switch gerenciável com VLANs: um único equipamento no rack da sala técnica divide suas portas em várias redes separadas logicamente.</p>
-    </details>
-    <details>
-      <summary>Um técnico ligou um notebook novo numa tomada da Operação, mas o funcionário é do ADM. O que fazer?</summary>
-      <p>Em vez de passar um cabo novo pelo teto, basta ir ao switch gerenciável e trocar aquela porta da VLAN 20 para a VLAN 10 (e atualizar a planilha de pontos do rack).</p>
-    </details>
-
-    <aside class="vida-real"><strong>Na prática</strong>
-      <p>Toda empresa organizada tem um desenho da rede como este: onde fica o rack, qual sala está em qual rede e onde estão os access points. É o primeiro documento que alguém novo na TI pede.</p>
-      <ul class="ferramentas">
-        <li><b>PowerPoint, Visio ou draw.io</b>: qualquer um serve para desenhar a planta e a rede.</li>
-      </ul>
-    </aside>
-    <div class="rodape-aula" data-auto></div>
+    <section data-aba="Desafio prático (8 casos)"><div class="txt">
+      <h2>O que está errado neste andar?</h2>
+      <p>Oito incidentes reais ligados às aulas da trilha (firewall, NAT, VLAN, AP, controladora, nobreak e rack). Abra uma pista por vez e responda quando tiver certeza.</p>
+      <div data-desafio="infra"></div>
+    </div></section>
   </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

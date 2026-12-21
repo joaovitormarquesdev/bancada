@@ -236,8 +236,9 @@ const MODULOS = {
     ['sys-junta', 'Laboratório prático: configurando a BIOS sem cola', 'Complete as missões práticas de inicialização e segurança direto no simulador de BIOS.'],
   ],
   'lista-rotina-seg': [
-    ['rotina-ti', 'Dia a dia real na TI (do chamado à solução)', 'Fluxo de chamados no GLPI, prioridade (urgência vs impacto), investigação, documentação e escalonamento.'],
-    ['rotina-inventario', 'Inventário, patrimônio e documentação', 'Etiqueta de patrimônio, inventário automático no GLPI, padrão de nomes (FIN-PC07) e senhas num cofre da equipe.'],
+    ['rotina-ti', 'Dia a dia real na TI (chamados, SLA e incidentes)', 'Fluxo no GLPI, Incidente vs Requisição vs Problema, SLA, prioridade e escalonamento profissional.'],
+    ['rotina-ambientes', 'Ambientes de trabalho (Dev, Homologação e Produção)', 'Por que nunca testar em produção, janela de manutenção, backup antes de mudar e plano de rollback.'],
+    ['rotina-inventario', 'Inventário, licenças e ciclo de colaboradores', 'Patrimônio, inventário no GLPI, padrão de nomes, licenciamento (M365/Workspace) e onboarding/offboarding.'],
   ],
   'lista-rotina-ferr': [
     ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
@@ -342,6 +343,7 @@ const META_AULAS = {
   'linux-help': { tempo: '~6 min', tipo: 'Interativo', classe: 'sim' },
   'linux-servicos': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'rotina-ti': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'rotina-ambientes': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'sys-impressoras': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'rotina-remoto': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'rotina-inventario': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
@@ -1492,7 +1494,8 @@ const SECAO_MOD = {
   'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Uma coisa de cada vez'],
   'lista-aulas-junta': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Laboratório prático'],
   'lista-infra-proto': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Protocolos e endereçamento'],
-  'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Equipamentos e cabeamento'],
+  'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Equipamentos de rede'],
+  'lista-infra-cabo': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Cabeamento físico e diagnóstico'],
   'lista-infra-seg': ['trilha-infra', 'Infraestrutura Corporativa', 'Segurança de rede e segmentação'],
   'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Wi-Fi, energia e sala técnica'],
   'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Laboratório prático'],
@@ -1501,7 +1504,8 @@ const SECAO_MOD = {
   'lista-linux-base': ['trilha-comandos', 'Terminal e Linux', 'Linux: escolha e primeiros passos'],
   'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux produtivo'],
   'lista-term-junta': ['trilha-comandos', 'Terminal e Linux', 'Laboratório prático'],
-  'lista-rotina-seg': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Organização, impressoras e acesso remoto'],
+  'lista-rotina-seg': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Dia a dia e inventário'],
+  'lista-rotina-ferr': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Impressoras e acesso remoto'],
   'lista-rotina-junta': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Laboratório prático'],
   'lista-seg-base': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Ameaças, senhas e acessos'],
   'lista-seguranca': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Defesa e resposta a incidentes'],
@@ -1513,7 +1517,8 @@ const SECAO_MOD = {
   'lista-web': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Diagnóstico em produção'],
   'lista-web-junta': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Laboratório prático'],
   'lista-dados-mod': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Modelagem e NoSQL'],
-  'lista-dados': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'SQL, JOINs e produção'],
+  'lista-dados': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Consultas SQL, JOINs e CTEs'],
+  'lista-dados-ops': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Escrita segura, índices e backup'],
   'lista-dados-junta': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Laboratório prático'],
   'lista-uml-req': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Requisitos e comportamento'],
   'lista-uml': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Classes, estados e gestão'],
@@ -1524,7 +1529,8 @@ const SECAO_MOD = {
   'lista-cloud-base': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Nuvem, FinOps e contêineres'],
   'lista-cloud': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Compose, CI/CD e produção'],
   'lista-cloud-junta': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Laboratório prático'],
-  'lista-ad-dominio': ['trilha-ad', 'Active Directory e Windows Server', 'Domínio, pastas SMB, OUs e GPOs'],
+  'lista-ad-dominio': ['trilha-ad', 'Active Directory e Windows Server', 'Domínio, usuários, grupos e OUs'],
+  'lista-ad-perm': ['trilha-ad', 'Active Directory e Windows Server', 'Pastas SMB e GPOs'],
   'lista-ad-junta': ['trilha-ad', 'Active Directory e Windows Server', 'Laboratório prático'],
   'lista-servidores-infra': ['trilha-servidores', 'Servidores Linux, Virtualização e Monitoramento', 'Virtualização e acesso remoto'],
   'lista-servidores-ops': ['trilha-servidores', 'Servidores Linux, Virtualização e Monitoramento', 'E-mail corporativo e monitoramento'],
@@ -1539,7 +1545,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-junta', 'lista-cmd', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-cmd', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-ferr', 'lista-rotina-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-real', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;

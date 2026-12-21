@@ -9,16 +9,24 @@
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="1. Do pedido ao chamado (GLPI)"><div class="txt">
+    <section data-aba="Do pedido ao chamado (GLPI)"><div class="txt">
       <h2>Por que tudo precisa virar chamado</h2>
-      <p>No começo, pode parecer burocracia pedir para o colega abrir um chamado no <strong>GLPI</strong> (ou Jira, Freshdesk, Milvus) em vez de resolver "rapidinho pelo WhatsApp". Mas o chamado existe para proteger você e a empresa:</p>
+      <p>No começo, pode parecer burocracia pedir para o colega abrir um chamado no <strong>GLPI</strong> (ou Jira, Freshdesk, ServiceNow) em vez de resolver "rapidinho pelo WhatsApp". Mas o chamado existe para proteger você e a empresa:</p>
       <ul>
         <li><strong>Histórico vivo:</strong> se a impressora do financeiro travou quatro vezes no mesmo mês, o histórico prova que o equipamento precisa de manutenção ou troca.</li>
         <li><strong>Fila justa:</strong> quem está parado trabalhando não perde a vez para quem gritou mais alto no corredor.</li>
-        <li><strong>Memória da equipe:</strong> se você sair de férias ou trocar de turno, outro técnico continua de onde você parou sem perguntar tudo de novo para o usuário.</li>
+        <li><strong>Memória da equipe:</strong> se você sair de férias ou trocar de turno, outro analista continua de onde você parou sem perguntar tudo de novo.</li>
       </ul>
 
       <figure data-il="fluxoGlpi"></figure>
+
+      <h2>Incidente, Requisição ou Problema?</h2>
+      <p>Em qualquer sistema de chamados corporativo, as demandas se dividem em três categorias práticas (entender essa diferença evita tratar tudo igual):</p>
+      <dl class="variacoes">
+        <dt>Incidente (algo quebrou)</dt><dd>Um serviço que funcionava parou ou ficou lento: "o ERP não abre", "a rede do 2º andar caiu". O objetivo é restaurar a operação o mais rápido possível.</dd>
+        <dt>Requisição de serviço (pedido planejado)</dt><dd>Nada quebrou; alguém pediu algo novo: "criar acesso para funcionária nova", "instalar VS Code", "liberar pasta do Marketing". Segue fluxo de aprovação e prazo normal.</dd>
+        <dt>Problema (causa raiz repetitiva)</dt><dd>Quando o mesmo incidente acontece toda semana (ex.: o servidor de impressão trava toda sexta-feira). Em vez de só reiniciar de novo, a equipe investiga a causa raiz definitiva.</dd>
+      </dl>
 
       <h2>Ler o relato sem julgar: sintoma vs causa</h2>
       <p>O usuário não tem obrigação de saber termos técnicos. Quando alguém escreve <em>"a internet caiu"</em> ou <em>"o sistema quebrou"</em>, isso é o <strong>sintoma</strong> (o que a pessoa está enxergando na tela). O seu papel é traduzir esse sintoma com calma até achar a <strong>causa</strong> real.</p>
@@ -39,7 +47,7 @@
       </table>
     </div></section>
 
-    <section data-aba="2. Prioridade na prática (Urgência vs Impacto)"><div class="txt">
+    <section data-aba="Prioridade e SLA na prática"><div class="txt">
       <h2>Nem tudo que chega gritando é o mais urgente</h2>
       <p>Numa segunda-feira de manhã, vários chamados chegam ao mesmo tempo e quase todo mundo marca "Urgente". Para decidir quem atender primeiro sem entrar em pânico, a TI usa dois critérios juntos: <strong>Urgência</strong> (quão rápido precisa voltar) e <strong>Impacto</strong> (quantas pessoas ou processos críticos pararam).</p>
       <p>Exemplo clássico: um <strong>servidor de arquivos fora do ar que trava 40 pessoas</strong> do financeiro sempre vem antes de uma <strong>dúvida de fórmula numa planilha de 1 pessoa</strong>, mesmo que a pessoa da planilha tenha te mandado três mensagens seguidas.</p>
@@ -51,21 +59,24 @@
           <tr>
             <th>Prioridade</th>
             <th>Cenário típico no escritório</th>
-            <th>Como agir</th>
+            <th>SLA típico (resposta / solução)</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td><strong>Crítica</strong></td><td>Servidor parado, link de internet da empresa caiu ou suspeita de ransomware.</td><td>Atendimento imediato. Avise a liderança e concentre a equipe até estabilizar.</td></tr>
-          <tr><td><strong>Alta</strong></td><td>Um setor inteiro sem imprimir notas fiscais ou um colaborador parado sem conseguir trabalhar.</td><td>Atender logo após incidentes críticos, mantendo o usuário informado.</td></tr>
-          <tr><td><strong>Média</strong></td><td>Um programa travando de vez em quando, mas existe alternativa para continuar trabalhando.</td><td>Entra na fila normal do dia, respeitando a ordem de chegada.</td></tr>
-          <tr><td><strong>Baixa</strong></td><td>Dúvida de uso, instalação de software opcional ou pedido de melhoria futura.</td><td>Agendar um horário combinado para não interromper incidentes maiores.</td></tr>
+          <tr><td><strong>Crítica</strong></td><td>Servidor parado, link de internet da empresa caiu ou suspeita de ransomware.</td><td>15 min para iniciar / 2 a 4 h para estabilizar</td></tr>
+          <tr><td><strong>Alta</strong></td><td>Um setor inteiro sem emitir notas fiscais ou colaborador totalmente parado.</td><td>30 min / 4 a 8 h</td></tr>
+          <tr><td><strong>Média</strong></td><td>Programa travando de vez em quando, mas existe alternativa para trabalhar.</td><td>2 h / 1 a 2 dias úteis</td></tr>
+          <tr><td><strong>Baixa</strong></td><td>Dúvida de uso, instalação de software opcional ou melhoria futura.</td><td>4 a 8 h / 3 a 5 dias úteis</td></tr>
         </tbody>
       </table>
+
+      <h2>O que é SLA (Acordo de Nível de Serviço)</h2>
+      <p><strong>SLA</strong> (<em>Service Level Agreement</em>) é o prazo combinado entre a TI (ou um fornecedor/operadora) e a empresa. Ele sempre mede dois relógios: o <strong>tempo de primeira resposta</strong> (quando alguém assume o chamado) e o <strong>tempo de solução</strong> (quando o problema é resolvido). Saber cobrar o SLA do contrato com a operadora de internet ou do ERP faz parte do dia a dia de qualquer analista.</p>
 
       <div class="destaque"><strong>Comunicação evita 90% do estresse</strong>Quando não puder atender um chamado menor na hora, responda em 30 segundos avisando que você viu o pedido e dando uma previsão realista. Silêncio irrita muito mais do que esperar.</div>
     </div></section>
 
-    <section data-aba="3. Investigar, documentar e escalar"><div class="txt">
+    <section data-aba="Investigar, documentar e escalar"><div class="txt">
       <h2>Teste do mais simples ao mais complexo</h2>
       <p>O erro mais comum de quem está começando é pular direto para soluções drásticas (como formatar o PC ou trocar peça cara) antes de checar o básico. Siga sempre a escada do mais simples para o mais complexo:</p>
       <ol class="rotina">
@@ -84,7 +95,7 @@
       <div class="destaque"><strong>Quer treinar isso agora na prática?</strong>Vá para a aba <a href="#pratica">Prática (GLPI)</a> e resolva 10 chamados simulados lendo relatos reais, acessando máquinas remotamente e escolhendo o diagnóstico certo.</div>
     </div></section>
 
-    <section data-aba="4. Dúvidas comuns"><div class="txt">
+    <section data-aba="Dúvidas comuns"><div class="txt">
       <details>
         <summary>Um colega me parou no corredor pedindo uma ajuda rapidinha. Atendo ou peço chamado?</summary>
         <p>Seja educado e parceiro, mas mantenha a regra: se for algo de 1 minuto (como encaixar um cabo), você pode ajudar e abrir o chamado rápido em nome dele logo depois para registrar. Se exigir investigação, explique com simpatia: "Abre rapidinho no GLPI para eu não esquecer e conseguir te atender na fila certinha".</p>
@@ -102,6 +113,54 @@
   </div>
 
   <div class="txt"><div data-quiz="rotina-ti"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="rotina-ambientes" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Ambientes de trabalho (Dev, Homologação e Produção) e mudanças seguras</h1>
+    <p class="lead">Seja em desenvolvimento, infraestrutura, banco de dados ou suporte, uma regra vale em toda empresa séria: nunca se testa uma mudança direto onde os clientes e o escritório estão trabalhando.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Dev, Homologação e Produção"><div class="txt">
+      <h2>Por que empresas separam o sistema em três ambientes</h2>
+      <p>Quem está começando costuma achar exagero ter três cópias do mesmo sistema ou servidor. Até o dia em que uma atualização simples de banco de dados, firewall ou ERP derruba o faturamento da empresa inteira às 10h da manhã.</p>
+      <figure data-il="ambientesDevProd"></figure>
+      <dl class="variacoes">
+        <dt>Desenvolvimento (Dev)</dt><dd>Onde desenvolvedores e analistas criam, alteram e testam livremente (na própria máquina ou num servidor interno). Se quebrar aqui, ninguém fora da TI percebe.</dd>
+        <dt>Homologação (HML / Staging / QA)</dt><dd>Uma cópia o mais parecida possível com a Produção (mesma versão do sistema, mesmo banco, mas com dados de teste). É aqui que a equipe e os usuários-chave validam se a atualização não quebrou nada antes de ir ao ar.</dd>
+        <dt>Produção (Prod)</dt><dd>O ambiente real, usado pelos clientes, pelo financeiro e pelo escritório inteiro. Em Produção ninguém "experimenta": só entra o que já foi validado em Homologação.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Janela de manutenção e Rollback"><div class="txt">
+      <h2>Como fazer uma mudança em Produção sem suar frio</h2>
+      <p>Atualizar um servidor, aplicar uma GPO nova, migrar um banco de dados ou trocar uma regra crítica de firewall nunca deve ser feito no impulso. Toda mudança segura segue quatro passos simples:</p>
+      <ol class="rotina">
+        <li><strong>Agendar janela de manutenção:</strong> escolha um horário de baixo impacto (fim do expediente ou fim de semana) e avise os setores afetados com antecedência.</li>
+        <li><strong>Garantir ponto de volta antes de começar:</strong> tire um <strong>backup</strong> ou <strong>snapshot</strong> da VM (como vemos em <a href="#srv-virtualizacao">Virtualização</a>) e exporte a configuração atual do firewall/switch.</li>
+        <li><strong>Ter plano de rollback escrito:</strong> antes de clicar em "Atualizar", já saiba exatamente como voltar atrás se algo falhar (ex.: "restaurar snapshot 19h00" ou "reverter a versão do container").</li>
+        <li><strong>Validar depois de aplicar:</strong> não basta o servidor ligar; teste o sistema real (login, emissão, banco, acesso interno) antes de avisar que a manutenção terminou.</li>
+      </ol>
+      <div class="seguranca"><strong>Regra da sexta-feira às 17h</strong>Evite aplicar mudanças grandes em Produção no fim da sexta-feira ou véspera de feriado, quando a equipe de suporte e o fornecedor estão saindo. Se algo quebrar, ninguém vai ter apoio rápido para corrigir.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Posso copiar o banco de Produção inteiro com dados reais de clientes para o ambiente de Dev?</summary>
+        <p>Em empresas sérias (e pela LGPD), não se joga CPF, senha ou dado bancário real em ambiente de Dev aberto. O ideal é usar dados fictícios ou anonimizados (trocando nomes, e-mails e documentos) em Dev e Homologação.</p>
+      </details>
+      <details>
+        <summary>Nossa empresa é pequena e só tem um servidor. Ainda assim dá para evitar testes em Produção?</summary>
+        <p>Sim! Mesmo com um único servidor ou VM, você pode testar a atualização primeiro numa máquina virtual clonada no laboratório (ou pelo menos tirar um snapshot/backup testado antes e aplicar fora do horário comercial).</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="rotina-ambientes"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -154,6 +213,24 @@
         <li><strong>Contatos:</strong> suporte da operadora, número do contrato, técnico do nobreak, fornecedor da impressora.</li>
       </ul>
       <p>O GLPI tem uma <strong>Base de Conhecimento</strong> própria para isso. O importante não é a ferramenta, e sim o hábito: resolveu algo que levou mais de 30 minutos para descobrir? Vira artigo.</p>
+    </div></section>
+
+    <section data-aba="Licenças e Onboarding/Offboarding"><div class="txt">
+      <h2>Licenciamento corporativo: por que software pirata quebra empresas</h2>
+      <p>Em casa, muita gente já instalou programa ativado por "crack". Numa empresa, isso traz dois riscos gigantes: <strong>segurança</strong> (ativadores piratas são uma das maiores portas de entrada de ransomware e roubo de senhas) e <strong>auditoria jurídica</strong> (multas pesadas da Microsoft, Adobe ou Autodesk).</p>
+      <p>No dia a dia corporativo, você vai lidar com dois modelos principais de licença:</p>
+      <dl class="variacoes">
+        <dt>Assinatura por usuário (SaaS)</dt><dd>Como <strong>Microsoft 365</strong> (Word, Excel, Teams, Exchange, OneDrive) e <strong>Google Workspace</strong>. Cada colaborador tem sua licença vinculada ao e-mail corporativo; quando sai da empresa, você remove a licença para parar de pagar por ela.</dd>
+        <dt>Licença perpétua / OEM</dt><dd>Paga uma vez só, como o Windows Pro que já vem gravado na placa-mãe do notebook corporativo (OEM). Não pode ser transferida para outra máquina.</dd>
+      </dl>
+
+      <h2>Onboarding e Offboarding: o ciclo de quem entra e sai</h2>
+      <p>Controlar inventário e acessos começa no dia em que o colaborador é contratado e termina no dia em que sai:</p>
+      <ul>
+        <li><strong>Onboarding (entrada):</strong> criar conta de domínio/e-mail, atribuir licença (M365/Workspace), colocar nos grupos certos do setor (sem dar Admin à toa), preparar notebook já inventariado e colher o termo de responsabilidade.</li>
+        <li><strong>Offboarding (desligamento):</strong> <strong>revogar sessões ativas e bloquear a conta na hora</strong> (e-mail, VPN, AD, sistemas SaaS), recolher o equipamento, fazer backup dos arquivos de trabalho para o gestor e só então formatar a máquina e atualizar o inventário.</li>
+      </ul>
+      <div class="seguranca"><strong>Conta de ex-funcionário esquecida ativa</strong>Esquecer um e-mail, VPN ou acesso remoto de quem já saiu da empresa é uma falha grave de segurança e gera custo mensal de licença paga à toa.</div>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -243,11 +320,14 @@
 <pre>net start spooler</pre>
         </li>
       </ol>
-      <p>Se preferir fazer tudo pelo próprio CMD sem nem abrir janela de pasta, você pode rodar a limpeza direto em três linhas:</p>
+      <p>Se preferir fazer tudo pelo próprio CMD sem nem abrir janela de pasta, você pode rodar a limpeza direto em três linhas (ou reiniciar o serviço rápido no PowerShell com <code>Restart-Service Spooler</code>):</p>
 <pre>net stop spooler
 del /Q /F %systemroot%\System32\spool\PRINTERS\*.*
 net start spooler</pre>
       <p>Em segundos a fila zera e o setor volta a imprimir normalmente.</p>
+
+      <h2>Servidor de Impressão (Print Server) em empresas maiores</h2>
+      <p>Quando a empresa passa de 20 computadores e várias impressoras, instalar uma por uma via IP em cada PC dá muito trabalho. A solução corporativa é centralizar tudo num <strong>Servidor de Impressão</strong> (Windows Server ou CUPS no Linux): você instala as impressoras e os drivers num único servidor, compartilha as filas e distribui automaticamente para os setores via <a href="#ad-gpos">GPO</a>. Além disso, o monitoramento por página web interna ou <strong>SNMP</strong> avisa quando o toner está acabando antes de o setor parar.</p>
 
       <div class="seguranca"><strong>Apague só o conteúdo, nunca a pasta PRINTERS</strong>Dentro de <code>C:\Windows\System32\spool\</code> existem várias subpastas importantes do sistema. Entre na pasta <code>PRINTERS</code> e apague apenas os arquivos que estão lá dentro. Se você apagar a pasta <code>PRINTERS</code> inteira sem querer, o Spooler para de receber trabalhos até você recriar a pasta manualmente.</div>
     </div></section>
@@ -330,6 +410,10 @@ net start spooler</pre>
       </table>
       <div class="seguranca"><strong>RDP nunca direto na internet</strong>Redirecionar a porta 3389 no roteador para um PC ou servidor é uma das portas de entrada mais comuns de ransomware. Fora do escritório, primeiro a VPN, depois o RDP.</div>
       <p>O <strong>RustDesk</strong> é uma alternativa de código aberto que a empresa pode hospedar no próprio servidor, sem depender de licença por técnico. AnyDesk e TeamViewer são pagos para uso comercial, e o uso gratuito em empresa costuma ser bloqueado depois de um tempo.</p>
+      <h2>E servidores Linux? Aí entra o SSH</h2>
+      <p>Enquanto estações e servidores Windows usam Assistido ou RDP (tela gráfica), servidores Linux quase nunca têm interface gráfica: o acesso remoto padrão é via <strong>SSH</strong> (porta TCP 22, terminal criptografado com chave pública/privada), que aprofundamos em <a href="#srv-ssh">SSH e cópia segura de arquivos</a>.</p>
+      <h2>Auditoria: quem acessou o quê?</h2>
+      <p>Em ambiente corporativo maduro, acesso remoto precisa deixar <strong>rastro de auditoria</strong>: cada analista entra com sua própria conta (nunca todos usando o mesmo login genérico "admin" sem registro) e os logs guardam data, hora, origem e quem conectou. Isso protege tanto a empresa quanto o próprio profissional.</p>
     </div></section>
 
     <section data-aba="Educação no atendimento remoto"><div class="txt">

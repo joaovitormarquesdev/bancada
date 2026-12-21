@@ -144,6 +144,15 @@ ssh-keygen -t ed25519
 ssh-copy-id suporte@192.168.10.20</pre>
       <p>No Windows (PowerShell), se o <code>ssh-copy-id</code> não estiver disponível, basta copiar o conteúdo do arquivo <code>%USERPROFILE%\.ssh\id_ed25519.pub</code> e colar numa linha nova dentro de <code>~/.ssh/authorized_keys</code> lá no servidor. Depois disso, você entra direto sem digitar senha.</p>
 
+      <h2>Atalho de produtividade: o arquivo <code>~/.ssh/config</code></h2>
+      <p>Ninguém merece decorar IP, porta e caminho da chave de 15 servidores diferentes. Criando o arquivo <code>~/.ssh/config</code> (no Linux, Mac ou Windows em <code>C:\Users\SeuUsuario\.ssh\config</code>), você dá apelidos curtos para cada servidor:</p>
+<pre>Host srv-prod
+  HostName 192.168.10.20
+  User suporte
+  Port 2222
+  IdentityFile ~/.ssh/id_ed25519</pre>
+      <p>A partir daí, basta digitar <code>ssh srv-prod</code> (ou <code>scp backup.conf srv-prod:/tmp/</code>) no terminal que o SSH preenche IP, usuário, porta e chave automaticamente.</p>
+
       <h2>Ferramentas famosas no Windows para o dia a dia</h2>
       <dl class="variacoes">
         <dt>Windows Terminal + OpenSSH nativo</dt><dd>Já vem no Windows 10/11, rápido, limpo e funciona com os mesmos comandos <code>ssh</code> e <code>scp</code> do Linux.</dd>

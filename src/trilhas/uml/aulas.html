@@ -158,8 +158,6 @@ Critérios de Aceitação:
 
       <h2>MVP: entregar valor cedo sem inflar escopo</h2>
       <p><strong>MVP (Produto Mínimo Viável)</strong> não é entregar algo quebrado ou malfeito. É cortar tudo o que é perfumaria na primeira versão para colocar o núcleo funcionando na mão do usuário o quanto antes. Se a empresa precisa controlar pedidos hoje, o MVP tem cadastro de cliente, pedido e pagamento. Relatório em PDF com gráfico 3D e tema escuro ficam para a versão 2.</p>
-
-      <figure data-il="umlRequisitosMapa"></figure>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -560,7 +558,7 @@ CREATE TABLE matriculas (
   UNIQUE (aluno_id, curso_id) -- Evita matricular o mesmo aluno 2x no mesmo curso
 );</code></pre>
 
-      <p>Perceba como a regra do lado "muitos" evita erro clássico de iniciante: nunca coloque uma coluna <code>pedido_id</code> dentro da tabela <code>clientes</code> (senão o cliente só poderia fazer um pedido na vida!). A FK vai sempre na tabela que pode se repetir várias vezes.</p>
+      <p>Perceba como a regra do lado "muitos" evita erro clássico de iniciante: nunca coloque uma coluna <code>pedido_id</code> dentro da tabela <code>clientes</code> (senão o cliente só poderia fazer um pedido na vida!). A FK vai sempre na tabela que pode se repetir várias vezes. E para ver essas mesmas classes virando código e objetos na memória, siga depois para a trilha de <a href="#poo-classes-objetos">Programação Orientada a Objetos (POO)</a>.</p>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">

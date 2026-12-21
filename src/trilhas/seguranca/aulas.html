@@ -33,6 +33,17 @@
 
       <p>Regra prática de ouro: recebeu aviso de banco, e-mail corporativo ou serviço pedindo para "atualizar cadastro" ou "desbloquear senha"? <strong>Nunca use o link da mensagem.</strong> Abra o navegador manualmente, digite o endereço oficial ou abra o aplicativo oficial no celular e confira por lá.</p>
     </div></section>
+    <section data-aba="E se alguém já clicou?"><div class="txt">
+      <h2>Os 5 passos de reação rápida</h2>
+      <p>Se você ou um colega acabou clicando num link suspeito, digitou a senha numa página falsa ou abriu um anexo estranho, não esconda por vergonha: agir nos primeiros minutos faz toda a diferença.</p>
+      <ol class="rotina">
+        <li><strong>Troque a senha imediatamente (por outro aparelho limpo):</strong> mude a senha da conta afetada e de qualquer outro site onde a mesma senha era usada.</li>
+        <li><strong>Encerre todas as sessões ativas:</strong> no Microsoft 365, Google Workspace ou GitHub, use a opção "Sair de todos os dispositivos" para derrubar quem entrou com o token roubado.</li>
+        <li><strong>Revise regras de encaminhamento do e-mail:</strong> golpistas costumam criar regras silenciosas no Outlook/Gmail para encaminhar cópias dos seus e-mails (como boletos e códigos) para fora sem você notar.</li>
+        <li><strong>Se abriu anexo ou baixou arquivo, corte a rede:</strong> desconecte o cabo/Wi-Fi e avise a TI na hora para rodar varredura no antivírus/EDR antes que espalhe pela rede.</li>
+        <li><strong>Avise o time de segurança ou TI:</strong> repassar o e-mail suspeito permite bloquear o remetente e alertar os outros colegas antes que mais gente clique.</li>
+      </ol>
+    </div></section>
     <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>O site tem o cadeado (HTTPS) na barra do navegador. Isso garante que ele é seguro e não é golpe?</summary>
@@ -63,10 +74,11 @@
       <p>Muita gente cria uma senha forte com letras, números e símbolos, mas usa exatamente a mesma no e-mail da empresa, no banco, na loja de roupas e num fórum antigo. O problema é que, quando aquela loja pequena sofre um vazamento de dados, robôs pegam seu e-mail e sua senha vazada e testam automaticamente em centenas de outros sites (técnica chamada de <strong>credential stuffing</strong>).</p>
       <p>Ninguém consegue decorar 80 senhas diferentes de 16 caracteres. É por isso que profissionais de TI usam um <strong>gerenciador de senhas</strong> (como <strong>Bitwarden</strong> na nuvem ou <strong>KeePass</strong> local):</p>
       <ul>
-        <li>Você cria e memoriza apenas <strong>uma senha-mestra forte</strong> (por exemplo, uma frase longa fácil de lembrar e impossível de adivinhar).</li>
+        <li>Você cria e memoriza apenas <strong>uma senha-mestra forte</strong>, de preferência uma <strong>frase-senha (passphrase)</strong> longa de 4 ou 5 palavras aleatórias que só façam sentido para você (por exemplo, <code>cafe-teclado-chuva-47-janela</code>: fácil de digitar e com bilhões de anos para quebrar na força bruta).</li>
         <li>O cofre gera e guarda uma senha longa, aleatória e única para cada site ou servidor que você usa.</li>
         <li>De brinde, o gerenciador ainda te protege contra phishing: ele não preenche sua senha se o endereço do site for falso (como <code>banc0-seguro.com</code>).</li>
       </ul>
+      <div class="destaque"><strong>Como saber se seu e-mail já vazou</strong>O site gratuito <strong>Have I Been Pwned</strong> (<code>haveibeenpwned.com</code>) mostra em quais vazamentos públicos conhecidos seu e-mail já apareceu. Se aparecer algum serviço antigo, troque a senha em todo lugar onde você repetia aquela combinação.</div>
 
       <h2>2FA (autenticação em dois fatores): a segunda fechadura</h2>
       <figure data-il="senhas2fa"></figure>
@@ -371,9 +383,9 @@
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="SQL Injection, XSS e Segredos"><div class="txt">
-      <h2>As 3 falhas clássicas que você vai cruzar na carreira</h2>
-      <p>A fundação <strong>OWASP</strong> publica a lista mundial das vulnerabilidades mais exploradas em aplicações web. Três delas explicam boa parte dos incidentes reais em empresas:</p>
+    <section data-aba="SQL Injection e XSS"><div class="txt">
+      <h2>As falhas de entrada que mais derrubam sistemas</h2>
+      <p>A fundação <strong>OWASP</strong> publica a lista mundial das vulnerabilidades mais exploradas em aplicações web. Duas delas acontecem pelo mesmo motivo: confiar direto no texto que veio do usuário.</p>
 
       <figure data-il="segOwaspTop3"></figure>
 
@@ -391,6 +403,14 @@ el.innerHTML = comentarioDoUsuario;
 
 // SEGURO: usar textContent ou escapar caracteres &lt; &gt; &amp; " '
 el.textContent = comentarioDoUsuario;</code></pre>
+    </div></section>
+
+    <section data-aba="IDOR, Hash de senhas e Segredos"><div class="txt">
+      <h2>Controle de acesso (IDOR): o erro do número na URL</h2>
+      <p>Imagine que você faz login num sistema e abre a sua fatura em <code>/api/faturas/1042</code>. Se você trocar o endereço para <code>/api/faturas/1043</code> e o servidor devolver a fatura de outro cliente sem checar se ela pertence ao usuário logado, isso é uma falha de <strong>Broken Access Control (IDOR)</strong>, hoje a nº 1 do OWASP Top 10. Toda rota protegida precisa validar no servidor: <em>"este recurso pertence mesmo a quem está autenticado?"</em>.</p>
+
+      <h2>Por que senhas no banco usam Hash (bcrypt / Argon2)</h2>
+      <p>Nenhum sistema profissional guarda a senha do usuário em texto puro na tabela do banco de dados. Em vez disso, o backend aplica uma função de <strong>hash unidirecional com salt</strong> (como <code>bcrypt</code> ou <code>Argon2</code>): ela transforma <code>minhaSenha123</code> num código embaralhado impossível de "desfazer". Na hora do login, o servidor aplica o mesmo cálculo na senha digitada e compara os dois hashes. Assim, mesmo que o banco vaze, as senhas reais não ficam expostas.</p>
 
       <div class="seguranca"><strong>Vazou chave ou senha no Git? Apagar no próximo commit NÃO resolve!</strong>Robôs varrem o GitHub público em segundos atrás de chaves da AWS, OpenAI e senhas de banco. Além disso, o commit antigo continua no histórico do Git. Se uma credencial vazou, <strong>revogue e gere uma chave nova imediatamente</strong>.</div>
     </div></section>

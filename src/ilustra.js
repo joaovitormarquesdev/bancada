@@ -1722,6 +1722,120 @@ export const FIG = {
       o += r(14, 178, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 194, 'Máscara 255.255.255.0 = /24: os três primeiros números são a rede', 'm', 'middle');
       return svg(600, 212, o);
     } },
+  natFluxo: { legenda: 'No NAT, o roteador anota em uma tabela qual PC interno abriu cada porta, troca o IP privado pelo único IP público da operadora e devolve cada resposta para o aparelho certo.',
+    svg: () => {
+      let o = t(320, 18, 'COMO O NAT TRADUZ VÁRIOS IPS INTERNOS PARA UM IP PÚBLICO', 'm', 'middle');
+      // Rede interna (LAN)
+      o += r(14, 32, 184, 166, '#eef3fb', 8, 1.4) + t(106, 48, 'REDE INTERNA (LAN)', 'mini', 'middle');
+      o += corpo(28, 60, 156, 48, B, 6) + t(106, 80, 'Notebook Ana', 'b2', 'middle') + t(106, 96, '192.168.0.27 : 51420', 'mini', 'middle');
+      o += corpo(28, 130, 156, 48, B, 6) + t(106, 150, 'PC Financeiro', 'b2', 'middle') + t(106, 166, '192.168.0.34 : 51421', 'mini', 'middle');
+      // Roteador NAT no centro
+      o += corpo(232, 46, 176, 140, '#23263a', 8);
+      o += `<text x="320" y="68" class="b2" text-anchor="middle" style="fill:#ffffff">Roteador (NAT)</text>`;
+      o += `<text x="320" y="84" class="mini" text-anchor="middle" style="fill:#93c5fd">IP público: 187.45.12.90</text>`;
+      o += r(246, 94, 148, 78, '#161925', 5, 1);
+      o += `<text x="320" y="110" class="mini" text-anchor="middle" style="fill:#facc15">TABELA NAT</text>`;
+      o += `<text x="254" y="130" class="mini" style="fill:#e2e8f0">.27:51420 -&gt; :40001</text>`;
+      o += `<text x="254" y="148" class="mini" style="fill:#e2e8f0">.34:51421 -&gt; :40002</text>`;
+      o += `<text x="320" y="165" class="mini" text-anchor="middle" style="fill:#86efac">guarda ida e volta</text>`;
+      // Internet / Servidor
+      o += r(442, 32, 184, 166, '#e7f5ea', 8, 1.4) + t(534, 48, 'INTERNET (WAN)', 'mini', 'middle');
+      o += corpo(456, 78, 156, 76, B, 6) + t(534, 100, 'Site / API', 'b2', 'middle') + t(534, 117, '142.250.219.46 : 443', 'mini', 'middle') + t(534, 138, 'enxerga só 187.45.12.90', 'mini', 'middle');
+      // Setas
+      o += seta(186, 84, 230, 100, 0) + seta(186, 154, 230, 138, 0);
+      o += seta(410, 108, 454, 108, 0) + seta(454, 126, 410, 126, 0);
+      o += r(14, 208, 612, 24, '#f8f4ea', 6, 1.4) + t(320, 224, 'Por isso dois escritórios podem usar 192.168.0.27 sem nunca dar conflito na internet', 'm', 'middle');
+      return svg(640, 242, o);
+    } },
+  dnsRegistros: { legenda: 'Os cinco registros DNS que aparecem o tempo todo em sites, servidores, cloud e e-mail corporativo.',
+    svg: () => {
+      let o = t(320, 18, 'OS 5 REGISTROS DNS MAIS USADOS NA PRÁTICA', 'm', 'middle');
+      const itens = [
+        ['A', '#2563eb', '#e8f0fb', 'Nome -> IPv4', 'app.empresa.com -> 203.0.113.10'],
+        ['AAAA', '#4f46e5', '#eef2ff', 'Nome -> IPv6', 'app.empresa.com -> 2804:14d:...'],
+        ['CNAME', '#0f766e', '#e6f7f5', 'Apelido de outro nome', 'www.empresa.com -> app.empresa.com'],
+        ['MX', '#b45309', '#fef3c7', 'Servidor de e-mail', 'empresa.com -> mail.google.com'],
+        ['TXT', '#6d28d9', '#f3e8ff', 'Texto de verificação', 'SPF, DKIM, DMARC e domínio'],
+      ];
+      itens.forEach(([tipo, cor, bg, papel, ex], i) => {
+        const y = 34 + i * 38;
+        o += r(14, y, 612, 32, bg, 6, 1.2);
+        o += r(22, y + 5, 62, 22, cor, 4, 0);
+        o += `<text x="53" y="${y + 20}" class="b2" text-anchor="middle" style="fill:#ffffff">${tipo}</text>`;
+        o += t(98, y + 20, papel, 'b2');
+        o += t(296, y + 20, ex, 'mini');
+      });
+      return svg(640, 234, o);
+    } },
+  linuxPipeline: { legenda: 'Cada comando faz uma tarefa pequena e passa o resultado adiante pelo pipe (|). No final, > grava o resultado filtrado em um arquivo.',
+    svg: () => {
+      let o = t(320, 18, 'LINHA DE MONTAGEM NO LINUX: PIPE (|) E REDIRECIONAMENTO (>)', 'm', 'middle');
+      const etapas = [
+        [14, '#23263a', '#ffffff', '#93c5fd', '1. LER ARQUIVO', 'cat auth.log', '50.000 linhas'],
+        [172, '#1d4ed8', '#ffffff', '#dbeafe', '2. FILTRAR (|)', 'grep "Failed"', '18 linhas'],
+        [330, '#0f766e', '#ffffff', '#ccfbf1', '3. CORTAR (|)', 'tail -n 5', '5 últimas'],
+        [488, '#b45309', '#ffffff', '#fef3c7', '4. SALVAR (>)', 'alerta.txt', 'arquivo pronto'],
+      ];
+      etapas.forEach(([x, cor, fg, sub, tit, cmd, info], i) => {
+        o += corpo(x, 42, 138, 108, cor, 8);
+        o += `<text x="${x + 69}" y="64" class="mini" text-anchor="middle" style="fill:${sub}">${tit}</text>`;
+        o += r(x + 10, 74, 118, 28, '#141722', 4, 0);
+        o += `<text x="${x + 69}" y="92" class="mini" text-anchor="middle" style="fill:#f8fafc">${cmd}</text>`;
+        o += `<text x="${x + 69}" y="128" class="b2" text-anchor="middle" style="fill:${fg}">${info}</text>`;
+        if (i < 3) {
+          const sx = x + 140;
+          o += seta(sx, 96, sx + 18, 96, 0);
+          o += `<text x="${sx + 9}" y="82" class="b2" text-anchor="middle" style="fill:#1e293b">${i < 2 ? '|' : '&gt;'}</text>`;
+        }
+      });
+      o += r(14, 166, 612, 26, '#f8f4ea', 6, 1.4) + t(320, 183, 'cat /var/log/auth.log | grep "Failed" | tail -n 5 > alerta.txt', 'm', 'middle');
+      return svg(640, 204, o);
+    } },
+  ambientesDevProd: { legenda: 'Nenhuma alteração vai direto para os clientes ou para o escritório inteiro: primeiro roda em Desenvolvimento, depois passa por Homologação (cópia fiel) e só então entra em Produção com plano de rollback.',
+    svg: () => {
+      let o = t(320, 18, 'FLUXO SEGURO DE MUDANÇAS: DEV -> HOMOLOGAÇÃO -> PRODUÇÃO', 'm', 'middle');
+      const cols = [
+        [14, '#e8f0fb', '#1d4ed8', '1. DESENVOLVIMENTO', 'DEV / Local', 'Onde se cria e testa', 'Quebrou? Ninguém sofre'],
+        [226, '#fef3c7', '#b45309', '2. HOMOLOGAÇÃO', 'Staging / QA', 'Cópia fiel da produção', 'Valida com equipe e dados'],
+        [438, '#fdecea', '#b91c1c', '3. PRODUÇÃO', 'Clientes e empresa', 'Sistema real no ar', 'Só entra com rollback'],
+      ];
+      cols.forEach(([x, bg, cor, tit, sub, l1, l2], i) => {
+        o += r(x, 38, 188, 120, bg, 8, 1.4);
+        o += r(x + 8, 46, 172, 24, cor, 5, 0);
+        o += `<text x="${x + 94}" y="62" class="mini" text-anchor="middle" style="fill:#ffffff">${tit}</text>`;
+        o += t(x + 94, 90, sub, 'b2', 'middle');
+        o += t(x + 94, 114, l1, 'mini', 'middle');
+        o += t(x + 94, 134, l2, 'mini', 'middle');
+        if (i < 2) o += seta(x + 190, 98, x + 210, 98, 0);
+      });
+      o += r(14, 172, 612, 28, '#f8f4ea', 6, 1.4) + t(320, 190, 'Antes de mudar Produção: backup/snapshot pronto + janela combinada + plano de rollback', 'm', 'middle');
+      return svg(640, 212, o);
+    } },
+  restAnatomia: { legenda: 'Numa chamada REST, o método diz a ação, o Path Param aponta o item exato (/42) e a Query String (?moeda=BRL) filtra ou ordena o retorno.',
+    svg: () => {
+      let o = t(320, 18, 'ANATOMIA DE UMA CHAMADA DE API REST', 'm', 'middle');
+      // Barra de URL escura
+      o += r(14, 34, 612, 42, '#1c1d22', 8, 1.4);
+      o += r(24, 42, 54, 26, '#2563eb', 4, 0) + `<text x="51" y="59" class="b2" text-anchor="middle" style="fill:#ffffff">GET</text>`;
+      o += `<text x="90" y="59" class="mini" style="fill:#94a3b8">https://api.loja.com</text>`;
+      o += r(238, 42, 128, 26, '#0f766e', 4, 0) + `<text x="302" y="59" class="mini" text-anchor="middle" style="fill:#ffffff">/produtos/42</text>`;
+      o += r(374, 42, 238, 26, '#b45309', 4, 0) + `<text x="493" y="59" class="mini" text-anchor="middle" style="fill:#ffffff">?moeda=BRL&amp;detalhes=true</text>`;
+      // Legendas apontando para cada pedaço
+      const blocos = [
+        [14, 126, '#e8f0fb', '#1d4ed8', 'MÉTODO', 'A ação: GET, POST,', 'PUT ou DELETE'],
+        [154, 152, '#f1f5f9', '#475569', 'HOST', 'Qual servidor da API', 'vai receber o pedido'],
+        [320, 146, '#e6f7f5', '#0f766e', 'PATH PARAM', 'O recurso exato', '(produto id 42)'],
+        [480, 146, '#fef3c7', '#b45309', 'QUERY PARAMS', 'Filtros, ordenação', 'e paginação (?a=1)'],
+      ];
+      blocos.forEach(([x, w, bg, cor, tit, l1, l2]) => {
+        o += r(x, 96, w, 78, bg, 6, 1.2);
+        o += `<text x="${x + w / 2}" y="116" class="b2" text-anchor="middle" style="fill:${cor}">${tit}</text>`;
+        o += t(x + w / 2, 138, l1, 'mini', 'middle');
+        o += t(x + w / 2, 156, l2, 'mini', 'middle');
+      });
+      o += r(14, 188, 612, 26, '#e7f5ea', 6, 1.2) + t(320, 205, 'Resposta: HTTP 200 OK  +  { "id": 42, "nome": "Teclado", "preco": 249.00 }', 'm', 'middle');
+      return svg(640, 224, o);
+    } },
   faixaDhcp: { legenda: 'Uma rede /24 bem organizada: o roteador no .1, os aparelhos com IP fixo numa faixa reservada e o DHCP entregando o resto. Assim um IP fixo nunca bate com um automático.',
     svg: () => {
       let o = t(300, 18, 'QUEM FICA COM CADA NÚMERO DA REDE 192.168.0.X', 'm', 'middle');

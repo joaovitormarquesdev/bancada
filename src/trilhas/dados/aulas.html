@@ -90,6 +90,24 @@
         <dt>Chave Estrangeira (FK, Foreign Key)</dt>
         <dd>É uma coluna numa tabela que aponta para a chave primária de outra. Na tabela <code>pedidos</code>, a coluna <code>cliente_id</code> guarda o <code>id</code> de quem comprou. Se alguém tentar gravar um pedido para um cliente que não existe, o banco bloqueia na hora.</dd>
       </dl>
+
+      <h2>Como essas tabelas são criadas em SQL (CREATE TABLE)</h2>
+      <p>Na prática, o código SQL que cria as duas tabelas com tipos fixos, restrições (<code>NOT NULL</code>, <code>UNIQUE</code>) e a ligação entre PK e FK fica assim:</p>
+      <pre><code>CREATE TABLE clientes (
+  id       INT PRIMARY KEY,
+  nome     VARCHAR(120) NOT NULL,
+  email    VARCHAR(150) NOT NULL UNIQUE,
+  ativo    BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE pedidos (
+  id          INT PRIMARY KEY,
+  cliente_id  INT NOT NULL,
+  valor       DECIMAL(10, 2) NOT NULL,
+  data_pedido DATE NOT NULL,
+  FOREIGN KEY (cliente_id) REFERENCES clientes(id)
+);</code></pre>
+      <p>Repare como o próprio banco protege os dados antes mesmo de o sistema rodar: <code>NOT NULL</code> impede gravar cliente sem nome, <code>UNIQUE</code> impede dois cadastros com o mesmo e-mail e <code>FOREIGN KEY</code> bloqueia qualquer pedido apontando para um <code>cliente_id</code> inexistente.</p>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">

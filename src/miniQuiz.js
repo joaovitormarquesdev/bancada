@@ -611,6 +611,28 @@ const QUIZZES = {
       explicacao: 'Escalar bem documentado economiza tempo do Nível 2, evita que o usuário tenha que repetir tudo e mostra domínio do processo de diagnóstico.',
     },
   ],
+  'rotina-ambientes': [
+    {
+      pergunta: 'Um analista precisa atualizar o sistema financeiro usado por 80 pessoas. Qual é a ordem segura para aplicar essa atualização?',
+      opcoes: [
+        'Aplicar direto no servidor de Produção às 10h da manhã para testar com os usuários reais.',
+        'Validar primeiro em Homologação (cópia parecida com Produção), agendar janela de manutenção, garantir backup/snapshot e ter plano de rollback pronto.',
+        'Desligar o servidor sem avisar ninguém e atualizar correndo no horário de almoço.',
+      ],
+      correta: 1,
+      explicacao: 'Testar em Homologação pega quase todos os erros antes de afetar o negócio; janela combinada + backup + rollback garantem recuperação rápida se algo falhar.',
+    },
+    {
+      pergunta: 'O que significa "plano de rollback" antes de uma mudança em Produção?',
+      opcoes: [
+        'O passo a passo testado para voltar o sistema ao estado anterior funcionando caso a mudança dê erro.',
+        'A lista de usuários que podem abrir chamado no GLPI.',
+        'O contrato de garantia de hardware do servidor.',
+      ],
+      correta: 0,
+      explicacao: 'Rollback é o caminho de volta seguro (restaurar snapshot, reverter versão ou desfazer regra) caso a alteração em Produção cause instabilidade.',
+    },
+  ],
   'seg-ransomware': [
     {
       pergunta: 'Uma empresa faz backup todo dia num HD externo USB que fica plugado 24 horas atrás do servidor. O que acontece se um ransomware atingir esse servidor?',

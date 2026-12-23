@@ -194,16 +194,17 @@ details p{margin:10px 0 0}
 /* perguntas rapidas editoriais (limpas, sem cara de FAQ generico) */
 .aula .txt > details,
 .aula .parte-sec .txt > details{background:transparent; border:0; border-top:1px solid var(--borda); border-radius:0; padding:0; margin:0; transition:background .15s}
+.aula .parte-sec .txt > details:first-of-type{margin-top:16px}
 .aula .txt > details:last-of-type,
 .aula .parte-sec .txt > details:last-of-type{border-bottom:1px solid var(--borda); margin-bottom:18px}
 .aula .txt > details > summary,
-.aula .parte-sec .txt > details > summary{list-style:none; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 4px; cursor:pointer; font:600 15.5px/1.4 var(--texto); color:var(--tinta)}
+.aula .parte-sec .txt > details > summary{list-style:none; display:block; position:relative; padding:13px 40px 13px 4px; cursor:pointer; font:600 15.5px/1.4 var(--texto); color:var(--tinta)}
 .aula .txt > details > summary:hover,
 .aula .parte-sec .txt > details > summary:hover{color:var(--roxo)}
 .aula .txt > details > summary::-webkit-details-marker,
 .aula .parte-sec .txt > details > summary::-webkit-details-marker{display:none}
 .aula .txt > details > summary::after,
-.aula .parte-sec .txt > details > summary::after{content:'▸'; width:20px; height:20px; flex:none; display:grid; place-items:center; font:700 14px/1 var(--mono); color:var(--mutado, #66625a); transition:transform .15s, color .15s}
+.aula .parte-sec .txt > details > summary::after{content:'▸'; position:absolute; right:4px; top:50%; margin-top:-10px; width:20px; height:20px; display:grid; place-items:center; font:700 14px/1 var(--mono); color:var(--mutado, #66625a); transition:transform .15s, color .15s}
 .aula .txt > details[open],
 .aula .parte-sec .txt > details[open]{background:rgba(255,255,255,.55); padding-left:12px; padding-right:12px; border-left:3px solid var(--roxo)}
 .aula .txt > details[open] > summary::after,
@@ -333,6 +334,11 @@ footer p{margin:0; max-width:46em}
 .il figcaption{margin-top:10px; font-size:14px; color:var(--tinta-2)}
 :is(.il, .il-passos, .glo-fig, .glo-pop-fig) text.m{font:500 10px var(--mono); fill:var(--tinta-2)}
 :is(.il, .il-passos, .glo-fig, .glo-pop-fig) text.b{font:700 12px var(--texto); fill:#fff}
+/* forte: negrito escuro, para fundo claro. nota: texto de apoio. cmd: linha de terminal, que mantém os espaços */
+:is(.il, .il-passos, .glo-fig, .glo-pop-fig) text.forte{font:700 12.5px var(--texto); fill:var(--tinta)}
+:is(.il, .il-passos, .glo-fig, .glo-pop-fig) text.nota{font:500 11.5px var(--texto); fill:var(--tinta)}
+:is(.il, .il-passos, .glo-fig, .glo-pop-fig) text.cmd{font:500 11px var(--mono); fill:var(--tinta); white-space:pre}
+:is(.il, .il-passos, .glo-fig, .glo-pop-fig) text:is(.nota, .cmd).claro{fill:#fff}
 :is(.il, .il-passos, .glo-fig, .glo-pop-fig) text.h{font:600 17px var(--mao); fill:var(--roxo)}
 :is(.il, .glo-fig, .glo-pop-fig) text.tela{font:500 11px var(--mono); fill:#fff}
 :is(.il, .il-passos, .glo-fig, .glo-pop-fig) text.mini{font:600 7.5px var(--mono); fill:var(--tinta)}

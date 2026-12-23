@@ -41,6 +41,12 @@
       </table>
     </div></section>
 
+    <section data-aba="Simulador das 7 camadas"><div class="txt">
+      <h2>Teste na prática: onde o pacote trava?</h2>
+      <p>Escolha um cenário de defeito abaixo e clique em <strong>Testar de baixo para cima</strong> (ou clique em qualquer camada) para ver o que trafega em cada nível e qual comando isola a falha.</p>
+      <div data-sim-osi></div>
+    </div></section>
+
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Na prática usamos o Modelo OSI ou o modelo TCP/IP?</summary>
@@ -53,7 +59,17 @@
     </div></section>
   </div>
 
-  <div class="txt"><div data-quiz="infra-osi-tcp"></div></div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Ninguém abre uma tabela do Modelo OSI durante um chamado, mas todo técnico experiente usa a lógica dele sem perceber: confere primeiro o LED do cabo (L1/L2), depois <code>ipconfig</code> e <code>ping</code> (L3) e só por último porta, firewall e DNS (L4/L7).</p>
+      <ul class="ferramentas">
+        <li><b>LED da placa e do switch</b>: primeiro check de Camada 1 e 2.</li>
+        <li><b>ipconfig e ping</b>: validam Camada 3 (IP, máscara e rota).</li>
+        <li><b>Test-NetConnection / nslookup</b>: isolam Camada 4 (porta) e Camada 7 (DNS/aplicação).</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-osi-tcp"></div>
+  </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -123,6 +139,12 @@
       </table>
     </div></section>
 
+    <section data-aba="Simulador TCP/UDP e portas"><div class="txt">
+      <h2>Veja a diferença ao vivo e teste portas</h2>
+      <p>Alterne entre o <strong>Comparador TCP vs UDP</strong> (com simulação de perda de pacote) e o <strong>Testador de Portas</strong> simulando <code>Test-NetConnection</code> e <code>nc</code> em servidores internos e no firewall.</p>
+      <div data-sim-tcp-udp></div>
+    </div></section>
+
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Por que o DNS usa UDP na maioria das vezes?</summary>
@@ -135,7 +157,17 @@
     </div></section>
   </div>
 
-  <div class="txt"><div data-quiz="infra-tcp-udp"></div></div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quando o <code>ping</code> responde normal mas o sistema, o banco ou o acesso remoto não conectam, o problema quase sempre está na Camada 4: serviço parado ou porta bloqueada no firewall.</p>
+      <ul class="ferramentas">
+        <li><b>Test-NetConnection (PowerShell)</b>: testa qualquer porta TCP no Windows em uma linha (<code>tnc servidor -Port 443</code>).</li>
+        <li><b>nc -zv (Linux/macOS)</b>: faz o mesmo teste rápido de porta no terminal.</li>
+        <li><b>netstat -ano / ss -tulpn</b>: mostra quais portas estão realmente abertas e escutando dentro do servidor.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-tcp-udp"></div>
+  </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -299,6 +331,14 @@
   </div>
 
   <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Impressora que "some" depois de uma queda de luz e computador que navega na rede interna mas não sai para a internet são dois clássicos dessa aula: reserva de DHCP e gateway padrão.</p>
+      <ul class="ferramentas">
+        <li><b>ipconfig /release e /renew</b>: força o computador a devolver e pedir um endereço novo ao servidor DHCP.</li>
+        <li><b>Painel do roteador / Windows Server DHCP</b>: onde você cria reservas amarradas ao MAC para impressoras, câmeras e servidores.</li>
+        <li><b>Planilha de IPs</b>: anote qual faixa é automática (ex.: .100 a .220) e qual fica reservada para IPs fixos.</li>
+      </ul>
+    </aside>
     <h2>Pratique no Prompt</h2>
     <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
   </div>
@@ -362,6 +402,12 @@
       <p>Para confirmar, rode <code>nslookup google.com</code> para ver qual servidor DNS está respondendo. Se o cache local do Windows estiver preso com um IP antigo, <code>ipconfig /flushdns</code> limpa a agenda na hora.</p>
     </div></section>
 
+    <section data-aba="Simulador de DNS e cache"><div class="txt">
+      <h2>Consulte registros e teste o cache (TTL)</h2>
+      <p>Escolha um domínio público, interno ou inexistente, troque o tipo de registro (<code>A</code>, <code>AAAA</code>, <code>CNAME</code>, <code>MX</code>, <code>TXT</code>) e simule um IP antigo preso em cache para ver o efeito do <code>ipconfig /flushdns</code>.</p>
+      <div data-sim-dns></div>
+    </div></section>
+
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
       <summary>Por que o ping para 8.8.8.8 funciona, mas nenhum site abre no navegador?</summary>
@@ -375,6 +421,14 @@
   </div>
 
   <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Sempre que um usuário disser "a internet caiu", faça o teste duplo: <code>ping 8.8.8.8</code> e <code>ping google.com</code>. Se o número responde e o nome falha, você economizou metade do diagnóstico: o problema é só DNS.</p>
+      <ul class="ferramentas">
+        <li><b>nslookup</b>: mostra qual servidor DNS respondeu e qual IP foi devolvido para o nome.</li>
+        <li><b>ipconfig /flushdns</b>: limpa o cache local do Windows quando um site mudou de IP recentemente.</li>
+        <li><b>DNS públicos (1.1.1.1 / 8.8.8.8)</b>: úteis para testar se o problema está no DNS da operadora.</li>
+      </ul>
+    </aside>
     <h2>Pratique no Prompt</h2>
     <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
   </div>
@@ -383,6 +437,112 @@
     <div data-quiz="infra-dns"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
+</article>
+
+<article data-rota="infra-nat" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Portas, NAT, redirecionamento e CGNAT</h1>
+    <p class="lead">Todo mundo da empresa navega usando um único endereço IP público, e ainda assim cada página chega no computador certo. Entenda como o NAT faz essa tradução, como abrir portas com segurança e como identificar e contornar o CGNAT da operadora.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Como o NAT funciona"><div class="txt">
+      <h2>Um endereço público para a empresa inteira</h2>
+      <p>A operadora entrega <strong>um</strong> endereço público, como <code>203.0.113.25</code>. Lá dentro, cada aparelho tem um IP privado (<code>192.168.0.x</code>), que não existe na internet. Quando o notebook pede uma página, o roteador troca o endereço de origem pelo público, anota a troca numa tabela e manda o pacote. Quando a resposta volta, ele consulta a tabela e entrega ao notebook. Essa troca é o <strong>NAT</strong> (Network Address Translation).</p>
+      <figure data-il="natTabela"></figure>
+      <h2>Porta de origem e porta de destino</h2>
+      <p>Cada conversa tem duas portas. A de <strong>destino</strong> diz o serviço que você quer: <code>443</code> para sites seguros, <code>53</code> para DNS (veja a tabela na <a href="#infra-tcp-udp">aula de TCP/UDP e portas</a>). A de <strong>origem</strong> é um número alto que o computador sorteia, como <code>51320</code>. É ela que o roteador usa para separar as conversas dos vários aparelhos que saem pelo mesmo IP (técnica chamada <strong>PAT</strong> ou NAT Overload).</p>
+      <h2>Por que de fora ninguém entra</h2>
+      <p>A tabela só tem linhas para conversas que começaram <strong>de dentro</strong>. Se alguém na internet tenta abrir o seu endereço público, o roteador não tem para quem entregar e descarta o pacote. Isso protege a rede de graça, mas também explica o chamado clássico: "instalaram o DVR e as câmeras não abrem no celular fora da empresa".</p>
+    </div></section>
+
+    <section data-aba="Redirecionamento de portas"><div class="txt">
+      <h2>Abrir uma porta de propósito</h2>
+      <p>O <strong>redirecionamento de porta</strong> (no painel aparece como <em>Port Forwarding</em>, <em>Virtual Server</em> ou <em>NAT</em>) é uma regra fixa: "o que chegar na porta 8080 do IP público, mande para <code>192.168.0.50</code>, porta 80". Assim o celular na rua abre <code>203.0.113.25:8080</code> e cai no DVR.</p>
+      <figure data-il="portaRedirecionada"></figure>
+      <h2>O passo a passo no painel</h2>
+      <ol>
+        <li>Descubra o IP do aparelho e faça uma <strong>reserva de DHCP</strong> para ele. Se o IP mudar, a regra passa a apontar para o nada.</li>
+        <li>Descubra a porta que o aparelho atende (no manual, ou na própria tela de rede dele).</li>
+        <li>No roteador, crie a regra: nome, porta externa, IP interno, porta interna e protocolo (TCP para páginas e a maioria dos sistemas).</li>
+        <li>Teste <strong>de fora</strong>, com o celular no 4G e o Wi-Fi desligado. De dentro da rede o teste engana.</li>
+      </ol>
+      <h2>Termos que aparecem no painel</h2>
+      <dl class="variacoes">
+        <dt>DMZ</dt><dd>Manda <strong>todas</strong> as portas para um aparelho só. Resolve na pressa e deixa o aparelho inteiro exposto. Evite.</dd>
+        <dt>UPnP</dt><dd>Deixa programas e aparelhos abrirem portas sozinhos, sem pedir. Prático em casa, perigoso na empresa: desligue.</dd>
+        <dt>DDNS</dt><dd>Um nome fixo (como <code>loja.ddns.net</code>) que acompanha o IP público quando a operadora troca o endereço.</dd>
+      </dl>
+      <div class="destaque"><strong>O que nunca deve ficar aberto</strong><p>Área de Trabalho Remota (<code>3389</code>), compartilhamento de arquivos SMB (<code>445</code>), banco de dados (<code>5432</code>/<code>3306</code>) e o painel do próprio roteador. Robôs varrem a internet inteira o dia todo procurando essas portas. Para trabalhar de fora, use VPN.</p></div>
+    </div></section>
+
+    <section data-aba="Configure você"><div class="txt">
+      <h2>Painel de roteador simulado</h2>
+      <p>Três missões que aparecem de verdade nos chamados: liberar as câmeras, fechar uma porta perigosa que alguém deixou aberta e descobrir por que a filial não abre de fora.</p>
+    </div>
+      <div class="sim-nat" id="sim-nat"></div>
+    </section>
+
+    <section data-aba="CGNAT e duplo NAT"><div class="txt">
+      <h2>O que é CGNAT e por que ele existe</h2>
+      <p>Os cerca de 4,3 bilhões de endereços IPv4 do mundo já se esgotaram. Como as operadoras não têm um IPv4 público exclusivo para entregar a cada assinante, elas colocam dezenas ou centenas de clientes atrás de um grande roteador na central delas fazendo um <strong>segundo NAT</strong>. Isso é o <strong>CGNAT</strong> (Carrier-Grade NAT).</p>
+      <p>Para evitar conflito com redes domésticas (<code>192.168.x.x</code>) e corporativas (<code>10.x.x.x</code>), a norma RFC 6598 reservou uma faixa exclusiva para CGNAT: <strong><code>100.64.0.0/10</code></strong> (todos os IPs de <code>100.64.0.0</code> até <code>100.127.255.255</code>). Quando você cria uma regra de redirecionamento de porta no seu roteador, ela até existe, mas qualquer pacote vindo da internet morre no roteador da operadora antes de chegar até você.</p>
+      <figure data-il="cgnat"></figure>
+
+      <h2>Como descobrir em 30 segundos se você está em CGNAT</h2>
+      <ol>
+        <li><strong>Compare o IP da WAN com o "Meu IP":</strong> entre no painel do roteador (<code>192.168.0.1</code>) e anote o endereço na porta <strong>WAN</strong>. Depois abra um site como <code>meuip.com.br</code> no navegador.</li>
+        <li><strong>Leia o resultado:</strong>
+          <ul>
+            <li><strong>IP WAN igual ao Meu IP:</strong> você tem IP público direto (redirecionamento de porta funciona).</li>
+            <li><strong>IP WAN entre <code>100.64.0.0</code> e <code>100.127.255.255</code>:</strong> você está em <strong>CGNAT</strong> da operadora.</li>
+            <li><strong>IP WAN em <code>192.168.x.x</code>, <code>10.x.x.x</code> ou <code>172.16-31.x.x</code>:</strong> você está em <strong>Duplo NAT</strong> (a ONU da operadora está roteando antes do seu roteador).</li>
+          </ul>
+        </li>
+        <li><strong>Confirmação no prompt:</strong> rode <code>tracert 8.8.8.8</code>. Se o segundo salto logo após o seu roteador for um IP da faixa <code>100.64.x.x</code> a <code>100.127.x.x</code>, o CGNAT está confirmado.</li>
+      </ol>
+
+      <h2>O que o CGNAT quebra e como resolver na prática</h2>
+      <p>Além de impedir redirecionamento de portas (câmeras, DVR, servidor web ou VPN hospedada no seu roteador), o CGNAT costuma causar "NAT Estrito / Tipo 3" em jogos online e bloqueios temporários de CAPTCHA quando outro cliente compartilhando o mesmo IP público faz spam. Veja as quatro saídas reais:</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>Solução</th><th>Como funciona</th><th>Quando escolher</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1. Sair do CGNAT (IP público)</strong></td><td>Ligar para a operadora e pedir a retirada do CGNAT ("rollback") ou contratar IP fixo empresarial.</td><td>Empresas que hospedam VPN própria, sistemas internos ou precisam de acesso direto estável.</td></tr>
+          <tr><td><strong>2. Túnel reverso (Zero Trust / VPN)</strong></td><td>Serviços como <strong>Tailscale</strong>, <strong>Cloudflare Tunnel</strong> ou WireGuard abrem a conexão de dentro para fora, atravessando o CGNAT sem abrir porta.</td><td>Melhor solução moderna para acessar servidores, sistemas web e homelabs sem depender da operadora.</td></tr>
+          <tr><td><strong>3. Usar IPv6</strong></td><td>A maioria das operadoras já entrega um bloco IPv6 público (/56 ou /64) sem NAT para cada cliente.</td><td>Quando cliente e servidor têm IPv6 ativo (basta liberar a porta no firewall IPv6).</td></tr>
+          <tr><td><strong>4. Nuvem do fabricante (P2P)</strong></td><td>O DVR ou câmera (Intelbras Cloud, Hik-Connect) inicia conexão com o servidor do fabricante e o app acessa por lá.</td><td>Lojas e escritórios pequenos que só precisam ver câmeras pelo celular sem custo extra.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Duplo NAT dentro do escritório</h2>
+      <p>Quando a ONU da operadora entrega internet já roteando (ex.: <code>192.168.1.1</code>) e você liga outro roteador atrás dela (<code>192.168.0.1</code>), cria-se um <strong>Duplo NAT</strong> dentro do próprio prédio. A solução limpa é pedir ou configurar a ONU em modo <strong>bridge</strong>, deixando todo o roteamento e NAT apenas no seu roteador ou <a href="#infra-firewall">firewall</a>.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details><summary>De dentro da empresa o endereço público abre, de fora não. Por quê?</summary><p>Muitos roteadores não fazem o "retorno" (NAT loopback) e outros fazem, então o teste de dentro não prova nada. Teste sempre com o celular no 4G.</p></details>
+      <details><summary>Posso usar a mesma porta externa para dois aparelhos?</summary><p>Não. Cada porta de fora aponta para um aparelho só. Para dois DVRs, use 8080 para um e 8081 para o outro, cada um apontando para a porta 80 do seu DVR.</p></details>
+      <details><summary>Abrir porta deixa a rede insegura?</summary><p>Deixa o aparelho daquela regra visível para a internet. Mantenha o firmware dele atualizado, troque a senha padrão e abra só o necessário. Para acesso a computadores e servidores, prefira VPN ou túnel reverso.</p></details>
+      <details><summary>O IP público muda sozinho?</summary><p>Na maioria dos planos residenciais, sim: ele muda quando o roteador reinicia. Use DDNS ou peça IP fixo à operadora.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Já ouviu "a câmera só funciona no Wi-Fi da loja" ou "abri a porta no roteador e mesmo assim não conecta de fora"? Quase sempre é NAT ou CGNAT da operadora.</p>
+      <ul class="ferramentas">
+        <li><b>Painel do roteador</b>: confira o IP da WAN (se for <code>100.64.x.x</code> a <code>100.127.x.x</code>, é CGNAT).</li>
+        <li><b>meuip.com.br</b>: mostra o IP público real com que você sai para a internet.</li>
+        <li><b>Tailscale / Cloudflare Tunnel</b>: atravessam CGNAT com segurança sem abrir porta no roteador.</li>
+      </ul>
+    </aside>
+  </div>
+
+  <div class="txt"><div data-quiz="infra-nat"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
 <article data-rota="infra-3" class="aula" hidden>
@@ -532,6 +692,318 @@
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
+<article data-rota="infra-firewall" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Firewall, Proxy e VPN</h1>
+    <p class="lead">Se o switch organiza os cabos dentro do escritório e o roteador abre a porta para fora, o firewall decide quem passa, o proxy controla e registra a navegação web e a VPN cria túneis criptografados para acessar a empresa de fora com segurança.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Firewall e Zonas"><div class="txt">
+      <figure data-il="firewallZonas"></figure>
+      <h2>O segurança na portaria com uma prancheta de zonas</h2>
+      <p>Pense no firewall como o segurança de um prédio comercial que separa áreas com níveis diferentes de confiança (<strong>zonas</strong>) e carrega uma prancheta de regras numeradas. Toda vez que um pacote tenta atravessar de uma zona para outra, o firewall confere quatro campos:</p>
+      <dl class="variacoes">
+        <dt>Origem (Source)</dt><dd>De onde o pacote vem: um IP específico, uma <a href="#infra-vlan">VLAN</a> inteira ou qualquer endereço da internet (<code>0.0.0.0/0</code>).</dd>
+        <dt>Destino (Destination)</dt><dd>Para onde o pacote quer ir: um servidor interno, a DMZ, uma impressora ou a internet.</dd>
+        <dt>Porta e protocolo</dt><dd>Qual serviço está sendo pedido, como HTTPS (<code>TCP/443</code>), DNS (<code>UDP/53</code>) ou SSH (<code>TCP/22</code>).</dd>
+        <dt>Ação</dt><dd>O que fazer quando combinar: <strong>Allow (liberar)</strong>, <strong>Deny/Reject (bloquear avisando)</strong> ou <strong>Drop (descartar em silêncio)</strong>.</dd>
+      </dl>
+
+      <h2>As 4 zonas clássicas de uma empresa</h2>
+      <ul>
+        <li><strong>WAN (Internet):</strong> zona não confiável. Tudo que tenta iniciar conexão de fora para dentro é bloqueado por padrão.</li>
+        <li><strong>LAN (Rede interna):</strong> estações de trabalho, servidores AD, banco de dados e pastas compartilhadas. Confiança alta, mas segmentada em <a href="#infra-vlan">VLANs</a>.</li>
+        <li><strong>DMZ (Zona Desmilitarizada):</strong> onde ficam servidores que precisam responder para a internet (site próprio, portal do cliente). Se um invasor comprometer um servidor na DMZ, o firewall impede que ele salte para a LAN.</li>
+        <li><strong>Guest / Visitantes:</strong> Wi-Fi de clientes e fornecedores. Sai apenas para a internet (portas <code>80</code>, <code>443</code>, <code>53</code>) e tem bloqueio total contra qualquer IP privado interno (<code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>).</li>
+      </ul>
+
+      <h2>A ordem das regras, Stateful Inspection e NGFW</h2>
+      <figure data-il="firewallStateful"></figure>
+      <p>O firewall sempre lê as regras <strong>de cima para baixo, linha por linha</strong>, e para na primeira que combinar. Essa é a regra de ouro: <strong>a primeira regra que bater ganha</strong>. No final invisível da lista sempre existe o <strong>Default Deny (bloquear todo o resto)</strong>.</p>
+      <ul>
+        <li><strong>Regra 1:</strong> Origem Visitantes, Destino DNS (<code>UDP/53</code>), Ação <strong>Liberar</strong>.</li>
+        <li><strong>Regra 2:</strong> Origem Visitantes, Destino Redes Internas (RFC 1918), Ação <strong>Bloquear</strong>.</li>
+        <li><strong>Regra 3:</strong> Origem Visitantes, Destino Qualquer (WAN), Ação <strong>Liberar</strong>.</li>
+      </ul>
+      <p>Se você inverter a Regra 1 com a Regra 2, o DNS bate primeiro no bloqueio e nenhum visitante abre sites.</p>
+      <p>Além da lista de regras, firewalls modernos operam com <strong>Stateful Inspection</strong>: quando seu PC inicia um acesso HTTPS para fora, o firewall grava a sessão na <em>tabela de estados</em> e deixa a resposta voltar automaticamente, sem abrir brecha para conexões iniciadas de fora. Já os <strong>NGFW (Next-Generation Firewall)</strong> vão além de IP e porta: inspecionam a Camada 7 (aplicação), identificam se um tráfego na porta 443 é realmente web ou um túnel de jogo/malware, e rodam <strong>IPS/IDS</strong> para barrar ataques conhecidos em tempo real.</p>
+    </div></section>
+
+    <section data-aba="Do PC à empresa"><div class="txt">
+      <h2>Firewall do Windows vs firewall dedicado no rack</h2>
+      <p>Muita gente se confunde porque o Windows já vem com firewall, e a empresa também compra um firewall para o rack. Na verdade, eles trabalham em camadas diferentes e um complementa o outro:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th>Firewall do Windows Defender</th>
+            <th>Firewall dedicado (no rack)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>O que protege</td><td>Apenas aquele computador ou servidor individual</td><td>A rede inteira da empresa, de ponta a ponta</td></tr>
+          <tr><td>Onde fica</td><td>Instalado dentro do sistema operacional</td><td>Na entrada da rede, ligado entre os links de internet e o switch principal</td></tr>
+          <tr><td>Exemplos comuns</td><td>Windows Defender Firewall, UFW / nftables no Linux</td><td>pfSense, OPNsense, Fortigate, Sophos, Mikrotik</td></tr>
+          <tr><td>Quando salva o dia</td><td>Quando o notebook sai do escritório e entra no Wi-Fi de um café ou hotel, ou quando um PC vizinho pega vírus</td><td>Para separar VLANs, gerenciar dois links de internet, fechar VPN e barrar ataques antes de chegarem nos PCs</td></tr>
+        </tbody>
+      </table>
+      <p>Em empresas, o firewall dedicado assume o papel de <strong>roteador principal</strong> e gateway da rede. O modem da operadora fica apenas convertendo a fibra (em modo bridge, quando possível) e entrega o link direto na porta WAN do firewall, que passa a controlar todo o tráfego.</p>
+    </div></section>
+
+    <section data-aba="O que ele faz no dia a dia"><div class="txt">
+      <h2>Cinco funções que você encontra em quase toda empresa</h2>
+      <p>No dia a dia de TI, o firewall do rack faz muito mais do que só "bloquear hackers". Ele é o cérebro da entrada da rede:</p>
+      <ul>
+        <li><strong>Controlar o tráfego entre <a href="#infra-vlan">VLANs</a>:</strong> o switch separa os setores em redes diferentes, e o firewall decide o que pode cruzar de um lado para o outro. Por exemplo, o Financeiro (VLAN 10) acessa o servidor e a impressora, enquanto os Visitantes (VLAN 30) só conseguem sair para a internet e não enxergam nenhum computador interno.</li>
+        <li><strong>Dois links de internet com failover:</strong> empresas não podem parar quando uma operadora rompe fibra na rua. Você liga duas operadoras diferentes no firewall; se o link principal cair, o firewall percebe a falha em segundos e joga todo o escritório para o link reserva automaticamente. Em vários casos, ele também divide o tráfego entre os dois links (load balance).</li>
+        <li><strong>VPN para trabalho remoto seguro:</strong> em vez de abrir servidores internos para a internet inteira, o funcionário em casa liga uma VPN (como WireGuard, OpenVPN ou IPsec). A VPN cria um túnel criptografado até o firewall da empresa, e só quem tem credencial e chave válida consegue acessar os sistemas internos.</li>
+        <li><strong>Filtro de conteúdo e bloqueio de portas perigosas:</strong> bloqueia categorias de sites maliciosos, páginas de golpe, downloads suspeitos e impede que portas perigosas saiam ou entrem sem necessidade.</li>
+        <li><strong>NAT e redirecionamento de portas (port forwarding):</strong> traduz os IPs privados internos para o IP público da operadora para todo mundo navegar. Quando a empresa precisa publicar um serviço interno para fora (como um site próprio ou um servidor de VPN), o redirecionamento encaminha apenas aquela porta específica até o IP interno certo.</li>
+      </ul>
+
+      <div class="seguranca"><strong>Nunca abra a porta RDP (3389) direto para a internet</strong>É muito tentador fazer um redirecionamento da porta <code>3389</code> (Área de Trabalho Remota do Windows) direto para o servidor da empresa para facilitar o acesso de casa. Não faça isso. Existem robôs varrendo a internet 24 horas por dia procurando portas 3389 abertas para testar milhares de senhas e explorar falhas. Grande parte dos ataques de ransomware em empresas brasileiras entra exatamente por RDP exposto. O jeito certo é manter a 3389 fechada para fora, conectar primeiro na <strong>VPN</strong> e só então abrir a Área de Trabalho Remota por dentro do túnel.</div>
+    </div></section>
+
+    <section data-aba="Portas que você vê todo dia"><div class="txt">
+      <h2>Se o IP é o prédio, a porta é o apartamento</h2>
+      <p>Um único servidor pode rodar site, banco de dados, compartilhamento de arquivos e acesso remoto ao mesmo tempo. Como o firewall e o sistema sabem para qual programa entregar cada pacote? Pelo número da <strong>porta</strong>. Memorizar essas sete portas resolve a maior parte das regras e diagnósticos do dia a dia:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Porta</th>
+            <th>Serviço</th>
+            <th>Para que serve no dia a dia</th>
+            <th>Cuidado comum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>80</code></td><td>HTTP</td><td>Páginas web sem criptografia (hoje quase sempre redireciona para HTTPS)</td><td>Evite enviar senhas por HTTP puro, pois o texto viaja aberto</td></tr>
+          <tr><td><code>443</code></td><td>HTTPS</td><td>Navegação web segura e criptografada (o cadeado do navegador)</td><td>É a porta principal de saída para a internet em quase toda rede</td></tr>
+          <tr><td><code>53</code></td><td>DNS</td><td>Traduz nomes de sites em endereços IP (usa UDP na maior parte das consultas)</td><td>Se bloquear a 53 sem querer, o <code>ping 8.8.8.8</code> funciona mas nenhum site abre</td></tr>
+          <tr><td><code>22</code></td><td>SSH</td><td>Terminal remoto criptografado para administrar servidores Linux, switches e firewalls</td><td>Restrinja a IPs confiáveis ou VPN e prefira login com chave em vez de senha fraca</td></tr>
+          <tr><td><code>3389</code></td><td>RDP</td><td>Área de Trabalho Remota do Windows (tela gráfica remota)</td><td>Nunca exponha direto para a internet; use sempre por dentro de VPN</td></tr>
+          <tr><td><code>445</code></td><td>SMB</td><td>Compartilhamento de pastas e impressoras na rede Windows</td><td>Deve ficar apenas na rede interna; bloquear na borda evita propagação de malware</td></tr>
+          <tr><td><code>161</code></td><td>SNMP</td><td>Monitoramento de switches, roteadores, nobreaks e servidores (ex.: Zabbix)</td><td>Libere apenas entre o servidor de monitoramento e a rede de gerência</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Proxy"><div class="txt">
+      <figure data-il="fluxoProxyFirewall"></figure>
+      <h2>O despachante na portaria da empresa</h2>
+      <p>Em casa, quando você abre um site, seu computador vai direto até o servidor do site pela internet. Em muitas empresas, escolas e órgãos públicos, existe um intermediário no meio do caminho chamado <strong>Proxy</strong>.</p>
+      <p>Imagine um despachante sentado na portaria da empresa. Em vez de cada funcionário sair na rua para buscar um documento, todo mundo entrega o pedido para o despachante. Ele vai lá fora, busca o que foi pedido e devolve na mesa de quem solicitou. Na rede, colocar um servidor proxy no meio traz quatro vantagens práticas:</p>
+      <ul>
+      <li><strong>Controle de acesso:</strong> o despachante confere a lista antes de buscar o site. Se for um site bloqueado pela política da empresa, ele barra na hora e exibe uma página de aviso.</li>
+      <li><strong>Registro (log):</strong> fica anotado quem pediu qual site e em qual horário, o que ajuda em auditorias e investigações de segurança.</li>
+      <li><strong>Cache de conteúdo:</strong> se trinta pessoas baixarem o mesmo arquivo ou acessarem a mesma página, o proxy pode guardar uma cópia local e entregar muito mais rápido sem gastar o link de internet trinta vezes.</li>
+      <li><strong>Proteção e privacidade interna:</strong> os sites externos veem o pedido vindo do proxy, e não direto de cada máquina interna.</li>
+      </ul>
+
+      <h2>Proxy transparente vs proxy configurado</h2>
+      <p>Na prática, o proxy costuma aparecer de dois jeitos diferentes, e saber qual deles a empresa usa poupa muito tempo de investigação:</p>
+      <table class="tabela">
+      <thead>
+      <tr>
+      <th>Característica</th>
+      <th>Proxy transparente</th>
+      <th>Proxy configurado (explícito)</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr><td>Configuração no PC</td><td>Nenhuma: o firewall desvia o tráfego web para o proxy sozinho</td><td>Precisa informar IP e porta (ex.: <code>192.168.0.5:3128</code>) no Windows, navegador ou via GPO/WPAD</td></tr>
+      <tr><td>Praticidade para usuários</td><td>Alta: basta conectar o cabo ou Wi-Fi e navegar</td><td>Exige configurar o aparelho ou autenticar com usuário e senha</td></tr>
+      <tr><td>Ponto de atenção no dia a dia</td><td>Mais chato de inspecionar tráfego HTTPS sem instalar certificado nas máquinas</td><td>Programas de terminal, atualizadores e instaladores às vezes falham até você configurar o proxy neles</td></tr>
+      </tbody>
+      </table>
+      <p>Uma pegadinha clássica: o navegador abre sites normalmente, mas um programa recém-instalado (ou o <code>apt</code> no Linux, ou um atualizador) diz que está sem conexão. Em empresas com proxy configurado, quase sempre basta informar o endereço e a porta do proxy nas configurações daquele programa.</p>
+    </div></section>
+
+    <section data-aba="VPN na prática"><div class="txt">
+      <figure data-il="vpnTunel"></figure>
+      <h2>Como o túnel criptografado funciona por baixo dos panos</h2>
+      <p>A internet pública é uma estrada aberta: operadoras, roteadores intermediários e redes Wi-Fi de hotéis ou cafés conseguem enxergar por onde os pacotes passam. A <strong>VPN (Virtual Private Network)</strong> resolve isso com duas peças juntas: <strong>encapsulamento</strong> (coloca seu pacote interno inteiro dentro de outro pacote externo) e <strong>criptografia forte</strong> (como <code>AES-256</code> ou <code>ChaCha20</code>).</p>
+      <p>Na prática, o seu notebook cria uma <strong>placa de rede virtual</strong> (ex.: <code>10.8.0.12</code>) e fecha um túnel cifrado até o firewall da empresa. Quem interceptar o tráfego na internet vê apenas dados embaralhados indo para o IP do firewall; já dentro do túnel, você acessa servidores, pastas SMB e o ERP como se estivesse plugado no switch do escritório, sem nunca expor portas críticas como RDP (<code>3389</code>) ou SMB (<code>445</code>) para a internet.</p>
+
+      <h2>Os dois modelos de VPN no mundo corporativo</h2>
+      <dl class="variacoes">
+        <dt>Client-to-Site (Acesso Remoto)</dt><dd>Conecta um notebook ou celular de quem está em home office ou viajando até o firewall da empresa. Exige credencial pessoal, chave/certificado e, como boa prática obrigatória, <strong>MFA (autenticação em dois fatores)</strong>.</dd>
+        <dt>Site-to-Site (Matriz ↔ Filial ou Nuvem)</dt><dd>Conecta o firewall da matriz diretamente ao firewall da filial (ou a uma VPC na nuvem) 24 horas por dia. O túnel fica sempre de pé entre os dois racks; os funcionários dos dois escritórios acessam os sistemas sem abrir nenhum aplicativo de VPN.</dd>
+      </dl>
+
+      <h2>Protocolos de VPN que você encontra na prática</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>Protocolo</th><th>Porta típica</th><th>Onde aparece</th><th>Pontos fortes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>WireGuard</strong></td><td><code>UDP/51820</code></td><td>Linux, MikroTik, OPNsense, Tailscale, homelabs</td><td>Ultra rápido, configuração enxuta com chaves pública/privada e reconexão instantânea ao trocar de Wi-Fi para 4G.</td></tr>
+          <tr><td><strong>IPsec (IKEv2)</strong></td><td><code>UDP/500</code> e <code>4500</code></td><td>Site-to-Site entre matriz e filial (FortiGate, pfSense, Cisco)</td><td>Padrão universal entre fabricantes diferentes; suportado nativamente por quase todo firewall corporativo.</td></tr>
+          <tr><td><strong>OpenVPN</strong></td><td><code>UDP/1194</code> ou <code>TCP/443</code></td><td>pfSense, OPNsense, servidores Linux</td><td>Muito maduro e flexível; pode rodar na porta <code>443</code> para atravessar redes restritas de hotéis.</td></tr>
+          <tr><td><strong>SSL-VPN</strong></td><td><code>TCP/443</code> (ou alta)</td><td>FortiClient, Sophos Connect, Palo Alto GlobalProtect</td><td>Fácil de integrar com Active Directory + MFA para equipes corporativas; exige manter o firmware sempre atualizado.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Split Tunnel vs Full Tunnel</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>Modo</th><th>Por onde sai o tráfego</th><th>Quando usar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Split Tunnel (Túnel dividido)</strong></td><td>Só o tráfego para IPs internos da empresa vai pela VPN; YouTube, Meet e navegação comum saem direto pela internet da casa do funcionário.</td><td>Home office do dia a dia: evita entupir o link de internet do escritório com vídeo-chamadas.</td></tr>
+          <tr><td><strong>Full Tunnel (Túnel completo)</strong></td><td>100% do tráfego do notebook passa pelo firewall da empresa antes de sair para a internet.</td><td>Wi-Fi público (aeroporto, hotel) ou empresas que exigem filtro de conteúdo e log em toda navegação.</td></tr>
+        </tbody>
+      </table>
+      <div class="destaque"><strong>VPN também resolve CGNAT</strong>Como vimos na aula de <a href="#infra-nat">NAT e CGNAT</a>, soluções modernas de VPN mesh/reversa (como <strong>Tailscale</strong> ou um servidor WireGuard na nuvem) iniciam a conexão de dentro da empresa para fora, atravessando CGNAT sem precisar abrir nenhuma porta no roteador.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Se a empresa já tem um firewall no rack, posso desligar o Firewall do Windows nos computadores?</summary>
+        <p>Não é recomendado. O firewall do rack protege principalmente a entrada da internet e o cruzamento entre VLANs. Se um computador infectado entrar na mesma rede local, o Firewall do Windows nos outros PCs ajuda a frear o avanço lateral do ataque. Além disso, notebooks saem da empresa e se conectam em redes públicas onde o firewall do rack não está lá para proteger.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre firewall e antivírus?</summary>
+        <p>O firewall controla o tráfego de rede: quem pode falar com quem e por qual porta, como o segurança da portaria. O antivírus (ou EDR) examina arquivos e programas rodando dentro do computador para detectar comportamentos maliciosos. Se alguém abrir um anexo infectado baixado por um site HTTPS normal na porta 443, quem barra a execução dentro do PC é o antivírus.</p>
+      </details>
+      <details>
+        <summary>O roteador Wi-Fi doméstico tem firewall de verdade?</summary>
+        <p>Ele traz uma proteção básica (principalmente bloqueando conexões iniciadas de fora para dentro graças ao NAT), o que já basta para uma casa. Porém, ele não oferece controle fino entre VLANs, logs detalhados, múltiplos links com failover, VPN corporativa robusta ou filtro de conteúdo avançado como um firewall dedicado.</p>
+      </details>
+      <details>
+        <summary>Criei uma regra liberando uma porta no firewall, mas o acesso continua bloqueado. O que conferir primeiro?</summary>
+        <p>Confira a <strong>ordem das regras</strong>: pode existir uma regra de bloqueio mais acima pegando aquele tráfego antes. Depois, confira se a interface (WAN ou LAN/VLAN), o protocolo (TCP ou UDP) e o IP de origem/destino estão corretos, e olhe os logs do firewall em tempo real para ver qual regra exatamente bloqueou o pacote.</p>
+      </details>
+      <details>
+        <summary>Por que não posso simplesmente abrir a porta 3389 para o pessoal trabalhar de casa?</summary>
+        <p>Porque qualquer porta 3389 aberta na internet vira alvo imediato de ataques automatizados de força bruta e exploração de falhas, sendo uma das portas de entrada mais comuns para sequestro de dados (ransomware). O caminho seguro é fechar a 3389 para a internet e exigir que o usuário conecte na VPN antes de abrir o acesso remoto.</p>
+      </details>
+      <details>
+        <summary>Todo computador em empresa precisa de proxy?</summary>
+        <p>Não. Empresas menores costumam fazer o bloqueio de sites e o controle de acesso direto no <a href="#infra-firewall">firewall</a>, sem precisar configurar proxy manual nas máquinas. O proxy aparece mais em ambientes médios e grandes que exigem controle fino por usuário, logs detalhados de navegação ou cache local.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Por que o YouTube ou um site não abre no computador do escritório, mas abre no celular? Quase sempre é uma regra no firewall da empresa.</p>
+      <ul class="ferramentas">
+        <li><b>Segurança do Windows</b>: a tela de "Firewall e proteção de rede" de todo computador.</li>
+        <li><b>FortiGate</b>: um dos firewalls mais comuns em empresas no Brasil.</li>
+        <li><b>Antivírus da empresa</b>: muitos também bloqueiam sites e programas.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="infra-firewall"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-vlan" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>VLANs: segmentação, 802.1Q e roteamento</h1>
+    <p class="lead">Numa empresa, o financeiro, a operação, as câmeras, os telefones IP e os visitantes do Wi-Fi não podem dividir o mesmo curral de rede. A VLAN divide um único switch físico em várias redes lógicas isoladas, reduzindo ruído e contendo ataques.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="802.1Q: Access, Trunk e PVID"><div class="txt">
+      <h2>Por que segmentar em VLANs (domínio de broadcast)</h2>
+      <figure data-il="vlanSwitch"></figure>
+      <p>Sem VLAN, todas as portas do switch pertencem ao mesmo <strong>domínio de broadcast</strong>: toda vez que um aparelho grita na rede procurando um IP (ARP) ou um servidor DHCP, o pacote vai para todas as portas. Além de gerar ruído desnecessário, se um notebook de visitante ou uma câmera antiga for comprometido, ele enxerga diretamente o servidor do financeiro.</p>
+      <p>Com <strong>VLAN (Virtual LAN)</strong>, você divide um <a href="#infra-3">switch gerenciável</a> em várias redes independentes identificadas por um número de <strong>1 a 4094</strong> (padrão <strong>IEEE 802.1Q</strong>). Aparelhos na mesma VLAN conversam direto em Camada 2; aparelhos em VLANs diferentes ficam completamente isolados até que um roteador ou <a href="#infra-firewall">firewall</a> autorize o tráfego.</p>
+
+      <h2>Porta Access vs Porta Trunk (e a etiqueta 802.1Q)</h2>
+      <figure data-il="trunk"></figure>
+      <p>Para transportar várias VLANs num único cabo sem misturar os pacotes, o padrão <strong>802.1Q</strong> insere uma etiqueta (<em>tag</em>) de <strong>4 bytes</strong> dentro do cabeçalho do quadro Ethernet contendo o número da VLAN. É daí que nascem os dois tipos de porta:</p>
+      <dl class="variacoes">
+        <dt>Porta Access (Untagged)</dt><dd>Pertence a <strong>uma única VLAN</strong>. Usada para computadores, impressoras, câmeras e NVR. O switch remove a etiqueta 802.1Q antes de entregar o quadro ao PC (<em>Untagged</em>) e coloca a etiqueta quando o quadro entra no switch. O computador nem sabe que está numa VLAN.</dd>
+        <dt>Porta Trunk (Tagged)</dt><dd>Transporta <strong>várias VLANs no mesmo cabo</strong>, mantendo a etiqueta 802.1Q em cada pacote (<em>Tagged</em>). Usada para ligar <strong>switch ↔ switch</strong>, <strong>switch ↔ firewall/roteador</strong> e <strong>switch ↔ access point</strong> (que transmite vários SSIDs).</dd>
+      </dl>
+
+      <h2>Tagged, Untagged, PVID e Native VLAN (sem confusão)</h2>
+      <p>Quando você abre a tela de um switch TP-Link, Intelbras, MikroTik ou Cisco, aparecem três siglas que derrubam muita gente:</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>Termo</th><th>O que faz na prática</th><th>Onde configurar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Untagged (U)</strong></td><td>Envia os pacotes dessa VLAN <strong>sem etiqueta</strong> 802.1Q naquela porta.</td><td>Portas Access (PCs, impressoras, câmeras) e na VLAN nativa de um Trunk.</td></tr>
+          <tr><td><strong>Tagged (T)</strong></td><td>Envia os pacotes dessa VLAN <strong>com etiqueta</strong> 802.1Q.</td><td>Portas Trunk (entre switches, firewall e Access Points com múltiplos SSIDs).</td></tr>
+          <tr><td><strong>PVID (Port VLAN ID)</strong></td><td>Diz ao switch: "se chegar um pacote <em>sem etiqueta</em> nesta porta, jogue ele na VLAN X".</td><td>Em toda porta Access, o PVID <strong>precisa ser igual</strong> à VLAN Untagged da porta. Esquecer o PVID em VLAN 1 é o erro nº 1 em switches web!</td></tr>
+          <tr><td><strong>Native VLAN</strong></td><td>A única VLAN que trafega sem etiqueta dentro de um cabo Trunk (usada para gerência de APs ou compatibilidade).</td><td>Os dois lados do Trunk precisam concordar na mesma Native VLAN. Boa prática: tirar da VLAN 1 padrão.</td></tr>
+        </tbody>
+      </table>
+      <div class="seguranca"><strong>Nunca use a VLAN 1 em produção</strong>Todo switch sai de fábrica com todas as portas na VLAN 1. Migre usuários, gerência e servidores para VLANs próprias (ex.: 10, 20, 99) e deixe portas livres desligadas ou numa VLAN "estacionamento" sem saída, evitando acesso físico indevido e ataques de <em>VLAN Hopping</em>.</div>
+    </div></section>
+
+    <section data-aba="Roteamento Inter-VLAN e Arquitetura"><div class="txt">
+      <h2>Como duas VLANs conversam: Inter-VLAN Routing</h2>
+      <figure data-il="vlanInterVlan"></figure>
+      <p>Como cada VLAN é uma sub-rede IP separada (Camada 3), o switch de Camada 2 sozinho não consegue levar pacotes de uma VLAN para outra. Existem duas arquiteturas clássicas para fazer o <strong>roteamento entre VLANs</strong>:</p>
+      <dl class="variacoes">
+        <dt>Router-on-a-Stick (via Firewall / Roteador)</dt><dd>Um único cabo <strong>Trunk</strong> liga o switch ao firewall. Dentro do firewall, você cria <strong>subinterfaces virtuais</strong>: uma para cada VLAN (ex.: <code>eth1.10</code> com gateway <code>10.10.10.1</code>, <code>eth1.20</code> com <code>10.10.20.1</code>). É a opção ideal para pequenas e médias empresas, pois todo tráfego entre setores passa direto pelas regras de segurança do firewall.</dd>
+        <dt>Switch Layer 3 (SVI: Switched Virtual Interface)</dt><dd>Em empresas grandes com muito tráfego interno (ex.: backups ou servidores de vídeo entre setores), um switch L3 cria gateways virtuais internos (SVIs) e roteia pacotes entre VLANs na velocidade do cabo (<em>wire-speed</em>), sem sobrecarregar o link do firewall, que fica dedicado à internet e às regras mais críticas.</dd>
+      </dl>
+
+      <h2>Modelo real de plano de VLANs para uma empresa</h2>
+      <p>Ao documentar ou montar uma rede do zero, padronize o número da VLAN com o terceiro octeto do IP: isso torna o diagnóstico instantâneo só de olhar um endereço:</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>VLAN</th><th>Setor / Uso</th><th>Sub-rede e Gateway</th><th>Regra típica no Firewall</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>10</code></td><td>ADM / Escritório</td><td><code>10.10.10.0/24</code> (GW <code>.1</code>)</td><td>Acessa servidores, impressoras e internet</td></tr>
+          <tr><td><code>20</code></td><td>Financeiro</td><td><code>10.10.20.0/24</code> (GW <code>.1</code>)</td><td>Acessa sistema financeiro e servidor; isolado de Visitantes e IoT</td></tr>
+          <tr><td><code>30</code></td><td>Wi-Fi Visitantes</td><td><code>10.10.30.0/24</code> (GW <code>.1</code>)</td><td><strong>Só internet</strong>; bloqueada de todas as redes internas (RFC 1918)</td></tr>
+          <tr><td><code>40</code></td><td>Câmeras / CFTV / IoT</td><td><code>10.10.40.0/24</code> (GW <code>.1</code>)</td><td>Fala só com o NVR; <strong>sem saída livre para a internet</strong></td></tr>
+          <tr><td><code>50</code></td><td>Voz / Telefones IP</td><td><code>10.10.50.0/24</code> (GW <code>.1</code>)</td><td>Fala com o PABX IP com prioridade de banda (QoS)</td></tr>
+          <tr><td><code>99</code></td><td>Gerência (TI)</td><td><code>10.10.99.0/24</code> (GW <code>.1</code>)</td><td>IPs dos switches, APs e nobreaks; acessível apenas pela máquina da TI</td></tr>
+        </tbody>
+      </table>
+      <div class="destaque"><strong>Quer configurar um switch real no terminal?</strong>Na trilha de Infraestrutura Corporativa você coloca a mão na massa no <a href="#infra-vlan-lab">laboratório prático de VLAN no terminal CLI</a> configurando uma empresa pequena do zero.</div>
+    </div></section>
+
+    <section data-aba="Voz, Gerência e Troubleshooting"><div class="txt">
+      <h2>VLAN de Voz (Telefone IP + PC no mesmo cabo)</h2>
+      <p>Na mesa do funcionário quase sempre existe apenas uma tomada de rede, mas ele precisa ligar o <strong>Telefone IP</strong> e o <strong>computador</strong>. O telefone IP tem um mini-switch interno com duas portas (rede e PC). No switch do rack, configuramos a porta com a <strong>VLAN de Dados (10) como Untagged</strong> (para o PC) e a <strong>VLAN de Voz (50) como Tagged</strong> (para o telefone, anunciada automaticamente via LLDP-MED). Assim, voz e dados ficam isolados no mesmo cabo físico.</p>
+
+      <h2>Os 4 erros de VLAN que mais derrubam empresas</h2>
+      <ol>
+        <li><strong>Esquecer a VLAN nova no Trunk:</strong> você criou a VLAN 40 e colocou a porta da câmera nela, mas esqueceu de marcar a VLAN 40 como <em>Tagged</em> no cabo Trunk que vai até o firewall ou até o switch do outro andar. Resultado: a câmera não pega IP (<code>169.254.x.x</code>).</li>
+        <li><strong>Mudar a VLAN da porta sem atualizar o PVID:</strong> em switches web (como TP-Link/Intelbras), trocar o Untagged sem alterar o PVID faz o tráfego de ida sair numa VLAN e o de volta cair na VLAN 1.</li>
+        <li><strong>Colocar um PC ou impressora em porta Trunk:</strong> placas comuns não leem etiqueta 802.1Q e descartam os pacotes. Aparelho final comum é sempre <strong>Access</strong>.</li>
+        <li><strong>Deixar o Access Point em porta Access:</strong> se o AP transmite "Empresa" (VLAN 10) e "Visitantes" (VLAN 30), uma porta Access na VLAN 10 faz o Wi-Fi de visitantes ficar sem internet. A porta do AP precisa ser <strong>Trunk</strong>.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details><summary>A VLAN 1 serve para quê?</summary><p>É a VLAN padrão que vem configurada de fábrica em todas as portas. Boa prática: não usar a VLAN 1 para produção nem gerência; crie VLANs próprias documentadas.</p></details>
+      <details><summary>Preciso configurar VLAN no Windows do computador?</summary><p>Não. Em porta Access, quem coloca o computador na VLAN é o switch (via Untagged + PVID). O computador só recebe o IP da faixa daquela VLAN pelo DHCP.</p></details>
+      <details><summary>Mudei a porta de VLAN e o computador ficou sem rede.</summary><p>Ele ainda está segurando o IP da sub-rede antiga. Desconecte e reconecte o cabo, ou rode <code>ipconfig /release</code> seguido de <code>ipconfig /renew</code> para pegar um IP da nova VLAN.</p></details>
+      <details><summary>VLAN deixa a rede mais rápida?</summary><p>Indiretamente, sim. Ela organiza e protege a rede, e ao reduzir o tamanho do domínio de broadcast evita que centenas de aparelhos inundem todas as portas com tráfego de descoberta.</p></details>
+      <details><summary>Qual a diferença entre Access/Trunk (Cisco) e Untagged/Tagged (TP-Link/HP)?</summary><p>É o mesmo padrão 802.1Q com nomes diferentes. Uma porta <strong>Access</strong> equivale a uma porta com 1 VLAN <strong>Untagged</strong> + PVID igual a ela. Uma porta <strong>Trunk</strong> equivale a várias VLANs marcadas como <strong>Tagged</strong> (e opcionalmente 1 Untagged como VLAN nativa).</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Por que o Wi-Fi de visitantes não enxerga a impressora nem o servidor do escritório? Porque está em outra VLAN e o firewall bloqueia a passagem entre elas. Na próxima trilha, você vai configurar essas VLANs direto no <a href="#infra-vlan-lab">terminal do switch de uma empresa pequena</a>.</p>
+      <ul class="ferramentas">
+        <li><b>CLI / Painel do switch gerenciável</b>: onde você cria VLANs e define Access/Trunk, Tagged/Untagged e PVID.</li>
+        <li><b>Omada e UniFi</b>: ligam cada rede Wi-Fi (SSID) à sua VLAN correspondente.</li>
+        <li><b>Firewall (FortiGate, pfSense, MikroTik)</b>: cria o gateway (subinterface) de cada VLAN e controla quem fala com quem.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-vlan"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
 <article data-rota="infra-patch" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -556,6 +1028,28 @@
         <dt>Blindado</dt><dd>Para cabo blindado (FTP ou STP), com aterramento no rack. Em escritório comum, o não blindado (UTP) é o normal.</dd>
       </dl>
     </div></section>
+    <section data-aba="Localizador de cabos (na prática)"><div class="txt">
+      <h2>Como achar um cabo sem etiqueta: Localizador de Cabos (Gerador de Tom)</h2>
+      <p>Na vida real, você vai encontrar dezenas de tomadas na parede sem número nenhum ou um maço de 40 cabos soltos no rack. Em vez de sair desconectando tudo até alguém gritar que perdeu a internet, o técnico usa um <strong>localizador de cabos</strong> (também chamado de <em>gerador de tom</em>, <em>zumbidor</em> ou <em>toner &amp; probe</em>).</p>
+      <dl class="variacoes">
+        <dt>Transmissor (Gerador de Tom)</dt><dd>Você pluga na tomada RJ45 da sala (ou prende nas pontas do fio com as garras jacaré) e liga no modo <em>SCAN / TONE</em>. Ele injeta um sinal elétrico alternado (um apito) ao longo dos pares do cabo.</dd>
+        <dt>Receptor (Ponteira indutiva)</dt><dd>Você vai até o rack e aproxima a ponta plástica do receptor das portas do patch panel ou do maço de cabos. Ele capta o sinal <strong>por indução, sem precisar descascar nenhum fio</strong>, e emite o apito no alto-falante.</dd>
+      </dl>
+
+      <h2>Passo a passo seguro no escritório</h2>
+      <ol>
+        <li><strong>Desconecte o cabo de equipamentos ativos:</strong> nunca ligue um gerador de tom comum numa porta de switch ligada (especialmente <strong>PoE</strong>): o switch "mata" o sinal de tom e a tensão PoE pode queimar localizadores mais simples.</li>
+        <li><strong>Pluge o transmissor na tomada sem etiqueta</strong> da sala e selecione o modo de rastreamento (<em>SCAN</em>).</li>
+        <li><strong>Varra o patch panel com a ponteira:</strong> passe a ponta devagar porta por porta. Como os cabos correm juntos na eletrocalha, as portas vizinhas podem dar um <em>chiado fraco</em> (indução / crosstalk). Compare sempre as vizinhas: a porta certa tem o <strong>apito mais alto e limpo</strong>.</li>
+        <li><strong>Confirme com o testador de 8 LEDs e etiquete na hora:</strong> achou a porta? Passe o aparelho para o modo <em>TEST</em> (ou use o testador RJ45) para confirmar os 8 pinos e já cole a etiqueta nas duas pontas.</li>
+      </ol>
+      <div class="seguranca"><strong>Cuidado obrigatório</strong>Nunca conecte o localizador de cabos em tomadas de energia elétrica (110/220 V) nem em portas PoE ativas sem um modelo certificado com proteção contra sobrecarga.</div>
+
+      <h2>Pratique no rack: encontre a porta certa</h2>
+      <p>Escolha uma tomada sem etiqueta abaixo e clique nas portas do patch panel para passar a ponteira indutiva. Repare no sinal fraco das portas vizinhas (indução) e no aviso da porta PoE ativa.</p>
+      <div data-sim-toner></div>
+    </div></section>
+
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details><summary>Precisa mesmo de patch panel? Não dá para ligar o cabo da parede direto no switch?</summary><p>Dá, crimpando um conector no cabo fixo, mas o fio sólido da parede não aguenta ficar sendo dobrado e trocado de porta. Com o tempo um fio parte lá dentro. O patch panel protege o cabo fixo e deixa o rack organizado.</p></details>
       <details><summary>Posso crimpar conector comum em cabo sólido?</summary><p>Existe conector próprio para fio sólido. O comum, feito para fio flexível, costuma dar mau contato no sólido.</p></details>
@@ -591,29 +1085,46 @@
     <p class="lead">Fazer um patch cord leva dois minutos com o alicate certo. O que separa um cabo que funciona a 1 Gb/s de um que fica preso em 100 Mb/s é a ordem das cores e o capricho na hora de cortar. Na bancada abaixo você faz uma ponta inteira, do corte ao teste, e pode simular os erros mais comuns.</p>
   </div>
   <div data-animada="crimpar"></div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Materiais e ordem das cores"><div class="txt">
+      <h2>O que você precisa</h2>
+      <p>Cabo de rede de fio flexível para patch cord, conectores RJ45 da categoria do cabo, um alicate de crimpar RJ45 e um testador de cabo. Capas de borracha (boots) protegem a trava do conector.</p>
+      <figure data-il="caboCorte"></figure>
+      <h2>A ordem das cores (T568A e T568B)</h2>
+      <figure data-il="cabo"></figure>
+      <p>Existem dois padrões oficiais, <strong>T568A</strong> e <strong>T568B</strong>. Na prática, os dois entregam a mesma velocidade (1 Gb/s ou mais); o que importa é usar o <strong>mesmo padrão nas duas pontas</strong>:</p>
+      <dl class="variacoes">
+        <dt>T568A</dt><dd>Branco-verde, verde, branco-laranja, azul, branco-azul, laranja, branco-marrom, marrom. O par laranja fica dividido nos pinos 3 e 6, abraçando o par azul.</dd>
+        <dt>T568B</dt><dd>Branco-laranja, laranja, branco-verde, azul, branco-azul, verde, branco-marrom, marrom. É muito comum em redes corporativas no Brasil; o par verde é quem abraça o par azul.</dd>
+      </dl>
+      <figure data-il="ordemA"></figure>
+      <p>O que não pode é misturar sem querer. Se a rede da empresa já está toda em T568B, siga o B nela. Um cabo com A numa ponta e B na outra é o cabo cruzado (crossover), que só era necessário para ligar dois computadores direto, antes das placas de rede detectarem isso sozinhas.</p>
+    </div></section>
+
+    <section data-aba="Alicate e passo a passo"><div class="txt">
+      <h2>O alicate</h2>
+      <figure data-il="alicate"></figure>
+      <p>O modelo de passagem com catraca é o que vale a pena ter. Ele não abre no meio do aperto, então todo conector recebe a mesma força. Ele já traz um furo redondo com lâmina para desencapar a capa sem cortar os fios internos, além da lâmina reta entre os braços para acertar a ponta e da cavidade 6P para telefone RJ11. Com conector vazado (passante), os fios saem pela frente do RJ45 e a lâmina da cabeça corta rente na hora de crimpar, facilitando conferir a ordem das cores.</p>
+      <h2>Resumo do passo a passo</h2>
+      <ol data-passos="crimpar"></ol>
+    </div></section>
+
+    <section data-aba="Testar e erros comuns"><div class="txt">
+      <h2>Testar no testador de cabo</h2>
+      <figure data-il="testador"></figure>
+      <p>O testador tem duas partes que andam encaixadas. Para usar, separe o remoto, ligue uma ponta do cabo no principal e a outra no remoto, e passe a chave para ON. A posição S faz a mesma varredura mais devagar, boa para conferir luz por luz.</p>
+      <p>As luzes de 1 a 8 acendem em sequência nas duas partes. Luz que não acende é fio sem contato: como vimos na <a href="#infra-3">aula de switch</a>, um único par falhando pode derrubar a porta de 1 Gb/s para 100 Mb/s (luz laranja), então corte o conector e refaça. Luzes acendendo fora de ordem no remoto são fios trocados. A G é da blindagem e fica apagada em cabo comum (UTP). Para testar o cabo fixo de uma sala, ligue o principal no <a href="#infra-patch">patch panel</a> e o remoto na tomada da mesa.</p>
+      <h2>Erros comuns</h2>
+      <p>Capa do cabo fora do conector: a trava interna não segura nada e o primeiro puxão solta os fios. Fios curtos que não chegam ao fim do conector: o testador às vezes passa e o cabo falha depois. Destrançar demais os pares: a rede funciona, mas perde velocidade e aparecem erros. E conector de cabo sólido usado em cabo flexível, ou o contrário: os contatos não furam o fio direito.</p>
+    </div></section>
+
+    <section data-aba="Monte você mesmo"><div class="txt">
+      <h2>Desafio interativo: T568A e T568B</h2>
+      <p>Agora é a sua vez: escolha o padrão <strong>T568A</strong> ou <strong>T568B</strong> no topo da bancada, organize os 8 fios (trava para baixo, da esquerda para a direita) e clique em <strong>Crimpar e testar cabo</strong> para ver se as 8 luzes acendem em sequência.</p>
+      <div id="sim-crimpar"></div>
+    </div></section>
+  </div>
   <div class="txt">
-    <h2>O que você precisa</h2>
-    <p>Cabo de rede de fio flexível para patch cord, conectores RJ45 da categoria do cabo, um alicate de crimpar RJ45 e um testador de cabo. Capas de borracha (boots) protegem a trava do conector.</p>
-    <figure data-il="caboCorte"></figure>
-    <h2>A ordem das cores</h2>
-    <figure data-il="cabo"></figure>
-    <p>Existem dois padrões, T568A e T568B. Aqui usamos o T568A: branco-verde, verde, branco-laranja, azul, branco-azul, laranja, branco-marrom, marrom. O par laranja fica dividido nos pinos 3 e 6, com o azul no meio.</p>
-    <figure data-il="ordemA"></figure>
-    <p>O que não pode é misturar. Se a rede da empresa já está toda em T568B, siga o B nela. Um cabo com A numa ponta e B na outra é o cabo cruzado, que só era necessário para ligar dois computadores direto, antes das placas de rede detectarem isso sozinhas.</p>
-    <h2>O alicate</h2>
-    <figure data-il="alicate"></figure>
-    <p>O modelo de passagem com catraca é o que vale a pena ter. Ele não abre no meio do aperto, então todo conector recebe a mesma força. Ele já traz um furo redondo com lâmina para desencapar a capa sem cortar os fios internos, além da lâmina reta entre os braços para acertar a ponta e da cavidade 6P para telefone RJ11. Com conector vazado (passante), os fios saem pela frente do RJ45 e a lâmina da cabeça corta rente na hora de crimpar, facilitando conferir o padrão T568A.</p>
-    <h2>Resumo do passo a passo</h2>
-    <ol data-passos="crimpar"></ol>
-    <h2>Testar</h2>
-    <figure data-il="testador"></figure>
-    <p>O testador tem duas partes que andam encaixadas. Para usar, separe o remoto, ligue uma ponta do cabo no principal e a outra no remoto, e passe a chave para ON. A posição S faz a mesma varredura mais devagar, boa para conferir luz por luz.</p>
-    <p>As luzes de 1 a 8 acendem em sequência nas duas partes. Luz que não acende é fio sem contato: como vimos na <a href="#infra-3">aula de switch</a>, um único par falhando pode derrubar a porta de 1 Gb/s para 100 Mb/s (luz laranja), então corte o conector e refaça. Luzes acendendo fora de ordem no remoto são fios trocados. A G é da blindagem e fica apagada em cabo comum (UTP). Para testar o cabo fixo de uma sala, ligue o principal no <a href="#infra-patch">patch panel</a> e o remoto na tomada da mesa.</p>
-    <h2>Monte você mesmo: desafio T568A</h2>
-    <p>Agora é a sua vez: organize os 8 fios na ordem T568A (trava para baixo, da esquerda para a direita) e clique em <strong>Crimpar e testar cabo</strong> para ver se as 8 luzes acendem em sequência.</p>
-    <div id="sim-crimpar"></div>
-    <h2>Erros comuns</h2>
-    <p>Capa do cabo fora do conector: a trava interna não segura nada e o primeiro puxão solta os fios. Fios curtos que não chegam ao fim do conector: o testador às vezes passa e o cabo falha depois. Destrançar demais os pares: a rede funciona, mas perde velocidade e aparecem erros. E conector de cabo sólido usado em cabo flexível, ou o contrário: os contatos não furam o fio direito.</p>
     <aside class="vida-real"><strong>Na prática</strong>
       <p>Precisou de um cabo de rede de 7 metros e só tinha um de 1,5 m? Com alicate e conectores, você faz um do tamanho certo na hora.</p>
       <ul class="ferramentas">
@@ -727,8 +1238,8 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>O que testar quando a rede cair</h1>
-    <p class="lead">Quando alguém diz "a internet caiu", sair reiniciando tudo é chute no escuro. Siga uma ordem fixa, de perto para longe: primeiro a triagem rápida, depois os comandos no prompt que apontam exatamente onde o caminho travou.</p>
+    <h1>Diagnóstico e comandos de rede (Windows e Linux)</h1>
+    <p class="lead">Quando alguém diz "a internet caiu", sair reiniciando tudo é chute no escuro. Siga uma ordem fixa, de perto para longe, e domine o arsenal completo de comandos de rede no CMD, no PowerShell e no Linux.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -783,6 +1294,39 @@
       <h2>Tabela ARP: quem está na mesma rede</h2>
       <p>O comando <code>arp -a</code> lista todos os IPs e endereços MAC que o computador já encontrou recentemente na rede local, útil para confirmar conflitos de IP ou achar um equipamento:</p>
       <figure data-cmd="arp"></figure>
+    </div></section>
+
+    <section data-aba="Guia unificado (CMD, PowerShell e Linux)"><div class="txt">
+      <h2>Mesmo diagnóstico em qualquer sistema</h2>
+      <p>No dia a dia você vai diagnosticar tanto PCs Windows quanto servidores Linux. Em vez de decorar comandos soltos em cada trilha, guarde esta tabela de equivalência direta entre <strong>Windows CMD</strong>, <strong>PowerShell</strong> e <strong>Linux</strong>:</p>
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>O que você quer ver</th>
+            <th>Windows (CMD)</th>
+            <th>Windows (PowerShell)</th>
+            <th>Linux (Bash)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>IP, máscara e placas</td><td><code>ipconfig /all</code></td><td><code>Get-NetIPAddress</code></td><td><code>ip a</code> (ou <code>ip addr</code>)</td></tr>
+          <tr><td>Gateway e rotas</td><td><code>route print</code></td><td><code>Get-NetRoute</code></td><td><code>ip route</code></td></tr>
+          <tr><td>Testar conectividade (L3)</td><td><code>ping 8.8.8.8</code></td><td><code>Test-Connection 8.8.8.8</code></td><td><code>ping -c 4 8.8.8.8</code></td></tr>
+          <tr><td>Caminho salto a salto</td><td><code>tracert 8.8.8.8</code></td><td><code>Test-NetConnection 8.8.8.8 -TraceRoute</code></td><td><code>traceroute 8.8.8.8</code> (ou <code>mtr</code>)</td></tr>
+          <tr><td>Testar porta TCP aberta (L4)</td><td><em>(não tem nativo simples)</em></td><td><code>Test-NetConnection host -Port 443</code></td><td><code>nc -zv host 443</code></td></tr>
+          <tr><td>Portas abertas no próprio PC</td><td><code>netstat -ano</code></td><td><code>Get-NetTCPConnection</code></td><td><code>ss -tulnp</code></td></tr>
+          <tr><td>Consultar DNS (A, MX, TXT)</td><td><code>nslookup google.com</code></td><td><code>Resolve-DnsName google.com</code></td><td><code>dig google.com</code> (ou <code>nslookup</code>)</td></tr>
+          <tr><td>Limpar cache DNS</td><td><code>ipconfig /flushdns</code></td><td><code>Clear-DnsClientCache</code></td><td><code>resolvectl flush-caches</code></td></tr>
+          <tr><td>Vizinhos na rede (ARP/MAC)</td><td><code>arp -a</code> / <code>getmac</code></td><td><code>Get-NetNeighbor</code></td><td><code>ip neigh</code></td></tr>
+          <tr><td>Testar resposta HTTP/HTTPS</td><td><code>curl -I https://site.com</code></td><td><code>Invoke-WebRequest https://site.com</code></td><td><code>curl -I https://site.com</code></td></tr>
+        </tbody>
+      </table>
+      <div class="destaque"><strong>Duas pegadinhas clássicas de quem alterna entre Windows e Linux</strong>
+        <ul>
+          <li>No Linux, <code>ping 8.8.8.8</code> sem <code>-c 4</code> dispara pacotes para sempre até você apertar <code>Ctrl + C</code>.</li>
+          <li>Para provar se um serviço (banco, RDP, HTTPS) está acessível na Camada 4, o <code>ping</code> não basta: use <code>Test-NetConnection -Port</code> (PowerShell) ou <code>nc -zv</code> (Linux).</li>
+        </ul>
+      </div>
     </div></section>
   </div>
 

@@ -127,6 +127,291 @@ git push -u origin main</pre>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
+<article data-rota="git-github" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Conhecendo o GitHub na prática: abas, repositórios e como instalar</h1>
+    <p class="lead">Muita gente abre um link do GitHub procurando um programa ou ferramenta, dá de cara com uma tela cheia de pastas, inglês e botões diferentes e não faz ideia de onde clicar para baixar ou instalar. Aqui você vai explorar uma página real do GitHub por dentro e perder esse medo de vez.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Explore o GitHub na prática"><div class="txt">
+      <h2>Clique em tudo como se estivesse no site real</h2>
+      <p>Abaixo existe um repositório simulado fiel ao GitHub (<code>equipe-ti/monitor-rede</code>). Clique nas abas <strong>Code</strong>, <strong>Issues</strong>, <strong>Pull requests</strong>, <strong>Actions</strong> e <strong>Releases</strong>, abra o botão verde <strong>&lt;&gt; Code</strong> e clique nos arquivos para ver como tudo funciona na prática:</p>
+    </div>
+    <div class="gh-host" data-sim-github></div>
+    <div class="txt">
+      <figure data-il="githubAnatomia"></figure>
+    </div></section>
+
+    <section data-aba="O que cada aba e botão faz"><div class="txt">
+      <h2>Traduzindo a tela do GitHub para português claro</h2>
+      <p>Todo repositório público no GitHub segue o mesmo desenho. Entender estas oito peças resolve 99% do que você vai encontrar no site:</p>
+      <dl class="variacoes">
+        <dt><code>&lt;&gt; Code</code> (Código)</dt>
+        <dd>A página inicial do projeto. Mostra todas as pastas, os arquivos e, logo abaixo deles, o <strong>README.md</strong> (o manual principal do projeto).</dd>
+
+        <dt>Botão verde <code>&lt;&gt; Code ▾</code></dt>
+        <dd>Onde você copia o endereço para rodar <code>git clone</code> no terminal ou clica em <strong>Download ZIP</strong> para baixar uma cópia solta dos arquivos.</dd>
+
+        <dt><code>Releases</code> (na coluna da direita)</dt>
+        <dd>O lugar favorito de quem <strong>só quer instalar o programa</strong>. É aqui que o criador publica as versões prontas (<code>.exe</code> para Windows, <code>.dmg</code> para Mac, <code>.AppImage</code> ou <code>.deb</code> para Linux).</dd>
+
+        <dt><code>Issues</code> (Problemas e sugestões)</dt>
+        <dd>Um fórum organizado do projeto. Serve para relatar bugs, tirar dúvidas de instalação e sugerir recursos novos. Quando algo der erro ao instalar um programa, quase sempre alguém já perguntou e resolveu nas Issues.</dd>
+
+        <dt><code>Pull requests</code> (PRs)</dt>
+        <dd>Pedidos de alteração no código. Quando outra pessoa (ou alguém da equipe) melhora o projeto, ela abre um Pull Request para o dono revisar linha por linha antes de juntar (<em>merge</em>) na versão oficial.</dd>
+
+        <dt><code>Actions</code></dt>
+        <dd>Robôs automáticos do GitHub que rodam testes e montam os instaladores sozinhos toda vez que código novo entra no repositório.</dd>
+
+        <dt><code>Star</code> (Estrela)</dt>
+        <dd>Funciona exatamente como "Favoritar" ou "Curtir": salva o projeto na sua lista para você achar fácil depois e mostra que o projeto é útil.</dd>
+
+        <dt><code>Fork</code></dt>
+        <dd>Cria uma cópia completa daquele repositório dentro da <strong>sua conta</strong> no GitHub para você modificar à vontade sem mexer no projeto original de ninguém.</dd>
+      </dl>
+
+      <h2>O que é um Fork (explicado sem mistério)</h2>
+      <p>Quando você entra no repositório de outra pessoa ou empresa no GitHub, você consegue ler e baixar o código, mas <strong>não tem permissão de alterar nada lá dentro</strong> (não pode dar <code>git push</code> direto). É aí que entra o <strong>Fork</strong>.</p>
+      <p>Ao clicar no botão <strong>Fork</strong> no topo da página, o GitHub faz uma cópia independente daquele repositório direto para a <strong>sua conta</strong> (por exemplo, de <code>equipe-ti/monitor-rede</code> para <code>seu-usuario/monitor-rede</code>). Você usa Fork em três situações clássicas:</p>
+      <ol class="rotina">
+        <li><strong>Contribuir em projetos open source:</strong> você faz o Fork para sua conta, dá <code>git clone</code> do seu fork, cria uma branch com a correção, dá <code>git push</code> para o seu fork e abre um <strong>Pull Request</strong> propondo a mudança de volta para o projeto original.</li>
+        <li><strong>Usar como ponto de partida (template):</strong> gostou de um portfólio ou script de alguém? Dê Fork para ter sua própria cópia e personalizar do seu jeito.</li>
+        <li><strong>Estudar e testar sem medo:</strong> você pode quebrar, testar e mudar o que quiser na sua cópia sem afetar o repositório original.</li>
+      </ol>
+      <div class="destaque"><strong>Fork vs Clone em 1 frase</strong><strong>Fork</strong> copia o repositório na nuvem (da conta de alguém → para a <em>sua conta</em> no GitHub). <strong>Clone</strong> baixa o repositório da nuvem → para uma <em>pasta no seu computador</em>.</div>
+    </div></section>
+
+    <section data-aba="Como instalar um projeto do GitHub"><div class="txt">
+      <h2>Entrei no repositório de alguém e não sei como instalar. E agora?</h2>
+      <figure data-il="githubInstalarFluxo"></figure>
+      <p>Essa é a dúvida mais comum de quem cai no GitHub pela primeira vez. O segredo é entender que o GitHub guarda principalmente o <strong>código-fonte</strong> (a receita do bolo), e nem sempre o programa já pronto (o bolo assado). Siga sempre esta ordem:</p>
+
+      <ol class="rotina">
+        <li><strong>Primeiro, olhe em <em>Releases</em> (na coluna da direita):</strong> se existir uma versão lá com arquivos <code>.exe</code>, <code>.msi</code>, <code>.AppImage</code>, <code>.deb</code> ou <code>.dmg</code>, basta baixar e instalar como qualquer programa comum. Você nem precisa mexer em código nem em terminal.</li>
+        <li><strong>Segundo, role para baixo e leia o <code>README.md</code>:</strong> procure seções chamadas <em>Installation</em>, <em>Getting Started</em> ou <em>Como rodar</em>. O autor quase sempre cola os comandos exatos ali.</li>
+        <li><strong>Terceiro, baixe o código-fonte:</strong> prefira <code>git clone &lt;url&gt;</code> no terminal (porque mantém o projeto ligado ao GitHub para você atualizar depois com <code>git pull</code>). Só use <em>Download ZIP</em> se você não tiver Git instalado e quiser só espiar os arquivos.</li>
+        <li><strong>Quarto, olhe os arquivos na raiz da pasta para saber qual ferramenta roda aquilo:</strong></li>
+      </ol>
+
+      <table class="tabela">
+        <thead>
+          <tr><th>Arquivo que aparece na pasta</th><th>Tipo de projeto</th><th>O que precisa no PC e comandos comuns</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>package.json</code></td><td>JavaScript / TypeScript (Node.js)</td><td>Instale o <strong>Node.js</strong> e rode <code>npm install</code> seguido de <code>npm start</code> ou <code>npm run dev</code></td></tr>
+          <tr><td><code>requirements.txt</code> ou <code>pyproject.toml</code></td><td>Python</td><td>Instale o <strong>Python</strong> e rode <code>pip install -r requirements.txt</code> e depois <code>python main.py</code></td></tr>
+          <tr><td><code>docker-compose.yml</code> ou <code>Dockerfile</code></td><td>Container Docker</td><td>Com o <strong>Docker</strong> instalado, rode <code>docker compose up -d</code> e pronto (sem instalar dependências no seu PC)</td></tr>
+          <tr><td><code>index.html</code> (sem <code>package.json</code>)</td><td>Site simples (HTML/CSS/JS)</td><td>Basta baixar e abrir o arquivo <code>index.html</code> direto no navegador</td></tr>
+          <tr><td><code>.ps1</code> / <code>.bat</code> / <code>.sh</code></td><td>Script pronto de automação</td><td>Leia o script antes de rodar por segurança e execute no PowerShell, CMD ou terminal Linux</td></tr>
+        </tbody>
+      </table>
+
+      <div class="seguranca"><strong>Cuidado antes de rodar qualquer repositório desconhecido</strong>Qualquer pessoa pode criar uma conta no GitHub. Antes de baixar um <code>.exe</code> ou rodar comandos de um projeto que você nunca ouviu falar, confira: quantas <strong>Stars</strong> ele tem, se há atividade recente nos commits, se existem <strong>Issues</strong> reclamando de golpe e nunca cole comandos estranhos que baixam scripts ocultos da internet sem entender o que fazem.</div>
+    </div></section>
+
+    <section data-aba="Como dar Deploy (colocar no ar)"><div class="txt">
+      <h2>O que significa "dar deploy" de um projeto?</h2>
+      <figure data-il="githubDeployFluxo"></figure>
+      <p>Enquanto seu site ou aplicação só abre no seu computador (tipo <code>localhost:5173</code> ou clicando no <code>index.html</code> da sua pasta), ninguém mais consegue acessar. <strong>Dar deploy</strong> é simplesmente publicar esse projeto em um servidor na internet para que qualquer pessoa abra por um link real (<code>https://...</code>).</p>
+      <p>A grande vantagem de já ter seu projeto no GitHub é que você consegue publicar <strong>de graça</strong> em poucos cliques, e toda vez que você der um novo <code>git push</code>, o site atualiza sozinho (<em>deploy contínuo</em>).</p>
+
+      <h2>Opção 1: GitHub Pages (direto dentro do próprio GitHub)</h2>
+      <p>Ideal para sites estáticos (HTML, CSS, JavaScript, portfólios, projetos feitos com Vite/React/Vue):</p>
+      <ol class="rotina">
+        <li>Suba seu projeto para um repositório <strong>público</strong> no GitHub (com um <code>index.html</code> na raiz ou configurado para build).</li>
+        <li>No repositório, clique na aba <strong>Settings</strong> (Configurações) e no menu lateral clique em <strong>Pages</strong>.</li>
+        <li>Em <em>Source</em>, escolha <strong>Deploy from a branch</strong> (ou <em>GitHub Actions</em> se o projeto usa Vite/React), selecione a branch <code>main</code> e a pasta <code>/ (root)</code> e clique em <strong>Save</strong>.</li>
+        <li>Aguarde cerca de 1 minuto e recarregue a página: o GitHub mostra no topo o seu link pronto no formato <code>https://seuusuario.github.io/nome-do-repo</code>.</li>
+      </ol>
+
+      <h2>Opção 2: Vercel, Netlify ou Cloudflare Pages</h2>
+      <p>Quando seu projeto usa ferramentas modernas (React, Next.js, Vite, Astro) e você não quer configurar nada manualmente, plataformas como <strong>Vercel</strong>, <strong>Netlify</strong> e <strong>Cloudflare Pages</strong> fazem tudo sozinhas:</p>
+      <ol class="rotina">
+        <li>Crie uma conta gratuita clicando em <strong>Continue with GitHub</strong>.</li>
+        <li>Clique em <strong>Import Project</strong> e escolha o repositório da sua conta.</li>
+        <li>A plataforma detecta sozinha o comando de build (ex.: <code>npm run build</code>) e publica seu site em segundos com HTTPS automático.</li>
+        <li>A partir daí, deu <code>git push</code> na <code>main</code>? Em 30 segundos o site no ar já está atualizado.</li>
+      </ol>
+      <div class="destaque"><strong>E se o projeto tiver backend (API + banco de dados)?</strong>GitHub Pages hospeda apenas arquivos estáticos (front-end). Para APIs em Node.js, Python ou banco de dados, você conecta o mesmo repositório do GitHub em serviços como <strong>Render</strong>, <strong>Railway</strong>, <strong>Fly.io</strong> ou sobe no seu próprio servidor Linux com <strong>Docker</strong>.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Baixei o ZIP do botão verde "&lt;&gt; Code", descompactei e não tem nenhum instalador .exe. Por quê?</summary>
+        <p>Porque o botão verde <strong>&lt;&gt; Code → Download ZIP</strong> baixa o <strong>código-fonte</strong> do projeto, e não o instalador pronto. Os instaladores prontos (quando o autor gera um) ficam em <strong>Releases</strong>, na coluna da direita da página.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre baixar o ZIP e usar git clone?</summary>
+        <p>O <strong>Download ZIP</strong> baixa apenas uma foto solta dos arquivos de hoje (sem a pasta oculta <code>.git</code>). Se o autor corrigir um bug amanhã, você teria que baixar o ZIP inteiro de novo. Com <code>git clone</code>, sua pasta fica ligada ao GitHub e basta rodar <code>git pull</code> para puxar só as novidades.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre Fork e Clone?</summary>
+        <p><strong>Fork</strong> acontece no site do GitHub (nuvem → nuvem): cria uma cópia do repositório na sua conta do GitHub. <strong>Clone</strong> acontece entre a nuvem e o seu computador (nuvem → seu PC): baixa o repositório para uma pasta na sua máquina.</p>
+      </details>
+      <details>
+        <summary>Preciso criar conta ou pagar para usar o GitHub?</summary>
+        <p>Para baixar projetos públicos ou dar <code>git clone</code> em repositórios abertos, você nem precisa ter conta. E para criar sua conta pessoal com repositórios públicos e privados ilimitados, o GitHub é gratuito.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Sempre que alguém te mandar um link do GitHub de uma ferramenta útil de TI ou automação, lembre da regra dos 3 passos: <strong>Releases</strong> (se só quer instalar), <strong>README.md</strong> (para ler como funciona) e <strong>git clone</strong> (se vai rodar ou modificar o código).</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="git-github"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="git-readme" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Organizando seu README (Projetos e Perfil no GitHub)</h1>
+    <p class="lead">Um projeto incrível sem <code>README.md</code> parece abandonado: quem abre o repositório não entende o que ele faz nem como testar. Aprender a montar um bom README de projeto e um README de perfil transforma seu GitHub em um portfólio real.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="README de projeto (os 6 blocos)"><div class="txt">
+      <h2>O cartão de visitas de todo repositório</h2>
+      <figure data-il="githubReadmeEstrutura"></figure>
+      <p>O arquivo <code>README.md</code> é escrito em <strong>Markdown</strong> (um formato de texto simples onde <code>#</code> vira título, <code>**texto**</code> vira negrito e três crases criam blocos de código). O GitHub lê esse arquivo automaticamente e exibe formatado na página inicial do seu repositório.</p>
+      <p>Você não precisa escrever um livro. Um README claro e direto responde seis perguntas em menos de 1 minuto de leitura:</p>
+      <ol class="rotina">
+        <li><strong>Título e resumo em 1 frase:</strong> o que é esse projeto e qual problema ele resolve?</li>
+        <li><strong>Print ou GIF da tela rodando:</strong> uma imagem vale mais que dez parágrafos. Se for um site, app ou CLI, coloque um print real!</li>
+        <li><strong>O que ele faz (funcionalidades):</strong> 3 a 6 tópicos curtos mostrando os recursos principais.</li>
+        <li><strong>Tecnologias usadas:</strong> quais linguagens, bibliotecas ou ferramentas fazem parte do projeto.</li>
+        <li><strong>Como instalar e rodar:</strong> os comandos exatos (<code>git clone</code>, <code>npm install</code>, etc.) para alguém testar sem adivinhar.</li>
+        <li><strong>Link do Deploy (se estiver no ar) + Licença:</strong> deixe o link clicável logo no começo se o site já estiver publicado no GitHub Pages ou Vercel.</li>
+      </ol>
+
+      <h2>Modelo enxuto para copiar e adaptar</h2>
+<pre># Nome do Projeto
+
+Resumo curto em uma frase explicando o que ele faz e para quem serve.
+
+![Print da tela principal](./docs/screenshot.png)
+
+## Funcionalidades
+- Monitora ping e DNS de hosts da rede
+- Testa portas comuns (22, 80, 443, 445)
+- Exporta o resultado em JSON
+
+## Tecnologias
+- Node.js 22
+- HTML / CSS / JavaScript
+
+## Como rodar localmente
+```bash
+git clone https://github.com/seu-usuario/nome-do-projeto.git
+cd nome-do-projeto
+npm install
+npm start
+```
+
+## Licença
+Distribuído sob a licença MIT.</pre>
+    </div></section>
+
+    <section data-aba="README de perfil e ferramentas"><div class="txt">
+      <h2>O truque do README de Perfil (sua vitrine no GitHub)</h2>
+      <p>Já reparou que alguns perfis no GitHub têm uma apresentação bonita logo no topo antes da lista de repositórios? Isso é um recurso oficial escondido em plain sight:</p>
+      <ol class="rotina">
+        <li>Crie um repositório novo e <strong>público</strong> com o <strong>exatamente o mesmo nome do seu usuário</strong> no GitHub (por exemplo, se seu usuário é <code>joaosilva</code>, crie o repositório <code>joaosilva/joaosilva</code>).</li>
+        <li>Marque a opção <strong>Add a README file</strong>.</li>
+        <li>Tudo o que você escrever nesse <code>README.md</code> passa a aparecer direto na página inicial do seu perfil!</li>
+      </ol>
+      <p>No README de perfil, vale colocar: uma apresentação curta de quem você é e com o que trabalha/estuda, as tecnologias que usa no dia a dia, o que está estudando agora e seus contatos (LinkedIn, portfólio, e-mail).</p>
+
+      <h2>Exemplo real de README de Perfil (como fica no GitHub)</h2>
+      <div class="gh-readme-preview" aria-label="Exemplo visual de README de perfil no GitHub">
+        <div class="gh-rp-topo">
+          <strong>Olá, eu sou o João 👋</strong>
+          <span class="gh-badge-latest">joaosilva / README.md</span>
+        </div>
+        <p class="gh-rp-bio">Técnico de Infraestrutura e Suporte de TI em transição para DevOps. Trabalho no dia a dia com redes, Linux, Windows Server/AD e automação de rotinas com scripts e Docker.</p>
+        <div>
+          <p class="gh-rp-sec">Ferramentas e tecnologias que uso no dia a dia</p>
+          <div class="gh-rp-icons">
+            <span class="gh-rp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="#293138"/><path fill="none" stroke="#4EAA25" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M6.5 9l4 3-4 3M12 15h5.5"/></svg>Linux / Bash</span>
+            <span class="gh-rp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2496ED" d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.186m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.185-.186H5.136a.186.186 0 00-.186.185v1.888c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338 0-.676.03-1.01.09-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983 0 1.96-.085 2.93-.253a12.3 12.3 0 003.93-1.522 10.67 10.67 0 002.77-2.662c1.22-1.57 1.95-3.44 2.34-4.96h.21c1.26 0 2.04-.503 2.47-.926.29-.29.51-.65.64-1.05l.09-.28-.26-.21z"/></svg>Docker</span>
+            <span class="gh-rp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F05032" d="M23.546 10.93L13.067.452a1.55 1.55 0 0 0-2.188 0L8.708 2.627l2.76 2.76a1.838 1.838 0 0 1 2.327 2.341l2.658 2.66a1.838 1.838 0 1 1-1.103 1.036l-2.48-2.48v6.53a1.84 1.84 0 1 1-1.512-.054V8.83a1.84 1.84 0 0 1-.997-2.412L7.636 3.694.454 10.875a1.55 1.55 0 0 0 0 2.189l10.48 10.477a1.55 1.55 0 0 0 2.186 0l10.426-10.426a1.55 1.55 0 0 0 0-2.185z"/></svg>Git</span>
+            <span class="gh-rp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e6edf3" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</span>
+            <span class="gh-rp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#0078D4" d="M2 3.5l9-1.3v9.2H2V3.5zm10.2-1.4L22 .7v10.7h-9.8V2.1zM2 12.6h9v9.2l-9-1.3v-7.9zm10.2 0H22v10.7l-9.8-1.4v-9.3z"/></svg>Windows Server</span>
+            <span class="gh-rp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3776AB" d="M11.9 2C7.8 2 8.1 3.8 8.1 3.8v2h4v.7H6.5S4 6.2 4 10.2s2.2 3.9 2.2 3.9h1.3v-1.9s-.1-2.2 2.2-2.2h3.8s2.1 0 2.1-2V4.3S15.9 2 11.9 2zm-2 1.4a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z"/><path fill="#FFD43B" d="M12.1 22c4.1 0 3.8-1.8 3.8-1.8v-2h-4v-.7h5.6s2.5.3 2.5-3.7-2.2-3.9-2.2-3.9h-1.3v1.9s.1 2.2-2.2 2.2h-3.8s-2.1 0-2.1 2v3.7s-.3 2.3 3.7 2.3zm2-1.4a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6z"/></svg>Python</span>
+            <span class="gh-rp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="#3178C6"/><text x="12" y="16.5" fill="#fff" font-size="10.5" font-weight="800" font-family="sans-serif" text-anchor="middle">TS</text></svg>TypeScript</span>
+            <span class="gh-rp-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#2563EB" d="M5 9v14c0 2.8 4.9 5 11 5s11-2.2 11-5V9H5z"/><path fill="#1D4ED8" d="M5 14.2c0 2.6 4.9 4.8 11 4.8s11-2.2 11-4.8v2.2c0 2.6-4.9 4.8-11 4.8S5 19 5 16.4v-2.2zm0 5.3c0 2.6 4.9 4.8 11 4.8s11-2.2 11-4.8v2.2c0 2.6-4.9 4.8-11 4.8S5 24.3 5 21.7v-2.2z"/><ellipse cx="16" cy="9" rx="11" ry="4.5" fill="#60A5FA"/></svg>PostgreSQL</span>
+          </div>
+        </div>
+        <div>
+          <p class="gh-rp-sec">Onde me encontrar</p>
+          <div class="gh-rp-badges">
+            <span class="gh-rp-badge"><span>LinkedIn</span><span style="background:#0a66c2">in/joaosilva</span></span>
+            <span class="gh-rp-badge"><span>Portfólio</span><span style="background:#238636">joaosilva.dev</span></span>
+            <span class="gh-rp-badge"><span>E-mail</span><span style="background:#6e40c9">contato@joao.dev</span></span>
+          </div>
+        </div>
+      </div>
+
+      <p>E o código Markdown exato para gerar essa fileira de ícones reais e os badges no seu perfil usando <strong>Skill Icons</strong> e <strong>Shields.io</strong>:</p>
+<pre>### Olá, eu sou o João 👋
+
+Técnico de Infraestrutura e Suporte de TI. Trabalho no dia a dia com redes, Linux, Windows Server/AD e Docker.
+
+### Ferramentas que uso no dia a dia
+![Minhas Skills](https://skillicons.dev/icons?i=linux,docker,git,github,bash,py,ts,postgres)
+
+### Onde me encontrar
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&amp;logo=linkedin&amp;logoColor=white)](https://linkedin.com/in/seu-perfil)</pre>
+
+      <h2>Ferramentas gratuitas que ajudam a montar seu README</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>Ferramenta</th><th>Para que serve</th><th>Dica de uso</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>readme.so</strong></td><td>Editor visual de README por blocos (você escolhe seções prontas e vê o resultado ao vivo)</td><td>Ótimo para montar a primeira estrutura de um projeto sem decorar Markdown</td></tr>
+          <tr><td><strong>Shields.io</strong></td><td>Gera selos (<em>badges</em>) limpos de tecnologia, versão, licença e status de build</td><td>Use poucos badges relevantes (3 a 6) em vez de uma parede gigante</td></tr>
+          <tr><td><strong>Skill Icons</strong> (<code>skillicons.dev</code>)</td><td>Cria uma fileira minimalista com os ícones oficiais das linguagens e ferramentas que você domina</td><td>Fica muito mais limpo e organizado no README de perfil do que dezenas de badges coloridos</td></tr>
+          <tr><td><strong>GitHub Readme Stats</strong></td><td>Cards dinâmicos mostrando resumo de repositórios e linguagens mais usadas</td><td>Opcional: use com moderação para não deixar o perfil poluído ou lento para carregar</td></tr>
+          <tr><td><strong>Carbon.now.sh</strong></td><td>Gera prints bonitos de trechos de código com fundo limpo</td><td>Excelente quando seu projeto é um script de terminal ou biblioteca sem interface gráfica</td></tr>
+        </tbody>
+      </table>
+
+      <div class="destaque"><strong>Menos é mais no README</strong>Recrutadores e outros técnicos gastam cerca de 20 segundos olhando um repositório. Um print real do projeto funcionando, explicação clara em português direto e comandos que realmente funcionam impressionam muito mais do que 30 GIFs piscando.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Como coloco uma imagem ou print dentro do README.md?</summary>
+        <p>O jeito mais fácil: abra o arquivo <code>README.md</code> no editor do próprio GitHub no navegador e <strong>arraste a imagem</strong> (ou cole com Ctrl+V) dentro do texto. O GitHub faz o upload da imagem sozinho e gera o link pronto em Markdown. Também dá para salvar a imagem numa pasta <code>docs/</code> do projeto e referenciar com <code>![Descrição](./docs/print.png)</code>.</p>
+      </details>
+      <details>
+        <summary>Preciso escrever meu README em inglês?</summary>
+        <p>Depende do público. Se o projeto é para vagas ou estudos no Brasil, um README claro e bem escrito em <strong>português</strong> é excelente. Se for uma biblioteca open source voltada para o mundo inteiro, inglês alcança mais gente.</p>
+      </details>
+      <details>
+        <summary>Qual é o erro mais comum em READMEs de iniciantes?</summary>
+        <p>Deixar o README padrão gerado automaticamente pelo framework (tipo o texto genérico do Vite ou Create React App) sem explicar o que o projeto faz, sem print e sem link do deploy.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Sempre que terminar um projeto (mesmo simples), reserve 10 minutos para tirar um print, escrever o <code>README.md</code> e colocar o link do deploy no topo. Depois, fixe (<em>Pin</em>) seus 4 a 6 melhores projetos na página inicial do seu perfil.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="git-readme"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
 <article data-rota="git-rotina" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -307,6 +592,88 @@ git push</pre>
   </div>
 
   <div class="txt"><div data-quiz="git-branches"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="git-pr" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Pull Request (PR) na prática: revisão de código e Merge</h1>
+    <p class="lead">Quando você trabalha sozinho, até dá para subir tudo direto na <code>main</code>. Em equipe (ou em projetos sérios), quase ninguém mexe direto na <code>main</code>: toda mudança passa por um <strong>Pull Request</strong> para ser revisada, testada e aprovada antes de entrar.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O fluxo completo de um PR"><div class="txt">
+      <h2>O que é um Pull Request (sem enrolação)</h2>
+      <figure data-il="githubPrFluxo"></figure>
+      <p><strong>Pull Request</strong> (no GitLab chamado de <em>Merge Request</em>) significa literalmente <em>"pedido para puxar minhas alterações"</em>. É uma tela no GitHub onde você mostra para a equipe: <strong>"Criei uma branch separada, fiz estas alterações aqui; podem revisar e aprovar para juntarmos na <code>main</code>?"</strong></p>
+
+      <h2>Passo a passo real do começo ao fim</h2>
+      <ol class="rotina">
+        <li><strong>Atualize sua <code>main</code> e crie uma branch nova:</strong>
+<pre>git switch main
+git pull
+git switch -c feat/filtro-usuarios</pre>
+        </li>
+        <li><strong>Faça suas alterações e grave commits claros na branch nova:</strong>
+<pre>git add .
+git commit -m "Adiciona busca por nome na lista de usuarios"</pre>
+        </li>
+        <li><strong>Envie a branch nova para o GitHub:</strong>
+<pre>git push -u origin feat/filtro-usuarios</pre>
+        </li>
+        <li><strong>Abra o Pull Request no GitHub:</strong> assim que você abrir o repositório no navegador, aparece uma faixa amarela com o botão verde <strong>Compare &amp; pull request</strong>. Clique nele, confira se está indo de <code>feat/filtro-usuarios</code> → <code>main</code>, escreva um título e descrição claros e clique em <strong>Create pull request</strong>.</li>
+        <li><strong>Code Review (revisão) e ajustes:</strong> um colega abre a aba <strong>Files changed</strong>, vê exatamente o que foi adicionado (em verde) e removido (em vermelho) e pode comentar em linhas específicas. Se ele pedir um ajuste, você faz a correção na <strong>mesma branch</strong> no seu PC, dá <code>git commit</code> e <code>git push</code>, e o PR se atualiza sozinho!</li>
+        <li><strong>Aprovação e Merge:</strong> quando os testes automáticos (Actions) ficarem verdes e o revisor marcar <strong>Approve</strong>, basta clicar em <strong>Merge pull request</strong> e depois em <strong>Delete branch</strong> para manter o repositório limpo.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Como escrever um bom PR e fazer Review"><div class="txt">
+      <h2>O que diferencia um PR fácil de revisar de um PR ruim</h2>
+      <p>Quem vai revisar seu PR não estava dentro da sua cabeça enquanto você programava. Ajudar o revisor acelera sua aprovação:</p>
+      <ul>
+        <li><strong>PR pequeno e focado:</strong> faça um PR para <em>uma</em> tarefa (ex.: corrigir o login). Evite misturar 15 assuntos diferentes num único PR de 2.000 linhas.</li>
+        <li><strong>Descrição clara (O quê + Por quê):</strong> explique em 2 ou 3 linhas o problema que existia e o que você mudou.</li>
+        <li><strong>Print de antes e depois:</strong> se mexeu em tela ou interface, cole um print direto na descrição do PR.</li>
+        <li><strong>Revise o próprio diff antes:</strong> dê uma olhada rápida na aba <em>Files changed</em> para garantir que não sobrou <code>console.log</code>, senha ou arquivo temporário esquecido.</li>
+      </ul>
+
+      <h2>Os 3 botões de Merge no GitHub (qual escolher?)</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>Opção no botão verde</th><th>O que faz no histórico da <code>main</code></th><th>Quando usar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Create a merge commit</strong></td><td>Mantém todos os commits da branch e cria um commit extra de junção mostrando de onde ela veio.</td><td>Padrão quando a equipe quer preservar todo o histórico detalhado da branch.</td></tr>
+          <tr><td><strong>Squash and merge</strong></td><td>Junta todos os commits da branch (ex.: 6 commits de teste/ajuste) em <strong>1 único commit limpo</strong> na <code>main</code>.</td><td>Muito usado em empresas: deixa o <code>git log</code> da <code>main</code> super limpo (1 PR = 1 commit).</td></tr>
+          <tr><td><strong>Rebase and merge</strong></td><td>Reaplica cada commit da branch em linha reta no topo da <code>main</code>, sem commit extra de junção.</td><td>Quando os commits da branch já estão bem organizados e a equipe quer histórico linear.</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Se pedirem uma correção no meu Pull Request, preciso fechar e abrir outro PR?</summary>
+        <p>Não! Basta continuar trabalhando na <strong>mesma branch</strong> no seu computador, fazer o novo <code>git commit</code> e rodar <code>git push</code>. O Pull Request aberto no GitHub recebe os novos commits automaticamente.</p>
+      </details>
+      <details>
+        <summary>O que é um Draft Pull Request?</summary>
+        <p>É um PR marcado como <strong>rascunho</strong> (ainda em andamento). Serve para mostrar cedo para a equipe o caminho que você está seguindo e pedir feedback, bloqueando o botão de Merge acidental até você marcar como <em>Ready for review</em>.</p>
+      </details>
+      <details>
+        <summary>É seguro clicar em "Delete branch" depois que o PR foi incorporado (Merged)?</summary>
+        <p>Sim! Todo o código e o histórico já foram copiados para dentro da <code>main</code>. Apagar a branch antiga depois do merge é boa prática para o repositório não acumular dezenas de branches mortas.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quer ver um Pull Request aberto com diff em verde e clicar em <strong>Merge pull request</strong> na prática? Volte na aba <strong>Pull requests</strong> do <a href="#git-github">simulador do GitHub</a> para testar ao vivo.</p>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="git-pr"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 

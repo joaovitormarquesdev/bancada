@@ -102,6 +102,7 @@ export function calcularSubrede(ipStr, cidr) {
   const paraIp = n => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
   const total = Math.pow(2, 32 - prefixo);
   const uteis = Math.max(0, total - 2);
+  const octetosBin = oct.map(n => n.toString(2).padStart(8, '0'));
   return {
     ip: oct.join('.'),
     prefixo,
@@ -113,5 +114,22 @@ export function calcularSubrede(ipStr, cidr) {
     broadcast: paraIp(bcastNum),
     total,
     uteis,
+    octetosBin,
+  };
+}
+
+// Compara dois IPs sob a mesma máscara CIDR para saber se falam direto no switch ou via gateway
+export function mesmaSubrede(ipA, ipB, cidr) {
+  const a = calcularSubrede(ipA, cidr);
+  const b = calcularSubrede(ipB, cidr);
+  if (!a || !b) return null;
+  return {
+    mesma: a.rede === b.rede,
+    ipA: a.ip,
+    ipB: b.ip,
+    redeA: a.rede,
+    redeB: b.rede,
+    prefixo: a.prefixo,
+    mascara: a.mascara,
   };
 }

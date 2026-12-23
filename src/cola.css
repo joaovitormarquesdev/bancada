@@ -4,6 +4,55 @@
   max-width: 720px;
 }
 
+.cola-busca-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.cola-busca {
+  flex: 1 1 320px;
+  max-width: 520px;
+  padding: 9px 13px;
+  border: 1.6px solid var(--tinta);
+  border-radius: 9px;
+  background: var(--branco);
+  color: var(--tinta);
+  font: 500 14.5px var(--texto);
+}
+
+.cola-status {
+  font: 600 12.5px var(--mono);
+  color: var(--roxo);
+}
+
+.cola-nota {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--papel);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--tinta-2);
+}
+
+.cola-card code {
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.cola-card code:hover {
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+
+.cola-card code.copiado {
+  background: var(--verde);
+  color: #ffffff;
+}
+
 /* barra de âncoras rápida no topo */
 .cola-nav {
   display: flex;

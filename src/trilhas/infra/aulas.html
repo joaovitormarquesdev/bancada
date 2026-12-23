@@ -1,296 +1,447 @@
 <!-- ============ AULAS: INFRA ============ -->
 
-<article data-rota="infra-firewall" class="aula" hidden>
+<article data-rota="infra-empresa-mapa" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Firewall</h1>
-    <p class="lead">Se o switch organiza os cabos dentro do escritório e o roteador abre a porta para fora, o firewall é quem decide quem pode passar por essa porta e quem fica barrado do lado de fora. Entender como ele pensa evita tanto bloqueios acidentais quanto brechas graves de segurança.</p>
+    <h1>Por dentro de uma empresa: conectando todas as peças</h1>
+    <p class="lead">Até aqui você estudou cada assunto separado: redes, VLANs, firewall, Active Directory, servidores, backup e rotina de TI. Agora vamos entrar num escritório real e ver como todas essas peças trabalham juntas ao mesmo tempo.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Como funciona"><div class="txt">
-      <figure data-il="fluxoProxyFirewall"></figure>
-      <h2>O segurança na portaria com uma prancheta</h2>
-      <p>Pense no firewall como o segurança de um prédio comercial segurando uma prancheta cheia de regras numeradas. Toda vez que um pacote de dados tenta entrar, sair ou cruzar de uma rede para outra, o segurança para o pacote e confere quatro informações na folha:</p>
-      <dl class="variacoes">
-        <dt>Origem</dt><dd>De onde o pacote está vindo (um IP específico, uma <a href="#infra-vlan">VLAN</a> inteira ou qualquer endereço da internet).</dd>
-        <dt>Destino</dt><dd>Para onde o pacote quer ir (o servidor de arquivos, uma impressora ou um site lá fora).</dd>
-        <dt>Porta e protocolo</dt><dd>Qual serviço ele quer usar, como HTTPS na porta <code>443</code> ou DNS na porta <code>53</code>.</dd>
-        <dt>Ação</dt><dd>O que fazer se tudo bater: <strong>liberar (Allow)</strong> ou <strong>bloquear (Block / Deny)</strong>.</dd>
-      </dl>
-
-      <h2>A ordem das regras importa (e muito)</h2>
-      <p>O segurança sempre lê a prancheta <strong>de cima para baixo, linha por linha</strong>, e para na primeira regra que combinar com o pacote. Essa é a regra de ouro de qualquer firewall: <strong>a primeira regra que bater ganha</strong>.</p>
-      <p>Imagine que você quer bloquear o acesso de toda a rede de Visitantes aos servidores internos, mas precisa liberar apenas a consulta de DNS para eles navegarem:</p>
-      <ul>
-        <li><strong>Regra 1:</strong> Origem Visitantes, Destino DNS (porta 53), Ação <strong>Liberar</strong>.</li>
-        <li><strong>Regra 2:</strong> Origem Visitantes, Destino Redes Internas, Ação <strong>Bloquear</strong>.</li>
-        <li><strong>Regra 3:</strong> Origem Visitantes, Destino Qualquer (Internet), Ação <strong>Liberar</strong>.</li>
-      </ul>
-      <p>Se você inverter a Regra 1 com a Regra 2, o DNS vai bater primeiro no bloqueio e nenhum visitante consegue abrir sites, mesmo a regra de liberação estando escrita logo abaixo.</p>
-      <p>E se um pacote passar por todas as linhas e não combinar com nenhuma regra? No final invisível de toda prancheta existe a <strong>regra implícita de bloquear tudo (default deny)</strong>. O que não foi liberado explicitamente não entra.</p>
-      <p>Outro detalhe esperto: firewalls modernos acompanham o estado das conexões (são chamados de <em>stateful</em>). Quando o seu PC inicia um acesso para abrir um site na internet, o segurança anota na prancheta que você pediu aquela conversa e deixa a resposta voltar automaticamente, sem abrir a porta para desconhecidos puxarem assunto de fora para dentro.</p>
-    </div></section>
-
-    <section data-aba="Do PC à empresa"><div class="txt">
-      <h2>Firewall do Windows vs firewall dedicado no rack</h2>
-      <p>Muita gente se confunde porque o Windows já vem com firewall, e a empresa também compra um firewall para o rack. Na verdade, eles trabalham em camadas diferentes e um complementa o outro:</p>
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Característica</th>
-            <th>Firewall do Windows Defender</th>
-            <th>Firewall dedicado (no rack)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>O que protege</td><td>Apenas aquele computador ou servidor individual</td><td>A rede inteira da empresa, de ponta a ponta</td></tr>
-          <tr><td>Onde fica</td><td>Instalado dentro do sistema operacional</td><td>Na entrada da rede, ligado entre os links de internet e o switch principal</td></tr>
-          <tr><td>Exemplos comuns</td><td>Windows Defender Firewall, UFW / nftables no Linux</td><td>pfSense, OPNsense, Fortigate, Sophos, Mikrotik</td></tr>
-          <tr><td>Quando salva o dia</td><td>Quando o notebook sai do escritório e entra no Wi-Fi de um café ou hotel, ou quando um PC vizinho pega vírus</td><td>Para separar VLANs, gerenciar dois links de internet, fechar VPN e barrar ataques antes de chegarem nos PCs</td></tr>
-        </tbody>
-      </table>
-      <p>Em empresas, o firewall dedicado assume o papel de <strong>roteador principal</strong> e gateway da rede. O modem da operadora fica apenas convertendo a fibra (em modo bridge, quando possível) e entrega o link direto na porta WAN do firewall, que passa a controlar todo o tráfego.</p>
-    </div></section>
-
-    <section data-aba="O que ele faz no dia a dia"><div class="txt">
-      <h2>Cinco funções que você encontra em quase toda empresa</h2>
-      <p>No dia a dia de TI, o firewall do rack faz muito mais do que só "bloquear hackers". Ele é o cérebro da entrada da rede:</p>
-      <ul>
-        <li><strong>Controlar o tráfego entre <a href="#infra-vlan">VLANs</a>:</strong> o switch separa os setores em redes diferentes, e o firewall decide o que pode cruzar de um lado para o outro. Por exemplo, o Financeiro (VLAN 10) acessa o servidor e a impressora, enquanto os Visitantes (VLAN 30) só conseguem sair para a internet e não enxergam nenhum computador interno.</li>
-        <li><strong>Dois links de internet com failover:</strong> empresas não podem parar quando uma operadora rompe fibra na rua. Você liga duas operadoras diferentes no firewall; se o link principal cair, o firewall percebe a falha em segundos e joga todo o escritório para o link reserva automaticamente. Em vários casos, ele também divide o tráfego entre os dois links (load balance).</li>
-        <li><strong>VPN para trabalho remoto seguro:</strong> em vez de abrir servidores internos para a internet inteira, o funcionário em casa liga uma VPN (como WireGuard, OpenVPN ou IPsec). A VPN cria um túnel criptografado até o firewall da empresa, e só quem tem credencial e chave válida consegue acessar os sistemas internos.</li>
-        <li><strong>Filtro de conteúdo e bloqueio de portas perigosas:</strong> bloqueia categorias de sites maliciosos, páginas de golpe, downloads suspeitos e impede que portas perigosas saiam ou entrem sem necessidade.</li>
-        <li><strong>NAT e redirecionamento de portas (port forwarding):</strong> traduz os IPs privados internos para o IP público da operadora para todo mundo navegar. Quando a empresa precisa publicar um serviço interno para fora (como um site próprio ou um servidor de VPN), o redirecionamento encaminha apenas aquela porta específica até o IP interno certo.</li>
-      </ul>
-
-      <div class="seguranca"><strong>Nunca abra a porta RDP (3389) direto para a internet</strong>É muito tentador fazer um redirecionamento da porta <code>3389</code> (Área de Trabalho Remota do Windows) direto para o servidor da empresa para facilitar o acesso de casa. Não faça isso. Existem robôs varrendo a internet 24 horas por dia procurando portas 3389 abertas para testar milhares de senhas e explorar falhas. Grande parte dos ataques de ransomware em empresas brasileiras entra exatamente por RDP exposto. O jeito certo é manter a 3389 fechada para fora, conectar primeiro na <strong>VPN</strong> e só então abrir a Área de Trabalho Remota por dentro do túnel.</div>
-    </div></section>
-
-    <section data-aba="Portas que você vê todo dia"><div class="txt">
-      <h2>Se o IP é o prédio, a porta é o apartamento</h2>
-      <p>Um único servidor pode rodar site, banco de dados, compartilhamento de arquivos e acesso remoto ao mesmo tempo. Como o firewall e o sistema sabem para qual programa entregar cada pacote? Pelo número da <strong>porta</strong>. Memorizar essas sete portas resolve a maior parte das regras e diagnósticos do dia a dia:</p>
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Porta</th>
-            <th>Serviço</th>
-            <th>Para que serve no dia a dia</th>
-            <th>Cuidado comum</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>80</code></td><td>HTTP</td><td>Páginas web sem criptografia (hoje quase sempre redireciona para HTTPS)</td><td>Evite enviar senhas por HTTP puro, pois o texto viaja aberto</td></tr>
-          <tr><td><code>443</code></td><td>HTTPS</td><td>Navegação web segura e criptografada (o cadeado do navegador)</td><td>É a porta principal de saída para a internet em quase toda rede</td></tr>
-          <tr><td><code>53</code></td><td>DNS</td><td>Traduz nomes de sites em endereços IP (usa UDP na maior parte das consultas)</td><td>Se bloquear a 53 sem querer, o <code>ping 8.8.8.8</code> funciona mas nenhum site abre</td></tr>
-          <tr><td><code>22</code></td><td>SSH</td><td>Terminal remoto criptografado para administrar servidores Linux, switches e firewalls</td><td>Restrinja a IPs confiáveis ou VPN e prefira login com chave em vez de senha fraca</td></tr>
-          <tr><td><code>3389</code></td><td>RDP</td><td>Área de Trabalho Remota do Windows (tela gráfica remota)</td><td>Nunca exponha direto para a internet; use sempre por dentro de VPN</td></tr>
-          <tr><td><code>445</code></td><td>SMB</td><td>Compartilhamento de pastas e impressoras na rede Windows</td><td>Deve ficar apenas na rede interna; bloquear na borda evita propagação de malware</td></tr>
-          <tr><td><code>161</code></td><td>SNMP</td><td>Monitoramento de switches, roteadores, nobreaks e servidores (ex.: Zabbix)</td><td>Libere apenas entre o servidor de monitoramento e a rede de gerência</td></tr>
-        </tbody>
-      </table>
-    </div></section>
-
-    <section data-aba="Proxy"><div class="txt">
-      <h2>O despachante na portaria da empresa</h2>
-      <p>Em casa, quando você abre um site, seu computador vai direto até o servidor do site pela internet. Em muitas empresas, escolas e órgãos públicos, existe um intermediário no meio do caminho chamado <strong>Proxy</strong>.</p>
-      <p>Imagine um despachante sentado na portaria da empresa. Em vez de cada funcionário sair na rua para buscar um documento, todo mundo entrega o pedido para o despachante. Ele vai lá fora, busca o que foi pedido e devolve na mesa de quem solicitou. Na rede, colocar um servidor proxy no meio traz quatro vantagens práticas:</p>
-      <ul>
-      <li><strong>Controle de acesso:</strong> o despachante confere a lista antes de buscar o site. Se for um site bloqueado pela política da empresa, ele barra na hora e exibe uma página de aviso.</li>
-      <li><strong>Registro (log):</strong> fica anotado quem pediu qual site e em qual horário, o que ajuda em auditorias e investigações de segurança.</li>
-      <li><strong>Cache de conteúdo:</strong> se trinta pessoas baixarem o mesmo arquivo ou acessarem a mesma página, o proxy pode guardar uma cópia local e entregar muito mais rápido sem gastar o link de internet trinta vezes.</li>
-      <li><strong>Proteção e privacidade interna:</strong> os sites externos veem o pedido vindo do proxy, e não direto de cada máquina interna.</li>
-      </ul>
-
-      <h2>Proxy transparente vs proxy configurado</h2>
-      <p>Na prática, o proxy costuma aparecer de dois jeitos diferentes, e saber qual deles a empresa usa poupa muito tempo de investigação:</p>
-      <table class="tabela">
-      <thead>
-      <tr>
-      <th>Característica</th>
-      <th>Proxy transparente</th>
-      <th>Proxy configurado (explícito)</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr><td>Configuração no PC</td><td>Nenhuma: o firewall desvia o tráfego web para o proxy sozinho</td><td>Precisa informar IP e porta (ex.: <code>192.168.0.5:3128</code>) no Windows, navegador ou via GPO/WPAD</td></tr>
-      <tr><td>Praticidade para usuários</td><td>Alta: basta conectar o cabo ou Wi-Fi e navegar</td><td>Exige configurar o aparelho ou autenticar com usuário e senha</td></tr>
-      <tr><td>Ponto de atenção no dia a dia</td><td>Mais chato de inspecionar tráfego HTTPS sem instalar certificado nas máquinas</td><td>Programas de terminal, atualizadores e instaladores às vezes falham até você configurar o proxy neles</td></tr>
-      </tbody>
-      </table>
-      <p>Uma pegadinha clássica: o navegador abre sites normalmente, mas um programa recém-instalado (ou o <code>apt</code> no Linux, ou um atualizador) diz que está sem conexão. Em empresas com proxy configurado, quase sempre basta informar o endereço e a porta do proxy nas configurações daquele programa.</p>
-    </div></section>
-
-    <section data-aba="Perguntas rápidas"><div class="txt">
-      <details>
-        <summary>Se a empresa já tem um firewall no rack, posso desligar o Firewall do Windows nos computadores?</summary>
-        <p>Não é recomendado. O firewall do rack protege principalmente a entrada da internet e o cruzamento entre VLANs. Se um computador infectado entrar na mesma rede local, o Firewall do Windows nos outros PCs ajuda a frear o avanço lateral do ataque. Além disso, notebooks saem da empresa e se conectam em redes públicas onde o firewall do rack não está lá para proteger.</p>
-      </details>
-      <details>
-        <summary>Qual a diferença entre firewall e antivírus?</summary>
-        <p>O firewall controla o tráfego de rede: quem pode falar com quem e por qual porta, como o segurança da portaria. O antivírus (ou EDR) examina arquivos e programas rodando dentro do computador para detectar comportamentos maliciosos. Se alguém abrir um anexo infectado baixado por um site HTTPS normal na porta 443, quem barra a execução dentro do PC é o antivírus.</p>
-      </details>
-      <details>
-        <summary>O roteador Wi-Fi doméstico tem firewall de verdade?</summary>
-        <p>Ele traz uma proteção básica (principalmente bloqueando conexões iniciadas de fora para dentro graças ao NAT), o que já basta para uma casa. Porém, ele não oferece controle fino entre VLANs, logs detalhados, múltiplos links com failover, VPN corporativa robusta ou filtro de conteúdo avançado como um firewall dedicado.</p>
-      </details>
-      <details>
-        <summary>Criei uma regra liberando uma porta no firewall, mas o acesso continua bloqueado. O que conferir primeiro?</summary>
-        <p>Confira a <strong>ordem das regras</strong>: pode existir uma regra de bloqueio mais acima pegando aquele tráfego antes. Depois, confira se a interface (WAN ou LAN/VLAN), o protocolo (TCP ou UDP) e o IP de origem/destino estão corretos, e olhe os logs do firewall em tempo real para ver qual regra exatamente bloqueou o pacote.</p>
-      </details>
-      <details>
-        <summary>Por que não posso simplesmente abrir a porta 3389 para o pessoal trabalhar de casa?</summary>
-        <p>Porque qualquer porta 3389 aberta na internet vira alvo imediato de ataques automatizados de força bruta e exploração de falhas, sendo uma das portas de entrada mais comuns para sequestro de dados (ransomware). O caminho seguro é fechar a 3389 para a internet e exigir que o usuário conecte na VPN antes de abrir o acesso remoto.</p>
-      </details>
-      <details>
-        <summary>Todo computador em empresa precisa de proxy?</summary>
-        <p>Não. Empresas menores costumam fazer o bloqueio de sites e o controle de acesso direto no <a href="#infra-firewall">firewall</a>, sem precisar configurar proxy manual nas máquinas. O proxy aparece mais em ambientes médios e grandes que exigem controle fino por usuário, logs detalhados de navegação ou cache local.</p>
-      </details>
-    </div></section>
-  </div>
-
-  <div class="txt">
-    <aside class="vida-real"><strong>Na prática</strong>
-      <p>Por que o YouTube ou um site não abre no computador do escritório, mas abre no celular? Quase sempre é uma regra no firewall da empresa.</p>
-      <ul class="ferramentas">
-        <li><b>Segurança do Windows</b>: a tela de "Firewall e proteção de rede" de todo computador.</li>
-        <li><b>FortiGate</b>: um dos firewalls mais comuns em empresas no Brasil.</li>
-        <li><b>Antivírus da empresa</b>: muitos também bloqueiam sites e programas.</li>
-      </ul>
-    </aside>
-  </div>
-  <div class="txt"><div data-quiz="infra-firewall"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
-</article>
-
-<article data-rota="infra-nat" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde"></p>
-    <h1>Portas, NAT e redirecionamento no roteador</h1>
-    <p class="lead">Todo mundo da empresa navega usando um único endereço de internet, e ainda assim cada página chega no computador certo. Quem faz essa mágica é o NAT do roteador. É também por causa dele que a câmera não abre de fora, até alguém criar um redirecionamento de porta.</p>
-  </div>
-
-  <div class="abas-host" data-abas>
-    <section data-aba="Como o NAT funciona"><div class="txt">
-      <h2>Um endereço público para a empresa inteira</h2>
-      <p>A operadora entrega <strong>um</strong> endereço público, como <code>203.0.113.25</code>. Lá dentro, cada aparelho tem um IP privado (<code>192.168.0.x</code>), que não existe na internet. Quando o notebook pede uma página, o roteador troca o endereço de origem pelo público, anota a troca numa tabela e manda o pacote. Quando a resposta volta, ele consulta a tabela e entrega ao notebook. Essa troca é o <strong>NAT</strong> (tradução de endereços).</p>
-      <figure data-il="natTabela"></figure>
-      <h2>Porta de origem e porta de destino</h2>
-      <p>Cada conversa tem duas portas. A de <strong>destino</strong> diz o serviço que você quer: 443 para sites seguros, 53 para DNS (a lista completa está na <a href="#infra-firewall">aula de firewall</a>). A de <strong>origem</strong> é um número alto que o computador sorteia, como 51320. É ela que o roteador usa para separar as conversas dos vários aparelhos que saem pelo mesmo IP.</p>
-      <h2>Por que de fora ninguém entra</h2>
-      <p>A tabela só tem linhas para conversas que começaram <strong>de dentro</strong>. Se alguém na internet tenta abrir o seu endereço público, o roteador não tem para quem entregar e descarta o pacote. Isso protege a rede de graça, mas também explica o chamado clássico: "instalaram o DVR e as câmeras não abrem no celular fora da empresa".</p>
-    </div></section>
-
-    <section data-aba="Redirecionamento de portas"><div class="txt">
-      <h2>Abrir uma porta de propósito</h2>
-      <p>O <strong>redirecionamento de porta</strong> (no painel aparece como <em>Port Forwarding</em>, <em>Virtual Server</em> ou <em>NAT</em>) é uma regra fixa: "o que chegar na porta 8080 do IP público, mande para <code>192.168.0.50</code>, porta 80". Assim o celular na rua abre <code>203.0.113.25:8080</code> e cai no DVR.</p>
-      <figure data-il="portaRedirecionada"></figure>
-      <h2>O passo a passo no painel</h2>
-      <ol>
-        <li>Descubra o IP do aparelho e faça uma <strong>reserva de DHCP</strong> para ele. Se o IP mudar, a regra passa a apontar para o nada.</li>
-        <li>Descubra a porta que o aparelho atende (no manual, ou na própria tela de rede dele).</li>
-        <li>No roteador, crie a regra: nome, porta externa, IP interno, porta interna e protocolo (TCP para páginas e a maioria dos sistemas).</li>
-        <li>Teste <strong>de fora</strong>, com o celular no 4G e o Wi-Fi desligado. De dentro da rede o teste engana.</li>
-      </ol>
-      <h2>Termos que aparecem no painel</h2>
-      <dl class="variacoes">
-        <dt>DMZ</dt><dd>Manda <strong>todas</strong> as portas para um aparelho só. Resolve na pressa e deixa o aparelho inteiro exposto. Evite.</dd>
-        <dt>UPnP</dt><dd>Deixa programas e aparelhos abrirem portas sozinhos, sem pedir. Prático em casa, perigoso na empresa: desligue.</dd>
-        <dt>DDNS</dt><dd>Um nome fixo (como <code>loja.ddns.net</code>) que acompanha o IP público quando a operadora troca o endereço.</dd>
-      </dl>
-      <div class="destaque"><strong>O que nunca deve ficar aberto</strong><p>Área de Trabalho Remota (3389), compartilhamento de arquivos (445) e o painel do próprio roteador. Robôs varrem a internet inteira o dia todo procurando essas portas. Para trabalhar de fora, use VPN.</p></div>
-    </div></section>
-
-    <section data-aba="Configure você"><div class="txt">
-      <h2>Painel de roteador simulado</h2>
-      <p>Três missões que aparecem de verdade nos chamados: liberar as câmeras, fechar uma porta perigosa que alguém deixou aberta e descobrir por que a filial não abre de fora.</p>
+    <section data-aba="Escritório 3D vivo (protótipo)"><div class="txt">
+      <h2>Explore as pessoas trabalhando na empresa em 3D</h2>
+      <p>Passe o mouse e <strong>clique diretamente em uma das 6 pessoas em destaque</strong> (marcadas com anel no chão e ponto numerado) para dar zoom e abrir o card ao lado dela mostrando a ferramenta e as trilhas em ação.</p>
     </div>
-      <div class="sim-nat" id="sim-nat"></div>
+    <div class="ev-proto" id="proto-empresa-viva">
+      <div class="lab">
+        <div class="lab-topo">
+          <span class="n">Infraestrutura · protótipo 3D</span>
+          <span class="t">Empresa Viva: clique em uma pessoa em destaque</span>
+          <div class="ctl">
+            <button type="button" class="bt claro peq" data-ev-btn="geral" aria-pressed="true">Vista geral</button>
+          </div>
+        </div>
+        <div class="lab-cena ev-cena">
+          <div class="cena-host" data-cena="c-empresa-viva" tabindex="0" role="img" aria-label="Escritório 3D interativo com corredor central, salas com portas, colegas trabalhando e 6 pessoas em destaque clicáveis."></div>
+          <div class="ev-pop" data-ev-pop hidden aria-live="polite"></div>
+          <span class="girar">Clique em uma pessoa em destaque ou arraste para girar</span>
+        </div>
+      </div>
+    </div>
     </section>
 
-    <section data-aba="CGNAT e duplo NAT"><div class="txt">
-      <h2>Quando a regra está certa e mesmo assim não abre</h2>
-      <p>Para economizar endereços, muitas operadoras colocam vários clientes atrás de mais um NAT, do lado delas. É o <strong>CGNAT</strong>. O seu roteador recebe na WAN um endereço da faixa <code>100.64.0.0</code> a <code>100.127.255.255</code>, que não é público. A sua regra de redirecionamento até existe, mas o pacote de fora morre na operadora antes de chegar nela.</p>
-      <figure data-il="cgnat"></figure>
-      <h2>Duplo NAT dentro de casa</h2>
-      <p>O mesmo efeito acontece quando a ONU da operadora roteia e há outro roteador atrás dela. Aí a WAN do seu roteador mostra <code>192.168.x.x</code> ou <code>10.x.x.x</code>. A saída é colocar a ONU em modo <strong>bridge</strong> ou criar a regra nos dois aparelhos.</p>
-      <h2>Saídas para o CGNAT</h2>
-      <ul>
-        <li>Pedir um <strong>IP público</strong> (ou fixo) à operadora. Em plano empresarial costuma vir junto; em plano residencial às vezes é pago.</li>
-        <li>Usar a <strong>nuvem do fabricante</strong> (P2P), comum em DVRs: o aparelho se conecta para fora e o app encontra ele lá.</li>
-        <li>Usar uma <strong>VPN</strong> que o próprio roteador ou servidor inicia para fora.</li>
-      </ul>
+    <section data-aba="1 minuto dentro da empresa"><div class="txt">
+      <h2>O que acontece quando um funcionário chega para trabalhar</h2>
+      <p>Para enxergar a infraestrutura de uma empresa sem achar que são dezenas de tecnologias soltas, acompanhe o primeiro minuto do dia de um analista do Financeiro ligando o computador na mesa 07:</p>
+      <ol>
+        <li><strong>Camada física e cabeamento:</strong> o notebook liga na tomada de rede <code>07</code> da mesa. O cabo fixo passa pela eletrocalha até a porta <code>07</code> do <a href="#infra-patch">patch panel</a> na sala técnica, onde um patch cord curto liga no <a href="#infra-3">switch gerenciável</a> (com energia protegida pelo <a href="#infra-2">nobreak</a> do <a href="#infra-5">rack</a>).</li>
+        <li><strong>Segmentação (VLAN) e endereço (DHCP/DNS):</strong> a porta do switch está em modo <em>Access</em> na <a href="#infra-vlan">VLAN 10 (Financeiro)</a>. O <a href="#infra-dhcp">DHCP</a> entrega o IP <code>10.10.10.27/24</code>, gateway <code>10.10.10.1</code> e o <a href="#infra-dns">DNS interno</a> (<code>10.10.10.10</code>).</li>
+        <li><strong>Identidade e políticas (Active Directory):</strong> o funcionário digita usuário e senha da empresa. O <a href="#trilha-ad">Active Directory</a> valida o login, aplica as <strong>GPOs</strong> (papel de parede, bloqueio de USB, impressora do setor) e mapeia automaticamente a pasta <code>\\servidor\Financeiro</code> com permissões NTFS.</li>
+        <li><strong>Servidores, VMs e sistemas internos:</strong> o ERP e o banco de dados rodam em máquinas virtuais dentro do servidor do rack (<a href="#trilha-servidores">Proxmox / Hyper-V</a>). O <a href="#infra-firewall">firewall</a> garante que o Financeiro chegue no ERP, enquanto a rede Wi-Fi de Visitantes (<a href="#infra-controladora">Controladora de APs</a> na VLAN 30) fica totalmente isolada.</li>
+        <li><strong>Saída segura e continuidade:</strong> o tráfego de internet passa pelo <a href="#infra-firewall">firewall com dois links (Dual WAN)</a>. Enquanto tudo roda, o <strong>Zabbix</strong> monitora links, nobreak e discos em tempo real, o <strong>backup 3-2-1</strong> protege os dados e qualquer pedido do usuário entra registrado no <strong>GLPI</strong> (<a href="#trilha-rotina">Rotina de TI</a>).</li>
+      </ol>
+      <div class="destaque"><strong>A virada de chave</strong>Nenhum assunto que você aprendeu existe isolado. Um chamado simples como "não consigo abrir a pasta do financeiro" pode ser cabo (Redes), porta na VLAN errada (Redes), permissão NTFS (AD), disco cheio na VM (Servidores) ou bloqueio na porta 445 (Firewall). Enxergar a empresa inteira faz você ir direto na causa.</div>
+    </div></section>
+
+    <section data-aba="Mapa das peças da empresa"><div class="txt">
+      <h2>Onde cada conhecimento entra no prédio</h2>
+      <p>Use este mapa como referência sempre que precisar conectar uma camada física do escritório com os serviços que rodam por cima dela:</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>Camada na empresa</th><th>O que existe no rack ou no andar</th><th>Trilha / Aula ligada</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Borda e Internet</strong></td><td>2 links de fibra (ONUs em bridge), Firewall dedicado (Dual WAN, NAT, Proxy e VPN)</td><td><a href="#infra-firewall">Firewall, Proxy e VPN</a> · <a href="#infra-nat">NAT e CGNAT</a></td></tr>
+          <tr><td><strong>Rede Local e Wi-Fi</strong></td><td>Patch panel, switch gerenciável PoE, VLANs por setor, APs no teto + controladora</td><td><a href="#trilha-rede">Trilha de Redes</a> · <a href="#infra-vlan">VLANs</a> · <a href="#infra-controladora">Controladora</a></td></tr>
+          <tr><td><strong>Sala Técnica e Energia</strong></td><td>Rack 19" organizado, nobreak com placa SNMP, climatização e etiquetagem</td><td><a href="#infra-2">Nobreak</a> · <a href="#infra-5">Rack 19" em 3D</a> · <a href="#infra-planejar">Planejar escritório</a></td></tr>
+          <tr><td><strong>Identidade e Acessos</strong></td><td>Controlador de Domínio (AD), OUs, Grupos, GPOs e pastas compartilhadas SMB/NTFS</td><td><a href="#trilha-ad">Active Directory e Windows Server</a></td></tr>
+          <tr><td><strong>Servidores e Monitoramento</strong></td><td>Hypervisor (Proxmox/Hyper-V), VMs de sistemas/bancos, DNS/e-mail e alertas Zabbix</td><td><a href="#trilha-servidores">Servidores, Virtualização e Monitoramento</a></td></tr>
+          <tr><td><strong>Operação do Dia a Dia</strong></td><td>GLPI (chamados e SLA), inventário de patrimônio, impressoras de rede e acesso remoto</td><td><a href="#trilha-rotina">Ambiente de Empresa</a> · <a href="#trilha-seguranca">Segurança no Dia a Dia</a></td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Continuidade e documentação"><div class="txt">
+      <h2>Três pilares que separam improviso de empresa organizada</h2>
+      <dl class="variacoes">
+        <dt>1. Redundância onde dói mais</dt><dd>Dois links de internet de operadoras diferentes (com rotas físicas separadas na rua), <a href="#infra-2">nobreak</a> dimensionado com folga para segurar o rack e desligar servidores com segurança via SNMP, e discos em RAID nos servidores.</dd>
+        <dt>2. Backup 3-2-1 com teste de restore</dt><dd><strong>3 cópias</strong> dos dados críticos, em <strong>2 mídias diferentes</strong> (ex.: servidor + NAS/HD externo), sendo <strong>1 cópia fora da empresa</strong> (nuvem ou cofre externo, imutável contra ransomware). Backup que nunca foi restaurado em teste não é backup: é esperança.</dd>
+        <dt>3. Documentação viva da sala técnica</dt><dd>Planilha atualizada com: mapa de portas (tomada ↔ patch panel ↔ switch ↔ VLAN), tabela de IPs fixos e reservas DHCP, contratos e protocolos das operadoras, credenciais num cofre seguro (Bitwarden/KeePass) e diagrama simples da rede impresso dentro do rack.</dd>
+      </dl>
+      <div class="seguranca"><strong>Regra de ouro em produção</strong>Antes de alterar configuração de switch, firewall, GPO ou servidor em horário comercial: faça backup da configuração atual, valide o impacto e, sempre que possível, agende para uma <strong>janela de manutenção</strong> com plano de volta (rollback).</div>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
-      <details><summary>De dentro da empresa o endereço público abre, de fora não. Por quê?</summary><p>Muitos roteadores não fazem o "retorno" (NAT loopback) e outros fazem, então o teste de dentro não prova nada. Teste sempre com o celular no 4G.</p></details>
-      <details><summary>Posso usar a mesma porta externa para dois aparelhos?</summary><p>Não. Cada porta de fora aponta para um aparelho só. Para dois DVRs, use 8080 para um e 8081 para o outro, cada um apontando para a porta 80 do seu DVR.</p></details>
-      <details><summary>Abrir porta deixa a rede insegura?</summary><p>Deixa o aparelho daquela regra visível para a internet. Mantenha o firmware dele atualizado, troque a senha padrão e abra só o necessário. Para acesso a computadores e servidores, prefira VPN.</p></details>
-      <details><summary>O IP público muda sozinho?</summary><p>Na maioria dos planos residenciais, sim: ele muda quando o roteador reinicia. Use DDNS ou peça IP fixo à operadora.</p></details>
+      <details>
+        <summary>Uma empresa pequena de 15 pessoas precisa de tudo isso?</summary>
+        <p>Não na mesma escala de uma multinacional, mas os <strong>princípios</strong> são os mesmos: cabeamento etiquetado, um nobreak para o rack, Wi-Fi de visitantes separado em outra VLAN, backup 3-2-1 na nuvem e documentação de IPs e senhas já evitam 90% das dores de cabeça.</p>
+      </details>
+      <details>
+        <summary>Qual a primeira coisa a fazer ao assumir a TI de uma empresa sem documentação?</summary>
+        <p>Não sair mudando nada no primeiro dia. Primeiro <strong>mapeie</strong>: tire fotos do rack, descubra os IPs do firewall, switches, APs e servidores, verifique se o backup está realmente rodando e válido, e comece a montar a planilha de pontos, VLANs e inventário.</p>
+      </details>
     </div></section>
   </div>
 
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Já ouviu "a câmera só funciona no Wi-Fi da loja"? É o NAT. Ver as câmeras pelo celular é um dos pedidos mais comuns em loja e escritório pequeno.</p>
+      <p>Quando você entra na sala técnica de uma empresa organizada e vê o rack etiquetado, o nobreak marcando carga saudável, o firewall com dois links e o diagrama colado na porta, sabe que o setor de TI trabalha com método: e não apagando incêndio o dia todo.</p>
       <ul class="ferramentas">
-        <li><b>Painel do roteador</b>: no menu NAT, Virtual Server ou Redirecionamento de portas.</li>
-        <li><b>meuip.com.br</b>: mostra o endereço com que você sai para a internet.</li>
-        <li><b>App do fabricante da câmera</b>: Intelbras, Hikvision e outros têm acesso pela nuvem, sem abrir porta.</li>
+        <li><b>Draw.io / Excalidraw</b>: para desenhar o mapa lógico da rede e deixar salvo na documentação.</li>
+        <li><b>Planilha de Rack e IPs</b>: liga tomada, patch panel, porta do switch, VLAN e equipamento.</li>
+        <li><b>Zabbix + GLPI</b>: avisam antes de o usuário reclamar e mantêm o histórico de tudo que mudou.</li>
       </ul>
     </aside>
+    <div data-quiz="infra-empresa-mapa"></div>
+    <div class="rodape-aula" data-auto></div>
   </div>
-
-  <div class="txt"><div data-quiz="infra-nat"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
-<article data-rota="infra-vlan" class="aula" hidden>
+<article data-rota="infra-2" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>VLANs: uma rede separada para cada setor</h1>
-    <p class="lead">Numa empresa, o financeiro, o RH, as câmeras e os visitantes do Wi-Fi não deveriam estar na mesma rede. Comprar um switch para cada setor sairia caro. A VLAN divide um switch só em várias redes separadas.</p>
+    <h1>Nobreak</h1>
+    <p class="lead">Parece uma caixa preta com tomadas, mas por dentro tem só três partes: bateria, carregador e inversor. Entender cada uma, e saber ler VA e W na etiqueta, é o que separa comprar o modelo certo de comprar um que desarma na primeira queda de luz.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <figure data-il="nobreakDentro"></figure>
+      <h2>As três partes</h2>
+      <p>A bateria guarda a energia. Nos nobreaks de escritório ela é selada, de chumbo-ácido, quase sempre de 12 V e 7 Ah, a mesma de alarme e cerca elétrica. Modelos maiores usam duas ou mais em série.</p>
+      <p>O carregador mantém a bateria cheia enquanto há energia na tomada. O inversor faz o caminho contrário: pega os 12 V contínuos da bateria e transforma em 127 V ou 220 V alternados. É ele que entra em ação quando a luz cai.</p>
+      <h2>A forma da onda</h2>
+      <figure data-il="onda"></figure>
+      <p>Na etiqueta aparece "senoidal pura" ou "senoidal aproximada" (às vezes "PWM" ou "semi-senoidal"). Computador comum funciona com as duas. Algumas fontes com PFC ativo desligam ou fazem barulho com a onda aproximada. Se isso acontecer, o problema é a combinação, não a fonte.</p>
+      <h2>Trocar a bateria</h2>
+      <p>A bateria dura de dois a quatro anos. Os sinais de que acabou: o nobreak desliga assim que a luz cai, o teste pelo botão falha, ou a luz de bateria fica acesa mesmo depois de horas na tomada.</p>
+      <ol data-passos="bateria"></ol>
+      <div class="seguranca"><strong>Cuidado com os terminais</strong>A bateria de 12 V não dá choque, mas fecha um curto enorme se a chave de fenda encostar nos dois polos ao mesmo tempo. Solte primeiro o negativo. Bateria velha vai para descarte em loja que recebe, nunca no lixo comum.</div>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <h2>Offline, interativo e online</h2>
+      <figure data-il="nobreakTipos"></figure>
+      <table class="tabela">
+        <thead><tr><th></th><th>Offline</th><th>Interativo</th><th>Online (dupla conversão)</th></tr></thead>
+        <tbody>
+          <tr><td>Com a luz boa</td><td>A tomada passa direto</td><td>Um regulador corrige a tensão</td><td>Tudo passa pela bateria e pelo inversor</td></tr>
+          <tr><td>Quando a luz cai</td><td>Um relé troca para a bateria</td><td>Um relé troca para a bateria</td><td>Nada muda: já estava no inversor</td></tr>
+          <tr><td>Onda</td><td>Quase sempre aproximada</td><td>Aproximada ou pura</td><td>Pura</td></tr>
+          <tr><td>Onde usar</td><td>PC de casa</td><td>Escritório</td><td>Servidor, rack, equipamento sensível</td></tr>
+        </tbody>
+      </table>
+      <h2>Nobreak de rack e de servidor (3 kVA a 10 kVA)</h2>
+      <figure data-il="nobreakServidor"></figure>
+      <p>No rack da empresa, o nobreak tem formato de gaveta (de 2U a 6U, sempre instalado na base do rack por causa do peso das baterias) e quase sempre é <strong>online de dupla conversão com onda senoidal pura</strong>. Em salas técnicas maiores entram os modelos de <strong>3 kVA, 6 kVA e 10 kVA</strong>, com módulos externos de bateria para segurar servidores, switches PoE e firewall por mais tempo. Atenção à elétrica: nobreak comum usa tomada de 10 A, modelos intermediários pedem tomada de 20 A (pino grosso), e equipamentos de <strong>6 kVA ou 10 kVA</strong> não vão em tomada comum: exigem ligação direta em borneira com disjuntor exclusivo em 220 V.</p>
+      <h2>Placa SNMP: controle e alertas pela rede</h2>
+      <p>Os nobreaks de rack trazem um slot traseiro onde encaixa a <strong>placa SNMP</strong> (uma plaquinha de rede dedicada do próprio nobreak). Com ela ligada num cabo de rede, o nobreak ganha um endereço IP na rede de gerenciamento. Isso permite abrir uma página web para acompanhar carga em tempo real, tensão da entrada, temperatura e saúde das baterias de longe, receber alertas automáticos por e-mail ou no Zabbix assim que a energia cai, e avisar os servidores pela rede para desligarem com segurança antes de a bateria zerar.</p>
+    </div></section>
+    <section data-aba="Qual comprar"><div class="txt">
+      <h2>VA, W e fator de potência</h2>
+      <figure data-il="vaW"></figure>
+      <p>A etiqueta mostra duas potências. O W (watt) é a potência que o aparelho realmente usa para trabalhar. O VA (volt-ampère) é a tensão vezes a corrente que circula no fio. Eles diferem porque fontes de computador e motores puxam corrente fora do ritmo da tensão, e parte dessa corrente vai e volta sem virar trabalho.</p>
+      <p>O fator de potência (FP) é a relação entre os dois: <b>W = VA × FP</b>. Um nobreak de 1200 VA com FP 0,5 entrega no máximo 600 W. kVA é só o VA dividido por mil: 3 kVA são 3000 VA.</p>
+      <p>Os dois limites valem ao mesmo tempo. Para escolher, a conta que importa é em W, porque é o número que costuma estourar primeiro em nobreak barato.</p>
+      <h2>Calculadora</h2>
+      <div class="calc" id="calc-nobreak">
+        <div class="calc-itens"></div>
+        <label>Fator de potência do nobreak <small>o W da etiqueta dividido pelo VA</small>
+          <select id="cn-fp"><option value="0.5">0,5: o mais comum nos de escritório</option><option value="0.6">0,6</option><option value="0.7">0,7</option><option value="0.9">0,9: online e de servidor</option></select></label>
+        <label>Baterias de 12 V 7 Ah dentro <small>para estimar a autonomia</small><input type="number" id="cn-bat" min="1" max="8" value="1"></label>
+        <div class="calc-res" aria-live="polite"></div>
+      </div>
+      <p>A conta soma o consumo médio, põe 30% de folga e converte para VA pelo fator de potência do nobreak. A autonomia é uma estimativa: bateria de chumbo rende menos quando a carga é alta, e uma bateria velha rende bem menos.</p>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details><summary>Posso ligar a impressora laser no nobreak?</summary><p>Não. O aquecedor dela puxa centenas de watts ao imprimir e o nobreak desarma ou desgasta a bateria. Ligue na tomada comum ou num filtro de linha. A jato de tinta pode ir no nobreak.</p></details>
+      <details><summary>Preciso de estabilizador junto com o nobreak?</summary><p>Não. O interativo e o online já corrigem a tensão. Estabilizador antes do nobreak pode até atrapalhar, e as fontes de computador de hoje aceitam variação de tensão sem problema.</p></details>
+      <details><summary>Quanto tempo ele segura?</summary><p>Um nobreak pequeno com um PC segura poucos minutos. Ele serve para salvar o trabalho e desligar, ou atravessar uma piscada. Para horas sem luz, só gerador ou banco de baterias grande.</p></details>
+      <details><summary>Ele fica apitando. O que é?</summary><p>Apito a cada poucos segundos: está na bateria, a luz caiu ou a tensão da tomada está fora da faixa. Apito contínuo: sobrecarga ou bateria no fim. Veja o manual, porque cada fabricante usa um código.</p></details>
+      <details><summary>A bateria inchou. Posso continuar usando?</summary><p>Não. Desligue o nobreak e troque a bateria. Bateria inchada costuma ser carregador com defeito ou calor, e pode vazar.</p></details>
+      <details><summary>Posso ligar um filtro de linha na saída do nobreak?</summary><p>Os fabricantes desaconselham, porque fica fácil passar do limite de potência ligando coisas a mais. Se faltar tomada, use um nobreak maior ou uma régua própria indicada pelo fabricante.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>Um nobreak para o rack</h2>
+      <p>O rack recebe um nobreak online de rack, que alimenta switches, firewall, servidor e gravador de câmeras. Os computadores das mesas ficam com nobreaks pequenos ou sem nobreak, conforme o trabalho.</p>
+      <h2>O que se configura e se acompanha</h2>
+      <ul>
+        <li>Desligamento automático do servidor pela porta USB ou pela placa de rede.</li>
+        <li>Alerta por e-mail quando a luz cai e quando a bateria passa de um limite.</li>
+        <li>Teste de bateria agendado e troca planejada a cada dois ou três anos, antes de falhar.</li>
+        <li>Carga sempre abaixo de uns 70% da capacidade, para sobrar autonomia.</li>
+      </ul>
+      <h2>Gerador e bypass</h2>
+      <p>Empresas que não podem parar têm gerador. O nobreak segura os segundos até o gerador entrar. Os nobreaks maiores têm chave de bypass, que liga a carga direto na rede para trocar a bateria sem desligar nada.</p>
+    </div></section>
+  </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quando a luz pisca e algo começa a apitar debaixo da mesa ou no rack, é o nobreak avisando que está segurando os equipamentos na bateria.</p>
+      <ul class="ferramentas">
+        <li><b>SMS, APC e Intelbras</b>: as marcas de nobreak mais vistas em escritório.</li>
+        <li><b>Filtro de linha</b>: protege contra pico, mas não segura nada quando a luz acaba.</li>
+        <li><b>O apito</b>: apito com a luz normal costuma ser bateria no fim da vida.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-2"></div>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-5" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Rack, servidor e sala técnica</h1>
+    <p class="lead">Um rack organizado se mantém sozinho. Um rack bagunçado transforma uma troca de cabo de cinco minutos numa tarde inteira. Aqui estão as medidas, a ordem dos equipamentos, o servidor e o que a sala em volta precisa ter.</p>
+  </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona"><div class="txt">
+      <figure data-il="rackU"></figure>
+      <h2>Medidas: 19 polegadas e U</h2>
+      <p>Todo rack padrão tem a mesma largura útil, 19 polegadas, cerca de 48 cm, e por isso qualquer equipamento de rack serve em qualquer rack. A altura é contada em U, de 4,45 cm cada. As colunas têm furos em grupos de três por U, e as porcas-gaiola encaixam neles para receber os parafusos.</p>
+      <h2>Uma ordem que funciona</h2>
+      <p>De cima para baixo: ventilação, <a href="#infra-patch">patch panel</a>, organizador, <a href="#infra-3">switch</a>, e de novo patch panel, organizador e switch se houver mais pontos. O <a href="#infra-firewall">firewall</a> ou <a href="#infra-roteador">roteador</a> vai logo abaixo, o servidor no meio, e o <a href="#infra-2">nobreak</a> sempre embaixo, na base, por ser o mais pesado. Com cada patch panel logo acima do seu switch, os patch cords azuis descem curtos e organizados pelas calhas laterais.</p>
+      <h2>Etiquetadora e planilha</h2>
+      <p>A melhor amiga de quem monta ou mantém um rack é a <strong>etiquetadora portátil</strong> (tipo Brother P-Touch ou Dymo, com fita laminada resistente). Antes de fechar o rack, etiquete as <strong>duas pontas de cada cabo</strong> (no estilo bandeirinha ou envolto no cabo), cada porta do patch panel, o espelho da tomada na sala e a frente dos equipamentos (SW-01, FW-01, NOBREAK-01). No dia em que um ponto parar, você resolve em dois minutos em vez de sair puxando fio para descobrir onde ele vai.</p>
+      <table class="tabela">
+        <thead><tr><th>Ponto</th><th>Sala</th><th>Porta do switch</th><th>O que está ligado</th></tr></thead>
+        <tbody>
+          <tr><td>07</td><td>Financeiro</td><td>SW1 porta 7</td><td>PC da Ana</td></tr>
+          <tr><td>08</td><td>Financeiro</td><td>SW1 porta 8</td><td>Impressora</td></tr>
+          <tr><td>15</td><td>Recepção</td><td>SW1 porta 15</td><td>Telefone IP</td></tr>
+          <tr><td>16</td><td>Recepção</td><td>livre</td><td></td></tr>
+        </tbody>
+      </table>
+      <h2>Patch cords</h2>
+      <p>Use o comprimento certo: sobra enrolada vira um ninho na frente do rack. Cores por tipo de uso, como azul para computadores, amarelo para câmeras e vermelho para ligações entre equipamentos, ajudam a achar as coisas de longe.</p>
+      <div class="destaque"><strong>Hora de montar na prática</strong>Depois de ver nobreak e planejamento, você vai montar seu próprio rack 19" arrastando equipamentos e cabos no <a href="#infra-rack-lab">Laboratório 3D de montagem de rack</a>.</div>
+    </div></section>
+    <section data-aba="Tipos e diferenças"><div class="txt">
+      <dl class="variacoes">
+        <dt>Rack de parede</dt><dd>De 4U a 12U, preso na parede. Serve para escritório pequeno: um patch panel, um switch, o roteador e um nobreak pequeno.</dd>
+        <dt>Rack de piso</dt><dd>De 24U a 44U, com rodinhas ou pés. É o da sala técnica, com servidor e nobreak de rack.</dd>
+        <dt>Aberto ou fechado</dt><dd>O aberto é só a estrutura e ventila melhor. O fechado tem porta com chave e laterais, e precisa de ventilador.</dd>
+        <dt>Profundidade</dt><dd>Servidor e nobreak de rack são fundos, de 60 cm para cima. Confira antes de comprar o rack.</dd>
+      </dl>
+      <h2>Servidor de torre e de rack</h2>
+      <p>O de torre parece um computador grande e fica no chão. O de rack é achatado, de 1U ou 2U, desliza em trilhos e tem duas fontes, discos que trocam com ele ligado e uma porta de gerenciamento para ligar e ver a tela pela rede. Os dois fazem o mesmo trabalho: guardar arquivos, rodar o sistema da empresa, controlar os usuários.</p>
+    </div></section>
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details><summary>O rack precisa de aterramento?</summary><p>Sim. O rack e o nobreak devem estar ligados ao terra da instalação elétrica. Sem isso, cabo blindado e proteção contra surto não funcionam direito.</p></details>
+      <details><summary>Posso deixar o rack fechado sem ventilador?</summary><p>Não com switch PoE ou servidor dentro. A temperatura sobe e os equipamentos travam ou estragam antes do tempo.</p></details>
+      <details><summary>Quantos U eu preciso?</summary><p>Some 1U por patch panel de 24 portas, 1U por organizador, 1U por switch, uma bandeja para o roteador, de 1U a 3U para o nobreak, e sobre ao menos 30% livres para crescer. A <a href="#infra-planejar">aula de planejar a rede</a> faz essa conta.</p></details>
+      <details><summary>Posso usar benjamim ou extensão comum no rack?</summary><p>Não. Use régua de tomadas de rack, ligada no nobreak.</p></details>
+    </div></section>
+    <section data-aba="Na empresa"><div class="txt">
+      <h2>A sala técnica</h2>
+      <ul>
+        <li>Temperatura entre 18 °C e 27 °C, com ar-condicionado que não desligue à noite e, de preferência, um segundo aparelho de reserva.</li>
+        <li>Acesso com chave, só para quem cuida da TI.</li>
+        <li>Sem janela batendo sol, sem cano de água passando no teto.</li>
+        <li>Tomadas exclusivas, com o rack aterrado e o nobreak de rack alimentando tudo.</li>
+      </ul>
+      <h2>O servidor</h2>
+      <p>Backup em outro lugar, fora da sala e de preferência fora do prédio. Discos em RAID protegem contra um disco que morre, mas não contra arquivo apagado, vírus ou incêndio. Teste a restauração de vez em quando: backup que nunca foi restaurado não foi testado.</p>
+    </div></section>
+  </div>
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Toda empresa tem uma salinha trancada, com o ar-condicionado sempre ligado: é a sala técnica, onde ficam o rack, o servidor e o aparelho da operadora.</p>
+      <ul class="ferramentas">
+        <li><b>Etiquetadora</b>: cada cabo e cada equipamento com nome.</li>
+        <li><b>Velcro e organizadores de cabo</b>: o que separa um rack arrumado de um ninho de fios.</li>
+        <li><b>Termômetro na sala</b>: calor é o maior inimigo dos equipamentos.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-5"></div>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-planejar" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Planejar a rede de um escritório</h1>
+    <p class="lead">Antes de comprar qualquer coisa, conte os aparelhos. Dessa contagem saem o número de pontos, o switch, o patch panel, o tamanho do rack e o nobreak. Preencha com um escritório que você conhece.</p>
+  </div>
+  <div class="calc calc-plan" id="calc-plan">
+    <div class="campos">
+      <label>Computadores <input type="number" min="0" max="500" value="15" data-p="pcs"></label>
+      <label>Impressoras <input type="number" min="0" max="50" value="2" data-p="impressoras"></label>
+      <label>Câmeras <small>PoE</small><input type="number" min="0" max="100" value="4" data-p="cameras"></label>
+      <label>Access points <small>PoE</small><input type="number" min="0" max="50" value="2" data-p="aps"></label>
+      <label>Telefones IP <small>PoE</small><input type="number" min="0" max="200" value="0" data-p="telefones"></label>
+    </div>
+    <div class="calc-res plan-res" aria-live="polite"></div>
+  </div>
+  <div class="txt">
+    <figure data-il="planejarRede"></figure>
+    <h2>De onde vem cada número</h2>
+    <ul>
+      <li><b>Pontos:</b> um por aparelho com cabo, mais 20% de reserva. Passar cabo depois custa muito mais que passar a mais agora.</li>
+      <li><b>Switch:</b> uma porta por ponto e mais uma para o roteador. Com câmeras, APs ou telefones, ele precisa ser PoE.</li>
+      <li><b>Patch panel:</b> um de 24 portas para cada 24 pontos.</li>
+      <li><b>Rack:</b> patch panels, um organizador para cada um, switches, bandeja do roteador, nobreak e sobra.</li>
+      <li><b>Nobreak do rack:</b> o consumo dos switches, do PoE e do roteador, com fator de potência 0,7 e 30% de folga.</li>
+    </ul>
+    <p>É um ponto de partida. Uma instalação real ainda considera a distância de cada sala até o rack (o cabo vai até 90 metros), as VLANs de cada setor e a planta do prédio.</p>
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Mudança de escritório ou sala nova? Antes de comprar qualquer coisa, alguém conta as mesas, as impressoras e as câmeras. Dessa conta sai a lista de compras.</p>
+      <ul class="ferramentas">
+        <li><b>Excel ou Google Planilhas</b>: para a contagem e o orçamento.</li>
+        <li><b>A planta do escritório</b>: para marcar onde vai cada tomada de rede.</li>
+      </ul>
+    </aside>
+    <div data-quiz="infra-planejar"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
+
+<article data-rota="infra-rack-lab" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Laboratório prático: montando um rack 19" em 3D</h1>
+    <p class="lead">Arraste os equipamentos para dentro do rack de piso na sala técnica, veja os cabos conectando automaticamente e mova a câmera para os lados (botão direito do mouse ou botões no canto) para inspecionar cada detalhe.</p>
+  </div>
+  <div class="lab lab-rack-grande" id="lab-rack">
+    <div class="rack-palco">
+      <div class="lab-cena">
+        <div class="cena-host" data-cena="c-rack" tabindex="0" role="img" aria-label="Simulador 3D de montagem de rack de piso 19 polegadas dentro da sala técnica. Arraste equipamentos para encaixar, gire com o botão esquerdo e mova para os lados com o botão direito."></div>
+        <div class="rack-cam-bar" role="group" aria-label="Mover câmera do rack">
+          <button type="button" data-rack-cam="esq" title="Mover câmera para a esquerda">◀</button>
+          <button type="button" data-rack-cam="dir" title="Mover câmera para a direita">▶</button>
+          <button type="button" data-rack-cam="frente" title="Focar na frente do rack">Frente</button>
+          <button type="button" data-rack-cam="sala" title="Ver sala técnica completa">Sala</button>
+        </div>
+        <div id="rack-builder" class="rack-hud"></div>
+      </div>
+    </div>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-vlan-lab" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Configurando VLANs de uma empresa pequena no terminal</h1>
+    <p class="lead">Na trilha de Redes você entendeu o que é <a href="#infra-vlan">VLAN, Access e Trunk</a>. Agora vamos aprender primeiro como funciona o terminal CLI de um switch gerenciável passo a passo, e depois colocar a mão na massa no simulador do <code>SW-CORP-01</code>.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Como funciona (Access vs Trunk)"><div class="txt">
-      <h2>A ideia</h2>
-      <figure data-il="vlanSwitch"></figure>
-      <p>Cada porta do <a href="#infra-3">switch gerenciável</a> recebe um número de VLAN, de 1 a 4094. Aparelhos em portas da mesma VLAN se falam como se estivessem num switch só deles. Entre VLANs diferentes, nada passa, a não ser que um <a href="#infra-roteador">roteador ou firewall</a> deixe.</p>
-      <h2>Porta access e porta trunk</h2>
-      <figure data-il="trunk"></figure>
-      <p>A porta access pertence a uma VLAN só. É onde ficam computadores, impressoras e câmeras, que nem sabem que VLAN existe. A porta trunk leva várias VLANs no mesmo cabo, e cada pacote vai com uma etiqueta (o padrão 802.1Q) dizendo de qual VLAN ele é. Trunk liga switch com switch, switch com firewall e switch com access point.</p>
-      <h2>VLAN no access point e roteamento</h2>
-      <p>O AP transmite uma rede Wi-Fi para cada VLAN: "Empresa" na VLAN 10 e "Visitantes" na 30, por exemplo. A porta do switch onde ele está precisa ser trunk com as duas. Cada VLAN tem sua própria faixa de IPs (ex.: <code>192.168.10.0/24</code> e <code>192.168.30.0/24</code>) e o firewall tem um gateway em cada uma para decidir quem pode falar com quem.</p>
+    <section data-aba="1. Entendendo o terminal do switch"><div class="txt">
+      <h2>Como você entra no switch na vida real?</h2>
+      <p>Um switch gerenciável não tem monitor nem mouse ligados nele. No dia a dia de infraestrutura, existem dois jeitos de abrir o terminal (CLI) dele:</p>
+      <ul>
+        <li><strong>Cabo console (primeira configuração):</strong> quando o switch sai da caixa ainda sem IP, você pluga um cabo console azul (USB-para-Serial/RJ45) no seu notebook e abre o <strong>PuTTY</strong> em modo Serial (<code>9600 bps</code>).</li>
+        <li><strong>SSH pela rede (dia a dia):</strong> depois que o switch já tem um IP na VLAN de gerência, você acessa remoto de qualquer PC da TI com <code>ssh admin@10.10.99.2</code>.</li>
+      </ul>
+
+      <h2>Por que o prompt muda? Os 5 modos do terminal</h2>
+      <figure data-il="switchModosCli"></figure>
+      <p>Quem abre o terminal de um switch pela primeira vez quase sempre trava porque digita um comando certo no "lugar errado". Pense nos modos do switch como <strong>salas dentro de um prédio</strong>: cada sala libera um grupo diferente de comandos, e o texto antes do cursor sempre te avisa em qual sala você está:</p>
+      <dl class="variacoes">
+        <dt><code>SW-CORP-01&gt;</code> (Modo Usuário)</dt>
+        <dd>A portaria. Só permite comandos básicos de leitura. Para subir de nível, digite <code>enable</code> (ou só <code>en</code>).</dd>
+
+        <dt><code>SW-CORP-01#</code> (Modo Privilegiado)</dt>
+        <dd>Aqui você pode consultar tudo (<code>show vlan brief</code>, <code>show interfaces trunk</code>, <code>show running-config</code>) e <strong>salvar a configuração</strong> com <code>write memory</code> (ou <code>wr</code>).</dd>
+
+        <dt><code>SW-CORP-01(config)#</code> (Configuração Global)</dt>
+        <dd>Você entra aqui digitando <code>configure terminal</code> (ou <code>conf t</code>). É o corredor central onde você escolhe se quer mexer em uma VLAN ou em uma porta física.</dd>
+
+        <dt><code>SW-CORP-01(config-vlan)#</code> (Modo VLAN)</dt>
+        <dd>Você entra digitando <code>vlan 10</code>. Aqui dentro você dá um nome legível para ela (ex.: <code>name ADM</code>).</dd>
+
+        <dt><code>SW-CORP-01(config-if)#</code> (Modo Interface / Porta)</dt>
+        <dd>Você entra digitando <code>interface gi0/1</code> (ou <code>int gi0/1</code>). Tudo que você digitar aqui vale <strong>apenas para aquela porta</strong> (Access ou Trunk).</dd>
+      </dl>
+      <p><strong>Para voltar:</strong> <code>exit</code> volta uma sala para trás; <code>end</code> volta direto para o modo privilegiado (<code>#</code>).</p>
+
+      <h2>Passo a passo explicado: configurando a empresa pequena</h2>
+      <figure data-il="vlanInterVlan"></figure>
+      <p>Imagine um escritório pequeno com um switch novo (<code>SW-CORP-01</code>) saindo de fábrica com todas as portas na VLAN 1. Precisamos separar <strong>ADM (VLAN 10)</strong>, <strong>Financeiro (VLAN 20)</strong> e <strong>Visitantes (VLAN 30)</strong>. Veja o que cada bloco de comando faz antes de testar no simulador:</p>
+
+      <h3>Passo 1: Criar e nomear as 3 VLANs</h3>
+<pre>enable
+configure terminal
+vlan 10
+ name ADM
+vlan 20
+ name FINANCEIRO
+vlan 30
+ name VISITANTES</pre>
+      <p>Dar nomes claros evita que daqui a seis meses ninguém lembre para que serve a VLAN 20.</p>
+
+      <h3>Passo 2: Colocar os PCs em portas Access (Untagged)</h3>
+<pre>interface gi0/1
+ switchport mode access
+ switchport access vlan 10
+
+interface gi0/5
+ switchport mode access
+ switchport access vlan 20</pre>
+      <p>Computadores comuns não entendem etiquetas 802.1Q, por isso <code>switchport mode access</code> é obrigatório. O segundo comando associa a porta à VLAN certa.</p>
+
+      <h3>Passo 3: Subir o Trunk do Access Point e o Trunk do Firewall</h3>
+<pre>interface gi0/23
+ switchport mode trunk
+ switchport trunk allowed vlan 10,30
+
+interface gi0/24
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30</pre>
+      <p>A porta <code>gi0/23</code> vai para o Access Point que transmite Wi-Fi da Empresa (VLAN 10) e Visitantes (VLAN 30), então ela precisa ser <strong>Trunk</strong> liberando apenas <code>10,30</code>. Já a porta <code>gi0/24</code> é o uplink que sobe para o Firewall rotear todas as redes, então libera <code>10,20,30</code>.</p>
+
+      <h3>Passo 4: Conferir e salvar na memória permanente (NVRAM)</h3>
+<pre>end
+show vlan brief
+show interfaces trunk
+write memory</pre>
+      <div class="seguranca"><strong>RAM (running-config) vs NVRAM (startup-config)</strong>Tudo que você altera no switch fica primeiro apenas na memória <strong>RAM</strong> (<code>running-config</code>). Funciona na hora, mas se acabar a energia e o nobreak zerar, o switch reinicia zerado na VLAN 1! O comando <code>write memory</code> (ou <code>wr</code>) copia a configuração da RAM para a <strong>NVRAM</strong> permanente (<code>startup-config</code>).</div>
+
+      <p><strong>Dica de ouro no terminal real:</strong> você não precisa digitar tudo por extenso. A tecla <code>Tab</code> completa o comando, <code>?</code> mostra ajuda e abreviações como <code>en</code>, <code>conf t</code>, <code>int gi0/1</code>, <code>sw mode trunk</code> e <code>wr</code> funcionam tanto em switches reais quanto no simulador da próxima aba.</p>
     </div></section>
 
-    <section data-aba="Configure você (simulador)"><div class="txt">
-      <h2>Painel de switch gerenciável simulado</h2>
-      <p>Mude o modo (Access ou Trunk) e a VLAN das portas abaixo e teste quem consegue falar com quem na rede.</p>
+    <section data-aba="2. Pratique no terminal (SW-CORP-01)"><div class="txt">
+      <h2>Agora é com você: configure o switch da empresa pequena</h2>
+      <p>Use o que acabou de aprender na aba anterior para configurar o <code>SW-CORP-01</code> abaixo. Observe que o painel de portas no topo muda de cor ao vivo conforme você digita, e o checklist na direita marca cada etapa concluída:</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>Porta</th><th>Equipamento ligado</th><th>Modo</th><th>Configuração esperada</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>gi0/1</code></td><td>PC-ADM01</td><td>Access</td><td>VLAN <code>10</code> (<code>ADM</code> · <code>10.10.10.0/24</code>)</td></tr>
+          <tr><td><code>gi0/5</code></td><td>PC-FIN01</td><td>Access</td><td>VLAN <code>20</code> (<code>FINANCEIRO</code> · <code>10.10.20.0/24</code>)</td></tr>
+          <tr><td><code>gi0/23</code></td><td>AP-Teto (Wi-Fi Empresa + Visitantes)</td><td>Trunk</td><td>Permitir VLANs <code>10,30</code></td></tr>
+          <tr><td><code>gi0/24</code></td><td>Uplink Firewall (Router-on-a-Stick)</td><td>Trunk</td><td>Permitir VLANs <code>10,20,30</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="vcli-host" data-sim-vlan-cli></div>
+    </section>
+
+    <section data-aba="3. Testar comunicação entre portas"><div class="txt">
+      <h2>Simulador visual de portas e roteamento no firewall</h2>
+      <p>Depois de configurar no terminal, use o painel visual abaixo para testar o que acontece quando você coloca um Access Point em modo Access por engano ou desliga o roteamento entre VLANs no firewall.</p>
     </div>
     <div class="sim-vlan" id="sim-vlan"></div>
     </section>
-
-    <section data-aba="Perguntas rápidas"><div class="txt">
-      <details><summary>A VLAN 1 serve para quê?</summary><p>É a que vem configurada de fábrica em todas as portas. Boa prática: não usar a VLAN 1 para nada, e criar VLANs próprias.</p></details>
-      <details><summary>Preciso configurar VLAN no computador?</summary><p>Não. Em porta access, quem coloca o computador na VLAN é o switch. O computador só recebe o IP da faixa daquela VLAN.</p></details>
-      <details><summary>Mudei a porta de VLAN e o computador ficou sem rede.</summary><p>Ele ainda está com o IP da rede antiga. Desligue e ligue o cabo, ou rode <code>ipconfig /renew</code>, para ele pedir um endereço novo.</p></details>
-      <details><summary>VLAN deixa a rede mais rápida?</summary><p>Não diretamente. Ela organiza e protege. A rede melhora porque cada setor deixa de receber o tráfego de difusão dos outros.</p></details>
-    </div></section>
   </div>
 
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Por que o Wi-Fi de visitantes não enxerga a impressora do escritório? Porque está em outra rede (outra VLAN), de propósito: assim um celular desconhecido não chega nos computadores da empresa.</p>
+      <p>Em campo, quase todo erro de VLAN em empresa pequena acontece por um de dois motivos: esquecer de liberar a VLAN nova no comando <code>switchport trunk allowed vlan</code> da porta do firewall/AP, ou configurar tudo certo e esquecer o <code>write memory</code> antes da próxima queda de energia.</p>
       <ul class="ferramentas">
-        <li><b>Painel do switch</b>: onde cada porta é ligada à sua VLAN.</li>
-        <li><b>Omada e UniFi</b>: ligam cada rede Wi-Fi à sua VLAN.</li>
+        <li><b>PuTTY / OpenSSH</b>: para acessar a CLI do switch via cabo console serial ou SSH na VLAN de gerência.</li>
+        <li><b>show vlan brief &amp; show interfaces trunk</b>: os dois comandos de verificação obrigatórios antes de fechar o chamado.</li>
       </ul>
     </aside>
-    <div data-quiz="infra-vlan"></div>
+    <div data-quiz="infra-vlan-lab"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
 </article>
@@ -351,7 +502,7 @@
     </div></section>
     <section data-aba="Na empresa"><div class="txt">
       <h2>Controladora</h2>
-      <p>Com mais de dois ou três APs, eles passam a ser configurados juntos por uma controladora, que pode ser um aparelho, um programa num servidor ou um serviço na nuvem do fabricante. Você cria a rede uma vez e ela vale para todos os APs. A controladora também escolhe os canais e a potência de cada um.</p>
+      <p>Com mais de dois ou três APs, eles passam a ser configurados juntos por uma <a href="#infra-controladora">controladora</a>, que pode ser um aparelho, um programa num servidor ou um serviço na nuvem do fabricante. Você cria a rede uma vez e ela vale para todos os APs. A controladora também escolhe os canais e a potência de cada um.</p>
       <h2>Uma rede Wi-Fi para cada VLAN</h2>
       <p>O AP pode transmitir várias redes ao mesmo tempo. A rede "Empresa" cai na VLAN dos funcionários, e a "Visitantes" numa VLAN separada que só chega na internet. Para isso, a porta do switch onde o AP está precisa levar as duas VLANs, em modo trunk. A <a href="#infra-vlan">aula de VLAN</a> mostra a configuração.</p>
       <h2>Antes de instalar</h2>
@@ -457,217 +608,140 @@
   </div>
 </article>
 
-<article data-rota="infra-2" class="aula" hidden>
+<article data-rota="srv-email" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Nobreak</h1>
-    <p class="lead">Parece uma caixa preta com tomadas, mas por dentro tem só três partes: bateria, carregador e inversor. Entender cada uma, e saber ler VA e W na etiqueta, é o que separa comprar o modelo certo de comprar um que desarma na primeira queda de luz.</p>
+    <h1>E-mail corporativo e DNS (MX, SPF, DKIM)</h1>
+    <p class="lead">Quando os e-mails da empresa somem ou caem direto no spam dos clientes, o problema quase sempre está nos registros do DNS público. Entenda como MX, SPF, DKIM e DMARC funcionam juntos e como conferir tudo em segundos com nslookup.</p>
   </div>
+
   <div class="abas-host" data-abas>
-    <section data-aba="Como funciona"><div class="txt">
-      <figure data-il="nobreakDentro"></figure>
-      <h2>As três partes</h2>
-      <p>A bateria guarda a energia. Nos nobreaks de escritório ela é selada, de chumbo-ácido, quase sempre de 12 V e 7 Ah, a mesma de alarme e cerca elétrica. Modelos maiores usam duas ou mais em série.</p>
-      <p>O carregador mantém a bateria cheia enquanto há energia na tomada. O inversor faz o caminho contrário: pega os 12 V contínuos da bateria e transforma em 127 V ou 220 V alternados. É ele que entra em ação quando a luz cai.</p>
-      <h2>A forma da onda</h2>
-      <figure data-il="onda"></figure>
-      <p>Na etiqueta aparece "senoidal pura" ou "senoidal aproximada" (às vezes "PWM" ou "semi-senoidal"). Computador comum funciona com as duas. Algumas fontes com PFC ativo desligam ou fazem barulho com a onda aproximada. Se isso acontecer, o problema é a combinação, não a fonte.</p>
-      <h2>Trocar a bateria</h2>
-      <p>A bateria dura de dois a quatro anos. Os sinais de que acabou: o nobreak desliga assim que a luz cai, o teste pelo botão falha, ou a luz de bateria fica acesa mesmo depois de horas na tomada.</p>
-      <ol data-passos="bateria"></ol>
-      <div class="seguranca"><strong>Cuidado com os terminais</strong>A bateria de 12 V não dá choque, mas fecha um curto enorme se a chave de fenda encostar nos dois polos ao mesmo tempo. Solte primeiro o negativo. Bateria velha vai para descarte em loja que recebe, nunca no lixo comum.</div>
-    </div></section>
-    <section data-aba="Tipos e diferenças"><div class="txt">
-      <h2>Offline, interativo e online</h2>
-      <figure data-il="nobreakTipos"></figure>
+    <section data-aba="MX, SPF e DKIM no DNS"><div class="txt">
+      <h2>Por que um e-mail some ou cai direto no Spam?</h2>
+      <p>Um dos chamados mais tensos da TI é quando o financeiro ou o comercial liga dizendo: <em>"Nossos clientes não estão recebendo nossos e-mails, ou tudo está caindo no lixo eletrônico!"</em>. Quase sempre a culpa não é do Outlook da pessoa, e sim de três registros cadastrados no <strong>DNS público</strong> do domínio da empresa (<code>suaempresa.com.br</code>).</p>
+      <p>Pense no envio de e-mail como mandar uma carta registrada pelos Correios. Para a carta chegar no endereço certo e o destinatário confiar que não é golpe, o DNS usa três peças fundamentais:</p>
+
+      <figure data-il="emailDns"></figure>
+
       <table class="tabela">
-        <thead><tr><th></th><th>Offline</th><th>Interativo</th><th>Online (dupla conversão)</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Registro DNS</th>
+            <th>Analogia prática</th>
+            <th>O que acontece se estiver errado</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td>Com a luz boa</td><td>A tomada passa direto</td><td>Um regulador corrige a tensão</td><td>Tudo passa pela bateria e pelo inversor</td></tr>
-          <tr><td>Quando a luz cai</td><td>Um relé troca para a bateria</td><td>Um relé troca para a bateria</td><td>Nada muda: já estava no inversor</td></tr>
-          <tr><td>Onda</td><td>Quase sempre aproximada</td><td>Aproximada ou pura</td><td>Pura</td></tr>
-          <tr><td>Onde usar</td><td>PC de casa</td><td>Escritório</td><td>Servidor, rack, equipamento sensível</td></tr>
+          <tr><td><strong>MX</strong> (Mail Exchange)</td><td><strong>O endereço da caixa postal</strong> da empresa. Diz para a internet inteira qual servidor recebe os e-mails de <code>@suaempresa.com.br</code> (ex.: Microsoft 365 ou Google Workspace).</td><td>Ninguém consegue <strong>receber</strong> e-mails; quem envia recebe erro de volta dizendo que o domínio não aceita mensagens.</td></tr>
+          <tr><td><strong>SPF</strong> (registro TXT)</td><td><strong>A lista oficial de portadores autorizados</strong>. Diz quais IPs e serviços têm permissão para enviar e-mails usando o nome da sua empresa.</td><td>Os provedores (Gmail, Outlook) desconfiam que é falsificação e jogam sua mensagem direto no <strong>Spam</strong>.</td></tr>
+          <tr><td><strong>DKIM</strong> (registro TXT / CNAME)</td><td><strong>O lacre de cera com assinatura digital</strong> na carta. Prova que o e-mail saiu mesmo do seu servidor e ninguém alterou o texto no caminho.</td><td>Baixa a reputação do domínio e aumenta muito a chance de bloqueio em bancos e grandes empresas.</td></tr>
         </tbody>
       </table>
-      <h2>Nobreak de rack e de servidor (3 kVA a 10 kVA)</h2>
-      <figure data-il="nobreakServidor"></figure>
-      <p>No rack da empresa, o nobreak tem formato de gaveta (de 2U a 6U, sempre instalado na base do rack por causa do peso das baterias) e quase sempre é <strong>online de dupla conversão com onda senoidal pura</strong>. Em salas técnicas maiores entram os modelos de <strong>3 kVA, 6 kVA e 10 kVA</strong>, com módulos externos de bateria para segurar servidores, switches PoE e firewall por mais tempo. Atenção à elétrica: nobreak comum usa tomada de 10 A, modelos intermediários pedem tomada de 20 A (pino grosso), e equipamentos de <strong>6 kVA ou 10 kVA</strong> não vão em tomada comum: exigem ligação direta em borneira com disjuntor exclusivo em 220 V.</p>
-      <h2>Placa SNMP: controle e alertas pela rede</h2>
-      <p>Os nobreaks de rack trazem um slot traseiro onde encaixa a <strong>placa SNMP</strong> (uma plaquinha de rede dedicada do próprio nobreak). Com ela ligada num cabo de rede, o nobreak ganha um endereço IP na rede de gerenciamento. Isso permite abrir uma página web para acompanhar carga em tempo real, tensão da entrada, temperatura e saúde das baterias de longe, receber alertas automáticos por e-mail ou no Zabbix assim que a energia cai, e avisar os servidores pela rede para desligarem com segurança antes de a bateria zerar.</p>
     </div></section>
-    <section data-aba="Qual comprar"><div class="txt">
-      <h2>VA, W e fator de potência</h2>
-      <figure data-il="vaW"></figure>
-      <p>A etiqueta mostra duas potências. O W (watt) é a potência que o aparelho realmente usa para trabalhar. O VA (volt-ampère) é a tensão vezes a corrente que circula no fio. Eles diferem porque fontes de computador e motores puxam corrente fora do ritmo da tensão, e parte dessa corrente vai e volta sem virar trabalho.</p>
-      <p>O fator de potência (FP) é a relação entre os dois: <b>W = VA × FP</b>. Um nobreak de 1200 VA com FP 0,5 entrega no máximo 600 W. kVA é só o VA dividido por mil: 3 kVA são 3000 VA.</p>
-      <p>Os dois limites valem ao mesmo tempo. Para escolher, a conta que importa é em W, porque é o número que costuma estourar primeiro em nobreak barato.</p>
-      <h2>Calculadora</h2>
-      <div class="calc" id="calc-nobreak">
-        <div class="calc-itens"></div>
-        <label>Fator de potência do nobreak <small>o W da etiqueta dividido pelo VA</small>
-          <select id="cn-fp"><option value="0.5">0,5: o mais comum nos de escritório</option><option value="0.6">0,6</option><option value="0.7">0,7</option><option value="0.9">0,9: online e de servidor</option></select></label>
-        <label>Baterias de 12 V 7 Ah dentro <small>para estimar a autonomia</small><input type="number" id="cn-bat" min="1" max="8" value="1"></label>
-        <div class="calc-res" aria-live="polite"></div>
-      </div>
-      <p>A conta soma o consumo médio, põe 30% de folga e converte para VA pelo fator de potência do nobreak. A autonomia é uma estimativa: bateria de chumbo rende menos quando a carga é alta, e uma bateria velha rende bem menos.</p>
+
+    <section data-aba="DMARC e diagnóstico com nslookup"><div class="txt">
+      <h2>O quarto pilar: DMARC</h2>
+      <p>Depois que o <strong>SPF</strong> e o <strong>DKIM</strong> estão certinhos, entra o <strong>DMARC</strong> (também um registro TXT no DNS). Ele é o bilhete de instruções para o destinatário dizendo o que fazer se alguém tentar se passar pela sua empresa sem passar no SPF e no DKIM: apenas monitorar (<code>p=none</code>), mandar para a quarentena/spam (<code>p=quarantine</code>) ou rejeitar na porta (<code>p=reject</code>).</p>
+
+      <h2>Como conferir o DNS de e-mail em 10 segundos</h2>
+      <p>Você não precisa adivinhar o que está configurado no domínio. Pelo próprio CMD do Windows, dá para consultar o registro MX, o SPF e o DMARC na hora usando <code>nslookup</code>:</p>
+<pre>nslookup -type=mx suaempresa.com.br
+nslookup -type=txt suaempresa.com.br
+nslookup -type=txt _dmarc.suaempresa.com.br</pre>
+      <p>No resultado do <code>txt</code>, procure a linha que começa com <code>v=spf1</code>. Se a empresa contratou um sistema novo de envio de boletos ou newsletter e esqueceu de incluir o servidor dele dentro do <code>v=spf1</code>, você acabou de achar o culpado do spam em menos de um minuto.</p>
     </div></section>
+
     <section data-aba="Perguntas rápidas"><div class="txt">
-      <details><summary>Posso ligar a impressora laser no nobreak?</summary><p>Não. O aquecedor dela puxa centenas de watts ao imprimir e o nobreak desarma ou desgasta a bateria. Ligue na tomada comum ou num filtro de linha. A jato de tinta pode ir no nobreak.</p></details>
-      <details><summary>Preciso de estabilizador junto com o nobreak?</summary><p>Não. O interativo e o online já corrigem a tensão. Estabilizador antes do nobreak pode até atrapalhar, e as fontes de computador de hoje aceitam variação de tensão sem problema.</p></details>
-      <details><summary>Quanto tempo ele segura?</summary><p>Um nobreak pequeno com um PC segura poucos minutos. Ele serve para salvar o trabalho e desligar, ou atravessar uma piscada. Para horas sem luz, só gerador ou banco de baterias grande.</p></details>
-      <details><summary>Ele fica apitando. O que é?</summary><p>Apito a cada poucos segundos: está na bateria, a luz caiu ou a tensão da tomada está fora da faixa. Apito contínuo: sobrecarga ou bateria no fim. Veja o manual, porque cada fabricante usa um código.</p></details>
-      <details><summary>A bateria inchou. Posso continuar usando?</summary><p>Não. Desligue o nobreak e troque a bateria. Bateria inchada costuma ser carregador com defeito ou calor, e pode vazar.</p></details>
-      <details><summary>Posso ligar um filtro de linha na saída do nobreak?</summary><p>Os fabricantes desaconselham, porque fica fácil passar do limite de potência ligando coisas a mais. Se faltar tomada, use um nobreak maior ou uma régua própria indicada pelo fabricante.</p></details>
-    </div></section>
-    <section data-aba="Na empresa"><div class="txt">
-      <h2>Um nobreak para o rack</h2>
-      <p>O rack recebe um nobreak online de rack, que alimenta switches, firewall, servidor e gravador de câmeras. Os computadores das mesas ficam com nobreaks pequenos ou sem nobreak, conforme o trabalho.</p>
-      <h2>O que se configura e se acompanha</h2>
-      <ul>
-        <li>Desligamento automático do servidor pela porta USB ou pela placa de rede.</li>
-        <li>Alerta por e-mail quando a luz cai e quando a bateria passa de um limite.</li>
-        <li>Teste de bateria agendado e troca planejada a cada dois ou três anos, antes de falhar.</li>
-        <li>Carga sempre abaixo de uns 70% da capacidade, para sobrar autonomia.</li>
-      </ul>
-      <h2>Gerador e bypass</h2>
-      <p>Empresas que não podem parar têm gerador. O nobreak segura os segundos até o gerador entrar. Os nobreaks maiores têm chave de bypass, que liga a carga direto na rede para trocar a bateria sem desligar nada.</p>
+      <details>
+        <summary>Troquei o registro MX no painel do domínio agora, por que o e-mail ainda está indo para o servidor antigo?</summary>
+        <p>Por causa do cache do DNS, controlado pelo valor de <strong>TTL</strong> (<em>Time to Live</em>). Os servidores DNS pelo mundo guardam a resposta antiga por alguns minutos ou horas antes de consultar de novo. Essa espera é chamada de <strong>propagação de DNS</strong>. Quando for migrar e-mail de empresa, uma dica de ouro é baixar o TTL para 300 segundos (5 minutos) um dia antes da troca.</p>
+      </details>
+      <details>
+        <summary>Posso criar dois registros SPF (v=spf1) separados no DNS do mesmo domínio?</summary>
+        <p>Não. Um domínio só pode ter <strong>um único registro TXT começando com <code>v=spf1</code></strong>. Se você criar dois registros SPF separados, os provedores de e-mail consideram erro de configuração (<em>PermError</em>) e passam a marcar suas mensagens como suspeitas. Sempre junte todos os serviços autorizados dentro da mesma linha usando cláusulas <code>include:</code>.</p>
+      </details>
     </div></section>
   </div>
-  <div class="txt">
-    <aside class="vida-real"><strong>Na prática</strong>
-      <p>Quando a luz pisca e algo começa a apitar debaixo da mesa ou no rack, é o nobreak avisando que está segurando os equipamentos na bateria.</p>
-      <ul class="ferramentas">
-        <li><b>SMS, APC e Intelbras</b>: as marcas de nobreak mais vistas em escritório.</li>
-        <li><b>Filtro de linha</b>: protege contra pico, mas não segura nada quando a luz acaba.</li>
-        <li><b>O apito</b>: apito com a luz normal costuma ser bateria no fim da vida.</li>
-      </ul>
-    </aside>
-    <div data-quiz="infra-2"></div>
-  </div>
+
+  <div class="txt"><div data-quiz="srv-email"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
-<article data-rota="infra-5" class="aula" hidden>
+<article data-rota="srv-monitoramento" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Rack, servidor e sala técnica</h1>
-    <p class="lead">Um rack organizado se mantém sozinho. Um rack bagunçado transforma uma troca de cabo de cinco minutos numa tarde inteira. Aqui estão as medidas, a ordem dos equipamentos, o servidor e o que a sala em volta precisa ter.</p>
+    <h1>Monitoramento e Logs de Servidores (Visualizador de Eventos e Zabbix)</h1>
+    <p class="lead">A TI amadora descobre que o disco do servidor lotou quando o financeiro liga dizendo que nada salva. A TI madura recebe um alerta dias antes, com o disco em 85%. A diferença está em ler logs e monitorar.</p>
   </div>
+
   <div class="abas-host" data-abas>
-    <section data-aba="Como funciona"><div class="txt">
-      <h2>Monte seu próprio rack em 3D</h2>
-      <p>Um rack de piso 19" real com porta perfurada, rodinhas e cabos azuis descendo organizados pelas guias laterais. Adicione, remova ou mude a ordem dos equipamentos abaixo e veja na hora o que funciona bem e o que vira dor de cabeça.</p>
-    </div>
-      <div class="lab" id="lab-rack">
-        <div class="lab-topo"><span class="n">Rede · rack 19"</span><span class="t">Montagem de rack 19"</span>
-          <div class="ctl"><button type="button" class="bt claro peq" data-vista="c-rack">Vista inicial</button></div></div>
-        <div class="rack-palco">
-          <div class="lab-cena"><div class="cena-host" data-cena="c-rack" tabindex="0" role="img" aria-label="Rack de piso 19 polegadas em 3D com equipamentos encaixáveis e cabos azuis organizados. Arraste ou use as setas para girar."></div><span class="girar">Arraste para girar</span></div>
-          <div id="rack-builder"></div>
-        </div>
-      </div>
-      <div class="txt">
-      <figure data-il="rackU"></figure>
-      <h2>Medidas: 19 polegadas e U</h2>
-      <p>Todo rack padrão tem a mesma largura útil, 19 polegadas, cerca de 48 cm, e por isso qualquer equipamento de rack serve em qualquer rack. A altura é contada em U, de 4,45 cm cada. As colunas têm furos em grupos de três por U, e as porcas-gaiola encaixam neles para receber os parafusos.</p>
-      <h2>Uma ordem que funciona</h2>
-      <p>De cima para baixo: ventilação, <a href="#infra-patch">patch panel</a>, organizador, <a href="#infra-3">switch</a>, e de novo patch panel, organizador e switch se houver mais pontos. O <a href="#infra-firewall">firewall</a> ou <a href="#infra-roteador">roteador</a> vai logo abaixo, o servidor no meio, e o <a href="#infra-2">nobreak</a> sempre embaixo, na base, por ser o mais pesado. Com cada patch panel logo acima do seu switch, os patch cords azuis descem curtos e organizados pelas calhas laterais.</p>
-      <h2>Etiquetadora e planilha</h2>
-      <p>A melhor amiga de quem monta ou mantém um rack é a <strong>etiquetadora portátil</strong> (tipo Brother P-Touch ou Dymo, com fita laminada resistente). Antes de fechar o rack, etiquete as <strong>duas pontas de cada cabo</strong> (no estilo bandeirinha ou envolto no cabo), cada porta do patch panel, o espelho da tomada na sala e a frente dos equipamentos (SW-01, FW-01, NOBREAK-01). No dia em que um ponto parar, você resolve em dois minutos em vez de sair puxando fio para descobrir onde ele vai.</p>
-      <table class="tabela">
-        <thead><tr><th>Ponto</th><th>Sala</th><th>Porta do switch</th><th>O que está ligado</th></tr></thead>
-        <tbody>
-          <tr><td>07</td><td>Financeiro</td><td>SW1 porta 7</td><td>PC da Ana</td></tr>
-          <tr><td>08</td><td>Financeiro</td><td>SW1 porta 8</td><td>Impressora</td></tr>
-          <tr><td>15</td><td>Recepção</td><td>SW1 porta 15</td><td>Telefone IP</td></tr>
-          <tr><td>16</td><td>Recepção</td><td>livre</td><td></td></tr>
-        </tbody>
-      </table>
-      <h2>Patch cords</h2>
-      <p>Use o comprimento certo: sobra enrolada vira um ninho na frente do rack. Cores por tipo de uso, como azul para computadores, amarelo para câmeras e vermelho para ligações entre equipamentos, ajudam a achar as coisas de longe.</p>
-    </div></section>
-    <section data-aba="Tipos e diferenças"><div class="txt">
+    <section data-aba="Visualizador de Eventos do Windows"><div class="txt">
+      <h2>O diário de bordo do Windows</h2>
+      <p>Tudo o que acontece de importante no Windows vira um registro no <strong>Visualizador de Eventos</strong>. Abra com <code>eventvwr.msc</code> (Win + R). Em <strong>Logs do Windows</strong>, três pastas resolvem quase tudo:</p>
       <dl class="variacoes">
-        <dt>Rack de parede</dt><dd>De 4U a 12U, preso na parede. Serve para escritório pequeno: um patch panel, um switch, o roteador e um nobreak pequeno.</dd>
-        <dt>Rack de piso</dt><dd>De 24U a 44U, com rodinhas ou pés. É o da sala técnica, com servidor e nobreak de rack.</dd>
-        <dt>Aberto ou fechado</dt><dd>O aberto é só a estrutura e ventila melhor. O fechado tem porta com chave e laterais, e precisa de ventilador.</dd>
-        <dt>Profundidade</dt><dd>Servidor e nobreak de rack são fundos, de 60 cm para cima. Confira antes de comprar o rack.</dd>
+        <dt>Sistema</dt><dd>Drivers, serviços, desligamentos, disco e rede.</dd>
+        <dt>Aplicativo</dt><dd>Programas que travaram ou deram erro (Office, ERP, banco de dados).</dd>
+        <dt>Segurança</dt><dd>Logons certos e errados, contas bloqueadas e mudanças de permissão.</dd>
       </dl>
-      <h2>Servidor de torre e de rack</h2>
-      <p>O de torre parece um computador grande e fica no chão. O de rack é achatado, de 1U ou 2U, desliza em trilhos e tem duas fontes, discos que trocam com ele ligado e uma porta de gerenciamento para ligar e ver a tela pela rede. Os dois fazem o mesmo trabalho: guardar arquivos, rodar o sistema da empresa, controlar os usuários.</p>
+      <h2>Os IDs de evento que todo técnico decora</h2>
+      <table class="tabela">
+        <thead><tr><th>ID</th><th>Onde</th><th>O que quer dizer</th></tr></thead>
+        <tbody>
+          <tr><td><code>41</code></td><td>Sistema (Kernel-Power)</td><td>A máquina desligou sem um desligamento correto: queda de energia, fonte ou superaquecimento.</td></tr>
+          <tr><td><code>6008</code></td><td>Sistema</td><td>O desligamento anterior foi inesperado. Costuma aparecer junto com o 41.</td></tr>
+          <tr><td><code>1074</code></td><td>Sistema</td><td>Alguém ou algum programa mandou reiniciar, com o nome de quem foi. Responde ao "quem reiniciou o servidor?".</td></tr>
+          <tr><td><code>4625</code></td><td>Segurança</td><td>Tentativa de logon com senha errada. Centenas em sequência = alguém tentando adivinhar senha.</td></tr>
+          <tr><td><code>4740</code></td><td>Segurança (no controlador de domínio)</td><td>Uma conta foi bloqueada. Mostra de qual máquina vieram as tentativas.</td></tr>
+        </tbody>
+      </table>
+      <figure data-il="eventosReinicio"></figure>
+      <div class="destaque"><strong>Filtre, não role a tela</strong>Clique em "Filtrar Log Atual" e escolha só Crítico e Erro, ou digite o ID do evento. Rolar milhares de avisos inofensivos esconde o que importa.</div>
+      <p>No Linux, o mesmo papel é feito pelo <code>journalctl</code>, visto na aula de <a href="#linux-servicos">Processos, Serviços e Logs no Linux</a>.</p>
     </div></section>
-    <section data-aba="Perguntas rápidas"><div class="txt">
-      <details><summary>O rack precisa de aterramento?</summary><p>Sim. O rack e o nobreak devem estar ligados ao terra da instalação elétrica. Sem isso, cabo blindado e proteção contra surto não funcionam direito.</p></details>
-      <details><summary>Posso deixar o rack fechado sem ventilador?</summary><p>Não com switch PoE ou servidor dentro. A temperatura sobe e os equipamentos travam ou estragam antes do tempo.</p></details>
-      <details><summary>Quantos U eu preciso?</summary><p>Some 1U por patch panel de 24 portas, 1U por organizador, 1U por switch, uma bandeja para o roteador, de 1U a 3U para o nobreak, e sobre ao menos 30% livres para crescer. A <a href="#infra-planejar">aula de planejar a rede</a> faz essa conta.</p></details>
-      <details><summary>Posso usar benjamim ou extensão comum no rack?</summary><p>Não. Use régua de tomadas de rack, ligada no nobreak.</p></details>
-    </div></section>
-    <section data-aba="Na empresa"><div class="txt">
-      <h2>A sala técnica</h2>
-      <ul>
-        <li>Temperatura entre 18 °C e 27 °C, com ar-condicionado que não desligue à noite e, de preferência, um segundo aparelho de reserva.</li>
-        <li>Acesso com chave, só para quem cuida da TI.</li>
-        <li>Sem janela batendo sol, sem cano de água passando no teto.</li>
-        <li>Tomadas exclusivas, com o rack aterrado e o nobreak de rack alimentando tudo.</li>
-      </ul>
-      <h2>O servidor</h2>
-      <p>Backup em outro lugar, fora da sala e de preferência fora do prédio. Discos em RAID protegem contra um disco que morre, mas não contra arquivo apagado, vírus ou incêndio. Teste a restauração de vez em quando: backup que nunca foi restaurado não foi testado.</p>
-    </div></section>
-  </div>
-  <div class="txt">
-    <aside class="vida-real"><strong>Na prática</strong>
-      <p>Toda empresa tem uma salinha trancada, com o ar-condicionado sempre ligado: é a sala técnica, onde ficam o rack, o servidor e o aparelho da operadora.</p>
-      <ul class="ferramentas">
-        <li><b>Etiquetadora</b>: cada cabo e cada equipamento com nome.</li>
-        <li><b>Velcro e organizadores de cabo</b>: o que separa um rack arrumado de um ninho de fios.</li>
-        <li><b>Termômetro na sala</b>: calor é o maior inimigo dos equipamentos.</li>
-      </ul>
-    </aside>
-    <div data-quiz="infra-5"></div>
-  </div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
-</article>
 
-<article data-rota="infra-planejar" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde"></p>
-    <h1>Planejar a rede de um escritório</h1>
-    <p class="lead">Antes de comprar qualquer coisa, conte os aparelhos. Dessa contagem saem o número de pontos, o switch, o patch panel, o tamanho do rack e o nobreak. Preencha com um escritório que você conhece.</p>
+    <section data-aba="Monitoramento com Zabbix"><div class="txt">
+      <h2>Log conta o que aconteceu. Monitoramento avisa antes.</h2>
+      <p>Ninguém tem tempo de abrir o Visualizador de Eventos de 30 máquinas todo dia. Uma ferramenta de <strong>monitoramento</strong> faz isso sozinha, a cada minuto, e só chama você quando algo passa do limite. O <strong>Zabbix</strong> é a ferramenta gratuita mais usada em empresas brasileiras para isso.</p>
+      <ul>
+        <li>Em <strong>servidores Windows e Linux</strong>, instala-se o Zabbix Agent, que envia CPU, memória, disco, serviços e logs.</li>
+        <li>Em <strong>switches, nobreaks, impressoras e firewalls</strong>, que não aceitam agente, o Zabbix pergunta via <strong>SNMP</strong> (porta UDP 161): carga da bateria, portas caindo, toner acabando.</li>
+        <li>Um simples <strong>ping</strong> a cada minuto já avisa quando um equipamento some da rede.</li>
+      </ul>
+      <figure data-il="zabbixFluxo"></figure>
+      <h2>Gatilho e alerta</h2>
+      <p>Um <strong>gatilho</strong> é a regra: "disco C: acima de 85%", "nobreak em bateria", "serviço do banco parado". Quando o gatilho dispara, o Zabbix manda o <strong>alerta</strong> por e-mail, Telegram ou Teams. Para ver tudo bonito num painel na TV da sala da TI, muitas equipes ligam o Zabbix ao <strong>Grafana</strong>.</p>
+      <div class="destaque"><strong>Alerta demais é igual a nenhum alerta</strong>Se o celular apita 200 vezes por dia, a equipe para de olhar e perde o único alerta grave. Comece com poucos gatilhos que exigem ação de verdade: disco, serviço parado, equipamento fora do ar e nobreak em bateria.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Preciso de um servidor só para o Zabbix?</summary>
+        <p>Para uma empresa pequena, uma máquina virtual Linux com 2 núcleos e 4 GB de RAM monitora dezenas de equipamentos com folga. Ele não pode ficar no mesmo servidor que está sendo monitorado: se aquele cair, o alerta cai junto.</p>
+      </details>
+      <details>
+        <summary>O PC reinicia sozinho e o usuário diz que não foi ele. Por onde começo?</summary>
+        <p>No Visualizador de Eventos, filtre o log Sistema pelos IDs 41, 6008 e 1074. O 1074 mostra quem pediu o reinício (muitas vezes, o Windows Update). Só 41 sem 1074 aponta para energia, fonte ou temperatura.</p>
+      </details>
+      <details>
+        <summary>Os logs não enchem o disco?</summary>
+        <p>O Windows limita o tamanho de cada log e sobrescreve os mais antigos. Em servidores importantes, aumente esse limite (nas propriedades do log) para guardar alguns meses e conseguir investigar um problema antigo.</p>
+      </details>
+    </div></section>
   </div>
-  <div class="calc calc-plan" id="calc-plan">
-    <div class="campos">
-      <label>Computadores <input type="number" min="0" max="500" value="15" data-p="pcs"></label>
-      <label>Impressoras <input type="number" min="0" max="50" value="2" data-p="impressoras"></label>
-      <label>Câmeras <small>PoE</small><input type="number" min="0" max="100" value="4" data-p="cameras"></label>
-      <label>Access points <small>PoE</small><input type="number" min="0" max="50" value="2" data-p="aps"></label>
-      <label>Telefones IP <small>PoE</small><input type="number" min="0" max="200" value="0" data-p="telefones"></label>
-    </div>
-    <div class="calc-res plan-res" aria-live="polite"></div>
-  </div>
+
   <div class="txt">
-    <figure data-il="planejarRede"></figure>
-    <h2>De onde vem cada número</h2>
-    <ul>
-      <li><b>Pontos:</b> um por aparelho com cabo, mais 20% de reserva. Passar cabo depois custa muito mais que passar a mais agora.</li>
-      <li><b>Switch:</b> uma porta por ponto e mais uma para o roteador. Com câmeras, APs ou telefones, ele precisa ser PoE.</li>
-      <li><b>Patch panel:</b> um de 24 portas para cada 24 pontos.</li>
-      <li><b>Rack:</b> patch panels, um organizador para cada um, switches, bandeja do roteador, nobreak e sobra.</li>
-      <li><b>Nobreak do rack:</b> o consumo dos switches, do PoE e do roteador, com fator de potência 0,7 e 30% de folga.</li>
-    </ul>
-    <p>É um ponto de partida. Uma instalação real ainda considera a distância de cada sala até o rack (o cabo vai até 90 metros), as VLANs de cada setor e a planta do prédio.</p>
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Mudança de escritório ou sala nova? Antes de comprar qualquer coisa, alguém conta as mesas, as impressoras e as câmeras. Dessa conta sai a lista de compras.</p>
+      <p>Já entrou na TI de uma empresa e viu aquelas TVs na parede cheias de gráficos verdes, amarelos e vermelhos? Quase sempre é um Zabbix mostrando servidores, internet e nobreaks em tempo real. Quando algo fica vermelho, alguém da equipe já recebeu o alerta no celular.</p>
       <ul class="ferramentas">
-        <li><b>Excel ou Google Planilhas</b>: para a contagem e o orçamento.</li>
-        <li><b>A planta do escritório</b>: para marcar onde vai cada tomada de rede.</li>
+        <li><b>Zabbix</b>: gratuito e muito usado no Brasil: vigia os equipamentos e avisa quando algo sai do normal.</li>
+        <li><b>Grafana</b>: monta os painéis coloridos das TVs, muitas vezes com os dados do Zabbix.</li>
       </ul>
     </aside>
-    <div data-quiz="infra-planejar"></div>
-    <div class="rodape-aula" data-auto></div>
   </div>
+  <div class="txt"><div data-quiz="srv-monitoramento"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
 <article data-rota="infra-andar" class="aula" hidden>

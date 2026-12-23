@@ -21,7 +21,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 460px;
+  min-height: 540px;
   font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 13px;
   color: #1f2328;
@@ -532,6 +532,43 @@
 
 .mmc-status-msg {
   color: #1f2328;
+  flex: 1 1 auto;
+}
+
+.mmc-status-acesso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #1f2328;
+  cursor: pointer;
+}
+
+.mmc-status-acesso:hover {
+  filter: brightness(0.97);
+}
+
+.mmc-status-acesso.verde {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.mmc-status-acesso.amarelo {
+  background: #fef9c3;
+  border-color: #fde047;
+  color: #854d0e;
+}
+
+.mmc-status-acesso.vermelho {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
 }
 
 /* Menu de contexto (botão direito) estilo Windows */
@@ -950,31 +987,39 @@
 }
 
 /* =========================================================
-   Diálogos Clássicos de Propriedades do Windows
+   Diálogos Clássicos de Propriedades do Windows (dentro da tela ADUC)
    ========================================================= */
 .win-modal-backdrop {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 1200;
-  background: rgba(15, 23, 42, 0.48);
+  z-index: 40;
+  background: rgba(15, 23, 42, 0.34);
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding: 12px;
 }
 
 .win-dialog {
   width: min(560px, 100%);
-  max-height: 90vh;
+  max-height: calc(100% - 12px);
   display: flex;
   flex-direction: column;
   background: #f0f0f0;
   border: 1px solid #6b7280;
   border-radius: 6px;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.32);
   font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 13px;
   color: #111827;
   overflow: hidden;
+}
+
+.win-impacto-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .win-dialog.largo {

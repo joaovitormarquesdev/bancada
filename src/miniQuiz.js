@@ -224,6 +224,20 @@ const QUIZZES = {
       explicacao: 'Cada rede Wi-Fi vai numa VLAN diferente. Pelo trunk, as duas chegam no AP pelo mesmo cabo, cada uma com sua etiqueta.',
     },
   ],
+  'infra-vlan-lab': [
+    {
+      pergunta: 'Você terminou de configurar as VLANs 10, 20 e 30 e os Trunks no switch, mas acabou a energia à noite e tudo voltou para a VLAN 1. O que faltou rodar?',
+      opcoes: ['show vlan brief', 'write memory (ou copy running-config startup-config)', 'enable'],
+      correta: 1,
+      explicacao: 'Alterações feitas em configure terminal ficam apenas na RAM (running-config). O comando write memory grava tudo na NVRAM (startup-config).',
+    },
+    {
+      pergunta: 'A porta gi0/24 liga o switch ao firewall que roteia as VLANs 10, 20 e 30. Qual configuração deve estar nessa porta?',
+      opcoes: ['switchport mode access e switchport access vlan 10', 'switchport mode trunk e switchport trunk allowed vlan 10,20,30', 'Deixar na VLAN 1 padrão'],
+      correta: 1,
+      explicacao: 'O uplink para o firewall precisa ser Trunk (802.1Q) permitindo todas as VLANs que o firewall vai rotear.',
+    },
+  ],
   'infra-controladora': [
     {
       pergunta: 'O escritório tem oito APs e é preciso trocar a senha do Wi-Fi de visitantes. Qual é a vantagem da controladora?',
@@ -396,6 +410,38 @@ const QUIZZES = {
       explicacao: "O DNS do Google só conhece nomes da internet. Nomes internos, como o do servidor, só o DNS da empresa sabe responder.",
     },
   ],
+  'infra-empresa-mapa': [
+    {
+      pergunta: 'Um analista do Financeiro liga o PC na mesa 07 e reclama que "não abre a pasta compartilhada \\\\servidor\\Financeiro", mas navega na internet normalmente. Qual visão integrada ajuda a isolar mais rápido?',
+      opcoes: [
+        'Formatar o PC imediatamente.',
+        'Checar em ordem: se o PC pegou IP da VLAN do Financeiro (Redes), se a porta 445 está liberada (Firewall) e se o usuário tem permissão NTFS/grupo certo (Active Directory).',
+        'Reiniciar o nobreak do rack.',
+      ],
+      correta: 1,
+      explicacao: 'Como a internet funciona, o cabo e o gateway estão ok. O bloqueio está entre VLAN/Firewall (porta 445) ou permissão no Active Directory/servidor de arquivos.',
+    },
+    {
+      pergunta: 'O que define a regra de backup 3-2-1 numa empresa organizada?',
+      opcoes: [
+        '3 cópias dos dados, em 2 mídias diferentes, sendo pelo menos 1 fora da empresa (ex.: nuvem), sempre com testes periódicos de restauração.',
+        '3 nobreaks, 2 switches e 1 roteador.',
+        'Fazer backup 3 vezes por mês em 2 pastas do mesmo servidor.',
+      ],
+      correta: 0,
+      explicacao: 'Manter uma cópia fora da empresa (e preferencialmente imutável) protege até contra incêndio, furto ou ransomware na rede local — mas só vale se o restore for testado.',
+    },
+    {
+      pergunta: 'Qual é o primeiro passo recomendado ao assumir a TI de uma empresa que não tem nenhuma documentação?',
+      opcoes: [
+        'Resetar o firewall e o switch para começar do zero no meio do expediente.',
+        'Mapear primeiro: fotografar o rack, levantar IPs/VLANs/contratos, confirmar se os backups estão válidos e só depois planejar melhorias em janela de manutenção.',
+        'Desativar todas as VLANs para simplificar.',
+      ],
+      correta: 1,
+      explicacao: 'Sem mapa e sem backup validado, qualquer mudança às cegas pode derrubar um sistema crítico sem plano de volta (rollback).',
+    },
+  ],
   'infra-firewall': [
     {
       tipo: 'ache-erro',
@@ -422,6 +468,28 @@ const QUIZZES = {
       explicacao: 'Nunca exponha a porta 3389 (RDP) direto na internet. Robôs varrem essa porta o dia todo testando senhas. O acesso remoto deve entrar sempre por dentro da VPN.',
     },
   ],
+  'rotina-conecta': [
+    {
+      pergunta: 'Um analista novo entrou hoje no Financeiro e abriu chamado no GLPI dizendo que não consegue abrir a pasta \\\\SRV-ARQ01\\Financeiro. Onde a equipe de TI atua primeiro?',
+      opcoes: [
+        'Formata o notebook dele na hora.',
+        'Confere no Active Directory se a conta foi colocada na OU e no grupo GRP_Financeiro (que libera a permissão SMB/NTFS) e se o notebook está na VLAN correta.',
+        'Desliga o firewall da empresa.',
+      ],
+      correta: 1,
+      explicacao: 'No dia a dia corporativo, acesso a pastas é controlado por grupos no Active Directory (SMB + NTFS) combinados com a VLAN do setor.',
+    },
+    {
+      pergunta: 'Por que equipes de TI maduras dividem o atendimento entre N1 (Service Desk), N2 (Infra/Sistemas) e N3 (Especialistas)?',
+      opcoes: [
+        'Para criar burocracia e atrasar os chamados.',
+        'Para resolver rápido no N1 o que é recorrente (reset de senha no AD, VPN, acesso remoto) e escalar ao N2/N3 com diagnóstico já pronto o que exige mexer em servidor, firewall ou banco.',
+        'Porque o N1 não pode usar o GLPI.',
+      ],
+      correta: 1,
+      explicacao: 'A divisão por níveis garante atendimento rápido para a maioria dos chamados e evita que especialistas parem projetos críticos para fazer tarefas simples.',
+    },
+  ],
   'sys-impressoras': [
     {
       tipo: 'ache-erro',
@@ -443,6 +511,72 @@ const QUIZZES = {
       extras: ['net start', 'ipconfig', 'flushdns'],
       saida: 'O serviço Spooler de Impressão foi finalizado com êxito.',
       explicacao: 'Parar o spooler libera os arquivos travados dentro de C:\\Windows\\System32\\spool\\PRINTERS para você limpar e iniciar de novo com net start spooler.',
+    },
+  ],
+  'srv-homelab-inicio': [
+    {
+      pergunta: 'Por que um Mini PC corporativo usado (como ThinkCentre Tiny ou OptiPlex Micro) costuma ser melhor para começar um homelab do que um servidor de rack usado?',
+      opcoes: [
+        'Porque gasta muito menos energia (~10 a 15 W), é silencioso, usa arquitetura x86 compatível com tudo e aguenta dezenas de contêineres Docker.',
+        'Porque não precisa de sistema operacional.',
+        'Porque funciona sem cabo de rede nem energia.',
+      ],
+      correta: 0,
+      explicacao: 'Servidores de rack usados fazem muito barulho e consomem bastante energia. Mini PCs corporativos usados consomem menos de R$ 10/mês de luz e entregam ótimo desempenho.',
+    },
+    {
+      pergunta: 'Qual opção da BIOS garante que o seu servidor de homelab ligue sozinho se a energia da rua cair e voltar de madrugada?',
+      opcoes: [
+        'Secure Boot.',
+        'Restore on AC Power Loss -> Power On.',
+        'Fast Boot.',
+      ],
+      correta: 1,
+      explicacao: 'Ativar "Restore on AC Power Loss -> Power On" faz a placa-mãe religar o servidor automaticamente assim que a energia volta, sem você precisar apertar o botão.',
+    },
+  ],
+  'srv-homelab-config': [
+    {
+      pergunta: 'Você acabou de instalar o UFW num servidor Linux administrado por SSH. Qual comando DEVE rodar ANTES de "sudo ufw enable"?',
+      opcoes: [
+        'sudo ufw allow 22/tcp (liberar a porta do SSH antes de ligar o firewall).',
+        'sudo reboot.',
+        'sudo ufw deny 22/tcp.',
+      ],
+      correta: 0,
+      explicacao: 'Se você ativar o UFW com bloqueio padrão de entrada sem liberar a porta 22 antes, você se tranca para fora do acesso SSH.',
+    },
+    {
+      pergunta: 'Ao adicionar um HD externo no /etc/fstab do servidor Linux, por que usar UUID e a opção "nofail"?',
+      opcoes: [
+        'Porque o UUID não muda de letra como /dev/sdb1 e o nofail impede o servidor de travar no boot se o HD desconectar.',
+        'Para formatar o HD automaticamente todo dia.',
+        'Para deixar o HD acessível pela internet sem senha.',
+      ],
+      correta: 0,
+      explicacao: 'O UUID identifica exatamente aquela partição, e a opção nofail garante que o Linux termine o boot normalmente mesmo se o disco externo estiver desconectado.',
+    },
+  ],
+  'srv-homelab-servicos': [
+    {
+      pergunta: 'Você quer acessar o Portainer, o SSH e o Immich do seu homelab pelo celular no 4G, mas sua operadora usa CGNAT. Qual é a forma mais segura e prática?',
+      opcoes: [
+        'Abrir a porta 22 e 9000 em DMZ no roteador.',
+        'Usar Tailscale (VPN mesh privada que atravessa CGNAT sem abrir nenhuma porta no roteador).',
+        'Desligar o firewall UFW do servidor.',
+      ],
+      correta: 1,
+      explicacao: 'O Tailscale cria um túnel criptografado ponto a ponto que funciona perfeitamente atrás de CGNAT sem expor nenhuma porta do seu homelab para a internet.',
+    },
+    {
+      pergunta: 'Se você subir o Pi-hole no seu homelab como único servidor DNS do roteador e o homelab desligar, o que acontece na casa?',
+      opcoes: [
+        'Nada muda.',
+        'Os sites param de abrir porque ninguém consegue resolver nomes DNS até o servidor voltar (ou ter um DNS secundário configurado).',
+        'O Wi-Fi muda de senha sozinho.',
+      ],
+      correta: 1,
+      explicacao: 'Sem servidor DNS respondendo, o ping por IP funciona mas nenhum site abre. Manter o servidor em nobreak ou configurar um DNS reserva evita esse susto.',
     },
   ],
   'srv-virtualizacao': [
@@ -508,6 +642,54 @@ const QUIZZES = {
         { rotulo: 'A', texto: '200.10.20.30 (Site no ar)' },
       ],
       explicacao: 'O registro SPF lista quais servidores podem enviar e-mails pelo domínio. Como o sistema de boletos ficou fora do v=spf1, os destinatários desconfiam e mandam para o Spam.',
+    },
+  ],
+  'git-readme': [
+    {
+      pergunta: 'Como criar um README de apresentação que aparece automaticamente no topo do seu perfil no GitHub?',
+      opcoes: ['Criar um repositório público com exatamente o mesmo nome do seu usuário e adicionar um README.md nele.', 'Renomear o arquivo para PERFIL.txt em qualquer repositório.', 'Pagar o plano GitHub Pro.'],
+      correta: 0,
+      explicacao: 'Um repositório público com o mesmo nome do seu username (ex.: joao/joao) ativa o README de perfil na página inicial da sua conta.',
+    },
+    {
+      pergunta: 'O que torna o README.md de um projeto realmente útil para quem abre o repositório?',
+      opcoes: ['Colocar 30 GIFs animados e deixar sem instruções.', 'Resumo claro em 1 frase, print real do projeto funcionando, tecnologias usadas, comandos para rodar e link do deploy.', 'Deixar o texto padrão gerado automaticamente pelo framework.'],
+      correta: 1,
+      explicacao: 'Quem visita seu repositório quer entender em segundos o que o projeto faz, ver como ele parece e saber como rodar ou testar.',
+    },
+  ],
+  'git-pr': [
+    {
+      pergunta: 'Você abriu um Pull Request e um colega pediu para corrigir o nome de uma variável no Code Review. O que fazer?',
+      opcoes: ['Fechar o PR, apagar tudo e começar outra branch do zero.', 'Fazer a correção na mesma branch no seu PC, dar commit e push: o PR se atualiza automaticamente.', 'Dar git push direto na main para pular a revisão.'],
+      correta: 1,
+      explicacao: 'Um PR acompanha a sua branch ao vivo. Qualquer novo commit enviado com git push para aquela branch aparece automaticamente no PR aberto.',
+    },
+    {
+      pergunta: 'Qual a vantagem da opção "Squash and merge" ao finalizar um Pull Request?',
+      opcoes: ['Junta vários commits pequenos de rascunho/ajuste da branch em 1 único commit limpo na main.', 'Apaga o código da branch sem salvar na main.', 'Cria conflito proposital para revisão extra.'],
+      correta: 0,
+      explicacao: 'O Squash and merge mantém o histórico da branch principal super organizado (1 Pull Request = 1 commit limpo).',
+    },
+  ],
+  'git-github': [
+    {
+      pergunta: 'Você abriu um repositório no GitHub e só quer instalar o programa no Windows sem mexer em código ou terminal. Onde deve olhar primeiro?',
+      opcoes: ['No botão verde "<> Code" -> Download ZIP.', 'Na seção "Releases" na coluna da direita, procurando arquivos prontos como .exe ou .msi.', 'Na aba "Actions".'],
+      correta: 1,
+      explicacao: 'Download ZIP baixa o código-fonte solto. Os instaladores prontos (quando o autor compila e publica) ficam sempre em Releases.',
+    },
+    {
+      pergunta: 'Você clonou um projeto do GitHub e viu um arquivo package.json na pasta. O que isso indica?',
+      opcoes: ['É um projeto Node.js/JavaScript: normalmente você roda npm install e depois npm start ou npm run dev.', 'É um instalador do Windows pronto para clicar.', 'É um projeto Python que usa pip install.'],
+      correta: 0,
+      explicacao: 'O arquivo package.json é a receita padrão de projetos Node.js. Já requirements.txt indica Python, e docker-compose.yml indica Docker.',
+    },
+    {
+      pergunta: 'Qual a diferença entre Fork e Clone?',
+      opcoes: ['São exatamente a mesma coisa.', 'Fork cria uma cópia na sua conta do GitHub (nuvem); Clone baixa o repositório para uma pasta no seu computador.', 'Fork apaga o repositório original.'],
+      correta: 1,
+      explicacao: 'Fork é nuvem -> nuvem (para sua conta no GitHub). Clone é nuvem -> seu computador (git clone).',
     },
   ],
   'git-basico': [
@@ -1501,29 +1683,29 @@ const QUIZZES = {
   'cloud-fundamentos': [
     {
       tipo: 'ache-erro',
-      pergunta: 'Você está revisando o Security Group de um servidor web na nuvem. Clique na regra perigosa que precisa ser fechada imediatamente:',
+      pergunta: 'Um colega está comparando Contêiner Docker com Máquina Virtual (VM) na revisão da equipe. Clique na afirmação ERRADA:',
       tela: 'painel',
-      tituloTela: 'Security Group · Regras de Entrada (Inbound)',
+      tituloTela: 'Comparativo · Contêiner Docker vs VM',
       linhas: [
-        { rotulo: 'TCP 443 (HTTPS)', texto: 'Origem: 0.0.0.0/0 (Site público)' },
-        { rotulo: 'TCP 22 (SSH)', texto: 'Origem: 200.14.20.10/32 (IP fixo do escritório)' },
-        { rotulo: 'TCP 5432 (PostgreSQL)', texto: 'Origem: 0.0.0.0/0 (Aberto para a internet inteira)', correto: true },
-        { rotulo: 'Saída (Outbound)', texto: 'Liberada para atualizações' },
+        { rotulo: 'Kernel', texto: 'O contêiner compartilha o kernel Linux do servidor host' },
+        { rotulo: 'Isolamento', texto: 'Namespaces isolam processos/rede e Cgroups limitam CPU e RAM' },
+        { rotulo: 'Sistema Operacional', texto: 'Cada contêiner carrega seu próprio kernel completo igual a uma VM', correto: true },
+        { rotulo: 'Imagem vs Contêiner', texto: 'A imagem é o molde somente leitura; o contêiner é a instância rodando' },
       ],
-      explicacao: 'Nunca exponha a porta do banco de dados (5432 ou 3306) para 0.0.0.0/0. O banco deve aceitar conexões apenas da rede privada interna ou do Security Group da aplicação.',
+      explicacao: 'Diferente da VM, o contêiner não carrega um kernel próprio: ele compartilha o kernel Linux do host usando Namespaces e Cgroups, por isso sobe em segundos consumindo pouca RAM.',
     },
     {
       tipo: 'ache-erro',
-      pergunta: 'A fatura da nuvem veio alta mesmo depois que o estagiário "desligou" o servidor de testes. Clique no item do painel que explica a cobrança:',
+      pergunta: 'Você precisa explicar por que duas imagens baseadas em node:20-alpine ocupam pouco espaço no disco. Clique no conceito certo:',
       tela: 'painel',
-      tituloTela: 'Resumo de Recursos · Conta da Nuvem',
+      tituloTela: 'Arquitetura · Imagens e Camadas',
       linhas: [
-        { rotulo: 'Alerta de orçamento', texto: 'Configurado em US$ 50/mês' },
-        { rotulo: 'VM-Teste-ERP', texto: 'Desligada via shutdown no Windows (Status na nuvem: Alocada / Cobrando)', correto: true },
-        { rotulo: 'Região', texto: 'sa-east-1 (São Paulo)' },
-        { rotulo: 'Conta raiz', texto: '2FA ativado' },
+        { rotulo: 'Camadas (Layers)', texto: 'Camadas somente leitura compartilhadas entre imagens reduzem disco e download', correto: true },
+        { rotulo: 'Registry', texto: 'Apaga as imagens antigas automaticamente toda noite' },
+        { rotulo: 'Docker CLI', texto: 'Executa o código sem usar memória RAM do servidor' },
+        { rotulo: 'VM embutida', texto: 'Compacta o Windows inteiro dentro de cada contêiner' },
       ],
-      explicacao: 'Dar shutdown dentro do sistema operacional não libera o hardware no provedor e a cobrança continua. Pare/desaloque a VM pelo painel ou CLI da nuvem.',
+      explicacao: 'As imagens Docker são empilhadas em camadas somente leitura. Quando vários projetos usam a mesma base (como node:20-alpine), o Docker baixa e armazena essa camada uma única vez.',
     },
   ],
   'cloud-containers': [
@@ -1823,16 +2005,25 @@ const QUIZZES = {
   'cloud-finops': [
     {
       tipo: 'ache-erro',
-      pergunta: 'A fatura da nuvem dobrou no mês. Clique no item do inventário que está queimando dinheiro à toa:',
-      tela: 'painel',
-      tituloTela: 'Relatório de Custos · AWS / Azure',
+      pergunta: 'O docker build de uma API Node está reinstalando todos os pacotes do npm (3 minutos) a cada linha alterada no código. Clique na causa no Dockerfile:',
+      tela: 'terminal',
+      tituloTela: 'Dockerfile da API',
       linhas: [
-        { rotulo: 'api-prod (2 AZs)', texto: 'Em uso 24h com tráfego real de clientes' },
-        { rotulo: 'db-prod', texto: 'Backup automático e alerta de orçamento em 80%' },
-        { rotulo: 'homolog-testes (t3.medium)', texto: 'Ligada 730h/mês + 200 GB SSD órfão sem uso à noite', correto: true },
-        { rotulo: 'cdn-assets', texto: 'Cache de imagens estáticas com custo baixo' },
+        { texto: 'FROM node:20-alpine' },
+        { texto: 'WORKDIR /app' },
+        { texto: 'COPY . .   # copia o código inteiro ANTES do npm ci', correto: true },
+        { texto: 'RUN npm ci --omit=dev' },
       ],
-      explicacao: 'Ambientes de teste/homologação ligados 24h e volumes SSD órfãos não anexados a nenhuma VM são os campeões de desperdício em FinOps.',
+      explicacao: 'Como o cache de camadas invalida tudo abaixo da linha que mudou, copiar package*.json e rodar npm ci ANTES de COPY . . faz o Docker reaproveitar as dependências em cache.',
+    },
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte o comando para construir uma imagem Docker chamada minha-api com a tag 1.0 usando o Dockerfile da pasta atual:',
+      prompt: '$',
+      sequencia: ['docker build', '-t minha-api:1.0', '.'],
+      extras: ['docker run', '-p 80:80', 'compose down'],
+      saida: '[+] Building 4.2s · naming to docker.io/library/minha-api:1.0',
+      explicacao: 'docker build -t nome:tag . constrói a imagem usando o Dockerfile e o contexto de arquivos da pasta atual (.).',
     },
   ],
   'uml-sequencia': [
@@ -2062,7 +2253,7 @@ const QUIZZES = {
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];
-const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, #sim-vlan, #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
+const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, #sim-vlan, [data-sim-vlan-cli], [data-sim-github], #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function embaralhar(lista) {

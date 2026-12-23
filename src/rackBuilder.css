@@ -1,40 +1,76 @@
-/* Construtor interativo "Monte seu próprio rack" */
+/* Construtor interativo "Monte seu próprio rack" (HUD flutuante dentro do card 3D) */
 .rb {
-  display: grid;
-  gap: 14px;
-  padding: 16px 18px 18px;
-  background: var(--branco);
-  border-top: 1px solid var(--linha);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
   color: var(--tinta);
   font-family: var(--texto);
 }
 
-.rb-topo {
+.rb-hud-cab {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+  font-size: 13px;
+}
+
+.rack-hud.recolhido .rb-hud-cab {
+  border-bottom: 0;
+}
+
+.rack-hud.recolhido .rb-hud-corpo {
+  display: none;
+}
+
+.rb-hud-toggle {
+  padding: 3px 9px;
+  border: 1.2px solid var(--tinta);
+  border-radius: 6px;
+  background: var(--branco);
+  color: var(--tinta);
+  font: 600 11.5px var(--mono);
+  cursor: pointer;
+}
+
+.rb-hud-toggle:hover {
+  background: var(--amarelo);
+}
+
+.rb-hud-corpo {
+  display: grid;
+  gap: 10px;
+  padding: 11px 12px 14px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.rb-topo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .rb-ocup {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 180px;
-  flex: 1 1 200px;
+  gap: 8px;
 }
 
 .rb-ocup-txt {
-  font: 600 13px var(--mono);
+  font: 600 12px var(--mono);
   color: var(--tinta);
   white-space: nowrap;
 }
 
 .rb-barra {
   flex: 1;
-  max-width: 180px;
-  height: 9px;
+  height: 8px;
   border-radius: 999px;
   background: var(--papel);
   border: 1.3px solid var(--tinta);
@@ -55,24 +91,24 @@
 .rb-acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .rb-acoes .bt {
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 13.5px;
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 12px;
 }
 
 /* Feedback inteligente ao vivo */
 .rb-feedback {
-  padding: 12px 14px;
-  border-radius: 9px;
-  border: 1.4px solid var(--tinta);
-  border-left-width: 5px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.3px solid var(--tinta);
+  border-left-width: 4px;
   background: var(--papel);
-  font-size: 14.5px;
-  line-height: 1.48;
+  font-size: 12.5px;
+  line-height: 1.4;
 }
 
 .rb-feedback.ok {
@@ -110,18 +146,12 @@
   margin: 0;
 }
 
-/* Grade principal: lista do rack + paleta de equipamentos */
+/* Grade principal em 1 coluna dentro do HUD flutuante */
 .rb-grade {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 12px;
   align-items: start;
-}
-
-@media (max-width: 780px) {
-  .rb-grade {
-    grid-template-columns: 1fr;
-  }
 }
 
 .rb-sec-tit {
@@ -243,33 +273,118 @@
   cursor: not-allowed;
 }
 
-/* Paleta compacta de equipamentos */
+/* Paleta com pré-visualizações SVG e Drag & Drop */
 .rb-paleta {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
 }
 
 .rb-add {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 8px 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 7px 8px;
   border: 1.3px solid var(--borda);
   border-radius: 8px;
-  background: var(--papel);
-  color: var(--tinta);
-  font: 600 13.5px/1.25 var(--texto);
+  background: #ffffff;
+  cursor: grab;
   text-align: left;
-  cursor: pointer;
-  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .rb-add:hover:not(:disabled) {
-  border-color: var(--tinta);
-  background: #fff;
+  border-color: var(--roxo);
+  box-shadow: 2px 2px 0 var(--roxo);
   transform: translateY(-1px);
+}
+
+.rb-add.arrastando,
+.rb-item.arrastando {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.rb-item.sobre {
+  border-color: var(--roxo);
+  background: #efedfb;
+  box-shadow: inset 0 2px 0 var(--roxo);
+}
+
+.rb-prev {
+  width: 100%;
+  height: 24px;
+  display: block;
+}
+
+.rb-prev.u2 { height: 28px; }
+.rb-prev.u3 { height: 32px; }
+
+.rb-add-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--tinta);
+}
+
+.rb-add-row small {
+  font: 700 10.5px var(--mono);
+  color: var(--roxo);
+}
+
+/* Drop-zone visual sobre o rack 3D */
+.rack-palco .lab-cena.drop-ativo {
+  outline: 3px dashed var(--roxo);
+  outline-offset: -8px;
+}
+
+.rack-palco .lab-cena.drop-ativo::after {
+  content: 'Solte aqui para encaixar no rack 3D';
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  z-index: 12;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--roxo);
+  color: #ffffff;
+  font: 700 12.5px var(--mono);
+  box-shadow: 3px 3px 0 var(--tinta);
+  pointer-events: none;
+}
+
+/* Controles discretos de câmera lateral dentro do card */
+.rack-cam-bar {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1.3px solid var(--tinta);
+  backdrop-filter: blur(6px);
+}
+
+.rack-cam-bar button {
+  padding: 4px 9px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--tinta);
+  font: 600 11.5px var(--mono);
+  cursor: pointer;
+}
+
+.rack-cam-bar button:hover {
+  background: var(--amarelo);
+  border-color: var(--tinta);
 }
 
 .rb-add:disabled {
@@ -277,14 +392,8 @@
   cursor: not-allowed;
 }
 
-.rb-add small {
-  font: 600 11px var(--mono);
-  color: var(--roxo);
-  flex: none;
-}
-
 .rb-dica-espaco {
   margin: 8px 0 0;
-  font: 500 12.5px var(--mono);
+  font: 500 12px var(--mono);
   color: var(--tinta-2);
 }

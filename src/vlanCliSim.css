@@ -1,0 +1,331 @@
+/* Simulador CLI de Switch Gerenciavel (VLANs em empresa pequena) */
+
+.vcli-host {
+  max-width: 1072px;
+  margin: 14px 24px 32px;
+}
+
+@media (min-width: 1120px) {
+  .vcli-host {
+    margin: 14px auto 32px;
+  }
+}
+
+.vcli-shell {
+  background: #141821;
+  color: #e5e7eb;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  box-shadow: 8px 8px 0 var(--roxo);
+  overflow: hidden;
+  font-family: var(--mono);
+}
+
+.vcli-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  background: #1d2230;
+  border-bottom: 1px solid #2d3446;
+  font-size: 12px;
+}
+
+.vcli-topo-esq {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #f3f4f6;
+}
+
+.vcli-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.vcli-dot.r { background: #ef4444; }
+.vcli-dot.y { background: #f59e0b; }
+.vcli-dot.g { background: #22c55e; }
+
+.vcli-topo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vcli-nvram {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #3b2f16;
+  color: #fde68a;
+  border: 1px solid #854d0e;
+}
+
+.vcli-nvram.ok {
+  background: #143624;
+  color: #86efac;
+  border-color: #22c55e;
+}
+
+.vcli-btn {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #4f46e5;
+  background: #312e81;
+  color: #eef2ff;
+  cursor: pointer;
+}
+
+.vcli-btn:hover {
+  background: #4338ca;
+}
+
+.vcli-btn code {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #fde047;
+}
+
+.vcli-btn.sec {
+  background: #272d3d;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+
+.vcli-btn.sec:hover {
+  background: #334155;
+}
+
+/* Barra frontal ao vivo das portas do switch */
+.vcli-switch-bar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 14px;
+  background: #0f131b;
+  border-bottom: 1px solid #2d3446;
+}
+
+.vcli-porta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 6px 7px;
+  border-radius: 7px;
+  background: #181d29;
+  border: 1.5px solid #2d3446;
+  text-align: center;
+}
+
+.vcli-porta.ativa {
+  border-color: #f5c84b;
+  box-shadow: 0 0 0 1px #f5c84b;
+}
+
+.vcli-p-id {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.vcli-p-cor {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+}
+
+.vcli-p-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.vcli-p-desc {
+  font-size: 10px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Corpo: terminal CLI + checklist ao lado */
+.vcli-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.95fr);
+  min-height: 360px;
+}
+
+.vcli-term {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  background: #0b0e14;
+  cursor: text;
+}
+
+.vcli-log {
+  flex: 1 1 auto;
+  max-height: 310px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.vcli-ln.vcli-sys { color: #94a3b8; }
+.vcli-ln.vcli-cmd { color: #f8fafc; font-weight: 700; }
+.vcli-ln.vcli-out { color: #cbd5e1; }
+.vcli-ln.vcli-ok  { color: #86efac; }
+.vcli-ln.vcli-err { color: #fca5a5; }
+
+.vcli-prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #252c3d;
+}
+
+.vcli-prompt {
+  color: #38bdf8;
+  font-weight: 700;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.vcli-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: #ffffff;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.vcli-input::placeholder {
+  color: #475569;
+}
+
+/* Checklist lateral */
+.vcli-missoes {
+  background: #171c28;
+  border-left: 1px solid #2d3446;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vcli-m-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.vcli-m-prog {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #272d3d;
+  color: #fde68a;
+}
+
+.vcli-m-prog.ok {
+  background: #143624;
+  color: #86efac;
+}
+
+.vcli-m-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vcli-missao {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: #111520;
+  border: 1px solid #2a3142;
+}
+
+.vcli-missao.ok {
+  background: #10261b;
+  border-color: #22c55e;
+}
+
+.vcli-m-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: #272d3d;
+  color: #94a3b8;
+  margin-top: 1px;
+}
+
+.vcli-missao.ok .vcli-m-ico {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.vcli-m-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vcli-m-txt strong {
+  font-size: 11.5px;
+  color: #f1f5f9;
+  font-family: var(--sans);
+}
+
+.vcli-m-txt code {
+  font-size: 10.5px;
+  color: #94a3b8;
+  white-space: normal;
+  word-break: break-word;
+}
+
+@media (max-width: 820px) {
+  .vcli-switch-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vcli-body {
+    grid-template-columns: 1fr;
+  }
+  .vcli-missoes {
+    border-left: 0;
+    border-top: 1px solid #2d3446;
+  }
+}

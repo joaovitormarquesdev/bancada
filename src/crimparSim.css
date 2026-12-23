@@ -43,6 +43,33 @@
   font:500 12px var(--mono);
   color:#c9ccd3;
 }
+.cs-padrao-seg{
+  display:inline-flex;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:8px;
+  padding:2px;
+  gap:2px;
+}
+.cs-padrao-seg button{
+  appearance:none;
+  border:0;
+  background:transparent;
+  color:#d8dbe4;
+  font:700 12px var(--mono);
+  padding:5px 11px;
+  border-radius:6px;
+  cursor:pointer;
+  transition:background .12s, color .12s;
+}
+.cs-padrao-seg button:hover{
+  background:rgba(255,255,255,.12);
+  color:#fff;
+}
+.cs-padrao-seg button[aria-pressed="true"]{
+  background:var(--amarelo);
+  color:var(--tinta);
+}
 
 .cs-corpo{
   display:grid;

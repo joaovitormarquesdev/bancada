@@ -4,11 +4,15 @@
   <div class="cola-topo">
     <p class="onde">Consulta rápida</p>
     <h1>Cola rápida do dia a dia</h1>
-    <p class="lead">As tabelas e atalhos que você mais consulta na prática, tudo numa página só para achar em cinco segundos.</p>
+    <p class="lead">As tabelas, comandos e atalhos que você mais consulta na prática. Pesquise abaixo ou clique em qualquer comando para copiar.</p>
+    <div class="cola-busca-wrap">
+      <input type="search" id="cola-busca" class="cola-busca" placeholder="Filtrar cola rápida (ex.: vlan, 445, docker, chmod, t568b, ad, git...)" aria-label="Filtrar cartões da cola rápida">
+      <span id="cola-status" class="cola-status" aria-live="polite">15 cartões</span>
+    </div>
   </div>
 
   <nav class="cola-nav" aria-label="Atalhos dos blocos da cola rápida">
-    <a class="cola-pill" href="#cola-t568a"><span>1</span> T568A (RJ45)</a>
+    <a class="cola-pill" href="#cola-t568a"><span>1</span> T568A / T568B</a>
     <a class="cola-pill" href="#cola-bios"><span>2</span> Teclas de BIOS</a>
     <a class="cola-pill" href="#cola-rede"><span>3</span> Rede em 5 sinais</a>
     <a class="cola-pill" href="#cola-portas"><span>4</span> Portas TCP/UDP</a>
@@ -20,6 +24,9 @@
     <a class="cola-pill" href="#cola-http"><span>10</span> Códigos HTTP</a>
     <a class="cola-pill" href="#cola-git"><span>11</span> Git no dia a dia</a>
     <a class="cola-pill" href="#cola-docker"><span>12</span> Docker e Compose</a>
+    <a class="cola-pill" href="#cola-vlan"><span>13</span> Switch e VLAN CLI</a>
+    <a class="cola-pill" href="#cola-ad"><span>14</span> AD e SMB × NTFS</a>
+    <a class="cola-pill" href="#cola-fw"><span>15</span> Firewall, VPN e CGNAT</a>
   </nav>
 
   <div class="cola-grade">
@@ -75,6 +82,8 @@
           <span class="cola-fio-nome">Marrom</span>
         </li>
       </ol>
+
+      <p class="cola-nota"><strong>T568B:</strong> troca o par verde pelo laranja (1 Br-laranja, 2 Laranja, 3 Br-verde, 4 Azul, 5 Br-azul, 6 Verde, 7 Br-marrom, 8 Marrom). Use o mesmo padrão nas duas pontas.</p>
 
       <footer class="cola-rod">
         <a href="#infra-6">Ver passo a passo de crimpagem →</a>
@@ -553,6 +562,99 @@
 
       <footer class="cola-rod">
         <a href="#cloud-junta">Praticar no Docker Sandbox →</a>
+      </footer>
+    </article>
+
+    <!-- 13. Switch e VLAN CLI -->
+    <article id="cola-vlan" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">13</span>
+        <div>
+          <h2>Switch gerenciável e VLAN (CLI)</h2>
+          <p class="cola-sub">Comandos padrão (Cisco/Dell/Intelbras) para configurar VLANs e Trunks.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr><th>Comando</th><th>O que faz</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>enable</code> / <code>configure terminal</code></td><td>Sobe para modo privilegiado (#) e entra na config global</td></tr>
+            <tr><td><code>vlan 10</code> / <code>name ADM</code></td><td>Cria a VLAN 10 e define um nome legível</td></tr>
+            <tr><td><code>switchport mode access</code></td><td>Define porta para PC, impressora ou câmera (Untagged)</td></tr>
+            <tr><td><code>switchport access vlan 10</code></td><td>Associa a porta Access à VLAN 10</td></tr>
+            <tr><td><code>switchport mode trunk</code></td><td>Define porta 802.1Q Tagged para AP, Firewall ou Switch</td></tr>
+            <tr><td><code>switchport trunk allowed vlan 10,20,30</code></td><td>Libera apenas as VLANs autorizadas no cabo Trunk</td></tr>
+            <tr><td><code>show vlan brief</code> / <code>show interfaces trunk</code></td><td>Confere VLANs, portas Access e Trunks ativos</td></tr>
+            <tr><td><code>write memory</code></td><td>Salva da RAM para a NVRAM (não perder ao reiniciar)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#infra-vlan-lab">Praticar no terminal CLI do switch →</a>
+      </footer>
+    </article>
+
+    <!-- 14. Active Directory e SMB x NTFS -->
+    <article id="cola-ad" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">14</span>
+        <div>
+          <h2>Active Directory, GPO e SMB × NTFS</h2>
+          <p class="cola-sub">Diagnóstico rápido em estações Windows no domínio.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr><th>Comando / Regra</th><th>O que faz</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>gpupdate /force</code></td><td>Força a estação a baixar as GPOs do Controlador de Domínio</td></tr>
+            <tr><td><code>gpresult /r</code></td><td>Mostra quais GPOs foram aplicadas ao usuário e ao PC</td></tr>
+            <tr><td><code>whoami /groups</code></td><td>Lista todos os grupos de segurança do usuário logado</td></tr>
+            <tr><td><code>nltest /dsgetdc:empresa.local</code></td><td>Confere qual Controlador de Domínio está autenticando o PC</td></tr>
+            <tr><td><code>SMB × NTFS</code></td><td>Pela rede, sempre vence a permissão mais restritiva; Negar vence tudo</td></tr>
+            <tr><td><code>Ordem LSDOU</code></td><td>Local → Site → Domínio → OU (a mais próxima da OU vence)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#ad-gpo">Abrir simulador ADUC →</a>
+      </footer>
+    </article>
+
+    <!-- 15. Firewall, VPN e CGNAT -->
+    <article id="cola-fw" class="cola-card">
+      <header class="cola-cab">
+        <span class="cola-num">15</span>
+        <div>
+          <h2>Firewall, VPN e CGNAT</h2>
+          <p class="cola-sub">Regras de ouro de segurança de borda e acesso remoto.</p>
+        </div>
+      </header>
+
+      <div class="cola-tab-wrap">
+        <table class="cola-tab">
+          <thead>
+            <tr><th>Conceito</th><th>Regra prática</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ordem das regras</strong></td><td>Lido de cima para baixo; a primeira que combinar vence; no final há Default Deny</td></tr>
+            <tr><td><strong>Portas críticas</strong></td><td>Nunca exponha <code>3389</code> (RDP) nem <code>445</code> (SMB) na WAN; acesse por VPN</td></tr>
+            <tr><td><strong>Split vs Full Tunnel</strong></td><td>Split envia só IPs internos pela VPN; Full passa 100% do tráfego pelo firewall</td></tr>
+            <tr><td><strong>CGNAT</strong></td><td>IP WAN na faixa <code>100.64.0.0/10</code> indica CGNAT (use Tailscale/WireGuard reverso)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="cola-rod">
+        <a href="#infra-firewall">Ver aula de Firewall, Proxy e VPN →</a>
       </footer>
     </article>
   </div>

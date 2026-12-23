@@ -430,6 +430,84 @@ export function montarRack3D(cena) {
     return m;
   }
 
+  // ---------- 0. Sala tecnica (CPD) ao redor do rack de piso ----------
+  const sala = new THREE.Group();
+  raiz.add(sala);
+
+  const texPisoTecnico = regTex(criarTextura((ctx, w, h) => {
+    ctx.fillStyle = '#dde2e8';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#b8c2ce';
+    ctx.lineWidth = 3;
+    const step = w / 6;
+    for (let i = 0; i <= 6; i++) {
+      ctx.beginPath(); ctx.moveTo(i * step, 0); ctx.lineTo(i * step, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * step); ctx.lineTo(w, i * step); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.04)';
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 6; c++) {
+        if ((r + c) % 2 === 0) ctx.fillRect(c * step + 2, r * step + 2, step - 4, step - 4);
+      }
+    }
+  }, 512, 512));
+  const matPiso = regMat(new THREE.MeshLambertMaterial({ map: texPisoTecnico }));
+  const matParede = regMat(new THREE.MeshLambertMaterial({ color: 0xebeef2 }));
+  const matRodape = regMat(new THREE.MeshLambertMaterial({ color: 0x334155 }));
+  const matAc = regMat(new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+  const matCalha = regMat(new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
+
+  // Piso elevado (2100 x 1900 mm)
+  const piso = addCaixa(sala, 2100, 26, 1900, matPiso, 120, -13, 120, { sombra: false });
+  piso.receiveShadow = true;
+
+  // Paredes em L (traseira + lateral esquerda)
+  const SALA_H = 1480;
+  addCaixa(sala, 2100, SALA_H, 42, matParede, 120, SALA_H / 2, -620, { sombra: false });
+  addCaixa(sala, 42, SALA_H, 1900, matParede, -910, SALA_H / 2, 120, { sombra: false });
+
+  // Rodapes tecnicos
+  addCaixa(sala, 2060, 72, 14, matRodape, 120, 36, -592, { sombra: false });
+  addCaixa(sala, 14, 72, 1860, matRodape, -882, 36, 120, { sombra: false });
+
+  // Ar-condicionado split na parede traseira (alto direita)
+  addCaixa(sala, 560, 165, 130, matAc, 520, 1260, -534, { contorno: true });
+  addCaixa(sala, 490, 24, 18, matAcoEscuro, 520, 1205, -468, { sombra: false });
+  addCaixa(sala, 16, 10, 6, matLedVerde, 740, 1245, -466, { sombra: false });
+
+  // Eletrocalha metalica no alto da parede traseira + descida de cabos para o teto do rack
+  addCaixa(sala, 1850, 34, 96, matCalha, 60, 1140, -552, { contorno: true });
+  addCaixa(sala, 110, 34, 520, matCalha, 0, 1140, -290, { contorno: true });
+  for (let i = -2; i <= 2; i++) {
+    addCaixa(sala, 12, 180, 12, i === 2 ? matCaboAmarelo : matCaboAzul1, i * 16, 1030, -35, { sombra: false });
+  }
+
+  // Quadro eletrico de disjuntores + termometro digital (21 C) na parede esquerda
+  addCaixa(sala, 34, 290, 220, matPrata, -872, 920, -240, { contorno: true });
+  addCaixa(sala, 10, 240, 175, matAcoEscuro, -854, 920, -240, { sombra: false });
+
+  const texTermo = regTex(criarTextura((ctx, w, h) => {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 48px "Geist Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('21.4 C', w / 2, 72);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 20px "Geist Mono", monospace';
+    ctx.fillText('CPD · 48% UR', w / 2, 108);
+  }, 256, 128));
+  const matTermo = regMat(new THREE.MeshBasicMaterial({ map: texTermo }));
+  addCaixa(sala, 16, 74, 148, matTermo, -880, 1160, -240, { sombra: false });
+
+  // Caixa ONU / Fibra optica na parede esquerda com fibra amarela ate o rack
+  addCaixa(sala, 44, 120, 160, matAc, -868, 690, 120, { contorno: true });
+  addCaixa(sala, 8, 10, 10, matLedVerde, -844, 710, 80, { sombra: false });
+  addCaixa(sala, 8, 10, 10, matLedAzul, -844, 710, 110, { sombra: false });
+
   // ---------- 1. Estrutura estática do armário 19" ----------
   const estatico = new THREE.Group();
   raiz.add(estatico);
@@ -589,6 +667,8 @@ export function montarRack3D(cena) {
     return m;
   }
 
+  let ultimosCabos = [];
+
   function addCaboDin(pai, pontos, raio, mat, segs = 26) {
     const curva = new THREE.CatmullRomCurve3(pontos);
     const geo = new THREE.TubeGeometry(curva, segs, raio, 6, false);
@@ -597,6 +677,7 @@ export function montarRack3D(cena) {
     m.castShadow = false;
     m.receiveShadow = true;
     pai.add(m);
+    ultimosCabos.push(m);
     return m;
   }
 
@@ -940,23 +1021,60 @@ export function montarRack3D(cena) {
   }
 
   // Atualiza a montagem 3D a partir da lista ordenada de cima para baixo
-  function atualizar(listaEquipamentos = []) {
+  let idsAnteriores = new Set();
+
+  function atualizar(listaEquipamentos = [], animar = false) {
     limparEquipamentos();
+    ultimosCabos = [];
     let uCursor = TOTAL_U;
     const posicionados = [];
+    const novosMeshes = [];
+    const novosIds = new Set();
 
     for (const item of listaEquipamentos) {
       const tipo = typeof item === 'string' ? item : item?.tipo;
+      const id = typeof item === 'string' ? null : item?.id;
       const alt = ALTURA_U[tipo];
       if (!alt || uCursor - alt < 0) continue;
       const y = posYEquip(uCursor, alt);
       const meshEq = construirEquipamento(tipo, y);
       grupoEquip.add(meshEq);
       posicionados.push({ tipo, uTopo: uCursor, alt, y });
+      if (id) {
+        novosIds.add(id);
+        if (animar && !idsAnteriores.has(id)) {
+          meshEq.position.z = 320;
+          novosMeshes.push(meshEq);
+        }
+      }
       uCursor -= alt;
     }
+    idsAnteriores = novosIds;
 
     construirCabos(posicionados);
+
+    if (animar && !REDUZIDO && (novosMeshes.length || ultimosCabos.length)) {
+      const cabosAnim = ultimosCabos.map((m) => {
+        const total = m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count;
+        m.geometry.setDrawRange(0, 0);
+        return { m, total };
+      });
+
+      if (novosMeshes.length) {
+        cena.tween(0.42, (k) => {
+          const z = 320 * (1 - k);
+          for (const m of novosMeshes) m.position.z = z;
+        });
+      }
+      if (cabosAnim.length) {
+        cena.tween(0.62, (k) => {
+          for (const c of cabosAnim) {
+            c.m.geometry.setDrawRange(0, Math.floor(c.total * k));
+          }
+        });
+      }
+    }
+
     cena.renderer.shadowMap.needsUpdate = true;
     cena.pedir();
   }
@@ -981,10 +1099,30 @@ export function montarRack3D(cena) {
     });
   }
 
-  // Enquadramento 3/4 isométrico valorizando a altura e a frente do rack
-  cena.dir.set(0.58, 0.42, 1.38).normalize();
-  cena.definir({ objeto: raiz, sombra: 720 });
+  // Habilita movimentacao lateral da camera (Pan + Orbit)
+  cena.controles.enablePan = true;
+  cena.controles.screenSpacePanning = true;
+  cena.controles.panSpeed = 1.15;
+
+  // Enquadramento 3/4 valorizando o rack de piso dentro da sala tecnica (com folga a direita para o HUD)
+  cena.dir.set(0.62, 0.36, 1.32).normalize();
+  cena.definir({ objeto: raiz, sombra: 1100 });
   if (cena.host?.clientWidth) cena.medir();
+
+  function moverCamera(acao) {
+    const alvoAtual = cena.controles.target.clone();
+    if (acao === 'esq') {
+      alvoAtual.x -= 220;
+      cena.focar(alvoAtual, cena.camera.zoom, 0.35);
+    } else if (acao === 'dir') {
+      alvoAtual.x += 220;
+      cena.focar(alvoAtual, cena.camera.zoom, 0.35);
+    } else if (acao === 'frente') {
+      cena.focar(V(120, 520, 0), 1.35, 0.5, V(0.05, 0.14, 1.4));
+    } else if (acao === 'sala') {
+      cena.focar(V(100, 560, 0), 1.0, 0.5, V(0.62, 0.36, 1.32));
+    }
+  }
 
   // Piscar leve dos LEDs de atividade
   let timerLeds = 0;
@@ -1001,6 +1139,7 @@ export function montarRack3D(cena) {
   }
 
   function destruir() {
+    cena.controles.enablePan = false;
     if (timerLeds) {
       clearInterval(timerLeds);
       timerLeds = 0;
@@ -1017,6 +1156,7 @@ export function montarRack3D(cena) {
   return {
     atualizar,
     abrirPorta,
+    moverCamera,
     destruir,
     get portaAberta() { return portaAberta; },
   };

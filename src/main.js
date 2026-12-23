@@ -7,6 +7,11 @@ import { montarIlustracoes, montarDetalhe, FIG, PECAS } from './ilustra.js';
 import { montarCmd, cmdHTML } from './cmd.js';
 import { DETALHE } from './pecasDetalhe.js';
 import { montarAbas, montarNobreak, montarVlan, montarPlanejar, montarCalcSubrede } from './redeUI.js';
+import { montarSimOsi, montarSimTcpUdp, montarSimDns, montarSimToner } from './redeSims.js';
+import { montarVlanCli } from './vlanCliSim.js';
+import './vlanCliSim.css';
+import { montarGithubSim } from './githubSim.js';
+import './githubSim.css';
 import { montarGlossario, montarApoie, carregarIssues } from './apoio.js';
 import { montarGlossarioInline, anotarElemento } from './glossarioInline.js';
 import { montarCrimparSim } from './crimparSim.js';
@@ -31,22 +36,20 @@ $('#conteudo')?.insertAdjacentHTML('beforeend', htmlHome + '\n' + htmlTrilhas + 
 
 // Trilhas independentes por assunto (sem numeração forçada)
 const TRILHAS = [
-  { id: 'sistema', rota: 'trilha-sistema', grupo: 'hardware', nivel: 'Base', tag: 'Comece aqui', titulo: 'Fundamentos: Hardware, BIOS e Formatação', resumo: 'Kit mínimo e segurança, montagem de PC do zero, pendrive bootável (Rufus e Ventoy), simulador de BIOS, backup e pós-formatação.', listas: ['lista-sys-hw', 'lista-sys', 'lista-sys-junta'] },
-  { id: 'manutencao', rota: 'trilha-manutencao', grupo: 'hardware', nivel: 'Base', tag: 'PC de mesa', titulo: 'Diagnóstico de PCs de Mesa', resumo: 'Ordem de testes no gabinete: tomada e cabos, fonte ATX, sem sinal de vida, tela preta, bipes, boot, tela azul e aquecimento.', listas: ['lista-desk', 'lista-desk-sis', 'lista-desk-junta'] },
-  { id: 'notebooks', rota: 'trilha-notebooks', grupo: 'hardware', nivel: 'Base', tag: 'Notebooks', titulo: 'Manutenção de Notebooks', resumo: 'Diagnóstico guiado, teste do carregador, entrada de energia (DC jack), botão power, sem sinal de vida, tela e sistema.', listas: ['lista-note', 'lista-note-sintomas', 'lista-note-junta'] },
-  { id: 'rede', rota: 'trilha-rede', grupo: 'redes', nivel: 'Base', tag: 'Redes', titulo: 'Redes: Fundamentos e Cabeamento', resumo: 'Modelo OSI, TCP/UDP, IP com calculadora CIDR, DHCP, DNS, switch, roteador, patch panel, crimpagem e fibra.', listas: ['lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta'] },
+  { id: 'sistema', rota: 'trilha-sistema', grupo: 'hardware', nivel: 'Base', tag: 'Comece aqui', titulo: 'Hardware, Manutenção e Diagnóstico', resumo: 'Montagem de PC do zero, BIOS/UEFI, formatação, diagnóstico completo de PCs de mesa (fonte ATX, tela preta, boot, tela azul), manutenção de notebooks (carregador, DC jack, tela) e 3 laboratórios 3D.', listas: ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-desk-sis', 'lista-note', 'lista-note-sintomas', 'lista-sys-junta', 'lista-desk-junta', 'lista-note-junta'] },
+  { id: 'rede', rota: 'trilha-rede', grupo: 'redes', nivel: 'Base', tag: 'Redes', titulo: 'Redes: Fundamentos, Protocolos e Cabeamento', resumo: 'Modelo OSI, TCP/UDP, IP/CIDR, DHCP, DNS, NAT/CGNAT, switch, roteador, firewall, proxy, VPN, VLAN (802.1Q), localizador de cabos, crimpagem T568A/B, fibra e comandos.', listas: ['lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', grupo: 'dev', nivel: 'Base', tag: 'Terminal e Linux', titulo: 'Terminal e Linux', resumo: 'Prompt (CMD) e PowerShell no Windows, arquitetura e pastas do Linux (/), bash, pipes, permissões, --help e laboratório.', listas: ['lista-cmd', 'lista-linux-base', 'lista-linux', 'lista-term-junta'] },
-  { id: 'rotina', rota: 'trilha-rotina', grupo: 'redes', nivel: 'Base', tag: 'Empresa', titulo: 'Ambiente de Empresa: Impressoras, Remoto e Inventário', resumo: 'Como um setor de TI se organiza no dia a dia: impressoras de rede e Spooler, acesso remoto seguro, inventário e GLPI.', listas: ['lista-rotina-seg', 'lista-rotina-ferr', 'lista-rotina-junta'] },
+  { id: 'rotina', rota: 'trilha-rotina', grupo: 'redes', nivel: 'Base', tag: 'Empresa', titulo: 'Ambiente de Empresa: Organização e Dia a Dia da TI', resumo: 'Como a equipe de TI se organiza na prática: GLPI e SLA, ambientes Dev/Homolog/Prod, inventário e onboarding, acesso remoto e como AD, redes e servidores aparecem nos chamados reais.', listas: ['lista-rotina-seg', 'lista-rotina-ferr', 'lista-rotina-junta'] },
   { id: 'seguranca', rota: 'trilha-seguranca', grupo: 'dev', nivel: 'Intermediário', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seg-base', 'lista-seguranca', 'lista-seg-junta'] },
   { id: 'git', rota: 'trilha-git', grupo: 'dev', nivel: 'Intermediário', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, histórico e .gitignore, branches, conflitos de merge, stash, reset vs revert, Pull Request e Git Sandbox.', listas: ['lista-git-base', 'lista-git', 'lista-git-junta'] },
   { id: 'web', rota: 'trilha-web', grupo: 'dados', nivel: 'Intermediário', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, métodos e códigos HTTP, APIs REST, JSON, Headers, Autenticação (Cookies, Session e JWT), DevTools e API Inspector.', listas: ['lista-web-base', 'lista-web', 'lista-web-junta'] },
   { id: 'dados', rota: 'trilha-dados', grupo: 'dados', nivel: 'Intermediário', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, DER, Relacional vs NoSQL, SELECT/WHERE, GROUP BY, JOIN sem erro, transações ACID, índices e SQL Sandbox ao vivo.', listas: ['lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta'] },
   { id: 'uml', rota: 'trilha-uml', grupo: 'dados', nivel: 'Intermediário', tag: 'UML e Projetos', titulo: 'Análise de Sistemas, UML e Projetos', resumo: 'Requisitos (RF/RNF/RN), Casos de Uso, Sequência, Diagrama de Classes (OO) ligado ao Banco de Dados, Estados, Scrum/Kanban e UML Workbench.', listas: ['lista-uml-req', 'lista-uml', 'lista-uml-junta'] },
   { id: 'poo', rota: 'trilha-poo', grupo: 'dados', nivel: 'Intermediário', tag: 'POO', titulo: 'Programação Orientada a Objetos (POO)', resumo: 'Classes e objetos, encapsulamento, herança vs composição, polimorfismo, interfaces, SOLID sem decoreba e POO Workbench.', listas: ['lista-poo-base', 'lista-poo', 'lista-poo-junta'] },
-  { id: 'cloud', rota: 'trilha-cloud', grupo: 'dados', nivel: 'Intermediário', tag: 'Cloud e Docker', titulo: 'Cloud e Contêineres (Docker & Nuvem)', resumo: 'IaaS/PaaS/SaaS, FinOps, Contêiner vs VM, Docker, volumes, Docker Compose, .env, CI/CD, Proxy Reverso e Docker Sandbox ao vivo.', listas: ['lista-cloud-base', 'lista-cloud', 'lista-cloud-junta'] },
-  { id: 'infra', rota: 'trilha-infra', grupo: 'redes', nivel: 'Avançado', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Firewall, NAT, VLANs com simulador, access point em 3D, controladora Wi-Fi, nobreak até 10 kVA, rack 3D e planejamento.', listas: ['lista-infra-seg', 'lista-infra-corp', 'lista-infra-real'] },
+  { id: 'cloud', rota: 'trilha-cloud', grupo: 'dados', nivel: 'Intermediário', tag: 'Docker', titulo: 'Docker na Prática', resumo: 'O que é Docker, Namespaces e Cgroups, Imagem vs Contêiner vs VM, comandos, portas (-p), volumes (-v), Dockerfile, Multi-stage Build, Compose, redes, produção e Docker Sandbox.', listas: ['lista-cloud-base', 'lista-cloud', 'lista-cloud-junta'] },
+  { id: 'infra', rota: 'trilha-infra', grupo: 'redes', nivel: 'Avançado', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Sala do rack 19" 3D, nobreak até 10 kVA, switch gerenciável com VLANs e porta Trunk, access points 3D, controladora Wi-Fi, e-mail corporativo (MX/SPF/DKIM), Zabbix e escritório 3D.', listas: ['lista-infra-seg', 'lista-infra-corp', 'lista-infra-real'] },
   { id: 'ad', rota: 'trilha-ad', grupo: 'redes', nivel: 'Avançado', tag: 'Active Directory', titulo: 'Active Directory e Windows Server', resumo: 'Domínio Windows, OUs, grupos de segurança, GPOs, permissões SMB × NTFS e simulador ADUC ao vivo.', listas: ['lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta'] },
-  { id: 'servidores', rota: 'trilha-servidores', grupo: 'redes', nivel: 'Avançado', tag: 'Servidores', titulo: 'Servidores Linux, Virtualização e Monitoramento', resumo: 'Hypervisors (Proxmox, Hyper-V, VirtualBox), snapshots, SSH e scp, DNS de e-mail (MX/SPF/DKIM) e monitoramento com Zabbix.', listas: ['lista-servidores-infra', 'lista-servidores-ops'] },
+  { id: 'servidores', rota: 'trilha-servidores', grupo: 'redes', nivel: 'Avançado', tag: 'Servidores e Homelab', titulo: 'Servidores Linux e Homelab na Prática', resumo: 'Como montar um homelab do zero (notebook antigo, Mini PC, conta de luz), Proxmox e VMs, SSH e scp, IP fixo, UFW, Fail2ban, fstab, serviços (Pi-hole, Immich, Jellyfin) e Tailscale.', listas: ['lista-servidores-infra', 'lista-servidores-ops'] },
   { id: 'eletronica', rota: 'trilha-eletronica', grupo: 'extra', nivel: 'Opcional', tag: 'Eletrônica', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Aprofundamento opcional para medições em placa e fonte: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas', 'lista-aulas-junta'] },
 ];
 
@@ -76,38 +79,43 @@ const MODULOS = {
     ['desk-junta', 'Laboratório prático: o PC na bancada', 'Bancada 3D e desafio final com dez PCs com defeito para diagnosticar.', true],
   ],
   'lista-infra-proto': [
-    ['infra-osi-tcp', 'Modelo OSI: as 7 camadas da rede sem decoreba', 'Por que a rede é dividida em 7 camadas e como diagnosticar de baixo para cima sem chutar no escuro.'],
-    ['infra-tcp-udp', 'TCP vs UDP e as portas mais usadas na rede', 'Entrega garantida (3-way handshake) vs tempo real (UDP) e as portas 22, 53, 80, 443, 445, 3389 e 5432.'],
-    ['infra-enderecos', 'Endereço IP e Calculadora CIDR', 'As duas partes do endereço, a máscara, a faixa de IP (range), as faixas privadas e o 169.254.'],
-    ['infra-dhcp', 'DHCP e gateway', 'Quem entrega o endereço a cada aparelho, IP fixo sem conflito e a porta de saída da rede.'],
-    ['infra-dns', 'DNS', 'A agenda que traduz nomes em números, DNS interno e externo, e como saber se só o DNS falhou.'],
+    ['infra-osi-tcp', 'Modelo OSI: as 7 camadas da rede sem decoreba', 'Por que a rede é dividida em 7 camadas, inspetor interativo e diagnóstico de baixo para cima.'],
+    ['infra-tcp-udp', 'TCP vs UDP e as portas mais usadas na rede', 'Entrega garantida (3-way handshake) vs tempo real (UDP), simulador e testador de portas (22, 53, 80, 443, 445, 3389, 5432).'],
+    ['infra-enderecos', 'Endereço IP e Calculadora CIDR', 'IPv4, máscara, octetos em bits, comparador de sub-rede, faixas privadas, IPv6 e 169.254.'],
+    ['infra-dhcp', 'DHCP e gateway', 'Quem entrega o endereço a cada aparelho, IP fixo e reservas sem conflito e a porta de saída da rede.'],
+    ['infra-dns', 'DNS e registros essenciais', 'A agenda que traduz nomes em IPs, registros A/AAAA/CNAME/MX/TXT e simulador de consulta e cache (TTL).'],
+    ['infra-nat', 'Portas, NAT, redirecionamento e CGNAT', 'Como vários aparelhos saem por um IP só, port forwarding seguro, CGNAT (100.64.x.x) em detalhes e duplo NAT, com painel simulado.'],
   ],
   'lista-infra-eq': [
     ['infra-3', 'Switch', 'Tabela de MAC, luzes, loop, gerenciável e PoE, e como fica numa empresa.'],
     ['infra-roteador', 'Roteador', 'WAN, LAN, DHCP, NAT e gateway, a ONU em bridge e o firewall da empresa.'],
+    ['infra-firewall', 'Firewall, Proxy e VPN', 'Zonas (WAN/LAN/DMZ/Guest), Stateful/NGFW, regras em ordem, proxy e VPN (WireGuard, IPsec, OpenVPN, Split vs Full Tunnel).'],
+    ['infra-vlan', 'VLANs: segmentação, 802.1Q e roteamento', 'Domínio de broadcast, Access vs Trunk, Tagged/Untagged, PVID, Native VLAN, Inter-VLAN (Router-on-a-Stick vs L3) e Voice VLAN.'],
   ],
   'lista-infra-cabo': [
-    ['infra-patch', 'Patch panel e tomada', 'As duas pontas do cabo fixo, a ferramenta de inserção e a certificação.'],
-    ['infra-6', 'Crimpar e testar cabo de rede', 'Em 3D, no padrão T568A, do corte da capa ao teste nas duas pontas.', true],
+    ['infra-patch', 'Patch panel, tomada e localizador de cabos', 'As duas pontas do cabo fixo, punch down, certificação e simulador prático de localizador de cabos (gerador de tom).'],
+    ['infra-6', 'Crimpar e testar cabo de rede', 'Em 3D, padrões T568A e T568B, do corte da capa ao teste nas duas pontas com desafio interativo.', true],
     ['infra-fibra', 'Fibra óptica e módulos SFP', 'Monomodo e multimodo, conectores SC e LC, verde (APC) x azul (UPC), módulos SFP e o roteiro do link que não sobe.'],
-    ['infra-4', 'O que testar quando a rede cair', 'É só você? O ícone de rede, os testes sem comando, depois ipconfig, ping e tracert. E como avisar a TI.'],
+    ['infra-4', 'Diagnóstico e comandos de rede (Windows e Linux)', 'Triagem rápida, escada de testes e guia unificado de comandos (CMD, PowerShell e Linux).'],
   ],
   'lista-infra-seg': [
-    ['infra-firewall', 'Firewall', 'Regras em ordem, firewall no PC e no rack, VLANs, failover, VPN, NAT e as portas mais comuns da rede.'],
-    ['infra-nat', 'Portas, NAT e redirecionamento', 'Como vários aparelhos saem por um IP só, abrir porta para câmera ou DVR com segurança, CGNAT e duplo NAT, com painel simulado.'],
-    ['infra-vlan', 'VLANs', 'Uma rede para cada setor, porta access e trunk, VLAN no AP e uma tela de switch para configurar.'],
+    ['infra-5', 'Rack 19", servidor e sala técnica', 'Medidas em U, ordem ideal dos equipamentos, etiquetadora, planilha de pontos, patch cords, servidor de rack e sala técnica.'],
+    ['infra-2', 'Nobreak e proteção elétrica', 'Tipos, nobreak de rack até 10 kVA, placa SNMP, VA, W e fator de potência, com calculadora.'],
+    ['infra-planejar', 'Planejar a infraestrutura de um escritório do zero', 'Da contagem de aparelhos ao switch, patch panel, rack em U e nobreak com calculadora.'],
+    ['infra-rack-lab', 'Laboratório 3D: montando um rack 19" na prática', 'Arraste equipamentos com pré-visualização para dentro do rack de piso na sala técnica, veja os cabos conectando e mova a câmera.', true],
   ],
   'lista-infra-corp': [
-    ['infra-ap', 'Access point', 'Wi-Fi em 3D: cobertura de 2,4 e 5 GHz, canais, PoE, roaming e controladora.'],
-    ['infra-controladora', 'Controladora de access points', 'Tela simulada para criar a rede da empresa e a de visitantes, ajustar canais e testar.'],
-    ['infra-2', 'Nobreak', 'Tipos, nobreak de rack até 10 kVA, placa SNMP, VA, W e fator de potência, com calculadora.'],
-    ['infra-5', 'Rack, servidor e sala técnica', 'Monte seu próprio rack 19" em 3D, unidades em U, etiquetadora, servidor e sala técnica.'],
-    ['infra-planejar', 'Planejar a rede de um escritório', 'Da contagem de aparelhos ao switch, ao rack e ao nobreak.'],
+    ['infra-vlan-lab', 'Configurando VLANs de uma empresa pequena no terminal', 'Simulador CLI fiel de switch (SW-CORP-01): criar VLANs 10/20/30, portas Access, Trunks para AP/Firewall e salvar na NVRAM.'],
+    ['infra-ap', 'Access point e Wi-Fi 3D', 'Cobertura de 2,4 e 5 GHz em 3D, canais 1/6/11, PoE, roaming e gerações de Wi-Fi.'],
+    ['infra-controladora', 'Controladora de access points', 'Painel simulado (Omada/UniFi) para gerenciar SSIDs, VLANs, canais e potência de vários APs.'],
   ],
   'lista-infra-junta': [
     ['infra-1', 'Laboratório prático: do cabo ao site', 'O escritório em 3D com o caminho de um pedido: cabo, switch, DHCP, DNS e roteador. E o desafio final: ache o defeito usando tudo o que viu na trilha.', true],
   ],
   'lista-infra-real': [
+    ['srv-email', 'E-mail corporativo e DNS (MX, SPF, DKIM)', 'Por que e-mails caem no spam, como configurar MX, SPF, DKIM e DMARC e diagnosticar com nslookup.'],
+    ['srv-monitoramento', 'Monitoramento e logs (Event Viewer e Zabbix)', 'IDs de evento que todo técnico usa, monitoramento com Zabbix e SNMP, gatilhos e alertas sem barulho.'],
+    ['infra-empresa-mapa', 'Por dentro de uma empresa: conectando todas as peças', 'Como Redes, VLANs, Firewall, AD, Servidores, Backup 3-2-1, Zabbix e GLPI trabalham juntos no dia a dia de um escritório real.'],
     ['infra-andar', 'Laboratório prático: um andar de empresa', 'O andar em 3D por VLAN, o caminho do rack até a mesa com nobreak e eletrocalha, e o desafio final com 8 problemas de empresa.', true],
   ],
   'lista-note': [
@@ -145,10 +153,13 @@ const MODULOS = {
   'lista-git-base': [
     ['git-basico', 'Git, GitHub e os 6 comandos do dia a dia', 'Diferença entre Git e GitHub, clone, status, add, commit, push e pull explicados com calma.'],
     ['git-rotina', 'Histórico, .gitignore e projetos reais', 'git log, git diff, desfazer erros com git restore, proteger senhas no .gitignore e colaborar em open-source.'],
+    ['git-github', 'Conhecendo o GitHub na prática: abas, Fork, instalação e deploy', 'Simulador Dark do GitHub (Code, Issues, PRs, Actions, Releases), o que é Fork, como instalar projetos e deploy no GitHub Pages/Vercel.'],
   ],
   'lista-git': [
-    ['git-branches', 'Branches, merge e Pull Request sem medo', 'Crie rascunhos seguros com branch, junte mudanças com merge e abra Pull Requests revisáveis.'],
+    ['git-branches', 'Branches e merge sem medo', 'Crie rascunhos seguros com branch e junte mudanças com merge sem quebrar a main.'],
+    ['git-pr', 'Pull Request (PR) na prática: revisão e Merge', 'Passo a passo de abrir um PR, Code Review linha a linha, ajustes na mesma branch e Merge vs Squash vs Rebase.'],
     ['git-conflitos', 'Conflitos de merge, stash e reset vs revert', 'Como ler marcadores <<<<<<< HEAD sem pânico, guardar rascunhos com stash e desfazer commits com segurança.'],
+    ['git-readme', 'Organizando seu README (Projetos e Perfil)', 'Os 6 blocos de um bom README, exemplo visual de perfil com ícones das ferramentas e geradores como readme.so, Shields.io e Skill Icons.'],
   ],
   'lista-git-junta': [
     ['git-junta', 'Laboratório prático: Git Sandbox na prática', 'Resolva missões reais de branch, commit e merge no terminal com grafo ao vivo.'],
@@ -210,13 +221,13 @@ const MODULOS = {
     ['poo-junta', 'Laboratório prático: POO Workbench', 'Sete etapas progressivas de encapsulamento, herança vs composição, polimorfismo, interfaces e SOLID.'],
   ],
   'lista-cloud-base': [
-    ['cloud-fundamentos', 'Nuvem na prática: IaaS, PaaS, SaaS, Regiões e Security Groups', 'Modelos de nuvem, alta disponibilidade e regras seguras de firewall na nuvem.'],
-    ['cloud-finops', 'Custos na Nuvem (FinOps), Orçamentos e Alta Disponibilidade', 'Conta real de VM 24h vs horário comercial, discos órfãos, alertas e 2 Zonas (AZs).'],
+    ['cloud-fundamentos', 'O que é Docker, como funciona e o que ele resolve', 'Fim do "na minha máquina funciona", Namespaces, Cgroups, Kernel compartilhado, VM vs Contêiner, Imagens, Camadas e Registry.'],
+    ['cloud-containers', 'Contêineres no dia a dia: comandos, portas (-p) e volumes (-v)', 'Cada flag do docker run, portas seguras, Volume Nomeado vs Bind Mount vs tmpfs, docker logs e docker exec.'],
   ],
   'lista-cloud': [
-    ['cloud-containers', 'Contêineres vs Máquinas Virtuais e Docker essencial', 'Imagem vs contêiner, comandos essenciais, portas (-p) e volumes persistentes (-v).'],
-    ['cloud-compose-env', 'Docker Compose, Dockerfile e variáveis de ambiente (.env)', 'Dockerfile linha por linha, subir API + banco juntos, DNS interno e segredos fora do Git.'],
-    ['cloud-cicd-deploy', 'Deploy moderno, CI/CD, Proxy Reverso e HTTPS', 'Do git push ao ar: pipeline automático, Nginx/Traefik na porta 443, logs e rollback rápido.'],
+    ['cloud-finops', 'Dockerfile na prática: cada instrução, cache e Multi-stage Build', 'FROM, WORKDIR, COPY, RUN, ENV, ARG, EXPOSE, USER, CMD vs ENTRYPOINT, .dockerignore e imagens enxutas.'],
+    ['cloud-compose-env', 'Docker Compose, redes internas e variáveis de ambiente (.env)', 'Cada chave do docker-compose.yml, redes bridge/host/none, DNS interno, depends_on com healthcheck e segredos fora do Git.'],
+    ['cloud-cicd-deploy', 'Docker em Produção: Proxy Reverso, Logs, Segurança e Rollback', 'Nginx/Traefik na porta 443, rotação de logs, limites de CPU/RAM, usuário não-root, tags fixas e rollback em segundos.'],
   ],
   'lista-cloud-junta': [
     ['cloud-junta', 'Laboratório prático: Docker Sandbox', 'Suba contêineres, leia logs e orquestre serviços com Compose no Docker Sandbox.'],
@@ -231,6 +242,7 @@ const MODULOS = {
     ['sys-1', 'Pendrive bootável', 'O que é a ISO, Rufus ou Ventoy e a combinação GPT com UEFI.'],
     ['sys-particoes', 'Partições e o SSD invisível', 'Ler a tela de partições sem apagar o disco errado e resolver o SSD que não aparece (Intel VMD).'],
     ['sys-drivers', 'Drivers e pós-formatação', 'Drivers na ordem certa, sem atualizador milagroso, e o checklist antes de entregar.'],
+    ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
   ],
   'lista-sys-junta': [
     ['sys-junta', 'Laboratório prático: configurando a BIOS sem cola', 'Complete as missões práticas de inicialização e segurança direto no simulador de BIOS.'],
@@ -241,8 +253,8 @@ const MODULOS = {
     ['rotina-inventario', 'Inventário, licenças e ciclo de colaboradores', 'Patrimônio, inventário no GLPI, padrão de nomes, licenciamento (M365/Workspace) e onboarding/offboarding.'],
   ],
   'lista-rotina-ferr': [
-    ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
     ['rotina-remoto', 'Acesso remoto na prática', 'AnyDesk, RustDesk, TeamViewer e RDP: quando usar cada um, etiqueta no atendimento e o golpe do falso suporte.'],
+    ['rotina-conecta', 'Como tudo aparece no dia a dia da equipe de TI', 'Um expediente real das 9h às 18h conectando GLPI, Active Directory, VLANs, DNS, servidores, backup e documentação.'],
   ],
   'lista-rotina-junta': [
     ['rotina-junta', 'Laboratório prático: organização e rotina de TI', 'Investigue pistas, acesse máquinas remotamente e resolva demandas reais no GLPI.'],
@@ -270,12 +282,13 @@ const MODULOS = {
     ['ad-gpos', 'GPOs na prática', 'As GPOs do dia a dia e os comandos gpupdate e gpresult.'],
   ],
   'lista-servidores-infra': [
-    ['srv-virtualizacao', 'Virtualização e laboratório em casa', 'Hypervisor, VirtualBox, Hyper-V, Proxmox, snapshots, rede NAT vs Bridge e como montar seu lab em 15 minutos.'],
-    ['srv-ssh', 'SSH e cópia segura de arquivos (scp)', 'Acesso criptografado na porta 22, comando peça por peça, chaves pública/privada, PuTTY, WinSCP e SSH vs RDP.'],
+    ['srv-homelab-inicio', 'Como montar um Homelab do zero: hardware, energia e sistema', 'Notebook antigo, Mini PC usado ou Raspberry Pi, conta de luz real, BIOS Power On e Ubuntu Server vs Debian vs Proxmox.'],
+    ['srv-virtualizacao', 'Virtualização e Proxmox no Homelab', 'Hypervisor, VirtualBox, Hyper-V, Proxmox, snapshots, rede NAT vs Bridge e como montar seu lab em 15 minutos.'],
+    ['srv-ssh', 'SSH, chaves e cópia segura de arquivos (scp)', 'Acesso criptografado na porta 22, comando peça por peça, chaves pública/privada, PuTTY, WinSCP e SSH vs RDP.'],
   ],
   'lista-servidores-ops': [
-    ['srv-email', 'E-mail corporativo e DNS (MX, SPF, DKIM)', 'Por que e-mails caem no spam, como configurar MX, SPF, DKIM e DMARC e diagnosticar com nslookup.'],
-    ['srv-monitoramento', 'Monitoramento e logs (Event Viewer e Zabbix)', 'IDs de evento que todo técnico usa, monitoramento com Zabbix e SNMP, gatilhos e alertas sem barulho.'],
+    ['srv-homelab-config', 'Primeiros passos no servidor Linux: IP fixo, UFW, Fail2ban e discos', 'Checklist pós-instalação: reserva DHCP/Netplan, firewall UFW, blindagem SSH + Fail2ban e montagem de HDs no fstab com nofail.'],
+    ['srv-homelab-servicos', 'O que rodar no Homelab e como acessar de fora com segurança', 'Pi-hole, Portainer, Immich, Jellyfin, Samba, Home Assistant, acesso externo via Tailscale/Cloudflare Tunnel e dicas 24/7.'],
   ],
   'lista-ad-junta': [
     ['ad-junta', 'Laboratório prático: Active Directory na prática', 'Resolva missões de usuários, OUs, grupos e permissões direto no simulador de AD.'],
@@ -319,17 +332,20 @@ const META_AULAS = {
   'infra-dns': { tempo: '~4 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-3': { tempo: '~6 min' },
   'infra-roteador': { tempo: '~6 min' },
-  'infra-firewall': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-firewall': { tempo: '~10 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-empresa-mapa': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-ap': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
   'infra-patch': { tempo: '~6 min' },
   'infra-2': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
-  'infra-5': { tempo: '~8 min', tipo: '3D', classe: 'sim' },
+  'infra-5': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-rack-lab': { tempo: '~10 min', tipo: '3D Interativo', classe: 'sim' },
   'infra-1': { tempo: '~10 min', tipo: '3D e desafio', classe: 'sim' },
   'infra-6': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
   'infra-fibra': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-nat': { tempo: '~10 min', tipo: 'Simulador', classe: 'sim' },
   'infra-4': { tempo: '~8 min' },
-  'infra-vlan': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
+  'infra-vlan': { tempo: '~9 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-vlan-lab': { tempo: '~10 min', tipo: 'Terminal CLI', classe: 'sim' },
   'infra-planejar': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
   'infra-andar': { tempo: '~15 min', tipo: '3D e desafio', classe: 'sim' },
   'infra-controladora': { tempo: '~7 min', tipo: 'Simulador', classe: 'sim' },
@@ -346,6 +362,7 @@ const META_AULAS = {
   'rotina-ambientes': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'sys-impressoras': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'rotina-remoto': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'rotina-conecta': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
   'rotina-inventario': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'rotina-junta': { tempo: '~12 min', tipo: 'GLPI e desafio', classe: 'sim' },
   'seg-dia-a-dia': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
@@ -356,7 +373,10 @@ const META_AULAS = {
   'seg-bitlocker': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'seg-junta': { tempo: '~10 min', tipo: 'Desafio final', classe: 'sim' },
   'git-basico': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'git-readme': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'git-github': { tempo: '~10 min', tipo: 'Simulador', classe: 'sim' },
   'git-branches': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'git-pr': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
   'git-rotina': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'git-junta': { tempo: '~12 min', tipo: 'Simulador e desafio', classe: 'sim' },
   'web-como-funciona': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
@@ -397,8 +417,11 @@ const META_AULAS = {
   'ad-smb': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'ad-gpo': { tempo: '~9 min', tipo: 'Simulador', classe: 'sim' },
   'ad-gpos': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'srv-homelab-inicio': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-virtualizacao': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-ssh': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'srv-homelab-config': { tempo: '~9 min', tipo: 'Quiz', classe: 'quiz' },
+  'srv-homelab-servicos': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-email': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-monitoramento': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'ad-junta': { tempo: '~12 min', tipo: 'Simulador e desafio', classe: 'sim' },
@@ -565,7 +588,7 @@ function desenharLista() {
     comandos: 'tuxTerminal',
     rotina: 'crachaEmpresa',
     seguranca: 'icoSeguranca',
-    git: 'git',
+    git: 'github',
     web: 'icoWeb',
     dados: 'icoDados',
     uml: 'icoUml',
@@ -576,7 +599,7 @@ function desenharLista() {
     eletronica: 'icoEletronica',
   };
   const STACK_TRILHA = {
-    sistema: [['cpu', 'Hardware & CPU'], ['bios', 'BIOS / UEFI'], ['windows', 'Windows & ISO']],
+    sistema: [['cpu', 'Montagem & BIOS'], ['desktopPc', 'PCs de Mesa'], ['notebookPc', 'Notebooks'], ['windows', 'Formatação']],
     manutencao: [['desktopPc', 'PC de Mesa'], ['ups', 'Fonte ATX 24p'], ['multimetro', 'Bancada 3D']],
     notebooks: [['notebookPc', 'Notebooks'], ['multimetro', 'DC Jack 3D'], ['bios', 'Tela & Boot']],
     rede: [['rj45', 'Cabo T568A'], ['switchNet', 'Switch & MAC'], ['fibra', 'Fibra SC/LC'], ['http', 'IP / CIDR / DNS']],
@@ -597,7 +620,7 @@ function desenharLista() {
   // Somente trilhas com logos reais de ferramentas/distros mostram fileira de badges no card (sem repetir o ícone principal)
   const CARD_LOGOS_REAIS = {
     comandos: ['mint', 'ubuntu', 'fedora', 'powershell'],
-    git: ['github', 'bash'],
+    git: ['git', 'bash'],
     web: ['json', 'jwt', 'devtools'],
     dados: ['json', 'uml'],
     cloud: ['nuvem', 'bash'],
@@ -883,12 +906,6 @@ const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed'
     home = montarBancadaHome(cena);
   });
   b.aoDesligar = () => { home?.destruir(); home = null; };
-  $('[data-bays="hero"]').innerHTML =
-    bay(1, 'Mini rack 10"', '5U', dl([['Switch', '8 portas · LEDs ativos'], ['Patch', '12 portas + servidor'], ['Trilha', '<a href="#trilha-infra">Infraestrutura →</a>']])) +
-    bay(2, 'ThinkPad T490', 'Linux Mint', dl([['Terminal', 'bash + cmd no site'], ['Tela', 'neofetch e comandos'], ['Trilha', '<a href="#trilha-comandos">Comandos e Linux →</a>']])) +
-    bay(3, 'Monitor', 'SSH · sw-01', dl([['VLANs', '10 ADM · 20 Visitantes'], ['Testes', 'ping, ipconfig, ip a'], ['Lab', '<a href="#lab-terminal">Abrir terminal →</a>']])) +
-    bay(4, 'Na mesa', 'bancada', dl([['Rede', '<a href="#infra-6">Crimpador de passagem</a>'], ['Medidas', '<a href="#aula-5">Multímetro 12,04 V</a>'], ['Hardware', '<a href="#trilha-manutencao">Manutenção →</a>']]));
-  status($('[data-cena="c-hero"]'), 'Rede no ar');
 }
 
 // ---------- Aula 1 ----------
@@ -1338,6 +1355,89 @@ for (const host of $$('[data-animada]')) {
   }));
 }
 
+// protótipo 3D: Empresa Viva (escritório real com colegas, pessoas em destaque e card flutuante dentro da cena)
+{
+  const host = $('#proto-empresa-viva');
+  if (host) {
+    let empresa = null;
+    let pontos = [];
+    let ativo = null;
+    const popEl = $('[data-ev-pop]', host);
+
+    const posicionarPop = () => {
+      if (!ativo || !empresa || !popEl || popEl.hidden) return;
+      const p = empresa.posicaoTela(ativo);
+      if (!p || p.w < 540) {
+        popEl.style.left = '';
+        popEl.style.top = '';
+        popEl.dataset.lado = 'baixo';
+        return;
+      }
+      const pw = popEl.offsetWidth || 300;
+      const ph = popEl.offsetHeight || 220;
+      const margem = 14;
+      const espacoDir = p.w - (p.x + 42);
+      const vaiDir = espacoDir >= pw + margem;
+      const xBruto = vaiDir ? p.x + 42 : p.x - pw - 42;
+      const x = Math.max(margem, Math.min(p.w - pw - margem, xBruto));
+      const y = Math.max(margem, Math.min(p.h - ph - 34, p.y - ph * 0.48));
+      popEl.style.left = `${Math.round(x)}px`;
+      popEl.style.top = `${Math.round(y)}px`;
+      popEl.dataset.lado = vaiDir ? 'dir' : 'esq';
+    };
+
+    const renderPop = id => {
+      $$('[data-ev-btn]', host).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.evBtn === (id || 'geral'))));
+      if (!id) {
+        popEl.hidden = true;
+        popEl.innerHTML = '';
+        return;
+      }
+      const pt = pontos.find(p => p.id === id);
+      if (!pt) return;
+      popEl.style.setProperty('--cor', pt.cor);
+      popEl.innerHTML = `<div class="ev-pop-cab">
+          <div class="ev-pop-tit">
+            <span class="ev-card-num">${esc(pt.onde)}</span>
+            <h4>${esc(pt.quem)}</h4>
+          </div>
+          <button type="button" class="ev-pop-fechar" data-ev-fechar aria-label="Fechar e voltar à vista geral">&times;</button>
+        </div>
+        <p class="ev-pop-acao">${esc(pt.acao)}</p>
+        <div class="ev-card-tags">${pt.ferramentas.map(f => `<span>${esc(f)}</span>`).join('')}</div>
+        <p class="ev-card-porque"><strong>Na prática:</strong> ${esc(pt.porque)}</p>
+        <div class="ev-card-links">
+          ${pt.links.map(([href, rot]) => `<a class="bt claro peq" href="${href}">${esc(rot)} →</a>`).join('')}
+        </div>`;
+      popEl.hidden = false;
+      requestAnimationFrame(posicionarPop);
+    };
+
+    const selecionar = id => {
+      ativo = id === 'geral' ? null : id;
+      renderPop(ativo);
+      empresa?.focarPonto(ativo)?.then?.(() => posicionarPop());
+    };
+
+    const b = registrar('c-empresa-viva', async cena => {
+      const m = await import('./three/empresaViva.js');
+      pontos = m.PONTOS_EMPRESA;
+      empresa = m.montarEmpresaViva(cena, id => selecionar(id));
+      cena.controles.addEventListener('change', posicionarPop);
+      if (ativo) {
+        renderPop(ativo);
+        empresa.focarPonto(ativo).then(posicionarPop);
+      }
+    });
+    b.aoDesligar = () => { empresa?.destruir?.(); empresa = null; };
+
+    $$('[data-ev-btn]', host).forEach(bt => bt.addEventListener('click', () => selecionar(bt.dataset.evBtn)));
+    popEl.addEventListener('click', e => {
+      if (e.target.closest('[data-ev-fechar]')) selecionar('geral');
+    });
+  }
+}
+
 // rack de piso 19" em 3D interativo ("Monte seu próprio rack")
 {
   let rack = null;
@@ -1354,11 +1454,14 @@ for (const host of $$('[data-animada]')) {
       estadoRack = st;
       atualizarBotaoPorta(st.portaAberta);
       if (rack) {
-        rack.atualizar(st.equipamentos);
+        rack.atualizar(st.equipamentos, Boolean(st.animar));
         rack.abrirPorta(st.portaAberta, false);
       }
     });
   }
+  $$('[data-rack-cam]').forEach(bt => {
+    bt.addEventListener('click', () => rack?.moverCamera(bt.dataset.rackCam));
+  });
   btnPorta?.addEventListener('click', () => {
     estadoRack = { ...estadoRack, portaAberta: !estadoRack.portaAberta };
     atualizarBotaoPorta(estadoRack.portaAberta);
@@ -1367,7 +1470,7 @@ for (const host of $$('[data-animada]')) {
   const b = registrar('c-rack', async cena => {
     const { montarRack3D } = await import('./three/rack3d.js');
     rack = montarRack3D(cena);
-    rack.atualizar(estadoRack.equipamentos);
+    rack.atualizar(estadoRack.equipamentos, false);
     rack.abrirPorta(estadoRack.portaAberta, true);
   });
   b.aoDesligar = () => { rack?.destruir(); rack = null; };
@@ -1449,8 +1552,41 @@ function montarExpandir3D() {
 montarAbas();
 montarNobreak();
 montarVlan();
+montarVlanCli();
+montarGithubSim();
+{
+  const secCola = $('[data-rota="cola"]');
+  if (secCola) {
+    const inp = $('#cola-busca', secCola);
+    const st = $('#cola-status', secCola);
+    const cards = $$('.cola-card', secCola);
+    inp?.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase();
+      let vis = 0;
+      cards.forEach(c => {
+        const ok = !q || c.textContent.toLowerCase().includes(q);
+        c.hidden = !ok;
+        if (ok) vis++;
+      });
+      if (st) st.textContent = vis === cards.length ? `${cards.length} cartões` : `${vis} de ${cards.length} cartões`;
+    });
+    secCola.addEventListener('click', ev => {
+      const code = ev.target.closest('.cola-card code');
+      if (!code) return;
+      const txt = code.textContent.trim();
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      code.classList.add('copiado');
+      if (st) st.textContent = `Copiado: ${txt}`;
+      setTimeout(() => code.classList.remove('copiado'), 1100);
+    });
+  }
+}
 montarPlanejar();
 montarCalcSubrede();
+montarSimOsi();
+montarSimTcpUdp();
+montarSimDns();
+montarSimToner();
 montarGlossario();
 montarApoie();
 montarIlustracoes();
@@ -1484,29 +1620,31 @@ montarPerfilAluno();
 
 // cada módulo pertence a uma trilha com página própria
 const SECAO_MOD = {
-  'lista-sys-hw': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Hardware, montagem e BIOS'],
-  'lista-sys': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Backup, formatação e pós-instalação'],
-  'lista-sys-junta': ['trilha-sistema', 'Fundamentos: Hardware, BIOS e Formatação', 'Laboratório prático'],
-  'lista-desk': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Uma coisa de cada vez'],
-  'lista-desk-junta': ['trilha-manutencao', 'Diagnóstico de PCs de Mesa', 'Laboratório prático'],
-  'lista-note': ['trilha-notebooks', 'Manutenção de Notebooks', 'Uma coisa de cada vez'],
-  'lista-note-junta': ['trilha-notebooks', 'Manutenção de Notebooks', 'Laboratório prático'],
+  'lista-sys-hw': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Hardware, montagem e BIOS'],
+  'lista-sys': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Backup, formatação e pós-instalação'],
+  'lista-desk': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'PCs de mesa: energia e hardware'],
+  'lista-desk-sis': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'PCs de mesa: boot, tela azul e calor'],
+  'lista-note': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Notebooks: energia e entradas'],
+  'lista-note-sintomas': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Notebooks: sintomas e sistema'],
+  'lista-sys-junta': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Laboratório 3D: BIOS'],
+  'lista-desk-junta': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Laboratório 3D: PC na bancada'],
+  'lista-note-junta': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Laboratório 3D: Notebook na bancada'],
   'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Uma coisa de cada vez'],
   'lista-aulas-junta': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Laboratório prático'],
-  'lista-infra-proto': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Protocolos e endereçamento'],
-  'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Equipamentos de rede'],
-  'lista-infra-cabo': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Cabeamento físico e diagnóstico'],
-  'lista-infra-seg': ['trilha-infra', 'Infraestrutura Corporativa', 'Segurança de rede e segmentação'],
-  'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Wi-Fi, energia e sala técnica'],
-  'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos e Cabeamento', 'Laboratório prático'],
-  'lista-infra-real': ['trilha-infra', 'Infraestrutura Corporativa', 'Laboratório prático'],
+  'lista-infra-proto': ['trilha-rede', 'Redes: Fundamentos, Protocolos e Cabeamento', 'Protocolos, endereçamento e NAT/CGNAT'],
+  'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos, Protocolos e Cabeamento', 'Equipamentos e segurança de borda'],
+  'lista-infra-cabo': ['trilha-rede', 'Redes: Fundamentos, Protocolos e Cabeamento', 'Cabeamento físico, localizador e diagnóstico'],
+  'lista-infra-seg': ['trilha-infra', 'Infraestrutura Corporativa', 'Sala técnica, rack e energia'],
+  'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Switch gerenciável, VLANs e Wi-Fi corporativo'],
+  'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos, Protocolos e Cabeamento', 'Laboratório prático'],
+  'lista-infra-real': ['trilha-infra', 'Infraestrutura Corporativa', 'Serviços corporativos, monitoramento e empresa 3D'],
   'lista-cmd': ['trilha-comandos', 'Terminal e Linux', 'Windows: CMD e PowerShell'],
   'lista-linux-base': ['trilha-comandos', 'Terminal e Linux', 'Linux: escolha e primeiros passos'],
   'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux produtivo'],
   'lista-term-junta': ['trilha-comandos', 'Terminal e Linux', 'Laboratório prático'],
-  'lista-rotina-seg': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Dia a dia e inventário'],
-  'lista-rotina-ferr': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Impressoras e acesso remoto'],
-  'lista-rotina-junta': ['trilha-rotina', 'Ambiente de Empresa: Impressoras, Remoto e Inventário', 'Laboratório prático'],
+  'lista-rotina-seg': ['trilha-rotina', 'Ambiente de Empresa: Organização e Dia a Dia da TI', 'Organização da equipe e processos'],
+  'lista-rotina-ferr': ['trilha-rotina', 'Ambiente de Empresa: Organização e Dia a Dia da TI', 'Ferramentas e tudo conectado na rotina'],
+  'lista-rotina-junta': ['trilha-rotina', 'Ambiente de Empresa: Organização e Dia a Dia da TI', 'Laboratório prático'],
   'lista-seg-base': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Ameaças, senhas e acessos'],
   'lista-seguranca': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Defesa e resposta a incidentes'],
   'lista-seg-junta': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Laboratório prático'],
@@ -1526,14 +1664,14 @@ const SECAO_MOD = {
   'lista-poo-base': ['trilha-poo', 'Programação Orientada a Objetos (POO)', 'Fundamentos de objetos'],
   'lista-poo': ['trilha-poo', 'Programação Orientada a Objetos (POO)', 'Polimorfismo e SOLID'],
   'lista-poo-junta': ['trilha-poo', 'Programação Orientada a Objetos (POO)', 'Laboratório prático'],
-  'lista-cloud-base': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Nuvem, FinOps e contêineres'],
-  'lista-cloud': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Compose, CI/CD e produção'],
-  'lista-cloud-junta': ['trilha-cloud', 'Cloud e Contêineres (Docker & Nuvem)', 'Laboratório prático'],
+  'lista-cloud-base': ['trilha-cloud', 'Docker na Prática', 'Fundamentos e contêineres'],
+  'lista-cloud': ['trilha-cloud', 'Docker na Prática', 'Dockerfile, Compose, redes e produção'],
+  'lista-cloud-junta': ['trilha-cloud', 'Docker na Prática', 'Laboratório prático'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Windows Server', 'Domínio, usuários, grupos e OUs'],
   'lista-ad-perm': ['trilha-ad', 'Active Directory e Windows Server', 'Pastas SMB e GPOs'],
   'lista-ad-junta': ['trilha-ad', 'Active Directory e Windows Server', 'Laboratório prático'],
-  'lista-servidores-infra': ['trilha-servidores', 'Servidores Linux, Virtualização e Monitoramento', 'Virtualização e acesso remoto'],
-  'lista-servidores-ops': ['trilha-servidores', 'Servidores Linux, Virtualização e Monitoramento', 'E-mail corporativo e monitoramento'],
+  'lista-servidores-infra': ['trilha-servidores', 'Servidores Linux e Homelab na Prática', 'Montando seu servidor e virtualização'],
+  'lista-servidores-ops': ['trilha-servidores', 'Servidores Linux e Homelab na Prática', 'Configuração segura, discos e serviços'],
 };
 // cabeçalho "Trilha, módulo, aula N de M" e os links de volta de cada aula
 for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS[id].forEach(([r, , , anim], n, itens) => {
@@ -1653,7 +1791,9 @@ montarBusca([
 const loaders = {};
 const lazy = (chave, fn) => (loaders[chave] ||= fn());
 const ALIAS_ROTA = {
-  manutencoes: 'trilha-manutencao',
+  manutencoes: 'trilha-sistema',
+  'trilha-manutencao': 'trilha-sistema',
+  'trilha-notebooks': 'trilha-sistema',
   'trilha-bancada': 'trilha-sistema',
   guias: 'trilhas',
   aulas: 'trilhas',

@@ -196,7 +196,8 @@ for (const rel of arquivosCriados) {
 
 // 8. Estrutura básica do fragmento HTML
 const html = fs.readFileSync(path.join(raiz, 'src/trilhas/ad/aulas.html'), 'utf8')
-  + '\n' + fs.readFileSync(path.join(raiz, 'src/trilhas/servidores/aulas.html'), 'utf8');
+  + '\n' + fs.readFileSync(path.join(raiz, 'src/trilhas/servidores/aulas.html'), 'utf8')
+  + '\n' + fs.readFileSync(path.join(raiz, 'src/trilhas/infra/aulas.html'), 'utf8');
 assert.ok(html.includes('data-rota="ad-gpo"'), 'Falta rota ad-gpo');
 assert.ok(html.includes('data-rota="srv-virtualizacao"'), 'Falta rota srv-virtualizacao');
 assert.ok(html.includes('data-rota="srv-ssh"'), 'Falta rota srv-ssh');

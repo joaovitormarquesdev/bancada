@@ -253,137 +253,6 @@
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
-<article data-rota="sys-impressoras" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde"></p>
-    <h1>Impressoras de rede e Spooler</h1>
-    <p class="lead">Em praticamente toda empresa, toda semana cai o mesmo chamado: "a impressora sumiu" ou "mandei imprimir e não saiu nada". Entender por que a porta WSD falha e como destravar o Spooler resolve 90% desses casos em poucos minutos.</p>
-  </div>
-
-  <div class="abas-host" data-abas>
-    <section data-aba="Por que ela some (WSD vs IP fixo)"><div class="txt">
-      <h2>O pesadelo da impressora "Offline" toda segunda-feira</h2>
-      <p>Você instala a impressora na sexta, a página de teste sai perfeita e você vai embora tranquilo. Na segunda de manhã, o setor inteiro liga: a impressora aparece como <strong>Offline</strong>. Ninguém mexeu em cabo nem desinstalou nada. O que houve?</p>
-      <p>Quase sempre existem dois culpados trabalhando juntos: o <strong>IP da impressora mudou</strong> (porque ficou no automático depois de uma queda de luz ou reinício do roteador) ou o Windows instalou a impressora usando uma <strong>porta WSD</strong> em vez de uma porta TCP/IP tradicional.</p>
-
-      <h2>Porta WSD vs Standard TCP/IP Port</h2>
-      <p>Quando você clica em "Adicionar impressora" no Windows e escolhe o equipamento que apareceu sozinho na lista, o Windows quase sempre cria uma porta <strong>WSD</strong> (Web Services for Devices). A ideia da Microsoft era facilitar o uso em casa: o Windows tenta descobrir a impressora sozinho na rede e acompanhar o endereço dela automaticamente.</p>
-      <p>O problema é que, em redes de empresa, o WSD vive perdendo o rastro. Basta a impressora entrar em modo de economia de energia, trocar de IP ou ficar em outra sub-rede para o Windows perder o contato e travar o status em "Offline" para sempre.</p>
-      <p>O jeito profissional de instalar impressora em empresa é usar a <strong>Standard TCP/IP Port</strong> apontando direto para um <strong>IP fixo</strong> (ou uma reserva de DHCP pelo endereço MAC, como vimos na aula de <a href="#infra-dhcp">DHCP e gateway</a>). Você pode inclusive treinar esse diagnóstico na prática no chamado <strong>#1043</strong> da página de <a href="#pratica">Prática</a>.</p>
-
-      <div class="destaque"><strong>Regra de ouro em empresa</strong>Impressora de escritório nunca deve ficar em porta WSD nem em IP automático. Sempre fixe o IP no roteador/DHCP e instale via Standard TCP/IP Port.</div>
-
-      <figure data-il="rotinaImpressoraSpooler"></figure>
-
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Característica</th>
-            <th>Porta WSD (descoberta automática)</th>
-            <th>Standard TCP/IP Port + IP fixo</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Como é criada</td><td>Automaticamente quando o Windows acha a impressora sozinho</td><td>Manualmente, informando o IP fixo (ex.: <code>192.168.0.50</code>)</td></tr>
-          <tr><td>Estabilidade na empresa</td><td>Baixa: costuma ficar "Offline" após queda de luz ou hibernação</td><td>Alta: o Windows sempre sabe exatamente para qual endereço enviar</td></tr>
-          <tr><td>Funciona entre VLANs</td><td>Não (depende de descoberta na mesma rede local)</td><td>Sim, desde que o roteamento e o firewall liberem o IP</td></tr>
-          <tr><td>Indicação de uso</td><td>Apenas em casa, com um roteador simples</td><td>Padrão obrigatório em escritórios e empresas</td></tr>
-        </tbody>
-      </table>
-
-      <h2>Como conferir em qual porta a impressora está</h2>
-      <p>Abra o Painel de Controle clássico (<code>control printers</code> no Executar), clique com o botão direito na impressora, vá em <strong>Propriedades da Impressora</strong> e abra a aba <strong>Portas</strong>. Se a linha marcada começar com <code>WSD-</code>, você já sabe por que ela vive sumindo. Basta clicar em <strong>Adicionar Porta</strong>, escolher <strong>Standard TCP/IP Port</strong>, digitar o IP fixo da impressora e trocar a seleção para essa nova porta.</p>
-    </div></section>
-
-    <section data-aba="O Spooler de impressão"><div class="txt">
-      <h2>A fila de comandas na cozinha do restaurante</h2>
-      <p>Quando você aperta <code>Ctrl + P</code> num PDF de 80 páginas, o Word ou o navegador não fica travado esperando cada folha sair da bandeja. Ele entrega o arquivo para um serviço interno do Windows chamado <strong>Spooler de Impressão</strong>, que guarda o trabalho numa fila e vai enviando aos poucos para a impressora.</p>
-      <p>Pense no Spooler como o <strong>gancho de comandas na cozinha de um restaurante</strong>. Os garçons (os programas e computadores) vão espetando os pedidos na ordem em que chegam, e o cozinheiro (a impressora) prepara um por vez. Agora imagine que a primeira comanda chegou rasgada, molhada ou ilegível (um arquivo corrompido ou um PDF pesado demais). O cozinheiro trava tentando entender aquela folha, e os outros 15 pedidos que chegaram depois ficam parados atrás sem sair um único prato.</p>
-
-      <figure data-il="spoolerFila"></figure>
-
-      <p>É exatamente isso que acontece quando você tenta cancelar um documento travado na janela da impressora e ele fica eternamente escrito <strong>"Excluindo..."</strong>. Enquanto o serviço do Spooler estiver segurando aquele arquivo corrompido, nada mais anda.</p>
-
-      <h2>Passo a passo real para destravar a fila</h2>
-      <p>Quando o botão "Cancelar" normal não resolve, o técnico de TI limpa a fila direto na raiz. Faça nessa ordem:</p>
-      <ol class="rotina">
-        <li>Abra o <strong>Prompt de Comando (CMD) como Administrador</strong> (botão direito no menu Iniciar ou busca por <code>cmd</code> e "Executar como administrador").</li>
-        <li>Pare o serviço do Spooler para o Windows soltar os arquivos travados:
-<pre>net stop spooler</pre>
-        </li>
-        <li>Abra o Explorador de Arquivos e cole o caminho abaixo na barra de endereço:
-<pre>C:\Windows\System32\spool\PRINTERS</pre>
-        </li>
-        <li>Selecione <strong>todos os arquivos de dentro</strong> dessa pasta (geralmente arquivos com extensão <code>.SPL</code> e <code>.SHD</code>) e apague todos eles.</li>
-        <li>Volte no Prompt de Comando e ligue o serviço de volta:
-<pre>net start spooler</pre>
-        </li>
-      </ol>
-      <p>Se preferir fazer tudo pelo próprio CMD sem nem abrir janela de pasta, você pode rodar a limpeza direto em três linhas (ou reiniciar o serviço rápido no PowerShell com <code>Restart-Service Spooler</code>):</p>
-<pre>net stop spooler
-del /Q /F %systemroot%\System32\spool\PRINTERS\*.*
-net start spooler</pre>
-      <p>Em segundos a fila zera e o setor volta a imprimir normalmente.</p>
-
-      <h2>Servidor de Impressão (Print Server) em empresas maiores</h2>
-      <p>Quando a empresa passa de 20 computadores e várias impressoras, instalar uma por uma via IP em cada PC dá muito trabalho. A solução corporativa é centralizar tudo num <strong>Servidor de Impressão</strong> (Windows Server ou CUPS no Linux): você instala as impressoras e os drivers num único servidor, compartilha as filas e distribui automaticamente para os setores via <a href="#ad-gpos">GPO</a>. Além disso, o monitoramento por página web interna ou <strong>SNMP</strong> avisa quando o toner está acabando antes de o setor parar.</p>
-
-      <div class="seguranca"><strong>Apague só o conteúdo, nunca a pasta PRINTERS</strong>Dentro de <code>C:\Windows\System32\spool\</code> existem várias subpastas importantes do sistema. Entre na pasta <code>PRINTERS</code> e apague apenas os arquivos que estão lá dentro. Se você apagar a pasta <code>PRINTERS</code> inteira sem querer, o Spooler para de receber trabalhos até você recriar a pasta manualmente.</div>
-    </div></section>
-
-    <section data-aba="Drivers na prática"><div class="txt">
-      <h2>O tradutor entre o Windows e a impressora</h2>
-      <p>O Windows sabe desenhar textos e imagens na tela, mas cada impressora entende uma linguagem própria para transformar isso em tinta ou toner no papel. O <strong>driver</strong> é o tradutor entre os dois. Escolher o driver errado é a causa número um de impressões saindo com caracteres estranhos, páginas cortadas ou recursos faltando.</p>
-      <p>No dia a dia de suporte, você vai cruzar com três tipos de driver:</p>
-
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Tipo de driver</th>
-            <th>Como funciona na prática</th>
-            <th>Quando usar</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Genérico do Windows</strong> (Class Driver / IPP)</td><td>Instala sozinho em segundos assim que você adiciona a impressora. Imprime o básico, mas muitas vezes some com frente e verso, seleção de bandeja ou scanner.</td><td>Quebra-galho rápido para imprimir um documento simples sem baixar nada.</td></tr>
-          <tr><td><strong>Driver completo do fabricante</strong></td><td>Baixado no site oficial da HP, Brother, Epson, Kyocera ou Ricoh para aquele modelo exato. Traz todos os recursos, níveis de toner e aplicativo de scanner.</td><td>Quando o usuário precisa de scanner, acabamento, várias bandejas ou manutenção pelo PC.</td></tr>
-          <tr><td><strong>Driver Universal (PCL6 / PS)</strong></td><td>Um único pacote oficial da marca que conversa com dezenas de modelos corporativos diferentes da mesma fabricante.</td><td>Empresas com vários modelos HP, Brother, Kyocera ou Xerox, e em servidores de impressão.</td></tr>
-        </tbody>
-      </table>
-
-      <h2>PCL6 ou PostScript (PS)?</h2>
-      <p>Quando você baixa um Driver Universal no site do fabricante, quase sempre aparecem duas versões: <strong>PCL6</strong> e <strong>PS (PostScript)</strong>. Qual escolher?</p>
-      <dl class="variacoes">
-        <dt>PCL6 (padrão de escritório)</dt><dd>É o mais rápido e leve para o dia a dia: planilhas do Excel, contratos no Word, notas fiscais e PDFs comuns. Na dúvida, comece sempre pelo PCL6.</dd>
-        <dt>PS / PostScript (gráficas e artes)</dt><dd>Focado em fidelidade de fontes, vetores e cores. Vale testar quando um PDF pesado, um arquivo do CorelDRAW ou um projeto do Illustrator sai com letras trocadas ou demora uma eternidade no PCL6.</dd>
-      </dl>
-    </div></section>
-
-    <section data-aba="Perguntas rápidas"><div class="txt">
-      <details>
-        <summary>É melhor compartilhar a impressora pela USB de um PC ou colocar direto na rede?</summary>
-        <p>Sempre que a impressora tiver entrada de cabo de rede (RJ45) ou Wi-Fi corporativo, coloque direto na rede com IP fixo. Quando você compartilha pela USB de um computador da recepção, toda vez que aquele PC desliga, reinicia, atualiza o Windows ou trava o Spooler, o escritório inteiro fica sem imprimir. Compartilhamento por USB só vale como último recurso em impressoras antigas que não têm placa de rede.</p>
-      </details>
-      <details>
-        <summary>Mandei cancelar a impressão na fila, mas faz 10 minutos que está em "Excluindo...". O que faço?</summary>
-        <p>Não adianta clicar em cancelar de novo nem desligar só o monitor. O Spooler travou segurando o arquivo corrompido. Abra o CMD como Administrador, rode <code>net stop spooler</code>, apague os arquivos dentro de <code>C:\Windows\System32\spool\PRINTERS</code> e inicie de novo com <code>net start spooler</code>. Também vale desligar e ligar a impressora na tomada para limpar a memória interna dela.</p>
-      </details>
-      <details>
-        <summary>Como saber rapidamente se o problema está na impressora ou no computador do usuário?</summary>
-        <p>Faça dois testes de 30 segundos. Primeiro, imprima uma página de teste ou de configuração direto pelos botões do painel da própria impressora: se sair normal, a parte mecânica e o toner estão ok. Segundo, abra o navegador no PC do usuário e digite o IP da impressora na barra de endereço (por exemplo, <code>http://192.168.0.50</code>). Se a página web interna da impressora abrir, a rede entre o PC e ela está funcionando e o defeito está na porta, no driver ou no Spooler do Windows.</p>
-      </details>
-      <details>
-        <summary>A impressora já está com IP fixo e responde ao ping, mas o Windows ainda insiste em dizer "Offline". Por quê?</summary>
-        <p>Confira duas coisas clássicas. Primeiro, abra a fila de impressão, clique no menu <strong>Impressora</strong> e veja se alguém marcou sem querer a opção <strong>Usar Impressora Offline</strong>. Segundo, vá em <strong>Propriedades da Impressora</strong>, aba <strong>Portas</strong>, clique em <strong>Configurar Porta</strong> e desmarque a caixinha <strong>Status de SNMP ativado</strong>. Em muitos modelos, o Windows consulta o status via SNMP, não recebe resposta no formato esperado e marca a impressora como offline mesmo ela estando funcionando perfeitamente.</p>
-      </details>
-    </div></section>
-  </div>
-
-  <div class="txt"><div data-quiz="sys-impressoras"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
-</article>
-
 <article data-rota="rotina-remoto" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -460,4 +329,89 @@ net start spooler</pre>
 
   <div class="txt"><div data-quiz="rotina-remoto"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="rotina-conecta" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como tudo aparece no dia a dia da equipe de TI</h1>
+    <p class="lead">Na prática de uma empresa, os chamados não chegam com etiqueta de "hoje é aula de DNS" ou "hoje é Active Directory". Veja como a equipe se divide, quais ferramentas ficam abertas na tela o dia inteiro e como tudo o que você aprendeu se mistura num expediente real.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Como a equipe se organiza (N1, N2 e N3)"><div class="txt">
+      <h2>Quem resolve o quê sem virar bagunça</h2>
+      <p>Em empresas organizadas, a equipe de TI não sai correndo toda junta para o mesmo problema. O trabalho é dividido por níveis e responsabilidades claras:</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>Nível</th><th>Foco no dia a dia</th><th>Exemplos reais</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>N1 (Service Desk / Suporte)</strong></td><td>Primeiro atendimento, triagem, registro no GLPI e resolução rápida de demandas conhecidas</td><td>Reset de senha e desbloqueio no Active Directory, acesso remoto via AnyDesk/RustDesk, VPN de home office, mapeamento de pastas e instalação de softwares aprovados</td></tr>
+          <tr><td><strong>N2 (Infraestrutura / Sistemas)</strong></td><td>Problemas que exigem acesso administrativo em rede, servidores, switches ou banco</td><td>Alteração de VLAN no switch, regra de firewall, investigação de logs no servidor Linux/Docker, criação de GPO no AD e restauração de backup</td></tr>
+          <tr><td><strong>N3 (Especialistas / Engenharia)</strong></td><td>Projetos estruturais, segurança avançada, arquitetura e incidentes críticos</td><td>Migração de servidores, desenho de alta disponibilidade, resposta a incidente de segurança e otimização profunda de banco de dados</td></tr>
+        </tbody>
+      </table>
+      <p>Mesmo numa empresa pequena com apenas 2 ou 3 pessoas de TI, pensar em camadas ajuda muito: o que é rotina rápida entra no fluxo de N1 (com base de conhecimento documentada), e mudanças em produção (N2/N3) sempre passam por planejamento e janela de manutenção.</p>
+    </div></section>
+
+    <section data-aba="Ferramentas abertas o dia inteiro"><div class="txt">
+      <h2>O painel de trabalho de quem atua em TI corporativa</h2>
+      <p>Ao sentar na mesa de um analista de TI numa empresa real, quase sempre existem seis ferramentas abertas desde as 9h da manhã:</p>
+      <dl class="variacoes">
+        <dt>1. Sistema de chamados e inventário (GLPI / Jira Service Management)</dt>
+        <dd>Onde entram todas as demandas, o histórico de cada equipamento pelo patrimônio e o controle de SLA.</dd>
+        <dt>2. Active Directory (ADUC / GPMC) e Microsoft 365 / Google Workspace</dt>
+        <dd>Onde a equipe cria contas de novos funcionários, coloca nos grupos de permissão certos, aplica GPOs e bloqueia acessos no desligamento.</dd>
+        <dt>3. Monitoramento (Zabbix / Grafana / Uptime Kuma)</dt>
+        <dd>Fica numa TV ou segundo monitor avisando antes dos usuários quando um link de internet cai, um disco chega a 90% ou um nobreak entra em bateria.</dd>
+        <dt>4. Acesso remoto e terminal (AnyDesk / RustDesk / RDP / SSH)</dt>
+        <dd>Para atender usuários em minutos sem atravessar o prédio e administrar servidores Linux via SSH.</dd>
+        <dt>5. Cofre de senhas e documentação (Bitwarden / Vaultwarden / Wiki / BookStack)</dt>
+        <dd>Onde ficam credenciais de switches, firewalls e contratos de operadoras (com 2FA e auditoria), além dos procedimentos internos da equipe.</dd>
+        <dt>6. Painéis de rede e virtualização (Firewall, Controladora Wi-Fi, Proxmox/Hyper-V)</dt>
+        <dd>Para conferir VLANs, VPNs ativas, clientes no Wi-Fi e saúde das máquinas virtuais e backups.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Um expediente real (9h às 18h)"><div class="txt">
+      <h2>Como os assuntos das trilhas aparecem misturados no mesmo dia</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>Horário</th><th>O que chega no GLPI</th><th>O que você usa para resolver</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>09:10</strong></td><td>"Entrou uma analista nova no Financeiro hoje."</td><td><a href="#trilha-ad">Active Directory</a> (criar conta na OU Financeiro, colocar no grupo <code>GRP_Financeiro</code>), <a href="#rotina-inventario">Inventário</a> (vincular notebook e licença) e GPO mapeando pasta SMB.</td></tr>
+          <tr><td><strong>10:30</strong></td><td>"A internet da sala de reunião caiu, ninguém abre o sistema."</td><td><a href="#infra-4">Comandos de rede</a> (<code>ipconfig</code>, <code>ping</code> no gateway, <code>nslookup</code>), <a href="#infra-controladora">Controladora Wi-Fi</a> e conferência da porta Trunk no <a href="#infra-vlan">switch/VLAN</a>.</td></tr>
+          <tr><td><strong>14:00</strong></td><td>"O sistema interno deu erro 502 Bad Gateway."</td><td><a href="#srv-ssh">SSH</a> no servidor Linux, <code>docker ps -a</code> e <code>docker logs</code> (<a href="#trilha-cloud">Docker na Prática</a>) para ver o contêiner da API que caiu e subir ou fazer rollback.</td></tr>
+          <tr><td><strong>16:15</strong></td><td>"Um funcionário pediu acesso de casa ao servidor."</td><td>Nunca abrir porta 3389! Configurar acesso via <a href="#infra-firewall">VPN</a> + 2FA e orientar conexão segura.</td></tr>
+          <tr><td><strong>17:30</strong></td><td>"Alerta no Zabbix: disco do servidor de arquivos em 88%."</td><td>Conferir <a href="#srv-monitoramento">Monitoramento e logs</a>, limpar arquivos temporários/snapshots antigos e validar se o backup 3-2-1 da noite rodou sem erro.</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Preciso decorar todos os comandos e telas antes do primeiro emprego em TI?</summary>
+        <p>Não. O que diferencia um bom profissional é saber <strong>como investigar com método</strong>: entender qual camada está envolvida (cabo, VLAN, DNS, AD, permissão NTFS, contêiner ou firewall) e consultar a documentação da empresa para agir com segurança.</p>
+      </details>
+      <details>
+        <summary>Por que a documentação interna é tão cobrada em equipes de TI?</summary>
+        <p>Porque ninguém trabalha sozinho nem fica 24 horas disponível. Quando a equipe documenta procedimentos, IPs, VLANs e soluções de chamados no GLPI/Wiki, qualquer colega resolve o problema em 5 minutos durante férias ou plantão.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Se você olhar os cinco chamados da tabela acima, vai notar que nenhum deles exigiu "magia": todos usaram exatamente o que você treinou nas trilhas de Redes, Active Directory, Docker, Servidores e Rotina.</p>
+      <ul class="ferramentas">
+        <li><b>GLPI + Wiki + Cofre de senhas</b>: a espinha dorsal da organização de qualquer equipe de TI.</li>
+        <li><b>AD + Zabbix + Acesso Remoto</b>: o trio que mantém usuários atendidos e servidores sob controle.</li>
+      </ul>
+    </aside>
+    <div data-quiz="rotina-conecta"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
 </article>

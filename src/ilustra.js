@@ -5368,6 +5368,370 @@ export const FIG = {
       o += t(430, 314, 'Caminho absoluto comeca com / (ex: /etc/hosts). Caminho relativo parte de onde voce esta (. atual, .. acima, ~ sua home).', 'mini', 'middle');
       return svg(860, 340, o);
     } },
+  firewallZonas: { legenda: 'Arquitetura por zonas de um firewall corporativo: a internet (WAN) entra filtrada, servidores publicos ficam isolados na DMZ, a rede interna (LAN) fica protegida e visitantes saem direto para fora sem enxergar a empresa.',
+    svg: () => {
+      let o = t(430, 22, 'ZONAS DE SEGURANCA DE UM FIREWALL CORPORATIVO', 'b2', 'middle');
+      // WAN
+      o += corpo(18, 86, 140, 124, '#23263a', 8);
+      o += t(88, 114, 'ZONA WAN', 'b claro', 'middle');
+      o += t(88, 134, 'Internet publica', 'mini claro', 'middle');
+      o += r(32, 148, 112, 22, '#3a3f4a', 4, 1) + t(88, 163, 'Link 1 (Fibra)', 'mini claro', 'middle');
+      o += r(32, 176, 112, 22, '#3a3f4a', 4, 1) + t(88, 191, 'Link 2 (Failover)', 'mini claro', 'middle');
+      // Seta WAN -> Firewall
+      o += seta(162, 148, 228, 148, 0);
+      // Firewall central
+      o += corpo(232, 46, 236, 210, '#fff3c9', 8);
+      o += r(244, 56, 212, 26, '#23263a', 5, 1.2) + t(350, 73, 'FIREWALL (STATEFUL / NGFW)', 'mini claro', 'middle');
+      o += t(252, 102, 'Prancheta de regras (topo -> base):', 'mini');
+      o += r(246, 110, 208, 24, '#e7f5ea', 4, 1.2) + t(254, 126, '1. LAN -> Internet (443, 53)   ALLOW', 'mini');
+      o += r(246, 139, 208, 24, '#e7f5ea', 4, 1.2) + t(254, 155, '2. WAN -> DMZ (443 Web)       ALLOW', 'mini');
+      o += r(246, 168, 208, 24, '#fdf0ee', 4, 1.2) + t(254, 184, '3. Visitantes -> LAN          DENY', 'mini');
+      o += r(246, 197, 208, 24, '#23263a', 4, 1.2) + t(254, 213, '*. Default Deny (resto)       BLOCK', 'mini claro');
+      o += t(350, 243, 'NAT + VPN + IPS + Logs em tempo real', 'mini', 'middle');
+      // Setas Firewall -> Zonas internas
+      o += seta(472, 92, 542, 74, -8);
+      o += seta(472, 150, 542, 150, 0);
+      o += seta(472, 208, 542, 228, 8);
+      // DMZ
+      o += corpo(548, 40, 294, 66, '#fff1e2', 7);
+      o += t(562, 62, 'ZONA DMZ (Rede Desmilitarizada)', 'b2');
+      o += t(562, 78, 'Site proprio / servidor publicado (isolado da LAN)', 'mini');
+      o += t(562, 93, 'Se for invadido, nao consegue alcancar o AD nem o Financeiro', 'mini');
+      // LAN
+      o += corpo(548, 118, 294, 68, '#e8f1fb', 7);
+      o += t(562, 140, 'ZONA LAN (Rede Corporativa)', 'b2');
+      o += t(562, 156, 'VLAN 10 ADM · VLAN 20 Financeiro · Servidores AD', 'mini');
+      o += t(562, 171, 'Acesso interno controlado; internet via NAT', 'mini');
+      // Visitantes
+      o += corpo(548, 198, 294, 64, '#f3f0fb', 7);
+      o += t(562, 220, 'ZONA GUEST / VISITANTES (VLAN 30)', 'b2');
+      o += t(562, 236, 'Saida apenas para a internet (portas 80/443/53)', 'mini');
+      o += t(562, 250, 'Bloqueio total contra IPs privados (RFC 1918)', 'mini');
+      // Rodape
+      o += r(18, 276, 824, 28, '#f8f4ea', 6, 1.2) + t(430, 294, 'Regra de ouro: a primeira regra que combinar vence; o que nao combinar cai no Default Deny no final.', 'mini', 'middle');
+      return svg(860, 316, o);
+    } },
+  firewallStateful: { legenda: 'Inspecao Stateful na pratica: quando um PC interno abre um site, o firewall registra a sessao na tabela de estados e deixa a resposta voltar. Ja uma tentativa externa para a porta 3389 (RDP) nao tem sessao aberta e e descartada.',
+    svg: () => {
+      let o = t(430, 22, 'FIREWALL STATEFUL: COMO ELE SABE O QUE DEIXAR VOLTAR', 'b2', 'middle');
+      // Cenario 1: Trafego legitimo (cima)
+      o += r(18, 38, 824, 114, '#edf7ef', 8, 1.5);
+      o += t(32, 58, '1. CONEXAO INICIADA DE DENTRO (PERMITIDA + RESPOSTA AUTOMATICA)', 'b2');
+      o += corpo(34, 72, 150, 62, B, 6) + t(109, 98, 'PC Interno', 'b2', 'middle') + t(109, 116, '10.10.10.25:51420', 'mini', 'middle');
+      o += seta(188, 92, 294, 92, 0) + t(241, 84, 'HTTPS :443', 'mini', 'middle');
+      o += seta(294, 118, 188, 118, 0) + t(241, 134, 'Resposta OK', 'mini', 'middle');
+      o += corpo(298, 68, 256, 70, '#fff3c9', 6);
+      o += t(426, 86, 'TABELA DE ESTADOS (STATE TABLE)', 'mini', 'middle');
+      o += r(310, 94, 232, 34, B, 4, 1) + t(426, 108, '10.10.10.25:51420 -> 142.250.x.x:443', 'mini', 'middle') + t(426, 122, 'Estado: ESTABLISHED (volta liberada)', 'mini', 'middle');
+      o += seta(558, 92, 668, 92, 0);
+      o += seta(668, 118, 558, 118, 0);
+      o += corpo(672, 72, 150, 62, '#23263a', 6) + t(747, 98, 'Site HTTPS', 'b claro', 'middle') + t(747, 116, '142.250.x.x:443', 'mini claro', 'middle');
+      // Cenario 2: Ataque externo (baixo)
+      o += r(18, 166, 824, 114, '#fdf0ee', 8, 1.5);
+      o += t(32, 186, '2. TENTATIVA INICIADA DE FORA SEM REGRA (BLOQUEADA NO DEFAULT DENY)', 'b2');
+      o += corpo(34, 200, 150, 62, '#23263a', 6) + t(109, 226, 'Bot na Internet', 'b claro', 'middle') + t(109, 244, 'varredura porta 3389', 'mini claro', 'middle');
+      o += seta(188, 231, 294, 231, 0) + t(241, 222, 'SYN -> RDP :3389', 'mini', 'middle');
+      o += corpo(298, 196, 256, 70, '#fff3c9', 6);
+      o += t(426, 215, 'CONFERE TABELA + REGRAS', 'mini', 'middle');
+      o += t(426, 232, 'Nao existe sessao aberta nem regra WAN->LAN', 'mini', 'middle');
+      o += t(426, 249, 'Acao: DROP silencioso + grava log de alerta', 'mini', 'middle');
+      o += xis(590, 231, 13);
+      o += corpo(672, 200, 150, 62, B, 6) + t(747, 226, 'Servidor Interno', 'b2', 'middle') + t(747, 244, 'Protegido (intacto)', 'mini', 'middle');
+      return svg(860, 296, o);
+    } },
+  vpnTunel: { legenda: 'Como a VPN protege o acesso remoto e entre filiais: o trafego viaja encapsulado e criptografado sobre a internet publica. No Split Tunnel, so o trafego da empresa passa pelo tunel; no Full Tunnel, 100% da navegacao passa pelo firewall.',
+    svg: () => {
+      let o = t(430, 22, 'VPN NA PRATICA: TUNEL CRIPTOGRAFADO, CLIENT-TO-SITE E SITE-TO-SITE', 'b2', 'middle');
+      // Bloco superior: Client-to-Site
+      o += r(18, 36, 824, 126, '#f8f6ff', 8, 1.5);
+      o += t(32, 56, '1. CLIENT-TO-SITE (HOME OFFICE / VIAGEM -> EMPRESA)', 'b2');
+      o += corpo(34, 70, 146, 76, B, 6) + t(107, 94, 'Notebook remoto', 'b2', 'middle') + t(107, 111, 'WireGuard / OpenVPN', 'mini', 'middle') + t(107, 127, 'IP VPN: 10.8.0.12', 'mini', 'middle');
+      // Tunel criptografado sobre internet
+      o += r(202, 70, 304, 76, '#23263a', 10, 2);
+      o += t(354, 88, 'INTERNET PUBLICA (WI-FI / OPERADORA)', 'mini claro', 'middle');
+      o += r(216, 98, 276, 36, '#3f9b5a', 18, 1.6);
+      o += t(354, 114, 'TUNEL CRIPTOGRAFADO (AES-256 / ChaCha20)', 'mini claro', 'middle');
+      o += t(354, 127, 'Quem espiona so ve pacotes cifrados', 'mini claro', 'middle');
+      o += seta(182, 114, 200, 114, 0) + seta(508, 114, 526, 114, 0);
+      o += corpo(530, 70, 128, 76, '#fff3c9', 6) + t(594, 98, 'Firewall', 'b2', 'middle') + t(594, 114, 'Valida chave', 'mini', 'middle') + t(594, 128, '+ usuario + MFA', 'mini', 'middle');
+      o += seta(660, 114, 686, 114, 0);
+      o += corpo(690, 70, 136, 76, '#e8f1fb', 6) + t(758, 96, 'Rede Interna', 'b2', 'middle') + t(758, 113, 'AD, Pastas SMB,', 'mini', 'middle') + t(758, 128, 'ERP e RDP 3389', 'mini', 'middle');
+      // Bloco inferior esquerdo: Site-to-Site
+      o += r(18, 176, 404, 118, '#edf7ef', 8, 1.5);
+      o += t(32, 196, '2. SITE-TO-SITE (MATRIZ <-> FILIAL 24/7)', 'b2');
+      o += corpo(34, 212, 112, 64, '#fff3c9', 6) + t(90, 236, 'FW Matriz', 'b2', 'middle') + t(90, 253, '10.10.0.0/16', 'mini', 'middle');
+      o += r(160, 228, 120, 32, '#3f9b5a', 16, 1.5) + t(220, 248, 'IPsec / WireGuard', 'mini claro', 'middle');
+      o += l(146, 244, 160, 244, INK, 2) + l(280, 244, 294, 244, INK, 2);
+      o += corpo(294, 212, 112, 64, '#fff3c9', 6) + t(350, 236, 'FW Filial', 'b2', 'middle') + t(350, 253, '10.20.0.0/16', 'mini', 'middle');
+      o += t(220, 286, 'Transparente: usuarios nao abrem app de VPN', 'mini', 'middle');
+      // Bloco inferior direito: Split vs Full Tunnel
+      o += r(438, 176, 404, 118, '#fff9e6', 8, 1.5);
+      o += t(452, 196, '3. SPLIT TUNNEL VS FULL TUNNEL', 'b2');
+      o += r(452, 208, 184, 72, B, 6, 1.2);
+      o += t(544, 226, 'Split Tunnel', 'b2', 'middle');
+      o += t(544, 243, 'So IPs da empresa na VPN', 'mini', 'middle');
+      o += t(544, 257, 'YouTube/Meet saem direto', 'mini', 'middle');
+      o += t(544, 271, 'Poupa link do escritorio', 'mini', 'middle');
+      o += r(646, 208, 184, 72, B, 6, 1.2);
+      o += t(738, 226, 'Full Tunnel', 'b2', 'middle');
+      o += t(738, 243, '100% do trafego na VPN', 'mini', 'middle');
+      o += t(738, 257, 'Passa pelo filtro da empresa', 'mini', 'middle');
+      o += t(738, 271, 'Ideal em Wi-Fi publico', 'mini', 'middle');
+      return svg(860, 310, o);
+    } },
+  vlanInterVlan: { legenda: 'Arquitetura Router-on-a-Stick em uma empresa pequena: um unico cabo Trunk (802.1Q) liga o switch gerenciavel ao firewall, que cria uma subinterface e um gateway separado para cada VLAN e decide o que pode cruzar.',
+    svg: () => {
+      let o = t(430, 22, 'ROUTER-ON-A-STICK: SWITCH GERENCIAVEL + CABO TRUNK + FIREWALL', 'b2', 'middle');
+      // Esquerda: Estacoes por VLAN
+      o += corpo(18, 44, 186, 56, '#e8f1fb', 6) + t(111, 66, 'VLAN 10 · ADM', 'b2', 'middle') + t(111, 83, '10.10.10.0/24 · PC-ADM01', 'mini', 'middle');
+      o += corpo(18, 114, 186, 56, '#e6f5ea', 6) + t(111, 136, 'VLAN 20 · FINANCEIRO', 'b2', 'middle') + t(111, 153, '10.10.20.0/24 · PC-FIN01', 'mini', 'middle');
+      o += corpo(18, 184, 186, 56, '#fff1e2', 6) + t(111, 206, 'AP Wi-Fi (V10 + V30)', 'b2', 'middle') + t(111, 223, 'Empresa + Visitantes', 'mini', 'middle');
+      // Cabos Access / Trunk AP
+      o += fio('M204 72 H276', '#2f6bb8', 3.5) + t(240, 64, 'Access V10', 'mini', 'middle');
+      o += fio('M204 142 H276', '#3c9956', 3.5) + t(240, 134, 'Access V20', 'mini', 'middle');
+      o += fio('M204 212 H276', '#e07d2c', 3.5) + t(240, 204, 'Trunk 10,30', 'mini', 'middle');
+      // Switch Gerenciavel
+      o += corpo(278, 44, 174, 196, '#1f232d', 8);
+      o += t(365, 68, 'SWITCH L2 (SW-CORP-01)', 'mini claro', 'middle');
+      o += r(292, 82, 146, 30, '#2f6bb8', 4, 1.2) + t(365, 101, 'gi0/1 -> Access V10', 'mini claro', 'middle');
+      o += r(292, 120, 146, 30, '#3c9956', 4, 1.2) + t(365, 139, 'gi0/5 -> Access V20', 'mini claro', 'middle');
+      o += r(292, 158, 146, 30, '#e07d2c', 4, 1.2) + t(365, 177, 'gi0/23 -> Trunk (AP)', 'mini claro', 'middle');
+      o += r(292, 196, 146, 30, '#f5c84b', 4, 1.2) + t(365, 215, 'gi0/24 -> Trunk Uplink', 'mini', 'middle');
+      // Cabo Trunk 802.1Q ate o Firewall
+      o += l(452, 142, 608, 142, INK, 9) + l(452, 142, 608, 142, '#d5dbe6', 5);
+      o += r(468, 128, 38, 26, '#2f6bb8', 4, 1.4) + t(487, 145, 'V10', 'mini claro', 'middle');
+      o += r(512, 128, 38, 26, '#3c9956', 4, 1.4) + t(531, 145, 'V20', 'mini claro', 'middle');
+      o += r(556, 128, 38, 26, '#e07d2c', 4, 1.4) + t(575, 145, 'V30', 'mini claro', 'middle');
+      o += t(530, 114, '1 cabo Trunk 802.1Q', 'b2', 'middle');
+      o += t(530, 172, 'Tags 10, 20 e 30', 'mini', 'middle');
+      // Firewall com subinterfaces
+      o += corpo(610, 44, 232, 196, '#fff3c9', 8);
+      o += r(622, 54, 208, 24, '#23263a', 4, 1) + t(726, 70, 'FIREWALL / ROTEADOR', 'mini claro', 'middle');
+      o += r(624, 88, 204, 34, '#e8f1fb', 4, 1.2) + t(726, 103, 'eth1.10 -> GW 10.10.10.1', 'mini', 'middle') + t(726, 116, 'ADM: acessa servidores + web', 'mini', 'middle');
+      o += r(624, 130, 204, 34, '#e6f5ea', 4, 1.2) + t(726, 145, 'eth1.20 -> GW 10.10.20.1', 'mini', 'middle') + t(726, 158, 'FIN: isolado de Visitantes', 'mini', 'middle');
+      o += r(624, 172, 204, 34, '#fff1e2', 4, 1.2) + t(726, 187, 'eth1.30 -> GW 10.10.30.1', 'mini', 'middle') + t(726, 200, 'GUEST: so internet (WAN)', 'mini', 'middle');
+      o += t(726, 228, 'Inter-VLAN passa pelas regras', 'mini', 'middle');
+      // Rodape
+      o += r(18, 256, 824, 28, '#f8f4ea', 6, 1.2) + t(430, 274, 'Na mesma VLAN o switch entrega direto em L2. Entre VLANs diferentes, o pacote sobe pelo Trunk ate o gateway do firewall.', 'mini', 'middle');
+      return svg(860, 296, o);
+    } },
+  githubAnatomia: { legenda: 'Mapa de uma pagina real de repositorio no GitHub: abas no topo, botao verde Code para clonar ou baixar ZIP, lista de arquivos com README.md embaixo e coluna direita com Releases (onde ficam instaladores prontos).',
+    svg: () => {
+      let o = t(430, 20, 'ANATOMIA DE UM REPOSITORIO NO GITHUB', 'b2', 'middle');
+      // Moldura da janela do GitHub
+      o += corpo(18, 32, 824, 264, '#ffffff', 8);
+      // Topo escuro do GitHub
+      o += r(18, 32, 824, 34, '#24292f', 8, 1.5) + `<rect x="19" y="54" width="822" height="12" fill="#24292f"/>`;
+      o += t(34, 53, 'github.com / equipe-ti / monitor-rede', 'mini claro');
+      o += r(640, 40, 56, 18, '#373e47', 4, 1) + t(668, 52, 'Watch', 'mini claro', 'middle');
+      o += r(702, 40, 56, 18, '#373e47', 4, 1) + t(730, 52, 'Fork', 'mini claro', 'middle');
+      o += r(764, 40, 62, 18, '#373e47', 4, 1) + t(795, 52, 'Star 128', 'mini claro', 'middle');
+      // Barra de abas
+      o += r(18, 66, 824, 28, '#f6f8fa', 0, 1);
+      o += r(30, 70, 74, 22, '#ffffff', 4, 1.4) + t(67, 85, '<> Code', 'b2', 'middle');
+      o += t(136, 85, 'Issues (2)', 'mini', 'middle');
+      o += t(228, 85, 'Pull requests (1)', 'mini', 'middle');
+      o += t(320, 85, 'Actions', 'mini', 'middle');
+      // Barra branch + botao verde Code
+      o += r(34, 106, 84, 24, '#f6f8fa', 5, 1.2) + t(76, 122, 'main v', 'mini', 'middle');
+      o += r(468, 106, 110, 24, '#2da44e', 5, 1.4) + t(523, 122, '<> Code v', 'mini claro', 'middle');
+      // Lista de arquivos
+      o += r(34, 138, 544, 74, '#ffffff', 6, 1.2);
+      o += r(34, 138, 544, 22, '#f6f8fa', 6, 1) + t(44, 153, 'Arquivos do projeto (src/, package.json, .gitignore, README.md)', 'mini');
+      o += t(44, 174, 'src/                 Pasta com o codigo-fonte', 'mini');
+      o += t(44, 190, 'package.json         Lista de dependencias (indica projeto Node.js)', 'mini');
+      o += t(44, 205, 'README.md            Manual principal exibido logo abaixo', 'mini');
+      // README.md
+      o += r(34, 220, 544, 62, '#eef2ff', 6, 1.3);
+      o += t(44, 238, 'README.md (leia sempre primeiro!)', 'b2');
+      o += t(44, 255, 'Explica o que o programa faz, requisitos e comandos exatos de instalacao.', 'mini');
+      o += t(44, 270, 'Quase toda duvida de "como rodar" esta respondida aqui.', 'mini');
+      // Coluna direita: About + Releases
+      o += r(596, 106, 230, 62, '#f8fafc', 6, 1.2);
+      o += t(608, 124, 'About (Sobre)', 'b2');
+      o += t(608, 140, 'Resumo do projeto, link do site', 'mini');
+      o += t(608, 155, 'e licenca de uso (MIT, GPL...).', 'mini');
+      o += r(596, 178, 230, 104, '#fff3c9', 6, 1.6);
+      o += t(608, 198, 'Releases (Instaladores!)', 'b2');
+      o += t(608, 215, 'v1.4.0 Latest', 'mini');
+      o += t(608, 232, 'Se voce so quer INSTALAR o app,', 'mini');
+      o += t(608, 247, 'olhe aqui primeiro: .exe, .deb,', 'mini');
+      o += t(608, 262, '.AppImage ou .dmg prontos.', 'mini');
+      return svg(860, 308, o);
+    } },
+  githubInstalarFluxo: { legenda: 'Roteiro pratico quando voce abre um repositorio no GitHub e nao sabe como instalar ou rodar o programa: comece por Releases, depois leia o README e identifique o arquivo de receita na pasta.',
+    svg: () => {
+      let o = t(430, 20, 'ENTREI NUM REPOSITORIO NO GITHUB: COMO INSTALAR OU RODAR?', 'b2', 'middle');
+      // Passo 1
+      o += corpo(18, 44, 184, 96, '#fff3c9', 7);
+      o += t(110, 66, '1. Olhe "Releases"', 'b2', 'middle');
+      o += t(110, 84, 'Coluna da direita', 'mini', 'middle');
+      o += t(110, 102, 'Tem .exe, .deb ou .dmg?', 'mini', 'middle');
+      o += t(110, 120, 'SIM -> Baixe e instale!', 'mini', 'middle');
+      o += seta(204, 92, 236, 92, 0);
+      // Passo 2
+      o += corpo(240, 44, 184, 96, '#eef2ff', 7);
+      o += t(332, 66, '2. Leia o README.md', 'b2', 'middle');
+      o += t(332, 84, 'Logo abaixo dos arquivos', 'mini', 'middle');
+      o += t(332, 102, 'Procure "Installation"', 'mini', 'middle');
+      o += t(332, 120, 'ou "Como rodar"', 'mini', 'middle');
+      o += seta(426, 92, 458, 92, 0);
+      // Passo 3
+      o += corpo(462, 44, 184, 96, '#e7f5ea', 7);
+      o += t(554, 66, '3. Baixe o codigo', 'b2', 'middle');
+      o += t(554, 84, 'Botao verde <> Code', 'mini', 'middle');
+      o += t(554, 102, 'git clone <url> (melhor)', 'mini', 'middle');
+      o += t(554, 120, 'ou Download ZIP', 'mini', 'middle');
+      o += seta(648, 92, 680, 92, 0);
+      // Passo 4
+      o += corpo(684, 44, 158, 96, '#f3f0fb', 7);
+      o += t(763, 66, '4. Rode o projeto', 'b2', 'middle');
+      o += t(763, 84, 'Abra o terminal na pasta', 'mini', 'middle');
+      o += t(763, 102, 'Instale dependencias', 'mini', 'middle');
+      o += t(763, 120, 'e inicie o comando', 'mini', 'middle');
+      // Faixa inferior: Pistas dos arquivos
+      o += r(18, 160, 824, 114, '#f8fafc', 8, 1.4);
+      o += t(430, 180, 'PISTAS NA PASTA: QUAL ARQUIVO DIZ COMO O PROJETO RODA?', 'b2', 'middle');
+      o += r(32, 194, 188, 66, B, 6, 1.2) + t(126, 214, 'package.json', 'b2', 'middle') + t(126, 232, 'Projeto Node.js / JS', 'mini', 'middle') + t(126, 248, 'npm install && npm run dev', 'mini', 'middle');
+      o += r(234, 194, 188, 66, B, 6, 1.2) + t(328, 214, 'requirements.txt', 'b2', 'middle') + t(328, 232, 'Projeto Python', 'mini', 'middle') + t(328, 248, 'pip install -r requirements.txt', 'mini', 'middle');
+      o += r(436, 194, 188, 66, B, 6, 1.2) + t(530, 214, 'docker-compose.yml', 'b2', 'middle') + t(530, 232, 'Container Docker', 'mini', 'middle') + t(530, 248, 'docker compose up -d', 'mini', 'middle');
+      o += r(638, 194, 188, 66, B, 6, 1.2) + t(732, 214, '.ps1 / .sh / .bat', 'b2', 'middle') + t(732, 232, 'Script direto', 'mini', 'middle') + t(732, 248, 'Executar no terminal', 'mini', 'middle');
+      return svg(860, 286, o);
+    } },
+  githubDeployFluxo: { legenda: 'Como funciona o deploy a partir do GitHub: voce envia o codigo com git push, o GitHub Pages ou a Vercel/Netlify faz o build automatico e publica o site num link HTTPS publico.',
+    svg: () => {
+      let o = t(430, 20, 'DO SEU COMPUTADOR ATE O SITE NO AR (DEPLOY COM GITHUB)', 'b2', 'middle');
+      // 4 blocos horizontais
+      o += corpo(18, 46, 178, 102, '#eef2ff', 7);
+      o += t(107, 70, '1. Seu Computador', 'b2', 'middle');
+      o += t(107, 90, 'Edita o projeto e roda:', 'mini', 'middle');
+      o += r(32, 102, 150, 32, '#23263a', 4, 1) + t(107, 116, 'git commit -m "..."', 'mini claro', 'middle') + t(107, 129, 'git push origin main', 'mini claro', 'middle');
+      o += seta(198, 97, 230, 97, 0);
+
+      o += corpo(234, 46, 178, 102, '#23263a', 7);
+      o += t(323, 72, '2. GitHub (Nuvem)', 'b claro', 'middle');
+      o += t(323, 92, 'Recebe o codigo na', 'mini claro', 'middle');
+      o += t(323, 107, 'branch main e avisa', 'mini claro', 'middle');
+      o += t(323, 122, 'o servico de deploy', 'mini claro', 'middle');
+      o += seta(414, 97, 446, 97, 0);
+
+      o += corpo(450, 46, 186, 102, '#fff3c9', 7);
+      o += t(543, 70, '3. Build Automatico', 'b2', 'middle');
+      o += t(543, 90, 'GitHub Pages / Actions', 'mini', 'middle');
+      o += t(543, 106, 'ou Vercel / Netlify', 'mini', 'middle');
+      o += t(543, 124, 'Monta HTML, CSS e JS', 'mini', 'middle');
+      o += seta(638, 97, 670, 97, 0);
+
+      o += corpo(674, 46, 168, 102, '#e7f5ea', 7);
+      o += t(758, 70, '4. Site no Ar!', 'b2', 'middle');
+      o += t(758, 92, 'https://usuario', 'mini', 'middle');
+      o += t(758, 106, '.github.io/projeto', 'mini', 'middle');
+      o += t(758, 126, 'Qualquer pessoa acessa', 'mini', 'middle');
+
+      // Rodape explicativo
+      o += r(18, 166, 824, 34, '#f8f4ea', 6, 1.2);
+      o += t(430, 187, 'Deploy continuo: toda vez que voce der um novo git push na main, o site atualiza sozinho em menos de 1 minuto.', 'mini', 'middle');
+      return svg(860, 214, o);
+    } },
+  githubReadmeEstrutura: { legenda: 'Os 6 blocos de um README.md bem organizado para projetos e o truque do repositorio com o mesmo nome do seu usuario para personalizar o perfil no GitHub.',
+    svg: () => {
+      let o = t(430, 20, 'COMO ORGANIZAR UM README.MD PROFISSIONAL (PROJETO E PERFIL)', 'b2', 'middle');
+      // Esquerda: README de Projeto
+      o += corpo(18, 36, 488, 250, '#ffffff', 8);
+      o += r(18, 36, 488, 28, '#23263a', 8, 1.4) + `<rect x="19" y="52" width="486" height="12" fill="#23263a"/>`;
+      o += t(34, 54, 'README.md DE PROJETO (6 blocos essenciais)', 'mini claro');
+      o += r(32, 74, 460, 28, '#eef2ff', 5, 1.2) + t(44, 92, '1. Titulo + resumo em 1 frase do problema que o projeto resolve', 'mini');
+      o += r(32, 108, 460, 28, '#fff3c9', 5, 1.2) + t(44, 126, '2. Print ou GIF real da tela funcionando (chama atencao na hora)', 'mini');
+      o += r(32, 142, 460, 28, '#e7f5ea', 5, 1.2) + t(44, 160, '3. Funcionalidades principais (lista curta com o que ele faz)', 'mini');
+      o += r(32, 176, 460, 28, '#f3f0fb', 5, 1.2) + t(44, 194, '4. Tecnologias usadas (badges limpos via Shields.io / Skill Icons)', 'mini');
+      o += r(32, 210, 460, 28, '#e8f1fb', 5, 1.2) + t(44, 228, '5. Como instalar e rodar (comandos prontos para copiar e colar)', 'mini');
+      o += r(32, 244, 460, 28, '#f8fafc', 5, 1.2) + t(44, 262, '6. Link do site no ar (Deploy) + licenca (MIT) e autor', 'mini');
+
+      // Direita: README de Perfil + Ferramentas
+      o += corpo(524, 36, 318, 128, '#fff9e6', 8);
+      o += t(540, 58, 'TRUQUE DO README DE PERFIL', 'b2');
+      o += t(540, 78, 'Crie um repositorio publico com o', 'mini');
+      o += t(540, 93, 'MESMO NOME do seu usuario:', 'mini');
+      o += r(540, 104, 286, 24, '#23263a', 5, 1) + t(683, 120, 'github.com/joao/joao/README.md', 'mini claro', 'middle');
+      o += t(540, 148, 'Ele aparece no topo do seu perfil como vitrine!', 'mini');
+
+      o += corpo(524, 178, 318, 108, '#eef2ff', 8);
+      o += t(540, 200, 'FERRAMENTAS QUE AJUDAM', 'b2');
+      o += t(540, 219, 'readme.so -> monta blocos prontos no navegador', 'mini');
+      o += t(540, 236, 'shields.io -> badges de versao, licenca e stack', 'mini');
+      o += t(540, 253, 'skillicons.dev -> icones limpos de tecnologias', 'mini');
+      o += t(540, 270, 'Dica: menos e mais. Evite poluir com mil cards.', 'mini');
+      return svg(860, 300, o);
+    } },
+  githubPrFluxo: { legenda: 'Ciclo completo de um Pull Request em equipe: voce trabalha em uma branch separada, envia para o GitHub, abre o PR para revisao de codigo (Code Review), faz ajustes se precisar e so entao faz o Merge na main.',
+    svg: () => {
+      let o = t(430, 20, 'COMO FUNCIONA UM PULL REQUEST (PR) NA PRATICA', 'b2', 'middle');
+      // 5 etapas
+      const passos = [
+        { x: 18, cor: '#eef2ff', n: '1. Branch', l1: 'git switch -c', l2: 'feat/nova-tela', l3: 'Sai da main' },
+        { x: 186, cor: '#e8f1fb', n: '2. Push', l1: 'git commit', l2: 'git push -u', l3: 'Sobe a branch' },
+        { x: 354, cor: '#fff3c9', n: '3. Abrir PR', l1: 'Titulo + Print', l2: 'Explica o que', l3: 'mudou e por que' },
+        { x: 522, cor: '#f3f0fb', n: '4. Review', l1: 'Colega le diff', l2: 'Comenta linhas', l3: 'Voce ajusta' },
+        { x: 690, cor: '#e7f5ea', n: '5. Merge', l1: 'Aprovado (OK)', l2: 'Junta na main', l3: 'Apaga branch' },
+      ];
+      passos.forEach((ps, i) => {
+        o += corpo(ps.x, 44, 150, 108, ps.cor, 7);
+        o += t(ps.x + 75, 68, ps.n, 'b2', 'middle');
+        o += t(ps.x + 75, 92, ps.l1, 'mini', 'middle');
+        o += t(ps.x + 75, 110, ps.l2, 'mini', 'middle');
+        o += t(ps.x + 75, 128, ps.l3, 'mini', 'middle');
+        if (i < passos.length - 1) o += seta(ps.x + 151, 98, ps.x + 167, 98, 0);
+      });
+      // Barra inferior: Por que PR existe
+      o += r(18, 170, 824, 34, '#23263a', 6, 1.2);
+      o += t(430, 191, 'Por que nao dar push direto na main? O PR protege a versao principal, permite revisao em equipe e roda testes antes de juntar.', 'mini claro', 'middle');
+      return svg(860, 218, o);
+    } },
+  switchModosCli: { legenda: 'Os 5 modos do terminal CLI de um switch gerenciavel: voce entra pelo modo usuario (>), sobe para privilegiado (#), entra em configuracao global (config)# e dali escolhe configurar uma VLAN ou uma porta (interface). No final, salve com write memory.',
+    svg: () => {
+      let o = t(430, 20, 'COMO FUNCIONA O TERMINAL DE UM SWITCH GERENCIAVEL (OS 5 MODOS)', 'b2', 'middle');
+      // 1. User EXEC
+      o += corpo(18, 44, 170, 96, '#eef2ff', 7);
+      o += r(28, 54, 150, 22, '#23263a', 4, 1) + t(103, 69, 'SW-CORP-01>', 'mini claro', 'middle');
+      o += t(103, 94, '1. Modo Usuario', 'b2', 'middle');
+      o += t(103, 111, 'So leitura basica', 'mini', 'middle');
+      o += t(103, 127, 'Nao altera nada', 'mini', 'middle');
+      o += seta(190, 92, 234, 92, 0) + t(212, 83, 'enable', 'mini', 'middle');
+      // 2. Privileged EXEC
+      o += corpo(238, 44, 176, 96, '#fff3c9', 7);
+      o += r(248, 54, 156, 22, '#23263a', 4, 1) + t(326, 69, 'SW-CORP-01#', 'mini claro', 'middle');
+      o += t(326, 94, '2. Privilegiado', 'b2', 'middle');
+      o += t(326, 111, 'Roda show e salva', 'mini', 'middle');
+      o += t(326, 127, 'write memory (wr)', 'mini', 'middle');
+      o += seta(416, 92, 466, 92, 0) + t(441, 83, 'conf t', 'mini', 'middle');
+      // 3. Global Config
+      o += corpo(470, 44, 176, 96, '#e7f5ea', 7);
+      o += r(480, 54, 156, 22, '#23263a', 4, 1) + t(558, 69, 'SW(config)#', 'mini claro', 'middle');
+      o += t(558, 94, '3. Config Global', 'b2', 'middle');
+      o += t(558, 111, 'Escolhe o que vai', 'mini', 'middle');
+      o += t(558, 127, 'configurar agora', 'mini', 'middle');
+      // Bifurcacao para 4a (VLAN) e 4b (Interface)
+      o += seta(648, 74, 686, 62, -6);
+      o += seta(648, 112, 686, 126, 6);
+      o += corpo(690, 32, 152, 62, '#e8f1fb', 6);
+      o += t(766, 51, '4a. (config-vlan)#', 'b2', 'middle');
+      o += t(766, 67, 'vlan 10 -> name ADM', 'mini', 'middle');
+      o += t(766, 82, 'Cria e nomeia VLANs', 'mini', 'middle');
+
+      o += corpo(690, 104, 152, 62, '#f3f0fb', 6);
+      o += t(766, 123, '4b. (config-if)#', 'b2', 'middle');
+      o += t(766, 139, 'int gi0/1 ou gi0/24', 'mini', 'middle');
+      o += t(766, 154, 'Access ou Trunk', 'mini', 'middle');
+
+      // Rodape: RAM vs NVRAM + voltar
+      o += r(18, 182, 404, 44, '#fdf0ee', 6, 1.3);
+      o += t(32, 200, 'RAM (running-config): tudo que voce digita vale na hora,', 'mini');
+      o += t(32, 215, 'mas SOME se o switch desligar sem salvar!', 'mini');
+      o += r(438, 182, 404, 44, '#e7f5ea', 6, 1.3);
+      o += t(452, 200, 'NVRAM (startup-config): rode "end" e depois "write memory"', 'mini');
+      o += t(452, 215, 'para gravar definitivo. Para voltar 1 nivel use "exit".', 'mini');
+      return svg(860, 238, o);
+    } },
 };
 
 // ---------- sequências de passos ----------

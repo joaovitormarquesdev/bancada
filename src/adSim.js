@@ -835,6 +835,13 @@ function montarInstanciaAd(host) {
             <select id="ad-prop-ou" class="mmc-input" data-user-field="ou">${opcoesOu}</select>
           </div>
         </div>
+        <div class="win-impacto-box ${esc(previewBadge.classe)}">
+          <div class="win-impacto-topo">
+            <strong>Acesso em ${esc(PASTA_PADRAO)}: ${esc(previewBadge.rotulo)}</strong>
+            <button type="button" class="win-btn" data-abrir-prop-pasta>Ver Share / NTFS</button>
+          </div>
+          <span>${esc(previewRes.motivo)}</span>
+        </div>
       `;
     } else if (m.aba === 'membro') {
       const gruposHtml = estado.grupos
@@ -1261,24 +1268,9 @@ function montarInstanciaAd(host) {
           .join('')
       : `<tr><td colspan="3" class="mmc-vazio">Nenhum objeto encontrado neste contêiner.</td></tr>`;
 
-    const opcoesUsuarios = estado.usuarios
-      .map(
-        (u) =>
-          `<option value="${esc(u.login)}" ${u.login === user.login ? 'selected' : ''}>empresa\\${esc(u.login)} (${esc(u.ou)})${u.ativa ? '' : ' [Desativada]'}</option>`
-      )
-      .join('');
-
-    const chipsGrupos = user.grupos.length
-      ? user.grupos
-          .map(
-            (g) => `<span class="ad-chip ${g === estado.grupoAlvo ? 'alvo' : ''}">${esc(g)}</span>`
-          )
-          .join('')
-      : `<span class="ad-chip">Sem grupos</span>`;
-
     const ajudaBar = estado.menuAjuda
       ? `<div class="mmc-ajuda-bar">
-          <span>Dica ADUC: clique em uma OU (como <b>Financeiro</b> ou <b>Operação</b>) e dê <b>duplo clique</b> (ou botão direito) em um usuário para abrir as Propriedades. Em <b>Servidores</b>, dê duplo clique em <b>SRV-ARQ01</b> para ajustar Share (SMB) e NTFS.</span>
+          <span>Dica ADUC: clique em uma OU (como <b>Financeiro</b> ou <b>Operação</b>) e clique em um usuário para abrir as Propriedades direto na tela. Em <b>Servidores</b>, clique em <b>SRV-ARQ01</b> para ajustar Share (SMB) e NTFS.</span>
           <button type="button" class="mmc-btn-x" data-mmc-fechar-ajuda aria-label="Fechar dica">×</button>
         </div>`
       : '';
@@ -1491,7 +1483,7 @@ function montarInstanciaAd(host) {
               <section class="mmc-lista-painel" aria-label="Lista de objetos do contêiner selecionado">
                 <div class="mmc-lista-cab">
                   <span class="mmc-lista-tit">${esc(tituloPainelDir)}</span>
-                  <span class="mmc-lista-dica">${linhas.length} ${linhas.length === 1 ? 'objeto' : 'objetos'} | Duplo clique ou botão direito para Propriedades</span>
+                  <span class="mmc-lista-dica">${linhas.length} ${linhas.length === 1 ? 'objeto' : 'objetos'} | Clique em um perfil ou servidor para abrir Propriedades</span>
                 </div>
                 <div class="mmc-tabela-wrap">
                   <table class="mmc-tabela">
@@ -1513,63 +1505,12 @@ function montarInstanciaAd(host) {
             <div class="mmc-statusbar" role="status">
               <span>${linhas.length} ${linhas.length === 1 ? 'objeto' : 'objetos'}</span>
               <span class="mmc-status-msg">${esc(estado.statusMsg)}</span>
+              <button type="button" class="mmc-status-acesso ${esc(badge.classe)}" data-abrir-prop-pasta title="Abrir Propriedades de Share (SMB) e NTFS da pasta">
+                <span>${esc(user.login)} em ${esc(PASTA_PADRAO)}:</span>
+                <strong>${esc(badge.rotulo)}</strong>
+              </button>
             </div>
-          </div>
-
-          <div class="ad-teste-strip" aria-label="Painel de teste da pasta compartilhada">
-            <div class="ad-teste-topo">
-              <div class="ad-teste-tit-bloco">
-                <p class="ad-sec-tit">Painel de Teste da Pasta</p>
-                <span class="ad-pasta-pill">${esc(PASTA_PADRAO)}</span>
-              </div>
-              <div class="ad-teste-acoes">
-                <button type="button" class="ad-acao-btn primario" data-abrir-prop-usuario>
-                  Propriedades do Usuário
-                </button>
-                <button type="button" class="ad-acao-btn" data-abrir-prop-pasta>
-                  Propriedades da Pasta (SMB / NTFS)
-                </button>
-                <button type="button" class="ad-acao-btn" data-mmc-tool="novo-usuario">
-                  + Novo Usuário
-                </button>
-              </div>
-            </div>
-
-            <div class="ad-teste-grid">
-              <div class="ad-info-box">
-                <span class="ad-info-lbl">Usuário selecionado e grupos atuais</span>
-                <div class="ad-user-row">
-                  <select class="ad-user-select" data-select-user-combo aria-label="Selecionar usuário em teste">
-                    ${opcoesUsuarios}
-                  </select>
-                  <span class="ad-status-pill ${user.ativa ? 'ativa' : 'desativada'}">${user.ativa ? 'Ativa' : 'Desativada'}</span>
-                </div>
-                <div class="ad-chips">${chipsGrupos}</div>
-              </div>
-
-              <div class="ad-info-box">
-                <span class="ad-info-lbl">Permissões da pasta (${esc(estado.grupoAlvo)})</span>
-                <div class="ad-trancas-resumo">
-                  <div class="ad-tranca-mini">
-                    <span>Share (SMB)</span>
-                    <strong>${esc(rotuloSmb(estado.permShare))}</strong>
-                  </div>
-                  <div class="ad-tranca-mini">
-                    <span>Segurança (NTFS)</span>
-                    <strong>${esc(estado.permNtfs)}</strong>
-                  </div>
-                </div>
-                <span class="ad-alvo-nota">Regra: entre SMB e NTFS vence a mais restritiva; Negar vence tudo.</span>
-              </div>
-
-              <div class="ad-resultado ${esc(badge.classe)}" aria-live="polite">
-                <div class="ad-res-topo">
-                  <span class="ad-info-lbl">Acesso efetivo ao vivo</span>
-                  <span class="ad-badge ${esc(badge.classe)}">${esc(badge.rotulo)}</span>
-                </div>
-                <p class="ad-res-motivo">${esc(res.motivo)}</p>
-              </div>
-            </div>
+            ${renderModal()}
           </div>
 
           <div class="ad-missoes" aria-label="Missões práticas guiadas">
@@ -1585,7 +1526,6 @@ function montarInstanciaAd(host) {
           </div>
         </div>
         ${renderContextMenu()}
-        ${renderModal()}
       </div>
     `;
   }
@@ -1604,22 +1544,14 @@ function montarInstanciaAd(host) {
     if (acao === 'selecionar-usuario') {
       estado.usuarioSelecionado = valor;
       estado.linhaSelecionada = rowId;
-      if (abrirSeDuplo) {
-        abrirModalUsuario(valor, 'geral');
-      } else {
-        estado.statusMsg = `Selecionado: empresa\\${valor}. Dê duplo clique ou clique em "Propriedades do Usuário".`;
-      }
+      abrirModalUsuario(valor, 'geral');
       render();
       return;
     }
 
     if (acao === 'selecionar-servidor-arq') {
       estado.linhaSelecionada = rowId;
-      if (abrirSeDuplo) {
-        abrirModalPasta('compartilhamento');
-      } else {
-        estado.statusMsg = `SRV-ARQ01 selecionado. Dê duplo clique para abrir Propriedades de ${PASTA_PADRAO}.`;
-      }
+      abrirModalPasta('compartilhamento');
       render();
       return;
     }
@@ -1962,14 +1894,6 @@ function montarInstanciaAd(host) {
   });
 
   host.addEventListener('change', (ev) => {
-    const comboUser = ev.target.closest('[data-select-user-combo]');
-    if (comboUser) {
-      estado.usuarioSelecionado = comboUser.value;
-      estado.statusMsg = `Usuário em teste alterado para empresa\\${comboUser.value}.`;
-      render();
-      return;
-    }
-
     const userSelect = ev.target.closest('select[data-user-field]');
     if (userSelect && estado.modal?.tipo === 'usuario') {
       estado.modal.draft[userSelect.dataset.userField] = userSelect.value;

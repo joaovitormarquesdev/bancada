@@ -1,4 +1,82 @@
-<!-- ============ AULAS: SERVIDORES ============ -->
+<!-- ============ AULAS: SERVIDORES LINUX & HOMELAB ============ -->
+
+<article data-rota="srv-homelab-inicio" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como montar um Homelab do zero: hardware, energia e sistema</h1>
+    <p class="lead">Você não precisa comprar um servidor de rack barulhento e caro para aprender infraestrutura de verdade. Um notebook antigo parado ou um Mini PC usado de R$ 500 já vira um servidor Linux 24h silencioso que gasta menos de R$ 10 por mês de energia.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que é um Homelab e por que montar"><div class="txt">
+      <h2>Seu próprio laboratório real rodando 24h em casa</h2>
+      <p>Um <strong>Homelab</strong> é um pequeno servidor montado em casa para testar sistemas, aprender Linux, Docker, redes e virtualização sem medo de quebrar o ambiente da empresa: e ainda hospedar serviços úteis para o seu dia a dia (bloqueador de anúncios na rede toda, backup de fotos do celular, nuvem privada, servidor de mídia e automação).</p>
+      <p>Na prática, quem mantém um homelab por alguns meses aprende na pele tudo que cai em entrevistas e chamados reais: IP fixo, DNS, SSH, discos cheios, backup, proxy reverso e atualização de serviços.</p>
+    </div></section>
+
+    <section data-aba="Qual hardware escolher (e conta de luz)"><div class="txt">
+      <h2>Comparando opções reais de hardware para começar</h2>
+      <p>O erro mais comum de iniciante é comprar um servidor usado de data center achando que vai economizar: ele faz barulho de turbina de avião e pesa R$ 100+ por mês na conta de luz. Veja as melhores opções reais:</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>Hardware</th><th>Consumo médio (24h)</th><th>Custo mensal aprox. de energia*</th><th>Prós e contras</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Notebook antigo parado</strong></td><td>10 W a 18 W</td><td>~R$ 7 a R$ 12/mês</td><td><strong>Custo zero</strong> para começar, silencioso e a bateria funciona como um <strong>nobreak embutido</strong>! Limitação: menos espaço para HDs internos.</td></tr>
+          <tr><td><strong>Mini PC usado corporativo</strong><br>(ThinkCentre Tiny, OptiPlex Micro, HP ProDesk)</td><td>10 W a 15 W</td><td>~R$ 7 a R$ 10/mês</td><td><strong>Melhor custo-benefício:</strong> processador Intel/AMD x86 real, cabe 16 a 32 GB de RAM, SSD NVMe, zero barulho e aguenta dezenas de contêineres.</td></tr>
+          <tr><td><strong>Raspberry Pi / Orange Pi</strong></td><td>4 W a 7 W</td><td>~R$ 3 a R$ 5/mês</td><td>Minúsculo e econômico, ótimo para Pi-hole e Home Assistant. Limitação: arquitetura ARM (nem toda imagem Docker existe) e cartão SD desgasta rápido.</td></tr>
+          <tr><td><strong>PC de mesa antigo (torre)</strong></td><td>35 W a 70 W</td><td>~R$ 25 a R$ 50/mês</td><td>Excelente se você precisa ligar <strong>vários HDs grandes</strong> para montar um NAS/servidor de arquivos, mas consome mais energia e ocupa mais espaço.</td></tr>
+        </tbody>
+      </table>
+      <p><small>*Estimativa com tarifa média de R$ 0,90/kWh no Brasil rodando 720 horas por mês.</small></p>
+      <div class="destaque"><strong>Dica de ouro na BIOS do seu Homelab</strong>Antes de fechar o servidor e guardar ele perto do roteador, entre na BIOS e ative a opção <strong>Restore on AC Power Loss → Power On</strong>. Assim, se acabar a luz na rua e voltar de madrugada, o servidor liga sozinho sem você precisar apertar o botão!</div>
+    </div></section>
+
+    <section data-aba="Qual sistema operacional instalar"><div class="txt">
+      <h2>Escolhendo a base certa para o seu objetivo</h2>
+      <p>Servidor Linux de verdade quase nunca usa interface gráfica pesada (GNOME/KDE): você administra tudo pelo navegador ou via <a href="#srv-ssh">SSH</a>, economizando RAM para os serviços:</p>
+      <dl class="variacoes">
+        <dt>Ubuntu Server LTS ou Debian (direto no hardware + Docker)</dt>
+        <dd>Caminho mais simples e direto para começar: consome menos de 250 MB de RAM parado, tem documentação abundante e roda <a href="#trilha-cloud">Docker e Docker Compose</a> liso. Excelente para PCs com 4 GB ou 8 GB de RAM.</dd>
+        <dt>Proxmox VE (Hypervisor tipo 1)</dt>
+        <dd>Ideal se o seu Mini PC ou torre tem 16 GB+ de RAM e você quer brincar de data center em casa: permite criar várias VMs (Linux, Windows, pfSense) e contêineres LXC leves, com <strong>snapshots</strong> e painel web profissional.</dd>
+        <dt>CasaOS / Umbrel (sobre Debian/Ubuntu)</dt>
+        <dd>Adiciona uma "loja de aplicativos" no navegador em cima do Docker para instalar Jellyfin, Pi-hole e Nextcloud com poucos cliques: ótimo para os primeiros dias, antes de dominar o terminal.</dd>
+        <dt>TrueNAS Scale / OpenMediaVault</dt>
+        <dd>Focados em armazenamento (NAS) quando você tem 2 ou mais HDs dedicados para guardar backups, fotos e arquivos da casa com RAID/ZFS.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Posso ligar o meu Homelab no Wi-Fi ou precisa de cabo de rede?</summary>
+        <p>Sempre que possível, <strong>use cabo de rede direto no roteador ou switch</strong>. Servidor no Wi-Fi sofre com latência, quedas silenciosas e atrapalha transferência de arquivos e DNS local (como Pi-hole).</p>
+      </details>
+      <details>
+        <summary>Vou usar um notebook velho: como evitar que ele suspenda ao fechar a tampa?</summary>
+        <p>No Ubuntu Server ou Debian, edite <code>/etc/systemd/logind.conf</code>, descomente e ajuste <code>HandleLidSwitch=ignore</code> e reinicie o serviço com <code>sudo systemctl restart systemd-logind</code>. Assim a tampa fica fechada, a tela apaga e o servidor continua 100% ativo.</p>
+      </details>
+      <details>
+        <summary>Quanto de memória RAM preciso para começar um Homelab?</summary>
+        <p>Com <strong>4 GB de RAM</strong> em Ubuntu Server + Docker já dá para rodar Pi-hole, Portainer, Jellyfin, Samba e um banco de testes. Com <strong>16 GB de RAM</strong> você já roda Proxmox com várias VMs e quase tudo que imaginar com folga.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>O melhor homelab é o que você consegue montar <strong>hoje</strong> com o que tem à mão. Comece com um notebook antigo ou uma VM no VirtualBox, instale Ubuntu Server ou Debian, ligue no cabo e configure o SSH: depois evolua o hardware só quando bater no limite de RAM ou disco.</p>
+      <ul class="ferramentas">
+        <li><b>ThinkCentre Tiny / OptiPlex Micro usados</b>: os queridinhos da comunidade de homelab pelo silêncio e consumo baixo (~12 W).</li>
+        <li><b>Ubuntu Server LTS / Debian / Proxmox VE</b>: as três bases gratuitas mais confiáveis.</li>
+        <li><b>BIOS → Power On after Power Loss</b>: garante que o servidor volte sozinho após queda de energia.</li>
+      </ul>
+    </aside>
+    <div data-quiz="srv-homelab-inicio"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
+</article>
 
 <article data-rota="srv-virtualizacao" class="aula" hidden>
   <div class="txt">
@@ -195,138 +273,178 @@ ssh-copy-id suporte@192.168.10.20</pre>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
-<article data-rota="srv-email" class="aula" hidden>
+<article data-rota="srv-homelab-config" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>E-mail corporativo e DNS (MX, SPF, DKIM)</h1>
-    <p class="lead">Quando os e-mails da empresa somem ou caem direto no spam dos clientes, o problema quase sempre está nos registros do DNS público. Entenda como MX, SPF, DKIM e DMARC funcionam juntos e como conferir tudo em segundos com nslookup.</p>
+    <h1>Primeiros passos no servidor Linux: IP fixo, UFW, Fail2ban e discos</h1>
+    <p class="lead">Acabou de instalar o Ubuntu Server ou Debian no seu homelab? Antes de subir qualquer serviço, passe por este checklist de 15 minutos que deixa o servidor previsível, seguro e com seus discos extras montados corretamente no boot.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="MX, SPF e DKIM no DNS"><div class="txt">
-      <h2>Por que um e-mail some ou cai direto no Spam?</h2>
-      <p>Um dos chamados mais tensos da TI é quando o financeiro ou o comercial liga dizendo: <em>"Nossos clientes não estão recebendo nossos e-mails, ou tudo está caindo no lixo eletrônico!"</em>. Quase sempre a culpa não é do Outlook da pessoa, e sim de três registros cadastrados no <strong>DNS público</strong> do domínio da empresa (<code>suaempresa.com.br</code>).</p>
-      <p>Pense no envio de e-mail como mandar uma carta registrada pelos Correios. Para a carta chegar no endereço certo e o destinatário confiar que não é golpe, o DNS usa três peças fundamentais:</p>
-
-      <figure data-il="emailDns"></figure>
-
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Registro DNS</th>
-            <th>Analogia prática</th>
-            <th>O que acontece se estiver errado</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>MX</strong> (Mail Exchange)</td><td><strong>O endereço da caixa postal</strong> da empresa. Diz para a internet inteira qual servidor recebe os e-mails de <code>@suaempresa.com.br</code> (ex.: Microsoft 365 ou Google Workspace).</td><td>Ninguém consegue <strong>receber</strong> e-mails; quem envia recebe erro de volta dizendo que o domínio não aceita mensagens.</td></tr>
-          <tr><td><strong>SPF</strong> (registro TXT)</td><td><strong>A lista oficial de portadores autorizados</strong>. Diz quais IPs e serviços têm permissão para enviar e-mails usando o nome da sua empresa.</td><td>Os provedores (Gmail, Outlook) desconfiam que é falsificação e jogam sua mensagem direto no <strong>Spam</strong>.</td></tr>
-          <tr><td><strong>DKIM</strong> (registro TXT / CNAME)</td><td><strong>O lacre de cera com assinatura digital</strong> na carta. Prova que o e-mail saiu mesmo do seu servidor e ninguém alterou o texto no caminho.</td><td>Baixa a reputação do domínio e aumenta muito a chance de bloqueio em bancos e grandes empresas.</td></tr>
-        </tbody>
-      </table>
-    </div></section>
-
-    <section data-aba="DMARC e diagnóstico com nslookup"><div class="txt">
-      <h2>O quarto pilar: DMARC</h2>
-      <p>Depois que o <strong>SPF</strong> e o <strong>DKIM</strong> estão certinhos, entra o <strong>DMARC</strong> (também um registro TXT no DNS). Ele é o bilhete de instruções para o destinatário dizendo o que fazer se alguém tentar se passar pela sua empresa sem passar no SPF e no DKIM: apenas monitorar (<code>p=none</code>), mandar para a quarentena/spam (<code>p=quarantine</code>) ou rejeitar na porta (<code>p=reject</code>).</p>
-
-      <h2>Como conferir o DNS de e-mail em 10 segundos</h2>
-      <p>Você não precisa adivinhar o que está configurado no domínio. Pelo próprio CMD do Windows, dá para consultar o registro MX, o SPF e o DMARC na hora usando <code>nslookup</code>:</p>
-<pre>nslookup -type=mx suaempresa.com.br
-nslookup -type=txt suaempresa.com.br
-nslookup -type=txt _dmarc.suaempresa.com.br</pre>
-      <p>No resultado do <code>txt</code>, procure a linha que começa com <code>v=spf1</code>. Se a empresa contratou um sistema novo de envio de boletos ou newsletter e esqueceu de incluir o servidor dele dentro do <code>v=spf1</code>, você acabou de achar o culpado do spam em menos de um minuto.</p>
-    </div></section>
-
-    <section data-aba="Perguntas rápidas"><div class="txt">
-      <details>
-        <summary>Troquei o registro MX no painel do domínio agora, por que o e-mail ainda está indo para o servidor antigo?</summary>
-        <p>Por causa do cache do DNS, controlado pelo valor de <strong>TTL</strong> (<em>Time to Live</em>). Os servidores DNS pelo mundo guardam a resposta antiga por alguns minutos ou horas antes de consultar de novo. Essa espera é chamada de <strong>propagação de DNS</strong>. Quando for migrar e-mail de empresa, uma dica de ouro é baixar o TTL para 300 segundos (5 minutos) um dia antes da troca.</p>
-      </details>
-      <details>
-        <summary>Posso criar dois registros SPF (v=spf1) separados no DNS do mesmo domínio?</summary>
-        <p>Não. Um domínio só pode ter <strong>um único registro TXT começando com <code>v=spf1</code></strong>. Se você criar dois registros SPF separados, os provedores de e-mail consideram erro de configuração (<em>PermError</em>) e passam a marcar suas mensagens como suspeitas. Sempre junte todos os serviços autorizados dentro da mesma linha usando cláusulas <code>include:</code>.</p>
-      </details>
-    </div></section>
-  </div>
-
-  <div class="txt"><div data-quiz="srv-email"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
-</article>
-
-<article data-rota="srv-monitoramento" class="aula" hidden>
-  <div class="txt">
-    <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde"></p>
-    <h1>Monitoramento e Logs de Servidores (Visualizador de Eventos e Zabbix)</h1>
-    <p class="lead">A TI amadora descobre que o disco do servidor lotou quando o financeiro liga dizendo que nada salva. A TI madura recebe um alerta dias antes, com o disco em 85%. A diferença está em ler logs e monitorar.</p>
-  </div>
-
-  <div class="abas-host" data-abas>
-    <section data-aba="Visualizador de Eventos do Windows"><div class="txt">
-      <h2>O diário de bordo do Windows</h2>
-      <p>Tudo o que acontece de importante no Windows vira um registro no <strong>Visualizador de Eventos</strong>. Abra com <code>eventvwr.msc</code> (Win + R). Em <strong>Logs do Windows</strong>, três pastas resolvem quase tudo:</p>
-      <dl class="variacoes">
-        <dt>Sistema</dt><dd>Drivers, serviços, desligamentos, disco e rede.</dd>
-        <dt>Aplicativo</dt><dd>Programas que travaram ou deram erro (Office, ERP, banco de dados).</dd>
-        <dt>Segurança</dt><dd>Logons certos e errados, contas bloqueadas e mudanças de permissão.</dd>
-      </dl>
-      <h2>Os IDs de evento que todo técnico decora</h2>
-      <table class="tabela">
-        <thead><tr><th>ID</th><th>Onde</th><th>O que quer dizer</th></tr></thead>
-        <tbody>
-          <tr><td><code>41</code></td><td>Sistema (Kernel-Power)</td><td>A máquina desligou sem um desligamento correto: queda de energia, fonte ou superaquecimento.</td></tr>
-          <tr><td><code>6008</code></td><td>Sistema</td><td>O desligamento anterior foi inesperado. Costuma aparecer junto com o 41.</td></tr>
-          <tr><td><code>1074</code></td><td>Sistema</td><td>Alguém ou algum programa mandou reiniciar, com o nome de quem foi. Responde ao "quem reiniciou o servidor?".</td></tr>
-          <tr><td><code>4625</code></td><td>Segurança</td><td>Tentativa de logon com senha errada. Centenas em sequência = alguém tentando adivinhar senha.</td></tr>
-          <tr><td><code>4740</code></td><td>Segurança (no controlador de domínio)</td><td>Uma conta foi bloqueada. Mostra de qual máquina vieram as tentativas.</td></tr>
-        </tbody>
-      </table>
-      <figure data-il="eventosReinicio"></figure>
-      <div class="destaque"><strong>Filtre, não role a tela</strong>Clique em "Filtrar Log Atual" e escolha só Crítico e Erro, ou digite o ID do evento. Rolar milhares de avisos inofensivos esconde o que importa.</div>
-      <p>No Linux, o mesmo papel é feito pelo <code>journalctl</code>, visto na aula de <a href="#linux-servicos">Processos, Serviços e Logs no Linux</a>.</p>
-    </div></section>
-
-    <section data-aba="Monitoramento com Zabbix"><div class="txt">
-      <h2>Log conta o que aconteceu. Monitoramento avisa antes.</h2>
-      <p>Ninguém tem tempo de abrir o Visualizador de Eventos de 30 máquinas todo dia. Uma ferramenta de <strong>monitoramento</strong> faz isso sozinha, a cada minuto, e só chama você quando algo passa do limite. O <strong>Zabbix</strong> é a ferramenta gratuita mais usada em empresas brasileiras para isso.</p>
+    <section data-aba="1. IP fixo e atualizações"><div class="txt">
+      <h2>Um servidor nunca pode mudar de endereço</h2>
+      <p>Se o seu servidor pegar IP dinâmico e o roteador reiniciar, todos os seus atalhos SSH, DNS e containers quebram. Você tem dois jeitos limpos de fixar o IP:</p>
       <ul>
-        <li>Em <strong>servidores Windows e Linux</strong>, instala-se o Zabbix Agent, que envia CPU, memória, disco, serviços e logs.</li>
-        <li>Em <strong>switches, nobreaks, impressoras e firewalls</strong>, que não aceitam agente, o Zabbix pergunta via <strong>SNMP</strong> (porta UDP 161): carga da bateria, portas caindo, toner acabando.</li>
-        <li>Um simples <strong>ping</strong> a cada minuto já avisa quando um equipamento some da rede.</li>
+        <li><strong>Mais fácil (recomendado no homelab):</strong> crie uma <strong>reserva de DHCP pelo MAC</strong> no painel do seu roteador (ex.: sempre entregar <code>192.168.0.50</code> para o servidor).</li>
+        <li><strong>Direto no Linux (Netplan no Ubuntu Server):</strong> edite o arquivo YAML em <code>/etc/netplan/</code> definindo IP fora da faixa automática do DHCP e aplique com <code>sudo netplan apply</code>.</li>
       </ul>
-      <figure data-il="zabbixFluxo"></figure>
-      <h2>Gatilho e alerta</h2>
-      <p>Um <strong>gatilho</strong> é a regra: "disco C: acima de 85%", "nobreak em bateria", "serviço do banco parado". Quando o gatilho dispara, o Zabbix manda o <strong>alerta</strong> por e-mail, Telegram ou Teams. Para ver tudo bonito num painel na TV da sala da TI, muitas equipes ligam o Zabbix ao <strong>Grafana</strong>.</p>
-      <div class="destaque"><strong>Alerta demais é igual a nenhum alerta</strong>Se o celular apita 200 vezes por dia, a equipe para de olhar e perde o único alerta grave. Comece com poucos gatilhos que exigem ação de verdade: disco, serviço parado, equipamento fora do ar e nobreak em bateria.</div>
+      <p>Logo depois, atualize o sistema e ative atualizações automáticas de segurança:</p>
+      <pre><code>sudo apt update &amp;&amp; sudo apt upgrade -y
+sudo apt install -y unattended-upgrades curl htop
+sudo dpkg-reconfigure -plow unattended-upgrades</code></pre>
+    </div></section>
+
+    <section data-aba="2. Firewall (UFW) e proteção SSH"><div class="txt">
+      <h2>Feche tudo e abra só o necessário com UFW</h2>
+      <p>O <strong>UFW</strong> (<em>Uncomplicated Firewall</em>) é o jeito mais simples e legível de configurar o firewall do Linux. A regra de ouro é <strong>sempre liberar a porta do SSH ANTES de ligar o firewall</strong> para não se trancar para fora:</p>
+      <pre><code># 1. Bloqueia tudo que chega por padrão e libera a saída
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+
+# 2. Libera SSH (OBRIGATÓRIO antes do enable!) e HTTP/HTTPS se for usar proxy
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+
+# 3. Ativa e confere o status
+sudo ufw enable
+sudo ufw status verbose</code></pre>
+
+      <h2>Blindando o SSH + Fail2ban</h2>
+      <p>Depois de copiar sua chave pública SSH (<code>ssh-copy-id usuario@192.168.0.50</code>) e testar o login sem senha, endureça o arquivo <code>/etc/ssh/sshd_config</code>:</p>
+      <pre><code>PermitRootLogin no
+PasswordAuthentication no</code></pre>
+      <p>Aplique com <code>sudo systemctl reload ssh</code>. E instale o <strong>Fail2ban</strong> (<code>sudo apt install -y fail2ban</code>), que vigia os logs de autenticação e bane automaticamente qualquer IP que erre a senha várias vezes seguidas.</p>
+      <div class="seguranca"><strong>Nunca feche seu terminal SSH atual ao testar mudanças</strong>Ao editar <code>sshd_config</code> ou ligar o <code>ufw</code>, mantenha a sessão atual aberta e teste abrir uma <strong>segunda janela</strong> de terminal. Se der erro, você ainda tem a primeira sessão logada para desfazer.</div>
+    </div></section>
+
+    <section data-aba="3. Montar discos extras no boot (fstab)"><div class="txt">
+      <h2>Adicionando um HD externo ou 2º SSD sem quebrar o boot</h2>
+      <p>No homelab é muito comum plugar um HD de 2 TB para filmes, fotos e backups. No Linux, para o disco aparecer sempre na mesma pasta (ex.: <code>/mnt/dados</code>) toda vez que o servidor ligar, você configura o <code>/etc/fstab</code> usando o <strong>UUID</strong> do disco (nunca <code>/dev/sdb1</code>, que pode mudar de letra ao reiniciar):</p>
+      <pre><code># 1. Veja os discos e copie o UUID da partição desejada
+lsblk -f
+sudo blkid
+
+# 2. Crie a pasta de montagem
+sudo mkdir -p /mnt/dados
+
+# 3. Adicione a linha no /etc/fstab (atenção ao "nofail"!)
+UUID=a1b2c3d4-e5f6-7890-abcd-ef1234567890  /mnt/dados  ext4  defaults,nofail  0  2
+
+# 4. Teste ANTES de reiniciar! Se não der erro, está seguro
+sudo mount -a
+df -h /mnt/dados</code></pre>
+      <p>A opção <strong><code>nofail</code></strong> salva vidas no homelab: se um dia o HD USB desconectar ou estragar, o Linux ignora aquele disco e continua ligando normalmente em vez de travar em tela de emergência.</p>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
-        <summary>Preciso de um servidor só para o Zabbix?</summary>
-        <p>Para uma empresa pequena, uma máquina virtual Linux com 2 núcleos e 4 GB de RAM monitora dezenas de equipamentos com folga. Ele não pode ficar no mesmo servidor que está sendo monitorado: se aquele cair, o alerta cai junto.</p>
+        <summary>Esqueci de liberar a porta 22 antes de rodar ufw enable. Perdi o servidor?</summary>
+        <p>Não perdeu, mas você vai precisar plugar um teclado e monitor direto no servidor (ou acessar o console no Proxmox) e rodar <code>sudo ufw allow 22/tcp</code> para voltar a entrar por SSH.</p>
       </details>
       <details>
-        <summary>O PC reinicia sozinho e o usuário diz que não foi ele. Por onde começo?</summary>
-        <p>No Visualizador de Eventos, filtre o log Sistema pelos IDs 41, 6008 e 1074. O 1074 mostra quem pediu o reinício (muitas vezes, o Windows Update). Só 41 sem 1074 aponta para energia, fonte ou temperatura.</p>
+        <summary>Por que usar UUID no /etc/fstab em vez de /dev/sdb1?</summary>
+        <p>Porque <code>/dev/sda</code> e <code>/dev/sdb</code> dependem da ordem em que a placa-mãe detecta os discos no boot. Se você espetar um pendrive, o <code>sdb</code> pode virar <code>sdc</code>. O UUID é único e fixo daquela partição.</p>
       </details>
       <details>
-        <summary>Os logs não enchem o disco?</summary>
-        <p>O Windows limita o tamanho de cada log e sobrescreve os mais antigos. Em servidores importantes, aumente esse limite (nas propriedades do log) para guardar alguns meses e conseguir investigar um problema antigo.</p>
+        <summary>Como saber se o HD do meu homelab está começando a dar defeito?</summary>
+        <p>Instale o <code>smartmontools</code> (<code>sudo apt install smartmontools</code>) e rode <code>sudo smartctl -H /dev/sda</code>. Ele lê a saúde S.M.A.R.T. direto do disco e avisa sobre setores defeituosos antes de você perder dados.</p>
       </details>
     </div></section>
   </div>
 
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Já entrou na TI de uma empresa e viu aquelas TVs na parede cheias de gráficos verdes, amarelos e vermelhos? Quase sempre é um Zabbix mostrando servidores, internet e nobreaks em tempo real. Quando algo fica vermelho, alguém da equipe já recebeu o alerta no celular.</p>
+      <p>Esse ritual de 15 minutos: IP fixo + UFW + chave SSH + <code>nofail</code> no <code>fstab</code>: é o que separa um homelab estável que roda meses sem dar trabalho de um servidor que trava no primeiro pico de energia.</p>
       <ul class="ferramentas">
-        <li><b>Zabbix</b>: gratuito e muito usado no Brasil: vigia os equipamentos e avisa quando algo sai do normal.</li>
-        <li><b>Grafana</b>: monta os painéis coloridos das TVs, muitas vezes com os dados do Zabbix.</li>
+        <li><b>UFW + Fail2ban</b>: proteção simples, nativa e leve para qualquer servidor Ubuntu/Debian.</li>
+        <li><b>lsblk -f + mount -a</b>: jeito seguro de configurar discos sem arriscar travar o boot.</li>
+        <li><b>smartctl / df -h / htop</b>: trio rápido para conferir saúde do HD, espaço livre e CPU/RAM.</li>
       </ul>
     </aside>
+    <div data-quiz="srv-homelab-config"></div>
+    <div class="rodape-aula" data-auto></div>
   </div>
-  <div class="txt"><div data-quiz="srv-monitoramento"></div></div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="srv-homelab-servicos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>O que rodar no Homelab e como acessar de fora com segurança</h1>
+    <p class="lead">Com o servidor Linux pronto e o Docker instalado, chega a parte mais divertida: subir serviços que você realmente vai usar todos os dias em casa: e acessar tudo pelo celular na rua sem abrir nenhuma porta perigosa no roteador.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Melhores serviços para subir"><div class="txt">
+      <h2>Serviços reais que fazem o Homelab valer a pena</h2>
+      <p>Quase todos os projetos abaixo sobem em menos de 2 minutos usando um arquivo <code>docker-compose.yml</code> (como você aprendeu na trilha de <a href="#trilha-cloud">Docker na Prática</a>):</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>Serviço</th><th>O que faz na prática</th><th>Por que vale subir</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Pi-hole / AdGuard Home</strong></td><td>Servidor DNS local que bloqueia anúncios e rastreadores em todos os aparelhos da casa (incluindo Smart TVs e celulares)</td><td>Aprende DNS na prática e deixa a navegação da casa inteira mais limpa e rápida.</td></tr>
+          <tr><td><strong>Portainer / Dockge</strong></td><td>Painel web para ver contêineres, ler logs, atualizar imagens e editar <code>docker-compose.yml</code> pelo navegador</td><td>Facilita administrar o homelab até pelo celular quando não quer abrir o SSH.</td></tr>
+          <tr><td><strong>Immich</strong></td><td>Alternativa open-source ao Google Fotos com app de celular, backup automático e busca inteligente</td><td>Seus vídeos e fotos ficam no seu próprio HD, sem pagar mensalidade de nuvem.</td></tr>
+          <tr><td><strong>Jellyfin</strong></td><td>Servidor pessoal de filmes, séries e músicas (estilo Netflix própria) para TV, celular e navegador</td><td>100% gratuito, sem licença paga e roda super leve até em Mini PC usado.</td></tr>
+          <tr><td><strong>Nextcloud / Samba (SMB)</strong></td><td>Drive pessoal no navegador (Nextcloud) ou pastas compartilhadas na rede local (Samba)</td><td>Substitui pendrives e centraliza documentos e backups de todos os PCs da casa.</td></tr>
+          <tr><td><strong>Home Assistant</strong></td><td>Central de automação residencial para lâmpadas, tomadas, sensores e câmeras</td><td>Integra marcas diferentes num painel único rodando 100% local, sem depender da internet.</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Acessar de fora sem abrir portas"><div class="txt">
+      <h2>Como acessar seu Homelab no 4G (inclusive atrás de CGNAT)</h2>
+      <p>Muita gente trava na hora de acessar o servidor fora de casa porque a operadora usa <a href="#infra-nat">CGNAT</a> ou porque abrir portas direto no roteador residencial é arriscado. Hoje existem dois jeitos modernos, gratuitos e muito mais seguros:</p>
+      <dl class="variacoes">
+        <dt>1. Tailscale (VPN Mesh em 2 minutos: ideal para uso pessoal)</dt>
+        <dd>Você instala o Tailscale no seu servidor Linux e no seu celular/notebook fazendo login na mesma conta. Ele cria uma rede privada criptografada (WireGuard) ponto a ponto que <strong>atravessa CGNAT sozinha</strong>, sem abrir uma única porta no roteador. Seus serviços continuam invisíveis para a internet inteira: só os seus aparelhos enxergam o servidor!</dd>
+        <dt>2. Cloudflare Tunnel (para publicar um site/app com domínio próprio)</dt>
+        <dd>Um contêiner leve (<code>cloudflared</code>) abre um túnel de saída do seu homelab até a Cloudflare. Você aponta <code>fotos.seudominio.com</code> para o seu contêiner interno com <strong>HTTPS automático</strong> e sem expor o IP da sua casa nem abrir portas 80/443 no roteador.</dd>
+      </dl>
+      <div class="seguranca"><strong>Regra de ouro para acesso externo</strong>Se só você e sua família vão usar o serviço (SSH, Portainer, Proxmox, Samba, Immich), prefira <strong>Tailscale</strong>: nada fica exposto para robôs da internet. Só publique via Cloudflare Tunnel o que realmente precisa abrir sem VPN, e ative autenticação forte (2FA).</div>
+    </div></section>
+
+    <section data-aba="Dicas de ouro para rodar 24/7"><div class="txt">
+      <h2>Seis hábitos que evitam dor de cabeça no Homelab</h2>
+      <ol>
+        <li><strong>Organize tudo numa pasta só:</strong> coloque cada serviço em <code>/srv/docker/pihole/</code>, <code>/srv/docker/immich/</code> com seu próprio <code>docker-compose.yml</code> e <code>.env</code>. Fazer backup das configurações vira copiar uma única pasta!</li>
+        <li><strong>Backup automático fora do servidor:</strong> use <code>rclone</code> ou <code>restic</code> agendado no <code>cron</code> para enviar uma cópia criptografada dos seus volumes críticos e fotos para um HD externo ou nuvem (regra 3-2-1).</li>
+        <li><strong>Não use a tag <code>:latest</code> sem pensar:</strong> fixe a versão das imagens (principalmente bancos de dados) para evitar que uma atualização automática quebre seu serviço.</li>
+        <li><strong>Monitore disco e temperatura:</strong> instale um painel leve como <strong>Uptime Kuma</strong> (avisa no Telegram/Discord se algum serviço cair) e cheque o espaço livre com <code>df -h</code>.</li>
+        <li><strong>Coloque um nobreak simples (ou use notebook):</strong> quedas rápidas de energia corrompem bancos de dados e sistemas de arquivos. Um nobreak básico de 600 VA segura um Mini PC por mais de 40 minutos!</li>
+        <li><strong>Documente o que você montou:</strong> anote num arquivo Markdown (ou no próprio servidor) os IPs, portas e comandos de restauração: o seu "eu" de 6 meses no futuro vai agradecer.</li>
+      </ol>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Tailscale é gratuito para uso pessoal no Homelab?</summary>
+        <p>Sim! O plano pessoal gratuito do Tailscale permite conectar dezenas de dispositivos (servidor, celular, notebook, PC) sem custo e sem precisar configurar firewall nem abrir portas.</p>
+      </details>
+      <details>
+        <summary>Se eu usar Pi-hole no meu servidor e o servidor desligar, a casa fica sem internet?</summary>
+        <p>Se o roteador apontar <strong>apenas</strong> para o IP do Pi-hole como DNS e ele sair do ar, ninguém resolve nomes (parece que a internet caiu). Duas saídas: mantenha o servidor num nobreak (ou notebook com bateria) ou configure um segundo DNS reserva (ex.: outro Pi-hole ou <code>1.1.1.1</code>).</p>
+      </details>
+      <details>
+        <summary>Posso rodar Proxmox + Docker juntos no mesmo Mini PC?</summary>
+        <p>Sim, é uma das combinações mais populares do mundo: você instala o Proxmox VE no Mini PC, cria uma VM Ubuntu Server dedicada para seus contêineres Docker (com snapshots antes de atualizar!) e deixa outras VMs/LXCs separadas para testes de redes ou Linux.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Comece pequeno: suba primeiro o <strong>Portainer</strong> ou <strong>Pi-hole</strong> e conecte o <strong>Tailscale</strong>. Em um único fim de semana você já tem um servidor Linux real rodando 24h, acessível do celular em qualquer lugar e pronto para crescer no seu ritmo.</p>
+      <ul class="ferramentas">
+        <li><b>Tailscale</b>: acesso remoto privado ao seu homelab sem abrir porta e sem sofrer com CGNAT.</li>
+        <li><b>Pi-hole + Immich + Jellyfin + Uptime Kuma</b>: quarteto clássico de serviços úteis no dia a dia.</li>
+        <li><b>/srv/docker + restic/rclone</b>: organização limpa e backup automático dos seus dados.</li>
+      </ul>
+    </aside>
+    <div data-quiz="srv-homelab-servicos"></div>
+    <div class="rodape-aula" data-auto></div>
+  </div>
 </article>

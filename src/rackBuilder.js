@@ -153,18 +153,46 @@ function analisarMontagem(posicionados, usados) {
   };
 }
 
+const PREVIEW_SVG = {
+  patch: `<svg viewBox="0 0 120 26" class="rb-prev" aria-hidden="true"><rect x="1" y="2" width="118" height="22" rx="3" fill="#1f232c" stroke="#0f172a"/><rect x="8" y="5" width="104" height="5" rx="1" fill="#ece9df"/>${Array.from({ length: 12 }, (_, i) => `<rect x="${9 + i * 8.6}" y="13" width="6.2" height="7" rx="1" fill="#0b0e14" stroke="#475569" stroke-width=".6"/>`).join('')}</svg>`,
+  guia: `<svg viewBox="0 0 120 26" class="rb-prev" aria-hidden="true"><rect x="1" y="3" width="118" height="20" rx="3" fill="#252933" stroke="#0f172a"/>${Array.from({ length: 8 }, (_, i) => `<rect x="${8 + i * 13.5}" y="7" width="9" height="12" rx="2" fill="#0f172a" stroke="#64748b" stroke-width=".8"/>`).join('')}</svg>`,
+  switch: `<svg viewBox="0 0 120 26" class="rb-prev" aria-hidden="true"><rect x="1" y="2" width="118" height="22" rx="3" fill="#cbd2dc" stroke="#334155"/><rect x="5" y="5" width="22" height="16" rx="2" fill="#1e293b"/><circle cx="10" cy="10" r="1.8" fill="#4ee87a"/><circle cx="16" cy="10" r="1.8" fill="#38bdf8"/>${Array.from({ length: 10 }, (_, i) => `<rect x="${31 + i * 8.2}" y="8" width="6" height="10" rx="1" fill="#0f172a"/><circle cx="${34 + i * 8.2}" cy="6" r="1.1" fill="${i % 3 === 0 ? '#f59e0b' : '#22c55e'}"/>`).join('')}</svg>`,
+  firewall: `<svg viewBox="0 0 120 26" class="rb-prev" aria-hidden="true"><rect x="1" y="2" width="118" height="22" rx="3" fill="#232836" stroke="#0f172a"/><rect x="6" y="6" width="26" height="14" rx="2" fill="#dc2626"/><text x="19" y="16" fill="#fff" font-size="7.5" font-weight="800" text-anchor="middle" font-family="monospace">FW</text>${Array.from({ length: 6 }, (_, i) => `<rect x="${38 + i * 12}" y="8" width="8" height="10" rx="1" fill="#0b0e14" stroke="#64748b" stroke-width=".7"/>`).join('')}</svg>`,
+  bandeja: `<svg viewBox="0 0 120 26" class="rb-prev" aria-hidden="true"><rect x="2" y="18" width="116" height="5" rx="1.5" fill="#334155"/><rect x="20" y="5" width="46" height="13" rx="2.5" fill="#f8fafc" stroke="#334155"/><circle cx="27" cy="11" r="1.8" fill="#22c55e"/><circle cx="33" cy="11" r="1.8" fill="#38bdf8"/><rect x="74" y="8" width="26" height="10" rx="2" fill="#1e293b"/></svg>`,
+  servidor: `<svg viewBox="0 0 120 34" class="rb-prev u2" aria-hidden="true"><rect x="1" y="2" width="118" height="30" rx="3" fill="#181c24" stroke="#0f172a"/>${Array.from({ length: 4 }, (_, i) => `<rect x="${6 + i * 22}" y="6" width="19" height="22" rx="2" fill="#272e3c" stroke="#475569" stroke-width=".7"/><circle cx="${10 + i * 22}" cy="11" r="1.5" fill="#4ee87a"/>`).join('')}<rect x="97" y="7" width="17" height="20" rx="2" fill="#0f172a"/><circle cx="105" cy="14" r="2.2" fill="#38bdf8"/></svg>`,
+  nobreak: `<svg viewBox="0 0 120 38" class="rb-prev u3" aria-hidden="true"><rect x="1" y="2" width="118" height="34" rx="3" fill="#1b1f29" stroke="#0f172a"/><rect x="7" y="7" width="38" height="24" rx="2" fill="#11141c"/>${Array.from({ length: 5 }, (_, i) => `<line x1="11" y1="${11 + i * 4}" x2="41" y2="${11 + i * 4}" stroke="#334155" stroke-width="1.5"/>`).join('')}<rect x="52" y="8" width="34" height="16" rx="2" fill="#0284c7"/><text x="69" y="19" fill="#e0f2fe" font-size="7.5" font-weight="700" text-anchor="middle" font-family="monospace">100%</text><rect x="92" y="10" width="21" height="18" rx="2" fill="#0f172a" stroke="#f5c84b" stroke-width=".8"/></svg>`,
+  pdu: `<svg viewBox="0 0 120 26" class="rb-prev" aria-hidden="true"><rect x="1" y="4" width="118" height="18" rx="3" fill="#1b1e26" stroke="#0f172a"/><rect x="7" y="8" width="10" height="10" rx="1.5" fill="#ef4444"/>${Array.from({ length: 7 }, (_, i) => `<rect x="${24 + i * 13}" y="7" width="9" height="12" rx="2" fill="#0b0e14" stroke="#475569" stroke-width=".8"/>`).join('')}</svg>`,
+};
+
 export function montarConstrutorRack(host, aoMudar) {
   if (!host) return null;
 
   let seqId = 100;
   let equipamentos = clonarLista(RACK_IDEAL);
   let portaAberta = true;
+  let dragOrigemIdx = null;
+  let dragTipoNovo = null;
 
-  const emitir = () => {
+  const emitir = (animar = false) => {
     if (typeof aoMudar === 'function') {
-      aoMudar({ equipamentos: clonarLista(equipamentos), portaAberta });
+      aoMudar({ equipamentos: clonarLista(equipamentos), portaAberta, animar });
     }
   };
+
+  function adicionarEquipamento(tipo, indiceDestino = null) {
+    const info = CATALOGO_RACK[tipo];
+    if (!info) return;
+    const usados = equipamentos.reduce((s, e) => s + (CATALOGO_RACK[e.tipo]?.u || 1), 0);
+    if (usados + info.u > TOTAL_U) return;
+    const novo = { id: `eq-${++seqId}`, tipo };
+    if (typeof indiceDestino === 'number' && indiceDestino >= 0 && indiceDestino <= equipamentos.length) {
+      equipamentos.splice(indiceDestino, 0, novo);
+    } else {
+      equipamentos.push(novo);
+    }
+    renderizar();
+    emitir(true);
+  }
 
   // Monta a estrutura limpa e idempotente dentro de host
   host.replaceChildren();
@@ -172,6 +200,23 @@ export function montarConstrutorRack(host, aoMudar) {
   root.className = 'rb';
   root.setAttribute('aria-label', 'Construtor interativo de rack 19 polegadas');
   host.appendChild(root);
+
+  const hudCab = document.createElement('div');
+  hudCab.className = 'rb-hud-cab';
+  const hudTit = document.createElement('strong');
+  hudTit.textContent = 'Equipamentos do Rack';
+  const btToggleHud = document.createElement('button');
+  btToggleHud.type = 'button';
+  btToggleHud.className = 'rb-hud-toggle';
+  btToggleHud.textContent = 'Recolher';
+  btToggleHud.addEventListener('click', () => {
+    const recolhido = host.classList.toggle('recolhido');
+    btToggleHud.textContent = recolhido ? 'Customizar rack' : 'Recolher';
+  });
+  hudCab.append(hudTit, btToggleHud);
+
+  const hudCorpo = document.createElement('div');
+  hudCorpo.className = 'rb-hud-corpo';
 
   const topo = document.createElement('div');
   topo.className = 'rb-topo';
@@ -222,56 +267,89 @@ export function montarConstrutorRack(host, aoMudar) {
   listaEl.className = 'rb-lista';
   colLista.append(titLista, listaEl);
 
-  // Coluna direita: paleta de adição
+  // Coluna direita: paleta de adição com pré-visualizações arrastáveis
   const colPaleta = document.createElement('div');
   const titPaleta = document.createElement('h3');
   titPaleta.className = 'rb-sec-tit';
-  titPaleta.textContent = 'Adicionar ao rack';
+  titPaleta.textContent = 'Arraste (ou clique) para encaixar no rack';
   const paletaEl = document.createElement('div');
   paletaEl.className = 'rb-paleta';
   const dicaEspaco = document.createElement('p');
   dicaEspaco.className = 'rb-dica-espaco';
   colPaleta.append(titPaleta, paletaEl, dicaEspaco);
 
-  // Botões da paleta
+  // Botões da paleta com mini-SVG frontal e Drag & Drop
   const botoesPaleta = new Map();
   for (const tipo of ORDEM_PALETA) {
     const info = CATALOGO_RACK[tipo];
     const bt = document.createElement('button');
     bt.type = 'button';
     bt.className = 'rb-add';
-    bt.innerHTML = `<span>+ ${info.curto}</span><small>${info.u}U</small>`;
-    bt.addEventListener('click', () => {
-      const usados = equipamentos.reduce((s, e) => s + (CATALOGO_RACK[e.tipo]?.u || 1), 0);
-      if (usados + info.u > TOTAL_U) return;
-      equipamentos.push({ id: `eq-${++seqId}`, tipo });
-      renderizar();
-      emitir();
+    bt.draggable = true;
+    bt.innerHTML = `${PREVIEW_SVG[tipo] || ''}<span class="rb-add-row"><strong>${info.curto}</strong><small>${info.u}U</small></span>`;
+    bt.addEventListener('click', () => adicionarEquipamento(tipo));
+    bt.addEventListener('dragstart', (ev) => {
+      if (bt.disabled) { ev.preventDefault(); return; }
+      dragTipoNovo = tipo;
+      dragOrigemIdx = null;
+      ev.dataTransfer.effectAllowed = 'copy';
+      ev.dataTransfer.setData('text/plain', tipo);
+      bt.classList.add('arrastando');
+    });
+    bt.addEventListener('dragend', () => {
+      bt.classList.remove('arrastando');
+      dragTipoNovo = null;
+      cenaDropZone?.classList.remove('drop-ativo');
     });
     paletaEl.appendChild(bt);
     botoesPaleta.set(tipo, bt);
   }
 
-  grade.append(colLista, colPaleta);
-  root.append(topo, feedbackBox, grade);
+  // Drop direto em cima do rack 3D (.lab-cena)
+  const cenaDropZone = host.closest('.lab-cena');
+  if (cenaDropZone) {
+    cenaDropZone.addEventListener('dragover', (ev) => {
+      if (!dragTipoNovo) return;
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = 'copy';
+      cenaDropZone.classList.add('drop-ativo');
+    });
+    cenaDropZone.addEventListener('dragleave', (ev) => {
+      if (!cenaDropZone.contains(ev.relatedTarget)) {
+        cenaDropZone.classList.remove('drop-ativo');
+      }
+    });
+    cenaDropZone.addEventListener('drop', (ev) => {
+      if (!dragTipoNovo) return;
+      if (ev.target.closest('.rb-item')) return;
+      ev.preventDefault();
+      cenaDropZone.classList.remove('drop-ativo');
+      adicionarEquipamento(dragTipoNovo);
+      dragTipoNovo = null;
+    });
+  }
+
+  grade.append(colPaleta, colLista);
+  hudCorpo.append(topo, feedbackBox, grade);
+  root.append(hudCab, hudCorpo);
 
   // Ações de topo
   btIdeal.addEventListener('click', () => {
     equipamentos = clonarLista(RACK_IDEAL);
     renderizar();
-    emitir();
+    emitir(true);
   });
 
   btLimpar.addEventListener('click', () => {
     equipamentos = [];
     renderizar();
-    emitir();
+    emitir(false);
   });
 
   btPorta.addEventListener('click', () => {
     portaAberta = !portaAberta;
     atualizarBotaoPorta();
-    emitir();
+    emitir(false);
   });
 
   function atualizarBotaoPorta() {
@@ -309,6 +387,39 @@ export function montarConstrutorRack(host, aoMudar) {
       posicionados.forEach((p, idx) => {
         const li = document.createElement('li');
         li.className = 'rb-item';
+        li.draggable = true;
+        li.addEventListener('dragstart', (ev) => {
+          dragOrigemIdx = idx;
+          dragTipoNovo = null;
+          ev.dataTransfer.effectAllowed = 'move';
+          li.classList.add('arrastando');
+        });
+        li.addEventListener('dragend', () => {
+          li.classList.remove('arrastando');
+          dragOrigemIdx = null;
+        });
+        li.addEventListener('dragover', (ev) => {
+          if (dragOrigemIdx === null && !dragTipoNovo) return;
+          ev.preventDefault();
+          li.classList.add('sobre');
+        });
+        li.addEventListener('dragleave', () => li.classList.remove('sobre'));
+        li.addEventListener('drop', (ev) => {
+          ev.preventDefault();
+          li.classList.remove('sobre');
+          if (dragTipoNovo) {
+            adicionarEquipamento(dragTipoNovo, idx);
+            dragTipoNovo = null;
+            return;
+          }
+          if (dragOrigemIdx !== null && dragOrigemIdx !== idx) {
+            const [mov] = equipamentos.splice(dragOrigemIdx, 1);
+            equipamentos.splice(idx, 0, mov);
+            dragOrigemIdx = null;
+            renderizar();
+            emitir(true);
+          }
+        });
 
         const slot = document.createElement('span');
         slot.className = 'rb-u';
@@ -340,7 +451,7 @@ export function montarConstrutorRack(host, aoMudar) {
           if (idx <= 0) return;
           [equipamentos[idx - 1], equipamentos[idx]] = [equipamentos[idx], equipamentos[idx - 1]];
           renderizar();
-          emitir();
+          emitir(true);
         });
 
         const btDescer = document.createElement('button');
@@ -353,7 +464,7 @@ export function montarConstrutorRack(host, aoMudar) {
           if (idx >= equipamentos.length - 1) return;
           [equipamentos[idx + 1], equipamentos[idx]] = [equipamentos[idx], equipamentos[idx + 1]];
           renderizar();
-          emitir();
+          emitir(true);
         });
 
         const btRem = document.createElement('button');
@@ -364,7 +475,7 @@ export function montarConstrutorRack(host, aoMudar) {
         btRem.addEventListener('click', () => {
           equipamentos.splice(idx, 1);
           renderizar();
-          emitir();
+          emitir(false);
         });
 
         ctl.append(btSubir, btDescer, btRem);

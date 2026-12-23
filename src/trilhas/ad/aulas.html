@@ -44,6 +44,26 @@
       </ol>
       <div class="seguranca"><strong>Nunca coloque DNS público junto do DNS do AD</strong>Deixar <code>192.168.0.10</code> como primário e <code>8.8.8.8</code> como secundário na placa de rede gera falhas intermitentes de login e GPO, porque o Windows alterna para o <code>8.8.8.8</code>, que não conhece o domínio interno.</div>
     </div></section>
+    <section data-aba="Por dentro: Kerberos, DNS (SRV) e DCs"><div class="txt">
+      <h2>Como o Active Directory autentica sem mandar sua senha pela rede</h2>
+      <p>Quando você digita seu login e senha na estação de trabalho, o Windows usa o protocolo <strong>Kerberos</strong> (em vez do antigo NTLM). Funciona como uma pulseira de parque de diversões:</p>
+      <ol>
+        <li>Você prova sua identidade uma única vez na portaria (o <strong>KDC</strong>, dentro do Controlador de Domínio) e recebe um tíquete criptografado chamado <strong>TGT</strong> (<em>Ticket Granting Ticket</em>).</li>
+        <li>Quando você abre a pasta <code>\\SRV-ARQ01\Financeiro</code> ou acessa uma impressora, o Windows apresenta esse tíquete nos bastidores e recebe um tíquete de serviço, sem nunca trafegar sua senha em texto aberto pela rede.</li>
+      </ol>
+      <div class="destaque"><strong>Pegadinha clássica do Kerberos: relógio fora de hora</strong>O Kerberos exige que o relógio do computador esteja sincronizado com o Controlador de Domínio (tolerância padrão de no máximo <strong>5 minutos</strong>). Se a bateria da placa-mãe acabar e o relógio do PC atrasar 10 minutos, o login no domínio falha na hora!</div>
+
+      <h2>Por que o AD depende 100% do DNS interno (registros SRV)</h2>
+      <p>O Active Directory não adivinha o IP do Controlador de Domínio. Ele usa <strong>registros SRV</strong> dentro do servidor DNS interno (como <code>_ldap._tcp.empresa.local</code> e <code>_kerberos._tcp.empresa.local</code>) para localizar quem autentica logins e quem entrega GPOs. É por isso que colocar DNS público na estação quebra o domínio.</p>
+
+      <h2>Domínio, Floresta e redundância de Controladores (DC-01 e DC-02)</h2>
+      <dl class="variacoes">
+        <dt>Domínio e Floresta</dt>
+        <dd>Um <strong>Domínio</strong> (ex.: <code>empresa.local</code>) é o limite administrativo de contas e políticas. Grupos de empresas ou filiais podem ter vários domínios ligados dentro de uma mesma <strong>Floresta</strong>, compartilhando catálogo global e confiança.</dd>
+        <dt>Nunca dependa de um único Controlador de Domínio</dt>
+        <dd>Toda empresa organizada mantém pelo menos <strong>dois Controladores de Domínio (DC-01 e DC-02)</strong> em servidores físicos diferentes replicando o banco do AD entre si. Se o DC-01 queimar ou reiniciar para atualização, o DC-02 assume logins, DNS e GPOs sem ninguém perceber.</dd>
+      </dl>
+    </div></section>
     <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>Qual a diferença entre digitar empresa\usuario e .\usuario na tela de login?</summary>
@@ -99,8 +119,31 @@
       <h2>Nunca dê permissão direto para o nome da pessoa</h2>
       <p>Essa é a lição que separa o técnico organizado de quem passa sufoco toda sexta-feira. Imagine que a Carla entrou no Financeiro e você foi lá em 12 pastas diferentes do servidor adicionando o nome <code>carla.mendes</code> na mão. Dois meses depois, a Carla muda para o RH e entra o Lucas no lugar dela. Você vai ter que caçar cada uma das 12 pastas para tirar a Carla e colocar o Lucas.</p>
       <p>O jeito profissional funciona como uma <strong>pulseira VIP de evento</strong>: você cria um <strong>Grupo de Segurança</strong> no AD (por exemplo, <code>GRP_Financeiro</code>), dá permissão nas pastas para o grupo <code>GRP_Financeiro</code> uma única vez e depois só coloca ou tira pessoas de dentro desse grupo.</p>
+
+      <h2>Estratégia AGDLP (como empresas médias e grandes escalam grupos)</h2>
+      <p>Em redes maiores, misturar "quem é do setor" com "quem pode ler ou gravar numa pasta" vira confusão rápido. A boa prática oficial da Microsoft chama-se <strong>AGDLP</strong>:</p>
+      <table class="tabela">
+        <thead>
+          <tr><th>Letra</th><th>Significado</th><th>Exemplo real</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>A</strong></td><td>Account (Conta do usuário)</td><td><code>carla.mendes</code></td></tr>
+          <tr><td><strong>G</strong></td><td>Global Group (Cargo ou setor)</td><td><code>GG_Financeiro</code> (quem trabalha no Financeiro)</td></tr>
+          <tr><td><strong>DL</strong></td><td>Domain Local Group (Acesso ao recurso)</td><td><code>DL_Pasta_Financeiro_RW</code> (quem pode gravar na pasta) ou <code>_RO</code> (só leitura)</td></tr>
+          <tr><td><strong>P</strong></td><td>Permission (Permissão NTFS na pasta)</td><td>Permissão <code>Modificar</code> dada ao grupo <code>DL_Pasta_Financeiro_RW</code></td></tr>
+        </tbody>
+      </table>
+      <p>Assim, se a Diretoria precisar de <em>somente leitura</em> na pasta do Financeiro, você só coloca <code>GG_Diretoria</code> dentro de <code>DL_Pasta_Financeiro_RO</code> sem nunca mexer nas permissões NTFS do servidor de arquivos.</p>
+
+      <h2>Identificadores reais de uma conta no AD</h2>
+      <dl class="variacoes">
+        <dt>SAMAccountName (login curto)</dt><dd><code>empresa\carla.mendes</code> (usado em scripts e sistemas legados).</dd>
+        <dt>UPN (User Principal Name)</dt><dd><code>carla.mendes@empresa.local</code> (formato de e-mail, padrão moderno e usado na integração com Microsoft 365 / Entra ID).</dd>
+        <dt>Distinguished Name (DN)</dt><dd><code>CN=Carla Mendes,OU=Financeiro,DC=empresa,DC=local</code> (endereço exato de onde o objeto mora na árvore do AD).</dd>
+      </dl>
+
       <p>Na próxima aula (<a href="#ad-smb">Pastas de rede SMB e permissões</a>), detalhamos como o Windows combina as duas trancas de rede (Compartilhamento e NTFS) e por que uma regra explícita de <code>Negar</code> sempre vence.</p>
-      <p>Teste isso agora na prática no simulador abaixo: selecione diferentes usuários nas OUs, marque ou desmarque grupos e veja como o acesso à pasta <code>\\SRV-ARQ01\Financeiro</code> muda na hora.</p>
+      <p>Teste isso agora na prática no simulador abaixo: navegue pelas OUs e clique em qualquer usuário ou no servidor <code>SRV-ARQ01</code> para abrir a janela de Propriedades direto na tela, igual ao ADUC real.</p>
     </div>
 
     <div id="sim-ad"></div>
@@ -160,6 +203,13 @@
 
     <div class="txt">
       <div class="seguranca"><strong>Boa prática de mercado para nunca se perder</strong>Para não ficar brigando com duas listas diferentes, a prática adotada na maioria das empresas é deixar a <strong>Permissão de Compartilhamento</strong> mais aberta para quem tem crachá válido (por exemplo, <code>Usuários Autenticados</code> com permissão de <strong>Alteração</strong>) e fazer todo o controle fino de quem pode ler, gravar ou ficar de fora exclusivamente na aba <strong>Segurança (NTFS)</strong>, sempre usando <strong>grupos do AD</strong> em vez de colocar usuário por usuário na mão.</div>
+
+      <h2>Herança NTFS, Deny e Access-Based Enumeration (ABE)</h2>
+      <dl class="variacoes">
+        <dt>Herança de permissões</dt><dd>Por padrão, toda subpasta herda as permissões da pasta pai. Só quebre a herança em subpastas realmente restritas (como <code>Financeiro\Folha_Pagamento</code>), mantendo sempre o grupo <code>Administrators</code> e <code>SYSTEM</code> com acesso.</dd>
+        <dt>Negar (Deny) sempre vence Liberar (Allow)</dt><dd>Se um usuário participa de dois grupos e um deles tiver <code>Negar</code> explícito, o acesso é bloqueado. Evite usar <code>Negar</code> sem necessidade: normalmente basta não incluir o usuário no grupo autorizado.</dd>
+        <dt>ABE (Access-Based Enumeration)</dt><dd>Recurso do Windows Server que <strong>oculta automaticamente</strong> as pastas para as quais o usuário não tem permissão de leitura. Quem é da Operação nem enxerga que existe a pasta <code>Diretoria</code> dentro do compartilhamento geral.</dd>
+      </dl>
     </div></section>
     <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
@@ -207,6 +257,19 @@
 
       <h2>Configuração do Computador vs Configuração do Usuário</h2>
       <p>Toda GPO tem duas metades dentro dela. A <strong>Configuração do Computador</strong> aplica regras para a máquina física assim que o Windows liga (independentemente de quem vai sentar nela, ótimo para travar USB ou configurar firewall). Já a <strong>Configuração do Usuário</strong> segue a pessoa: onde quer que ela digite o login e a senha dela, o papel de parede e as unidades de rede mapeadas aparecem atrás dela.</p>
+
+      <h2>Ordem de aplicação (LSDOU), Herança e Filtros</h2>
+      <p>Quando existem várias GPOs no domínio, o Windows aplica todas numa ordem fixa chamada <strong>LSDOU</strong> (e a última que aplica vence em caso de conflito):</p>
+      <ol>
+        <li><strong>L (Local):</strong> política local do próprio Windows da máquina.</li>
+        <li><strong>S (Site):</strong> GPO vinculada ao site físico no AD (ex.: Matriz ou Filial).</li>
+        <li><strong>D (Domínio):</strong> GPO ligada na raiz <code>empresa.local</code> (como a <em>Default Domain Policy</em> de senhas).</li>
+        <li><strong>OU (Unidade Organizacional):</strong> GPO da OU pai e depois da sub-OU mais próxima do objeto.</li>
+      </ol>
+      <dl class="variacoes">
+        <dt>Bloquear Herança vs Imposto (Enforced)</dt><dd>Você pode bloquear a herança numa OU (ex.: <code>OU TI</code>) para ela não receber bloqueios gerais da empresa. Porém, se a equipe de segurança marcar uma GPO da raiz como <strong>Imposto (Enforced)</strong>, ela atravessa o bloqueio e vence qualquer regra abaixo.</dd>
+        <dt>Filtragem de Segurança e Filtro WMI</dt><dd>A Filtragem de Segurança limita uma GPO a um <strong>grupo específico</strong> dentro da OU (ex.: aplicar mapeamento só para <code>GRP_Financeiro</code>). Já o Filtro WMI aplica por característica da máquina (ex.: aplicar BitLocker apenas em notebooks, ignorando desktops).</dd>
+      </dl>
     </div></section>
     <section data-aba="Comandos úteis (gpupdate e gpresult)"><div class="txt">
       <h2>Os dois comandos que salvam qualquer chamado de GPO</h2>

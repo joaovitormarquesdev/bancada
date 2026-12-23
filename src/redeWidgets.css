@@ -1336,3 +1336,126 @@
   color: #b42318;
   font-size: 13.5px;
 }
+
+.calc-subrede .cs-octetos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-family: var(--mono, monospace);
+}
+.calc-subrede .cs-oct {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  background: #fbf8f1;
+  border: 1px solid var(--borda-suave, #d8d1c2);
+  border-radius: 6px;
+}
+.calc-subrede .cs-oct small {
+  font-size: 10.5px;
+  color: var(--mutado, #5f5b52);
+  font-weight: 700;
+}
+.calc-subrede .cs-oct b {
+  display: inline-flex;
+  gap: 1px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.calc-subrede .cs-oct i {
+  font-style: normal;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+.calc-subrede .cs-oct i.rede {
+  background: rgba(83, 70, 214, 0.14);
+  color: var(--roxo, #5346d6);
+}
+.calc-subrede .cs-oct i.host {
+  background: rgba(244, 196, 78, 0.35);
+  color: #7c5200;
+}
+.calc-subrede .cs-ponto {
+  font-weight: 700;
+  color: var(--mutado, #5f5b52);
+}
+
+.calc-subrede .cs-comp {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--borda-suave, #d8d1c2);
+}
+.calc-subrede .cs-comp-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.calc-subrede .cs-comp-cab h4 {
+  margin: 0 0 2px;
+  font-size: 14.5px;
+}
+.calc-subrede .cs-comp-cab p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mutado, #5f5b52);
+}
+.calc-subrede .cs-comp-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.calc-subrede .cs-comp-linha {
+  display: grid;
+  grid-template-columns: minmax(180px, 230px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+@media (max-width: 640px) {
+  .calc-subrede .cs-comp-linha {
+    grid-template-columns: 1fr;
+  }
+}
+.calc-subrede .cs-comp-res {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1.5px solid var(--borda-suave, #d8d1c2);
+  background: #fbf8f1;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.calc-subrede .cs-comp-res strong {
+  font-family: var(--mono, monospace);
+  font-size: 13px;
+}
+.calc-subrede .cs-comp-res.mesma {
+  background: #e6f6ea;
+  border-color: var(--verde, #3f9b5a);
+}
+.calc-subrede .cs-comp-res.mesma strong {
+  color: #1f6b36;
+}
+.calc-subrede .cs-comp-res.diferente {
+  background: #f4f2fd;
+  border-color: var(--roxo, #5346d6);
+}
+.calc-subrede .cs-comp-res.diferente strong {
+  color: var(--roxo, #5346d6);
+}
+.calc-subrede .cs-comp-res.erro {
+  background: #fce4e1;
+  border-color: var(--vermelho, #c8423a);
+}
+.calc-subrede .cs-comp-res.erro strong {
+  color: #b42318;
+}

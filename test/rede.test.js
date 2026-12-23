@@ -42,6 +42,24 @@ assert.deepStrictEqual(R.planejarRede({}).switches, []);
 assert.deepStrictEqual(R.planejarRede({ pcs: 10 }).switches, [24]);
 console.log('OK rede');
 
+// sub-rede / CIDR e comparação entre dois IPs
+{
+  const sub = R.calcularSubrede('192.168.0.27', 24);
+  assert.strictEqual(sub.mascara, '255.255.255.0');
+  assert.strictEqual(sub.rede, '192.168.0.0');
+  assert.strictEqual(sub.broadcast, '192.168.0.255');
+  assert.strictEqual(sub.uteis, 254);
+  assert.strictEqual(sub.octetosBin.length, 4);
+  assert.strictEqual(sub.octetosBin[0], '11000000');
+  assert.strictEqual(R.calcularSubrede('999.0.0.1', 24), null);
+
+  assert.strictEqual(R.mesmaSubrede('192.168.0.27', '192.168.0.50', 24).mesma, true);
+  assert.strictEqual(R.mesmaSubrede('192.168.0.27', '192.168.1.50', 24).mesma, false);
+  assert.strictEqual(R.mesmaSubrede('192.168.0.27', '192.168.1.50', 23).mesma, true);
+  assert.strictEqual(R.mesmaSubrede('192.168.0.27', 'invalido', 24), null);
+  console.log('OK subrede');
+}
+
 // NAT: redirecionamento de porta
 {
   const disp = [{ ip: '192.168.0.50', nome: 'DVR', portas: [80] }];

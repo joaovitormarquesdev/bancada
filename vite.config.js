@@ -1,7 +1,10 @@
 import { defineConfig } from 'vite';
-// base relativa: funciona na Vercel e também como prévia em subpasta
+import { paginasEstaticas } from './build/paginas.js';
+
 export default defineConfig({
-  base: './',
+  // absoluta: as aulas ficam em /aula/nome e precisam achar os arquivos na raiz
+  base: '/',
+  plugins: [paginasEstaticas()],
   build: {
     chunkSizeWarningLimit: 800,
     rolldownOptions: {

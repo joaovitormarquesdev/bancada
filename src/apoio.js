@@ -115,7 +115,7 @@ export async function carregarIssues() {
 
 export function montarApoie() {
   const bt = $('#compartilhar'); if (!bt) return;
-  const url = location.origin + location.pathname;
+  const url = location.origin + '/';
   bt.addEventListener('click', async () => {
     const ok = $('#compartilhar-ok');
     try {

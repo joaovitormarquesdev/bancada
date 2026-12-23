@@ -6,7 +6,7 @@ if (NO_AR) {
   const s = document.createElement('script');
   s.defer = true;
   s.src = '/_vercel/insights/script.js';
-  // o site navega por #hash, que o script não enxerga: cada rota é enviada à mão em paginaVista()
+  // a navegação acontece sem recarregar a página: cada rota é enviada à mão em paginaVista()
   s.dataset.disableAutoTrack = '1';
   document.head.append(s);
 }

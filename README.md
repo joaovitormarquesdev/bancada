@@ -9,8 +9,8 @@
 
 <p align="center">
   <a href="https://bancadati.vercel.app"><img alt="Abrir o site" src="https://img.shields.io/badge/abrir%20a%20bancada-5753c9?style=for-the-badge"></a>
-  <a href="https://bancadati.vercel.app/trilhas"><img alt="15 trilhas" src="https://img.shields.io/badge/15%20trilhas-23263a?style=for-the-badge"></a>
-  <a href="https://bancadati.vercel.app/trilhas"><img alt="134 aulas" src="https://img.shields.io/badge/134%20aulas-23263a?style=for-the-badge"></a>
+  <a href="https://bancadati.vercel.app/trilhas"><img alt="14 trilhas" src="https://img.shields.io/badge/14%20trilhas-23263a?style=for-the-badge"></a>
+  <a href="https://bancadati.vercel.app/trilhas"><img alt="136 aulas" src="https://img.shields.io/badge/136%20aulas-23263a?style=for-the-badge"></a>
 </p>
 
 <p align="center">
@@ -78,14 +78,13 @@ Não sabe por onde começar? Vá de **Hardware**, depois **Redes** e **Terminal 
 | [Hardware, manutenção e diagnóstico](https://bancadati.vercel.app/trilha/hardware) | Montagem, BIOS/UEFI, formatação, impressoras e defeitos em PCs e notebooks |
 | [Redes](https://bancadati.vercel.app/trilha/redes) | Modelo OSI, IP, DHCP, DNS, NAT, switch, firewall, VPN, VLAN, crimpagem e fibra |
 | [Terminal e Linux](https://bancadati.vercel.app/trilha/terminal-e-linux) | Prompt, PowerShell, bash, permissões, `--help`, serviços e logs |
-| [Ambiente de empresa](https://bancadati.vercel.app/trilha/rotina-de-ti) | Chamados, SLA, inventário, acesso remoto e a rotina da equipe |
 | [Segurança no dia a dia](https://bancadati.vercel.app/trilha/seguranca) | Phishing, senhas e 2FA, ransomware, EDR, BitLocker e OWASP básico |
 
 **Infraestrutura e servidores**
 
 | Trilha | O que você aprende |
 | --- | --- |
-| [Infraestrutura corporativa](https://bancadati.vercel.app/trilha/infraestrutura) | Rack, nobreak, VLANs no switch, Wi-Fi, e-mail corporativo e monitoramento |
+| [Infraestrutura de empresa](https://bancadati.vercel.app/trilha/infraestrutura) | Rack, nobreak, VLANs, Wi-Fi, SSH com túnel, contas por script, monitoramento, incidentes e SLA |
 | [Active Directory e Windows Server](https://bancadati.vercel.app/trilha/active-directory) | Domínio, OUs, grupos, GPOs e permissões SMB e NTFS |
 | [Servidores Linux e homelab](https://bancadati.vercel.app/trilha/servidores-e-homelab) | Virtualização, SSH, firewall, discos, serviços e acesso externo seguro |
 

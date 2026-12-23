@@ -4,111 +4,111 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Como funciona o dia a dia real na TI (do chamado à solução)</h1>
-    <p class="lead">Na vida real de suporte e infraestrutura, resolver o problema técnico é só metade do trabalho. A outra metade é entender o que o usuário realmente precisa, priorizar o que para a empresa, registrar o que você testou e saber a hora certa de escalar sem medo.</p>
+    <h1>Incidentes, prioridade e SLA</h1>
+    <p class="lead">Um sistema caiu. Você lê gráficos e logs, acha a causa, traz o serviço de volta dentro do prazo e deixa registrado para não acontecer de novo.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Do pedido ao chamado (GLPI)"><div class="txt">
-      <h2>Por que tudo precisa virar chamado</h2>
-      <p>No começo, pode parecer burocracia pedir para o colega abrir um chamado no <strong>GLPI</strong> (ou Jira, Freshdesk, ServiceNow) em vez de resolver "rapidinho pelo WhatsApp". Mas o chamado existe para proteger você e a empresa:</p>
-      <ul>
-        <li><strong>Histórico vivo:</strong> se a impressora do financeiro travou quatro vezes no mesmo mês, o histórico prova que o equipamento precisa de manutenção ou troca.</li>
-        <li><strong>Fila justa:</strong> quem está parado trabalhando não perde a vez para quem gritou mais alto no corredor.</li>
-        <li><strong>Memória da equipe:</strong> se você sair de férias ou trocar de turno, outro analista continua de onde você parou sem perguntar tudo de novo.</li>
-      </ul>
-
-      <figure data-il="fluxoGlpi"></figure>
-
-      <h2>Incidente, Requisição ou Problema?</h2>
-      <p>Em qualquer sistema de chamados corporativo, as demandas se dividem em três categorias práticas (entender essa diferença evita tratar tudo igual):</p>
-      <dl class="variacoes">
-        <dt>Incidente (algo quebrou)</dt><dd>Um serviço que funcionava parou ou ficou lento: "o ERP não abre", "a rede do 2º andar caiu". O objetivo é restaurar a operação o mais rápido possível.</dd>
-        <dt>Requisição de serviço (pedido planejado)</dt><dd>Nada quebrou; alguém pediu algo novo: "criar acesso para funcionária nova", "instalar VS Code", "liberar pasta do Marketing". Segue fluxo de aprovação e prazo normal.</dd>
-        <dt>Problema (causa raiz repetitiva)</dt><dd>Quando o mesmo incidente acontece toda semana (ex.: o servidor de impressão trava toda sexta-feira). Em vez de só reiniciar de novo, a equipe investiga a causa raiz definitiva.</dd>
-      </dl>
-
-      <h2>Ler o relato sem julgar: sintoma vs causa</h2>
-      <p>O usuário não tem obrigação de saber termos técnicos. Quando alguém escreve <em>"a internet caiu"</em> ou <em>"o sistema quebrou"</em>, isso é o <strong>sintoma</strong> (o que a pessoa está enxergando na tela). O seu papel é traduzir esse sintoma com calma até achar a <strong>causa</strong> real.</p>
-
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>O que o usuário relata (sintoma)</th>
-            <th>Possíveis causas reais</th>
-            <th>Primeira pergunta ou teste</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>"A internet caiu aqui"</td><td>Cabo solto, Wi-Fi desconectado, DNS falhando ou só um site fora do ar.</td><td>Acontece em outros sites ou só nesse? Os colegas do lado também estão sem acesso?</td></tr>
-          <tr><td>"O computador não liga"</td><td>Monitor desligado, tomada sem energia, cabo frouxo ou fonte queimada.</td><td>Alguma luz acende no gabinete ou na tela? Houve queda de energia antes?</td></tr>
-          <tr><td>"Não consigo imprimir"</td><td>Impressora sem papel, fila do Spooler travada ou porta WSD offline.</td><td>Aparece algum erro na tela da impressora? Outras pessoas conseguem imprimir nela?</td></tr>
-        </tbody>
-      </table>
+    <section data-aba="Investigue uma queda"><div class="txt">
+      <h2>Três quedas, um terminal</h2>
+      <p>Cada comando leva 2 minutos. Uma correção no chute custa 15. O prazo para voltar é de 30 minutos.</p>
+      <div data-rotina-sim="plantao"></div>
+      <h2>O roteiro de quem investiga</h2>
+      <ol class="rotina">
+        <li><strong>Quando começou?</strong> Ache no gráfico o minuto em que a linha mudou. Uma subida lenta sugere algo enchendo, como memória ou disco. Uma queda reta sugere algo que parou ou venceu.</li>
+        <li><strong>O que mudou perto dessa hora?</strong> Um deploy, uma regra de firewall, uma atualização. É a pergunta que mais economiza tempo.</li>
+        <li><strong>O que os logs dizem?</strong> Procure a primeira linha de erro, e não a última. As outras costumam ser consequência.</li>
+        <li><strong>Traga de volta primeiro.</strong> Rollback, reinício ou troca de servidor. A causa completa você procura com o sistema no ar.</li>
+      </ol>
     </div></section>
 
-    <section data-aba="Prioridade e SLA na prática"><div class="txt">
-      <h2>Nem tudo que chega gritando é o mais urgente</h2>
-      <p>Numa segunda-feira de manhã, vários chamados chegam ao mesmo tempo e quase todo mundo marca "Urgente". Para decidir quem atender primeiro sem entrar em pânico, a TI usa dois critérios juntos: <strong>Urgência</strong> (quão rápido precisa voltar) e <strong>Impacto</strong> (quantas pessoas ou processos críticos pararam).</p>
-      <p>Exemplo clássico: um <strong>servidor de arquivos fora do ar que trava 40 pessoas</strong> do financeiro sempre vem antes de uma <strong>dúvida de fórmula numa planilha de 1 pessoa</strong>, mesmo que a pessoa da planilha tenha te mandado três mensagens seguidas.</p>
-
+    <section data-aba="Prioridade e SLA"><div class="txt">
+      <h2>Seis alertas ao mesmo tempo</h2>
+      <p>São 9h de segunda-feira. Experimente uma ordem e veja quantas pessoas continuam paradas enquanto você trabalha.</p>
+      <div data-rotina-sim="fila"></div>
+      <h2>A conta que decide: urgência e impacto</h2>
+      <p>A palavra "urgente" no título não decide nada. A TI cruza duas perguntas:</p>
+      <dl class="variacoes">
+        <dt>Impacto (quantos param)</dt><dd>Uma pessoa, um setor ou a empresa inteira? Um servidor que para 40 pessoas pesa mais do que uma TV apagada.</dd>
+        <dt>Urgência (quanto dá para esperar)</dt><dd>Existe outro jeito de trabalhar enquanto isso? Se há um segundo link de internet funcionando, consertar o primeiro pode esperar um pouco.</dd>
+      </dl>
       <figure data-il="matrizPrioridade"></figure>
 
+      <h2>SLA: o prazo combinado</h2>
+      <p><strong>SLA</strong> (<em>Service Level Agreement</em>) é o prazo que a TI combina com a empresa, ou que um fornecedor combina com vocês. São dois relógios: até quando alguém <strong>começa</strong> a atender e até quando o problema fica <strong>resolvido</strong>. Cada empresa define os seus. Um exemplo comum:</p>
       <table class="tabela">
-        <thead>
-          <tr>
-            <th>Prioridade</th>
-            <th>Cenário típico no escritório</th>
-            <th>SLA típico (resposta / solução)</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Prioridade</th><th>Exemplo</th><th>Começar em</th><th>Resolver em</th></tr></thead>
         <tbody>
-          <tr><td><strong>Crítica</strong></td><td>Servidor parado, link de internet da empresa caiu ou suspeita de ransomware.</td><td>15 min para iniciar / 2 a 4 h para estabilizar</td></tr>
-          <tr><td><strong>Alta</strong></td><td>Um setor inteiro sem emitir notas fiscais ou colaborador totalmente parado.</td><td>30 min / 4 a 8 h</td></tr>
-          <tr><td><strong>Média</strong></td><td>Programa travando de vez em quando, mas existe alternativa para trabalhar.</td><td>2 h / 1 a 2 dias úteis</td></tr>
-          <tr><td><strong>Baixa</strong></td><td>Dúvida de uso, instalação de software opcional ou melhoria futura.</td><td>4 a 8 h / 3 a 5 dias úteis</td></tr>
+          <tr><td><strong>Crítica</strong></td><td>Servidor parado, internet da empresa fora ou suspeita de ransomware</td><td>15 min</td><td>4 horas</td></tr>
+          <tr><td><strong>Alta</strong></td><td>Setor sem emitir nota ou pessoa totalmente parada</td><td>1 hora</td><td>8 horas</td></tr>
+          <tr><td><strong>Média</strong></td><td>Programa travando, mas existe alternativa</td><td>2 horas</td><td>2 dias úteis</td></tr>
+          <tr><td><strong>Baixa</strong></td><td>Dúvida, instalação opcional ou melhoria</td><td>8 horas</td><td>5 dias úteis</td></tr>
         </tbody>
       </table>
-
-      <h2>O que é SLA (Acordo de Nível de Serviço)</h2>
-      <p><strong>SLA</strong> (<em>Service Level Agreement</em>) é o prazo combinado entre a TI (ou um fornecedor/operadora) e a empresa. Ele sempre mede dois relógios: o <strong>tempo de primeira resposta</strong> (quando alguém assume o chamado) e o <strong>tempo de solução</strong> (quando o problema é resolvido). Saber cobrar o SLA do contrato com a operadora de internet ou do ERP faz parte do dia a dia de qualquer analista.</p>
-
-      <div class="destaque"><strong>Comunicação evita 90% do estresse</strong>Quando não puder atender um chamado menor na hora, responda em 30 segundos avisando que você viu o pedido e dando uma previsão realista. Silêncio irrita muito mais do que esperar.</div>
+      <h2>Quanto tempo fora do ar cabe em um SLA</h2>
+      <p>Contratos de nuvem e de internet prometem uma <strong>disponibilidade</strong>. A diferença entre os números parece pequena, mas não é:</p>
+      <table class="tabela">
+        <thead><tr><th>Disponibilidade</th><th>Fora do ar por mês</th><th>O que costuma exigir</th></tr></thead>
+        <tbody>
+          <tr><td><strong>99%</strong></td><td>7 h 12 min</td><td>Um servidor só, com backup testado</td></tr>
+          <tr><td><strong>99,9%</strong></td><td>43 min</td><td>Alerta automático e rollback rápido</td></tr>
+          <tr><td><strong>99,99%</strong></td><td>4 min</td><td>Dois servidores ou mais, com troca automática</td></tr>
+        </tbody>
+      </table>
+      <p>A conta considera um mês de 30 dias. Outros dois números aparecem muito em contratos: o <strong>RTO</strong>, que é em quanto tempo o sistema precisa voltar, e o <strong>RPO</strong>, que é quanto dado dá para perder. Backup só à noite significa um RPO de até 24 horas.</p>
     </div></section>
 
-    <section data-aba="Investigar, documentar e escalar"><div class="txt">
-      <h2>Teste do mais simples ao mais complexo</h2>
-      <p>O erro mais comum de quem está começando é pular direto para soluções drásticas (como formatar o PC ou trocar peça cara) antes de checar o básico. Siga sempre a escada do mais simples para o mais complexo:</p>
+    <section data-aba="Causa raiz e post-mortem"><div class="txt">
+      <h2>Causa raiz: pergunte até chegar no que dá para mudar</h2>
+      <p>Trazer o sistema de volta encerra o <strong>incidente</strong>. Descobrir por que ele caiu é tratar o <strong>problema</strong>. Veja o caso do disco cheio:</p>
       <ol class="rotina">
-        <li><strong>Camada física e básica primeiro:</strong> cabo de energia, cabo de rede, Wi-Fi ligado, botão do monitor, espaço em disco e um reinício limpo quando faz sentido.</li>
-        <li><strong>Isolar o escopo:</strong> o problema acontece só nessa máquina, só com esse usuário ou no setor inteiro? Testar outro cabo, outro navegador ou outro login corta metade dos suspeitos na hora.</li>
-        <li><strong>Testes objetivos:</strong> olhar o IP (<code>ipconfig</code>), testar <code>ping</code>, checar status do serviço ou conferir permissões antes de mexer em configurações grandes.</li>
+        <li><strong>Por que o ERP parou?</strong> O banco não conseguia gravar.</li>
+        <li><strong>Por que não gravava?</strong> O disco estava em 100%.</li>
+        <li><strong>Por que encheu?</strong> O log de debug chegou a 38 GB.</li>
+        <li><strong>Por que ninguém viu?</strong> O alerta de disco só cobria o servidor web.</li>
+        <li><strong>Por que o debug estava ligado?</strong> Foi ligado em um teste, sem data para desligar.</li>
       </ol>
+      <p>As duas últimas respostas são as que evitam a próxima queda.</p>
 
-      <h2>Documente tudo o que você testou</h2>
-      <p>A cada passo importante, escreva uma nota curta no chamado: patrimônio da máquina, IP, mensagem exata do erro e quais testes já deram certo ou falharam. Uma boa anotação economiza horas de retrabalho e vira referência para a equipe inteira.</p>
+      <h2>O post-mortem</h2>
+      <p>É o relatório curto que a equipe escreve depois de uma queda séria. Ele procura falhas no processo, e não culpados.</p>
+      <pre><code>Incidente:   ERP sem gravar, 14/03, das 03:05 às 03:31 (26 min)
+Impacto:     turno da noite sem registrar produção
+Causa raiz:  log de debug sem rotação encheu o disco
 
-      <h2>A hora certa de escalar (sem vergonha nenhuma)</h2>
-      <p>Ninguém sabe tudo na TI, nem quem tem 15 anos de área. Quando você já eliminou o básico e descobriu que o problema exige permissão de firewall, servidor central ou contrato com a operadora, é hora de <strong>escalar para o Nível 2 ou Infraestrutura</strong>.</p>
-      <p>A diferença entre escalar mal e escalar como profissional está no recado que vai junto: em vez de mandar <em>"não funciona, ajuda aí"</em>, mande <em>"PC PAT-0142 (192.168.10.35), cabo e switch testados, ping 8.8.8.8 OK, mas acesso ao sistema interno na porta 443 dá timeout; suspeita de regra de firewall da VLAN 10"</em>.</p>
+03:05  banco para de gravar
+03:18  alerta chega ao plantão
+03:20  df -h mostra o disco em 100%
+03:27  truncate no debug.log
+03:31  gravação normalizada e conferida
 
-      <div class="destaque"><strong>Quer treinar isso agora na prática?</strong>Vá para a aba <a href="#pratica">Prática (GLPI)</a> e resolva 10 chamados simulados lendo relatos reais, acessando máquinas remotamente e escolhendo o diagnóstico certo.</div>
+Ações:       logrotate em /var/log/erp
+             alerta de disco em 80% em todos os servidores
+             debug passa a desligar sozinho em 1 hora</code></pre>
+
+      <h2>Incidente, requisição, problema e mudança</h2>
+      <p>São os quatro tipos de registro do ITIL, e ferramentas como GLPI e Jira separam as filas assim:</p>
+      <dl class="variacoes">
+        <dt>Incidente (algo parou)</dt><dd>"A API responde 502." O objetivo é voltar rápido.</dd>
+        <dt>Requisição (alguém pediu)</dt><dd>"Criar uma VLAN para as câmeras." Tem prazo, mas nada caiu.</dd>
+        <dt>Problema (a causa por trás)</dt><dd>"O disco enche todo mês." O objetivo é não repetir.</dd>
+        <dt>Mudança (vai alterar produção)</dt><dd>"Trocar a versão do banco." Pede teste, janela e <a href="#rotina-ambientes">plano de volta</a>.</dd>
+      </dl>
     </div></section>
 
-    <section data-aba="Dúvidas comuns"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
-        <summary>Um colega me parou no corredor pedindo uma ajuda rapidinha. Atendo ou peço chamado?</summary>
-        <p>Seja educado e parceiro, mas mantenha a regra: se for algo de 1 minuto (como encaixar um cabo), você pode ajudar e abrir o chamado rápido em nome dele logo depois para registrar. Se exigir investigação, explique com simpatia: "Abre rapidinho no GLPI para eu não esquecer e conseguir te atender na fila certinha".</p>
+        <summary>Reiniciar o servidor resolve. Por que não fazer isso sempre?</summary>
+        <p>Porque o reinício apaga pistas, como a memória e os processos travados. Se puder, salve antes a saída de <code>top</code>, <code>df -h</code> e os últimos logs. Se o problema voltar toda semana, reiniciar só está escondendo a causa.</p>
       </details>
       <details>
-        <summary>O usuário está irritado e disse que o sistema é um lixo. Como responder?</summary>
-        <p>Não leve para o lado pessoal: na maioria das vezes a pessoa está pressionada por um prazo e descontando na ferramenta. Respire fundo, mostre que vocês estão do mesmo lado ("Entendi, vamos resolver isso juntos para você não atrasar") e foque nos fatos objetivos para destravar o trabalho dela.</p>
+        <summary>O que quer dizer o código 137 no Docker?</summary>
+        <p>O processo foi encerrado com o sinal 9 (128 + 9 = 137). Muitas vezes é falta de memória, mas também acontece quando alguém roda <code>docker kill</code>. O campo <code>OOMKilled</code>, no <code>docker inspect</code>, tira a dúvida.</p>
       </details>
       <details>
-        <summary>Não consegui resolver depois de testar o básico. Vou parecer ruim se escalar o chamado?</summary>
-        <p>Pelo contrário! Segurar um chamado parado por horas tentando adivinhar prejudica o usuário. Escalar cedo, levando as evidências, o IP, o patrimônio e a lista do que você já testou, mostra organização e faz o time de Nível 2 confiar muito mais no seu trabalho.</p>
+        <summary>Qual é a diferença entre MTTR e RTO?</summary>
+        <p>O RTO é a meta: "precisa voltar em até 1 hora". O MTTR é o que aconteceu de verdade, na média: "estamos levando 40 minutos". Se o MTTR passa do RTO, falta automação ou falta redundância.</p>
       </details>
-      <p>Pronto para colocar a mão na massa? Teste seu olhar de suporte na <a href="#pratica">Prática (GLPI)</a> com casos reais do escritório.</p>
     </div></section>
   </div>
 
@@ -120,8 +120,8 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Ambientes de trabalho (Dev, Homologação e Produção) e mudanças seguras</h1>
-    <p class="lead">Seja em desenvolvimento, infraestrutura, banco de dados ou suporte, uma regra vale em toda empresa séria: nunca se testa uma mudança direto onde os clientes e o escritório estão trabalhando.</p>
+    <h1>Como mudar um sistema sem derrubar a empresa</h1>
+    <p class="lead">Toda atualização pode dar errado. Por isso existem os ambientes de Desenvolvimento, Homologação e Produção, e um jeito combinado de fazer mudanças.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -136,16 +136,33 @@
       </dl>
     </div></section>
 
-    <section data-aba="Janela de manutenção e Rollback"><div class="txt">
-      <h2>Como fazer uma mudança em Produção sem suar frio</h2>
-      <p>Atualizar um servidor, aplicar uma GPO nova, migrar um banco de dados ou trocar uma regra crítica de firewall nunca deve ser feito no impulso. Toda mudança segura segue quatro passos simples:</p>
+    <section data-aba="Janela de manutenção e rollback"><div class="txt">
+      <h2>Sua vez de atualizar</h2>
+      <p>Tente primeiro do jeito apressado. Depois mude o plano e compare o resultado.</p>
+      <div data-rotina-sim="mudanca"></div>
+      <h2>Os quatro passos de uma mudança segura</h2>
       <ol class="rotina">
-        <li><strong>Agendar janela de manutenção:</strong> escolha um horário de baixo impacto (fim do expediente ou fim de semana) e avise os setores afetados com antecedência.</li>
-        <li><strong>Garantir ponto de volta antes de começar:</strong> tire um <strong>backup</strong> ou <strong>snapshot</strong> da VM (como vemos em <a href="#srv-virtualizacao">Virtualização</a>) e exporte a configuração atual do firewall/switch.</li>
-        <li><strong>Ter plano de rollback escrito:</strong> antes de clicar em "Atualizar", já saiba exatamente como voltar atrás se algo falhar (ex.: "restaurar snapshot 19h00" ou "reverter a versão do container").</li>
-        <li><strong>Validar depois de aplicar:</strong> não basta o servidor ligar; teste o sistema real (login, emissão, banco, acesso interno) antes de avisar que a manutenção terminou.</li>
+        <li><strong>Teste em Homologação.</strong> É mais barato descobrir o erro onde ninguém trabalha.</li>
+        <li><strong>Garanta a volta.</strong> Tire um backup ou um snapshot da VM (veja <a href="#srv-virtualizacao">Virtualização</a>) e exporte a configuração do firewall ou do switch.</li>
+        <li><strong>Escreva o rollback.</strong> É o passo a passo para desfazer, com um horário limite: "se não funcionar até 21h, volto o snapshot das 20h".</li>
+        <li><strong>Marque a janela, avise e confira.</strong> Escolha um horário de pouco uso. No fim, teste o sistema de verdade: entrar, emitir uma nota, imprimir.</li>
       </ol>
-      <div class="seguranca"><strong>Regra da sexta-feira às 17h</strong>Evite aplicar mudanças grandes em Produção no fim da sexta-feira ou véspera de feriado, quando a equipe de suporte e o fornecedor estão saindo. Se algo quebrar, ninguém vai ter apoio rápido para corrigir.</div>
+      <div class="seguranca"><strong>Snapshot não é backup</strong>Ele fica no mesmo disco da VM. Serve para voltar minutos depois de uma mudança. Se o disco queimar, ele vai junto.</div>
+
+      <h2>A GMUD, ou pedido de mudança</h2>
+      <p>Em empresas maiores, a mudança vira um documento chamado <strong>GMUD</strong> (gestão de mudança). Alguém lê e aprova antes. Nem toda mudança passa pelo mesmo caminho:</p>
+      <dl class="variacoes">
+        <dt>Padrão (já aprovada)</dt><dd>Rotina conhecida e de baixo risco, como trocar um toner ou criar uma conta. Segue o procedimento, sem reunião.</dd>
+        <dt>Normal (precisa de aprovação)</dt><dd>Atualizar o ERP ou trocar um firewall. Tem data, risco, plano de volta e alguém que aprova.</dd>
+        <dt>Emergencial (faz agora)</dt><dd>O sistema já caiu ou há uma falha de segurança grave. A aprovação é rápida, e o registro completo vem depois.</dd>
+      </dl>
+      <p>Uma GMUD simples responde a seis perguntas:</p>
+      <pre><code>O que muda:      ERP da versão 4.1 para a 4.2
+Por quê:         corrige o erro no relatório de impostos
+Quando:          quinta, das 20h às 22h
+Quem sente:      Financeiro e Faturamento (80 pessoas)
+Como testar:     entrar, emitir uma nota de teste, abrir o relatório
+Como voltar:     restaurar o snapshot das 20h, leva 10 minutos</code></pre>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -168,8 +185,8 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Inventário, Patrimônio e Documentação de TI</h1>
-    <p class="lead">"Quantos notebooks a empresa tem? Qual está com a Ana? Qual a senha do roteador?" Se a resposta depende da memória de uma pessoa, a TI está a uma demissão ou a umas férias de virar caos. Documentar é o que transforma o técnico apagador de incêndio em equipe organizada.</p>
+    <h1>Inventário, contas e senhas com script</h1>
+    <p class="lead">"Quantos notebooks a empresa tem? Qual está com a Ana? Qual a senha do roteador?" Com inventário automático, scripts de conta e um cofre de senhas, a resposta sai em segundos e não depende da memória de ninguém.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -177,12 +194,12 @@
       <h2>Saber o que existe antes de consertar</h2>
       <p><strong>Inventário</strong> é a lista de todos os equipamentos da empresa: PCs, notebooks, monitores, impressoras, switches, nobreaks e licenças de software. Cada item ganha uma <strong>etiqueta de patrimônio</strong> com número único, colada num lugar fácil de ver (embaixo do notebook, na lateral do gabinete).</p>
       <p>Para cada equipamento, o mínimo que vale anotar:</p>
-      <ul>
-        <li>Número de patrimônio, marca, modelo e <strong>número de série</strong> (o mesmo que o fabricante pede na garantia).</li>
-        <li>Quem usa, em qual setor e desde quando.</li>
-        <li>Data de compra e fim da garantia.</li>
-        <li>Histórico: trocas de peça, formatações e chamados ligados a ele.</li>
-      </ul>
+      <dl class="variacoes">
+        <dt>O que é</dt><dd>Patrimônio, marca, modelo e <strong>número de série</strong>, que o fabricante pede na garantia.</dd>
+        <dt>Com quem está</dt><dd>Nome, setor e desde quando.</dd>
+        <dt>Até quando vale</dt><dd>Data da compra e fim da garantia.</dd>
+        <dt>O que já passou</dt><dd>Peças trocadas, formatações e chamados.</dd>
+      </dl>
       <figure data-il="inventarioPadrao"></figure>
       <h2>Inventário automático com o GLPI</h2>
       <p>Anotar tudo à mão numa planilha envelhece rápido. O <strong>GLPI</strong> tem um agente (GLPI Agent) que você instala em cada máquina. Ele envia sozinho para o servidor o processador, a memória, o disco, o número de série e os programas instalados. Quando um chamado chega, o técnico já vê no próprio chamado qual máquina é e o histórico dela.</p>
@@ -215,22 +232,46 @@
       <p>O GLPI tem uma <strong>Base de Conhecimento</strong> própria para isso. O importante não é a ferramenta, e sim o hábito: resolveu algo que levou mais de 30 minutos para descobrir? Vira artigo.</p>
     </div></section>
 
-    <section data-aba="Licenças e Onboarding/Offboarding"><div class="txt">
-      <h2>Licenciamento corporativo: por que software pirata quebra empresas</h2>
-      <p>Em casa, muita gente já instalou programa ativado por "crack". Numa empresa, isso traz dois riscos gigantes: <strong>segurança</strong> (ativadores piratas são uma das maiores portas de entrada de ransomware e roubo de senhas) e <strong>auditoria jurídica</strong> (multas pesadas da Microsoft, Adobe ou Autodesk).</p>
+    <section data-aba="Licenças de software"><div class="txt">
+      <h2>Por que não dá para usar programa pirata</h2>
+      <p>Em casa, muita gente já instalou programa ativado por "crack". Numa empresa, isso traz dois riscos: <strong>segurança</strong> (ativadores piratas costumam trazer vírus e roubo de senhas) e <strong>auditoria jurídica</strong> (multas pesadas da Microsoft, Adobe ou Autodesk).</p>
       <p>No dia a dia corporativo, você vai lidar com dois modelos principais de licença:</p>
       <dl class="variacoes">
         <dt>Assinatura por usuário (SaaS)</dt><dd>Como <strong>Microsoft 365</strong> (Word, Excel, Teams, Exchange, OneDrive) e <strong>Google Workspace</strong>. Cada colaborador tem sua licença vinculada ao e-mail corporativo; quando sai da empresa, você remove a licença para parar de pagar por ela.</dd>
         <dt>Licença perpétua / OEM</dt><dd>Paga uma vez só, como o Windows Pro que já vem gravado na placa-mãe do notebook corporativo (OEM). Não pode ser transferida para outra máquina.</dd>
       </dl>
 
-      <h2>Onboarding e Offboarding: o ciclo de quem entra e sai</h2>
-      <p>Controlar inventário e acessos começa no dia em que o colaborador é contratado e termina no dia em que sai:</p>
-      <ul>
-        <li><strong>Onboarding (entrada):</strong> criar conta de domínio/e-mail, atribuir licença (M365/Workspace), colocar nos grupos certos do setor (sem dar Admin à toa), preparar notebook já inventariado e colher o termo de responsabilidade.</li>
-        <li><strong>Offboarding (desligamento):</strong> <strong>revogar sessões ativas e bloquear a conta na hora</strong> (e-mail, VPN, AD, sistemas SaaS), recolher o equipamento, fazer backup dos arquivos de trabalho para o gestor e só então formatar a máquina e atualizar o inventário.</li>
-      </ul>
-      <div class="seguranca"><strong>Conta de ex-funcionário esquecida ativa</strong>Esquecer um e-mail, VPN ou acesso remoto de quem já saiu da empresa é uma falha grave de segurança e gera custo mensal de licença paga à toa.</div>
+    </div></section>
+
+    <section data-aba="Criar e revogar contas"><div class="txt">
+      <h2>Trinta contas em um minuto</h2>
+      <p>Criar usuário clicando funciona para um. Para uma turma inteira, você usa uma planilha CSV e o módulo do Active Directory no PowerShell:</p>
+      <pre><code># novos.csv
+# Nome,Login,Setor
+# Ana Souza,ana.souza,Financeiro
+
+$senha = Read-Host "Senha inicial" -AsSecureString
+
+Import-Csv .\novos.csv -Encoding UTF8 | ForEach-Object {
+  New-ADUser -Name $_.Nome -SamAccountName $_.Login `
+    -UserPrincipalName "$($_.Login)@empresa.local" `
+    -Path "OU=$($_.Setor),DC=empresa,DC=local" `
+    -AccountPassword $senha -ChangePasswordAtLogon $true -Enabled $true
+
+  Add-ADGroupMember -Identity "GRP_$($_.Setor)" -Members $_.Login
+}</code></pre>
+      <p>A pasta de rede e as configurações vêm sozinhas, pelo grupo e pela <a href="#ad-gpos">GPO</a>. Antes de rodar em produção, coloque <code>-WhatIf</code> no <code>New-ADUser</code>: ele mostra o que faria, sem criar nada.</p>
+      <h2>Ache contas esquecidas</h2>
+      <p>Conta parada é porta aberta. Este comando lista quem não entra há 90 dias:</p>
+      <pre><code>Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly |
+  Where-Object Enabled |
+  Select-Object Name, LastLogonDate</code></pre>
+
+      <h2>Revogar acesso tem ordem</h2>
+      <p>As mesmas tarefas em outra ordem podem vazar dados ou apagar trabalho. Descubra a sequência:</p>
+      <div data-rotina-sim="saida"></div>
+      <div class="seguranca"><strong>Bloquear, e não excluir</strong>Excluir a conta na hora pode levar junto e-mails e arquivos. Bloqueie primeiro. Exclua só depois do prazo que a empresa combinou.</div>
+      <p>Se a pessoa conhecia senhas compartilhadas, como a do Wi-Fi ou a do roteador, elas também precisam ser trocadas.</p>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -257,12 +298,41 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Acesso Remoto na Prática (AnyDesk, RustDesk, TeamViewer e RDP)</h1>
-    <p class="lead">Metade dos chamados do dia a dia se resolve sem sair da cadeira. Mas acesso remoto é uma porta aberta para dentro do computador de alguém: a ferramenta certa, a permissão certa e a educação certa fazem toda a diferença.</p>
+    <h1>Acesso a servidores: SSH, salto, túnel e RDP</h1>
+    <p class="lead">Servidor bom não fica exposto na internet. Veja como chegar até ele mesmo assim, com chave, servidor de salto e túnel, e quando usar RDP ou AnyDesk.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Assistido vs RDP: qual usar"><div class="txt">
+    <section data-aba="SSH com salto e túnel"><div class="txt">
+      <h2>Uma porta aberta em vez de vinte</h2>
+      <p>Se cada servidor aceitasse conexão de fora, haveria vinte lugares para atacar. O <strong>servidor de salto</strong> (ou <em>bastion</em>) é o único que a internet alcança. Os outros só respondem a ele.</p>
+      <div data-rotina-sim="tunel"></div>
+      <h2>Escreva uma vez só</h2>
+      <p>Ninguém digita esses comandos inteiros todo dia. O arquivo <code>~/.ssh/config</code> guarda tudo:</p>
+      <pre><code>Host salto
+  HostName salto.empresa.com
+  User ana
+  IdentityFile ~/.ssh/id_ed25519
+
+Host erp
+  HostName 10.0.20.10
+  User ana
+  ProxyJump salto
+
+Host banco
+  HostName salto.empresa.com
+  User ana
+  LocalForward 5433 10.0.20.20:5432</code></pre>
+      <p>Depois disso, <code>ssh erp</code> já passa pelo salto, e <code>ssh -N banco</code> abre só o túnel. Para criar a chave, veja <a href="#srv-ssh">SSH e cópia segura de arquivos</a>.</p>
+      <h2>Feche o servidor de salto</h2>
+      <p>Ele é a porta da rede, então merece mais cuidado. Em <code>/etc/ssh/sshd_config</code>:</p>
+      <pre><code>PasswordAuthentication no
+PermitRootLogin no
+AllowUsers ana davi</code></pre>
+      <div class="seguranca"><strong>Teste antes de sair</strong>Rode <code>sudo sshd -t</code> para conferir o arquivo e recarregue o serviço. Mantenha a sessão atual aberta e entre por outra janela. Se algo estiver errado, você ainda está dentro para corrigir.</div>
+    </div></section>
+
+    <section data-aba="RDP e acesso assistido"><div class="txt">
       <h2>Dois jeitos bem diferentes de entrar numa máquina</h2>
       <p>O <strong>acesso assistido</strong> (AnyDesk, RustDesk, TeamViewer) mostra a mesma tela que o usuário está vendo. Vocês dois enxergam o mouse andando, o que é ótimo para ensinar e resolver junto com a pessoa. A conexão passa por um servidor intermediário na internet, então funciona até com o usuário em casa, sem abrir porta nenhuma no roteador.</p>
       <p>O <strong>RDP</strong> (Área de Trabalho Remota do Windows, porta TCP 3389) abre uma <strong>sessão própria</strong>: quem estava na frente da máquina é deslogado ou vê a tela bloqueada. É o jeito padrão de administrar servidores Windows dentro da rede da empresa.</p>
@@ -274,41 +344,13 @@
           <tr><td><strong>O usuário vê o que você faz?</strong></td><td>Sim, é a mesma tela.</td><td>Não, a sessão é separada.</td></tr>
           <tr><td><strong>Onde brilha</strong></td><td>Suporte ao usuário, inclusive fora do escritório.</td><td>Servidores e máquinas da rede interna.</td></tr>
           <tr><td><strong>Precisa abrir porta?</strong></td><td>Não, sai pela internet (443).</td><td>Sim, a 3389, e só deve ser alcançada pela rede interna ou VPN.</td></tr>
-          <tr><td><strong>Cuidado principal</strong></td><td>Golpistas usam as mesmas ferramentas.</td><td>3389 exposta na internet é alvo de ataque o dia inteiro.</td></tr>
+          <tr><td><strong>Cuidado principal</strong></td><td>Senha fixa e forte, e lista de quem pode conectar.</td><td>3389 exposta na internet é alvo de ataque o dia inteiro.</td></tr>
         </tbody>
       </table>
       <div class="seguranca"><strong>RDP nunca direto na internet</strong>Redirecionar a porta 3389 no roteador para um PC ou servidor é uma das portas de entrada mais comuns de ransomware. Fora do escritório, primeiro a VPN, depois o RDP.</div>
       <p>O <strong>RustDesk</strong> é uma alternativa de código aberto que a empresa pode hospedar no próprio servidor, sem depender de licença por técnico. AnyDesk e TeamViewer são pagos para uso comercial, e o uso gratuito em empresa costuma ser bloqueado depois de um tempo.</p>
-      <h2>E servidores Linux? Aí entra o SSH</h2>
-      <p>Enquanto estações e servidores Windows usam Assistido ou RDP (tela gráfica), servidores Linux quase nunca têm interface gráfica: o acesso remoto padrão é via <strong>SSH</strong> (porta TCP 22, terminal criptografado com chave pública/privada), que aprofundamos em <a href="#srv-ssh">SSH e cópia segura de arquivos</a>.</p>
       <h2>Auditoria: quem acessou o quê?</h2>
       <p>Em ambiente corporativo maduro, acesso remoto precisa deixar <strong>rastro de auditoria</strong>: cada analista entra com sua própria conta (nunca todos usando o mesmo login genérico "admin" sem registro) e os logs guardam data, hora, origem e quem conectou. Isso protege tanto a empresa quanto o próprio profissional.</p>
-    </div></section>
-
-    <section data-aba="Educação no atendimento remoto"><div class="txt">
-      <h2>As 5 regras de quem atende bem a distância</h2>
-      <ol>
-        <li><strong>Peça licença antes de conectar.</strong> "Posso acessar sua máquina agora?" O usuário pode estar com um documento pessoal ou um sistema sigiloso aberto.</li>
-        <li><strong>Avise antes de mexer no mouse.</strong> Nada assusta mais do que o cursor andando sozinho. Diga o que vai fazer: "Agora vou abrir as configurações de impressora".</li>
-        <li><strong>Não abra o que não é do chamado.</strong> E-mails, fotos e conversas da pessoa não são assunto seu, mesmo que estejam na tela.</li>
-        <li><strong>Feche a sessão no fim.</strong> Desconecte, confirme com o usuário que ficou resolvido e anote no chamado o que foi feito.</li>
-        <li><strong>Reinício só com aviso.</strong> Reiniciar sem avisar faz a pessoa perder o arquivo que não estava salvo.</li>
-      </ol>
-      <h2>Acesso não supervisionado</h2>
-      <p>Em servidores e máquinas sem ninguém na frente (um PC de catraca, um servidor de impressão), você configura o <strong>acesso não supervisionado</strong>: uma senha forte fixa na ferramenta, para conectar sem alguém aceitar na tela. Guarde essa senha no cofre de senhas da equipe, nunca num bloco de notas na área de trabalho.</p>
-      <div class="destaque"><strong>Lista de quem pode acessar</strong>AnyDesk e RustDesk têm uma lista de IDs permitidos (whitelist). Em máquinas com acesso não supervisionado, libere só os IDs da equipe de TI. Assim, uma senha vazada sozinha não basta.</div>
-    </div></section>
-
-    <section data-aba="O golpe do falso suporte"><div class="txt">
-      <h2>A mesma ferramenta, do outro lado</h2>
-      <p>Um golpe muito comum é alguém ligar dizendo ser do banco ou "da TI", pedir para a pessoa instalar o AnyDesk e passar o código de 9 dígitos. Em minutos o golpista está dentro do computador, com a tela do internet banking aberta.</p>
-      <p>Por isso a TI precisa combinar com todo mundo, por escrito:</p>
-      <ul>
-        <li>A TI só pede acesso remoto <strong>por chamado aberto</strong> ou por um canal interno conhecido.</li>
-        <li>A TI <strong>nunca</strong> pede para instalar programa por ligação de número desconhecido.</li>
-        <li>Na dúvida, o usuário desliga e liga de volta no ramal oficial do suporte.</li>
-      </ul>
-      <div class="seguranca"><strong>Se alguém já deu o acesso</strong>Desconectar o cabo de rede (ou desligar o Wi-Fi) na hora, avisar a TI e trocar as senhas usadas na máquina a partir de outro aparelho. É o mesmo reflexo dos primeiros 5 minutos de ransomware.</div>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -335,82 +377,62 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Como tudo aparece no dia a dia da equipe de TI</h1>
-    <p class="lead">Na prática de uma empresa, os chamados não chegam com etiqueta de "hoje é aula de DNS" ou "hoje é Active Directory". Veja como a equipe se divide, quais ferramentas ficam abertas na tela o dia inteiro e como tudo o que você aprendeu se mistura num expediente real.</p>
+    <h1>Um dia operando a infraestrutura</h1>
+    <p class="lead">Os chamados não chegam avisando "isto é DNS" ou "isto é Active Directory". Passe um expediente inteiro decidindo qual ferramenta abrir e veja como a equipe se divide.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Como a equipe se organiza (N1, N2 e N3)"><div class="txt">
-      <h2>Quem resolve o quê sem virar bagunça</h2>
-      <p>Em empresas organizadas, a equipe de TI não sai correndo toda junta para o mesmo problema. O trabalho é dividido por níveis e responsabilidades claras:</p>
-      <table class="tabela">
-        <thead>
-          <tr><th>Nível</th><th>Foco no dia a dia</th><th>Exemplos reais</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>N1 (Service Desk / Suporte)</strong></td><td>Primeiro atendimento, triagem, registro no GLPI e resolução rápida de demandas conhecidas</td><td>Reset de senha e desbloqueio no Active Directory, acesso remoto via AnyDesk/RustDesk, VPN de home office, mapeamento de pastas e instalação de softwares aprovados</td></tr>
-          <tr><td><strong>N2 (Infraestrutura / Sistemas)</strong></td><td>Problemas que exigem acesso administrativo em rede, servidores, switches ou banco</td><td>Alteração de VLAN no switch, regra de firewall, investigação de logs no servidor Linux/Docker, criação de GPO no AD e restauração de backup</td></tr>
-          <tr><td><strong>N3 (Especialistas / Engenharia)</strong></td><td>Projetos estruturais, segurança avançada, arquitetura e incidentes críticos</td><td>Migração de servidores, desenho de alta disponibilidade, resposta a incidente de segurança e otimização profunda de banco de dados</td></tr>
-        </tbody>
-      </table>
-      <p>Mesmo numa empresa pequena com apenas 2 ou 3 pessoas de TI, pensar em camadas ajuda muito: o que é rotina rápida entra no fluxo de N1 (com base de conhecimento documentada), e mudanças em produção (N2/N3) sempre passam por planejamento e janela de manutenção.</p>
+    <section data-aba="Um expediente, das 8h50 às 17h40"><div class="txt">
+      <h2>Qual ferramenta você abre?</h2>
+      <p>Seis momentos de um dia comum. Leia o pedido e escolha por onde começar.</p>
+      <div data-rotina-sim="dia"></div>
+    </div></section>
+
+    <section data-aba="N1, N2 e N3: quem resolve o quê"><div class="txt">
+      <h2>Quem resolve o quê</h2>
+      <p>O atendimento é dividido em níveis. A maioria dos pedidos termina no primeiro, e só o que exige mais acesso ou mais experiência sobe.</p>
+      <dl class="variacoes">
+        <dt>N1 (triagem e casos conhecidos)</dt><dd>Recebe, registra e resolve o que já é conhecido: senha bloqueada, impressora, VPN de quem está em casa, instalação de programas aprovados.</dd>
+        <dt>N2 (infraestrutura e sistemas)</dt><dd>Entra quando é preciso mexer em servidor, switch, firewall ou banco de dados: mudar uma VLAN, criar uma GPO, ler logs, restaurar um backup.</dd>
+        <dt>N3 (especialistas)</dt><dd>Cuida de projetos e dos incidentes mais difíceis: migrar servidores, responder a um ataque, resolver o que ninguém viu antes. Às vezes é o próprio fabricante.</dd>
+      </dl>
+      <p>Em uma empresa pequena, a mesma pessoa faz os três papéis. Ainda ajuda separar: pedido rápido se resolve na hora, e mudança em servidor espera a janela de manutenção.</p>
     </div></section>
 
     <section data-aba="Ferramentas abertas o dia inteiro"><div class="txt">
-      <h2>O painel de trabalho de quem atua em TI corporativa</h2>
-      <p>Ao sentar na mesa de um analista de TI numa empresa real, quase sempre existem seis ferramentas abertas desde as 9h da manhã:</p>
+      <h2>As seis que quase toda equipe usa</h2>
+      <p>Os nomes mudam de empresa para empresa, mas as funções são estas:</p>
       <dl class="variacoes">
-        <dt>1. Sistema de chamados e inventário (GLPI / Jira Service Management)</dt>
-        <dd>Onde entram todas as demandas, o histórico de cada equipamento pelo patrimônio e o controle de SLA.</dd>
-        <dt>2. Active Directory (ADUC / GPMC) e Microsoft 365 / Google Workspace</dt>
-        <dd>Onde a equipe cria contas de novos funcionários, coloca nos grupos de permissão certos, aplica GPOs e bloqueia acessos no desligamento.</dd>
-        <dt>3. Monitoramento (Zabbix / Grafana / Uptime Kuma)</dt>
-        <dd>Fica numa TV ou segundo monitor avisando antes dos usuários quando um link de internet cai, um disco chega a 90% ou um nobreak entra em bateria.</dd>
-        <dt>4. Acesso remoto e terminal (AnyDesk / RustDesk / RDP / SSH)</dt>
-        <dd>Para atender usuários em minutos sem atravessar o prédio e administrar servidores Linux via SSH.</dd>
-        <dt>5. Cofre de senhas e documentação (Bitwarden / Vaultwarden / Wiki / BookStack)</dt>
-        <dd>Onde ficam credenciais de switches, firewalls e contratos de operadoras (com 2FA e auditoria), além dos procedimentos internos da equipe.</dd>
-        <dt>6. Painéis de rede e virtualização (Firewall, Controladora Wi-Fi, Proxmox/Hyper-V)</dt>
-        <dd>Para conferir VLANs, VPNs ativas, clientes no Wi-Fi e saúde das máquinas virtuais e backups.</dd>
+        <dt>Chamados e inventário (GLPI, Jira Service Management)</dt><dd>Onde entram os pedidos e fica o histórico de cada equipamento.</dd>
+        <dt>Contas e permissões (Active Directory, Microsoft 365, Google Workspace)</dt><dd>Onde a equipe cria contas, dá acesso às pastas e bloqueia quem saiu.</dd>
+        <dt>Monitoramento (Zabbix, Grafana, Uptime Kuma)</dt><dd>Avisa que o disco encheu ou que o link caiu antes de alguém reclamar.</dd>
+        <dt>Acesso remoto (AnyDesk, RustDesk, RDP, SSH)</dt><dd>Para atender sem atravessar o prédio e cuidar dos servidores.</dd>
+        <dt>Senhas e documentação (Bitwarden, KeePass, BookStack)</dt><dd>Onde ficam as senhas da equipe, os contratos e os procedimentos.</dd>
+        <dt>Rede e máquinas virtuais (firewall, controladora Wi-Fi, Proxmox)</dt><dd>Para conferir VLANs, VPNs, Wi-Fi e a saúde das VMs.</dd>
       </dl>
-    </div></section>
 
-    <section data-aba="Um expediente real (9h às 18h)"><div class="txt">
-      <h2>Como os assuntos das trilhas aparecem misturados no mesmo dia</h2>
-      <table class="tabela">
-        <thead>
-          <tr><th>Horário</th><th>O que chega no GLPI</th><th>O que você usa para resolver</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>09:10</strong></td><td>"Entrou uma analista nova no Financeiro hoje."</td><td><a href="#trilha-ad">Active Directory</a> (criar conta na OU Financeiro, colocar no grupo <code>GRP_Financeiro</code>), <a href="#rotina-inventario">Inventário</a> (vincular notebook e licença) e GPO mapeando pasta SMB.</td></tr>
-          <tr><td><strong>10:30</strong></td><td>"A internet da sala de reunião caiu, ninguém abre o sistema."</td><td><a href="#infra-4">Comandos de rede</a> (<code>ipconfig</code>, <code>ping</code> no gateway, <code>nslookup</code>), <a href="#infra-controladora">Controladora Wi-Fi</a> e conferência da porta Trunk no <a href="#infra-vlan">switch/VLAN</a>.</td></tr>
-          <tr><td><strong>14:00</strong></td><td>"O sistema interno deu erro 502 Bad Gateway."</td><td><a href="#srv-ssh">SSH</a> no servidor Linux, <code>docker ps -a</code> e <code>docker logs</code> (<a href="#trilha-cloud">Docker na Prática</a>) para ver o contêiner da API que caiu e subir ou fazer rollback.</td></tr>
-          <tr><td><strong>16:15</strong></td><td>"Um funcionário pediu acesso de casa ao servidor."</td><td>Nunca abrir porta 3389! Configurar acesso via <a href="#infra-firewall">VPN</a> + 2FA e orientar conexão segura.</td></tr>
-          <tr><td><strong>17:30</strong></td><td>"Alerta no Zabbix: disco do servidor de arquivos em 88%."</td><td>Conferir <a href="#srv-monitoramento">Monitoramento e logs</a>, limpar arquivos temporários/snapshots antigos e validar se o backup 3-2-1 da noite rodou sem erro.</td></tr>
-        </tbody>
-      </table>
+      <h2>Os primeiros 15 minutos do dia</h2>
+      <ol class="rotina">
+        <li><strong>O backup da noite terminou?</strong> Se falhou, resolva hoje, antes de alguém precisar dele.</li>
+        <li><strong>Há algum alerta no monitoramento?</strong> Disco cheio e link instável aparecem aqui primeiro.</li>
+        <li><strong>Algum chamado vence hoje?</strong> Comece por ele ou avise a pessoa.</li>
+        <li><strong>Quem saiu ontem deixou algum recado?</strong> Leia as anotações da passagem de turno.</li>
+      </ol>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
-        <summary>Preciso decorar todos os comandos e telas antes do primeiro emprego em TI?</summary>
-        <p>Não. O que diferencia um bom profissional é saber <strong>como investigar com método</strong>: entender qual camada está envolvida (cabo, VLAN, DNS, AD, permissão NTFS, contêiner ou firewall) e consultar a documentação da empresa para agir com segurança.</p>
+        <summary>Dá para automatizar a conferência da manhã?</summary>
+        <p>Dá, e vale a pena. Um script no <code>cron</code> confere o backup, o disco e os certificados às 7h e manda um resumo por e-mail. Avise também quando o script <strong>não</strong> rodar: silêncio não pode parecer que está tudo bem.</p>
       </details>
       <details>
         <summary>Por que a documentação interna é tão cobrada em equipes de TI?</summary>
-        <p>Porque ninguém trabalha sozinho nem fica 24 horas disponível. Quando a equipe documenta procedimentos, IPs, VLANs e soluções de chamados no GLPI/Wiki, qualquer colega resolve o problema em 5 minutos durante férias ou plantão.</p>
+        <p>Porque ninguém fica disponível 24 horas. Com IPs, procedimentos e soluções anotados, outra pessoa resolve durante suas férias sem precisar te ligar.</p>
       </details>
     </div></section>
   </div>
 
   <div class="txt">
-    <aside class="vida-real"><strong>Na prática</strong>
-      <p>Se você olhar os cinco chamados da tabela acima, vai notar que nenhum deles exigiu "magia": todos usaram exatamente o que você treinou nas trilhas de Redes, Active Directory, Docker, Servidores e Rotina.</p>
-      <ul class="ferramentas">
-        <li><b>GLPI + Wiki + Cofre de senhas</b>: a espinha dorsal da organização de qualquer equipe de TI.</li>
-        <li><b>AD + Zabbix + Acesso Remoto</b>: o trio que mantém usuários atendidos e servidores sob controle.</li>
-      </ul>
-    </aside>
     <div data-quiz="rotina-conecta"></div>
     <div class="rodape-aula" data-auto></div>
   </div>

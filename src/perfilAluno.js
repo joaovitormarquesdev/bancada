@@ -73,9 +73,9 @@ const RECOMENDACOES_FOCO = {
     resumo: 'Pratique criação de usuários, grupos, permissões e reset de senha no simulador de AD para dominar a rotina corporativa.',
   },
   'Rotina e Chamados': {
-    rota: '#trilha-rotina',
-    cta: 'Ir para Rotina de TI e Impressoras →',
-    resumo: 'Veja como priorizar incidentes no GLPI, documentar atendimentos e resolver impressoras de rede e Spooler no suporte do dia a dia.',
+    rota: '#trilha-infra',
+    cta: 'Ir para Infraestrutura de Empresa →',
+    resumo: 'Investigue quedas por logs e gráficos, aprenda prioridade e SLA e resolva casos reais na central de chamados.',
   },
   'Segurança': {
     rota: '#trilha-seguranca',

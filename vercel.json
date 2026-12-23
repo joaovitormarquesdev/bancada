@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/trilha/rotina-de-ti", "destination": "/trilha/infraestrutura", "permanent": true }
+  ]
+}

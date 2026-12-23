@@ -1605,7 +1605,7 @@ export function montarBancadaHome(cena) {
     obj.userData.hotspot = hotspot;
     obj.traverse(o => { o.userData.hotspot = hotspot; });
   };
-  marcarHotspot(rack.objeto, 'trilha-infra', 'Mini rack 10" · Abrir Infraestrutura Corporativa');
+  marcarHotspot(rack.objeto, 'trilha-infra', 'Mini rack 10" · Abrir Infraestrutura de Empresa');
   marcarHotspot(thinkpad, 'linux-1', 'ThinkPad T490 · Abrir Primeiros passos no Linux');
   marcarHotspot(monitor, 'lab-terminal', 'Monitor SSH · Abrir Laboratório de terminal');
   marcarHotspot(alicateWrap, 'infra-6', 'Alicate de passagem · Abrir aula de Crimpagem');

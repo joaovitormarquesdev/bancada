@@ -5,7 +5,6 @@ export const TRILHAS = [
   { id: 'sistema', rota: 'trilha-sistema', grupo: 'hardware', nivel: 'Base', tag: 'Comece aqui', titulo: 'Hardware, Manutenção e Diagnóstico', resumo: 'Montagem de PC do zero, BIOS/UEFI, formatação, diagnóstico completo de PCs de mesa (fonte ATX, tela preta, boot, tela azul), manutenção de notebooks (carregador, DC jack, tela) e 3 laboratórios 3D.', listas: ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-desk-sis', 'lista-note', 'lista-note-sintomas', 'lista-sys-junta', 'lista-desk-junta', 'lista-note-junta'] },
   { id: 'rede', rota: 'trilha-rede', grupo: 'redes', nivel: 'Base', tag: 'Redes', titulo: 'Redes: Fundamentos, Protocolos e Cabeamento', resumo: 'Modelo OSI, TCP/UDP, IP/CIDR, DHCP, DNS, NAT/CGNAT, switch, roteador, firewall, proxy, VPN, VLAN (802.1Q), localizador de cabos, crimpagem T568A/B, fibra e comandos.', listas: ['lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', grupo: 'dev', nivel: 'Base', tag: 'Linux', titulo: 'Terminal e Linux', resumo: 'Arquitetura e pastas do Linux (/), escolha de distro, bash, pipes, permissões (chmod/chown), --help, serviços (systemctl) e laboratório.', listas: ['lista-linux-base', 'lista-linux', 'lista-term-junta'] },
-  { id: 'rotina', rota: 'trilha-rotina', grupo: 'redes', nivel: 'Base', tag: 'Empresa', titulo: 'Ambiente de Empresa: Organização e Dia a Dia da TI', resumo: 'Como a equipe de TI se organiza na prática: GLPI e SLA, ambientes Dev/Homolog/Prod, inventário e onboarding, acesso remoto e como AD, redes e servidores aparecem nos chamados reais.', listas: ['lista-rotina-seg', 'lista-rotina-ferr', 'lista-rotina-junta'] },
   { id: 'seguranca', rota: 'trilha-seguranca', grupo: 'dev', nivel: 'Intermediário', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seg-base', 'lista-seguranca', 'lista-seg-junta'] },
   { id: 'git', rota: 'trilha-git', grupo: 'dev', nivel: 'Intermediário', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, histórico e .gitignore, branches, conflitos de merge, stash, reset vs revert, Pull Request e Git Sandbox.', listas: ['lista-git-base', 'lista-git', 'lista-git-junta'] },
   { id: 'web', rota: 'trilha-web', grupo: 'dados', nivel: 'Intermediário', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, métodos e códigos HTTP, APIs REST, JSON, Headers, Autenticação (Cookies, Session e JWT), DevTools e API Inspector.', listas: ['lista-web-base', 'lista-web', 'lista-web-junta'] },
@@ -13,7 +12,7 @@ export const TRILHAS = [
   { id: 'uml', rota: 'trilha-uml', grupo: 'dados', nivel: 'Intermediário', tag: 'UML e Projetos', titulo: 'Análise de Sistemas, UML e Projetos', resumo: 'Requisitos (RF/RNF/RN), Casos de Uso, Sequência, Diagrama de Classes (OO) ligado ao Banco de Dados, Estados, Scrum/Kanban e UML Workbench.', listas: ['lista-uml-req', 'lista-uml', 'lista-uml-junta'] },
   { id: 'poo', rota: 'trilha-poo', grupo: 'dados', nivel: 'Intermediário', tag: 'POO', titulo: 'Programação Orientada a Objetos (POO)', resumo: 'Classes e objetos, encapsulamento, herança vs composição, polimorfismo, interfaces, SOLID sem decoreba e POO Workbench.', listas: ['lista-poo-base', 'lista-poo', 'lista-poo-junta'] },
   { id: 'cloud', rota: 'trilha-cloud', grupo: 'dados', nivel: 'Intermediário', tag: 'Docker', titulo: 'Docker na Prática', resumo: 'O que é Docker, Namespaces e Cgroups, Imagem vs Contêiner vs VM, comandos, portas (-p), volumes (-v), Dockerfile, Multi-stage Build, Compose, redes, produção e Docker Sandbox.', listas: ['lista-cloud-base', 'lista-cloud', 'lista-cloud-junta'] },
-  { id: 'infra', rota: 'trilha-infra', grupo: 'redes', nivel: 'Avançado', tag: 'Infraestrutura', titulo: 'Infraestrutura Corporativa', resumo: 'Sala do rack 19" 3D, nobreak até 10 kVA, switch gerenciável com VLANs e porta Trunk, access points 3D, controladora Wi-Fi, e-mail corporativo (MX/SPF/DKIM), Zabbix e escritório 3D.', listas: ['lista-infra-seg', 'lista-infra-corp', 'lista-infra-real'] },
+  { id: 'infra', rota: 'trilha-infra', grupo: 'redes', nivel: 'Avançado', tag: 'Empresa', titulo: 'Infraestrutura de Empresa', resumo: 'Rack 19" em 3D, nobreak, switch com VLANs e Wi-Fi, acesso a servidores por SSH, contas com PowerShell, monitoramento, incidentes, SLA e mudanças sem derrubar o sistema.', listas: ['lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real'] },
   { id: 'ad', rota: 'trilha-ad', grupo: 'redes', nivel: 'Avançado', tag: 'Windows & AD', titulo: 'Active Directory e Windows Server', resumo: 'Prompt (CMD) e PowerShell no Windows, Domínio, OUs, grupos de segurança, GPOs, permissões SMB × NTFS e simulador ADUC ao vivo.', listas: ['lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta'] },
   { id: 'servidores', rota: 'trilha-servidores', grupo: 'redes', nivel: 'Avançado', tag: 'Servidores e Homelab', titulo: 'Servidores Linux e Homelab na Prática', resumo: 'Como montar um homelab do zero (notebook antigo, Mini PC, conta de luz), Proxmox e VMs, SSH e scp, IP fixo, UFW, Fail2ban, fstab, serviços (Pi-hole, Immich, Jellyfin) e Tailscale.', listas: ['lista-servidores-infra', 'lista-servidores-ops'] },
   { id: 'eletronica', rota: 'trilha-eletronica', grupo: 'extra', nivel: 'Opcional', tag: 'Eletrônica', titulo: 'Eletrônica para o Diagnóstico', resumo: 'Aprofundamento opcional para medições em placa e fonte: tensão, corrente, Lei de Ohm, LED e o multímetro.', listas: ['lista-aulas', 'lista-aulas-junta'] },
@@ -80,11 +79,21 @@ export const MODULOS = {
   'lista-infra-junta': [
     ['infra-1', 'Laboratório prático: do cabo ao site', 'O escritório em 3D com o caminho de um pedido: cabo, switch, DHCP, DNS e roteador. E o desafio final: ache o defeito usando tudo o que viu na trilha.', true],
   ],
-  'lista-infra-real': [
+  'lista-infra-serv': [
+    ['rotina-remoto', 'Acesso a servidores: SSH, salto, túnel e RDP', 'Chegue a um servidor que não está na internet, abra o banco por um túnel e saiba quando usar RDP.'],
+    ['rotina-inventario', 'Inventário, contas e senhas com script', 'Inventário automático no GLPI, contas criadas por CSV no PowerShell, cofre de senhas e a ordem certa para revogar acessos.'],
     ['srv-email', 'E-mail corporativo e DNS (MX, SPF, DKIM)', 'Por que e-mails caem no spam, como configurar MX, SPF, DKIM e DMARC e diagnosticar com nslookup.'],
+  ],
+  'lista-infra-oper': [
     ['srv-monitoramento', 'Monitoramento e logs (Event Viewer e Zabbix)', 'IDs de evento que todo técnico usa, monitoramento com Zabbix e SNMP, gatilhos e alertas sem barulho.'],
+    ['rotina-ti', 'Incidentes, prioridade e SLA', 'Investigue três quedas por gráficos e logs, aprenda SLA, RTO e RPO e escreva um post-mortem.'],
+    ['rotina-ambientes', 'Como mudar um sistema sem derrubar a empresa', 'Dev, Homologação e Produção. Planeje uma atualização, aplique e veja se o sistema cai.'],
+    ['rotina-conecta', 'Um dia operando a infraestrutura', 'Passe um expediente escolhendo a ferramenta certa, do monitoramento ao cofre de senhas.'],
+  ],
+  'lista-infra-real': [
     ['infra-empresa-mapa', 'Por dentro de uma empresa: conectando todas as peças', 'Como Redes, VLANs, Firewall, AD, Servidores, Backup 3-2-1, Zabbix e GLPI trabalham juntos no dia a dia de um escritório real.'],
     ['infra-andar', 'Laboratório prático: um andar de empresa', 'O andar em 3D por VLAN, o caminho do rack até a mesa com nobreak e eletrocalha, e o desafio final com 8 problemas de empresa.', true],
+    ['rotina-junta', 'Laboratório prático: central de chamados', 'Investigue pistas, acesse máquinas remotamente e resolva casos reais no GLPI.'],
   ],
   'lista-note': [
     ['note-2', 'Testar o carregador', 'Multímetro no plugue: centro positivo, perto de 19 V.'],
@@ -215,18 +224,6 @@ export const MODULOS = {
   'lista-sys-junta': [
     ['sys-junta', 'Laboratório prático: configurando a BIOS sem cola', 'Complete as missões práticas de inicialização e segurança direto no simulador de BIOS.'],
   ],
-  'lista-rotina-seg': [
-    ['rotina-ti', 'Dia a dia real na TI (chamados, SLA e incidentes)', 'Fluxo no GLPI, Incidente vs Requisição vs Problema, SLA, prioridade e escalonamento profissional.'],
-    ['rotina-ambientes', 'Ambientes de trabalho (Dev, Homologação e Produção)', 'Por que nunca testar em produção, janela de manutenção, backup antes de mudar e plano de rollback.'],
-    ['rotina-inventario', 'Inventário, licenças e ciclo de colaboradores', 'Patrimônio, inventário no GLPI, padrão de nomes, licenciamento (M365/Workspace) e onboarding/offboarding.'],
-  ],
-  'lista-rotina-ferr': [
-    ['rotina-remoto', 'Acesso remoto na prática', 'AnyDesk, RustDesk, TeamViewer e RDP: quando usar cada um, etiqueta no atendimento e o golpe do falso suporte.'],
-    ['rotina-conecta', 'Como tudo aparece no dia a dia da equipe de TI', 'Um expediente real das 9h às 18h conectando GLPI, Active Directory, VLANs, DNS, servidores, backup e documentação.'],
-  ],
-  'lista-rotina-junta': [
-    ['rotina-junta', 'Laboratório prático: organização e rotina de TI', 'Investigue pistas, acesse máquinas remotamente e resolva demandas reais no GLPI.'],
-  ],
   'lista-seg-base': [
     ['seg-dia-a-dia', 'Phishing: bater o olho e desconfiar', 'Os sinais que entregam o golpe em segundos e o que fazer quando alguém já clicou.'],
     ['seg-senhas', 'Senhas fortes e verificação em duas etapas', 'Senhas que ninguém adivinha, gerenciador de senhas e 2FA.'],
@@ -279,17 +276,16 @@ export const SECAO_MOD = {
   'lista-infra-proto': ['trilha-rede', 'Redes: Fundamentos, Protocolos e Cabeamento', 'Protocolos, endereçamento e NAT/CGNAT'],
   'lista-infra-eq': ['trilha-rede', 'Redes: Fundamentos, Protocolos e Cabeamento', 'Equipamentos e segurança de borda'],
   'lista-infra-cabo': ['trilha-rede', 'Redes: Fundamentos, Protocolos e Cabeamento', 'Cabeamento físico, localizador e diagnóstico'],
-  'lista-infra-seg': ['trilha-infra', 'Infraestrutura Corporativa', 'Sala técnica, rack e energia'],
-  'lista-infra-corp': ['trilha-infra', 'Infraestrutura Corporativa', 'Switch gerenciável, VLANs e Wi-Fi corporativo'],
+  'lista-infra-seg': ['trilha-infra', 'Infraestrutura de Empresa', 'Sala técnica, rack e energia'],
+  'lista-infra-corp': ['trilha-infra', 'Infraestrutura de Empresa', 'Switch, VLANs e Wi-Fi'],
   'lista-infra-junta': ['trilha-rede', 'Redes: Fundamentos, Protocolos e Cabeamento', 'Laboratório prático'],
-  'lista-infra-real': ['trilha-infra', 'Infraestrutura Corporativa', 'Serviços corporativos, monitoramento e empresa 3D'],
+  'lista-infra-serv': ['trilha-infra', 'Infraestrutura de Empresa', 'Servidores, contas e e-mail'],
+  'lista-infra-oper': ['trilha-infra', 'Infraestrutura de Empresa', 'Operação: monitorar, corrigir e mudar'],
+  'lista-infra-real': ['trilha-infra', 'Infraestrutura de Empresa', 'A empresa completa'],
   'lista-cmd': ['trilha-ad', 'Active Directory e Windows Server', 'Windows: CMD e PowerShell'],
   'lista-linux-base': ['trilha-comandos', 'Terminal e Linux', 'Linux: escolha e primeiros passos'],
   'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux produtivo'],
   'lista-term-junta': ['trilha-comandos', 'Terminal e Linux', 'Laboratório prático'],
-  'lista-rotina-seg': ['trilha-rotina', 'Ambiente de Empresa: Organização e Dia a Dia da TI', 'Organização da equipe e processos'],
-  'lista-rotina-ferr': ['trilha-rotina', 'Ambiente de Empresa: Organização e Dia a Dia da TI', 'Ferramentas e tudo conectado na rotina'],
-  'lista-rotina-junta': ['trilha-rotina', 'Ambiente de Empresa: Organização e Dia a Dia da TI', 'Laboratório prático'],
   'lista-seg-base': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Ameaças, senhas e acessos'],
   'lista-seguranca': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Defesa e resposta a incidentes'],
   'lista-seg-junta': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Laboratório prático'],

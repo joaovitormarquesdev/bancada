@@ -8,7 +8,7 @@ const PAGINAS = {
 };
 
 const NOMES_TRILHA = {
-  'trilha-sistema': 'hardware', 'trilha-rede': 'redes', 'trilha-comandos': 'terminal-e-linux', 'trilha-rotina': 'rotina-de-ti',
+  'trilha-sistema': 'hardware', 'trilha-rede': 'redes', 'trilha-comandos': 'terminal-e-linux',
   'trilha-seguranca': 'seguranca', 'trilha-git': 'git-e-github', 'trilha-web': 'web-e-apis', 'trilha-dados': 'banco-de-dados-e-sql',
   'trilha-uml': 'uml-e-projetos', 'trilha-poo': 'poo', 'trilha-cloud': 'docker', 'trilha-infra': 'infraestrutura',
   'trilha-ad': 'active-directory', 'trilha-servidores': 'servidores-e-homelab', 'trilha-eletronica': 'eletronica',
@@ -43,8 +43,12 @@ const ROTAS = Object.fromEntries(Object.entries(CAMINHOS).map(([r, c]) => [c, r]
 
 export const caminhoDe = rota => rota.startsWith('peca-') ? '/peca/' + rota.slice(5) : CAMINHOS[rota] || null;
 
+// páginas que se juntaram a outra: o endereço antigo continua valendo (no ar, o vercel.json redireciona)
+const JUNTOU = { '/trilha/rotina-de-ti': 'trilha-infra' };
+
 export function rotaDoCaminho(caminho) {
   const c = caminho.replace(/\/index\.html$/, '/').replace(/(.)\/+$/, '$1');
+  if (JUNTOU[c]) return JUNTOU[c];
   if (c.startsWith('/peca/')) return 'peca-' + c.slice(6);
   return ROTAS[c] || null;
 }

@@ -237,9 +237,9 @@ export const DESAFIOS = {
     pergunta: 'Qual aula resolve este caso?',
     fim: 'Nos casos que errou, volte na aula indicada. No dia a dia da TI, prioridade, documentação e acesso seguro evitam retrabalho e sustos.',
     opcoes: {
-      chamados: { nome: 'Chamados, prioridade e escalonamento', aula: ['rotina-ti', 'Dia a dia real na TI (do chamado à solução)'] },
+      chamados: { nome: 'Chamados, prioridade e escalonamento', aula: ['rotina-ti', 'Incidentes, prioridade e SLA'] },
       impressora: { nome: 'Impressoras de rede e Spooler', aula: ['sys-impressoras', 'Impressoras de rede e Spooler'] },
-      remoto: { nome: 'Acesso remoto seguro', aula: ['rotina-remoto', 'Acesso remoto na prática'] },
+      remoto: { nome: 'Acesso remoto seguro', aula: ['rotina-remoto', 'Acesso a servidores: SSH, salto, túnel e RDP'] },
       inventario: { nome: 'Inventário, patrimônio e cofre de senhas', aula: ['rotina-inventario', 'Inventário, patrimônio e documentação'] },
     },
     casos: [

@@ -23,6 +23,7 @@ import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 import { montarMiniQuizzes } from './miniQuiz.js';
 import { montarPerguntas } from './perguntas.js';
+import { montarVariacoes } from './variacoes.js';
 import { montarPopupCelular, notificarAulaConcluida } from './popups.js';
 import { montarPerfilAluno } from './perfilAluno.js';
 import { paginaVista, evento } from './analytics.js';
@@ -107,12 +108,12 @@ const META_AULAS = {
   'linux-permissoes': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'linux-help': { tempo: '~6 min', tipo: 'Interativo', classe: 'sim' },
   'linux-servicos': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
-  'rotina-ti': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
-  'rotina-ambientes': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'rotina-ti': { tempo: '~15 min', tipo: 'Investigação', classe: 'sim' },
+  'rotina-ambientes': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
   'sys-impressoras': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
-  'rotina-remoto': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
-  'rotina-conecta': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
-  'rotina-inventario': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'rotina-remoto': { tempo: '~9 min', tipo: 'Simulador', classe: 'sim' },
+  'rotina-conecta': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
+  'rotina-inventario': { tempo: '~9 min', tipo: 'Simulador', classe: 'sim' },
   'rotina-junta': { tempo: '~12 min', tipo: 'GLPI e desafio', classe: 'sim' },
   'seg-dia-a-dia': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'seg-senhas': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
@@ -333,9 +334,8 @@ function desenharLista() {
     manutencao: 'icoPcMesa',
     notebooks: 'icoNotebooks',
     rede: 'icoRedes',
-    infra: 'icoInfra',
+    infra: 'crachaEmpresa',
     comandos: 'tuxTerminal',
-    rotina: 'crachaEmpresa',
     seguranca: 'icoSeguranca',
     git: 'github',
     web: 'icoWeb',
@@ -354,7 +354,6 @@ function desenharLista() {
     rede: [['rj45', 'Cabo T568A'], ['switchNet', 'Switch & MAC'], ['fibra', 'Fibra SC/LC'], ['http', 'IP / CIDR / DNS']],
     infra: [['rack', 'Rack 19" 3D'], ['firewall', 'Firewall & NAT'], ['wifi', 'Controladora Wi-Fi'], ['ups', 'Nobreak 10 kVA']],
     comandos: [['mint', 'Linux Mint'], ['ubuntu', 'Ubuntu'], ['fedora', 'Fedora'], ['bash', 'Bash & Pipes'], ['powershell', 'PowerShell'], ['windows', 'CMD']],
-    rotina: [['glpi', 'GLPI'], ['impressora', 'Impressoras IP'], ['windows', 'Acesso Remoto']],
     seguranca: [['escudoSeg', 'Phishing & Ransomware'], ['cadeado', '2FA & BitLocker'], ['wifi', 'VPN']],
     git: [['git', 'Git'], ['github', 'GitHub'], ['bash', 'Branches & Conflitos']],
     web: [['http', 'HTTP & REST'], ['json', 'JSON'], ['jwt', 'Cookies & JWT'], ['devtools', 'DevTools (F12)']],
@@ -374,7 +373,6 @@ function desenharLista() {
     dados: ['json', 'uml'],
     cloud: ['nuvem', 'bash'],
     servidores: ['zabbix', 'bash'],
-    rotina: ['glpi', 'impressora', 'windows'],
     infra: ['firewall', 'wifi', 'ups'],
     rede: ['switchNet', 'fibra'],
   };
@@ -514,7 +512,7 @@ function desenharLista() {
       'Redes e Infra': ['rede', 'comandos', 'infra', 'ad'],
       'Linux e Terminal': ['comandos', 'rede', 'git', 'ad'],
       'Active Directory': ['rede', 'comandos', 'ad', 'seguranca'],
-      'Rotina e Chamados': ['sistema', 'rotina', 'rede', 'seguranca'],
+      'Rotina e Chamados': ['rede', 'infra', 'comandos', 'seguranca'],
       'Segurança': ['rede', 'seguranca', 'comandos', 'web'],
       'Git e GitHub': ['comandos', 'git', 'web', 'dados'],
       'Web, HTTP e Bancos de Dados': ['rede', 'git', 'web', 'dados'],
@@ -1545,6 +1543,7 @@ montarGlossario();
 montarApoie();
 montarIlustracoes();
 montarExpandir3D();
+montarVariacoes();
 montarPerguntas();
 montarMiniQuizzes();
 montarCmd();
@@ -1584,7 +1583,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-rotina-seg', 'lista-rotina-ferr', 'lista-rotina-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-real', 'lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real', 'lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;
@@ -1700,6 +1699,7 @@ montarBusca([
 const loaders = {};
 const lazy = (chave, fn) => (loaders[chave] ||= fn());
 const ALIAS_ROTA = {
+  'trilha-rotina': 'trilha-infra',
   manutencoes: 'trilha-sistema',
   'trilha-manutencao': 'trilha-sistema',
   'trilha-notebooks': 'trilha-sistema',
@@ -1735,6 +1735,7 @@ function rota() {
   // âncora dentro da própria página: não recarrega nem volta ao topo
   if (!doHash && h === rotaAberta) return;
   const ehPeca = h.startsWith('peca-') && montarDetalhe($('[data-rota="peca"]'), h.slice(5), DETALHE);
+  if (ehPeca) montarVariacoes($('[data-rota="peca"]'));
   const alvo = $(`[data-rota="${ehPeca ? 'peca' : h}"]`);
   if (!alvo) { location.hash = '#inicio'; return; }
   const ancora = doHash ? '' : location.hash;
@@ -1754,6 +1755,7 @@ function rota() {
   if ($('[data-uml-sim]', alvo)) lazy('uml', () => import('./umlSim.js')).then(m => m.montarUmlSim(alvo));
   if ($('[data-http-sim]', alvo)) lazy('http', () => import('./httpSim.js')).then(m => m.montarHttpSim(alvo));
   if ($('[data-seg-sim]', alvo)) lazy('seg', () => import('./segSim.js')).then(m => m.montarSegSim(alvo));
+  if ($('[data-rotina-sim]', alvo)) lazy('rotina', () => import('./rotinaSim.js')).then(m => m.montarRotinaSims(alvo));
   if ($('[data-poo-sim]', alvo)) lazy('poo', () => import('./pooSim.js')).then(m => m.montarPooSim(alvo));
   if ($('[data-terminal]', alvo)) lazy('terminal', () => import('./terminal.js')).then(m => m.montarTerminais(alvo));
   if ($('#sim-ad, [data-sim-ad]', alvo)) lazy('ad', () => import('./adSim.js')).then(m => m.montarAdSim(alvo));

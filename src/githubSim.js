@@ -240,8 +240,8 @@ npm start</pre>
         <aside class="gh-sidebar">
           <div class="gh-side-sec">
             <h4>About</h4>
-            <p>Utilitario de rede criado pela equipe de TI para testar DNS, ping e portas.</p>
-            <div class="gh-side-meta">Licenca MIT · ${st.stars} stars · ${st.forks} forks</div>
+            <p>Utilitário de rede criado pela equipe de TI para testar DNS, ping e portas.</p>
+            <div class="gh-side-meta">Licença MIT · ${st.stars} stars · ${st.forks} forks</div>
           </div>
           <div class="gh-side-sec destaque">
             <h4>Releases</h4>

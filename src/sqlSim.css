@@ -761,3 +761,400 @@
 .sql-der-cab span { font-size: 0.82rem; color: #475569; }
 .sql-der-svg-wrap { overflow-x: auto; }
 .sql-der-svg-wrap svg { width: 100%; max-width: 860px; height: auto; display: block; margin: 0 auto; }
+
+/* =========================================================
+   DB Browser for SQLite (DB4S) - UI Desktop Fiel
+   ========================================================= */
+.db4s-app {
+  background: #f0f2f5;
+  border: 2px solid var(--tinta);
+  border-radius: 10px;
+  box-shadow: 8px 8px 0 var(--roxo);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #1e293b;
+}
+
+.db4s-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 0 12px;
+  min-height: 34px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6ecf5 100%);
+  border-bottom: 1px solid #cbd5e1;
+  user-select: none;
+}
+
+.db4s-title-esq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.db4s-ico {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.db4s-win-btns {
+  display: flex;
+}
+
+.db4s-win-btns span {
+  width: 38px;
+  height: 33px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 13px;
+  color: #475569;
+}
+
+.db4s-win-btns .x:hover {
+  background: #e81123;
+  color: #ffffff;
+}
+
+.db4s-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  background: #f8fafc;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.db4s-tb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font: 600 12px 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.db4s-tb-btn:hover {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+.db4s-tb-btn.primary {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.db4s-tb-btn.primary:hover {
+  background: #1d4ed8;
+}
+
+.db4s-tb-btn.destaque {
+  background: #dc2626;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+
+.db4s-tb-sep {
+  width: 1px;
+  height: 20px;
+  background: #cbd5e1;
+  margin: 0 2px;
+}
+
+.db4s-atalhos {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.db4s-tb-chip {
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #334155;
+  font: 600 11.5px var(--mono);
+  cursor: pointer;
+}
+
+.db4s-tb-chip:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.db4s-tb-chip.perigo {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.db4s-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 6px 12px 0;
+  background: #e2e8f0;
+  border-bottom: 1px solid #cbd5e1;
+  overflow-x: auto;
+}
+
+.db4s-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid #cbd5e1;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: #edf1f7;
+  color: #475569;
+  font: 600 12.5px 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+}
+
+.db4s-tab:hover:not(.ativo) {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.db4s-tab.ativo {
+  background: #ffffff;
+  color: #0f172a;
+  position: relative;
+  top: 1px;
+  padding-bottom: 8px;
+}
+
+.db4s-prog-pill {
+  font: 700 11px var(--mono);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.db4s-prog-pill.completo {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.db4s-workspace {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  min-height: 460px;
+  background: #ffffff;
+}
+
+.db4s-schema {
+  background: #f8fafc;
+  border-right: 1px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+}
+
+.db4s-schema-cab {
+  padding: 8px 10px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  font: 700 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+}
+
+.db4s-schema-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.db4s-tree-tbl summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+
+.db4s-tree-tbl summary:hover {
+  background: #e2e8f0;
+}
+
+.db4s-tree-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #0f172a;
+  font: 700 12.5px var(--mono);
+  cursor: pointer;
+}
+
+.db4s-tree-btn:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.db4s-tree-tbl ul {
+  list-style: none;
+  margin: 3px 0 4px 12px;
+  padding: 0 0 0 8px;
+  border-left: 1px solid #cbd5e1;
+  display: grid;
+  gap: 2px;
+}
+
+.db4s-col-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 11.5px var(--mono);
+  color: #334155;
+  padding: 1px 0;
+}
+
+.db4s-col-item small {
+  margin-left: auto;
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+.db4s-k {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+
+.db4s-k.pk { background: #e0e7ff; color: #3730a3; }
+.db4s-k.fk { background: #ccfbf1; color: #0f766e; }
+
+.db4s-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.db4s-sql-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.db4s-editor-pane {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.db4s-editor-tab {
+  padding: 5px 12px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+  font: 600 11.5px var(--mono);
+  color: #475569;
+}
+
+.db4s-textarea {
+  width: 100%;
+  min-height: 126px;
+  padding: 12px 14px;
+  border: 0;
+  outline: 0;
+  resize: vertical;
+  background: #ffffff;
+  color: #0f172a;
+  font: 500 13.5px/1.55 var(--mono);
+}
+
+.db4s-result-pane {
+  flex: 1 1 auto;
+  padding: 10px 12px;
+  background: #ffffff;
+  min-height: 185px;
+  overflow: auto;
+}
+
+.db4s-log-pane {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #f8fafc;
+  border-top: 1px solid #cbd5e1;
+  font: 500 12px var(--mono);
+}
+
+.db4s-log-lbl {
+  font-weight: 700;
+  color: #475569;
+}
+
+.db4s-browse {
+  padding: 12px;
+}
+
+.db4s-browse-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.db4s-lbl-tbl {
+  font: 700 12px var(--mono);
+  color: #475569;
+}
+
+.db4s-missoes-pane {
+  padding: 14px 16px;
+  background: #ffffff;
+}
+
+.db4s-missoes-top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.db4s-missoes-top strong {
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.db4s-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 5px 12px;
+  background: #e2e8f0;
+  border-top: 1px solid #cbd5e1;
+  font: 500 11.5px var(--mono);
+  color: #475569;
+}
+
+@media (max-width: 780px) {
+  .db4s-workspace {
+    grid-template-columns: 1fr;
+  }
+  .db4s-schema {
+    border-right: 0;
+    border-bottom: 1px solid #cbd5e1;
+  }
+}

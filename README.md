@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Bancada" width="100%">
+  <img src="docs/banner.png" alt="Bancada: TI na prática no dia a dia" width="100%">
 </p>
 
 <p align="center">
@@ -22,21 +22,25 @@ Não precisa de conta. O progresso fica salvo no próprio navegador.
 
 ## Trilhas
 
-São 11 trilhas com cerca de 70 aulas. Cada trilha fica numa página própria, então dá para ir direto no que interessa.
+São 15 trilhas com mais de 130 aulas. Cada trilha fica numa página própria, então dá para ir direto no que interessa.
 
 | Trilha | O que tem |
 | --- | --- |
-| Fundamentos: hardware, BIOS e formatação | Kit de ferramentas, montagem de PC, pendrive bootável, BIOS/UEFI, backup e pós-formatação |
-| Diagnóstico de PCs de mesa | Ordem de testes: tomada, fonte ATX, tela preta, bipes, boot, tela azul e aquecimento |
-| Manutenção de notebooks | Diagnóstico guiado, carregador, DC jack, botão power, tela e sistema |
-| Redes: fundamentos e cabeamento | IP, DHCP, DNS, switch, roteador, patch panel, crimpagem T568A, fibra e o escritório em 3D |
-| Terminal e Linux | Prompt do Windows, qual Linux escolher, bash, como ler um `--help` e serviços |
-| Rotina de TI e impressoras | Chamados no GLPI, prioridade, Spooler, acesso remoto e inventário |
-| Segurança no dia a dia | Phishing, senhas e 2FA, ransomware, backup 3-2-1, atualizações, EDR e BitLocker |
-| Git e GitHub na prática | Clone, commit, branch, merge, conflito e Pull Request |
-| Infraestrutura corporativa | Firewall, access point, nobreak até 10 kVA, rack, VLANs, controladora Wi-Fi e planejamento |
-| Active Directory e servidores | OUs, grupos, GPOs, permissões SMB e NTFS, virtualização, SSH, e-mail e monitoramento |
-| Eletrônica para o diagnóstico | Tensão, corrente, Lei de Ohm, LED e multímetro |
+| Hardware, manutenção e diagnóstico | Montagem de PC, BIOS/UEFI, backup, formatação, impressoras, defeitos em PCs de mesa e notebooks |
+| Redes: fundamentos, protocolos e cabeamento | Modelo OSI, IP, DHCP, DNS, NAT, switch, roteador, firewall, VPN, VLAN, crimpagem e fibra |
+| Ambiente de empresa | Chamados no GLPI, SLA, inventário, acesso remoto e a rotina da equipe de TI |
+| Infraestrutura corporativa | Rack, nobreak, VLANs no terminal do switch, Wi-Fi, e-mail corporativo e monitoramento |
+| Active Directory e Windows Server | Domínio, OUs, grupos, GPOs e permissões SMB e NTFS |
+| Servidores Linux e homelab | Virtualização, SSH, firewall, discos, serviços e acesso externo seguro |
+| Terminal e Linux | Prompt, PowerShell, bash, pipes, permissões, `--help`, serviços e logs |
+| Segurança no dia a dia | Phishing, senhas e 2FA, ransomware, EDR, BitLocker e OWASP básico |
+| Git e GitHub na prática | Commit, branch, merge, conflitos, Pull Request e README |
+| Web, HTTP e APIs | Métodos e códigos HTTP, REST, JSON, autenticação e DevTools |
+| Bancos de dados e SQL | Modelagem, consultas, JOIN, transações, índices e backup |
+| Análise de sistemas, UML e projetos | Requisitos, diagramas UML, Scrum e Kanban |
+| Programação orientada a objetos | Classes, encapsulamento, herança, composição, interfaces e SOLID |
+| Docker na prática | Contêineres, volumes, Dockerfile, Compose e produção |
+| Eletrônica para o diagnóstico (opcional) | Tensão, corrente, Lei de Ohm, LED e multímetro |
 
 ## Cenas em 3D
 

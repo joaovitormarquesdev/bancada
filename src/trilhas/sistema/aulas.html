@@ -146,6 +146,7 @@
 
     <section data-aba="Fluxo de ar e primeiro boot"><div class="txt">
       <h2>Fluxo de ar: frio entra na frente, quente sai atrás e em cima</h2>
+      <figure data-il="fluxoArGabinete"></figure>
       <p>Um gabinete bem ventilado funciona como um corredor com janelas abertas nos dois lados: o vento entra fresco por uma ponta, passa pelas peças levando o calor embora e sai pela outra. A regra clássica que funciona em quase todo gabinete é:</p>
       <ul>
         <li><strong>Entrada de ar frio (intake):</strong> ventoinhas na <strong>frente</strong> e, se houver espaço, em <strong>baixo</strong> puxando ar de fora para dentro.</li>
@@ -164,6 +165,7 @@
         <li><strong>Nenhum parafuso solto dentro do gabinete:</strong> incline levemente o gabinete e ouça se nada rola por dentro antes de energizar.</li>
       </ol>
       <p>Apertou o botão power e as ventoinhas giraram, mas a tela ficou preta por 30 ou 40 segundos? <strong>Calma, espere um pouco!</strong> Na primeira ligação (especialmente em plataformas DDR5), a placa-mãe faz o chamado <strong>treinamento de memória</strong> e pode até reiniciar sozinha uma ou duas vezes antes de mostrar o logotipo na tela. Se depois de uns 2 minutos nada aparecer, siga o passo a passo da aula <a href="#desk-4">Liga, mas não dá tela</a>.</p>
+      <div class="destaque"><strong>Monte um PC inteiro em 3D passo a passo</strong>Agora pratique abrindo o gabinete, encaixando o espelho, parafusando a placa-mãe, instalando CPU, RAM, SSD, fonte, GPU e cabos no <a href="#sys-montar-3d">Laboratório 3D de montagem de PC</a>.</div>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -354,33 +356,29 @@
   </div>
 </article>
 
-<article data-rota="sys-drivers" class="aula" hidden>
+<article data-rota="sys-montar-3d" class="aula aula-fullsim" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Drivers e pós-formatação</h1>
-    <p class="lead">O Windows subiu. Agora vem o que separa um trabalho bem feito: drivers na ordem certa, sem atualizador milagroso, e uma lista para não esquecer nada antes de entregar a máquina.</p>
-    <h2>Drivers na ordem certa (e sem "atualizador milagroso")</h2>
-    <p>Depois que o Windows sobe pela primeira vez, a tela pode ficar com resolução estranha ou o som pode não sair. A ordem mais limpa e segura para instalar drivers é sempre esta:</p>
-    <ol class="rotina">
-      <li><strong>Windows Update primeiro:</strong> conecte na internet (se o Wi-Fi ainda não funcionar, use cabo de rede ou compartilhe internet do celular pelo cabo USB) e rode o Windows Update. Hoje ele já baixa quase todos os drivers homologados automaticamente.</li>
-      <li><strong>Gerenciador de Dispositivos:</strong> aperte <code>Win + X</code> e abra o Gerenciador de Dispositivos. Veja se sobrou algum item com ponto de exclamação amarelo.</li>
-      <li><strong>Site oficial do fabricante:</strong> para o que faltou (geralmente vídeo dedicado NVIDIA/AMD, chipset ou teclas de função de notebook), entre no site da placa-mãe ou do fabricante do notebook (Dell, Lenovo, HP, Acer) e baixe pelo modelo exato ou número de série (Service Tag).</li>
-    </ol>
-    <figure data-il="sysDriversOrdem"></figure>
-    <div class="seguranca"><strong>Fuja de "atualizadores milagrosos de drivers"</strong>Programas gratuitos que prometem atualizar todos os drivers em um clique costumam instalar versões erradas (causando tela azul), empurrar antivírus indesejado junto e encher a máquina de propagandas. Windows Update + site oficial do fabricante resolve praticamente tudo com segurança.</div>
-
-    <h2>Checklist interativo de pós-formatação</h2>
-    <p>Use esta lista na bancada para não esquecer nenhum detalhe antes de entregar o computador. Os itens marcados ficam salvos no seu navegador.</p>
+    <h1>Laboratório 3D: montando um PC do zero</h1>
+    <p class="lead">Monte o PC com as próprias mãos em 14 etapas estilo PC Building Simulator: clique nos parafusos para soltar/apertar, arraste cada peça da manta antiestática até o encaixe verde no gabinete e conecte os cabos da fonte, SATA e F_PANEL ligando os conectores laranjas até o primeiro boot.</p>
   </div>
-  <div id="checklist-pos"></div>
-  <div class="txt">
-    <h2>Perguntas rápidas</h2>
-    <details><summary>O Windows terminou de instalar e o notebook ficou sem Wi-Fi. Como baixar o driver?</summary><p>Você pode conectar um cabo de rede direto no roteador, compartilhar a internet do celular pelo cabo USB (ancoragem USB) ou baixar o driver de Wi-Fi em outro computador usando um pendrive.</p></details>
-    <details><summary>Por que criar um ponto de restauração logo depois de terminar a pós-formatação?</summary><p>Porque o sistema está limpo, atualizado e testado. Se alguma atualização ou programa instalado depois quebrar o Windows, você consegue voltar para esse estado saudável em poucos minutos.</p></details>
-    <div data-quiz="sys-drivers"></div>
-    <div class="rodape-aula"></div>
+  <div class="lab lab-rack-grande" id="lab-montar-pc">
+    <div class="rack-palco">
+      <div class="lab-cena">
+        <div class="cena-host" data-cena="c-montar-pc" tabindex="0" role="img" aria-label="Simulador 3D de montagem de computador passo a passo. Gire com o botão esquerdo e mova a câmera para os lados com o botão direito."></div>
+        <div class="rack-cam-bar" role="group" aria-label="Mover câmera da montagem de PC">
+          <button type="button" data-mpc-cam="esq" title="Mover câmera para a esquerda">◀</button>
+          <button type="button" data-mpc-cam="dir" title="Mover câmera para a direita">▶</button>
+          <button type="button" data-mpc-cam="placa" title="Focar na placa-mãe">Placa</button>
+          <button type="button" data-mpc-cam="tras" title="Ver cabos atrás do gabinete">Trás (Cabos)</button>
+          <button type="button" data-mpc-cam="geral" title="Vista geral do gabinete">Geral</button>
+        </div>
+        <div id="mpc-hud" class="mpc-hud"></div>
+      </div>
+    </div>
   </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
 <article data-rota="sys-impressoras" class="aula" hidden>

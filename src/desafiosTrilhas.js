@@ -71,7 +71,7 @@ export const DESAFIOS = {
       backup: { nome: 'Backup', aula: ['sys-3', 'Backup e clonagem'] },
       pendrive: { nome: 'Pendrive bootável', aula: ['sys-1', 'Pendrive bootável'] },
       particoes: { nome: 'Partições ou SSD na instalação', aula: ['sys-particoes', 'Partições e o SSD invisível'] },
-      drivers: { nome: 'Drivers', aula: ['sys-drivers', 'Drivers e pós-formatação'] },
+      drivers: { nome: 'Drivers', aula: ['sys-particoes', 'Partições e instalação'] },
     },
     casos: [
       { relato: 'PC montado agora. Aperta o botão, as ventoinhas giram meio segundo e tudo apaga.',

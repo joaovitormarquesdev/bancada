@@ -12,6 +12,7 @@ import { montarVlanCli } from './vlanCliSim.js';
 import './vlanCliSim.css';
 import { montarGithubSim } from './githubSim.js';
 import './githubSim.css';
+import './montarPcUI.css';
 import { montarGlossario, montarApoie, carregarIssues } from './apoio.js';
 import { montarGlossarioInline, anotarElemento } from './glossarioInline.js';
 import { montarCrimparSim } from './crimparSim.js';
@@ -234,14 +235,14 @@ const MODULOS = {
   ],
   'lista-sys-hw': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
-    ['desk-montagem', 'Montagem de PC do zero', 'Estática, espaçadores da placa-mãe, CPU, pasta térmica, Dual-Channel, cabos da fonte, painel frontal e primeiro boot.'],
+    ['desk-montagem', 'Montagem de PC do zero', 'Estática, espaçadores da placa-mãe, CPU, pasta térmica, Dual-Channel, cabos da fonte, painel frontal e fluxo de ar.'],
+    ['sys-montar-3d', 'Laboratório 3D: montando um PC do zero', 'Abra o gabinete, encaixe o espelho, parafuse a placa-mãe, instale CPU, RAM, SSD M.2, fonte, GPU e conecte os cabos em 3D.', true],
     ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS clássica com tela de POST e missões.'],
   ],
   'lista-sys': [
     ['sys-3', 'Backup e clonagem', 'Onde as pessoas escondem arquivos, o backup que funciona e quando clonar o disco em vez de formatar.'],
     ['sys-1', 'Pendrive bootável', 'O que é a ISO, Rufus ou Ventoy e a combinação GPT com UEFI.'],
     ['sys-particoes', 'Partições e o SSD invisível', 'Ler a tela de partições sem apagar o disco errado e resolver o SSD que não aparece (Intel VMD).'],
-    ['sys-drivers', 'Drivers e pós-formatação', 'Drivers na ordem certa, sem atualizador milagroso, e o checklist antes de entregar.'],
     ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
   ],
   'lista-sys-junta': [
@@ -307,7 +308,7 @@ const META_AULAS = {
   'sys-particoes': { tempo: '~5 min', classe: 'quiz' },
   'sys-2': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
   'sys-3': { tempo: '~5 min', classe: 'quiz' },
-  'sys-drivers': { tempo: '~5 min', tipo: 'Interativo', classe: 'sim' },
+  'sys-montar-3d': { tempo: '~10 min', tipo: '3D Interativo', classe: 'sim' },
   'desk-1': { tempo: '~5 min' },
   'desk-2': { tempo: '~5 min' },
   fonteatx: { tempo: '~6 min', tipo: '3D', classe: 'sim' },
@@ -1476,6 +1477,152 @@ for (const host of $$('[data-animada]')) {
   b.aoDesligar = () => { rack?.destruir(); rack = null; };
 }
 
+// Simulador 3D de montagem de PC do zero ("sys-montar-3d") com pop-up ancorado ao equipamento 3D
+{
+  let mpc = null;
+  let etapa = 0;
+  let subLabel = '';
+  let caboAtivo = '';
+  let listaAberta = false;
+  let etapasLista = [];
+  let ancoraAtual = { x: 420, y: 240, w: 900, h: 600, visivel: true };
+  const hud = $('#mpc-hud');
+
+  const posicionarCallout = () => {
+    if (!hud) return;
+    const card = hud.querySelector('.mpc-callout');
+    const linha = hud.querySelector('.mpc-linha-traco');
+    const ponto = hud.querySelector('.mpc-linha-ponto');
+    if (!card || !ancoraAtual.w) return;
+    const { x, y, w, h } = ancoraAtual;
+    const cw = card.offsetWidth || 310;
+    const ch = card.offsetHeight || 190;
+    const pad = 16;
+    // Posiciona o pop-up ao lado do equipamento sem tampar a peca
+    const aEsquerda = x > w * 0.52;
+    let left = aEsquerda ? x - cw - 54 : x + 54;
+    let top = y - ch * 0.48;
+    left = Math.max(pad, Math.min(w - cw - pad, left));
+    top = Math.max(54, Math.min(h - ch - 68, top));
+    card.style.left = `${Math.round(left)}px`;
+    card.style.top = `${Math.round(top)}px`;
+    if (linha && ponto) {
+      const ax = Math.max(8, Math.min(w - 8, x));
+      const ay = Math.max(8, Math.min(h - 8, y));
+      const cx = aEsquerda ? left + cw : left;
+      const cy = Math.max(top + 22, Math.min(top + ch - 22, ay));
+      ponto.setAttribute('cx', ax);
+      ponto.setAttribute('cy', ay);
+      linha.setAttribute('d', `M ${ax} ${ay} L ${(ax + cx) / 2} ${cy} L ${cx} ${cy}`);
+    }
+  };
+
+  const renderHud = () => {
+    if (!hud || !etapasLista.length) return;
+    const total = etapasLista.length;
+    const concluido = etapa >= total;
+    const prox = !concluido ? etapasLista[etapa] : null;
+    const badgeTxt = concluido
+      ? 'PC Ligado ✓'
+      : caboAtivo
+        ? `Conectando: ${caboAtivo} (clique no par laranja)`
+        : subLabel || prox.acao;
+
+    hud.innerHTML = `
+      <svg class="mpc-linha-svg" aria-hidden="true">
+        <path class="mpc-linha-traco" d=""></path>
+        <circle class="mpc-linha-ponto" r="5.5" cx="0" cy="0"></circle>
+      </svg>
+      <div class="mpc-topbar">
+        <span class="mpc-pop-pill">${concluido ? 'PC Ligado ✓' : `Passo ${etapa + 1}/${total}`}</span>
+        <button type="button" class="rb-hud-toggle" data-mpc-lista>${listaAberta ? 'Fechar lista' : 'Passos ▾'}</button>
+        <button type="button" class="rb-hud-toggle" data-mpc-reset title="Recomeçar montagem">↺</button>
+      </div>
+      ${listaAberta ? `
+        <div class="mpc-lista-drop">
+          <ol class="mpc-lista">
+            ${etapasLista.map((it, idx) => {
+              const n = idx + 1;
+              const feita = etapa >= n;
+              const ehProx = etapa === idx;
+              return `<li><button type="button" class="mpc-step${feita ? ' feita' : ''}${ehProx ? ' prox' : ''}" data-mpc-ir="${n}">
+                <span class="mpc-ico">${feita ? '✓' : n}</span>
+                <span class="mpc-txt"><strong>${esc(it.titulo)}</strong></span>
+              </button></li>`;
+            }).join('')}
+          </ol>
+        </div>
+      ` : ''}
+      <div class="mpc-callout" role="region" aria-label="Instrução do equipamento atual">
+        <span class="mpc-acao-badge${concluido ? ' verde' : ''}">${esc(badgeTxt)}</span>
+        <div class="mpc-pop-body">
+          <strong>${concluido ? 'PC montado e ligado com sucesso!' : esc(prox.titulo)}</strong>
+          <p>${concluido ? 'Ventoinhas girando, LEDs ativos, pasta térmica aplicada, HD SATA e F_PANEL conectados. POST OK!' : esc(prox.desc)}</p>
+          ${!concluido && prox.dica ? `<div class="mpc-pop-dica"><b>Dica:</b> ${esc(prox.dica)}</div>` : ''}
+        </div>
+        <div class="mpc-acoes">
+          <button type="button" class="bt claro peq" data-mpc-ant ${etapa <= 0 ? 'disabled' : ''}>◀ Voltar</button>
+          <button type="button" class="bt peq" data-mpc-prox ${concluido ? 'disabled' : ''}>${concluido ? 'Concluído ✓' : 'Fazer automático ▶'}</button>
+        </div>
+      </div>
+    `;
+    posicionarCallout();
+  };
+
+  hud?.addEventListener('click', ev => {
+    if (ev.target.closest('[data-mpc-lista]')) {
+      listaAberta = !listaAberta;
+      renderHud();
+      return;
+    }
+    if (ev.target.closest('[data-mpc-ant]')) {
+      if (etapa > 0) {
+        etapa--;
+        mpc?.irPara(etapa);
+      }
+      return;
+    }
+    if (ev.target.closest('[data-mpc-prox]')) {
+      if (etapa < etapasLista.length) {
+        mpc?.irPara(etapa + 1);
+      }
+      return;
+    }
+    if (ev.target.closest('[data-mpc-reset]')) {
+      etapa = 0;
+      mpc?.irPara(0);
+      return;
+    }
+    const btIr = ev.target.closest('[data-mpc-ir]');
+    if (btIr) {
+      etapa = Number(btIr.dataset.mpcIr);
+      listaAberta = false;
+      mpc?.irPara(etapa);
+    }
+  });
+  $$('[data-mpc-cam]').forEach(bt => {
+    bt.addEventListener('click', () => mpc?.moverCamera(bt.dataset.mpcCam));
+  });
+  const bm = registrar('c-montar-pc', async cena => {
+    const mod = await import('./three/montarPc3d.js');
+    etapasLista = mod.ETAPAS_PC;
+    mpc = mod.montarPc3D(cena, {
+      aoAtualizar: (st) => {
+        etapa = st.etapa;
+        subLabel = st.subLabel || '';
+        caboAtivo = st.caboAtivo || '';
+        renderHud();
+      },
+      aoAncora: (anc) => {
+        ancoraAtual = anc;
+        posicionarCallout();
+      },
+    });
+    renderHud();
+  });
+  bm.aoDesligar = () => { mpc?.destruir(); mpc = null; };
+}
+
 function montarExpandir3D() {
   let backdrop = $('.lab-backdrop');
   if (!backdrop) {
@@ -1795,6 +1942,7 @@ const ALIAS_ROTA = {
   'trilha-manutencao': 'trilha-sistema',
   'trilha-notebooks': 'trilha-sistema',
   'trilha-bancada': 'trilha-sistema',
+  'sys-drivers': 'sys-particoes',
   guias: 'trilhas',
   aulas: 'trilhas',
   laboratorios: '3d',

@@ -123,7 +123,6 @@ body.lab-aberto{overflow:hidden}
 .lab.expandido .rack-palco{flex:1; min-height:0; display:flex; flex-direction:column}
 .lab.expandido .palco, .lab.expandido .multi{flex:1; min-height:0; height:auto}
 .lab.expandido .bays{max-height:170px; overflow-y:auto}
-.lab.expandido #rack-builder{max-height:240px; overflow-y:auto}
 @media (max-width:700px){ .lab.expandido{inset:8px} }
 .lab-cena:active{cursor:grabbing}
 .cena-host{position:absolute; inset:0}
@@ -675,15 +674,21 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 /* tooltip dos hotspots 3D da bancada inicial */
 .hero-tip{position:absolute; pointer-events:none; z-index:5; transform:translate(-50%,-100%); margin-top:-12px; padding:6px 11px; background:var(--tinta); color:#fff; border-radius:8px; font:600 12.5px var(--texto); white-space:nowrap; box-shadow:3px 3px 0 var(--amarelo)}
 
-/* palco do rack 3D interativo com customização flutuante dentro do card */
-.lab-rack-grande{max-width:1240px; margin:16px auto 28px}
+/* palco do rack 3D e simuladores dedicados em janela quase inteira */
+.aula.aula-fullsim{max-width:none; width:100%; padding:14px 18px 28px}
+.aula.aula-fullsim .txt{max-width:100%}
+.aula.aula-fullsim .onde{margin:8px 0 4px}
+.aula.aula-fullsim h1{font-size:clamp(22px, 2.4vw, 30px); margin:0 0 6px}
+.aula.aula-fullsim .lead{font-size:14.5px; margin:0 0 10px; max-width:90ch}
+.lab-rack-grande{max-width:none; width:100%; margin:10px 0 18px}
 .rack-palco{display:block}
-.rack-palco .lab-cena{position:relative; aspect-ratio:auto; height:720px; min-height:0}
-#rack-builder.rack-hud{position:absolute; top:12px; right:12px; bottom:12px; width:min(345px, calc(100% - 24px)); z-index:8; display:flex; flex-direction:column; border:1.5px solid var(--tinta); border-radius:11px; background:rgba(255, 253, 248, 0.94); backdrop-filter:blur(8px); box-shadow:4px 4px 0 rgba(35, 38, 58, 0.2); overflow:hidden}
+.rack-palco .lab-cena{position:relative; aspect-ratio:auto; height:calc(100vh - 155px); min-height:640px}
+#rack-builder.rack-hud{position:absolute; top:12px; right:12px; bottom:12px; width:min(360px, calc(100% - 24px)); z-index:8; display:flex; flex-direction:column; border:1.5px solid var(--tinta); border-radius:11px; background:rgba(255, 253, 248, 0.94); backdrop-filter:blur(8px); box-shadow:4px 4px 0 rgba(35, 38, 58, 0.2); overflow:hidden}
 #rack-builder.rack-hud.recolhido{bottom:auto; width:auto}
 @media (max-width:760px){
-  .rack-palco .lab-cena{height:580px}
-  #rack-builder.rack-hud{top:10px; right:10px; left:10px; bottom:auto; max-height:60%; width:auto}
+  .aula.aula-fullsim{padding:10px 10px 24px}
+  .rack-palco .lab-cena{height:calc(100vh - 180px); min-height:520px}
+  #rack-builder.rack-hud{top:10px; right:10px; left:10px; bottom:auto; max-height:56%; width:auto}
   #rack-builder.rack-hud.recolhido{left:auto}
 }
 

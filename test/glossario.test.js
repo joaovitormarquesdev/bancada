@@ -35,6 +35,6 @@ assert.ok(nomes.has('Keystone'), 'Keystone deve existir no glossário');
 assert.ok(nomes.has('SSH'), 'SSH deve existir no glossário');
 assert.ok(nomes.has('Driver'), 'Driver deve existir no glossário');
 const driverTermo = TERMOS.find(x => x[0] === 'Driver');
-assert.strictEqual(driverTermo[3], 'sys-drivers', 'Driver deve apontar para a aula sys-drivers');
+assert.strictEqual(driverTermo[3], 'sys-particoes', 'Driver deve apontar para a aula sys-particoes');
 assert.strictEqual(normalizar('Potência'), 'potencia');
 console.log('OK glossário', TERMOS.length);

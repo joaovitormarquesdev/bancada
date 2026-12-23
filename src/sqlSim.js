@@ -1399,183 +1399,212 @@ function montarInstancia(container) {
     },
   };
 
+  const iconeDb = `<svg viewBox="0 0 24 24" class="db4s-ico" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.2" fill="#38bdf8" stroke="#0f172a" stroke-width="1.4"/><path d="M3.5 5.5v13c0 1.8 3.8 3.2 8.5 3.2s8.5-1.4 8.5-3.2v-13" fill="#0284c7" stroke="#0f172a" stroke-width="1.4"/><path d="M3.5 10c0 1.8 3.8 3.2 8.5 3.2s8.5-1.4 8.5-3.2M3.5 14.5c0 1.8 3.8 3.2 8.5 3.2s8.5-1.4 8.5-3.2" fill="none" stroke="#bae6fd" stroke-width="1.2"/></svg>`;
+
+  const schemaTreeHtml = ORDEM_TABELAS.map((nome) => {
+    const cols = ESQUEMA[nome].colunas
+      .map((c) => {
+        const tag = c.pk ? '<span class="db4s-k pk">PK</span>' : c.fk ? '<span class="db4s-k fk">FK</span>' : '';
+        return `<li class="db4s-col-item">${tag}<span>${esc(c.nome)}</span><small>${esc(c.tipo)}</small></li>`;
+      })
+      .join('');
+    return `
+      <details class="db4s-tree-tbl" open>
+        <summary>
+          <button type="button" class="db4s-tree-btn" data-sql-ins="${esc(nome)}" title="Consultar SELECT * FROM ${esc(nome)}">▤ ${esc(nome)}</button>
+        </summary>
+        <ul>${cols}</ul>
+      </details>
+    `;
+  }).join('');
+
   container.innerHTML = `
-    <div class="sql-sim sql-db4s" role="region" aria-label="Simulador interativo estilo DB Browser for SQLite">
-      <div class="sql-sim-topo sql-db4s-topo">
-        <div class="sql-sim-titulo">
-          <span>DB Browser for SQLite</span>
-          <span class="sql-sim-badge">bancada.db</span>
+    <div class="sql-sim db4s-app" role="region" aria-label="Simulador interativo estilo DB Browser for SQLite">
+      <div class="db4s-titlebar">
+        <div class="db4s-title-esq">
+          ${iconeDb}
+          <strong>bancada.db - DB Browser for SQLite</strong>
         </div>
-        <div class="sql-sim-topo-acoes">
-          <span class="sql-sim-pill-engine">SQLite 3 · 3 tabelas</span>
-          <button type="button" class="sql-sim-btn-reset-topo" data-sql-reset>Reverter alterações</button>
+        <div class="db4s-win-btns" aria-hidden="true">
+          <span>_</span><span>□</span><span class="x">×</span>
         </div>
       </div>
 
-      <div class="sql-db4s-tabs" role="tablist" aria-label="Visões do DB Browser">
-        <button type="button" class="sql-db4s-tab" data-db4s-aba="estrutura" aria-selected="false">Estrutura do Banco de Dados</button>
-        <button type="button" class="sql-db4s-tab" data-db4s-aba="dados" aria-selected="false">Navegar dados</button>
-        <button type="button" class="sql-db4s-tab" data-db4s-aba="der" aria-selected="false">Diagrama (DER)</button>
-        <button type="button" class="sql-db4s-tab ativo" data-db4s-aba="sql" aria-selected="true">Executar SQL</button>
+      <div class="db4s-toolbar" role="toolbar" aria-label="Barra de ferramentas SQLite">
+        <button type="button" class="db4s-tb-btn primary" data-sql-executar title="Executar consulta SQL (Ctrl+Enter)">▶ Executar SQL</button>
+        <button type="button" class="db4s-tb-btn" data-sql-explain title="Ver plano de execução (EXPLAIN)">⚡ EXPLAIN</button>
+        <button type="button" class="db4s-tb-btn" data-sql-limpar title="Limpar editor SQL">Limpar</button>
+        <span class="db4s-tb-sep" aria-hidden="true"></span>
+        <button type="button" class="db4s-tb-btn" data-sql-reset title="Reverter alterações e restaurar backup">↺ Reverter banco</button>
+        <button type="button" class="db4s-tb-btn" data-sql-reset-editor hidden>↺</button>
+        <span class="db4s-tb-sep" aria-hidden="true"></span>
+        <div class="db4s-atalhos" data-sql-atalhos>
+          ${ATALHOS.map(
+            (a, idx) =>
+              `<button type="button" class="db4s-tb-chip${a.perigo ? ' perigo' : ''}" data-sql-atalho="${idx}">${esc(a.rotulo)}</button>`
+          ).join('')}
+        </div>
       </div>
 
-      <div class="sql-db4s-pane" data-db4s-pane="estrutura" hidden>
-        <table class="sql-db4s-tree">
-          <thead>
-            <tr><th>Nome</th><th>Tipo</th><th>Esquema (SQL)</th></tr>
-          </thead>
-          <tbody>
-            <tr class="grp"><td colspan="3">▼ Tabelas (3)</td></tr>
-            <tr>
-              <td><button type="button" class="sql-db4s-link" data-sql-ins="clientes">clientes</button></td>
-              <td>table</td>
-              <td><code>CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT, cidade TEXT, ativo INTEGER)</code></td>
-            </tr>
-            <tr>
-              <td><button type="button" class="sql-db4s-link" data-sql-ins="pedidos">pedidos</button></td>
-              <td>table</td>
-              <td><code>CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER REFERENCES clientes(id), produto_id INTEGER REFERENCES produtos(id), status TEXT, valor REAL)</code></td>
-            </tr>
-            <tr>
-              <td><button type="button" class="sql-db4s-link" data-sql-ins="produtos">produtos</button></td>
-              <td>table</td>
-              <td><code>CREATE TABLE produtos (id INTEGER PRIMARY KEY, nome TEXT, categoria TEXT, preco REAL)</code></td>
-            </tr>
-            <tr class="grp"><td colspan="3">▼ Índices (3)</td></tr>
-            <tr><td>sqlite_autoindex_clientes_1</td><td>index</td><td><code>PRIMARY KEY (id) ON clientes</code></td></tr>
-            <tr><td>sqlite_autoindex_pedidos_1</td><td>index</td><td><code>PRIMARY KEY (id) ON pedidos</code></td></tr>
-            <tr><td>sqlite_autoindex_produtos_1</td><td>index</td><td><code>PRIMARY KEY (id) ON produtos</code></td></tr>
-          </tbody>
-        </table>
+      <div class="db4s-tabs" role="tablist" aria-label="Abas do DB Browser">
+        <button type="button" class="db4s-tab" data-db4s-aba="estrutura" aria-selected="false">Database Structure</button>
+        <button type="button" class="db4s-tab" data-db4s-aba="dados" aria-selected="false">Browse Data</button>
+        <button type="button" class="db4s-tab" data-db4s-aba="der" aria-selected="false">Diagrama (DER)</button>
+        <button type="button" class="db4s-tab ativo" data-db4s-aba="sql" aria-selected="true">Execute SQL</button>
+        <button type="button" class="db4s-tab db4s-tab-missoes" data-db4s-aba="missoes" aria-selected="false">Missões <span class="db4s-prog-pill" data-sql-progresso>0/8</span></button>
       </div>
 
-      <div class="sql-db4s-pane sql-sim-tabelas-box" data-db4s-pane="dados" hidden>
-        <div class="sql-sim-tabelas-cab">
-          <div class="sql-sim-abas" role="tablist" aria-label="Tabelas do banco" data-sql-abas></div>
-          <div class="sql-sim-legenda-chaves">
-            <span><span class="sql-sim-chave pk">PK</span> Chave primaria</span>
-            <span><span class="sql-sim-chave fk">FK</span> Chave estrangeira</span>
+      <div class="db4s-workspace">
+        <aside class="db4s-schema" aria-label="Estrutura das tabelas (DB Schema)">
+          <div class="db4s-schema-cab">DB Schema · bancada.db</div>
+          <div class="db4s-schema-body">${schemaTreeHtml}</div>
+        </aside>
+
+        <div class="db4s-main">
+          <div class="sql-db4s-pane" data-db4s-pane="estrutura" hidden>
+            <table class="sql-db4s-tree">
+              <thead>
+                <tr><th>Name</th><th>Type</th><th>Schema (SQL)</th></tr>
+              </thead>
+              <tbody>
+                <tr class="grp"><td colspan="3">▼ Tables (3)</td></tr>
+                <tr>
+                  <td><button type="button" class="sql-db4s-link" data-sql-ins="clientes">clientes</button></td>
+                  <td>table</td>
+                  <td><code>CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT, cidade TEXT, ativo INTEGER)</code></td>
+                </tr>
+                <tr>
+                  <td><button type="button" class="sql-db4s-link" data-sql-ins="pedidos">pedidos</button></td>
+                  <td>table</td>
+                  <td><code>CREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER REFERENCES clientes(id), produto_id INTEGER REFERENCES produtos(id), valor REAL, status TEXT)</code></td>
+                </tr>
+                <tr>
+                  <td><button type="button" class="sql-db4s-link" data-sql-ins="produtos">produtos</button></td>
+                  <td>table</td>
+                  <td><code>CREATE TABLE produtos (id INTEGER PRIMARY KEY, nome TEXT, preco REAL, estoque INTEGER)</code></td>
+                </tr>
+                <tr class="grp"><td colspan="3">▼ Indices (3)</td></tr>
+                <tr><td>sqlite_autoindex_clientes_1</td><td>index</td><td><code>PRIMARY KEY (id) ON clientes</code></td></tr>
+                <tr><td>sqlite_autoindex_pedidos_1</td><td>index</td><td><code>PRIMARY KEY (id) ON pedidos</code></td></tr>
+                <tr><td>sqlite_autoindex_produtos_1</td><td>index</td><td><code>PRIMARY KEY (id) ON produtos</code></td></tr>
+              </tbody>
+            </table>
           </div>
-        </div>
-        <div class="sql-sim-grade-scroll" data-sql-tabela-live></div>
-      </div>
 
-      <div class="sql-db4s-pane sql-db4s-der" data-db4s-pane="der" hidden>
-        <div class="sql-der-cab">
-          <strong>Diagrama Entidade-Relacionamento (DER · bancada.db)</strong>
-          <span>Use as pontas <code>||</code> (um) e <code>o&lt;</code> (zero ou muitos) para descobrir qual <code>FK</code> liga em qual <code>PK</code> nos seus JOINs.</span>
-        </div>
-        <div class="sql-der-svg-wrap">
-          <svg viewBox="0 0 840 245" width="840" height="245" role="img" aria-label="Diagrama DER das tabelas clientes, pedidos e produtos">
-            <rect x="4" y="4" width="832" height="237" rx="8" fill="#fcfaf5" stroke="#cbd5e1" stroke-width="1.4"/>
-            <!-- Tabela clientes -->
-            <rect x="20" y="30" width="210" height="148" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-width="1.8"/>
-            <rect x="20" y="30" width="210" height="28" rx="7" fill="#4f46e5"/>
-            <rect x="21" y="48" width="208" height="10" fill="#4f46e5"/>
-            <text x="125" y="49" fill="#ffffff" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">clientes</text>
-            <text x="32" y="80" fill="#4f46e5" font-size="12" font-weight="700" font-family="monospace">PK  id (INTEGER)</text>
-            <text x="32" y="102" fill="#1e293b" font-size="12" font-family="monospace">    nome (TEXT)</text>
-            <text x="32" y="124" fill="#1e293b" font-size="12" font-family="monospace">    cidade (TEXT)</text>
-            <text x="32" y="146" fill="#1e293b" font-size="12" font-family="monospace">    ativo (INTEGER)</text>
+          <div class="sql-db4s-pane db4s-browse" data-db4s-pane="dados" hidden>
+            <div class="db4s-browse-bar">
+              <span class="db4s-lbl-tbl">Table:</span>
+              <div class="sql-sim-abas" role="tablist" aria-label="Tabelas do banco" data-sql-abas></div>
+              <div class="sql-sim-legenda-chaves">
+                <span><span class="sql-sim-chave pk">PK</span> Primary Key</span>
+                <span><span class="sql-sim-chave fk">FK</span> Foreign Key</span>
+              </div>
+            </div>
+            <div class="sql-sim-grade-scroll" data-sql-tabela-live></div>
+          </div>
 
-            <!-- Relacao clientes ||------o< pedidos -->
-            <line x1="230" y1="96" x2="310" y2="96" stroke="#1e1b2e" stroke-width="2.2"/>
-            <line x1="240" y1="86" x2="240" y2="106" stroke="#4f46e5" stroke-width="2.2"/>
-            <line x1="248" y1="86" x2="248" y2="106" stroke="#4f46e5" stroke-width="2.2"/>
-            <circle cx="286" cy="96" r="5" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
-            <line x1="294" y1="96" x2="310" y2="86" stroke="#0f766e" stroke-width="2.2"/>
-            <line x1="294" y1="96" x2="310" y2="106" stroke="#0f766e" stroke-width="2.2"/>
-            <text x="270" y="78" fill="#1e293b" font-size="11" font-weight="700" font-family="monospace" text-anchor="middle">1 : N</text>
+          <div class="sql-db4s-pane sql-db4s-der" data-db4s-pane="der" hidden>
+            <div class="sql-der-cab">
+              <strong>Diagrama Entidade-Relacionamento (DER · bancada.db)</strong>
+              <span>Use as pontas <code>||</code> (um) e <code>o&lt;</code> (zero ou muitos) para conferir qual <code>FK</code> liga em qual <code>PK</code> nos JOINs.</span>
+            </div>
+            <div class="sql-der-svg-wrap">
+              <svg viewBox="0 0 840 245" width="840" height="245" role="img" aria-label="Diagrama DER das tabelas clientes, pedidos e produtos">
+                <rect x="4" y="4" width="832" height="237" rx="8" fill="#fcfaf5" stroke="#cbd5e1" stroke-width="1.4"/>
+                <rect x="20" y="30" width="210" height="148" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-width="1.8"/>
+                <rect x="20" y="30" width="210" height="28" rx="7" fill="#4f46e5"/>
+                <rect x="21" y="48" width="208" height="10" fill="#4f46e5"/>
+                <text x="125" y="49" fill="#ffffff" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">clientes</text>
+                <text x="32" y="80" fill="#4f46e5" font-size="12" font-weight="700" font-family="monospace">PK  id (INTEGER)</text>
+                <text x="32" y="102" fill="#1e293b" font-size="12" font-family="monospace">    nome (TEXT)</text>
+                <text x="32" y="124" fill="#1e293b" font-size="12" font-family="monospace">    cidade (TEXT)</text>
+                <text x="32" y="146" fill="#1e293b" font-size="12" font-family="monospace">    ativo (INTEGER)</text>
 
-            <!-- Tabela pedidos (central com 2 FKs) -->
-            <rect x="310" y="24" width="224" height="162" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
-            <rect x="310" y="24" width="224" height="28" rx="7" fill="#0f766e"/>
-            <rect x="311" y="42" width="222" height="10" fill="#0f766e"/>
-            <text x="422" y="43" fill="#ffffff" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">pedidos</text>
-            <text x="322" y="74" fill="#4f46e5" font-size="12" font-weight="700" font-family="monospace">PK  id (INTEGER)</text>
-            <text x="322" y="96" fill="#0f766e" font-size="12" font-weight="700" font-family="monospace">FK  cliente_id (INT)</text>
-            <text x="322" y="118" fill="#d97706" font-size="12" font-weight="700" font-family="monospace">FK  produto_id (INT)</text>
-            <text x="322" y="140" fill="#1e293b" font-size="12" font-family="monospace">    status (TEXT)</text>
-            <text x="322" y="162" fill="#1e293b" font-size="12" font-family="monospace">    valor (REAL)</text>
+                <line x1="230" y1="96" x2="310" y2="96" stroke="#1e1b2e" stroke-width="2.2"/>
+                <line x1="240" y1="86" x2="240" y2="106" stroke="#4f46e5" stroke-width="2.2"/>
+                <line x1="248" y1="86" x2="248" y2="106" stroke="#4f46e5" stroke-width="2.2"/>
+                <circle cx="286" cy="96" r="5" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+                <line x1="294" y1="96" x2="310" y2="86" stroke="#0f766e" stroke-width="2.2"/>
+                <line x1="294" y1="96" x2="310" y2="106" stroke="#0f766e" stroke-width="2.2"/>
+                <text x="270" y="78" fill="#1e293b" font-size="11" font-weight="700" font-family="monospace" text-anchor="middle">1 : N</text>
 
-            <!-- Relacao pedidos >o------|| produtos -->
-            <line x1="534" y1="114" x2="614" y2="114" stroke="#1e1b2e" stroke-width="2.2"/>
-            <line x1="550" y1="114" x2="534" y2="104" stroke="#d97706" stroke-width="2.2"/>
-            <line x1="550" y1="114" x2="534" y2="124" stroke="#d97706" stroke-width="2.2"/>
-            <circle cx="558" cy="114" r="5" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
-            <line x1="596" y1="104" x2="596" y2="124" stroke="#d97706" stroke-width="2.2"/>
-            <line x1="604" y1="104" x2="604" y2="124" stroke="#d97706" stroke-width="2.2"/>
-            <text x="574" y="96" fill="#1e293b" font-size="11" font-weight="700" font-family="monospace" text-anchor="middle">N : 1</text>
+                <rect x="310" y="24" width="224" height="162" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+                <rect x="310" y="24" width="224" height="28" rx="7" fill="#0f766e"/>
+                <rect x="311" y="42" width="222" height="10" fill="#0f766e"/>
+                <text x="422" y="43" fill="#ffffff" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">pedidos</text>
+                <text x="322" y="74" fill="#4f46e5" font-size="12" font-weight="700" font-family="monospace">PK  id (INTEGER)</text>
+                <text x="322" y="96" fill="#0f766e" font-size="12" font-weight="700" font-family="monospace">FK  cliente_id (INT)</text>
+                <text x="322" y="118" fill="#d97706" font-size="12" font-weight="700" font-family="monospace">FK  produto_id (INT)</text>
+                <text x="322" y="140" fill="#1e293b" font-size="12" font-family="monospace">    valor (REAL)</text>
+                <text x="322" y="162" fill="#1e293b" font-size="12" font-family="monospace">    status (TEXT)</text>
 
-            <!-- Tabela produtos -->
-            <rect x="614" y="30" width="206" height="148" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
-            <rect x="614" y="30" width="206" height="28" rx="7" fill="#d97706"/>
-            <rect x="615" y="48" width="204" height="10" fill="#d97706"/>
-            <text x="717" y="49" fill="#ffffff" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">produtos</text>
-            <text x="626" y="80" fill="#4f46e5" font-size="12" font-weight="700" font-family="monospace">PK  id (INTEGER)</text>
-            <text x="626" y="102" fill="#1e293b" font-size="12" font-family="monospace">    nome (TEXT)</text>
-            <text x="626" y="124" fill="#1e293b" font-size="12" font-family="monospace">    categoria (TEXT)</text>
-            <text x="626" y="146" fill="#1e293b" font-size="12" font-family="monospace">    preco (REAL)</text>
+                <line x1="534" y1="114" x2="614" y2="114" stroke="#1e1b2e" stroke-width="2.2"/>
+                <line x1="550" y1="114" x2="534" y2="104" stroke="#d97706" stroke-width="2.2"/>
+                <line x1="550" y1="114" x2="534" y2="124" stroke="#d97706" stroke-width="2.2"/>
+                <circle cx="558" cy="114" r="5" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+                <line x1="596" y1="104" x2="596" y2="124" stroke="#d97706" stroke-width="2.2"/>
+                <line x1="604" y1="104" x2="604" y2="124" stroke="#d97706" stroke-width="2.2"/>
+                <text x="574" y="96" fill="#1e293b" font-size="11" font-weight="700" font-family="monospace" text-anchor="middle">N : 1</text>
 
-            <!-- Legenda de leitura no rodape do DER -->
-            <rect x="20" y="196" width="800" height="36" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
-            <text x="420" y="218" fill="#334155" font-size="10.5" font-family="monospace" text-anchor="middle">1 cliente -> 0..N pedidos (pedidos.cliente_id = clientes.id)  |  1 produto -> 0..N pedidos (pedidos.produto_id = produtos.id)</text>
-          </svg>
-        </div>
-      </div>
+                <rect x="614" y="30" width="206" height="148" rx="7" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+                <rect x="614" y="30" width="206" height="28" rx="7" fill="#d97706"/>
+                <rect x="615" y="48" width="204" height="10" fill="#d97706"/>
+                <text x="717" y="49" fill="#ffffff" font-size="13" font-weight="700" font-family="monospace" text-anchor="middle">produtos</text>
+                <text x="626" y="80" fill="#4f46e5" font-size="12" font-weight="700" font-family="monospace">PK  id (INTEGER)</text>
+                <text x="626" y="102" fill="#1e293b" font-size="12" font-family="monospace">    nome (TEXT)</text>
+                <text x="626" y="124" fill="#1e293b" font-size="12" font-family="monospace">    preco (REAL)</text>
+                <text x="626" y="146" fill="#1e293b" font-size="12" font-family="monospace">    estoque (INT)</text>
 
-      <div class="sql-db4s-pane" data-db4s-pane="sql">
-        <div class="sql-sim-editor-box sql-db4s-editor-box">
-          <div class="sql-db4s-toolbar">
-            <button type="button" class="sql-sim-btn-rodar" data-sql-executar>▶ Executar SQL (Ctrl+Enter)</button>
-            <button type="button" class="sql-db4s-tbtn" data-sql-explain>⚡ EXPLAIN</button>
-            <button type="button" class="sql-db4s-tbtn" data-sql-reset-editor>↺ Reverter</button>
-            <div class="sql-sim-atalhos" data-sql-atalhos>
-              ${ATALHOS.map(
-                (a, idx) =>
-                  `<button type="button" class="sql-sim-atalho${a.perigo ? ' perigo' : ''}" data-sql-atalho="${idx}">${esc(a.rotulo)}</button>`
-              ).join('')}
+                <rect x="20" y="196" width="800" height="36" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+                <text x="420" y="218" fill="#334155" font-size="10.5" font-family="monospace" text-anchor="middle">1 cliente -> 0..N pedidos (pedidos.cliente_id = clientes.id)  |  1 produto -> 0..N pedidos (pedidos.produto_id = produtos.id)</text>
+              </svg>
             </div>
           </div>
 
-          <div class="sql-sim-textarea-wrap sql-db4s-wrap">
-            <div class="sql-sim-label-editor sql-db4s-lbl">
-              <span>SQL 1 · bancada.db (Tabelas: clientes, pedidos, produtos)</span>
-              <span>Ctrl+Enter · Suporta SELECT, EXPLAIN, JOIN, GROUP BY, INSERT, UPDATE, DELETE</span>
+          <div class="sql-db4s-pane db4s-sql-pane" data-db4s-pane="sql">
+            <div class="db4s-editor-pane">
+              <div class="db4s-editor-tab">SQL 1 · Ctrl+Enter para executar</div>
+              <textarea
+                class="db4s-textarea"
+                data-sql-editor
+                rows="6"
+                spellcheck="false"
+                aria-label="Editor de consultas SQL"
+                placeholder="SELECT * FROM clientes WHERE ativo = 1;"
+              >SELECT * FROM clientes;</textarea>
             </div>
-            <textarea
-              class="sql-sim-textarea sql-db4s-ta"
-              data-sql-editor
-              rows="5"
-              spellcheck="false"
-              aria-label="Editor de consultas SQL"
-              placeholder="Escreva sua consulta SQL aqui (ex: SELECT * FROM clientes WHERE ativo = 1;)"
-            ></textarea>
-          </div>
-        </div>
 
-        <div class="sql-sim-alerta-prod" data-sql-alerta-prod hidden>
-          <div class="sql-sim-alerta-prod-txt" data-sql-alerta-txt></div>
-          <button type="button" class="sql-sim-btn-backup" data-sql-reset-alerta>Reverter banco (Reset)</button>
-        </div>
+            <div class="sql-sim-alerta-prod" data-sql-alerta-prod hidden>
+              <div class="sql-sim-alerta-prod-txt" data-sql-alerta-txt></div>
+              <button type="button" class="sql-sim-btn-backup" data-sql-reset-alerta>Reverter banco (Reset)</button>
+            </div>
 
-        <div class="sql-sim-resultado-box">
-          <div class="sql-sim-resultado-cab">
-            <span class="sql-sim-sub">Resultado da consulta</span>
-            <span class="sql-sim-meta" data-sql-meta>Pronto para executar</span>
+            <div class="db4s-result-pane">
+              <div data-sql-resultado>
+                <div class="sql-sim-msg info">Pressione <strong>Ctrl+Enter</strong> ou clique em <strong>▶ Executar SQL</strong>. Clique em qualquer tabela no DB Schema à esquerda para inspecionar.</div>
+              </div>
+            </div>
+
+            <div class="db4s-log-pane" role="status">
+              <span class="db4s-log-lbl">Log:</span>
+              <span class="sql-sim-meta" data-sql-meta>Ready · SQLite 3.45 (bancada.db)</span>
+            </div>
           </div>
-          <div data-sql-resultado>
-            <div class="sql-sim-msg info">Clique em "▶ Executar SQL (Ctrl+Enter)" ou use as abas "Estrutura do Banco" e "Navegar dados" acima.</div>
+
+          <div class="sql-db4s-pane db4s-missoes-pane" data-db4s-pane="missoes" hidden>
+            <div class="db4s-missoes-top">
+              <strong>Missões Práticas de SQL</strong>
+              <span>Resolva os desafios na aba <strong>Execute SQL</strong>; o progresso marca automaticamente ao rodar a consulta certa.</span>
+            </div>
+            <ul class="sql-sim-lista" data-sql-lista-missoes></ul>
           </div>
         </div>
       </div>
 
-      <div class="sql-sim-missoes">
-        <div class="sql-sim-missoes-cab">
-          <span class="sql-sim-sub">Missões práticas (escreva o SQL no editor acima)</span>
-          <span class="sql-sim-progresso" data-sql-progresso>0/8 concluídas</span>
-        </div>
-        <ul class="sql-sim-lista" data-sql-lista-missoes></ul>
+      <div class="db4s-statusbar">
+        <span>SQLite 3 · bancada.db</span>
+        <span>Encoding: UTF-8</span>
+        <span>3 tabelas (clientes, pedidos, produtos)</span>
       </div>
     </div>
   `;
@@ -1832,9 +1861,18 @@ function montarInstancia(container) {
       return;
     }
 
+    const btnLimpar = e.target.closest('button[data-sql-limpar]');
+    if (btnLimpar) {
+      container.querySelector('button[data-db4s-aba="sql"]')?.click();
+      elEditor.value = '';
+      elEditor.focus();
+      return;
+    }
+
     const expBtn = e.target.closest('button[data-sql-explain]');
     if (expBtn) {
-      const cur = elEditor.value.trim() || 'SELECT * FROM pedidos WHERE id = 101;';
+      container.querySelector('button[data-db4s-aba="sql"]')?.click();
+      const cur = elEditor.value.trim() || 'SELECT * FROM pedidos WHERE id = 3;';
       elEditor.value = /^EXPLAIN\b/i.test(cur) ? cur : `EXPLAIN ${cur}`;
       executarConsultaAtual();
       return;

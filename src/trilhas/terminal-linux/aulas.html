@@ -177,41 +177,55 @@ Resolve-DnsName bancadati.vercel.app</code></pre>
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>A árvore de pastas do Linux (/): por que não existe C:\</h1>
-    <p class="lead">Uma das primeiras coisas que confundem quem abre o Linux pela primeira vez é não achar C:\, D:\ nem "Arquivos de Programas". Entender a árvore única a partir da raiz (/) tira de vez a sensação de estar perdido no sistema.</p>
+    <p class="lead">Quem abre o Linux pela primeira vez estranha não encontrar C:\, D:\ nem "Arquivos de Programas". Vamos passar com calma por cada pasta essencial, vendo exemplos reais do que mora lá dentro, e fechar com o mapa completo da raiz (/).</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Por que tudo nasce na raiz /"><div class="txt">
-      <h2>Uma única árvore, sem letras de disco</h2>
-      <p>No Windows, cada disco ou pendrive ganha uma letra própria (<code>C:\</code>, <code>D:\</code>, <code>E:\</code>). No Linux, <strong>tudo existe dentro de uma única árvore</strong> que começa na barra <code>/</code> (chamada de <strong>raiz</strong>). Até um pendrive ou um segundo SSD não ganha letra: ele é "pendurado" (<strong>montado</strong>) dentro de uma pasta dessa árvore, normalmente em <code>/media</code> ou <code>/mnt</code>.</p>
-      <p>Outra regra que economiza horas de pesquisa: a estrutura de pastas segue um padrão (<strong>FHS</strong>, Filesystem Hierarchy Standard). Isso significa que se você aprender onde ficam as configurações e os logs no Linux Mint, vai encontrá-los no mesmo lugar no Ubuntu, Debian, Fedora ou num servidor na nuvem.</p>
+    <section data-aba="1. A raiz / (sem C:\)"><div class="txt">
+      <h2>Uma única árvore para o sistema inteiro</h2>
+      <p>No Windows, cada disco ou pendrive ganha uma letra própria (<code>C:\</code>, <code>D:\</code>, <code>E:\</code>). No Linux, <strong>tudo existe dentro de uma única árvore</strong> que começa na barra <code>/</code> (chamada de <strong>raiz</strong>). Até um pendrive ou um segundo HD não ganha letra: ele é "pendurado" (<strong>montado</strong>) dentro de uma pasta dessa árvore.</p>
+      <figure data-il="linuxRaizComparacao"></figure>
+      <p>Outra vantagem prática: essa organização segue um padrão internacional chamado <strong>FHS</strong> (<em>Filesystem Hierarchy Standard</em>). Aprendeu onde ficam configurações e logs no Linux Mint? Eles estão exatamente no mesmo lugar no Ubuntu, Debian, Fedora ou num servidor na nuvem.</p>
+    </div></section>
 
+    <section data-aba="2. /home, /etc e /var/log"><div class="txt">
+      <h2><code>/home/seu-usuario</code> (atalho: <code>~</code>)</h2>
+      <p>É a sua casa no sistema. Aqui ficam suas pastas do dia a dia (<code>Documentos</code>, <code>Downloads</code>, <code>Área de Trabalho</code>) e também arquivos pessoais de configuração que começam com ponto (como <code>.bashrc</code> e suas chaves em <code>~/.ssh</code>). É o único lugar onde o usuário comum cria e apaga arquivos livremente sem precisar de <code>sudo</code>.</p>
+      <figure data-il="linuxPastaHome"></figure>
+
+      <h2><code>/etc</code> — onde moram as configurações</h2>
+      <p>Praticamente toda configuração do Linux e dos serviços instalados fica em <code>/etc</code> em <strong>arquivos de texto puro</strong>: nome da máquina (<code>/etc/hostname</code>), DNS local (<code>/etc/hosts</code>), montagem automática de discos (<code>/etc/fstab</code>) e regras do SSH (<code>/etc/ssh/sshd_config</code>). Qualquer usuário pode ler a maioria, mas alterar exige <code>sudo</code>.</p>
+      <figure data-il="linuxPastaEtc"></figure>
+
+      <h2><code>/var/log</code> — o diário de bordo e erros</h2>
+      <p>Algo parou de funcionar, o SSH recusou login ou o site caiu? É em <code>/var/log</code> que você encontra a resposta. Ali ficam <code>syslog</code> (eventos gerais), <code>auth.log</code> (tentativas de login e uso de <code>sudo</code>), logs do Nginx/Apache e o histórico do <code>apt</code>.</p>
+      <figure data-il="linuxPastaVarLog"></figure>
+    </div></section>
+
+    <section data-aba="3. /bin, /dev, /mnt e /tmp"><div class="txt">
+      <h2><code>/bin</code> e <code>/usr</code> — comandos e programas</h2>
+      <p>Em vez de uma pasta "Arquivos de Programas", os comandos essenciais do terminal (<code>ls</code>, <code>cp</code>, <code>cat</code>, <code>grep</code>, <code>bash</code>) ficam em <code>/bin</code>, enquanto os programas instalados pelo gerenciador de pacotes (<code>apt</code> ou <code>dnf</code>) moram em <code>/usr/bin</code>, com suas bibliotecas em <code>/usr/lib</code> e manuais em <code>/usr/share</code>.</p>
+      <figure data-il="linuxPastaBinUsr"></figure>
+
+      <h2><code>/dev</code> — dispositivos físicos como arquivo</h2>
+      <p>No Linux, até o hardware aparece como arquivo dentro de <code>/dev</code>. Um HD ou SSD SATA aparece como <code>/dev/sda</code> (e suas partições como <code>sda1</code>, <code>sda2</code>); um SSD M.2 NVMe aparece como <code>/dev/nvme0n1</code>; e existe até o famoso <code>/dev/null</code>, um "buraco negro" onde você joga mensagens que não quer ver na tela.</p>
+      <figure data-il="linuxPastaDev"></figure>
+
+      <h2><code>/media</code> e <code>/mnt</code> — pendrives e discos extras</h2>
+      <p>Quando você espeta um pendrive no Linux desktop, ele é montado automaticamente em <code>/media/seu-usuario/NOME</code>. Já em servidores e homelabs, administradores montam HDs secundários ou pastas de rede manualmente dentro de <code>/mnt</code> (por exemplo, <code>/mnt/dados</code>).</p>
+      <figure data-il="linuxPastaMntMedia"></figure>
+
+      <h2><code>/tmp</code> e <code>/root</code> — temporários e pasta do admin</h2>
+      <p><code>/tmp</code> funciona como uma lousa de rascunho onde programas guardam arquivos temporários que podem ser apagados ao reiniciar. Já <code>/root</code> é a pasta pessoal exclusiva do superusuário administrador — separada de <code>/home</code> para continuar acessível mesmo em modo de reparo.</p>
+      <figure data-il="linuxPastaTmpRoot"></figure>
+    </div></section>
+
+    <section data-aba="4. Mapa completo + Navegação"><div class="txt">
+      <h2>Todas as pastas reunidas na raiz <code>/</code></h2>
+      <p>Agora que você viu cada pasta de perto com exemplos reais, veja o mapa completo da árvore do Linux e o equivalente aproximado no Windows:</p>
       <figure data-il="linuxArvorePastasMapa"></figure>
-    </div></section>
 
-    <section data-aba="Onde fica cada coisa (mapa prático)"><div class="txt">
-      <h2>As 8 pastas que você realmente vai usar</h2>
-      <dl class="variacoes">
-        <dt><code>/home/seu-usuario</code> (atalho: <code>~</code>)</dt>
-        <dd>É a sua pasta pessoal (Documentos, Downloads, Área de Trabalho e chaves <code>~/.ssh</code>). É o único lugar onde o usuário comum pode criar e apagar arquivos livremente sem precisar de <code>sudo</code>.</dd>
-        <dt><code>/etc</code> (configurações do sistema)</dt>
-        <dd>Guarda quase todas as configurações do Linux e dos serviços em arquivos de texto puro: <code>/etc/hostname</code> (nome da máquina), <code>/etc/hosts</code> (DNS local), <code>/etc/ssh/sshd_config</code> e <code>/etc/nginx/</code>.</dd>
-        <dt><code>/var/log</code> (diário de bordo e erros)</dt>
-        <dd>Onde ficam os logs do sistema e dos serviços (<code>/var/log/syslog</code>, <code>/var/log/auth.log</code>, logs do Nginx e do banco). Sempre que algo parar de funcionar, você vem olhar aqui.</dd>
-        <dt><code>/bin</code> e <code>/usr</code> (programas e comandos)</dt>
-        <dd>Onde moram os executáveis dos comandos (<code>ls</code>, <code>cat</code>, <code>grep</code>) e os programas instalados pelo gerenciador de pacotes (<code>apt</code> ou <code>dnf</code>).</dd>
-        <dt><code>/dev</code> (dispositivos físicos como arquivo)</dt>
-        <dd>Cada disco, partição e terminal aparece como um arquivo aqui: <code>/dev/sda</code> (HD/SSD SATA), <code>/dev/nvme0n1</code> (SSD NVMe) e <code>/dev/null</code> (o "buraco negro" onde você joga saídas que não quer ver).</dd>
-        <dt><code>/mnt</code> e <code>/media</code> (discos externos e pendrives)</dt>
-        <dd>Quando você espeta um pendrive no Linux desktop, ele aparece montado automaticamente em <code>/media/seu-usuario/PENDRIVE</code>. Em servidores, administradores montam discos extras ou pastas de rede manualmente em <code>/mnt</code>.</dd>
-        <dt><code>/tmp</code> e <code>/root</code></dt>
-        <dd><code>/tmp</code> guarda arquivos temporários que podem ser apagados ao reiniciar. <code>/root</code> é a pasta pessoal exclusiva do superusuário administrador (separada de <code>/home</code>).</dd>
-      </dl>
-    </div></section>
-
-    <section data-aba="Caminho absoluto vs relativo e arquivos ocultos"><div class="txt">
-      <h2>Como navegar sem se perder no terminal</h2>
-      <p>Sempre que você digita um caminho no Linux, existem dois jeitos de apontar para uma pasta ou arquivo:</p>
+      <h2>Caminho absoluto vs relativo e arquivos ocultos</h2>
       <pre><code># CAMINHO ABSOLUTO: começa sempre com / (funciona de qualquer lugar)
 cd /var/log
 cat /etc/hostname
@@ -222,13 +236,13 @@ cd Documentos       # Entra em /home/aluno/Documentos
 cd ..               # Sobe um nível (volta para /home/aluno)
 cd ~                # Volta direto para sua pasta pessoal de qualquer lugar
 
-# ATENÇÃO A DOIS DETALHES QUE PEGAM QUEM VEM DO WINDOWS:
-# 1. Maiúsculas e minúsculas importam! "Notas.txt" e "notas.txt" são arquivos DIFERENTES.
-# 2. Arquivos que começam com ponto (ex: .bashrc, .env, .ssh) são OCULTOS.
+# DOIS DETALHES IMPORTANTES:
+# 1. Maiúsculas e minúsculas importam! "Notas.txt" e "notas.txt" são DIFERENTES.
+# 2. Arquivos que começam com ponto (.bashrc, .env, .ssh) são OCULTOS.
 ls -la              # O "-a" revela os arquivos ocultos da pasta</code></pre>
 
-      <h2>Como ver seus discos e onde estão montados</h2>
-      <pre><code># Lista todos os discos, partições e em qual pasta cada um está montado
+      <h2>Como ver seus discos reais e onde estão montados</h2>
+      <pre><code># Lista discos em /dev, partições e em qual pasta cada uma está montada
 lsblk -f
 
 # Mostra quanto espaço livre existe em cada partição montada
@@ -249,7 +263,7 @@ df -h</code></pre>
 
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Você não precisa decorar todas as pastas da raiz no primeiro dia. Memorize apenas quatro delas (<code>~</code> para seus arquivos, <code>/etc</code> para configurações, <code>/var/log</code> para erros e logs e <code>/mnt</code> para discos extras) e você já se vira em 90% das situações reais em qualquer servidor ou desktop Linux.</p>
+      <p>Você não precisa decorar todas as pastas no primeiro dia. Memorize primeiro quatro delas (<code>~</code> para seus arquivos, <code>/etc</code> para configurações, <code>/var/log</code> para erros e logs e <code>/mnt</code> para discos extras) e você já se vira em 90% das situações reais em qualquer Linux.</p>
     </aside>
   </div>
   <div class="txt"><div data-quiz="linux-pastas"></div></div>
@@ -323,6 +337,48 @@ sudo nano /etc/hosts</code></pre>
         <li><code>ping -c 4 192.168.0.1</code> envia 4 pacotes e para. Sem o <code>-c 4</code>, o ping no Linux continua para sempre até você apertar <code>Ctrl + C</code>.</li>
         <li><code>ss -tuln</code> lista quais portas TCP e UDP estão escutando na máquina.</li>
       </ul>
+    </div></section>
+
+    <section data-aba="Ferramentas úteis via apt"><div class="txt">
+      <h2>10 pacotes <code>apt</code> que turbinam o terminal no dia a dia</h2>
+      <p>Além dos comandos nativos, existe um kit de ferramentas leves que quase todo técnico e dev instala logo no primeiro dia no Ubuntu, Debian ou Linux Mint. Você pode instalar só as que quiser ou várias de uma vez:</p>
+      <pre><code>sudo apt update
+sudo apt install btop ncdu tldr tree bat ripgrep tmux fastfetch mtr jq</code></pre>
+
+      <h2>1. <code>btop</code> e <code>ncdu</code> — Monitoramento e espaço em disco</h2>
+      <ul>
+        <li><strong><code>btop</code>:</strong> monitor de sistema moderno e visual (CPU por núcleo, RAM, disco, rede e processos, com suporte a mouse). Evolução direta do <code>top</code> e do <code>htop</code>.</li>
+        <li><strong><code>ncdu</code>:</strong> analisador interativo de uso de disco. Quando o SSD lota, você navega pelas pastas com as setas e acha em segundos qual log ou pasta está comendo gigabytes.</li>
+      </ul>
+      <figure data-il="linuxAptBtopNcdu"></figure>
+
+      <h2>2. <code>tldr</code> e <code>tree</code> — Cola rápida e mapa de pastas</h2>
+      <ul>
+        <li><strong><code>tldr</code>:</strong> entrega exemplos práticos e curtos direto no terminal (ex.: <code>tldr tar</code> ou <code>tldr rsync</code>), sem precisar ler centenas de linhas do <code>man</code>.</li>
+        <li><strong><code>tree</code>:</strong> desenha a árvore de pastas e subpastas no terminal (ex.: <code>tree -L 2 /etc/nginx</code>).</li>
+      </ul>
+      <figure data-il="linuxAptTldrTree"></figure>
+
+      <h2>3. <code>bat</code> e <code>ripgrep</code> (<code>rg</code>) — Leitura colorida e busca rápida</h2>
+      <ul>
+        <li><strong><code>bat</code></strong> (no Ubuntu/Debian roda como <code>batcat</code>): um <code>cat</code> com numeração de linhas e destaque de cores para ler <code>/etc/hosts</code>, scripts e arquivos YAML.</li>
+        <li><strong><code>ripgrep</code> (<code>rg</code>):</strong> busca texto dentro de pastas inteiras muito mais rápido que o <code>grep</code>, já ignorando <code>.git</code> e arquivos binários automaticamente.</li>
+      </ul>
+      <figure data-il="linuxAptBatRg"></figure>
+
+      <h2>4. <code>tmux</code> e <code>fastfetch</code> — Sessões que não caem e resumo da máquina</h2>
+      <ul>
+        <li><strong><code>tmux</code>:</strong> divide o terminal em vários painéis e mantém atualizações ou scripts rodando no servidor mesmo se o SSH cair (depois basta reconectar com <code>tmux attach</code>).</li>
+        <li><strong><code>fastfetch</code></strong> (ou <code>neofetch</code> em versões mais antigas): resumo visual rápido com distro, kernel, CPU, RAM, uptime e IP local.</li>
+      </ul>
+      <figure data-il="linuxAptTmuxFastfetch"></figure>
+
+      <h2>5. <code>mtr</code> e <code>jq</code> — Diagnóstico de rede e JSON de APIs</h2>
+      <ul>
+        <li><strong><code>mtr</code>:</strong> junta <code>ping</code> e <code>traceroute</code> ao vivo na mesma tela, apontando exatamente em qual salto da rede há perda de pacote ou latência alta.</li>
+        <li><strong><code>jq</code>:</strong> formata com cores e filtra respostas JSON no terminal — combinado com <code>curl</code>, é essencial para testar APIs e inspecionar Docker.</li>
+      </ul>
+      <figure data-il="linuxAptMtrJq"></figure>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">

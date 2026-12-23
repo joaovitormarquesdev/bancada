@@ -5541,6 +5541,267 @@ export const FIG = {
       });
       return svg(860, 320, o);
     } },
+  linuxRaizComparacao: { legenda: 'No Windows, cada disco ou pendrive ganha uma letra separada (C:, D:, E:). No Linux, tudo existe dentro de uma unica arvore a partir da raiz (/): discos extras e pendrives sao pendurados dentro de pastas.',
+    svg: () => {
+      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
+      let o = r(6, 6, 848, 258, '#fcfaf5', 10, 1.5);
+      o += t(430, 26, 'WINDOWS (LETRAS POR DISCO) VS LINUX (ARVORE UNICA /)', 'b2', 'middle');
+
+      // Lado esquerdo: Windows
+      o += sombra(24, 44, 386, 200, 8);
+      o += `<rect x="24" y="44" width="386" height="200" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.6"/>`;
+      o += `<rect x="24" y="44" width="386" height="28" rx="8" fill="${IND}"/>`;
+      o += `<rect x="25" y="60" width="384" height="12" fill="${IND}"/>`;
+      o += t(217, 63, 'Windows: cada disco vira uma letra', 'b2 claro', 'middle');
+
+      const wDiscos = [
+        { x: 42, lbl: 'C:\\', sub: 'SSD Sistema', itens: ['Windows\\', 'Users\\', 'Program Files\\'] },
+        { x: 162, lbl: 'D:\\', sub: 'HD Extra', itens: ['Backups\\', 'Projetos\\', 'Videos\\'] },
+        { x: 282, lbl: 'E:\\', sub: 'Pendrive', itens: ['Fotos\\', 'PDFs\\', 'ISO\\'] },
+      ];
+      wDiscos.forEach((d) => {
+        o += `<rect x="${d.x}" y="86" width="110" height="142" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.3"/>`;
+        o += `<rect x="${d.x + 8}" y="94" width="94" height="26" rx="4" fill="${IND}"/>`;
+        o += t(d.x + 55, 111, d.lbl, 'b2 claro', 'middle');
+        o += t(d.x + 55, 136, d.sub, 'mini', 'middle');
+        d.itens.forEach((it, idx) => o += t(d.x + 55, 162 + idx * 20, it, 'mini', 'middle'));
+      });
+
+      // Lado direito: Linux
+      o += sombra(448, 44, 388, 200, 8);
+      o += `<rect x="448" y="44" width="388" height="200" rx="8" fill="#ffffff" stroke="${TEAL}" stroke-width="1.6"/>`;
+      o += `<rect x="448" y="44" width="388" height="28" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="449" y="60" width="386" height="12" fill="${TEAL}"/>`;
+      o += t(642, 63, 'Linux: tudo pendurado na raiz /', 'b2 claro', 'middle');
+
+      o += `<rect x="592" y="84" width="100" height="26" rx="6" fill="${BORDA}"/>`;
+      o += t(642, 101, '/  (SSD)', 'b2 claro', 'middle');
+      o += l(642, 110, 642, 126, BORDA, 1.8);
+      o += l(512, 126, 772, 126, BORDA, 1.8);
+
+      const lNos = [
+        { x: 462, p: '/home', desc: 'Seus arquivos', tag: 'Mesmo SSD', cor: TEAL, bg: '#ecfdf5' },
+        { x: 592, p: '/mnt/dados', desc: 'HD Extra', tag: 'Montado aqui', cor: AMB, bg: '#fffbeb' },
+        { x: 722, p: '/media/usb', desc: 'Pendrive', tag: 'Montado aqui', cor: IND, bg: '#eef2ff' },
+      ];
+      lNos.forEach((n) => {
+        o += l(n.x + 50, 126, n.x + 50, 140, BORDA, 1.6);
+        o += `<rect x="${n.x}" y="140" width="100" height="88" rx="6" fill="${n.bg}" stroke="${n.cor}" stroke-width="1.4"/>`;
+        o += t(n.x + 50, 160, n.p, 'b', 'middle');
+        o += t(n.x + 50, 182, n.desc, 'mini', 'middle');
+        o += `<rect x="${n.x + 8}" y="196" width="84" height="22" rx="4" fill="#ffffff" stroke="${n.cor}" stroke-width="1"/>`;
+        o += t(n.x + 50, 211, n.tag, 'mini', 'middle');
+      });
+      return svg(860, 270, o);
+    } },
+  linuxPastaHome: { legenda: 'Dentro de /home/seu-usuario (atalho ~) ficam suas pastas pessoais e tambem arquivos ocultos que comecam com ponto, como .bashrc e a pasta de chaves .ssh.',
+    svg: () => {
+      const TEAL = '#0f766e', IND = '#4f46e5', AMB = '#d97706';
+      let o = r(6, 6, 848, 224, '#fcfaf5', 10, 1.5);
+      o += `<rect x="20" y="18" width="230" height="32" rx="7" fill="${TEAL}"/>`;
+      o += t(135, 39, '/home/joao  (atalho: ~)', 'b2 claro', 'middle');
+      o += `<rect x="646" y="20" width="194" height="28" rx="14" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.3"/>`;
+      o += t(743, 38, 'Escrita livre (sem sudo)', 'mini', 'middle');
+
+      const itens = [
+        { x: 20, y: 66, cor: TEAL, bg: '#ecfdf5', nome: 'Documentos/', desc: 'Textos, planilhas e projetos', ex: 'relatorio.pdf, notas.md' },
+        { x: 230, y: 66, cor: TEAL, bg: '#ecfdf5', nome: 'Downloads/', desc: 'Tudo baixado no navegador', ex: 'ubuntu.iso, script.sh' },
+        { x: 440, y: 66, cor: IND, bg: '#eef2ff', nome: '.ssh/  (oculta)', desc: 'Suas chaves de acesso SSH', ex: 'id_ed25519, config' },
+        { x: 650, y: 66, cor: AMB, bg: '#fffbeb', nome: '.bashrc  (oculto)', desc: 'Configuracao do seu terminal', ex: 'aliases, cor do prompt' },
+      ];
+      itens.forEach((it) => {
+        o += sombra(it.x, it.y, 190, 114, 7);
+        o += `<rect x="${it.x}" y="${it.y}" width="190" height="114" rx="7" fill="${it.bg}" stroke="${it.cor}" stroke-width="1.5"/>`;
+        o += `<rect x="${it.x}" y="${it.y}" width="190" height="26" rx="7" fill="${it.cor}"/>`;
+        o += `<rect x="${it.x + 1}" y="${it.y + 15}" width="188" height="11" fill="${it.cor}"/>`;
+        o += t(it.x + 95, it.y + 18, it.nome, 'b claro', 'middle');
+        o += t(it.x + 95, it.y + 52, it.desc, 'mini', 'middle');
+        o += `<rect x="${it.x + 12}" y="${it.y + 72}" width="166" height="28" rx="4" fill="#ffffff" stroke="${it.cor}" stroke-width="1"/>`;
+        o += t(it.x + 95, it.y + 90, it.ex, 'mini', 'middle');
+      });
+      o += t(430, 206, 'Dica: arquivos que comecam com ponto (.) ficam escondidos. Use "ls -la ~" para revelar todos.', 'mini', 'middle');
+      return svg(860, 236, o);
+    } },
+  linuxPastaEtc: { legenda: 'A pasta /etc guarda quase todas as configuracoes do Linux e dos servicos em arquivos de texto puro. Como afeta o sistema inteiro, editar exige sudo.',
+    svg: () => {
+      const IND = '#4f46e5', BORDA = '#1e1b2e', RED = '#dc2626';
+      let o = r(6, 6, 848, 224, '#fcfaf5', 10, 1.5);
+      o += `<rect x="20" y="18" width="248" height="32" rx="7" fill="${IND}"/>`;
+      o += t(144, 39, '/etc  (configuracoes)', 'b2 claro', 'middle');
+      o += `<rect x="630" y="20" width="210" height="28" rx="14" fill="#fef2f2" stroke="${RED}" stroke-width="1.3"/>`;
+      o += t(735, 38, 'Protegida: editar exige sudo', 'mini', 'middle');
+
+      const arqs = [
+        { y: 64, nome: '/etc/hostname', desc: 'Nome da maquina na rede (ex: srv-backup)' },
+        { y: 100, nome: '/etc/hosts', desc: 'Traducao local de nomes para IPs antes do DNS' },
+        { y: 136, nome: '/etc/fstab', desc: 'Lista de discos montados automaticamente no boot' },
+        { y: 172, nome: '/etc/ssh/sshd_config', desc: 'Porta, login com chave e regras do servidor SSH' },
+      ];
+      arqs.forEach((a) => {
+        o += `<rect x="20" y="${a.y}" width="450" height="28" rx="5" fill="#eef2ff" stroke="${IND}" stroke-width="1.2"/>`;
+        o += t(32, a.y + 18, a.nome, 'b');
+        o += t(202, a.y + 18, a.desc, 'mini');
+      });
+
+      // Preview de arquivo de texto real
+      o += sombra(490, 64, 350, 136, 8);
+      o += `<rect x="490" y="64" width="350" height="136" rx="8" fill="${BORDA}"/>`;
+      o += `<rect x="490" y="64" width="350" height="24" rx="8" fill="#312e81"/>`;
+      o += t(506, 80, 'cat /etc/hosts  (texto puro)', 'mini claro');
+      o += t(506, 112, '127.0.0.1   localhost', 'mini claro');
+      o += t(506, 134, '192.168.0.10  erp.empresa.local', 'mini claro');
+      o += t(506, 156, '192.168.0.50  impressora-fin', 'mini claro');
+      o += t(506, 184, 'Editar: sudo nano /etc/hosts', 'mini claro');
+      return svg(860, 236, o);
+    } },
+  linuxPastaVarLog: { legenda: 'Em /var/log ficam os registros de tudo que acontece no sistema e nos servicos. Quando algo para de funcionar, e o primeiro lugar para investigar.',
+    svg: () => {
+      const RED = '#dc2626', BORDA = '#1e1b2e';
+      let o = r(6, 6, 848, 224, '#fcfaf5', 10, 1.5);
+      o += `<rect x="20" y="18" width="256" height="32" rx="7" fill="${RED}"/>`;
+      o += t(148, 39, '/var/log  (diario de bordo)', 'b2 claro', 'middle');
+      o += `<rect x="626" y="20" width="214" height="28" rx="14" fill="#fef2f2" stroke="${RED}" stroke-width="1.3"/>`;
+      o += t(733, 38, 'Acompanhar: tail -f arquivo', 'mini', 'middle');
+
+      const logs = [
+        { y: 64, nome: 'syslog / messages', desc: 'Eventos gerais do sistema e hardware' },
+        { y: 100, nome: 'auth.log', desc: 'Logins SSH, uso de sudo e falhas de senha' },
+        { y: 136, nome: 'nginx/error.log', desc: 'Erros de sites e servicos web rodando' },
+        { y: 172, nome: 'apt/history.log', desc: 'Historico de pacotes instalados/removidos' },
+      ];
+      logs.forEach((lg) => {
+        o += `<rect x="20" y="${lg.y}" width="420" height="28" rx="5" fill="#fef2f2" stroke="${RED}" stroke-width="1.2"/>`;
+        o += t(32, lg.y + 18, lg.nome, 'b');
+        o += t(176, lg.y + 18, lg.desc, 'mini');
+      });
+
+      o += sombra(460, 64, 380, 136, 8);
+      o += `<rect x="460" y="64" width="380" height="136" rx="8" fill="${BORDA}"/>`;
+      o += `<rect x="460" y="64" width="380" height="24" rx="8" fill="#7f1d1d"/>`;
+      o += t(474, 80, 'tail -n 3 /var/log/auth.log', 'mini claro');
+      o += t(474, 112, '10:14 sshd: Failed password for root', 'mini claro');
+      o += t(474, 136, '10:15 sshd: Accepted publickey for joao', 'mini claro');
+      o += t(474, 160, '10:16 sudo: joao : TTY=pts/0 ; nano', 'mini claro');
+      o += t(474, 186, 'Dica: grep "Failed" /var/log/auth.log', 'mini claro');
+      return svg(860, 236, o);
+    } },
+  linuxPastaBinUsr: { legenda: 'Os executaveis dos comandos basicos ficam em /bin, e os programas instalados pelo gerenciador de pacotes (apt ou dnf) moram em /usr.',
+    svg: () => {
+      const AMB = '#d97706', IND = '#4f46e5';
+      let o = r(6, 6, 848, 212, '#fcfaf5', 10, 1.5);
+      o += `<rect x="20" y="18" width="268" height="32" rx="7" fill="${AMB}"/>`;
+      o += t(154, 39, '/bin e /usr  (programas)', 'b2 claro', 'middle');
+
+      // Card /bin
+      o += sombra(20, 64, 396, 132, 8);
+      o += `<rect x="20" y="64" width="396" height="132" rx="8" fill="#fffbeb" stroke="${AMB}" stroke-width="1.5"/>`;
+      o += `<rect x="20" y="64" width="396" height="26" rx="8" fill="${AMB}"/>`;
+      o += `<rect x="21" y="79" width="394" height="11" fill="${AMB}"/>`;
+      o += t(218, 82, '/bin  (comandos essenciais do sistema)', 'b claro', 'middle');
+      o += t(218, 112, 'Executaveis basicos que todo script e terminal usa:', 'mini', 'middle');
+      ['ls', 'cp', 'mv', 'cat', 'grep', 'bash'].forEach((cmd, idx) => {
+        const cx = 36 + idx * 62;
+        o += `<rect x="${cx}" y="128" width="54" height="26" rx="5" fill="#ffffff" stroke="${AMB}" stroke-width="1.2"/>`;
+        o += t(cx + 27, 145, cmd, 'b', 'middle');
+      });
+      o += t(218, 178, 'Teste no terminal: which ls  (mostra /usr/bin/ls)', 'mini', 'middle');
+
+      // Card /usr
+      o += sombra(442, 64, 398, 132, 8);
+      o += `<rect x="442" y="64" width="398" height="132" rx="8" fill="#eef2ff" stroke="${IND}" stroke-width="1.5"/>`;
+      o += `<rect x="442" y="64" width="398" height="26" rx="8" fill="${IND}"/>`;
+      o += `<rect x="443" y="79" width="396" height="11" fill="${IND}"/>`;
+      o += t(641, 82, '/usr  (apps instalados via apt / dnf)', 'b claro', 'middle');
+      o += t(458, 114, '/usr/bin/    ->  python3, git, docker, firefox, code', 'mini');
+      o += t(458, 138, '/usr/lib/    ->  bibliotecas compartilhadas pelos apps', 'mini');
+      o += t(458, 162, '/usr/share/  ->  icones, fontes e manuais (man)', 'mini');
+      o += t(458, 184, 'Equivalente ao "Arquivos de Programas" do Windows.', 'mini');
+      return svg(860, 224, o);
+    } },
+  linuxPastaDev: { legenda: 'No Linux, ate o hardware aparece como arquivo dentro de /dev: discos SATA (sda), SSDs NVMe (nvme0n1), terminais (tty) e o famoso /dev/null.',
+    svg: () => {
+      const ROX2 = '#7c3aed';
+      let o = r(6, 6, 848, 212, '#fcfaf5', 10, 1.5);
+      o += `<rect x="20" y="18" width="276" height="32" rx="7" fill="${ROX2}"/>`;
+      o += t(158, 39, '/dev  (hardware como arquivo)', 'b2 claro', 'middle');
+
+      const devs = [
+        { x: 20, nome: '/dev/sda', sub: 'HD ou SSD SATA', det: 'Particoes: sda1, sda2' },
+        { x: 230, nome: '/dev/nvme0n1', sub: 'SSD M.2 NVMe', det: 'Particoes: nvme0n1p1' },
+        { x: 440, nome: '/dev/tty0', sub: 'Terminal fisico', det: 'Tela de texto (Ctrl+Alt+F3)' },
+        { x: 650, nome: '/dev/null', sub: 'Buraco negro', det: 'Descarta saida: 2>/dev/null' },
+      ];
+      devs.forEach((d) => {
+        o += sombra(d.x, 64, 190, 108, 7);
+        o += `<rect x="${d.x}" y="64" width="190" height="108" rx="7" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.5"/>`;
+        o += `<rect x="${d.x}" y="64" width="190" height="26" rx="7" fill="${ROX2}"/>`;
+        o += `<rect x="${d.x + 1}" y="79" width="188" height="11" fill="${ROX2}"/>`;
+        o += t(d.x + 95, 82, d.nome, 'b claro', 'middle');
+        o += t(d.x + 95, 114, d.sub, 'b', 'middle');
+        o += `<rect x="${d.x + 10}" y="132" width="170" height="26" rx="4" fill="#ffffff" stroke="${ROX2}" stroke-width="1"/>`;
+        o += t(d.x + 95, 149, d.det, 'mini', 'middle');
+      });
+      o += t(430, 196, 'Para ver seus discos reais em /dev e onde cada um esta montado, rode: lsblk -f', 'mini', 'middle');
+      return svg(860, 224, o);
+    } },
+  linuxPastaMntMedia: { legenda: 'Diferenca pratica entre /media e /mnt: /media recebe pendrives montados automaticamente no desktop; /mnt e usado para montagens manuais de discos extras e pastas de rede.',
+    svg: () => {
+      const TEAL = '#0f766e', IND = '#4f46e5';
+      let o = r(6, 6, 848, 212, '#fcfaf5', 10, 1.5);
+      o += `<rect x="20" y="18" width="290" height="32" rx="7" fill="${TEAL}"/>`;
+      o += t(165, 39, '/media e /mnt  (discos extras)', 'b2 claro', 'middle');
+
+      // /media
+      o += sombra(20, 64, 396, 132, 8);
+      o += `<rect x="20" y="64" width="396" height="132" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.5"/>`;
+      o += `<rect x="20" y="64" width="396" height="26" rx="8" fill="${TEAL}"/>`;
+      o += `<rect x="21" y="79" width="394" height="11" fill="${TEAL}"/>`;
+      o += t(218, 82, '/media  (automatico no Desktop)', 'b claro', 'middle');
+      o += t(36, 114, 'Espetou um pendrive ou HD externo USB?', 'b');
+      o += t(36, 138, 'O Linux monta sozinho em:', 'mini');
+      o += `<rect x="36" y="150" width="364" height="30" rx="5" fill="#ffffff" stroke="${TEAL}" stroke-width="1.2"/>`;
+      o += t(218, 170, '/media/joao/PENDRIVE_BACKUP', 'b', 'middle');
+
+      // /mnt
+      o += sombra(442, 64, 398, 132, 8);
+      o += `<rect x="442" y="64" width="398" height="132" rx="8" fill="#eef2ff" stroke="${IND}" stroke-width="1.5"/>`;
+      o += `<rect x="442" y="64" width="398" height="26" rx="8" fill="${IND}"/>`;
+      o += `<rect x="443" y="79" width="396" height="11" fill="${IND}"/>`;
+      o += t(641, 82, '/mnt  (manual em Servidores / Homelab)', 'b claro', 'middle');
+      o += t(458, 114, 'Segundo HD interno ou pasta de rede (SMB/NFS):', 'b');
+      o += t(458, 138, 'Voce escolhe a pasta e monta com mount ou fstab:', 'mini');
+      o += `<rect x="458" y="150" width="366" height="30" rx="5" fill="#ffffff" stroke="${IND}" stroke-width="1.2"/>`;
+      o += t(641, 170, 'sudo mount /dev/sdb1 /mnt/dados', 'b', 'middle');
+      return svg(860, 224, o);
+    } },
+  linuxPastaTmpRoot: { legenda: '/tmp funciona como rascunho temporario que o sistema limpa ao reiniciar. Ja /root e a pasta pessoal trancada exclusiva do administrador (root).',
+    svg: () => {
+      const AMB = '#d97706', BORDA = '#1e1b2e';
+      let o = r(6, 6, 848, 206, '#fcfaf5', 10, 1.5);
+      o += `<rect x="20" y="18" width="276" height="32" rx="7" fill="${BORDA}"/>`;
+      o += t(158, 39, '/tmp e /root  (especiais)', 'b2 claro', 'middle');
+
+      // /tmp
+      o += sombra(20, 64, 396, 126, 8);
+      o += `<rect x="20" y="64" width="396" height="126" rx="8" fill="#fffbeb" stroke="${AMB}" stroke-width="1.5"/>`;
+      o += `<rect x="20" y="64" width="396" height="26" rx="8" fill="${AMB}"/>`;
+      o += `<rect x="21" y="79" width="394" height="11" fill="${AMB}"/>`;
+      o += t(218, 82, '/tmp  (arquivos temporarios)', 'b claro', 'middle');
+      o += t(36, 114, 'Exemplos: instaladores extraidos, cache, sockets', 'mini');
+      o += t(36, 138, 'Qualquer usuario pode criar arquivos de teste aqui.', 'mini');
+      o += t(36, 166, 'Atencao: tudo em /tmp pode sumir ao reiniciar!', 'b');
+
+      // /root
+      o += sombra(442, 64, 398, 126, 8);
+      o += `<rect x="442" y="64" width="398" height="126" rx="8" fill="#f1f5f9" stroke="${BORDA}" stroke-width="1.5"/>`;
+      o += `<rect x="442" y="64" width="398" height="26" rx="8" fill="${BORDA}"/>`;
+      o += `<rect x="443" y="79" width="396" height="11" fill="${BORDA}"/>`;
+      o += t(641, 82, '/root  (home exclusiva do superusuario)', 'b claro', 'middle');
+      o += t(458, 114, 'Nao confunda / (raiz) com /root (pasta do admin)!', 'b');
+      o += t(458, 138, 'Fica fora de /home para continuar acessivel mesmo', 'mini');
+      o += t(458, 162, 'se a particao /home falhar durante um reparo.', 'mini');
+      return svg(860, 218, o);
+    } },
   linuxArvorePastasMapa: { legenda: 'No Linux não existem letras C:\\ ou D:\\: tudo nasce de uma única raiz (/). Cada pasta tem um papel fixo, o que permite achar configurações (/etc), logs (/var/log) e discos (/mnt) em qualquer distribuição.',
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626', ROX2 = '#7c3aed';
@@ -5582,6 +5843,210 @@ export const FIG = {
 
       o += t(430, 314, 'Caminho absoluto começa com / (ex: /etc/hosts). Caminho relativo parte de onde você está (. atual, .. acima, ~ sua home).', 'mini', 'middle');
       return svg(860, 340, o);
+    } },
+  linuxAptBtopNcdu: { legenda: 'btop mostra CPU, RAM, disco, rede e processos em tempo real no terminal; ncdu navega pelas pastas com as setas para descobrir na hora o que esta enchendo o disco.',
+    svg: () => {
+      const term = (x, w, tit) => {
+        let s = sombra(x, 16, w, 244, 9);
+        s += `<rect x="${x}" y="16" width="${w}" height="244" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
+        s += `<rect x="${x}" y="16" width="${w}" height="26" rx="9" fill="#1e293b"/>`;
+        s += `<rect x="${x + 1}" y="30" width="${w - 2}" height="12" fill="#1e293b"/>`;
+        s += `<circle cx="${x + 16}" cy="29" r="4" fill="#ef4444"/><circle cx="${x + 30}" cy="29" r="4" fill="#f59e0b"/><circle cx="${x + 44}" cy="29" r="4" fill="#22c55e"/>`;
+        s += t(x + w / 2, 33, tit, 'mini claro', 'middle');
+        return s;
+      };
+      let o = r(4, 4, 852, 268, '#fcfaf5', 10, 1.4);
+      // Esquerda: btop
+      o += term(16, 408, 'btop  (monitor de sistema)');
+      o += `<rect x="28" y="52" width="384" height="72" rx="5" fill="#111827" stroke="#38bdf8" stroke-width="1.2"/>`;
+      o += `<text x="38" y="68" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="700">CPU 28%  [|||||||||.............]  Temp: 46 C</text>`;
+      o += `<rect x="38" y="76" width="170" height="12" rx="3" fill="#1e293b"/><rect x="38" y="76" width="68" height="12" rx="3" fill="#22c55e"/>`;
+      o += `<rect x="224" y="76" width="176" height="12" rx="3" fill="#1e293b"/><rect x="224" y="76" width="96" height="12" rx="3" fill="#38bdf8"/>`;
+      o += `<text x="38" y="108" fill="#cbd5e1" font-family="monospace" font-size="10.5">C0: 32%   C1: 18%   C2: 41%   C3: 21%</text>`;
+      o += `<rect x="28" y="132" width="186" height="116" rx="5" fill="#111827" stroke="#22c55e" stroke-width="1.2"/>`;
+      o += `<text x="38" y="150" fill="#4ade80" font-family="monospace" font-size="11" font-weight="700">MEM: 4.2 / 16 GiB</text>`;
+      o += `<rect x="38" y="158" width="164" height="10" rx="3" fill="#1e293b"/><rect x="38" y="158" width="52" height="10" rx="3" fill="#4ade80"/>`;
+      o += `<text x="38" y="188" fill="#facc15" font-family="monospace" font-size="11" font-weight="700">DISK / : 42% usado</text>`;
+      o += `<text x="38" y="210" fill="#38bdf8" font-family="monospace" font-size="10.5">NET down: 14.2 MB/s</text>`;
+      o += `<text x="38" y="228" fill="#f472b6" font-family="monospace" font-size="10.5">NET up  :  1.8 MB/s</text>`;
+      o += `<rect x="222" y="132" width="190" height="116" rx="5" fill="#111827" stroke="#f59e0b" stroke-width="1.2"/>`;
+      o += `<text x="232" y="150" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="700">PROCESSOS (PID / CPU)</text>`;
+      o += `<text x="232" y="172" fill="#e2e8f0" font-family="monospace" font-size="10.5">1042  dockerd    8.4%</text>`;
+      o += `<text x="232" y="192" fill="#e2e8f0" font-family="monospace" font-size="10.5">2188  node       5.1%</text>`;
+      o += `<text x="232" y="212" fill="#e2e8f0" font-family="monospace" font-size="10.5"> 891  nginx      1.2%</text>`;
+      o += `<text x="232" y="232" fill="#94a3b8" font-family="monospace" font-size="10.5"> 412  sshd       0.3%</text>`;
+
+      // Direita: ncdu
+      o += term(436, 408, 'ncdu /  (uso de disco interativo)');
+      o += `<text x="450" y="64" fill="#94a3b8" font-family="monospace" font-size="11">--- / -------------------------------------</text>`;
+      o += `<rect x="448" y="74" width="384" height="24" rx="4" fill="#1d4ed8"/>`;
+      o += `<text x="454" y="90" fill="#ffffff" font-family="monospace" font-size="11" font-weight="700"> 18.4 GiB [##########] /var/lib/docker</text>`;
+      o += `<text x="454" y="118" fill="#e2e8f0" font-family="monospace" font-size="11">  6.2 GiB [###       ] /home</text>`;
+      o += `<text x="454" y="144" fill="#e2e8f0" font-family="monospace" font-size="11">  3.1 GiB [##        ] /usr</text>`;
+      o += `<text x="454" y="170" fill="#fbbf24" font-family="monospace" font-size="11">  2.4 GiB [#         ] /var/log</text>`;
+      o += `<text x="454" y="196" fill="#94a3b8" font-family="monospace" font-size="11"> 420 MiB  [          ] /etc</text>`;
+      o += `<rect x="448" y="222" width="384" height="24" rx="4" fill="#1e293b"/>`;
+      o += `<text x="456" y="238" fill="#4ade80" font-family="monospace" font-size="10.5">Enter: abrir pasta  |  d: apagar  |  q: sair</text>`;
+      return svg(860, 276, o);
+    } },
+  linuxAptTldrTree: { legenda: 'tldr entrega exemplos praticos direto ao ponto para qualquer comando; tree desenha a arvore de pastas e arquivos no terminal.',
+    svg: () => {
+      const term = (x, w, tit) => {
+        let s = sombra(x, 16, w, 232, 9);
+        s += `<rect x="${x}" y="16" width="${w}" height="232" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
+        s += `<rect x="${x}" y="16" width="${w}" height="26" rx="9" fill="#1e293b"/>`;
+        s += `<rect x="${x + 1}" y="30" width="${w - 2}" height="12" fill="#1e293b"/>`;
+        s += `<circle cx="${x + 16}" cy="29" r="4" fill="#ef4444"/><circle cx="${x + 30}" cy="29" r="4" fill="#f59e0b"/><circle cx="${x + 44}" cy="29" r="4" fill="#22c55e"/>`;
+        s += t(x + w / 2, 33, tit, 'mini claro', 'middle');
+        return s;
+      };
+      let o = r(4, 4, 852, 256, '#fcfaf5', 10, 1.4);
+      // Esquerda: tldr
+      o += term(16, 408, 'tldr tar  (cola rapida no terminal)');
+      o += `<text x="30" y="66" fill="#4ade80" font-family="monospace" font-size="12" font-weight="700">$ tldr tar</text>`;
+      o += `<text x="30" y="88" fill="#cbd5e1" font-family="monospace" font-size="10.5">Utilitario para empacotar e compactar arquivos.</text>`;
+      o += `<text x="30" y="114" fill="#fbbf24" font-family="monospace" font-size="10.5">- Criar arquivo .tar.gz de uma pasta:</text>`;
+      o += `<text x="38" y="132" fill="#38bdf8" font-family="monospace" font-size="11">tar -czf backup.tar.gz pasta/</text>`;
+      o += `<text x="30" y="160" fill="#fbbf24" font-family="monospace" font-size="10.5">- Extrair um arquivo .tar.gz:</text>`;
+      o += `<text x="38" y="178" fill="#38bdf8" font-family="monospace" font-size="11">tar -xzf backup.tar.gz</text>`;
+      o += `<text x="30" y="206" fill="#fbbf24" font-family="monospace" font-size="10.5">- Listar conteudo sem extrair:</text>`;
+      o += `<text x="38" y="224" fill="#38bdf8" font-family="monospace" font-size="11">tar -tzf backup.tar.gz</text>`;
+
+      // Direita: tree
+      o += term(436, 408, 'tree -L 2 /etc/nginx  (arvore de pastas)');
+      o += `<text x="450" y="66" fill="#4ade80" font-family="monospace" font-size="12" font-weight="700">$ tree -L 2 /etc/nginx</text>`;
+      o += `<text x="450" y="90" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="700">/etc/nginx</text>`;
+      o += `<text x="450" y="110" fill="#e2e8f0" font-family="monospace" font-size="11">|-- nginx.conf</text>`;
+      o += `<text x="450" y="130" fill="#38bdf8" font-family="monospace" font-size="11">|-- sites-available/</text>`;
+      o += `<text x="450" y="150" fill="#cbd5e1" font-family="monospace" font-size="11">|   |-- default</text>`;
+      o += `<text x="450" y="170" fill="#cbd5e1" font-family="monospace" font-size="11">|   +-- intranet.conf</text>`;
+      o += `<text x="450" y="190" fill="#38bdf8" font-family="monospace" font-size="11">+-- sites-enabled/</text>`;
+      o += `<text x="450" y="210" fill="#4ade80" font-family="monospace" font-size="11">    +-- intranet.conf -> ../sites-available</text>`;
+      o += `<text x="450" y="234" fill="#94a3b8" font-family="monospace" font-size="10.5">2 directories, 4 files</text>`;
+      return svg(860, 264, o);
+    } },
+  linuxAptBatRg: { legenda: 'bat (batcat) exibe arquivos com cores e numeros de linha; ripgrep (rg) encontra palavras dentro de pastas inteiras em milissegundos.',
+    svg: () => {
+      const term = (x, w, tit) => {
+        let s = sombra(x, 16, w, 232, 9);
+        s += `<rect x="${x}" y="16" width="${w}" height="232" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
+        s += `<rect x="${x}" y="16" width="${w}" height="26" rx="9" fill="#1e293b"/>`;
+        s += `<rect x="${x + 1}" y="30" width="${w - 2}" height="12" fill="#1e293b"/>`;
+        s += `<circle cx="${x + 16}" cy="29" r="4" fill="#ef4444"/><circle cx="${x + 30}" cy="29" r="4" fill="#f59e0b"/><circle cx="${x + 44}" cy="29" r="4" fill="#22c55e"/>`;
+        s += t(x + w / 2, 33, tit, 'mini claro', 'middle');
+        return s;
+      };
+      let o = r(4, 4, 852, 256, '#fcfaf5', 10, 1.4);
+      // Esquerda: bat
+      o += term(16, 408, 'batcat /etc/hosts  (cat com cores)');
+      o += `<text x="30" y="64" fill="#94a3b8" font-family="monospace" font-size="10.5">----+--------------------------------------</text>`;
+      o += `<text x="30" y="82" fill="#cbd5e1" font-family="monospace" font-size="10.5">    | File: /etc/hosts</text>`;
+      o += `<text x="30" y="98" fill="#94a3b8" font-family="monospace" font-size="10.5">----+--------------------------------------</text>`;
+      o += `<text x="30" y="122" fill="#64748b" font-family="monospace" font-size="11">  1 |</text><text x="72" y="122" fill="#facc15" font-family="monospace" font-size="11">127.0.0.1</text><text x="150" y="122" fill="#4ade80" font-family="monospace" font-size="11">localhost</text>`;
+      o += `<text x="30" y="146" fill="#64748b" font-family="monospace" font-size="11">  2 |</text><text x="72" y="146" fill="#facc15" font-family="monospace" font-size="11">192.168.0.10</text><text x="172" y="146" fill="#4ade80" font-family="monospace" font-size="11">erp.empresa.local</text>`;
+      o += `<text x="30" y="170" fill="#64748b" font-family="monospace" font-size="11">  3 |</text><text x="72" y="170" fill="#facc15" font-family="monospace" font-size="11">192.168.0.50</text><text x="172" y="170" fill="#4ade80" font-family="monospace" font-size="11">impressora-fin</text>`;
+      o += `<text x="30" y="194" fill="#64748b" font-family="monospace" font-size="11">  4 |</text><text x="72" y="194" fill="#94a3b8" font-family="monospace" font-size="11"># Comentarios ficam em cinza suave</text>`;
+      o += `<text x="30" y="224" fill="#94a3b8" font-family="monospace" font-size="10.5">----+--------------------------------------</text>`;
+
+      // Direita: ripgrep
+      o += term(436, 408, 'rg "Failed" /var/log  (busca ultra rapida)');
+      o += `<text x="450" y="66" fill="#4ade80" font-family="monospace" font-size="12" font-weight="700">$ rg "Failed" /var/log</text>`;
+      o += `<text x="450" y="94" fill="#c084fc" font-family="monospace" font-size="11" font-weight="700">/var/log/auth.log</text>`;
+      o += `<text x="450" y="116" fill="#4ade80" font-family="monospace" font-size="11">42:</text><text x="478" y="116" fill="#e2e8f0" font-family="monospace" font-size="10.5">sshd: </text><text x="520" y="116" fill="#f87171" font-family="monospace" font-size="10.5" font-weight="700">Failed</text><text x="566" y="116" fill="#e2e8f0" font-family="monospace" font-size="10.5"> password for root</text>`;
+      o += `<text x="450" y="138" fill="#4ade80" font-family="monospace" font-size="11">45:</text><text x="478" y="138" fill="#e2e8f0" font-family="monospace" font-size="10.5">sshd: </text><text x="520" y="138" fill="#f87171" font-family="monospace" font-size="10.5" font-weight="700">Failed</text><text x="566" y="138" fill="#e2e8f0" font-family="monospace" font-size="10.5"> password for admin</text>`;
+      o += `<text x="450" y="168" fill="#c084fc" font-family="monospace" font-size="11" font-weight="700">/var/log/syslog</text>`;
+      o += `<text x="450" y="190" fill="#4ade80" font-family="monospace" font-size="11">118:</text><text x="484" y="190" fill="#e2e8f0" font-family="monospace" font-size="10.5">systemd: </text><text x="546" y="190" fill="#f87171" font-family="monospace" font-size="10.5" font-weight="700">Failed</text><text x="592" y="190" fill="#e2e8f0" font-family="monospace" font-size="10.5"> to start nginx</text>`;
+      o += `<text x="450" y="226" fill="#94a3b8" font-family="monospace" font-size="10.5">Ignora .git e arquivos binarios sozinho.</text>`;
+      return svg(860, 264, o);
+    } },
+  linuxAptTmuxFastfetch: { legenda: 'tmux divide o terminal em paineis e mantem processos vivos se o SSH cair; fastfetch exibe um resumo rapido de hardware e sistema.',
+    svg: () => {
+      const term = (x, w, tit) => {
+        let s = sombra(x, 16, w, 232, 9);
+        s += `<rect x="${x}" y="16" width="${w}" height="232" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
+        s += `<rect x="${x}" y="16" width="${w}" height="26" rx="9" fill="#1e293b"/>`;
+        s += `<rect x="${x + 1}" y="30" width="${w - 2}" height="12" fill="#1e293b"/>`;
+        s += `<circle cx="${x + 16}" cy="29" r="4" fill="#ef4444"/><circle cx="${x + 30}" cy="29" r="4" fill="#f59e0b"/><circle cx="${x + 44}" cy="29" r="4" fill="#22c55e"/>`;
+        s += t(x + w / 2, 33, tit, 'mini claro', 'middle');
+        return s;
+      };
+      let o = r(4, 4, 852, 256, '#fcfaf5', 10, 1.4);
+      // Esquerda: tmux
+      o += term(16, 408, 'tmux  (paineis + sessao que nao cai)');
+      // Divisoria vertical de paineis
+      o += l(220, 44, 220, 222, '#22c55e', 1.6);
+      o += `<text x="28" y="66" fill="#4ade80" font-family="monospace" font-size="10.5">$ tail -f /var/log/syslog</text>`;
+      o += `<text x="28" y="90" fill="#cbd5e1" font-family="monospace" font-size="10">19:02 nginx: reloaded</text>`;
+      o += `<text x="28" y="110" fill="#cbd5e1" font-family="monospace" font-size="10">19:03 cron: backup ok</text>`;
+      o += `<text x="28" y="130" fill="#cbd5e1" font-family="monospace" font-size="10">19:04 sshd: accepted</text>`;
+      o += `<text x="28" y="198" fill="#94a3b8" font-family="monospace" font-size="9.5">Painel 1: logs ao vivo</text>`;
+
+      o += `<text x="230" y="66" fill="#4ade80" font-family="monospace" font-size="10.5">$ sudo apt upgrade</text>`;
+      o += `<text x="230" y="90" fill="#38bdf8" font-family="monospace" font-size="10">Atualizando pacotes...</text>`;
+      o += `<text x="230" y="112" fill="#facc15" font-family="monospace" font-size="10">[###########....] 72%</text>`;
+      o += `<text x="230" y="148" fill="#94a3b8" font-family="monospace" font-size="9.5">Se o SSH cair, reconecte:</text>`;
+      o += `<text x="230" y="168" fill="#e2e8f0" font-family="monospace" font-size="10.5">tmux attach</text>`;
+      // Barra verde classica do tmux embaixo
+      o += `<rect x="17" y="222" width="406" height="24" rx="4" fill="#16a34a"/>`;
+      o += `<text x="28" y="238" fill="#052e16" font-family="monospace" font-size="10.5" font-weight="700">[0] 0:bash*  1:docker          srv-lab 19:04</text>`;
+
+      // Direita: fastfetch
+      o += term(436, 408, 'fastfetch  (resumo do sistema)');
+      o += `<text x="450" y="66" fill="#4ade80" font-family="monospace" font-size="12" font-weight="700">$ fastfetch</text>`;
+      // Mini logo Linux estilizado em blocos
+      o += `<rect x="456" y="84" width="84" height="114" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>`;
+      o += `<text x="498" y="128" fill="#4ade80" font-family="monospace" font-size="22" font-weight="700" text-anchor="middle">LINUX</text>`;
+      o += `<text x="498" y="156" fill="#94a3b8" font-family="monospace" font-size="11" text-anchor="middle">Mint 22</text>`;
+      o += `<text x="498" y="178" fill="#38bdf8" font-family="monospace" font-size="10" text-anchor="middle">x86_64</text>`;
+      // Infos
+      const specs = [
+        ['OS:', 'Linux Mint 22.1'],
+        ['Kernel:', '6.8.0-generic'],
+        ['Uptime:', '14 days, 3 hours'],
+        ['CPU:', 'Core i7 (8 threads)'],
+        ['Memory:', '4.1 GiB / 16.0 GiB'],
+        ['Local IP:', '192.168.0.25/24'],
+      ];
+      specs.forEach(([k, v], i) => {
+        const y = 98 + i * 22;
+        o += `<text x="556" y="${y}" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="700">${k}</text>`;
+        o += `<text x="632" y="${y}" fill="#e2e8f0" font-family="monospace" font-size="11">${v}</text>`;
+      });
+      return svg(860, 264, o);
+    } },
+  linuxAptMtrJq: { legenda: 'mtr junta ping e traceroute ao vivo para achar em qual salto a rede falha; jq formata e filtra respostas JSON de APIs com cores.',
+    svg: () => {
+      const term = (x, w, tit) => {
+        let s = sombra(x, 16, w, 232, 9);
+        s += `<rect x="${x}" y="16" width="${w}" height="232" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
+        s += `<rect x="${x}" y="16" width="${w}" height="26" rx="9" fill="#1e293b"/>`;
+        s += `<rect x="${x + 1}" y="30" width="${w - 2}" height="12" fill="#1e293b"/>`;
+        s += `<circle cx="${x + 16}" cy="29" r="4" fill="#ef4444"/><circle cx="${x + 30}" cy="29" r="4" fill="#f59e0b"/><circle cx="${x + 44}" cy="29" r="4" fill="#22c55e"/>`;
+        s += t(x + w / 2, 33, tit, 'mini claro', 'middle');
+        return s;
+      };
+      let o = r(4, 4, 852, 256, '#fcfaf5', 10, 1.4);
+      // Esquerda: mtr
+      o += term(16, 408, 'mtr 8.8.8.8  (ping + traceroute ao vivo)');
+      o += `<text x="28" y="64" fill="#94a3b8" font-family="monospace" font-size="10.5">Host                 Loss%  Snt   Avg   Wrst</text>`;
+      o += `<text x="28" y="90" fill="#4ade80" font-family="monospace" font-size="10.5">1. 192.168.0.1        0.0%   20   0.8    1.4</text>`;
+      o += `<text x="28" y="114" fill="#4ade80" font-family="monospace" font-size="10.5">2. 100.64.0.1         0.0%   20   4.2    6.1</text>`;
+      o += `<rect x="24" y="124" width="392" height="22" rx="4" fill="#7f1d1d"/>`;
+      o += `<text x="28" y="139" fill="#fecaca" font-family="monospace" font-size="10.5" font-weight="700">3. isp-borda.net     15.0%   20  52.4  118.0</text>`;
+      o += `<text x="28" y="166" fill="#e2e8f0" font-family="monospace" font-size="10.5">4. dns.google         0.0%   20  14.1   18.3</text>`;
+      o += `<text x="28" y="206" fill="#fbbf24" font-family="monospace" font-size="10">Mostra na hora em qual salto ha perda ou atraso.</text>`;
+
+      // Direita: jq
+      o += term(436, 408, 'curl -s api/status | jq  (JSON colorido)');
+      o += `<text x="450" y="66" fill="#4ade80" font-family="monospace" font-size="11" font-weight="700">$ curl -s http://localhost/status | jq</text>`;
+      o += `<text x="450" y="92" fill="#e2e8f0" font-family="monospace" font-size="11">{</text>`;
+      o += `<text x="466" y="114" fill="#38bdf8" font-family="monospace" font-size="11">"servidor"</text><text x="546" y="114" fill="#e2e8f0" font-family="monospace" font-size="11">:</text><text x="560" y="114" fill="#4ade80" font-family="monospace" font-size="11">"srv-api-01"</text><text x="648" y="114" fill="#e2e8f0" font-family="monospace" font-size="11">,</text>`;
+      o += `<text x="466" y="136" fill="#38bdf8" font-family="monospace" font-size="11">"online"</text><text x="532" y="136" fill="#e2e8f0" font-family="monospace" font-size="11">:</text><text x="546" y="136" fill="#facc15" font-family="monospace" font-size="11">true</text><text x="580" y="136" fill="#e2e8f0" font-family="monospace" font-size="11">,</text>`;
+      o += `<text x="466" y="158" fill="#38bdf8" font-family="monospace" font-size="11">"latencia_ms"</text><text x="568" y="158" fill="#e2e8f0" font-family="monospace" font-size="11">:</text><text x="582" y="158" fill="#facc15" font-family="monospace" font-size="11">18</text><text x="604" y="158" fill="#e2e8f0" font-family="monospace" font-size="11">,</text>`;
+      o += `<text x="466" y="180" fill="#38bdf8" font-family="monospace" font-size="11">"versao"</text><text x="532" y="180" fill="#e2e8f0" font-family="monospace" font-size="11">:</text><text x="546" y="180" fill="#4ade80" font-family="monospace" font-size="11">"2.4.1"</text>`;
+      o += `<text x="450" y="202" fill="#e2e8f0" font-family="monospace" font-size="11">}</text>`;
+      o += `<text x="450" y="230" fill="#94a3b8" font-family="monospace" font-size="10">Filtrar um campo: ... | jq '.servidor'</text>`;
+      return svg(860, 264, o);
     } },
   firewallZonas: { legenda: 'Arquitetura por zonas de um firewall corporativo: a internet (WAN) entra filtrada, servidores públicos ficam isolados na DMZ, a rede interna (LAN) fica protegida e visitantes saem direto para fora sem enxergar a empresa.',
     svg: () => {

@@ -55,7 +55,9 @@ export const MODULOS = {
   'lista-infra-eq': [
     ['infra-3', 'Switch', 'Tabela de MAC, luzes, loop, gerenciável e PoE, e como fica numa empresa.'],
     ['infra-roteador', 'Roteador', 'WAN, LAN, DHCP, NAT e gateway, a ONU em bridge e o firewall da empresa.'],
-    ['infra-firewall', 'Firewall, Proxy e VPN', 'Zonas (WAN/LAN/DMZ/Guest), Stateful/NGFW, regras em ordem, proxy e VPN (WireGuard, IPsec, OpenVPN, Split vs Full Tunnel).'],
+    ['infra-firewall', 'Firewall: zonas, regras e Stateful/NGFW', 'Zonas (WAN/LAN/DMZ/Guest), ordem das regras, Default Deny, Stateful/NGFW e Windows vs firewall no rack.'],
+    ['infra-proxy', 'Proxy: filtro de navegação, logs e cache', 'Como o proxy controla e registra a navegação web, transparente vs configurado e a pegadinha dos programas de terminal.'],
+    ['infra-vpn', 'VPN na prática: túneis, protocolos e Split Tunnel', 'Client-to-Site vs Site-to-Site, WireGuard, IPsec, OpenVPN, SSL-VPN, Split vs Full Tunnel e CGNAT.'],
     ['infra-vlan', 'VLANs: segmentação, 802.1Q e roteamento', 'Domínio de broadcast, Access vs Trunk, Tagged/Untagged, PVID, Native VLAN, Inter-VLAN (Router-on-a-Stick vs L3) e Voice VLAN.'],
   ],
   'lista-infra-cabo': [

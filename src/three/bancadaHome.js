@@ -1265,23 +1265,239 @@ function montarPendrive() {
 function montarCaneca() {
   const g = new THREE.Group();
   const R = 36, H = 82;
-  // Corpo cerâmico creme com faixa roxa da identidade da Bancada
-  g.add(cil(R, R - 2, H, 0xf3ede0, 0, H / 2, 0, 24));
-  g.add(cil(R + 0.4, R + 0.1, 16, 0x5753c9, 0, H * 0.52, 0, 24, { contorno: false, sombra: false }));
-  // Interior + café escuro
-  const cafe = new THREE.Mesh(new THREE.CircleGeometry(R - 4.5, 22), new THREE.MeshLambertMaterial({ color: 0x3b2416 }));
+
+  // Estampa da caneca de TI ("JÁ ABRIU CHAMADO?") em CanvasTexture envolvida ao redor do cilindro
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f5efe2';
+  ctx.fillRect(0, 0, 512, 256);
+  // Faixa roxa na base e detalhe sutil no topo
+  ctx.fillStyle = '#5753c9';
+  ctx.fillRect(0, 212, 512, 44);
+  ctx.fillStyle = '#d9cfb8';
+  ctx.fillRect(0, 0, 512, 10);
+  // Ilustracao e texto centralizados na frente da caneca (u ~ 0.25..0.55 voltado para a camera)
+  const cx = 256;
+  // Mini icone de ticket/chamado
+  ctx.fillStyle = '#5753c9';
+  ctx.fillRect(cx - 28, 34, 56, 32);
+  ctx.fillStyle = '#f5efe2';
+  ctx.beginPath(); ctx.arc(cx - 28, 50, 7, 0, Math.PI * 2); ctx.arc(cx + 28, 50, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 16px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('#TI', cx, 56);
+  // Frase principal bem legivel
+  ctx.fillStyle = '#23263a';
+  ctx.font = '900 32px sans-serif';
+  ctx.fillText('JÁ ABRIU', cx, 118);
+  ctx.fillStyle = '#5753c9';
+  ctx.font = '900 34px sans-serif';
+  ctx.fillText('CHAMADO?', cx, 156);
+  // Subtexto divertido
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 14px monospace';
+  ctx.fillText('SEM TICKET · SEM CAFE', cx, 190);
+  ctx.fillStyle = '#e0e7ff';
+  ctx.font = 'bold 15px monospace';
+  ctx.fillText('BANCADA · SUPORTE TI', cx, 239);
+
+  const texCaneca = new THREE.CanvasTexture(c);
+  texCaneca.colorSpace = THREE.SRGBColorSpace;
+  texCaneca.anisotropy = 4;
+
+  // Corpo externo ABERTO por cima (openEnded = true) para enxergar o cafe la dentro!
+  const corpoExt = new THREE.Mesh(
+    new THREE.CylinderGeometry(R, R - 2, H, 28, 1, true),
+    new THREE.MeshStandardMaterial({ map: texCaneca, roughness: 0.42, metalness: 0.04 })
+  );
+  corpoExt.position.y = H / 2;
+  corpoExt.castShadow = true;
+  corpoExt.receiveShadow = true;
+  g.add(corpoExt);
+
+  // Parede interna ceramica (visivel acima do nivel do cafe) + fundo
+  const corpoInt = new THREE.Mesh(
+    new THREE.CylinderGeometry(R - 3.6, R - 4.8, H - 4, 24, 1, true),
+    new THREE.MeshLambertMaterial({ color: 0xe9e1d2, side: THREE.BackSide })
+  );
+  corpoInt.position.y = H / 2 + 1;
+  g.add(corpoInt);
+
+  const fundo = new THREE.Mesh(new THREE.CircleGeometry(R - 2, 24), new THREE.MeshLambertMaterial({ color: 0xded5c5 }));
+  fundo.rotation.x = Math.PI / 2;
+  fundo.position.y = 0.5;
+  g.add(fundo);
+
+  // Cafe quentinho bem visivel dentro da caneca + anel de crema + vapor sutil!
+  const cafe = new THREE.Mesh(
+    new THREE.CircleGeometry(R - 3.8, 26),
+    new THREE.MeshStandardMaterial({ color: 0x261209, roughness: 0.16, metalness: 0.08 })
+  );
   cafe.rotation.x = -Math.PI / 2;
-  cafe.position.y = H - 6;
+  cafe.position.y = H - 10;
   g.add(cafe);
-  const borda = malha(new THREE.TorusGeometry(R - 2.2, 2.4, 8, 24), 0xf3ede0, { contorno: false, sombra: false });
+
+  const crema = new THREE.Mesh(
+    new THREE.RingGeometry(R - 8.5, R - 4.0, 26),
+    new THREE.MeshLambertMaterial({ color: 0x7c4a26, transparent: true, opacity: 0.85 })
+  );
+  crema.rotation.x = -Math.PI / 2;
+  crema.position.y = H - 9.6;
+  g.add(crema);
+
+  const matVapor = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, side: THREE.DoubleSide });
+  for (const [vx, vz, vh] of [[-8, -4, 26], [7, 5, 22]]) {
+    const v = new THREE.Mesh(new THREE.PlaneGeometry(5, vh), matVapor);
+    v.position.set(vx, H + vh * 0.45, vz);
+    v.rotation.y = 0.6;
+    g.add(v);
+  }
+
+  const borda = malha(new THREE.TorusGeometry(R - 1.8, 2.5, 10, 28), 0xf5efe2, { contorno: false, sombra: false });
   borda.rotation.x = Math.PI / 2;
   borda.position.y = H;
   g.add(borda);
-  // Alça lateral
-  const alca = malha(new THREE.TorusGeometry(21, 5.2, 8, 18, Math.PI), 0xf3ede0, { contorno: false });
+
+  // Alca lateral (alinhada ao lado direito visto pela camera)
+  const alca = malha(new THREE.TorusGeometry(21, 5.2, 8, 18, Math.PI), 0xf5efe2, { contorno: false });
   alca.rotation.z = -Math.PI / 2;
-  alca.position.set(R - 2, H * 0.5, 0);
+  alca.position.set(-R + 2, H * 0.5, 0);
+  alca.rotation.y = Math.PI;
   g.add(alca);
+  return g;
+}
+
+// Bonequinho 3D do Tux (Linux) impresso em 3D sentado (fiel ao formato continuo de gota da foto!)
+function montarTux3D() {
+  const g = new THREE.Group();
+  const matPreto = new THREE.MeshStandardMaterial({ color: 0x1a1c22, roughness: 0.48, metalness: 0.04 });
+  const matBranco = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42 });
+  const matAmarelo = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 });
+
+  // Silhueta continua de gota/pinguim (LatheGeometry suave igual impressao 3D da foto!)
+  const perfil = [
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(18, 2),
+    new THREE.Vector2(24, 16),
+    new THREE.Vector2(23, 34),
+    new THREE.Vector2(19.5, 52),
+    new THREE.Vector2(17.5, 66),
+    new THREE.Vector2(13, 76),
+    new THREE.Vector2(0, 80),
+  ];
+  const corpo = new THREE.Mesh(new THREE.LatheGeometry(perfil, 28), matPreto);
+  corpo.scale.set(1, 1, 0.94);
+  corpo.castShadow = true;
+  g.add(corpo);
+
+  // Barriguinha branca saltada e alongada
+  const barriga = new THREE.Mesh(new THREE.SphereGeometry(18.5, 22, 18), matBranco);
+  barriga.scale.set(0.92, 1.38, 0.65);
+  barriga.position.set(0, 29, 10.8);
+  g.add(barriga);
+
+  // Olhos grandes em arco apoiados logo acima do bico (igual a foto!)
+  for (const sx of [-6.4, 6.4]) {
+    const olho = new THREE.Mesh(new THREE.SphereGeometry(7.2, 16, 14), matBranco);
+    olho.scale.set(0.84, 1.25, 0.5);
+    olho.position.set(sx, 60, 14.5);
+    g.add(olho);
+    const pup = new THREE.Mesh(new THREE.SphereGeometry(4.0, 14, 12), matPreto);
+    pup.scale.set(0.82, 1.15, 0.55);
+    pup.position.set(sx * 0.88, 58.5, 17.5);
+    g.add(pup);
+  }
+
+  // Bico amarelo arredondado e largo (fofinho, sem ponta aguda!)
+  const bico = new THREE.Mesh(new THREE.SphereGeometry(9.5, 18, 14), matAmarelo);
+  bico.scale.set(1.18, 0.72, 1.25);
+  bico.position.set(0, 50.5, 17.5);
+  bico.rotation.x = 0.22;
+  g.add(bico);
+
+  // Asinhas alongadas caidas rente ao corpo
+  for (const sx of [-1, 1]) {
+    const asa = new THREE.Mesh(new THREE.SphereGeometry(11, 16, 14), matPreto);
+    asa.scale.set(0.42, 1.85, 0.78);
+    asa.position.set(sx * 21, 31, 3.5);
+    asa.rotation.z = sx * -0.18;
+    asa.castShadow = true;
+    g.add(asa);
+  }
+
+  // Pezinhos amarelos largos e arredondados (pata de pinguim sentado)
+  for (const sx of [-1, 1]) {
+    const pe = new THREE.Mesh(new RoundedBoxGeometry(17, 7, 23, 3, 3.2), matAmarelo);
+    pe.position.set(sx * 14.5, 7.5, 17);
+    pe.rotation.set(-0.35, sx * -0.25, sx * 0.14);
+    pe.castShadow = true;
+    g.add(pe);
+  }
+  return g;
+}
+
+// Plaquinha / escultura impressa em 3D do logo oficial do GitHub (limpa e fiel!)
+function montarOctocat3D() {
+  const g = new THREE.Group();
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  // Fundo disco escuro com borda roxa/cinza sutil + silhueta branca fiel do GitHub Octocat
+  ctx.fillStyle = '#161b22';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#30363d';
+  ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.arc(128, 128, 118, 0, Math.PI * 2); ctx.stroke();
+
+  // Silhueta oficial do gato do GitHub (rotacionada +90 graus para compensar o UV da tampa do cilindro!)
+  ctx.save();
+  ctx.translate(128, 128);
+  ctx.rotate(Math.PI / 2);
+  ctx.translate(-104, -104);
+  ctx.scale(13, 13);
+  ctx.fillStyle = '#f0f6fc';
+  const path = new Path2D('M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z');
+  ctx.fill(path);
+  ctx.restore();
+
+  const texGh = new THREE.CanvasTexture(c);
+  texGh.colorSpace = THREE.SRGBColorSpace;
+  texGh.anisotropy = 4;
+
+  // Pedestal de mesa impresso em 3D + medalhao/totem circular do GitHub
+  g.add(arred(44, 8, 22, 2.5, 0x161b22, 0, 4, 0));
+  const disco = new THREE.Mesh(
+    new THREE.CylinderGeometry(30, 30, 8, 32),
+    [
+      new THREE.MeshStandardMaterial({ color: 0x23263a, roughness: 0.4 }),
+      new THREE.MeshStandardMaterial({ map: texGh, roughness: 0.35 }),
+      new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.45 }),
+    ]
+  );
+  disco.rotation.x = Math.PI / 2;
+  disco.position.set(0, 36, 0);
+  disco.castShadow = true;
+  g.add(disco);
+  return g;
+}
+
+// Miniatura impressa em 3D de Banco de Dados (3 cilindros empilhados estilo icone SQL)
+function montarMiniDatabase3D() {
+  const g = new THREE.Group();
+  const matDb = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35, metalness: 0.12 });
+  const matAnel = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.5 });
+  for (let i = 0; i < 3; i++) {
+    const disco = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 14, 24), matDb);
+    disco.position.y = 8 + i * 17;
+    disco.castShadow = true;
+    g.add(disco);
+    if (i < 2) {
+      const sep = new THREE.Mesh(new THREE.CylinderGeometry(18.5, 18.5, 3, 24), matAnel);
+      sep.position.y = 16.5 + i * 17;
+      g.add(sep);
+    }
+  }
   return g;
 }
 
@@ -1365,8 +1581,23 @@ export function montarBancadaHome(cena) {
 
   const caneca = montarCaneca();
   caneca.position.set(468, Y_MESA, -186);
-  caneca.rotation.y = -0.35;
+  caneca.rotation.y = Math.PI + 0.22;
   raiz.add(caneca);
+
+  // 9. Bonequinhos impressos em 3D bem visiveis na base/ao lado do monitor + Caderno DER/UML!
+  const tux = montarTux3D();
+  tux.position.set(34, Y_MESA, -92);
+  tux.rotation.y = 0.22;
+  raiz.add(tux);
+
+  const miniDb = montarMiniDatabase3D();
+  miniDb.position.set(222, Y_MESA, -122);
+  raiz.add(miniDb);
+
+  const octocat = montarOctocat3D();
+  octocat.position.set(352, Y_MESA, -118);
+  octocat.rotation.y = -0.22;
+  raiz.add(octocat);
 
   // Hotspots clicáveis nos equipamentos principais da bancada
   const marcarHotspot = (obj, rota, rotulo) => {
@@ -1380,6 +1611,10 @@ export function montarBancadaHome(cena) {
   marcarHotspot(alicateWrap, 'infra-6', 'Alicate de passagem · Abrir aula de Crimpagem');
   marcarHotspot(kitCabo, 'infra-6', 'Alicate de passagem · Abrir aula de Crimpagem');
   marcarHotspot(mm.objeto, 'aula-5', 'Multímetro · Abrir aula do Multímetro');
+  marcarHotspot(tux, 'trilha-comandos', 'Tux (Linux) · Abrir Terminal e Linux');
+  marcarHotspot(octocat, 'trilha-git', 'Octocat (GitHub) · Abrir Git e GitHub');
+  marcarHotspot(miniDb, 'trilha-dados', 'Banco de Dados · Abrir SQL e Modelagem');
+  marcarHotspot(caneca, 'pratica', 'Caneca "Já abriu chamado?" · Abrir Chamados GLPI');
 
   // Enquadramento 3/4 isométrico favorável para a mesa larga 16:9
   cena.dir.set(0.46, 1.08, 1.72).normalize();

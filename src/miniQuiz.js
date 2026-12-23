@@ -468,6 +468,32 @@ const QUIZZES = {
       explicacao: 'Nunca exponha a porta 3389 (RDP) direto na internet. Robôs varrem essa porta o dia todo testando senhas. O acesso remoto deve entrar sempre por dentro da VPN.',
     },
   ],
+  'infra-proxy': [
+    {
+      tipo: 'escolha',
+      pergunta: 'No escritório, o navegador abre sites normalmente, mas o comando apt no Linux e um atualizador dizem que estão sem internet. Qual a causa mais provável?',
+      opcoes: [
+        'O cabo de rede está rompido',
+        'A rede usa proxy configurado (explícito) e falta informar IP/porta do proxy nesses programas',
+        'A placa de rede do computador queimou',
+      ],
+      correta: 1,
+      explicacao: 'Com proxy explícito, o navegador recebe a configuração (via Windows/GPO), mas ferramentas de terminal e instaladores muitas vezes precisam do endereço do proxy configurado manualmente.',
+    },
+  ],
+  'infra-vpn': [
+    {
+      tipo: 'escolha',
+      pergunta: 'Uma empresa com 40 pessoas em home office quer que o tráfego para o ERP passe pela VPN, mas que YouTube e Google Meet saiam direto pela internet da casa de cada funcionário. Qual modo configurar?',
+      opcoes: [
+        'Full Tunnel (túnel completo)',
+        'Split Tunnel (túnel dividido)',
+        'Abrir a porta 3389 direto no roteador',
+      ],
+      correta: 1,
+      explicacao: 'O Split Tunnel envia apenas as rotas internas da empresa pelo túnel VPN, evitando entupir o link de internet do escritório com vídeo-chamadas.',
+    },
+  ],
   'rotina-conecta': [
     {
       pergunta: 'Um analista novo entrou hoje no Financeiro e abriu chamado no GLPI dizendo que não consegue abrir a pasta \\\\SRV-ARQ01\\Financeiro. Onde a equipe de TI atua primeiro?',

@@ -78,7 +78,9 @@ const META_AULAS = {
   'infra-dns': { tempo: '~4 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-3': { tempo: '~6 min' },
   'infra-roteador': { tempo: '~6 min' },
-  'infra-firewall': { tempo: '~10 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-firewall': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-proxy': { tempo: '~4 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-vpn': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-empresa-mapa': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-ap': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
   'infra-patch': { tempo: '~6 min' },
@@ -1222,40 +1224,46 @@ for (const host of $$('[data-animada]')) {
   b.aoDesligar = () => { rack?.destruir(); rack = null; };
 }
 
-// Simulador 3D de montagem de PC do zero ("sys-montar-3d") com pop-up ancorado ao equipamento 3D
+// Simulador 3D de montagem de PC do zero ("sys-montar-3d") estilo PC Building Simulator
 {
   let mpc = null;
   let etapa = 0;
   let subLabel = '';
+  let modoAtual = 'instalar';
+  let cabosChecklist = null;
   let caboAtivo = '';
+  let somAtivo = true;
   let listaAberta = false;
   let etapasLista = [];
-  let ancoraAtual = { x: 420, y: 240, w: 900, h: 600, visivel: true };
+  let ancoraAtual = { x: 420, y: 240, w: 900, h: 600, visivel: true, arrastando: false, snapPronto: false };
   const hud = $('#mpc-hud');
 
   const posicionarCallout = () => {
     if (!hud) return;
     const card = hud.querySelector('.mpc-callout');
+    const badge = hud.querySelector('.mpc-acao-badge');
     const linha = hud.querySelector('.mpc-linha-traco');
     const ponto = hud.querySelector('.mpc-linha-ponto');
     if (!card || !ancoraAtual.w) return;
-    const { x, y, w, h } = ancoraAtual;
-    const cw = card.offsetWidth || 310;
-    const ch = card.offsetHeight || 190;
-    const pad = 16;
-    // Posiciona o pop-up ao lado do equipamento sem tampar a peca
-    const aEsquerda = x > w * 0.52;
-    let left = aEsquerda ? x - cw - 54 : x + 54;
-    let top = y - ch * 0.48;
-    left = Math.max(pad, Math.min(w - cw - pad, left));
-    top = Math.max(54, Math.min(h - ch - 68, top));
-    card.style.left = `${Math.round(left)}px`;
-    card.style.top = `${Math.round(top)}px`;
+    const { x, y, w, h, arrastando, snapPronto } = ancoraAtual;
+    card.classList.toggle('arrastando', Boolean(arrastando));
+    card.classList.toggle('snap-ok', Boolean(snapPronto));
+    if (badge && badge.dataset.baseTxt) {
+      badge.textContent = snapPronto ? 'Solte agora para encaixar ✓' : badge.dataset.baseTxt;
+      badge.classList.toggle('verde', Boolean(snapPronto || etapa >= etapasLista.length || modoAtual === 'power'));
+    }
+    // Card fixo no canto superior direito (NUNCA tampa gabinete, parafusos nem manta!)
+    // Linha SVG aponta direto do card ate o ponto exato do equipamento/slot na cena 3D!
     if (linha && ponto) {
       const ax = Math.max(8, Math.min(w - 8, x));
       const ay = Math.max(8, Math.min(h - 8, y));
-      const cx = aEsquerda ? left + cw : left;
-      const cy = Math.max(top + 22, Math.min(top + ch - 22, ay));
+      const rectC = card.getBoundingClientRect();
+      const rectH = hud.getBoundingClientRect();
+      const left = rectC.left - rectH.left;
+      const top = rectC.top - rectH.top;
+      const ch = rectC.height || 160;
+      const cx = ax < left ? left : Math.min(left + rectC.width - 24, ax);
+      const cy = ax < left ? Math.max(top + 20, Math.min(top + ch - 20, ay)) : top + ch;
       ponto.setAttribute('cx', ax);
       ponto.setAttribute('cy', ay);
       linha.setAttribute('d', `M ${ax} ${ay} L ${(ax + cx) / 2} ${cy} L ${cx} ${cy}`);
@@ -1268,9 +1276,9 @@ for (const host of $$('[data-animada]')) {
     const concluido = etapa >= total;
     const prox = !concluido ? etapasLista[etapa] : null;
     const badgeTxt = concluido
-      ? 'PC Ligado ✓'
+      ? 'POST OK · PC Ligado ✓'
       : caboAtivo
-        ? `Conectando: ${caboAtivo} (clique no par laranja)`
+        ? `Conectando: ${caboAtivo}`
         : subLabel || prox.acao;
 
     hud.innerHTML = `
@@ -1279,8 +1287,14 @@ for (const host of $$('[data-animada]')) {
         <circle class="mpc-linha-ponto" r="5.5" cx="0" cy="0"></circle>
       </svg>
       <div class="mpc-topbar">
-        <span class="mpc-pop-pill">${concluido ? 'PC Ligado ✓' : `Passo ${etapa + 1}/${total}`}</span>
-        <button type="button" class="rb-hud-toggle" data-mpc-lista>${listaAberta ? 'Fechar lista' : 'Passos ▾'}</button>
+        <span class="mpc-pop-pill">${concluido ? 'POST OK ✓' : `Passo ${etapa + 1}/${total}`}</span>
+        <div class="mpc-modos" aria-label="Modo de ferramenta atual">
+          <span class="mpc-modo-pill${modoAtual === 'instalar' ? ' ativo' : ''}">Instalar</span>
+          <span class="mpc-modo-pill${modoAtual === 'parafusar' ? ' ativo' : ''}">Parafusar</span>
+          <span class="mpc-modo-pill${modoAtual === 'cabos' ? ' ativo' : ''}">Cabos</span>
+        </div>
+        <button type="button" class="rb-hud-toggle" data-mpc-som title="${somAtivo ? 'Silenciar efeitos sonoros' : 'Ativar efeitos sonoros'}">${somAtivo ? '🔊' : '🔇'}</button>
+        <button type="button" class="rb-hud-toggle" data-mpc-lista>${listaAberta ? 'Fechar' : 'Passos ▾'}</button>
         <button type="button" class="rb-hud-toggle" data-mpc-reset title="Recomeçar montagem">↺</button>
       </div>
       ${listaAberta ? `
@@ -1299,10 +1313,49 @@ for (const host of $$('[data-animada]')) {
         </div>
       ` : ''}
       <div class="mpc-callout" role="region" aria-label="Instrução do equipamento atual">
-        <span class="mpc-acao-badge${concluido ? ' verde' : ''}">${esc(badgeTxt)}</span>
+        <span class="mpc-acao-badge${concluido || modoAtual === 'power' ? ' verde' : ''}" data-base-txt="${esc(badgeTxt)}">${esc(badgeTxt)}</span>
         <div class="mpc-pop-body">
-          <strong>${concluido ? 'PC montado e ligado com sucesso!' : esc(prox.titulo)}</strong>
-          <p>${concluido ? 'Ventoinhas girando, LEDs ativos, pasta térmica aplicada, HD SATA e F_PANEL conectados. POST OK!' : esc(prox.desc)}</p>
+          <strong>${concluido ? 'PC montado e POST OK no monitor!' : esc(prox.titulo)}</strong>
+          <p>${concluido ? '1 bipe curto, monitor aceso com UEFI/BIOS, 16GB Dual-Channel, NVMe, RTX 4070 e todas as ventoinhas rodando!' : esc(prox.desc)}</p>
+          ${cabosChecklist ? `
+            <div class="mpc-cabos-check">
+              ${cabosChecklist.map(c => `<span class="mpc-cabo-tag${c.feito ? ' feito' : ''}${c.ativo ? ' ativo' : ''}">${c.feito ? '✓' : '○'} ${esc(c.nome.split('(')[0].trim())}</span>`).join('')}
+            </div>
+            ${etapa === 10 ? `
+              <div class="mpc-diag">
+                <div class="mpc-diag-tit">Entradas do HD/SSD SATA (formato em L)</div>
+                <div class="mpc-cabo-legenda">
+                  <span><b>• SATA Dados (7p, menor):</b> vai para a porta <b>SATA_1</b> na placa-mãe.</span>
+                  <span><b>• SATA Energia (15p, maior):</b> vem direto da <b>Fonte ATX</b>.</span>
+                </div>
+              </div>
+            ` : etapa === 12 ? `
+              <div class="mpc-diag">
+                <div class="mpc-diag-tit">Pinagem dos cabos da Fonte ATX</div>
+                <div class="mpc-cabo-legenda">
+                  <span><b>• ATX 24P:</b> +3.3V (laranja), +5V (verm.), +12V (amar.), PS_ON (verde).</span>
+                  <span><b>• EPS 4+4P (CPU):</b> +12V no topo esquerdo da placa-mãe.</span>
+                  <span><b>• PCIe 6+2P (GPU):</b> +12V da placa de vídeo (pinagem oposta ao EPS!).</span>
+                </div>
+              </div>
+            ` : etapa === 13 ? `
+              <div class="mpc-diag">
+                <div class="mpc-diag-tit">Mapa real dos 9 pinos do F_PANEL</div>
+                <div class="mpc-fpanel-grid">
+                  <span class="mpc-fp-pin led">2<br>LED+</span>
+                  <span class="mpc-fp-pin led">4<br>LED-</span>
+                  <span class="mpc-fp-pin pwr">6<br>PWR</span>
+                  <span class="mpc-fp-pin pwr">8<br>PWR</span>
+                  <span class="mpc-fp-pin nc">✕<br>vazio</span>
+                  <span class="mpc-fp-pin hdd">1<br>HDD+</span>
+                  <span class="mpc-fp-pin hdd">3<br>HDD-</span>
+                  <span class="mpc-fp-pin rst">5<br>RST</span>
+                  <span class="mpc-fp-pin rst">7<br>RST</span>
+                  <span class="mpc-fp-pin nc">9<br>NC</span>
+                </div>
+              </div>
+            ` : ''}
+          ` : ''}
           ${!concluido && prox.dica ? `<div class="mpc-pop-dica"><b>Dica:</b> ${esc(prox.dica)}</div>` : ''}
         </div>
         <div class="mpc-acoes">
@@ -1315,6 +1368,11 @@ for (const host of $$('[data-animada]')) {
   };
 
   hud?.addEventListener('click', ev => {
+    if (ev.target.closest('[data-mpc-som]')) {
+      somAtivo = !somAtivo;
+      mpc?.setSomAtivo(somAtivo);
+      return;
+    }
     if (ev.target.closest('[data-mpc-lista]')) {
       listaAberta = !listaAberta;
       renderHud();
@@ -1355,7 +1413,10 @@ for (const host of $$('[data-animada]')) {
       aoAtualizar: (st) => {
         etapa = st.etapa;
         subLabel = st.subLabel || '';
+        modoAtual = st.modo || 'instalar';
+        cabosChecklist = st.cabosChecklist || null;
         caboAtivo = st.caboAtivo || '';
+        if (typeof st.somAtivo === 'boolean') somAtivo = st.somAtivo;
         renderHud();
       },
       aoAncora: (anc) => {

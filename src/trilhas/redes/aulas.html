@@ -696,209 +696,117 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Firewall, Proxy e VPN</h1>
-    <p class="lead">Se o switch organiza os cabos dentro do escritório e o roteador abre a porta para fora, o firewall decide quem passa, o proxy controla e registra a navegação web e a VPN cria túneis criptografados para acessar a empresa de fora com segurança.</p>
+    <h1>Firewall: zonas, regras e Stateful/NGFW</h1>
+    <p class="lead">Na entrada da rede da empresa, o <strong>firewall</strong> decide o que pode entrar, sair ou cruzar entre setores. Entender zonas, ordem das regras e inspeção de estado resolve a maioria dos bloqueios do dia a dia.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Firewall e Zonas"><div class="txt">
+    <section data-aba="Zonas e regras"><div class="txt">
       <figure data-il="firewallZonas"></figure>
-      <h2>O segurança na portaria com uma prancheta de zonas</h2>
-      <p>Pense no firewall como o segurança de um prédio comercial que separa áreas com níveis diferentes de confiança (<strong>zonas</strong>) e carrega uma prancheta de regras numeradas. Toda vez que um pacote tenta atravessar de uma zona para outra, o firewall confere quatro campos:</p>
-      <dl class="variacoes">
-        <dt>Origem (Source)</dt><dd>De onde o pacote vem: um IP específico, uma <a href="#infra-vlan">VLAN</a> inteira ou qualquer endereço da internet (<code>0.0.0.0/0</code>).</dd>
-        <dt>Destino (Destination)</dt><dd>Para onde o pacote quer ir: um servidor interno, a DMZ, uma impressora ou a internet.</dd>
-        <dt>Porta e protocolo</dt><dd>Qual serviço está sendo pedido, como HTTPS (<code>TCP/443</code>), DNS (<code>UDP/53</code>) ou SSH (<code>TCP/22</code>).</dd>
-        <dt>Ação</dt><dd>O que fazer quando combinar: <strong>Allow (liberar)</strong>, <strong>Deny/Reject (bloquear avisando)</strong> ou <strong>Drop (descartar em silêncio)</strong>.</dd>
-      </dl>
+      <h2>As 4 zonas e os 4 campos de toda regra</h2>
+      <p>O firewall divide a rede em <strong>zonas</strong> — <strong>WAN</strong> (internet), <strong>LAN</strong> (interna), <strong>DMZ</strong> (servidores públicos isolados) e <strong>Guest</strong> (visitantes) — e testa cada pacote em 4 campos: <strong>Origem</strong>, <strong>Destino</strong>, <strong>Porta/Protocolo</strong> (<a href="#infra-tcp-udp">TCP/UDP</a>) e <strong>Ação</strong> (<em>Allow</em>, <em>Reject</em> ou <em>Drop</em>).</p>
 
-      <h2>As 4 zonas clássicas de uma empresa</h2>
-      <ul>
-        <li><strong>WAN (Internet):</strong> zona não confiável. Tudo que tenta iniciar conexão de fora para dentro é bloqueado por padrão.</li>
-        <li><strong>LAN (Rede interna):</strong> estações de trabalho, servidores AD, banco de dados e pastas compartilhadas. Confiança alta, mas segmentada em <a href="#infra-vlan">VLANs</a>.</li>
-        <li><strong>DMZ (Zona Desmilitarizada):</strong> onde ficam servidores que precisam responder para a internet (site próprio, portal do cliente). Se um invasor comprometer um servidor na DMZ, o firewall impede que ele salte para a LAN.</li>
-        <li><strong>Guest / Visitantes:</strong> Wi-Fi de clientes e fornecedores. Sai apenas para a internet (portas <code>80</code>, <code>443</code>, <code>53</code>) e tem bloqueio total contra qualquer IP privado interno (<code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>).</li>
-      </ul>
-
-      <h2>A ordem das regras, Stateful Inspection e NGFW</h2>
       <figure data-il="firewallStateful"></figure>
-      <p>O firewall sempre lê as regras <strong>de cima para baixo, linha por linha</strong>, e para na primeira que combinar. Essa é a regra de ouro: <strong>a primeira regra que bater ganha</strong>. No final invisível da lista sempre existe o <strong>Default Deny (bloquear todo o resto)</strong>.</p>
-      <ul>
-        <li><strong>Regra 1:</strong> Origem Visitantes, Destino DNS (<code>UDP/53</code>), Ação <strong>Liberar</strong>.</li>
-        <li><strong>Regra 2:</strong> Origem Visitantes, Destino Redes Internas (RFC 1918), Ação <strong>Bloquear</strong>.</li>
-        <li><strong>Regra 3:</strong> Origem Visitantes, Destino Qualquer (WAN), Ação <strong>Liberar</strong>.</li>
-      </ul>
-      <p>Se você inverter a Regra 1 com a Regra 2, o DNS bate primeiro no bloqueio e nenhum visitante abre sites.</p>
-      <p>Além da lista de regras, firewalls modernos operam com <strong>Stateful Inspection</strong>: quando seu PC inicia um acesso HTTPS para fora, o firewall grava a sessão na <em>tabela de estados</em> e deixa a resposta voltar automaticamente, sem abrir brecha para conexões iniciadas de fora. Já os <strong>NGFW (Next-Generation Firewall)</strong> vão além de IP e porta: inspecionam a Camada 7 (aplicação), identificam se um tráfego na porta 443 é realmente web ou um túnel de jogo/malware, e rodam <strong>IPS/IDS</strong> para barrar ataques conhecidos em tempo real.</p>
-    </div></section>
-
-    <section data-aba="Do PC à empresa"><div class="txt">
-      <h2>Firewall do Windows vs firewall dedicado no rack</h2>
-      <p>Muita gente se confunde porque o Windows já vem com firewall, e a empresa também compra um firewall para o rack. Na verdade, eles trabalham em camadas diferentes e um complementa o outro:</p>
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Característica</th>
-            <th>Firewall do Windows Defender</th>
-            <th>Firewall dedicado (no rack)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>O que protege</td><td>Apenas aquele computador ou servidor individual</td><td>A rede inteira da empresa, de ponta a ponta</td></tr>
-          <tr><td>Onde fica</td><td>Instalado dentro do sistema operacional</td><td>Na entrada da rede, ligado entre os links de internet e o switch principal</td></tr>
-          <tr><td>Exemplos comuns</td><td>Windows Defender Firewall, UFW / nftables no Linux</td><td>pfSense, OPNsense, Fortigate, Sophos, Mikrotik</td></tr>
-          <tr><td>Quando salva o dia</td><td>Quando o notebook sai do escritório e entra no Wi-Fi de um café ou hotel, ou quando um PC vizinho pega vírus</td><td>Para separar VLANs, gerenciar dois links de internet, fechar VPN e barrar ataques antes de chegarem nos PCs</td></tr>
-        </tbody>
-      </table>
-      <p>Em empresas, o firewall dedicado assume o papel de <strong>roteador principal</strong> e gateway da rede. O modem da operadora fica apenas convertendo a fibra (em modo bridge, quando possível) e entrega o link direto na porta WAN do firewall, que passa a controlar todo o tráfego.</p>
-    </div></section>
-
-    <section data-aba="O que ele faz no dia a dia"><div class="txt">
-      <h2>Cinco funções que você encontra em quase toda empresa</h2>
-      <p>No dia a dia de TI, o firewall do rack faz muito mais do que só "bloquear hackers". Ele é o cérebro da entrada da rede:</p>
-      <ul>
-        <li><strong>Controlar o tráfego entre <a href="#infra-vlan">VLANs</a>:</strong> o switch separa os setores em redes diferentes, e o firewall decide o que pode cruzar de um lado para o outro. Por exemplo, o Financeiro (VLAN 10) acessa o servidor e a impressora, enquanto os Visitantes (VLAN 30) só conseguem sair para a internet e não enxergam nenhum computador interno.</li>
-        <li><strong>Dois links de internet com failover:</strong> empresas não podem parar quando uma operadora rompe fibra na rua. Você liga duas operadoras diferentes no firewall; se o link principal cair, o firewall percebe a falha em segundos e joga todo o escritório para o link reserva automaticamente. Em vários casos, ele também divide o tráfego entre os dois links (load balance).</li>
-        <li><strong>VPN para trabalho remoto seguro:</strong> em vez de abrir servidores internos para a internet inteira, o funcionário em casa liga uma VPN (como WireGuard, OpenVPN ou IPsec). A VPN cria um túnel criptografado até o firewall da empresa, e só quem tem credencial e chave válida consegue acessar os sistemas internos.</li>
-        <li><strong>Filtro de conteúdo e bloqueio de portas perigosas:</strong> bloqueia categorias de sites maliciosos, páginas de golpe, downloads suspeitos e impede que portas perigosas saiam ou entrem sem necessidade.</li>
-        <li><strong>NAT e redirecionamento de portas (port forwarding):</strong> traduz os IPs privados internos para o IP público da operadora para todo mundo navegar. Quando a empresa precisa publicar um serviço interno para fora (como um site próprio ou um servidor de VPN), o redirecionamento encaminha apenas aquela porta específica até o IP interno certo.</li>
-      </ul>
-
-      <div class="seguranca"><strong>Nunca abra a porta RDP (3389) direto para a internet</strong>É muito tentador fazer um redirecionamento da porta <code>3389</code> (Área de Trabalho Remota do Windows) direto para o servidor da empresa para facilitar o acesso de casa. Não faça isso. Existem robôs varrendo a internet 24 horas por dia procurando portas 3389 abertas para testar milhares de senhas e explorar falhas. Grande parte dos ataques de ransomware em empresas brasileiras entra exatamente por RDP exposto. O jeito certo é manter a 3389 fechada para fora, conectar primeiro na <strong>VPN</strong> e só então abrir a Área de Trabalho Remota por dentro do túnel.</div>
-    </div></section>
-
-    <section data-aba="Portas que você vê todo dia"><div class="txt">
-      <h2>Se o IP é o prédio, a porta é o apartamento</h2>
-      <p>Um único servidor pode rodar site, banco de dados, compartilhamento de arquivos e acesso remoto ao mesmo tempo. Como o firewall e o sistema sabem para qual programa entregar cada pacote? Pelo número da <strong>porta</strong>. Memorizar essas sete portas resolve a maior parte das regras e diagnósticos do dia a dia:</p>
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Porta</th>
-            <th>Serviço</th>
-            <th>Para que serve no dia a dia</th>
-            <th>Cuidado comum</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>80</code></td><td>HTTP</td><td>Páginas web sem criptografia (hoje quase sempre redireciona para HTTPS)</td><td>Evite enviar senhas por HTTP puro, pois o texto viaja aberto</td></tr>
-          <tr><td><code>443</code></td><td>HTTPS</td><td>Navegação web segura e criptografada (o cadeado do navegador)</td><td>É a porta principal de saída para a internet em quase toda rede</td></tr>
-          <tr><td><code>53</code></td><td>DNS</td><td>Traduz nomes de sites em endereços IP (usa UDP na maior parte das consultas)</td><td>Se bloquear a 53 sem querer, o <code>ping 8.8.8.8</code> funciona mas nenhum site abre</td></tr>
-          <tr><td><code>22</code></td><td>SSH</td><td>Terminal remoto criptografado para administrar servidores Linux, switches e firewalls</td><td>Restrinja a IPs confiáveis ou VPN e prefira login com chave em vez de senha fraca</td></tr>
-          <tr><td><code>3389</code></td><td>RDP</td><td>Área de Trabalho Remota do Windows (tela gráfica remota)</td><td>Nunca exponha direto para a internet; use sempre por dentro de VPN</td></tr>
-          <tr><td><code>445</code></td><td>SMB</td><td>Compartilhamento de pastas e impressoras na rede Windows</td><td>Deve ficar apenas na rede interna; bloquear na borda evita propagação de malware</td></tr>
-          <tr><td><code>161</code></td><td>SNMP</td><td>Monitoramento de switches, roteadores, nobreaks e servidores (ex.: Zabbix)</td><td>Libere apenas entre o servidor de monitoramento e a rede de gerência</td></tr>
-        </tbody>
-      </table>
-    </div></section>
-
-    <section data-aba="Proxy"><div class="txt">
-      <figure data-il="fluxoProxyFirewall"></figure>
-      <h2>O despachante na portaria da empresa</h2>
-      <p>Em casa, quando você abre um site, seu computador vai direto até o servidor do site pela internet. Em muitas empresas, escolas e órgãos públicos, existe um intermediário no meio do caminho chamado <strong>Proxy</strong>.</p>
-      <p>Imagine um despachante sentado na portaria da empresa. Em vez de cada funcionário sair na rua para buscar um documento, todo mundo entrega o pedido para o despachante. Ele vai lá fora, busca o que foi pedido e devolve na mesa de quem solicitou. Na rede, colocar um servidor proxy no meio traz quatro vantagens práticas:</p>
-      <ul>
-      <li><strong>Controle de acesso:</strong> o despachante confere a lista antes de buscar o site. Se for um site bloqueado pela política da empresa, ele barra na hora e exibe uma página de aviso.</li>
-      <li><strong>Registro (log):</strong> fica anotado quem pediu qual site e em qual horário, o que ajuda em auditorias e investigações de segurança.</li>
-      <li><strong>Cache de conteúdo:</strong> se trinta pessoas baixarem o mesmo arquivo ou acessarem a mesma página, o proxy pode guardar uma cópia local e entregar muito mais rápido sem gastar o link de internet trinta vezes.</li>
-      <li><strong>Proteção e privacidade interna:</strong> os sites externos veem o pedido vindo do proxy, e não direto de cada máquina interna.</li>
-      </ul>
-
-      <h2>Proxy transparente vs proxy configurado</h2>
-      <p>Na prática, o proxy costuma aparecer de dois jeitos diferentes, e saber qual deles a empresa usa poupa muito tempo de investigação:</p>
-      <table class="tabela">
-      <thead>
-      <tr>
-      <th>Característica</th>
-      <th>Proxy transparente</th>
-      <th>Proxy configurado (explícito)</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr><td>Configuração no PC</td><td>Nenhuma: o firewall desvia o tráfego web para o proxy sozinho</td><td>Precisa informar IP e porta (ex.: <code>192.168.0.5:3128</code>) no Windows, navegador ou via GPO/WPAD</td></tr>
-      <tr><td>Praticidade para usuários</td><td>Alta: basta conectar o cabo ou Wi-Fi e navegar</td><td>Exige configurar o aparelho ou autenticar com usuário e senha</td></tr>
-      <tr><td>Ponto de atenção no dia a dia</td><td>Mais chato de inspecionar tráfego HTTPS sem instalar certificado nas máquinas</td><td>Programas de terminal, atualizadores e instaladores às vezes falham até você configurar o proxy neles</td></tr>
-      </tbody>
-      </table>
-      <p>Uma pegadinha clássica: o navegador abre sites normalmente, mas um programa recém-instalado (ou o <code>apt</code> no Linux, ou um atualizador) diz que está sem conexão. Em empresas com proxy configurado, quase sempre basta informar o endereço e a porta do proxy nas configurações daquele programa.</p>
-    </div></section>
-
-    <section data-aba="VPN na prática"><div class="txt">
-      <figure data-il="vpnTunel"></figure>
-      <h2>Como o túnel criptografado funciona por baixo dos panos</h2>
-      <p>A internet pública é uma estrada aberta: operadoras, roteadores intermediários e redes Wi-Fi de hotéis ou cafés conseguem enxergar por onde os pacotes passam. A <strong>VPN (Virtual Private Network)</strong> resolve isso com duas peças juntas: <strong>encapsulamento</strong> (coloca seu pacote interno inteiro dentro de outro pacote externo) e <strong>criptografia forte</strong> (como <code>AES-256</code> ou <code>ChaCha20</code>).</p>
-      <p>Na prática, o seu notebook cria uma <strong>placa de rede virtual</strong> (ex.: <code>10.8.0.12</code>) e fecha um túnel cifrado até o firewall da empresa. Quem interceptar o tráfego na internet vê apenas dados embaralhados indo para o IP do firewall; já dentro do túnel, você acessa servidores, pastas SMB e o ERP como se estivesse plugado no switch do escritório, sem nunca expor portas críticas como RDP (<code>3389</code>) ou SMB (<code>445</code>) para a internet.</p>
-
-      <h2>Os dois modelos de VPN no mundo corporativo</h2>
+      <p>As regras são lidas <strong>de cima para baixo</strong> e <strong>a primeira que bater ganha</strong> (no final invisível existe sempre um <strong>Default Deny</strong>). Na zona Guest, por exemplo, você libera DNS (<code>UDP/53</code>), bloqueia redes privadas internas (<code>10.0.0.0/8</code>, <code>192.168.0.0/16</code>) e só então libera internet — inverter a ordem derruba a navegação dos visitantes.</p>
       <dl class="variacoes">
-        <dt>Client-to-Site (Acesso Remoto)</dt><dd>Conecta um notebook ou celular de quem está em home office ou viajando até o firewall da empresa. Exige credencial pessoal, chave/certificado e, como boa prática obrigatória, <strong>MFA (autenticação em dois fatores)</strong>.</dd>
-        <dt>Site-to-Site (Matriz ↔ Filial ou Nuvem)</dt><dd>Conecta o firewall da matriz diretamente ao firewall da filial (ou a uma VPC na nuvem) 24 horas por dia. O túnel fica sempre de pé entre os dois racks; os funcionários dos dois escritórios acessam os sistemas sem abrir nenhum aplicativo de VPN.</dd>
+        <dt>Stateful Inspection</dt><dd>Grava as sessões iniciadas de dentro na tabela de estados e deixa a resposta voltar automaticamente, sem abrir brecha para conexões iniciadas de fora.</dd>
+        <dt>NGFW (Camada 7)</dt><dd>Inspeciona a aplicação (além de IP/porta) e roda IPS/IDS para barrar ataques em tempo real.</dd>
+        <dt>Windows vs Firewall no rack</dt><dd>O <strong>Windows Defender / UFW</strong> protege cada máquina isolada; o <strong>firewall dedicado</strong> (pfSense, OPNsense, FortiGate, MikroTik) fica na borda controlando <a href="#infra-vlan">VLANs</a>, failover de 2 links e <a href="#infra-vpn">VPN</a>.</dd>
       </dl>
 
-      <h2>Protocolos de VPN que você encontra na prática</h2>
-      <table class="tabela">
-        <thead>
-          <tr><th>Protocolo</th><th>Porta típica</th><th>Onde aparece</th><th>Pontos fortes</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>WireGuard</strong></td><td><code>UDP/51820</code></td><td>Linux, MikroTik, OPNsense, Tailscale, homelabs</td><td>Ultra rápido, configuração enxuta com chaves pública/privada e reconexão instantânea ao trocar de Wi-Fi para 4G.</td></tr>
-          <tr><td><strong>IPsec (IKEv2)</strong></td><td><code>UDP/500</code> e <code>4500</code></td><td>Site-to-Site entre matriz e filial (FortiGate, pfSense, Cisco)</td><td>Padrão universal entre fabricantes diferentes; suportado nativamente por quase todo firewall corporativo.</td></tr>
-          <tr><td><strong>OpenVPN</strong></td><td><code>UDP/1194</code> ou <code>TCP/443</code></td><td>pfSense, OPNsense, servidores Linux</td><td>Muito maduro e flexível; pode rodar na porta <code>443</code> para atravessar redes restritas de hotéis.</td></tr>
-          <tr><td><strong>SSL-VPN</strong></td><td><code>TCP/443</code> (ou alta)</td><td>FortiClient, Sophos Connect, Palo Alto GlobalProtect</td><td>Fácil de integrar com Active Directory + MFA para equipes corporativas; exige manter o firmware sempre atualizado.</td></tr>
-        </tbody>
-      </table>
-
-      <h2>Split Tunnel vs Full Tunnel</h2>
-      <table class="tabela">
-        <thead>
-          <tr><th>Modo</th><th>Por onde sai o tráfego</th><th>Quando usar</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Split Tunnel (Túnel dividido)</strong></td><td>Só o tráfego para IPs internos da empresa vai pela VPN; YouTube, Meet e navegação comum saem direto pela internet da casa do funcionário.</td><td>Home office do dia a dia: evita entupir o link de internet do escritório com vídeo-chamadas.</td></tr>
-          <tr><td><strong>Full Tunnel (Túnel completo)</strong></td><td>100% do tráfego do notebook passa pelo firewall da empresa antes de sair para a internet.</td><td>Wi-Fi público (aeroporto, hotel) ou empresas que exigem filtro de conteúdo e log em toda navegação.</td></tr>
-        </tbody>
-      </table>
-      <div class="destaque"><strong>VPN também resolve CGNAT</strong>Como vimos na aula de <a href="#infra-nat">NAT e CGNAT</a>, soluções modernas de VPN mesh/reversa (como <strong>Tailscale</strong> ou um servidor WireGuard na nuvem) iniciam a conexão de dentro da empresa para fora, atravessando CGNAT sem precisar abrir nenhuma porta no roteador.</div>
+      <div class="seguranca"><strong>Nunca exponha a porta RDP (3389) na internet</strong>Robôs varrem a porta <code>3389</code> o dia inteiro para aplicar ransomware. Mantenha fechada para fora, conecte primeiro na <a href="#infra-vpn">VPN</a> e só então abra a Área de Trabalho Remota por dentro do túnel.</div>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
-        <summary>Se a empresa já tem um firewall no rack, posso desligar o Firewall do Windows nos computadores?</summary>
-        <p>Não é recomendado. O firewall do rack protege principalmente a entrada da internet e o cruzamento entre VLANs. Se um computador infectado entrar na mesma rede local, o Firewall do Windows nos outros PCs ajuda a frear o avanço lateral do ataque. Além disso, notebooks saem da empresa e se conectam em redes públicas onde o firewall do rack não está lá para proteger.</p>
+        <summary>Se já existe firewall no rack, posso desligar o Firewall do Windows?</summary>
+        <p>Não. O firewall do rack protege a borda e o cruzamento entre VLANs, mas o do Windows barra movimentação lateral dentro da mesma rede e protege notebooks em Wi-Fi externo.</p>
       </details>
       <details>
-        <summary>Qual a diferença entre firewall e antivírus?</summary>
-        <p>O firewall controla o tráfego de rede: quem pode falar com quem e por qual porta, como o segurança da portaria. O antivírus (ou EDR) examina arquivos e programas rodando dentro do computador para detectar comportamentos maliciosos. Se alguém abrir um anexo infectado baixado por um site HTTPS normal na porta 443, quem barra a execução dentro do PC é o antivírus.</p>
+        <summary>Qual a diferença entre firewall e antivírus (EDR)?</summary>
+        <p>O firewall filtra conexões de rede (IP, porta, protocolo). O antivírus/EDR analisa arquivos e processos rodando dentro do PC — se alguém baixar um anexo infectado via HTTPS normal (porta <code>443</code>), quem barra é o antivírus.</p>
       </details>
       <details>
-        <summary>O roteador Wi-Fi doméstico tem firewall de verdade?</summary>
-        <p>Ele traz uma proteção básica (principalmente bloqueando conexões iniciadas de fora para dentro graças ao NAT), o que já basta para uma casa. Porém, ele não oferece controle fino entre VLANs, logs detalhados, múltiplos links com failover, VPN corporativa robusta ou filtro de conteúdo avançado como um firewall dedicado.</p>
-      </details>
-      <details>
-        <summary>Criei uma regra liberando uma porta no firewall, mas o acesso continua bloqueado. O que conferir primeiro?</summary>
-        <p>Confira a <strong>ordem das regras</strong>: pode existir uma regra de bloqueio mais acima pegando aquele tráfego antes. Depois, confira se a interface (WAN ou LAN/VLAN), o protocolo (TCP ou UDP) e o IP de origem/destino estão corretos, e olhe os logs do firewall em tempo real para ver qual regra exatamente bloqueou o pacote.</p>
-      </details>
-      <details>
-        <summary>Por que não posso simplesmente abrir a porta 3389 para o pessoal trabalhar de casa?</summary>
-        <p>Porque qualquer porta 3389 aberta na internet vira alvo imediato de ataques automatizados de força bruta e exploração de falhas, sendo uma das portas de entrada mais comuns para sequestro de dados (ransomware). O caminho seguro é fechar a 3389 para a internet e exigir que o usuário conecte na VPN antes de abrir o acesso remoto.</p>
-      </details>
-      <details>
-        <summary>Todo computador em empresa precisa de proxy?</summary>
-        <p>Não. Empresas menores costumam fazer o bloqueio de sites e o controle de acesso direto no <a href="#infra-firewall">firewall</a>, sem precisar configurar proxy manual nas máquinas. O proxy aparece mais em ambientes médios e grandes que exigem controle fino por usuário, logs detalhados de navegação ou cache local.</p>
+        <summary>Liberei uma porta no firewall, mas continua bloqueada. O que checar?</summary>
+        <p>Primeiro a <strong>ordem das regras</strong> (pode haver um bloqueio mais acima). Depois interface (WAN/LAN/VLAN), protocolo (TCP/UDP) e os logs em tempo real do firewall.</p>
       </details>
     </div></section>
   </div>
 
+  <div class="txt"><div data-quiz="infra-firewall"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-proxy" class="aula" hidden>
   <div class="txt">
-    <aside class="vida-real"><strong>Na prática</strong>
-      <p>Por que o YouTube ou um site não abre no computador do escritório, mas abre no celular? Quase sempre é uma regra no firewall da empresa.</p>
-      <ul class="ferramentas">
-        <li><b>Segurança do Windows</b>: a tela de "Firewall e proteção de rede" de todo computador.</li>
-        <li><b>FortiGate</b>: um dos firewalls mais comuns em empresas no Brasil.</li>
-        <li><b>Antivírus da empresa</b>: muitos também bloqueiam sites e programas.</li>
-      </ul>
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Proxy: filtro de navegação, logs e cache</h1>
+    <p class="lead">Enquanto o <a href="#infra-firewall">firewall</a> olha IPs e portas, o <strong>proxy</strong> atua como um despachante para o tráfego web: filtra sites por política, registra quem acessou o quê e pode fazer cache local.</p>
+  </div>
+
+  <div class="txt">
+    <figure data-il="fluxoProxyFirewall"></figure>
+    <h2>Como o proxy funciona na prática</h2>
+    <p>Em vez de cada computador ir direto à internet buscar uma página, ele entrega o pedido ao <strong>servidor proxy</strong>. O proxy confere se o endereço é permitido, grava o registro em log (usuário, URL e horário) e devolve o conteúdo ao computador — ou exibe uma tela de bloqueio.</p>
+
+    <h2>Proxy transparente vs proxy configurado</h2>
+    <table class="tabela">
+      <thead>
+        <tr><th>Tipo</th><th>Configuração no PC</th><th>Pegadinha no dia a dia</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Transparente</strong></td><td>Nenhuma: o firewall desvia o tráfego web automaticamente para o proxy.</td><td>Inspecionar HTTPS exige instalar certificado corporativo nas máquinas.</td></tr>
+        <tr><td><strong>Configurado (explícito)</strong></td><td>IP e porta (ex.: <code>192.168.0.5:3128</code>) no Windows, navegador ou via GPO/WPAD.</td><td>Navegador abre sites normal, mas <code>apt</code>, terminais e atualizadores falham até configurar o proxy neles.</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="vida-real"><strong>Toda empresa precisa de proxy?</strong>
+      <p>Não. Empresas menores costumam filtrar navegação direto no <a href="#infra-firewall">firewall</a>. O proxy dedicado (como Squid) aparece mais em ambientes médios e grandes que exigem controle fino por usuário, auditoria detalhada de URLs ou cache local.</p>
     </aside>
   </div>
-  <div class="txt"><div data-quiz="infra-firewall"></div></div>
+  <div class="txt"><div data-quiz="infra-proxy"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-vpn" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>VPN na prática: túneis, protocolos e Split Tunnel</h1>
+    <p class="lead">Em vez de abrir servidores internos para a internet, a <strong>VPN</strong> fecha um túnel criptografado até o <a href="#infra-firewall">firewall</a> da empresa para quem está em home office ou entre matriz e filial.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Como funciona e modelos"><div class="txt">
+      <figure data-il="vpnTunel"></figure>
+      <h2>Encapsulamento + criptografia</h2>
+      <p>A VPN cria uma <strong>placa de rede virtual</strong> no notebook (ex.: <code>10.8.0.12</code>) e trafega os pacotes internos encapsulados e cifrados (<code>AES-256</code> / <code>ChaCha20</code>) pela internet. Dentro do túnel, você acessa pastas SMB, ERP e servidores sem nunca expor portas como RDP (<code>3389</code>) ou SMB (<code>445</code>).</p>
+      <dl class="variacoes">
+        <dt>Client-to-Site (Acesso Remoto)</dt><dd>Conecta o notebook em home office ao firewall da empresa — sempre com <strong>MFA (2FA)</strong> obrigatório.</dd>
+        <dt>Site-to-Site (Matriz ↔ Filial ou Nuvem)</dt><dd>Túnel permanente 24h entre dois firewalls (ou VPC na nuvem). Os usuários acessam tudo sem abrir aplicativo de VPN.</dd>
+        <dt>Split vs Full Tunnel</dt><dd><strong>Split:</strong> só IPs internos vão pela VPN (evita entupir o link da empresa com vídeo-chamadas). <strong>Full:</strong> 100% do tráfego passa pela empresa (ideal em Wi-Fi público).</dd>
+      </dl>
+      <div class="destaque"><strong>VPN também atravessa CGNAT</strong>Soluções como <strong>Tailscale</strong> ou WireGuard em VPS iniciam a conexão de dentro para fora, resolvendo <a href="#infra-nat">CGNAT</a> sem abrir porta no roteador.</div>
+    </div></section>
+
+    <section data-aba="Protocolos"><div class="txt">
+      <h2>Protocolos de VPN que você encontra na prática</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>Protocolo</th><th>Porta</th><th>Onde aparece e ponto forte</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>WireGuard</strong></td><td><code>UDP/51820</code></td><td>Muito rápido, enxuto e reconecta na hora (Linux, OPNsense, MikroTik, Tailscale, homelabs).</td></tr>
+          <tr><td><strong>IPsec (IKEv2)</strong></td><td><code>UDP/500, 4500</code></td><td>Padrão universal para Site-to-Site entre marcas diferentes (FortiGate, pfSense, Cisco).</td></tr>
+          <tr><td><strong>OpenVPN</strong></td><td><code>UDP/1194</code> / <code>TCP/443</code></td><td>Maduro e atravessa redes restritas de hotéis quando configurado na porta <code>443</code>.</td></tr>
+          <tr><td><strong>SSL-VPN</strong></td><td><code>TCP/443</code></td><td>Integração direta com AD + MFA (FortiClient, Sophos, GlobalProtect); exige manter firmware atualizado.</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="infra-vpn"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 

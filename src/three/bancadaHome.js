@@ -1450,10 +1450,10 @@ function montarOctocat3D() {
   ctx.lineWidth = 10;
   ctx.beginPath(); ctx.arc(128, 128, 118, 0, Math.PI * 2); ctx.stroke();
 
-  // Silhueta oficial do gato do GitHub (rotacionada +90 graus para compensar o UV da tampa do cilindro!)
+  // Silhueta oficial do gato do GitHub (rotacionada -90 graus para ficar 100% em pe na tampa do cilindro!)
   ctx.save();
   ctx.translate(128, 128);
-  ctx.rotate(Math.PI / 2);
+  ctx.rotate(-Math.PI / 2);
   ctx.translate(-104, -104);
   ctx.scale(13, 13);
   ctx.fillStyle = '#f0f6fc';

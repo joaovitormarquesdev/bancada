@@ -1,19 +1,14 @@
 import './gitSim.css';
-
-const esc = (t) =>
-  String(t).replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  }[c]));
+import { compararLinhas } from './diffLinhas.js';
+import { criarLab, esc, htmlDuplo, htmlTerminal, ligarDuplo, ligarTerminal, piscar, trocar } from './lab.js';
 
 const CORES_LANE = ['#5753c9', '#3f9b5a', '#d97706', '#0284c7', '#c8423a'];
 
 const ARQUIVO_README = '# Portal Interno\nSistema de acesso da equipe de suporte.\n';
 const ARQUIVO_GITIGNORE = '.env\nnode_modules/\n';
 const ARQUIVO_ENV = 'DB_PASS=segredo_local_nao_subir\nAPI_KEY=dev_99182\n';
+
+const RELATORIO = "export const relatorio = (acessos) => acessos.length;\n";
 
 const LOGIN_V1 = [
   'export function autenticar(usuario, senha) {',
@@ -37,74 +32,105 @@ const LOGIN_FIX = [
   '}',
 ].join('\n');
 
-function renderBadgeNivel(nivel) {
-  const estilos = {
-    Base: 'background:#e3f5e8;color:#1f6b36;border:1px solid #3f9b5a;',
-    'Intermediário': 'background:#fff4d1;color:#8a5a00;border:1px solid #d99b00;',
-    'Produção': 'background:#efedfb;color:#4743b3;border:1px solid #5753c9;',
-  };
-  const st = estilos[nivel] || estilos.Base;
-  return `<span class="sim-nivel-tag" style="display:inline-block;font:700 10.5px var(--mono,monospace);text-transform:uppercase;letter-spacing:0.04em;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:middle;${st}">${esc(nivel)}</span>`;
-}
-
+/* `ok` olha o resultado, não o comando exato, porque há mais de um jeito certo de fazer. */
 const MISSOES = [
   {
-    id: 'status',
-    nivel: 'Base',
-    texto: 'Descubra qual arquivo está modificado no repositório antes de mexer em qualquer coisa',
-    dica: 'Use o comando que mostra a branch atual e os arquivos alterados ou não rastreados.',
+    id: 'status', etapa: 'Faça a correção', titulo: 'Veja o que mudou',
+    texto: 'Alguém alterou um arquivo e não salvou no Git. Descubra qual foi.',
+    dica: 'Existe um comando que mostra a branch atual e os arquivos alterados.',
+    cmds: ['git status'],
+    feito: 'O arquivo alterado é o login.js.',
+    ok: (e) => e.usou.status,
   },
   {
-    id: 'diff',
-    nivel: 'Base',
-    texto: 'Inspecione exatamente quais linhas mudaram em login.js antes de preparar o commit',
-    dica: 'Use o subcomando do Git que compara as linhas modificadas no diretório de trabalho com o último commit.',
+    id: 'diff', etapa: 'Faça a correção', titulo: 'Compare as linhas',
+    texto: 'Veja exatamente quais linhas do login.js mudaram.',
+    dica: 'O comando compara o arquivo da sua pasta com o último commit. O nome vem de "diferença".',
+    cmds: ['git diff'],
+    feito: 'Em vermelho está o que saiu. Em verde, o que entrou.',
+    ok: (e) => e.usou.diff,
   },
   {
-    id: 'branch',
-    nivel: 'Intermediário',
-    texto: 'Crie uma branch separada chamada fix/login e já entre nela',
-    dica: 'Você pode criar e entrar numa branch nova com um único comando usando a flag -b (no checkout) ou -c (no switch).',
+    id: 'branch', etapa: 'Faça a correção', titulo: 'Crie uma branch',
+    texto: 'Não mexa direto na main. Crie a branch fix/login e entre nela.',
+    dica: 'O git switch cria e já entra na branch quando você usa a opção -c.',
+    cmds: ['git switch -c fix/login'],
+    feito: 'Você está na fix/login. A main ficou protegida.',
+    ok: (e) => e.head === 'fix/login',
   },
   {
-    id: 'commit',
-    nivel: 'Intermediário',
-    texto: 'Prepare a alteração de login.js e salve um commit com mensagem clara',
-    dica: 'São duas etapas: primeiro coloque o arquivo na área de preparação (stage) e depois registre o commit com -m.',
+    id: 'commit', etapa: 'Faça a correção', titulo: 'Salve a correção',
+    texto: 'Prepare o login.js e faça um commit com uma mensagem que explique a mudança.',
+    dica: 'São dois comandos: git add prepara o arquivo, e git commit -m salva com a mensagem.',
+    cmds: ['git add login.js', 'git commit -m "corrige o login"'],
+    feito: 'Veja no desenho: a fix/login andou, e a main ficou parada.',
+    ok: (e) => arquivoNaBranch(e, 'fix/login', 'login.js') === LOGIN_FIX,
   },
   {
-    id: 'merge',
-    nivel: 'Intermediário',
-    texto: 'Volte para a branch main e traga a correção feita em fix/login com merge',
-    dica: 'Primeiro troque o HEAD para main; estando nela, junte o histórico de fix/login usando o subcomando de mesclagem.',
+    id: 'push', etapa: 'Abra o pull request', titulo: 'Envie a branch',
+    texto: 'O commit só existe no seu computador. Envie a fix/login para o GitHub.',
+    dica: 'Na primeira vez, o git push precisa saber para onde mandar: -u origin e o nome da branch.',
+    cmds: ['git push -u origin fix/login'],
+    feito: 'A branch chegou ao GitHub. Olhe o quadro ao lado do terminal.',
+    ok: (e) => obterCommit(e, e.remoto['fix/login'])?.arquivos['login.js'] === LOGIN_FIX,
   },
   {
-    id: 'feat',
-    nivel: 'Produção',
-    texto: 'Crie uma segunda branch de funcionalidade chamada feat/relatorio',
-    dica: 'Você pode criar uma nova branch sem apagar a anterior usando branch, checkout -b ou switch -c.',
+    id: 'pr', etapa: 'Abra o pull request', titulo: 'Abra o pull request', onde: 'painel',
+    texto: 'Agora é no GitHub, não no terminal. Peça para juntar a fix/login na main.',
+    dica: 'No quadro do GitHub, clique em "Compare & pull request" e depois em "Create pull request".',
+    feito: 'Pedido aberto. Enquanto isso, a Ana enviou um commit para a main: as linhas se separaram.',
+    ok: (e) => e.prs.some((p) => p.branch === 'fix/login'),
   },
   {
-    id: 'log',
-    nivel: 'Produção',
-    texto: 'Confira o histórico resumido exibindo apenas uma linha por commit',
-    dica: 'Use o subcomando de histórico acompanhado da flag que compacta cada commit em uma única linha.',
+    id: 'aceitar', etapa: 'Abra o pull request', titulo: 'Faça o merge', onde: 'painel',
+    texto: 'Espere os testes e a aprovação da Ana. Depois, aceite o pull request.',
+    dica: 'O botão verde "Merge pull request" libera quando tudo estiver aprovado.',
+    feito: 'As duas linhas se juntaram na main, mas por enquanto só no GitHub.',
+    ok: (e) => obterCommit(e, e.remoto.main).arquivos['login.js'] === LOGIN_FIX,
   },
   {
-    id: 'voltar_main',
-    nivel: 'Produção',
-    texto: 'Volte para main deixando o repositório limpo e conferido',
-    dica: 'Garanta que não há arquivos pendentes e troque o HEAD de volta para a branch principal main.',
+    id: 'pull', etapa: 'Abra o pull request', titulo: 'Baixe as novidades',
+    texto: 'Os commits tracejados estão só no GitHub. Volte para a main e baixe tudo.',
+    dica: 'Primeiro troque de branch. Depois, use o comando que é o contrário de push.',
+    cmds: ['git switch main', 'git pull'],
+    feito: 'Sua main está igual à do GitHub.',
+    ok: (e) => e.head === 'main' && arquivoNaBranch(e, 'main', 'login.js') === LOGIN_FIX && ehAncestral(e, e.remoto.main, e.branches.main),
+  },
+  {
+    id: 'feat', etapa: 'Trabalhe junto com a equipe', titulo: 'Comece outra tarefa',
+    texto: 'Crie a branch feat/relatorio. O arquivo relatorio.js vai aparecer pronto. Faça um commit com ele.',
+    dica: 'É a mesma sequência de antes: criar a branch, preparar o arquivo e fazer o commit.',
+    cmds: ['git switch -c feat/relatorio', 'git add relatorio.js', 'git commit -m "cria o relatorio"'],
+    feito: 'Ao mesmo tempo, o Beto mudou a main no GitHub. As linhas se separaram de novo.',
+    ok: (e) => Boolean(arquivoNaBranch(e, 'feat/relatorio', 'relatorio.js')),
+  },
+  {
+    id: 'atualizar', etapa: 'Trabalhe junto com a equipe', titulo: 'Atualize a main',
+    texto: 'Volte para a main e baixe o commit do Beto.',
+    dica: 'São os mesmos dois comandos que você usou para baixar as novidades.',
+    cmds: ['git switch main', 'git pull'],
+    feito: 'Sua main já tem o commit do Beto, mas a feat/relatorio ainda não.',
+    ok: (e) => e.eventos.beto && e.head === 'main' && ehAncestral(e, e.remoto.main, e.branches.main),
+  },
+  {
+    id: 'merge', etapa: 'Trabalhe junto com a equipe', titulo: 'Atualize a sua branch',
+    texto: 'Entre na feat/relatorio e junte a main nela, para testar com o código mais novo.',
+    dica: 'O git merge traz a outra branch para onde você está. Por isso, entre na feat/relatorio primeiro.',
+    cmds: ['git switch feat/relatorio', 'git merge main'],
+    feito: 'Nasceu um commit de merge, com duas linhas chegando nele.',
+    ok: (e) => e.head === 'feat/relatorio' && ehAncestral(e, e.remoto.main, e.branches['feat/relatorio']),
+  },
+  {
+    id: 'entregar', etapa: 'Trabalhe junto com a equipe', titulo: 'Entregue o relatório', onde: 'painel',
+    texto: 'Envie a feat/relatorio, abra o pull request e faça o merge.',
+    dica: 'O push é no terminal. O resto é no quadro do GitHub, como da primeira vez.',
+    cmds: ['git push -u origin feat/relatorio'],
+    feito: 'Relatório entregue na main do GitHub.',
+    ok: (e) => Boolean(obterCommit(e, e.remoto.main).arquivos['relatorio.js']),
   },
 ];
 
-const ATALHOS = [
-  { rotulo: 'ls', cmd: 'ls' },
-  { rotulo: 'git branch', cmd: 'git branch' },
-  { rotulo: 'help', cmd: 'help' },
-  { rotulo: 'clear', cmd: 'clear' },
-  { rotulo: 'reset', cmd: 'reset', reset: true },
-];
+const ATALHOS = ['ls', 'git branch', 'help', 'clear'];
 
 function criarEstadoInicial() {
   return {
@@ -115,7 +141,7 @@ function criarEstadoInicial() {
     commits: [
       {
         hash: 'a1b2c3d',
-        msg: 'inicio do projeto',
+        msg: 'início do projeto',
         parents: [],
         branchOrigem: 'main',
         data: 'Seg 09:10',
@@ -147,16 +173,12 @@ function criarEstadoInicial() {
     staged: {},
     ignorados: new Set(['.env']),
     seqHash: 1,
-    missoes: {
-      status: false,
-      diff: false,
-      branch: false,
-      commit: false,
-      merge: false,
-      feat: false,
-      log: false,
-      voltar_main: false,
-    },
+    usou: { status: false, diff: false },
+    remoto: { main: 'e4f5g6h' }, // o que está no GitHub
+    conhecido: { main: 'e4f5g6h' }, // o que o computador viu no último push, pull ou fetch
+    prs: [],
+    eventos: { ana: false, relatorio: false, beto: false },
+    stashes: [],
   };
 }
 
@@ -210,6 +232,88 @@ function obterCommit(estado, hash) {
 
 function commitHead(estado) {
   return obterCommit(estado, estado.branches[estado.head]);
+}
+
+function arquivoNaBranch(estado, branch, arq) {
+  return obterCommit(estado, estado.branches[branch])?.arquivos[arq];
+}
+
+function arvoreLimpa(estado) {
+  const st = calcularStatus(estado);
+  return !st.staged.length && !st.modificados.length && !st.naoRastreados.length;
+}
+
+function correcaoExiste(estado) {
+  return [estado.workingTree, estado.staged, ...estado.commits.map((c) => c.arquivos), ...estado.stashes.map((x) => x.mudancas)].some(
+    (arqs) => arqs['login.js'] === LOGIN_FIX
+  );
+}
+
+/* Quantos commits da branch ainda não foram enviados */
+function commitsAFrente(estado, branch) {
+  const enviados = new Set(listarAncestrais(estado, estado.remoto[branch] || estado.remoto.main).map((c) => c.hash));
+  return listarAncestrais(estado, estado.branches[branch]).filter((c) => !enviados.has(c.hash)).length;
+}
+
+/* Junta os arquivos de dois commits: vale o lado que mudou desde o ponto em que se separaram */
+function mesclarArquivos(estado, a, b) {
+  const deB = new Set(listarAncestrais(estado, b.hash).map((c) => c.hash));
+  const base = listarAncestrais(estado, a.hash).find((c) => deB.has(c.hash))?.arquivos || {};
+  const juntos = { ...a.arquivos };
+  for (const [arq, txt] of Object.entries(b.arquivos)) if (txt !== base[arq]) juntos[arq] = txt;
+  return juntos;
+}
+
+/* Junta o commit `origem` na branch atual */
+function juntar(estado, origem, msg) {
+  const atual = estado.branches[estado.head];
+  if (ehAncestral(estado, origem, atual)) return 'nada';
+  if (ehAncestral(estado, atual, origem)) {
+    trocarWorkingTree(estado, origem);
+    estado.branches[estado.head] = origem;
+    return 'direto';
+  }
+  const hash = gerarHash(estado, msg);
+  estado.commits.push({
+    hash,
+    msg,
+    parents: [atual, origem],
+    branchOrigem: estado.head,
+    data: 'Agora',
+    arquivos: mesclarArquivos(estado, obterCommit(estado, atual), obterCommit(estado, origem)),
+  });
+  trocarWorkingTree(estado, hash);
+  estado.branches[estado.head] = hash;
+  return 'merge';
+}
+
+function commitDeColega(estado, autor, msg, arquivos) {
+  const base = obterCommit(estado, estado.remoto.main);
+  const hash = gerarHash(estado, msg);
+  estado.commits.push({ hash, msg, autor, parents: [base.hash], branchOrigem: 'main', data: 'Agora', arquivos: { ...base.arquivos, ...arquivos } });
+  estado.remoto.main = hash;
+}
+
+/* O que a equipe faz enquanto você trabalha. É isso que separa as linhas no desenho. */
+function aconteceu(estado) {
+  const ev = estado.eventos;
+  const linhas = [];
+  if (!ev.ana && estado.prs.some((p) => p.branch === 'fix/login')) {
+    ev.ana = true;
+    commitDeColega(estado, 'Ana', 'muda o rodapé', { 'rodape.html': '<footer>Suporte: ramal 200</footer>\n' });
+    linhas.push({ tipo: 'aviso', txt: '[equipe] A Ana enviou um commit para a main no GitHub.' });
+  }
+  if (!ev.relatorio && estado.head === 'feat/relatorio') {
+    ev.relatorio = true;
+    estado.workingTree['relatorio.js'] = RELATORIO;
+    linhas.push({ tipo: 'aviso', txt: '[simulador] O arquivo relatorio.js foi criado na sua pasta, como se você tivesse programado.' });
+  }
+  if (!ev.beto && arquivoNaBranch(estado, 'feat/relatorio', 'relatorio.js')) {
+    ev.beto = true;
+    commitDeColega(estado, 'Beto', 'atualiza README', { 'README.md': `${ARQUIVO_README}Dúvidas: fale com o Beto.\n` });
+    linhas.push({ tipo: 'aviso', txt: '[equipe] O Beto enviou um commit para a main no GitHub.' });
+  }
+  return linhas;
 }
 
 function ehAncestral(estado, possivelAncestral, alvo) {
@@ -289,26 +393,16 @@ function calcularStatus(estado) {
 }
 
 function gerarLinhasDiff(nomeArq, antes, depois) {
-  const linhasA = (antes || '').split('\n');
-  const linhasB = (depois || '').split('\n');
+  const linhas = compararLinhas(antes, depois);
+  const conta = (sinal) => linhas.filter((l) => l.s !== sinal).length;
   const saida = [
     { tipo: 'diff-hdr', txt: `diff --git a/${nomeArq} b/${nomeArq}` },
     { tipo: 'diff-hdr', txt: `--- a/${nomeArq}` },
     { tipo: 'diff-hdr', txt: `+++ b/${nomeArq}` },
-    { tipo: 'diff-hdr', txt: `@@ -1,${linhasA.length} +1,${linhasB.length} @@` },
+    { tipo: 'diff-hdr', txt: `@@ -1,${conta('+')} +1,${conta('-')} @@` },
   ];
-
-  const max = Math.max(linhasA.length, linhasB.length);
-  for (let i = 0; i < max; i++) {
-    const a = linhasA[i];
-    const b = linhasB[i];
-    if (a === b) {
-      if (a !== undefined) saida.push({ tipo: 'info', txt: ` ${a}` });
-    } else {
-      if (a !== undefined) saida.push({ tipo: 'diff-del', txt: `-${a}` });
-      if (b !== undefined) saida.push({ tipo: 'diff-add', txt: `+${b}` });
-    }
-  }
+  const tipos = { ' ': 'info', '-': 'diff-del', '+': 'diff-add' };
+  for (const l of linhas) saida.push({ tipo: tipos[l.s], txt: `${l.s}${l.txt}` });
   return saida;
 }
 
@@ -339,7 +433,7 @@ function validarNomeBranch(nome) {
 
 function executarComando(estado, entradaBruta) {
   const texto = entradaBruta.trim();
-  if (!texto) return { linhas: [], limpar: false, resetou: false };
+  if (!texto) return { linhas: [] };
 
   const { tokens, aspaAberta } = tokenizarComando(texto);
   if (aspaAberta) {
@@ -355,13 +449,6 @@ function executarComando(estado, entradaBruta) {
     return { linhas: [], limpar: true };
   }
 
-  if (cmd === 'reset') {
-    return {
-      linhas: [{ tipo: 'aviso', txt: 'Repositório reiniciado para o estado inicial.' }],
-      resetou: true,
-    };
-  }
-
   if (cmd === 'help') {
     return {
       linhas: [
@@ -375,6 +462,9 @@ function executarComando(estado, entradaBruta) {
         { tipo: 'info', txt: '  git switch [-c] <branch>    atalho moderno para trocar/criar branch' },
         { tipo: 'info', txt: '  git merge <branch>          traz commits de outra branch para a atual' },
         { tipo: 'info', txt: '  git log [--oneline]         exibe o histórico de commits' },
+        { tipo: 'info', txt: '  git push [-u origin branch] envia os commits para o GitHub' },
+        { tipo: 'info', txt: '  git pull                    baixa e junta os commits do GitHub' },
+        { tipo: 'info', txt: '  git stash [pop|list]        guarda mudanças para depois' },
         { tipo: 'info', txt: '  git restore [--staged] arq  desfaz alterações ou tira do staging' },
         { tipo: 'info', txt: '  ls [-a], clear, reset       utilitários da pasta e do terminal' },
       ],
@@ -394,7 +484,7 @@ function executarComando(estado, entradaBruta) {
   if (cmd !== 'git') {
     return {
       linhas: [
-        { tipo: 'err', txt: `Comando nao reconhecido: ${cmd}. Digite "help" para ver a lista.` },
+        { tipo: 'err', txt: `Comando não reconhecido: ${cmd}. Digite "help" para ver a lista.` },
       ],
     };
   }
@@ -409,9 +499,18 @@ function executarComando(estado, entradaBruta) {
   }
 
   if (sub === 'status') {
-    estado.missoes.status = true;
+    estado.usou.status = true;
     const { staged, modificados, naoRastreados } = calcularStatus(estado);
     const linhas = [{ tipo: 'info', txt: `On branch ${estado.head}` }];
+    if (estado.conhecido[estado.head]) {
+      const n = commitsAFrente(estado, estado.head);
+      linhas.push({
+        tipo: 'info',
+        txt: n
+          ? `Your branch is ahead of 'origin/${estado.head}' by ${n} commit${n > 1 ? 's' : ''}.`
+          : `Your branch is up to date with 'origin/${estado.head}'.`,
+      });
+    }
 
     if (staged.length) {
       linhas.push({ tipo: 'ok', txt: 'Changes to be committed:' });
@@ -438,9 +537,6 @@ function executarComando(estado, entradaBruta) {
 
     if (!staged.length && !modificados.length && !naoRastreados.length) {
       linhas.push({ tipo: 'ok', txt: 'nothing to commit, working tree clean' });
-      if (estado.head === 'main' && estado.missoes.feat && estado.missoes.merge) {
-        estado.missoes.voltar_main = true;
-      }
     }
 
     if (subArgs.includes('--ignored')) {
@@ -451,7 +547,6 @@ function executarComando(estado, entradaBruta) {
   }
 
   if (sub === 'diff') {
-    estado.missoes.diff = true;
     const verStaged = subArgs.includes('--staged') || subArgs.includes('--cached');
     const headArquivos = commitHead(estado)?.arquivos || {};
     const linhas = [];
@@ -472,14 +567,14 @@ function executarComando(estado, entradaBruta) {
 
     if (!linhas.length) {
       return {
-        linhas: [{ tipo: 'info', txt: 'Nenhuma diferenca encontrada.' }],
+        linhas: [{ tipo: 'info', txt: 'Nenhuma diferença encontrada.' }],
       };
     }
+    estado.usou.diff = true;
     return { linhas };
   }
 
   if (sub === 'stash') {
-    if (!Array.isArray(estado.stashes)) estado.stashes = [];
     const acao = subArgs[0] || 'push';
     const headArquivos = commitHead(estado)?.arquivos || {};
     if (acao === 'list') {
@@ -549,7 +644,7 @@ function executarComando(estado, entradaBruta) {
       }
       if (!adicionados.length) {
         return {
-          linhas: [{ tipo: 'info', txt: 'Nenhuma alteracao pendente para preparar (.env segue ignorado).' }],
+          linhas: [{ tipo: 'info', txt: 'Nenhuma alteração pendente para preparar (.env segue ignorado).' }],
         };
       }
       return {
@@ -566,7 +661,7 @@ function executarComando(estado, entradaBruta) {
       return {
         linhas: [
           { tipo: 'aviso', txt: `The following paths are ignored by one of your .gitignore files: ${alvo}` },
-          { tipo: 'info', txt: 'Boa pratica: nunca suba arquivos .env com senhas para o repositorio.' },
+          { tipo: 'info', txt: 'Boa prática: nunca suba arquivos .env com senhas para o repositório.' },
         ],
       };
     }
@@ -579,7 +674,7 @@ function executarComando(estado, entradaBruta) {
 
     if (estado.workingTree[alvo] === headArquivos[alvo]) {
       return {
-        linhas: [{ tipo: 'info', txt: `'${alvo}' nao tem alteracoes pendentes.` }],
+        linhas: [{ tipo: 'info', txt: `'${alvo}' não tem alterações pendentes.` }],
       };
     }
 
@@ -590,7 +685,7 @@ function executarComando(estado, entradaBruta) {
   }
 
   if (sub === 'commit') {
-    const idxM = subArgs.indexOf('-m');
+    const idxM = subArgs.findIndex((a) => a === '-m' || a === '-am');
     if (idxM === -1 || !subArgs[idxM + 1]) {
       return {
         linhas: [{ tipo: 'err', txt: 'Uso: git commit -m "mensagem do commit"' }],
@@ -603,6 +698,9 @@ function executarComando(estado, entradaBruta) {
       };
     }
 
+    if (subArgs[idxM] === '-am' || subArgs.includes('-a')) {
+      for (const arq of calcularStatus(estado).modificados) estado.staged[arq] = estado.workingTree[arq];
+    }
     const { staged } = calcularStatus(estado);
     if (!staged.length) {
       return {
@@ -630,9 +728,6 @@ function executarComando(estado, entradaBruta) {
     estado.branches[estado.head] = hash;
     estado.staged = {};
 
-    if (estado.head === 'fix/login' || staged.some((s) => s.arq === 'login.js')) {
-      estado.missoes.commit = true;
-    }
 
     return {
       linhas: [
@@ -683,9 +778,6 @@ function executarComando(estado, entradaBruta) {
       return { linhas: [{ tipo: 'err', txt: `fatal: a branch named '${nova}' already exists.` }] };
     }
     estado.branches[nova] = estado.branches[estado.head];
-    if (nova === 'feat/relatorio') {
-      estado.missoes.feat = true;
-    }
     return {
       linhas: [{ tipo: 'ok', txt: `Branch '${nova}' criada em ${estado.branches[nova]}.` }],
     };
@@ -711,12 +803,6 @@ function executarComando(estado, entradaBruta) {
       }
       estado.branches[alvo] = estado.branches[estado.head];
       estado.head = alvo;
-      if (alvo === 'fix/login') {
-        estado.missoes.branch = true;
-      }
-      if (alvo === 'feat/relatorio') {
-        estado.missoes.feat = true;
-      }
       return {
         linhas: [{ tipo: 'ok', txt: `Switched to a new branch '${alvo}'` }],
       };
@@ -734,12 +820,6 @@ function executarComando(estado, entradaBruta) {
     }
 
     if (alvo === estado.head) {
-      if (alvo === 'main' && estado.missoes.feat && estado.missoes.merge) {
-        const st = calcularStatus(estado);
-        if (!st.staged.length && !st.modificados.length && !st.naoRastreados.length) {
-          estado.missoes.voltar_main = true;
-        }
-      }
       return {
         linhas: [{ tipo: 'info', txt: `Already on '${alvo}'` }],
       };
@@ -748,18 +828,6 @@ function executarComando(estado, entradaBruta) {
     trocarWorkingTree(estado, estado.branches[alvo]);
     estado.head = alvo;
 
-    if (alvo === 'fix/login') {
-      estado.missoes.branch = true;
-    }
-    if (alvo === 'feat/relatorio') {
-      estado.missoes.feat = true;
-    }
-    if (alvo === 'main' && (estado.missoes.feat || estado.branches['feat/relatorio'])) {
-      const st = calcularStatus(estado);
-      if (!st.staged.length && !st.modificados.length && !st.naoRastreados.length) {
-        estado.missoes.voltar_main = true;
-      }
-    }
 
     return {
       linhas: [{ tipo: 'ok', txt: `Switched to branch '${alvo}'` }],
@@ -778,78 +846,112 @@ function executarComando(estado, entradaBruta) {
       return { linhas: [{ tipo: 'info', txt: 'Already up to date.' }] };
     }
 
-    const hashAtual = estado.branches[estado.head];
-    const hashOrigem = estado.branches[origem];
+    const antes = estado.branches[estado.head];
+    const como = juntar(estado, estado.branches[origem], `Merge ${origem}`);
+    if (como === 'nada') return { linhas: [{ tipo: 'info', txt: 'Already up to date.' }] };
+    const agora = estado.branches[estado.head];
+    return {
+      linhas:
+        como === 'direto'
+          ? [
+              { tipo: 'info', txt: `Updating ${antes}..${agora}` },
+              { tipo: 'ok', txt: `Fast-forward: a '${estado.head}' andou até o commit de '${origem}'.` },
+            ]
+          : [
+              { tipo: 'ok', txt: `Merge made by the 'ort' strategy (${agora}).` },
+              { tipo: 'info', txt: `A '${estado.head}' agora tem as mudanças de '${origem}'.` },
+            ],
+    };
+  }
 
-    if (ehAncestral(estado, hashOrigem, hashAtual)) {
-      return { linhas: [{ tipo: 'info', txt: 'Already up to date.' }] };
+  if (sub === 'push') {
+    const nomes = subArgs.filter((a) => !a.startsWith('-'));
+    if (nomes[0] && nomes[0] !== 'origin') {
+      return { linhas: [{ tipo: 'err', txt: `fatal: '${nomes[0]}' does not appear to be a git repository` }] };
     }
-
-    if (ehAncestral(estado, hashAtual, hashOrigem)) {
-      trocarWorkingTree(estado, hashOrigem);
-      estado.branches[estado.head] = hashOrigem;
-      if (estado.head === 'main' && origem === 'fix/login') {
-        estado.missoes.merge = true;
-      }
+    const branch = nomes[1] || estado.head;
+    if (!estado.branches[branch]) {
+      return { linhas: [{ tipo: 'err', txt: `error: src refspec ${branch} does not match any` }] };
+    }
+    const antes = estado.remoto[branch];
+    if (!antes && !nomes[1]) {
       return {
         linhas: [
-          { tipo: 'info', txt: `Updating ${hashAtual}..${hashOrigem}` },
-          { tipo: 'ok', txt: `Fast-forward: branch '${estado.head}' agora inclui os commits de '${origem}'.` },
+          { tipo: 'err', txt: `fatal: The current branch ${branch} has no upstream branch.` },
+          { tipo: 'info', txt: `Esta branch ainda não existe no GitHub. Use: git push -u origin ${branch}` },
         ],
       };
     }
-
-    // Merge real com 2 pais quando as branches divergiram
-    const commitA = obterCommit(estado, hashAtual);
-    const commitB = obterCommit(estado, hashOrigem);
-    const arquivosCombinados = {
-      ...(commitA ? commitA.arquivos : {}),
-      ...(commitB ? commitB.arquivos : {}),
-    };
-    const msgMerge = `Merge branch '${origem}' into ${estado.head}`;
-    const novoHash = gerarHash(estado, msgMerge);
-    estado.commits.push({
-      hash: novoHash,
-      msg: msgMerge,
-      parents: [hashAtual, hashOrigem],
-      branchOrigem: estado.head,
-      data: 'Agora',
-      arquivos: arquivosCombinados,
-    });
-    trocarWorkingTree(estado, novoHash);
-    estado.branches[estado.head] = novoHash;
-
-    if (estado.head === 'main' && origem === 'fix/login') {
-      estado.missoes.merge = true;
+    const agora = estado.branches[branch];
+    if (branch === 'main' && antes !== agora && !ehAncestral(estado, agora, antes)) {
+      return {
+        linhas: [
+          { tipo: 'err', txt: ' ! [remote rejected] main -> main (protected branch hook declined)' },
+          { tipo: 'info', txt: 'Neste projeto, ninguém envia direto para a main. Envie a sua branch e abra um pull request.' },
+        ],
+      };
     }
-
+    if (antes && antes !== agora && !ehAncestral(estado, antes, agora)) {
+      return {
+        linhas: [
+          { tipo: 'err', txt: ` ! [rejected] ${branch} -> ${branch} (fetch first)` },
+          { tipo: 'info', txt: 'O GitHub tem commits que você ainda não baixou. Rode git pull antes.' },
+        ],
+      };
+    }
+    if (antes === agora) return { linhas: [{ tipo: 'info', txt: 'Everything up-to-date' }] };
+    estado.remoto[branch] = agora;
+    estado.conhecido[branch] = agora;
     return {
       linhas: [
-        { tipo: 'ok', txt: `Merge made by the 'ort' strategy (${novoHash}).` },
-        { tipo: 'info', txt: `Branch '${estado.head}' agora tem as alteracoes de '${origem}'.` },
+        { tipo: 'info', txt: 'To https://github.com/equipe-ti/portal.git' },
+        { tipo: 'ok', txt: antes ? `   ${antes}..${agora}  ${branch} -> ${branch}` : ` * [new branch]      ${branch} -> ${branch}` },
       ],
+    };
+  }
+
+  if (sub === 'fetch' || sub === 'pull') {
+    const nomes = subArgs.filter((a) => !a.startsWith('-'));
+    const branch = nomes[1] || estado.head;
+    const novos = Object.keys(estado.remoto).filter((b) => estado.conhecido[b] !== estado.remoto[b]);
+    const linhas = novos.length ? [{ tipo: 'info', txt: 'From https://github.com/equipe-ti/portal' }] : [];
+    for (const b of novos) linhas.push({ tipo: 'info', txt: `   ${estado.conhecido[b] || '[new branch]'}..${estado.remoto[b]}  ${b} -> origin/${b}` });
+    estado.conhecido = { ...estado.remoto };
+    if (sub === 'fetch') return { linhas: linhas.length ? linhas : [{ tipo: 'info', txt: 'Nada novo no GitHub.' }] };
+    if (!estado.remoto[branch]) {
+      return { linhas: [...linhas, { tipo: 'err', txt: 'There is no tracking information for the current branch.' }, { tipo: 'info', txt: `A ${branch} não existe no GitHub. Para baixar novidades da main, entre nela com git switch main.` }] };
+    }
+    const como = juntar(estado, estado.remoto[branch], `Merge ${branch}`);
+    const fim = { nada: 'Already up to date.', direto: `Fast-forward: a '${estado.head}' recebeu os commits do GitHub.`, merge: "Merge made by the 'ort' strategy." };
+    return { linhas: [...linhas, { tipo: como === 'nada' ? 'info' : 'ok', txt: fim[como] }] };
+  }
+
+  if (sub === 'remote') {
+    const url = 'https://github.com/equipe-ti/portal.git';
+    return {
+      linhas: subArgs.includes('-v')
+        ? [{ tipo: 'info', txt: `origin  ${url} (fetch)` }, { tipo: 'info', txt: `origin  ${url} (push)` }]
+        : [{ tipo: 'info', txt: 'origin' }],
     };
   }
 
   if (sub === 'log') {
     const oneline = subArgs.includes('--oneline');
-    if (oneline) {
-      estado.missoes.log = true;
-    }
     const lista = listarAncestrais(estado, estado.branches[estado.head]);
     const linhas = [];
 
     for (const c of lista) {
       const refs = Object.entries(estado.branches)
         .filter(([, h]) => h === c.hash)
-        .map(([nome]) => (nome === estado.head ? `HEAD -> ${nome}` : nome));
+        .map(([nome]) => (nome === estado.head ? `HEAD -> ${nome}` : nome))
+        .concat(Object.keys(estado.conhecido).filter((b) => estado.conhecido[b] === c.hash).map((b) => `origin/${b}`));
       const dec = refs.length ? ` (${refs.join(', ')})` : '';
 
       if (oneline) {
         linhas.push({ tipo: 'info', txt: `${c.hash}${dec} ${c.msg}` });
       } else {
         linhas.push({ tipo: 'aviso', txt: `commit ${c.hash}${dec}` });
-        linhas.push({ tipo: 'info', txt: 'Author: Tecnico <suporte@empresa.local>' });
+        linhas.push({ tipo: 'info', txt: `Author: ${c.autor || 'Você'}` });
         linhas.push({ tipo: 'info', txt: `Date:   ${c.data}` });
         linhas.push({ tipo: 'info', txt: `    ${c.msg}` });
       }
@@ -866,7 +968,7 @@ function executarComando(estado, entradaBruta) {
     }
     if (doStaged) {
       if (estado.staged[arq] === undefined) {
-        return { linhas: [{ tipo: 'info', txt: `'${arq}' nao esta no staging.` }] };
+        return { linhas: [{ tipo: 'info', txt: `'${arq}' não está no staging.` }] };
       }
       delete estado.staged[arq];
       return { linhas: [{ tipo: 'ok', txt: `'${arq}' retirado do staging.` }] };
@@ -878,7 +980,7 @@ function executarComando(estado, entradaBruta) {
     }
     estado.workingTree[arq] = headArquivos[arq];
     return {
-      linhas: [{ tipo: 'ok', txt: `Alteracoes locais em '${arq}' descartadas.` }],
+      linhas: [{ tipo: 'ok', txt: `Alterações locais em '${arq}' descartadas.` }],
     };
   }
 
@@ -887,346 +989,259 @@ function executarComando(estado, entradaBruta) {
   };
 }
 
-function renderizarGrafoSvg(estado) {
-  const lanes = new Map();
-  lanes.set('main', 0);
-  let proxLane = 1;
+const NUVEM = 'M4 9h6.2a2.3 2.3 0 0 0 .3-4.6A3.4 3.4 0 0 0 4 3.9 2.6 2.6 0 0 0 4 9Z';
 
-  for (const c of estado.commits) {
-    if (!lanes.has(c.branchOrigem)) {
-      lanes.set(c.branchOrigem, proxLane++);
-    }
-  }
-  for (const b of Object.keys(estado.branches)) {
-    if (!lanes.has(b)) {
-      lanes.set(b, proxLane++);
-    }
-  }
+/* Desenha os commits em linhas, uma por branch. `vistos` guarda o que já estava na tela, para animar só o que é novo. */
+function desenharGrafo(estado, vistos) {
+  const lanes = new Map([['main', 0]]);
+  for (const c of estado.commits) if (!lanes.has(c.branchOrigem)) lanes.set(c.branchOrigem, lanes.size);
+  const linhas = lanes.size;
+  for (const b of Object.keys(estado.branches)) if (!lanes.has(b)) lanes.set(b, lanes.size);
+  const corDe = (branch) => CORES_LANE[(lanes.get(branch) ?? 0) % CORES_LANE.length];
 
-  const totalLanes = Math.max(1, proxLane);
-  const passoX = 126;
-  const margemEsq = 58;
-  const passoY = 66;
-  const baseY = 66;
+  // Etiquetas: branch no computador, no GitHub ou nos dois
+  const refs = new Map();
+  const por = (hash, ref) => refs.set(hash, [...(refs.get(hash) || []), ref]);
+  for (const [nome, h] of Object.entries(estado.branches)) por(h, { nome, nuvem: estado.remoto[nome] === h, aqui: true, head: nome === estado.head });
+  for (const [nome, h] of Object.entries(estado.remoto)) if (estado.branches[nome] !== h) por(h, { nome, nuvem: true });
 
-  const largura = Math.max(460, margemEsq * 2 + Math.max(estado.commits.length - 1, 1) * passoX + 46);
-  const altura = baseY + (totalLanes - 1) * passoY + 58;
+  const locais = new Set(Object.values(estado.branches).flatMap((h) => listarAncestrais(estado, h).map((c) => c.hash)));
+  const dx = 118;
+  const dy = 80;
+  const topo = Math.max(30, ...estado.commits.map((c) => 26 + (refs.get(c.hash)?.length || 0) * 21 - lanes.get(c.branchOrigem) * dy));
+  const pos = new Map(estado.commits.map((c, i) => [c.hash, { x: 70 + i * dx, y: topo + lanes.get(c.branchOrigem) * dy, cor: corDe(c.branchOrigem) }]));
+  const largura = 140 + (estado.commits.length - 1) * dx + 20;
+  const altura = topo + (linhas - 1) * dy + 46;
 
-  const pos = new Map();
-  estado.commits.forEach((c, idx) => {
-    const lane = lanes.get(c.branchOrigem) ?? 0;
-    pos.set(c.hash, {
-      x: margemEsq + idx * passoX,
-      y: baseY + lane * passoY,
-      lane,
-      cor: CORES_LANE[lane % CORES_LANE.length],
-    });
-  });
-
-  // Arestas entre commits
-  const arestas = [];
-  for (const c of estado.commits) {
-    const dest = pos.get(c.hash);
-    if (!dest) continue;
-    for (const pHash of c.parents) {
-      const orig = pos.get(pHash);
-      if (!orig) continue;
-      const dx = (dest.x - orig.x) * 0.5;
-      const d = `M ${orig.x} ${orig.y} C ${orig.x + dx} ${orig.y}, ${dest.x - dx} ${dest.y}, ${dest.x} ${dest.y}`;
-      arestas.push(
-        `<path d="${d}" fill="none" stroke="${dest.cor}" stroke-width="3" stroke-linecap="round" opacity="0.88" />`
-      );
-    }
-  }
-
-  // Agrupa refs (branches) por commit
-  const refsPorCommit = new Map();
-  for (const [nome, h] of Object.entries(estado.branches)) {
-    if (!refsPorCommit.has(h)) refsPorCommit.set(h, []);
-    refsPorCommit.get(h).push(nome);
-  }
-
-  const headHash = estado.branches[estado.head];
+  const caminhos = [];
   const nos = [];
-
   for (const c of estado.commits) {
-    const p = pos.get(c.hash);
-    const ehHead = c.hash === headHash;
-    const msgCurta = c.msg.length > 18 ? `${c.msg.slice(0, 17)}...` : c.msg;
-
-    if (ehHead) {
-      nos.push(
-        `<circle cx="${p.x}" cy="${p.y}" r="14" fill="none" stroke="${p.cor}" stroke-width="2" stroke-dasharray="3 2.5" />`
-      );
-    }
-    nos.push(
-      `<circle cx="${p.x}" cy="${p.y}" r="9" fill="${p.cor}" stroke="#23263a" stroke-width="2.2" />`
-    );
-    nos.push(
-      `<text x="${p.x}" y="${p.y + 24}" text-anchor="middle" class="commit-hash">${esc(c.hash)}</text>`
-    );
-    nos.push(
-      `<text x="${p.x}" y="${p.y + 39}" text-anchor="middle" class="commit-msg">${esc(msgCurta)}</text>`
-    );
-
-    const refs = refsPorCommit.get(c.hash) || [];
-    refs.sort((a, b) => (a === estado.head ? -1 : b === estado.head ? 1 : a.localeCompare(b)));
-
-    refs.forEach((nomeBranch, rIdx) => {
-      const ehAtual = nomeBranch === estado.head;
-      const rotulo = ehAtual ? `HEAD -> ${nomeBranch}` : nomeBranch;
-      const wPill = Math.max(54, rotulo.length * 6.8 + 16);
-      const pillX = p.x - wPill / 2;
-      const pillY = p.y - 34 - rIdx * 21;
-      const corBranch = CORES_LANE[(lanes.get(nomeBranch) ?? 0) % CORES_LANE.length];
-      const fill = ehAtual ? '#23263a' : '#fffdf8';
-      const stroke = ehAtual ? '#23263a' : corBranch;
-      const clsTxt = ehAtual ? 'ref-txt' : 'ref-txt-escuro';
-
-      nos.push(
-        `<rect x="${pillX}" y="${pillY}" width="${wPill}" height="18" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.4" />`
-      );
-      nos.push(
-        `<text x="${p.x}" y="${pillY + 12.5}" text-anchor="middle" class="${clsTxt}">${esc(rotulo)}</text>`
-      );
+    const b = pos.get(c.hash);
+    const novo = vistos.has(c.hash) ? '' : 'novo';
+    c.parents.forEach((h, i) => {
+      const a = pos.get(h);
+      const s = 62;
+      let d = `M${a.x} ${a.y}H${b.x}`;
+      // ao separar, a curva fica perto do pai; ao juntar, perto do filho
+      if (a.y !== b.y) {
+        d = i === 0
+          ? `M${a.x} ${a.y}C${a.x + s * 0.7} ${a.y} ${a.x + s * 0.3} ${b.y} ${a.x + s} ${b.y}H${b.x}`
+          : `M${a.x} ${a.y}H${b.x - s}C${b.x - s * 0.3} ${a.y} ${b.x - s * 0.7} ${b.y} ${b.x} ${b.y}`;
+      }
+      const fora = locais.has(c.hash) ? '' : ' stroke-dasharray="5 5"';
+      caminhos.push(`<path class="${fora ? 'surge' : 'traco'} ${novo}" ${fora || 'pathLength="1"'} d="${d}" fill="none" stroke="${i ? a.cor : b.cor}" stroke-width="3.5" stroke-linecap="round"/>`);
     });
+
+    const aqui = locais.has(c.hash);
+    const ehHead = c.hash === estado.branches[estado.head];
+    const msg = c.msg.length > 17 ? `${c.msg.slice(0, 16)}…` : c.msg;
+    const etiquetas = (refs.get(c.hash) || [])
+      .sort((x, y) => (y.head ? 1 : 0) - (x.head ? 1 : 0))
+      .map((r, i) => {
+        const txt = r.head ? `HEAD → ${r.nome}` : r.nome;
+        const w = txt.length * 6.7 + 18 + (r.nuvem ? 17 : 0);
+        const y = b.y - 36 - i * 21;
+        const cor = r.head ? '#fff' : '#23263a';
+        const chave = `ref:${r.nome}:${r.aqui ? 'aqui' : 'nuvem'}:${c.hash}`;
+        const mudou = vistos.has(chave) ? '' : 'novo';
+        vistos.add(chave);
+        return `<g class="etiqueta ${mudou}"><rect x="${b.x - w / 2}" y="${y}" width="${w}" height="18" rx="9" fill="${r.head ? '#23263a' : '#fffdf8'}" stroke="${r.head ? '#23263a' : corDe(r.nome)}" stroke-width="1.5" ${r.aqui ? '' : 'stroke-dasharray="4 3"'}/>
+          <text x="${b.x - (r.nuvem ? 8 : 0)}" y="${y + 12.7}" text-anchor="middle" fill="${cor}" class="ref">${esc(txt)}</text>
+          ${r.nuvem ? `<path transform="translate(${b.x + w / 2 - 21} ${y + 3})" d="${NUVEM}" fill="${cor}"/>` : ''}</g>`;
+      })
+      .join('');
+    nos.push(`<g class="no ${novo}">
+      ${ehHead ? `<circle cx="${b.x}" cy="${b.y}" r="14.5" fill="none" stroke="#23263a" stroke-width="1.8"/>` : ''}
+      <circle cx="${b.x}" cy="${b.y}" r="9.5" fill="${aqui ? b.cor : '#fffdf8'}" stroke="${b.cor}" stroke-width="3" ${aqui ? '' : 'stroke-dasharray="4 3"'}/>
+      <text x="${b.x}" y="${b.y + 27}" text-anchor="middle" class="msg">${esc(msg)}</text>
+      <text x="${b.x}" y="${b.y + 40}" text-anchor="middle" class="hash">${esc(c.autor ? `${c.hash} · ${c.autor}` : c.hash)}</text>
+      ${etiquetas}</g>`);
+    vistos.add(c.hash);
   }
 
-  const legendaHtml = Array.from(lanes.entries())
-    .map(([nome, lane]) => {
-      const cor = CORES_LANE[lane % CORES_LANE.length];
-      return `<span class="git-sim-leg-item"><i class="git-sim-leg-ponto" style="background:${cor}"></i>${esc(nome)}</span>`;
-    })
-    .join('');
+  const resumo = `Você está na ${estado.head}. ${estado.commits.length} commits. Branches: ${Object.keys(estado.branches).join(', ')}.`;
+  return `<svg viewBox="0 0 ${largura} ${altura}" style="width:${largura}px;aspect-ratio:${largura}/${altura}" role="img" aria-label="${esc(resumo)}">${caminhos.join('')}${nos.join('')}</svg>`;
+}
 
-  const svgHtml = `<svg class="git-sim-svg" viewBox="0 0 ${largura} ${altura}" width="${largura}" height="${altura}" role="img" aria-label="Grafo de commits e branches do repositorio">${arestas.join('')}${nos.join('')}</svg>`;
+const prAberto = (estado) => estado.prs.find((p) => p.fase !== 'aceito');
+const semPr = (estado) =>
+  Object.keys(estado.remoto).find((b) => b !== 'main' && !ehAncestral(estado, estado.remoto[b], estado.remoto.main) && !estado.prs.some((p) => p.branch === b && p.fase !== 'aceito'));
 
-  return { svgHtml, legendaHtml };
+/* O GitHub sugere a mensagem do commit como título */
+const tituloDoPr = (estado, branch) =>
+  listarAncestrais(estado, estado.remoto[branch]).find((c) => c.branchOrigem === branch && c.parents.length === 1)?.msg || branch;
+
+function desenharGithub(estado, form) {
+  const topo = `<div class="gp-topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.02 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.81 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3"/></svg><span>equipe-ti / <strong>portal</strong></span></div>`;
+  const de = (b) => `<code>main</code> ← <code>${esc(b)}</code>`;
+  let corpo;
+  const pr = prAberto(estado);
+  const branch = semPr(estado);
+  if (pr) {
+    const pronto = pr.fase === 'pronto';
+    corpo = `<h3>${esc(pr.titulo)} <span>#${pr.n}</span></h3>
+      <p><b class="gp-selo aberto">Open</b> ${de(pr.branch)}</p>
+      <ul>
+        <li class="${pronto ? 'ok' : 'espera'}">${pronto ? 'All checks have passed' : 'Testes rodando…'}</li>
+        <li class="${pronto ? 'ok' : 'espera'}">${pronto ? 'Ana aprovou: "Ficou ótimo!"' : 'Ana está revisando…'}</li>
+      </ul>
+      <button type="button" class="gp-verde" data-gp="merge" ${pronto ? '' : 'disabled'}>Merge pull request</button>`;
+  } else if (branch && form === branch) {
+    corpo = `<h3>Open a pull request</h3><p>${de(branch)}</p>
+      <label>Add a title<input type="text" data-gp-titulo maxlength="80" value="${esc(tituloDoPr(estado, branch))}"></label>
+      <button type="button" class="gp-verde" data-gp="criar" data-v="${esc(branch)}">Create pull request</button>`;
+  } else if (branch) {
+    corpo = `<div class="gp-aviso"><p><strong>${esc(branch)}</strong> had recent pushes</p>
+      <button type="button" class="gp-verde" data-gp="abrir" data-v="${esc(branch)}">Compare &amp; pull request</button></div>
+      <p>Pull request é o pedido para juntar a sua branch na main.</p>`;
+  } else {
+    const ultimo = estado.prs.at(-1);
+    corpo = ultimo
+      ? `<h3>${esc(ultimo.titulo)} <span>#${ultimo.n}</span></h3><p><b class="gp-selo aceito">Merged</b> ${de(ultimo.branch)}</p>
+        <p>Pull request successfully merged and closed.</p>
+        ${estado.remoto[ultimo.branch] ? `<button type="button" class="gp-cinza" data-gp="apagar" data-v="${esc(ultimo.branch)}">Delete branch</button>` : `<p>A branch ${esc(ultimo.branch)} foi apagada do GitHub.</p>`}`
+      : '<h3>Pull requests</h3><p>Nenhum pull request ainda. Quando você enviar uma branch, ela aparece aqui.</p>';
+  }
+  return `${topo}<div class="gp-corpo">${corpo}</div>`;
+}
+
+function desenharFluxo(estado) {
+  const st = calcularStatus(estado);
+  const pasta = [...st.modificados, ...st.naoRastreados];
+  const falta = commitsAFrente(estado, estado.head);
+  const caixa = (nome, valor, tom) => `<div class="gf-caixa ${tom}"><strong>${nome}</strong> <span>${esc(valor)}</span></div>`;
+  return [
+    caixa('Sua pasta', pasta.join(', ') || 'nada mudou', pasta.length ? 'mudou' : ''),
+    caixa('Preparado', st.staged.map((s) => s.arq).join(', ') || 'vazio', st.staged.length ? 'pronto' : ''),
+    caixa('Commits para enviar', falta ? `${falta} na ${estado.head}` : 'nenhum', falta ? 'salvo' : ''),
+  ].join('<i class="gf-seta" aria-hidden="true"></i>');
 }
 
 function montarInstancia(container) {
-  let estado = criarEstadoInicial();
-  const historico = [];
-  let histIdx = 0;
+  let vistos = new Set();
+  let form = null;
+  let relogio = 0;
+  let term;
+  let duplo;
 
-  container.innerHTML = `
-    <section class="git-sim" aria-label="Git Sandbox interativo">
-      <header class="git-sim-topo">
-        <div class="git-sim-titulo">
-          <span>Git Sandbox</span>
-          <span class="git-sim-badge">ao vivo</span>
-        </div>
-        <div class="git-sim-status-topo">
-          <span class="git-sim-pill-head" data-git-head>HEAD -> main</span>
-          <span class="git-sim-pill-wt" data-git-wt>1 modificado</span>
-        </div>
-      </header>
+  const lab = criarLab(container, {
+    rotulo: 'Laboratório de Git',
+    missoes: MISSOES,
+    criarEstado: criarEstadoInicial,
+    final: {
+      titulo: 'Laboratório concluído',
+      texto: 'Você trabalhou como em uma equipe de verdade: branch, commit, pull request e merge. Siga o desenho com o dedo e veja onde as linhas se separam e se juntam.',
+    },
+    area: `
+      <div class="lm-visual git-grafo" data-git="grafo" tabindex="0" role="region" aria-label="Desenho dos commits e branches"></div>
+      <div class="git-legenda"><div class="git-fluxo" data-git="fluxo"></div><span><svg viewBox="0 0 14 12" aria-hidden="true"><path d="${NUVEM}" fill="currentColor"/></svg> está no GitHub</span></div>
+      ${htmlDuplo(htmlTerminal('Comando Git', ATALHOS), '<div class="gp" data-git="github"></div>', 'GitHub')}`,
+    usar: (cmd) => {
+      duplo.mostrar('a');
+      term.usar(cmd);
+    },
+    desenhar,
+    aoRecomecar: () => {
+      vistos = new Set();
+      form = null;
+      term.inicio();
+      duplo.mostrar('a');
+      desenhar(lab.estado());
+    },
+    aoDesfazer: () => term.escrever([{ tipo: 'aviso', txt: 'Voltei para antes da última mudança. Este botão só existe no laboratório.' }]),
+  });
 
-      <div class="git-sim-grafo-box">
-        <div class="git-sim-grafo-cab">
-          <span class="git-sim-sub">Grafo de commits</span>
-          <div class="git-sim-legenda" data-git-legenda></div>
-        </div>
-        <div class="git-sim-svg-scroll" data-git-grafo></div>
-      </div>
+  const el = (nome) => lab.raiz.querySelector(`[data-git="${nome}"]`);
 
-      <div class="git-sim-term">
-        <div class="git-sim-atalhos" data-git-atalhos>
-          ${ATALHOS.map(
-            (a) =>
-              `<button type="button" class="git-sim-atalho${a.reset ? ' reset' : ''}" data-cmd="${esc(a.cmd)}">${esc(a.rotulo)}</button>`
-          ).join('')}
-        </div>
-        <div class="git-sim-saida" data-git-saida aria-live="polite"></div>
-        <form class="git-sim-prompt-form" data-git-form autocomplete="off">
-          <label class="git-sim-prompt-label" data-git-prompt>portal (<span>main</span>) $</label>
-          <input
-            class="git-sim-input"
-            type="text"
-            data-git-input
-            placeholder="Digite um comando git (ou help) e aperte Enter"
-            aria-label="Comando Git"
-            spellcheck="false"
-            autocapitalize="off"
-            autocomplete="off"
-          />
-          <button type="submit" class="git-sim-enviar">Executar</button>
-        </form>
-      </div>
-
-      <div class="git-sim-missoes">
-        <div class="git-sim-missoes-cab">
-          <span class="git-sim-sub">Missões práticas (digite os comandos no terminal acima)</span>
-          <span class="git-sim-progresso" data-git-progresso>0/8 concluídas</span>
-        </div>
-        <ul class="git-sim-lista" data-git-lista></ul>
-      </div>
-    </section>
-  `;
-
-  const elHead = container.querySelector('[data-git-head]');
-  const elWt = container.querySelector('[data-git-wt]');
-  const elGrafo = container.querySelector('[data-git-grafo]');
-  const elLegenda = container.querySelector('[data-git-legenda]');
-  const elLista = container.querySelector('[data-git-lista]');
-  const elProgresso = container.querySelector('[data-git-progresso]');
-  const elSaida = container.querySelector('[data-git-saida]');
-  const elForm = container.querySelector('[data-git-form]');
-  const elInput = container.querySelector('[data-git-input]');
-  const elPrompt = container.querySelector('[data-git-prompt]');
-  const elAtalhos = container.querySelector('[data-git-atalhos]');
-
-  function escreverLinhas(linhas) {
-    for (const l of linhas) {
-      const p = document.createElement('div');
-      p.className = `git-sim-linha ${l.tipo || 'info'}`;
-      if (l.html) {
-        p.innerHTML = l.html;
-      } else {
-        p.textContent = l.txt;
-      }
-      elSaida.appendChild(p);
+  function desenhar(estado) {
+    term?.prompt(`portal (<b>${esc(estado.head)}</b>) $`);
+    const grafo = lab ? el('grafo') : null;
+    if (!grafo) return;
+    // o HTML de comparação ignora o que é só animação
+    const chave = JSON.stringify([estado.commits.map((c) => c.hash), estado.branches, estado.remoto, estado.head]);
+    if (grafo.dataset.chave !== chave) {
+      const primeira = !grafo.dataset.chave;
+      grafo.dataset.chave = chave;
+      grafo.innerHTML = desenharGrafo(estado, vistos);
+      grafo.scrollTo({ left: grafo.scrollWidth, behavior: primeira ? 'auto' : 'smooth' });
+      if (!primeira) piscar(grafo);
     }
-    elSaida.scrollTop = elSaida.scrollHeight;
-  }
+    trocar(el('fluxo'), desenharFluxo(estado));
+    if (trocar(el('github'), desenharGithub(estado, form)) && duplo) duplo.avisar('b');
 
-  function escreverBoasVindas() {
-    elSaida.innerHTML = '';
-    escreverLinhas([
-      {
-        tipo: 'info',
-        txt: 'Repositório local pronto. O arquivo login.js foi alterado e .env está protegido pelo .gitignore.',
-      },
-      {
-        tipo: 'info',
-        txt: 'Siga as 8 missões abaixo ou teste comandos livremente (digite "help" para ver todos).',
-      },
-    ]);
-  }
-
-  function atualizarUI() {
-    elHead.textContent = `HEAD -> ${estado.head}`;
-    elPrompt.innerHTML = `portal (<span>${esc(estado.head)}</span>) $`;
-
-    const st = calcularStatus(estado);
-    if (st.staged.length) {
-      elWt.textContent = `${st.staged.length} no staging`;
-      elWt.className = 'git-sim-pill-wt staged';
-    } else if (st.modificados.length || st.naoRastreados.length) {
-      const qtd = st.modificados.length + st.naoRastreados.length;
-      elWt.textContent = `${qtd} modificado${qtd > 1 ? 's' : ''}`;
-      elWt.className = 'git-sim-pill-wt';
-    } else {
-      elWt.textContent = 'árvore limpa';
-      elWt.className = 'git-sim-pill-wt limpo';
+    clearTimeout(relogio);
+    if (estado.prs.some((p) => p.fase === 'testando')) {
+      relogio = setTimeout(() => {
+        lab.estado().prs.forEach((p) => p.fase === 'testando' && (p.fase = 'pronto'));
+        lab.redesenhar();
+      }, 2200);
     }
-
-    const { svgHtml, legendaHtml } = renderizarGrafoSvg(estado);
-    elGrafo.innerHTML = svgHtml;
-    elLegenda.innerHTML = legendaHtml;
-
-    const feitas = MISSOES.filter((m) => estado.missoes[m.id]).length;
-    elProgresso.textContent = `${feitas}/${MISSOES.length} concluídas`;
-    elProgresso.className = `git-sim-progresso${feitas === MISSOES.length ? ' completo' : ''}`;
-
-    elLista.innerHTML = MISSOES.map((m, idx) => {
-      const ok = Boolean(estado.missoes[m.id]);
-      return `
-        <li>
-          <div class="git-sim-missao${ok ? ' feita' : ''}">
-            <span class="git-sim-missao-check" aria-hidden="true">${ok ? '✓' : idx + 1}</span>
-            <div class="sim-missao-corpo">
-              <span class="git-sim-missao-txt">${renderBadgeNivel(m.nivel)}${esc(m.texto)}</span>
-              ${ok ? '' : `<details class="sim-dica-box"><summary>Ver dica</summary><p>${esc(m.dica)}</p></details>`}
-            </div>
-          </div>
-        </li>
-      `;
-    }).join('');
   }
 
-  function rodar(cmdTexto) {
-    const limpo = cmdTexto.trim();
-    if (!limpo) return;
+  function terminar({ retorno, concluidas }, escrever, commitsAntes) {
+    const estado = lab.estado();
+    escrever([...retorno, ...(estado.novidades || [])]);
+    delete estado.novidades;
+    term.missoes(concluidas);
+    const vez = MISSOES[estado.missao];
+    if (!concluidas.length && vez?.id === 'commit' && estado.commits.length > commitsAntes && estado.head !== 'fix/login') {
+      term.escrever([{ tipo: 'aviso', txt: `Este commit foi para a ${estado.head}, mas a missão pede na fix/login. Clique em Desfazer e entre na fix/login antes.` }]);
+    } else if (!concluidas.length && estado.missao <= 3 && !correcaoExiste(estado)) {
+      term.escrever([{ tipo: 'aviso', txt: 'A correção do login.js foi descartada, e as próximas missões precisam dela. Clique em Desfazer para trazer de volta.' }]);
+    }
+    if (concluidas.length) duplo.mostrar(vez?.onde === 'painel' && vez.id !== 'entregar' ? 'b' : 'a');
+  }
 
-    historico.push(limpo);
-    histIdx = historico.length;
+  term = ligarTerminal(lab.raiz, {
+    boasVindas: 'Você abriu a pasta do projeto "portal". Digite help para ver todos os comandos.',
+    rodar: (cmd, escrever) => {
+      if (cmd === 'reset') return lab.recomecar();
+      const antes = lab.estado().commits.length;
+      terminar(lab.agir((e) => [...executarComando(e, cmd).linhas, ...aconteceu(e)], cmd), escrever, antes);
+    },
+  });
+  duplo = ligarDuplo(lab.raiz);
 
-    const branchAntes = estado.head;
-    const res = executarComando(estado, limpo);
-
-    if (res.limpar) {
-      elSaida.innerHTML = '';
-      atualizarUI();
+  el('github').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-gp]');
+    if (!b) return;
+    const branch = b.dataset.v;
+    if (b.dataset.gp === 'abrir') {
+      form = branch;
+      desenhar(lab.estado());
+      el('github').querySelector('input')?.focus({ preventScroll: true });
       return;
     }
-
-    if (res.resetou) {
-      estado = criarEstadoInicial();
-      escreverBoasVindas();
-      escreverLinhas(res.linhas);
-      atualizarUI();
-      return;
-    }
-
-    escreverLinhas([
-      {
-        tipo: 'cmd',
-        html: `<span class="git-sim-ps1">portal</span> (<span class="git-sim-ps1-branch">${esc(branchAntes)}</span>) $ ${esc(limpo)}`,
+    const titulo = el('github').querySelector('[data-gp-titulo]')?.value.trim();
+    const acoes = {
+      criar: (e) => {
+        const n = e.prs.length + 1;
+        e.prs.push({ n, branch, titulo: titulo || branch, fase: 'testando' });
+        form = null;
+        return [{ tipo: 'info', txt: `[GitHub] Pull request #${n} aberto.` }, ...aconteceu(e)];
       },
-      ...res.linhas,
-    ]);
-    atualizarUI();
-  }
-
-  elForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const val = elInput.value;
-    elInput.value = '';
-    rodar(val);
-    elInput.focus();
+      merge: (e) => {
+        const pr = prAberto(e);
+        pr.fase = 'aceito';
+        const a = obterCommit(e, e.remoto.main);
+        const c = obterCommit(e, e.remoto[pr.branch]);
+        const msg = `Merge PR #${pr.n}`;
+        const hash = gerarHash(e, msg);
+        e.commits.push({ hash, msg, parents: [a.hash, c.hash], branchOrigem: 'main', data: 'Agora', arquivos: mesclarArquivos(e, a, c) });
+        e.remoto.main = hash;
+        return [{ tipo: 'info', txt: `[GitHub] Pull request #${pr.n} aceito. A ${pr.branch} entrou na main.` }];
+      },
+      apagar: (e) => {
+        delete e.remoto[branch];
+        delete e.conhecido[branch];
+        return [{ tipo: 'info', txt: `[GitHub] Branch ${branch} apagada do GitHub.` }];
+      },
+    };
+    terminar(lab.agir(acoes[b.dataset.gp]), term.escrever, Infinity);
+    el('github').querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
   });
 
-  elInput.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp') {
-      if (!historico.length) return;
-      e.preventDefault();
-      histIdx = Math.max(0, histIdx - 1);
-      elInput.value = historico[histIdx] || '';
-      elInput.setSelectionRange(elInput.value.length, elInput.value.length);
-    } else if (e.key === 'ArrowDown') {
-      if (!historico.length) return;
-      e.preventDefault();
-      histIdx = Math.min(historico.length, histIdx + 1);
-      elInput.value = historico[histIdx] || '';
-      elInput.setSelectionRange(elInput.value.length, elInput.value.length);
-    }
-  });
-
-  elAtalhos.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-cmd]');
-    if (!btn) return;
-    rodar(btn.dataset.cmd);
-    elInput.focus();
-  });
-
-  elLista.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-missao-cmd]');
-    if (!btn) return;
-    elInput.value = btn.dataset.missaoCmd;
-    elInput.focus();
-    elInput.setSelectionRange(elInput.value.length, elInput.value.length);
-  });
-
-  elSaida.addEventListener('click', () => {
-    const sel = window.getSelection();
-    if (!sel || !sel.toString()) {
-      elInput.focus();
-    }
-  });
-
-  escreverBoasVindas();
-  atualizarUI();
+  lab.redesenhar();
 }
 
 export function montarGitSim(raiz = document) {

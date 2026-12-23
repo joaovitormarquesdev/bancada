@@ -1,13 +1,5 @@
 import './dockerSim.css';
-
-const esc = (t) =>
-  String(t).replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  }[c]));
+import { criarLab, esc, htmlDuplo, htmlTerminal, ligarDuplo, ligarTerminal, piscar, trocar } from './lab.js';
 
 const DOCKER_COMPOSE_YML = [
   'services:',
@@ -43,74 +35,91 @@ const DOCKER_COMPOSE_YML = [
   '    driver: bridge',
 ].join('\n');
 
-function renderBadgeNivel(nivel) {
-  const estilos = {
-    Base: 'background:#e3f5e8;color:#1f6b36;border:1px solid #3f9b5a;',
-    'Intermediário': 'background:#fff4d1;color:#8a5a00;border:1px solid #d99b00;',
-    'Produção': 'background:#efedfb;color:#4743b3;border:1px solid #5753c9;',
-  };
-  const st = estilos[nivel] || estilos.Base;
-  return `<span class="sim-nivel-tag" style="display:inline-block;font:700 10.5px var(--mono,monospace);text-transform:uppercase;letter-spacing:0.04em;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:middle;${st}">${esc(nivel)}</span>`;
-}
+const DOCKERFILE = ['FROM node:22-alpine', 'WORKDIR /app', 'COPY package*.json ./', 'RUN npm ci --omit=dev', 'COPY . .', 'EXPOSE 3000', 'CMD ["node", "server.js"]'].join('\n');
 
+const doSite = (e) => e.conteineres.find((c) => c.nome === 'site');
+const pilhaNoAr = (e) => ['api', 'banco'].every((n) => e.conteineres.some((c) => c.nome === n && c.status === 'running'));
+
+/* `ok` olha o resultado, não o comando exato, porque há mais de um jeito certo de fazer. */
 const MISSOES = [
   {
-    id: 'ps',
-    nivel: 'Base',
-    texto: 'Descubra quais contêineres existem no servidor, inclusive os que já pararam',
-    dica: 'O comando de listagem de contêineres sem flags só mostra os ativos; adicione a flag que inclui os parados.',
+    id: 'ps', etapa: 'Coloque um site no ar', titulo: 'Veja o que existe',
+    texto: 'Liste todos os contêineres do servidor, inclusive os que já pararam.',
+    dica: 'O docker ps mostra só os que estão rodando. Uma opção faz ele mostrar todos.',
+    cmds: ['docker ps -a'],
+    feito: 'Existe um contêiner antigo parado: o web-nginx.',
+    ok: (e) => e.usou.ps,
   },
   {
-    id: 'run',
-    nivel: 'Base',
-    texto: 'Suba a imagem nginx:alpine em segundo plano, com nome site, respondendo na porta 8080 do host (porta 80 interna)',
-    dica: 'Use o comando de criação e execução com as flags de segundo plano (-d), publicação de porta (-p) e nome (--name).',
+    id: 'run', etapa: 'Coloque um site no ar', titulo: 'Suba um site',
+    texto: 'Rode a imagem nginx:alpine em segundo plano, com o nome site. A porta 8080 do servidor deve levar à porta 80 do contêiner.',
+    dica: 'No docker run, -d roda em segundo plano, --name dá o nome e -p liga as portas, no formato servidor:contêiner.',
+    cmds: ['docker run -d --name site -p 8080:80 nginx:alpine'],
+    feito: 'O navegador ao lado já abre o site.',
+    ok: (e) => {
+      const c = doSite(e);
+      return c?.status === 'running' && c.imagem.startsWith('nginx') && c.portas.some((p) => p.host === '8080' && p.cont === '80');
+    },
   },
   {
-    id: 'logs',
-    nivel: 'Base',
-    texto: 'Confira a saída de inicialização do contêiner site para validar se subiu sem erro',
-    dica: 'Use o subcomando que lê o stdout de um contêiner passando o nome dele.',
+    id: 'logs', etapa: 'Coloque um site no ar', titulo: 'Leia os registros',
+    texto: 'Confira se o contêiner site começou sem erro.',
+    dica: 'Os registros de um programa se chamam "logs" em inglês. Informe o nome do contêiner.',
+    cmds: ['docker logs site'],
+    feito: 'Quando algo não abre, comece sempre pelos logs.',
+    ok: (e) => e.usou.logs,
   },
   {
-    id: 'compose',
-    nivel: 'Intermediário',
-    texto: 'Suba a pilha completa do docker-compose.yml (API + PostgreSQL com volume) em segundo plano',
-    dica: 'Rode o comando do Docker Compose para levantar todos os serviços definidos no arquivo com a flag -d.',
+    id: 'exec', etapa: 'Coloque um site no ar', titulo: 'Entre no contêiner',
+    texto: 'Rode o comando hostname dentro do contêiner site.',
+    dica: 'O docker exec roda um comando lá dentro. Primeiro vai o nome do contêiner, depois o comando.',
+    cmds: ['docker exec site hostname'],
+    feito: 'Por dentro, o contêiner se comporta como outra máquina.',
+    ok: (e) => e.usou.exec,
   },
   {
-    id: 'exec',
-    nivel: 'Intermediário',
-    texto: 'Execute um comando de inspeção dentro de um contêiner em execução (como hostname, whoami, env ou ls)',
-    dica: 'Use o subcomando que abre/executa um processo dentro de um contêiner já ativo, informando o nome e o comando interno.',
+    id: 'compose', etapa: 'Suba a loja completa', titulo: 'Suba tudo de uma vez',
+    texto: 'O docker-compose.yml descreve a loja: uma API e um banco de dados. Suba os dois em segundo plano.',
+    dica: 'O docker compose tem o comando "up". A opção -d deixa em segundo plano.',
+    cmds: ['docker compose up -d'],
+    feito: 'Nasceram dois contêineres, uma rede e um volume para guardar os dados.',
+    ok: pilhaNoAr,
   },
   {
-    id: 'stop',
-    nivel: 'Produção',
-    texto: 'Pare o contêiner site com segurança sem apagá-lo',
-    dica: 'Use o subcomando que envia o sinal de parada limpa para o contêiner site.',
+    id: 'ping', etapa: 'Suba a loja completa', titulo: 'Teste a conversa',
+    texto: 'Dentro da api, faça um ping no banco. Eles se acham pelo nome porque estão na mesma rede.',
+    dica: 'É o docker exec de novo: nome do contêiner, depois ping e o nome do outro.',
+    cmds: ['docker exec api ping banco'],
+    feito: 'Na mesma rede, o nome do contêiner funciona como endereço.',
+    ok: (e) => e.usou.ping,
   },
   {
-    id: 'rm',
-    nivel: 'Produção',
-    texto: 'Limpe o contêiner antigo parado web-nginx para liberar o ambiente',
-    dica: 'Use o subcomando de remoção de contêineres apontando para o contêiner parado web-nginx.',
+    id: 'stop', etapa: 'Faça a limpeza', titulo: 'Pare o site',
+    texto: 'Pare o contêiner site sem apagar.',
+    dica: 'É o contrário de start.',
+    cmds: ['docker stop site'],
+    feito: 'O contêiner continua lá, mas o navegador não abre mais o site.',
+    ok: (e) => doSite(e)?.status === 'exited',
   },
   {
-    id: 'compose_down',
-    nivel: 'Produção',
-    texto: 'Derrube a pilha do Compose preservando os volumes de dados do PostgreSQL',
-    dica: 'Use o subcomando do Docker Compose que remove os contêineres e a rede da pilha sem passar a flag de apagar volumes.',
+    id: 'rm', etapa: 'Faça a limpeza', titulo: 'Apague o antigo',
+    texto: 'Remova o contêiner web-nginx, que não serve mais.',
+    dica: 'O comando é a abreviação de "remove".',
+    cmds: ['docker rm web-nginx'],
+    feito: 'A imagem nginx continua guardada. Só o contêiner saiu.',
+    ok: (e) => !e.conteineres.some((c) => c.nome === 'web-nginx'),
+  },
+  {
+    id: 'compose_down', etapa: 'Faça a limpeza', titulo: 'Derrube a loja',
+    texto: 'Tire a loja do ar, mas não perca os dados do banco.',
+    dica: 'É o contrário de "up". Não use a opção -v, que apaga os volumes.',
+    cmds: ['docker compose down'],
+    feito: 'Os contêineres sumiram, e o volume pgdata continua com os dados.',
+    ok: (e) => e.volumes.includes('pgdata') && !e.conteineres.some((c) => c.compose),
   },
 ];
 
-const ATALHOS = [
-  { rotulo: 'docker images', cmd: 'docker images' },
-  { rotulo: 'cat docker-compose.yml', cmd: 'cat docker-compose.yml' },
-  { rotulo: 'help', cmd: 'help' },
-  { rotulo: 'clear', cmd: 'clear' },
-  { rotulo: 'reset', cmd: 'reset', reset: true },
-];
+const ATALHOS = ['docker images', 'cat docker-compose.yml', 'help', 'clear'];
 
 function criarEstadoInicial() {
   return {
@@ -155,21 +164,14 @@ function criarEstadoInicial() {
         ],
       },
     ],
-    redes: new Set(['bridge']),
-    volumes: new Set(),
+    redes: ['bridge'],
+    volumes: [],
     seqId: 1,
-    missoes: {
-      ps: false,
-      run: false,
-      logs: false,
-      compose: false,
-      exec: false,
-      stop: false,
-      rm: false,
-      compose_down: false,
-    },
+    usou: {},
   };
 }
+
+const incluir = (lista, item) => lista.includes(item) || lista.push(item);
 
 function tokenizarComando(linha) {
   const tokens = [];
@@ -310,7 +312,7 @@ function executarDockerRun(estado, args) {
     } else if (tok === '-p' || tok === '--publish') {
       const val = args[++i];
       if (!val || !val.includes(':')) {
-        return { linhas: [{ tipo: 'err', txt: 'Uso de porta invalido. Exemplo: -p 8080:80' }] };
+        return { linhas: [{ tipo: 'err', txt: 'Uso de porta inválido. Exemplo: -p 8080:80' }] };
       }
       const [host, cont] = val.split(':');
       portas.push({ host, cont });
@@ -324,7 +326,7 @@ function executarDockerRun(estado, args) {
     } else if (tok === '-v' || tok === '--volume') {
       const val = args[++i];
       if (!val || !val.includes(':')) {
-        return { linhas: [{ tipo: 'err', txt: 'Uso de volume invalido. Exemplo: -v dados:/var/lib/data' }] };
+        return { linhas: [{ tipo: 'err', txt: 'Uso de volume inválido. Exemplo: -v dados:/var/lib/data' }] };
       }
       volumes.push(val);
     } else if (tok.startsWith('--volume=')) {
@@ -397,9 +399,9 @@ function executarDockerRun(estado, args) {
     };
   }
 
-  estado.redes.add(rede);
+  incluir(estado.redes, rede);
   for (const v of volumes) {
-    estado.volumes.add(v.split(':')[0]);
+    incluir(estado.volumes, v.split(':')[0]);
   }
 
   const id = gerarId(estado, nomeFinal);
@@ -418,19 +420,11 @@ function executarDockerRun(estado, args) {
 
   estado.conteineres.push(novo);
 
-  if (
-    detached &&
-    imagemNorm.startsWith('nginx') &&
-    portas.some((p) => p.host === '8080' && p.cont === '80')
-  ) {
-    estado.missoes.run = true;
-  }
-
   linhas.push({ tipo: 'ok', txt: `${id}49a8b1c0e2f7a4d9` });
   if (!detached) {
     linhas.push({
       tipo: 'aviso',
-      txt: 'Dica: sem -d o terminal ficaria preso aos logs. Aqui o conteiner foi mantido ativo para voce continuar testando.',
+      txt: 'Dica: sem -d o terminal ficaria preso aos logs. Aqui o contêiner foi mantido ativo para você continuar testando.',
     });
   } else {
     const infoPorta = portas.length
@@ -438,7 +432,7 @@ function executarDockerRun(estado, args) {
       : '';
     linhas.push({
       tipo: 'info',
-      txt: `Conteiner "${nomeFinal}" (${imagemNorm}) rodando em segundo plano${infoPorta}.`,
+      txt: `Contêiner "${nomeFinal}" (${imagemNorm}) rodando em segundo plano${infoPorta}.`,
     });
   }
 
@@ -450,16 +444,16 @@ function executarDockerCompose(estado, args) {
 
   if (sub === 'up') {
     const linhas = [];
-    if (!estado.redes.has('rede-app')) {
-      estado.redes.add('rede-app');
+    if (!estado.redes.includes('rede-app')) {
+      incluir(estado.redes, 'rede-app');
       linhas.push({ tipo: 'info', txt: '[+] Running 4/4' });
       linhas.push({ tipo: 'ok', txt: ' ✔ Network rede-app      Created' });
     } else {
       linhas.push({ tipo: 'info', txt: '[+] Running 3/3' });
     }
 
-    if (!estado.volumes.has('pgdata')) {
-      estado.volumes.add('pgdata');
+    if (!estado.volumes.includes('pgdata')) {
+      incluir(estado.volumes, 'pgdata');
       linhas.push({ tipo: 'ok', txt: ' ✔ Volume "pgdata"       Created' });
     }
 
@@ -500,7 +494,7 @@ function executarDockerCompose(estado, args) {
             linhas: [
               {
                 tipo: 'err',
-                txt: `Erro ao subir ${def.nome}: porta ${conflito.porta} ja esta em uso por "${conflito.conteiner}".`,
+                txt: `Erro ao subir ${def.nome}: porta ${conflito.porta} já está em uso por "${conflito.conteiner}".`,
               },
             ],
           };
@@ -521,15 +515,14 @@ function executarDockerCompose(estado, args) {
       }
     }
 
-    estado.missoes.compose = true;
     return { linhas };
   }
 
   if (sub === 'down') {
     const removerVolumes = args.includes('-v') || args.includes('--volumes');
     const alvos = estado.conteineres.filter((c) => c.compose || c.nome === 'api' || c.nome === 'banco');
-    if (!alvos.length && !estado.redes.has('rede-app')) {
-      return { linhas: [{ tipo: 'info', txt: 'Nenhum servico do docker-compose.yml esta ativo.' }] };
+    if (!alvos.length && !estado.redes.includes('rede-app')) {
+      return { linhas: [{ tipo: 'info', txt: 'Nenhum serviço do docker-compose.yml está ativo.' }] };
     }
 
     const linhas = [{ tipo: 'info', txt: `[+] Running ${alvos.length + 1}/${alvos.length + 1}` }];
@@ -538,23 +531,20 @@ function executarDockerCompose(estado, args) {
     }
     estado.conteineres = estado.conteineres.filter((c) => !alvos.includes(c));
 
-    if (estado.redes.has('rede-app')) {
-      estado.redes.delete('rede-app');
+    if (estado.redes.includes('rede-app')) {
+      estado.redes = estado.redes.filter((x) => x !== 'rede-app');
       linhas.push({ tipo: 'aviso', txt: ' ✔ Network rede-app      Removed' });
     }
 
-    if (removerVolumes && estado.volumes.has('pgdata')) {
-      estado.volumes.delete('pgdata');
+    if (removerVolumes && estado.volumes.includes('pgdata')) {
+      estado.volumes = estado.volumes.filter((x) => x !== 'pgdata');
       linhas.push({ tipo: 'aviso', txt: ' ✔ Volume "pgdata"       Removed' });
     } else {
-      if (estado.volumes.has('pgdata')) {
+      if (estado.volumes.includes('pgdata')) {
         linhas.push({
           tipo: 'info',
           txt: 'Volume "pgdata" preservado (os dados do PostgreSQL continuam salvos).',
         });
-      }
-      if (!removerVolumes) {
-        estado.missoes.compose_down = true;
       }
     }
 
@@ -564,7 +554,7 @@ function executarDockerCompose(estado, args) {
   if (sub === 'ps') {
     const lista = estado.conteineres.filter((c) => c.compose || c.nome === 'api' || c.nome === 'banco');
     if (!lista.length) {
-      return { linhas: [{ tipo: 'info', txt: 'Nenhum conteiner do Compose rodando.' }] };
+      return { linhas: [{ tipo: 'info', txt: 'Nenhum contêiner do Compose rodando.' }] };
     }
     return {
       linhas: formatarTabela(
@@ -578,7 +568,7 @@ function executarDockerCompose(estado, args) {
     linhas: [
       {
         tipo: 'err',
-        txt: `Subcomando compose nao suportado: ${sub || '(vazio)'}. Use "docker compose up -d", "docker compose ps" ou "docker compose down".`,
+        txt: `Subcomando compose não suportado: ${sub || '(vazio)'}. Use "docker compose up -d", "docker compose ps" ou "docker compose down".`,
       },
     ],
   };
@@ -595,7 +585,7 @@ function executarDockerExec(estado, args) {
   if (!alvo || !cmdInterno.length) {
     return {
       linhas: [
-        { tipo: 'err', txt: 'Uso: docker exec <conteiner> <comando> (ex: docker exec site nginx -v)' },
+        { tipo: 'err', txt: 'Uso: docker exec <contêiner> <comando> (ex: docker exec site nginx -v)' },
       ],
     };
   }
@@ -612,7 +602,7 @@ function executarDockerExec(estado, args) {
     };
   }
 
-  estado.missoes.exec = true;
+  estado.usou.exec = true;
 
   const cmdTexto = cmdInterno.join(' ');
   const primeiro = cmdInterno[0];
@@ -644,6 +634,7 @@ function executarDockerExec(estado, args) {
       (x) => x.nome === destino && x.status === 'running' && x.rede === c.rede
     );
     if (alvoRede) {
+      if (c.nome === 'api' && destino === 'banco') estado.usou.ping = true;
       return {
         linhas: [
           { tipo: 'ok', txt: `PING ${destino} (172.20.0.2): 56 data bytes` },
@@ -653,7 +644,7 @@ function executarDockerExec(estado, args) {
     }
     return {
       linhas: [
-        { tipo: 'err', txt: `ping: bad address '${destino}' (nao encontrado na rede ${c.rede})` },
+        { tipo: 'err', txt: `ping: bad address '${destino}' (não encontrado na rede ${c.rede})` },
       ],
     };
   }
@@ -693,7 +684,7 @@ function executarDockerExec(estado, args) {
 
 function executarComando(estado, entradaBruta) {
   const texto = entradaBruta.trim();
-  if (!texto) return { linhas: [], limpar: false, resetou: false };
+  if (!texto) return { linhas: [] };
 
   const { tokens, aspaAberta } = tokenizarComando(texto);
   if (aspaAberta) {
@@ -703,38 +694,27 @@ function executarComando(estado, entradaBruta) {
   const cmd = tokens[0];
   const args = tokens.slice(1);
 
-  if (cmd === 'clear') {
-    return { linhas: [], limpar: true };
-  }
-
-  if (cmd === 'reset') {
-    return {
-      linhas: [{ tipo: 'aviso', txt: 'Ambiente Docker reiniciado para o estado inicial.' }],
-      resetou: true,
-    };
-  }
-
   if (cmd === 'help') {
     return {
       linhas: [
-        { tipo: 'hdr', txt: 'Comandos disponiveis no Docker Sandbox:' },
-        { tipo: 'info', txt: '  docker ps [-a]                         lista conteineres ativos (ou todos com -a)' },
+        { tipo: 'hdr', txt: 'Comandos disponíveis no Docker Sandbox:' },
+        { tipo: 'info', txt: '  docker ps [-a]                         lista contêineres ativos (ou todos com -a)' },
         { tipo: 'info', txt: '  docker images                          lista as imagens baixadas localmente' },
         { tipo: 'info', txt: '  docker run -d -p 8080:80 --name site nginx:alpine' },
-        { tipo: 'info', txt: '                                         cria e sobe um conteiner' },
-        { tipo: 'info', txt: '  docker logs <nome>                     mostra os logs do conteiner' },
-        { tipo: 'info', txt: '  docker exec <nome> <cmd>               roda um comando dentro do conteiner' },
-        { tipo: 'info', txt: '  docker stop <nome> / start <nome>      para ou inicia um conteiner' },
-        { tipo: 'info', txt: '  docker rm [-f] <nome>                  remove um conteiner' },
+        { tipo: 'info', txt: '                                         cria e sobe um contêiner' },
+        { tipo: 'info', txt: '  docker logs <nome>                     mostra os logs do contêiner' },
+        { tipo: 'info', txt: '  docker exec <nome> <cmd>               roda um comando dentro do contêiner' },
+        { tipo: 'info', txt: '  docker stop <nome> / start <nome>      para ou inicia um contêiner' },
+        { tipo: 'info', txt: '  docker rm [-f] <nome>                  remove um contêiner' },
         { tipo: 'info', txt: '  docker compose up -d / down / ps       sobe ou derruba api + banco juntos' },
         { tipo: 'info', txt: '  cat docker-compose.yml                 mostra o arquivo do Compose' },
-        { tipo: 'info', txt: '  ls, clear, reset                       utilitarios da pasta e do terminal' },
+        { tipo: 'info', txt: '  ls, clear, reset                       utilitários da pasta e do terminal' },
       ],
     };
   }
 
   if (cmd === 'ls') {
-    return { linhas: [{ tipo: 'info', txt: 'docker-compose.yml' }] };
+    return { linhas: [{ tipo: 'info', txt: 'Dockerfile   docker-compose.yml' }] };
   }
 
   if (cmd === 'cat') {
@@ -743,6 +723,7 @@ function executarComando(estado, entradaBruta) {
         linhas: DOCKER_COMPOSE_YML.split('\n').map((l) => ({ tipo: 'info', txt: l })),
       };
     }
+    if (args[0] === 'Dockerfile') return { linhas: DOCKERFILE.split('\n').map((l) => ({ tipo: 'info', txt: l })) };
     return {
       linhas: [{ tipo: 'err', txt: `cat: ${args[0] || '(arquivo)'}: No such file or directory` }],
     };
@@ -754,7 +735,7 @@ function executarComando(estado, entradaBruta) {
 
   if (cmd !== 'docker') {
     return {
-      linhas: [{ tipo: 'err', txt: `Comando nao reconhecido: ${cmd}. Digite "help" para ver a lista.` }],
+      linhas: [{ tipo: 'err', txt: `Comando não reconhecido: ${cmd}. Digite "help" para ver a lista.` }],
     };
   }
 
@@ -770,7 +751,7 @@ function executarComando(estado, entradaBruta) {
   if (sub === 'ps') {
     const todos = subArgs.includes('-a') || subArgs.includes('--all');
     if (todos) {
-      estado.missoes.ps = true;
+      estado.usou.ps = true;
     }
     const lista = todos
       ? estado.conteineres
@@ -783,8 +764,8 @@ function executarComando(estado, entradaBruta) {
           {
             tipo: 'info',
             txt: todos
-              ? '(nenhum conteiner criado)'
-              : '(nenhum conteiner rodando; use "docker ps -a" para ver os parados)',
+              ? '(nenhum contêiner criado)'
+              : '(nenhum contêiner rodando; use "docker ps -a" para ver os parados)',
           },
         ],
       };
@@ -821,7 +802,7 @@ function executarComando(estado, entradaBruta) {
       return { linhas: [{ tipo: 'err', txt: `Error response from daemon: No such container: ${alvo}` }] };
     }
     if (c.nome === 'site') {
-      estado.missoes.logs = true;
+      estado.usou.logs = true;
     }
     return {
       linhas: c.logs.map((l) => ({ tipo: 'info', txt: l })),
@@ -867,14 +848,11 @@ function executarComando(estado, entradaBruta) {
       return { linhas: [{ tipo: 'err', txt: `Error response from daemon: No such container: ${alvo}` }] };
     }
     if (c.status === 'exited') {
-      return { linhas: [{ tipo: 'info', txt: `${c.nome} ja estava parado.` }] };
+      return { linhas: [{ tipo: 'info', txt: `${c.nome} já estáva parado.` }] };
     }
     c.status = 'exited';
     c.tempo = 'Exited (0) Just now';
-    c.logs.push(`2026-04-12T12:10:00Z [${c.nome}] SIGTERM recebido, encerrado com seguranca`);
-    if (c.nome === 'site') {
-      estado.missoes.stop = true;
-    }
+    c.logs.push(`2026-04-12T12:10:00Z [${c.nome}] SIGTERM recebido, encerrado com segurança`);
     return {
       linhas: [{ tipo: 'ok', txt: c.nome }],
     };
@@ -890,7 +868,7 @@ function executarComando(estado, entradaBruta) {
       return { linhas: [{ tipo: 'err', txt: `Error response from daemon: No such container: ${alvo}` }] };
     }
     if (c.status === 'running') {
-      return { linhas: [{ tipo: 'info', txt: `${c.nome} ja esta rodando.` }] };
+      return { linhas: [{ tipo: 'info', txt: `${c.nome} já está rodando.` }] };
     }
     const conflito = verificarConflitoPorta(estado, c.portas, c.id);
     if (conflito) {
@@ -932,9 +910,6 @@ function executarComando(estado, entradaBruta) {
       };
     }
     estado.conteineres = estado.conteineres.filter((x) => x.id !== c.id);
-    if (c.nome === 'web-nginx') {
-      estado.missoes.rm = true;
-    }
     return {
       linhas: [{ tipo: 'ok', txt: c.nome }],
     };
@@ -951,287 +926,168 @@ function executarComando(estado, entradaBruta) {
   };
 }
 
-function renderizarCardsConteineres(estado) {
-  if (!estado.conteineres.length) {
-    return '<div class="docker-sim-vazio">Nenhum contêiner criado no momento. Use docker run ou docker compose up -d.</div>';
-  }
+/* Portas que o navegador consegue abrir agora */
+const portasAbertas = (estado) =>
+  estado.conteineres.filter((c) => c.status === 'running').flatMap((c) => c.portas.map((p) => ({ porta: p.host, c })));
 
-  return estado.conteineres
-    .map((c) => {
-      const portaTxt = c.portas.length
-        ? c.portas.map((p) => `${p.host} -> ${p.cont}`).join(', ')
-        : 'nenhuma';
-      const volTxt = c.volumes.length ? c.volumes.join(', ') : 'sem volume';
-      const clsEstado = c.status === 'running' ? 'running' : 'exited';
-
-      return `
-        <article class="docker-sim-card ${clsEstado}">
-          <div class="docker-sim-card-topo">
-            <span class="docker-sim-card-nome" title="${esc(c.nome)}">${esc(c.nome)}</span>
-            <span class="docker-sim-estado ${clsEstado}">
-              <i class="docker-sim-estado-dot" aria-hidden="true"></i>${esc(c.status)}
-            </span>
-          </div>
-          <div class="docker-sim-meta">
-            <div class="docker-sim-meta-linha">
-              <span class="docker-sim-meta-k">img:</span>
-              <span class="docker-sim-meta-v" title="${esc(c.imagem)}">${esc(c.imagem)}</span>
-            </div>
-            <div class="docker-sim-meta-linha">
-              <span class="docker-sim-meta-k">porta:</span>
-              <span class="docker-sim-meta-v porta" title="${esc(portaTxt)}">${esc(portaTxt)}</span>
-            </div>
-            <div class="docker-sim-meta-linha">
-              <span class="docker-sim-meta-k">vol:</span>
-              <span class="docker-sim-meta-v vol" title="${esc(volTxt)}">${esc(volTxt)}</span>
-            </div>
-            <div class="docker-sim-meta-linha">
-              <span class="docker-sim-meta-k">rede:</span>
-              <span class="docker-sim-meta-v rede" title="${esc(c.rede)}">${esc(c.rede)}</span>
-            </div>
-          </div>
-        </article>
-      `;
+function desenharServidor(estado, vistos, saindo) {
+  const cartao = (c, sai) => {
+    const chave = `${c.id}:${c.status}`;
+    const cls = sai ? 'sai' : vistos.has(chave) ? '' : vistos.has(c.id) ? 'mudou' : 'novo';
+    if (!sai) {
+      vistos.add(chave);
+      vistos.delete(`${c.id}:${c.status === 'running' ? 'exited' : 'running'}`);
+      vistos.add(c.id);
+    }
+    const vivo = c.status === 'running' && !sai;
+    const volume = c.volumes.map((v) => v.split(':')[0]).join(', ');
+    return `<div class="dk-cont ${vivo ? 'vivo' : 'parado'} ${cls}">
+      <strong>${esc(c.nome)}</strong>
+      <span class="dk-estado">${sai ? 'removido' : vivo ? 'rodando' : 'parado'}</span>
+      <small>${esc(c.imagem)}</small>
+      ${c.portas.map((p) => `<span class="dk-porta">${vivo ? `${esc(p.host)} → ${esc(p.cont)}` : 'porta fechada'}</span>`).join('')}
+      ${volume ? `<span class="dk-usa">usa ${esc(volume)}</span>` : ''}
+    </div>`;
+  };
+  const todos = [...estado.conteineres.map((c) => [c, false]), ...saindo.map((c) => [c, true])];
+  const nomesRedes = [...new Set([...estado.redes, ...saindo.map((c) => c.rede)])];
+  const redes = nomesRedes
+    .map((r) => {
+      const dentro = todos.filter(([c]) => c.rede === r);
+      const novo = vistos.has(`rede:${r}`) ? '' : 'novo';
+      vistos.add(`rede:${r}`);
+      return `<div class="dk-rede ${novo} ${estado.redes.includes(r) ? '' : 'sai'}" style="flex-grow:${Math.max(1, dentro.length)}"><h3>Rede ${esc(r)}</h3><div>${dentro.map(([c, s]) => cartao(c, s)).join('') || '<p>Nenhum contêiner aqui.</p>'}</div></div>`;
     })
     .join('');
+  const emUso = (im) => estado.conteineres.some((c) => c.imagem === `${im.repo}:${im.tag}`);
+  const imagens = estado.imagens
+    .map((im) => {
+      const nome = `${im.repo}:${im.tag}`;
+      const novo = vistos.has(`img:${nome}`) ? '' : 'novo';
+      vistos.add(`img:${nome}`);
+      return `<li class="${novo} ${emUso(im) ? 'uso' : ''}">${esc(nome)}</li>`;
+    })
+    .join('');
+  const volumes = estado.volumes
+    .map((v) => {
+      const novo = vistos.has(`vol:${v}`) ? '' : 'novo';
+      vistos.add(`vol:${v}`);
+      const usado = estado.conteineres.some((c) => c.volumes.some((x) => x.startsWith(`${v}:`)));
+      return `<li class="${novo} uso"><strong>${esc(v)}</strong> ${usado ? 'em uso' : 'dados guardados'}</li>`;
+    })
+    .join('');
+  return `<div class="dk-lado"><h3>Imagens</h3><ul>${imagens}</ul><h3>Volumes</h3><ul>${volumes || '<li>nenhum</li>'}</ul></div><div class="dk-redes">${redes}</div>`;
+}
+
+function desenharNavegador(estado, porta) {
+  const abertas = portasAbertas(estado);
+  const alvo = abertas.find((a) => a.porta === porta);
+  const opcoes = [...new Set(['8080', ...abertas.map((a) => a.porta).filter((p) => p !== '5432'), porta])];
+  const abas = opcoes.map((p) => `<button type="button" data-nav="${esc(p)}" aria-pressed="${p === porta}">:${esc(p)}</button>`).join('');
+  let pagina = `<div class="nv-erro"><strong>Não foi possível acessar este site</strong><p>Nenhum contêiner responde na porta ${esc(porta)}.</p></div>`;
+  if (alvo) {
+    const { imagem } = alvo.c;
+    const banco = estado.conteineres.some((c) => c.nome === 'banco' && c.status === 'running');
+    if (imagem.startsWith('nginx')) pagina = `<div class="nv-ok"><strong>Welcome to nginx!</strong><p>Quem respondeu foi o contêiner ${esc(alvo.c.nome)}.</p></div>`;
+    else if (imagem.startsWith('api-loja'))
+      pagina = banco
+        ? '<div class="nv-ok"><strong>API da loja no ar</strong><pre>{ "banco": "conectado",\n  "produtos": 4 }</pre></div>'
+        : '<div class="nv-erro"><strong>Erro 500</strong><p>A API está no ar, mas não achou o banco.</p></div>';
+    else pagina = `<div class="nv-ok"><strong>${esc(alvo.c.nome)}</strong><p>O contêiner respondeu na porta ${esc(porta)}.</p></div>`;
+  }
+  return `<div class="nv-barra"><span>http://localhost:<b>${esc(porta)}</b></span></div><div class="nv-abas">${abas}</div>${pagina}`;
 }
 
 function montarInstancia(container) {
-  let estado = criarEstadoInicial();
-  const historico = [];
-  let histIdx = 0;
+  let vistos = new Set();
+  let porta = '8080';
+  let anteriores = null;
+  let relogio = 0;
+  let term;
+  let duplo;
 
-  container.innerHTML = `
-    <section class="docker-sim" aria-label="Docker Sandbox interativo">
-      <header class="docker-sim-topo">
-        <div class="docker-sim-titulo">
-          <span>Docker Sandbox</span>
-          <span class="docker-sim-badge">ao vivo</span>
-        </div>
-        <div class="docker-sim-status-topo">
-          <span class="docker-sim-pill rodando" data-dk-rodando>0 rodando</span>
-          <span class="docker-sim-pill parado" data-dk-parados>1 parado</span>
-          <span class="docker-sim-pill imagens" data-dk-imagens>3 imagens</span>
-        </div>
-      </header>
+  const lab = criarLab(container, {
+    rotulo: 'Laboratório de Docker',
+    missoes: MISSOES,
+    criarEstado: criarEstadoInicial,
+    final: {
+      titulo: 'Laboratório concluído',
+      texto: 'Você colocou um site no ar, subiu uma loja completa e limpou o servidor sem perder os dados.',
+    },
+    area: `<div class="lm-visual dk-servidor" data-dk="servidor" tabindex="0" role="region" aria-label="O que existe no servidor"></div>
+      ${htmlDuplo(htmlTerminal('Comando Docker', ATALHOS), '<div class="nv" data-dk="navegador"></div>', 'Navegador')}`,
+    usar: (cmd) => {
+      duplo.mostrar('a');
+      term.usar(cmd);
+    },
+    desenhar,
+    aoRecomecar: () => {
+      term.inicio();
+      duplo.mostrar('a');
+    },
+    aoDesfazer: () => term.escrever([{ tipo: 'aviso', txt: 'Voltei para antes da última mudança. Este botão só existe no laboratório.' }]),
+  });
+  const el = (nome) => lab.raiz.querySelector(`[data-dk="${nome}"]`);
 
-      <div class="docker-sim-painel">
-        <div class="docker-sim-painel-cab">
-          <span class="docker-sim-sub">Contêineres ao vivo</span>
-          <div class="docker-sim-legenda">
-            <span class="docker-sim-leg-item"><i class="docker-sim-leg-ponto running"></i>running</span>
-            <span class="docker-sim-leg-item"><i class="docker-sim-leg-ponto exited"></i>exited</span>
-          </div>
-        </div>
-        <div class="docker-sim-grade" data-dk-grade></div>
-        <details class="dk-files-box">
-          <summary>Ver arquivos do projeto (docker-compose.yml &amp; Dockerfile)</summary>
-          <div class="dk-files-grid">
-            <pre><code># docker-compose.yml
-services:
-  api:
-    build: .
-    ports: ["3000:3000"]
-    env_file: [.env]
-    depends_on: [db]
-  db:
-    image: postgres:16-alpine
-    volumes: ["pg_data:/var/lib/postgresql/data"]</code></pre>
-            <pre><code># Dockerfile (api)
-FROM node:20-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --omit=dev
-COPY . .
-EXPOSE 3000
-CMD ["node", "server.js"]</code></pre>
-          </div>
-        </details>
-      </div>
-
-      <div class="docker-sim-term">
-        <div class="docker-sim-atalhos" data-dk-atalhos>
-          ${ATALHOS.map(
-            (a) =>
-              `<button type="button" class="docker-sim-atalho${a.reset ? ' reset' : ''}" data-cmd="${esc(a.cmd)}">${esc(a.rotulo)}</button>`
-          ).join('')}
-        </div>
-        <div class="docker-sim-saida" data-dk-saida aria-live="polite"></div>
-        <form class="docker-sim-prompt-form" data-dk-form autocomplete="off">
-          <label class="docker-sim-prompt-label">devops@servidor:<span>~/app</span>$</label>
-          <input
-            class="docker-sim-input"
-            type="text"
-            data-dk-input
-            placeholder="Digite um comando docker (ou help) e aperte Enter"
-            aria-label="Comando Docker"
-            spellcheck="false"
-            autocapitalize="off"
-            autocomplete="off"
-          />
-          <button type="submit" class="docker-sim-enviar">Executar</button>
-        </form>
-      </div>
-
-      <div class="docker-sim-missoes">
-        <div class="docker-sim-missoes-cab">
-          <span class="docker-sim-sub">Missões práticas (digite os comandos no terminal acima)</span>
-          <span class="docker-sim-progresso" data-dk-progresso>0/8 concluídas</span>
-        </div>
-        <ul class="docker-sim-lista" data-dk-lista></ul>
-      </div>
-    </section>
-  `;
-
-  const elRodando = container.querySelector('[data-dk-rodando]');
-  const elParados = container.querySelector('[data-dk-parados]');
-  const elImagens = container.querySelector('[data-dk-imagens]');
-  const elGrade = container.querySelector('[data-dk-grade]');
-  const elLista = container.querySelector('[data-dk-lista]');
-  const elProgresso = container.querySelector('[data-dk-progresso]');
-  const elSaida = container.querySelector('[data-dk-saida]');
-  const elForm = container.querySelector('[data-dk-form]');
-  const elInput = container.querySelector('[data-dk-input]');
-  const elAtalhos = container.querySelector('[data-dk-atalhos]');
-
-  function escreverLinhas(linhas) {
-    for (const l of linhas) {
-      const p = document.createElement('div');
-      p.className = `docker-sim-linha ${l.tipo || 'info'}`;
-      if (l.html) {
-        p.innerHTML = l.html;
-      } else {
-        p.textContent = l.txt;
+  function desenhar(estado) {
+    if (!lab) return;
+    const servidor = el('servidor');
+    const chave = JSON.stringify([estado.conteineres.map((c) => [c.id, c.status]), estado.redes, estado.volumes, estado.imagens.length]);
+    if (servidor.dataset.chave !== chave) {
+      const primeira = !anteriores;
+      const saindo = (anteriores || []).filter((a) => !estado.conteineres.some((c) => c.id === a.id));
+      servidor.dataset.chave = chave;
+      servidor.innerHTML = desenharServidor(estado, vistos, saindo);
+      if (!primeira) piscar(servidor);
+      // no celular, o quadro é baixo: rola até o contêiner que mudou
+      const mexeu = servidor.querySelector('.dk-cont:is(.novo, .mudou, .sai)');
+      if (!primeira && mexeu) servidor.scrollTo({ top: mexeu.offsetTop - 40, behavior: 'smooth' });
+      clearTimeout(relogio);
+      if (saindo.length) {
+        saindo.forEach((c) => [c.id, `${c.id}:running`, `${c.id}:exited`].forEach((k) => vistos.delete(k)));
+        // deixa o contêiner sumindo por um instante, para dar para ver o que saiu
+        relogio = setTimeout(() => (servidor.innerHTML = desenharServidor(lab.estado(), vistos, [])), 1300);
       }
-      elSaida.appendChild(p);
+      for (const k of vistos) {
+        const [tipo, nome] = k.split(/:(.*)/);
+        if (tipo === 'rede' && !estado.redes.includes(nome)) vistos.delete(k);
+        if (tipo === 'vol' && !estado.volumes.includes(nome)) vistos.delete(k);
+      }
+      // o navegador vai para a porta que acabou de abrir
+      const antes = new Set(portasAbertas({ conteineres: anteriores || [] }).map((a) => a.porta));
+      const nova = portasAbertas(estado).map((a) => a.porta).find((p) => !antes.has(p) && p !== '5432');
+      const fechou = [...antes].find((p) => p !== '5432' && !portasAbertas(estado).some((a) => a.porta === p));
+      if (!primeira && (nova || fechou)) porta = nova || fechou;
+      anteriores = structuredClone(estado.conteineres);
     }
-    elSaida.scrollTop = elSaida.scrollHeight;
+    if (trocar(el('navegador'), desenharNavegador(estado, porta))) duplo?.avisar('b');
   }
 
-  function escreverBoasVindas() {
-    elSaida.innerHTML = '';
-    escreverLinhas([
-      {
-        tipo: 'info',
-        txt: 'Daemon Docker pronto. Ja existem 3 imagens locais (nginx:alpine, postgres:16, api-loja:1.0), 1 conteiner parado (web-nginx) e um docker-compose.yml na pasta.',
-      },
-      {
-        tipo: 'info',
-        txt: 'Complete as 8 missões abaixo ou teste comandos livremente (digite "help" para ver todos).',
-      },
-    ]);
-  }
-
-  function atualizarUI() {
-    const qtdRodando = estado.conteineres.filter((c) => c.status === 'running').length;
-    const qtdParados = estado.conteineres.length - qtdRodando;
-    elRodando.textContent = `${qtdRodando} rodando`;
-    elParados.textContent = `${qtdParados} parado${qtdParados === 1 ? '' : 's'}`;
-    elImagens.textContent = `${estado.imagens.length} imagens`;
-
-    elGrade.innerHTML = renderizarCardsConteineres(estado);
-
-    const feitas = MISSOES.filter((m) => estado.missoes[m.id]).length;
-    elProgresso.textContent = `${feitas}/${MISSOES.length} concluídas`;
-    elProgresso.className = `docker-sim-progresso${feitas === MISSOES.length ? ' completo' : ''}`;
-
-    elLista.innerHTML = MISSOES.map((m, idx) => {
-      const ok = Boolean(estado.missoes[m.id]);
-      return `
-        <li>
-          <div class="docker-sim-missao${ok ? ' feita' : ''}">
-            <span class="docker-sim-missao-check" aria-hidden="true">${ok ? '✓' : idx + 1}</span>
-            <div class="sim-missao-corpo">
-              <span class="docker-sim-missao-txt">${renderBadgeNivel(m.nivel)}${esc(m.texto)}</span>
-              ${ok ? '' : `<details class="sim-dica-box"><summary>Ver dica</summary><p>${esc(m.dica)}</p></details>`}
-            </div>
-          </div>
-        </li>
-      `;
-    }).join('');
-  }
-
-  function rodar(cmdTexto) {
-    const limpo = cmdTexto.trim();
-    if (!limpo) return;
-
-    historico.push(limpo);
-    histIdx = historico.length;
-
-    const res = executarComando(estado, limpo);
-
-    if (res.limpar) {
-      elSaida.innerHTML = '';
-      atualizarUI();
-      return;
-    }
-
-    if (res.resetou) {
-      estado = criarEstadoInicial();
-      escreverBoasVindas();
-      escreverLinhas(res.linhas);
-      atualizarUI();
-      return;
-    }
-
-    escreverLinhas([
-      {
-        tipo: 'cmd',
-        html: `<span class="docker-sim-ps1">devops@servidor</span>:<span class="docker-sim-ps1-dir">~/app</span>$ ${esc(limpo)}`,
-      },
-      ...res.linhas,
-    ]);
-    atualizarUI();
-  }
-
-  elForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const val = elInput.value;
-    elInput.value = '';
-    rodar(val);
-    elInput.focus();
+  term = ligarTerminal(lab.raiz, {
+    boasVindas: 'Você entrou no servidor. Há um docker-compose.yml nesta pasta. Digite help para ver os comandos.',
+    rodar: (cmd, escrever) => {
+      if (cmd === 'reset') return lab.recomecar();
+      const { retorno, concluidas } = lab.agir((e) => executarComando(e, cmd).linhas, cmd);
+      escrever(retorno);
+      term.missoes(concluidas);
+      const vez = MISSOES[lab.estado().missao]?.id;
+      if (vez === 'compose_down' && !lab.estado().volumes.includes('pgdata')) {
+        term.escrever([{ tipo: 'aviso', txt: 'A opção -v apagou o volume com os dados do banco. Clique em Desfazer e tente sem ela.' }]);
+      } else if (vez === 'stop' && !doSite(lab.estado())) {
+        term.escrever([{ tipo: 'aviso', txt: 'O contêiner site foi apagado, e a missão pede só para parar. Clique em Desfazer.' }]);
+      }
+    },
   });
-
-  elInput.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp') {
-      if (!historico.length) return;
-      e.preventDefault();
-      histIdx = Math.max(0, histIdx - 1);
-      elInput.value = historico[histIdx] || '';
-      elInput.setSelectionRange(elInput.value.length, elInput.value.length);
-    } else if (e.key === 'ArrowDown') {
-      if (!historico.length) return;
-      e.preventDefault();
-      histIdx = Math.min(historico.length, histIdx + 1);
-      elInput.value = historico[histIdx] || '';
-      elInput.setSelectionRange(elInput.value.length, elInput.value.length);
-    }
+  term.prompt('<b>~/loja</b> $');
+  duplo = ligarDuplo(lab.raiz);
+  el('navegador').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-nav]');
+    if (!b) return;
+    porta = b.dataset.nav;
+    desenhar(lab.estado());
+    el('navegador').querySelector(`[data-nav="${porta}"]`)?.focus({ preventScroll: true });
   });
-
-  elAtalhos.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-cmd]');
-    if (!btn) return;
-    rodar(btn.dataset.cmd);
-    elInput.focus();
-  });
-
-  elLista.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-missao-cmd]');
-    if (!btn) return;
-    elInput.value = btn.dataset.missaoCmd;
-    elInput.focus();
-    elInput.setSelectionRange(elInput.value.length, elInput.value.length);
-  });
-
-  elSaida.addEventListener('click', () => {
-    const sel = window.getSelection();
-    if (!sel || !sel.toString()) {
-      elInput.focus();
-    }
-  });
-
-  escreverBoasVindas();
-  atualizarUI();
+  lab.redesenhar();
 }
 
 export function montarDockerSim(raiz = document) {

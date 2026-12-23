@@ -1,0 +1,121 @@
+/* Base dos laboratórios com missões. A altura acompanha a janela para nada ficar fora da tela. */
+
+.lm {
+  --lm-larg: min(1280px, 100vw - 64px);
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 272px minmax(0, 1fr);
+  width: var(--lm-larg);
+  height: clamp(540px, 100dvh - 92px, 800px);
+  margin: 0 0 14px calc(50% - var(--lm-larg) / 2);
+  overflow: hidden;
+  border: 1.5px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--branco);
+  box-shadow: 6px 6px 0 var(--roxo);
+}
+.lm :is(h2, h3, p) { margin: 0; padding: 0; border: 0; max-width: none; letter-spacing: normal; }
+.lm :is(h2, h3)::before { content: none; }
+
+.lm-topo {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1.5px solid var(--tinta);
+  background: #fbf8f1;
+}
+.lm-topo strong { flex: none; font-size: 15px; font-variant-numeric: tabular-nums; }
+.lm-barra { flex: 1; height: 8px; border-radius: 99px; background: #e4ddcd; overflow: hidden; }
+.lm-barra span { display: block; width: 0; height: 100%; border-radius: 99px; background: var(--verde); transition: width 0.4s ease; }
+.lm-botao {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 8px;
+  background: var(--branco);
+  color: var(--tinta);
+  font: 600 13.5px var(--texto);
+  cursor: pointer;
+}
+.lm-botao:hover:not(:disabled) { background: #f3ede0; }
+.lm-botao:disabled { opacity: 0.45; cursor: default; }
+
+/* Missão atual */
+.lm-lado { display: flex; flex-direction: column; min-height: 0; border-right: 1.5px solid var(--tinta); }
+.lm-atual { flex: none; display: grid; gap: 9px; justify-items: start; max-height: 100%; overflow-y: auto; padding: 14px 16px 16px; border-bottom: 1.5px solid var(--linha); background: #fff7dc; }
+.lm .lm-atual h2 { font: 700 20px/1.2 var(--texto); }
+.lm .lm-atual p { font-size: 15px; line-height: 1.45; color: var(--tinta); }
+.lm .lm-atual .lm-feito { width: 100%; padding: 7px 10px; border-radius: 8px; background: #2f7d46; color: #fff; font-size: 13.5px; }
+.lm .lm-atual .lm-dica { width: 100%; padding: 8px 10px; border-radius: 8px; background: var(--branco); font-size: 14px; }
+.lm-dica strong { display: block; }
+.lm-cmds { display: grid; gap: 5px; width: 100%; }
+.lm-cmds button { padding: 8px 10px; border: 0; border-radius: 8px; background: #161922; color: #fff; text-align: left; cursor: pointer; }
+.lm-cmds button:hover { background: #2a3042; }
+.lm-cmds code { padding: 0; border: 0; background: none; color: inherit; font: 500 12.5px/1.45 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
+.lm-cmds small { font-size: 13px; line-height: 1.35; color: var(--tinta-2); }
+
+.lm-passos { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 16px 14px; }
+.lm .lm-passos h3 { margin: 10px 0 3px; font: 600 12.5px/1.3 var(--texto); color: var(--tinta-2); }
+.lm .lm-passos h3:first-child { margin-top: 0; }
+.lm-passo { position: relative; display: flex; align-items: center; gap: 9px; padding: 3px 0; font-size: 14px; line-height: 1.3; color: var(--tinta-2); }
+.lm-passo > span { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 1.5px solid var(--borda); border-radius: 50%; font: 600 11.5px var(--texto); }
+.lm-passo em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lm-passo.agora { color: var(--tinta); font-weight: 700; }
+.lm-passo.agora > span { border-color: var(--tinta); background: var(--amarelo); color: var(--tinta); }
+.lm-passo.feita > span { border-color: #2f7d46; background: #2f7d46; color: #fff; }
+
+/* Desenho em cima, terminal e quadro ao lado embaixo */
+.lm-area { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.lm-visual { position: relative; flex: 1 1 0; min-height: 0; overflow: auto; background: #fcfaf4; }
+.lm-duplo { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 34%, 350px); height: 44%; min-height: 250px; border-top: 1.5px solid var(--tinta); }
+.lm-a, .lm-b { display: flex; min-width: 0; min-height: 0; }
+.lm-a > *, .lm-b > * { flex: 1; min-width: 0; }
+.lm-b { border-left: 1.5px solid var(--tinta); }
+.lm-abas { display: none; }
+
+.lm-term { display: flex; flex-direction: column; min-height: 0; background: #161922; color: #e6ebf5; }
+.lm-saida { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 14px; font: 400 13px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+.lm-linha { margin: 0 0 2px; color: #b4c1d8; }
+.lm-linha.cmd { margin-top: 6px; color: #fff; font-weight: 600; }
+.lm-linha.ok { color: #7ee787; }
+.lm-linha.err { color: #ff9b9b; }
+.lm-linha.aviso { color: #f5c84b; }
+.lm-linha:is(.hdr, .diff-hdr) { color: #8ccbff; }
+.lm-linha.diff-add { background: rgba(63, 155, 90, 0.22); color: #8ff0a0; }
+.lm-linha.diff-del { background: rgba(200, 66, 58, 0.26); color: #ffa9a9; }
+.lm-linha.missao { margin: 6px 0 8px; padding: 6px 10px; border-radius: 6px; background: #1d4a2c; color: #fff; }
+.lm-prompt { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-top: 1px solid #2a3042; background: #0f1219; }
+.lm-prompt:focus-within { box-shadow: inset 0 0 0 1.5px #8e8bf0; }
+.lm-prompt > span, .lm-linha .ps1 { flex: none; color: #7ee787; font: 600 12.5px var(--mono); }
+.lm-prompt > span b, .lm-linha .ps1 b { color: #a5b4fc; font-weight: 600; }
+.lm-prompt input { flex: 1; min-width: 0; padding: 4px 0; border: 0; outline: none; background: none; color: #fff; font: 500 13.5px var(--mono); }
+.lm-prompt input::placeholder { color: #8a95ad; }
+.lm-prompt button, .lm-atalhos button { border: 1px solid #4d5878; border-radius: 6px; background: #272e40; color: #e6ebf5; cursor: pointer; }
+.lm-prompt button { flex: none; padding: 5px 10px; font: 600 12px var(--texto); }
+.lm-atalhos { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px; background: #202533; }
+.lm-atalhos button { padding: 3px 8px; font: 500 11.5px/1.5 var(--mono); }
+.lm-prompt button:hover, .lm-atalhos button:hover { border-color: #8e8bf0; background: #3a4260; }
+
+/* Mostra onde a missão atual acontece */
+.lm[data-onde='painel'] .lm-b { box-shadow: inset 0 0 0 3px var(--amarelo); }
+
+@media (max-width: 900px) {
+  .lm { --lm-larg: min(100%, 760px); display: flex; flex-direction: column; height: auto; margin-left: 0; scroll-margin-top: 12px; }
+  .lm-topo { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .lm-topo strong { flex: 1; }
+  .lm-barra { order: 5; flex-basis: 100%; }
+  .lm-lado { border-right: 0; }
+  .lm-atual { max-height: none; padding: 12px 14px; }
+  .lm-passos { display: none; }
+  .lm-visual { flex: none; height: 176px; }
+  .lm-duplo { display: flex; flex-direction: column; height: 268px; min-height: 0; }
+  .lm-abas { display: flex; border-bottom: 1.5px solid var(--tinta); }
+  .lm-abas button { flex: 1; min-height: 40px; border: 0; background: #ece5d6; color: var(--tinta); font: 600 14px var(--texto); cursor: pointer; }
+  .lm-abas button[aria-pressed='true'] { background: var(--branco); box-shadow: inset 0 -3px 0 var(--roxo); }
+  .lm-abas .novo::after { content: ''; display: inline-block; width: 9px; height: 9px; margin-left: 7px; border-radius: 50%; background: var(--vermelho); }
+  .lm-a, .lm-b { flex: 1; border-left: 0; }
+  .lm-duplo[data-lab-duplo='a'] .lm-b, .lm-duplo[data-lab-duplo='b'] .lm-a { display: none; }
+  .lm-prompt input { font-size: 16px; }
+  .lm-atalhos button { min-height: 32px; }
+}

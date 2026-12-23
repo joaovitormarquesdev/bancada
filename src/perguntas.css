@@ -1,0 +1,37 @@
+/* Perguntas rápidas das aulas (perguntas.js) */
+.aula .parte-sec .txt > .pr-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; max-width: none !important; margin: 14px 0 16px; }
+.aula .pr-topo p { margin: 0; flex: 1 1 260px; color: var(--tinta-2); font-size: 15.5px; }
+.pr-cont { font: 600 13px var(--mono); color: var(--tinta-2); }
+.pr-todas { min-height: 38px; padding: 6px 14px; border: 1.5px solid var(--tinta); border-radius: 9px; background: var(--branco); color: var(--tinta); font: 650 14px var(--texto); cursor: pointer; }
+.pr-todas:hover { background: var(--amarelo); }
+
+.aula .parte-sec .txt > details.pr-item { max-width: none !important; margin: 0 0 10px; padding: 0; border: 1.5px solid var(--borda); border-radius: 12px; background: var(--branco); overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.aula .parte-sec .txt > details.pr-item:last-of-type { margin-bottom: 20px; }
+.aula .parte-sec .txt > details.pr-item:hover { border-color: var(--tinta); }
+.aula .parte-sec .txt > details.pr-item[open] { border-color: var(--tinta); box-shadow: 4px 4px 0 var(--roxo); }
+.aula .parte-sec .txt > details.pr-item > summary { padding: 16px 58px 16px 18px; font: 650 16.5px/1.4 var(--texto); }
+.aula .parte-sec .txt > details.pr-item > summary:focus-visible { outline: 3px solid var(--roxo); outline-offset: -4px; border-radius: 12px; }
+.aula .parte-sec .txt > details.pr-item > summary::after { content: '+'; right: 15px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border: 1.5px solid var(--tinta); border-radius: 8px; background: var(--papel); color: var(--tinta); font: 700 17px/1 var(--mono); transition: background .15s; }
+.aula .parte-sec .txt > details.pr-item.sabia:not([open]) > summary::after { content: '✓'; background: var(--verde); color: #fff; font-size: 14px; }
+.aula .parte-sec .txt > details.pr-item.rever:not([open]) > summary::after { content: '↺'; background: var(--amarelo); }
+.aula .parte-sec .txt > details.pr-item[open] > summary::after { content: '−'; background: var(--tinta); color: #fff; }
+
+.pr-resp { padding: 0 18px 16px; animation: prAbre .22s ease-out; }
+.aula .pr-resp > p, .aula .pr-resp > ul, .aula .pr-resp > ol { max-width: 46em; margin: 0 0 10px; color: var(--tinta); font-size: 16px; line-height: 1.6; }
+.aula .pr-resp > ul, .aula .pr-resp > ol { padding-left: 22px; }
+.pr-ava { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1.5px solid var(--linha); }
+.pr-ava span { margin-right: 4px; font: 600 14px var(--texto); color: var(--tinta-2); }
+.pr-ava button { min-height: 38px; padding: 6px 14px; border: 1.5px solid var(--borda); border-radius: 9px; background: var(--branco); color: var(--tinta); font: 600 14px var(--texto); cursor: pointer; }
+.pr-ava button:hover { border-color: var(--tinta); }
+.pr-ava button[data-pr="sabia"][aria-pressed="true"] { background: #1f6b3a; border-color: #1f6b3a; color: #fff; }
+.pr-ava button[data-pr="rever"][aria-pressed="true"] { background: var(--amarelo); border-color: var(--tinta); }
+
+@keyframes prAbre { from { opacity: 0; transform: translateY(-6px); } }
+@media (max-width: 600px) {
+  .aula .parte-sec .txt > details.pr-item > summary { padding: 14px 54px 14px 14px; font-size: 16px; }
+  .pr-resp { padding: 0 14px 14px; }
+  .pr-ava span { flex-basis: 100%; }
+  .pr-ava button { flex: 1; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .pr-resp { animation: none; } }
+@media print { .pr-topo, .pr-ava { display: none !important; } }

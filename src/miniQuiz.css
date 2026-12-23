@@ -79,8 +79,8 @@
 .mq-opcao {
   appearance: none;
   display: grid;
-  grid-template-columns: 28px 1fr;
-  align-items: start;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
   gap: 12px;
   width: 100%;
   text-align: left;
@@ -101,7 +101,7 @@
 }
 
 .mq-opcao:disabled { cursor: default; }
-.mq-opcao:disabled:not(.certa):not(.errada):not(.revelada) { opacity: 0.55; }
+.mq-opcao:disabled:not(.certa):not(.errada):not(.revelada) { opacity: 0.65; }
 
 .mq-letra {
   display: grid;
@@ -119,8 +119,8 @@
 .mq-opcao.certa .mq-letra { border-color: var(--verde); background: var(--verde); color: #fff; }
 .mq-opcao.errada { border-color: var(--vermelho); background: #fdeceb; color: #7a211b; }
 .mq-opcao.errada .mq-letra { border-color: var(--vermelho); background: var(--vermelho); color: #fff; }
-.mq-opcao.revelada { border-color: var(--verde); border-style: dashed; }
-.mq-opcao.revelada .mq-letra { border-color: var(--verde); color: #1f5e33; }
+.mq-opcao.revelada { border-color: var(--verde); background: #f0fbf3; }
+.mq-opcao.revelada .mq-letra { border-color: var(--verde); background: var(--verde); color: #fff; }
 
 .mq-feedback {
   padding: 12px 14px;
@@ -135,7 +135,22 @@
 .mq-feedback strong { color: #1f5e33; }
 .mq-feedback.errada strong { color: #8f2620; }
 
-.mq-acoes { display: flex; justify-content: flex-end; gap: 8px; }
+.mq-selo { padding: 3px 8px; border-radius: 6px; background: #1f6b3a; color: #fff; font: 700 12px var(--texto); white-space: nowrap; }
+.mq-opcao.errada .mq-selo { background: #a52a22; }
+.mq-cont small { display: block; margin-top: 2px; text-align: right; font: 500 12px var(--texto); }
+
+.mq-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.mq-acoes [hidden] { display: none; }
+
+/* a mudança precisa ser vista: a pergunta nova desliza, a resposta certa pulsa, a errada treme */
+.mq-troca .mq-corpo { animation: mqEntra .28s ease-out; }
+.mq-respondeu .mq-feedback { animation: mqEntra .28s ease-out; }
+.mq-respondeu :is(.mq-opcao, .mq-linha):is(.certa, .revelada) { animation: mqPulsa .4s ease-out; }
+.mq-respondeu :is(.mq-opcao, .mq-linha, .mq-slot).errada, .mq-respondeu .mq-slot.preenchido.errada { animation: mqTreme .32s ease-in-out; }
+@keyframes mqEntra { from { opacity: 0; transform: translateX(18px); } }
+@keyframes mqPulsa { 40% { transform: scale(1.02); } }
+@keyframes mqTreme { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+@media (prefers-reduced-motion: reduce) { .mq-card * { animation: none !important; } }
 
 .mq-btn {
   appearance: none;
@@ -550,24 +565,21 @@
 }
 
 /* tela de resultado */
-.mq-nota {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  font: 600 16px var(--texto);
-  color: var(--tinta-2);
-  outline: none;
-}
-
-.mq-nota b { font: 800 40px/1 var(--texto); color: var(--tinta); letter-spacing: -0.03em; }
-.mq-nota span { flex-basis: 100%; color: var(--tinta); font-weight: 500; }
+.mq-placar { display: flex; align-items: center; gap: 18px; outline: none; }
+.mq-placar p { margin: 0; font: 500 16px/1.5 var(--texto); color: var(--tinta); }
+.mq-placar strong { display: block; font: 750 21px/1.25 var(--texto); letter-spacing: -0.02em; }
+.mq-anel { flex: none; position: relative; display: grid; place-content: center; justify-items: center; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(closest-side, var(--branco) 79%, transparent 80%), conic-gradient(var(--roxo) calc(var(--p) * 1%), var(--linha) 0); }
+.mq-placar.cheio .mq-anel { background: radial-gradient(closest-side, #e8f7ed 79%, transparent 80%), var(--verde); }
+.mq-anel b { font: 800 32px/1 var(--texto); }
+.mq-anel span { font: 600 12px var(--mono); color: var(--tinta-2); }
+.mq-rever { display: grid; gap: 6px; padding: 12px 14px; border: 1.5px solid var(--tinta); border-radius: 10px; background: #fff6d8; }
+.mq-rever b { font: 700 14.5px var(--texto); }
+.mq-rever button { min-height: 32px; padding: 4px 0; border: 0; background: none; text-align: left; color: var(--roxo); font: 600 15px/1.4 var(--texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 .mq-card .mq-revisao { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .mq-revisao li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--papel); font-size: 14.5px; line-height: 1.45; }
 .mq-revisao b { font-weight: 600; }
-.mq-revisao p { margin: 6px 0 0; color: var(--tinta-2); }
+.mq-revisao p { margin: 6px 0 0; color: var(--tinta); }
 .mq-marca { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--verde); color: #fff; font: 700 13px var(--mono); }
 .mq-revisao li.errada .mq-marca { background: var(--vermelho); }
 
@@ -580,7 +592,7 @@
   gap: 24px;
 }
 
-.fim-aula > h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+.fim-aula > h2 { margin: 0; font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -0.02em; }
 .fa-grade { display: grid; gap: 24px; align-items: start; }
 .fa-lado { display: grid; gap: 14px; align-content: start; }
 .fa-onde { margin: 0; font: 600 13px var(--mono); color: var(--tinta-2); text-transform: uppercase; letter-spacing: 0.02em; }
@@ -589,6 +601,8 @@
 .fa-lado .rodape-aula { margin: 0; display: grid; gap: 12px; }
 .fa-lado .rodape-aula .bt { display: block; width: 100%; box-sizing: border-box; text-align: center; }
 .fa-lado .rodape-aula > span:empty { display: none; }
+.fa-lado .rodape-aula a:not(.bt) { font-size: 14.5px; line-height: 1.45; }
+.fim-aula.quiz-feito .bt-concluir:not(.concluida) { background: var(--amarelo); }
 .fa-dica { margin: 0; font-size: 14px; line-height: 1.5; color: var(--tinta-2); }
 .fim-aula.quiz-feito .fa-dica { color: #1f5e33; font-weight: 600; }
 
@@ -604,4 +618,8 @@
   .mq-pergunta { font-size: 16.5px; }
   .mq-opcao { font-size: 15px; padding: 10px 11px; }
   .mq-acoes .mq-btn { width: 100%; }
+  .mq-opcao { grid-template-columns: 28px 1fr; }
+  .mq-selo { grid-column: 2; justify-self: start; }
+  .mq-placar { gap: 14px; }
+  .mq-anel { width: 76px; height: 76px; }
 }

@@ -22,6 +22,7 @@ import { montarBusca } from './busca.js';
 import './cola.css';
 import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 import { montarMiniQuizzes } from './miniQuiz.js';
+import { montarPerguntas } from './perguntas.js';
 import { montarPopupCelular, notificarAulaConcluida } from './popups.js';
 import { montarPerfilAluno } from './perfilAluno.js';
 import { paginaVista, evento } from './analytics.js';
@@ -1544,6 +1545,7 @@ montarGlossario();
 montarApoie();
 montarIlustracoes();
 montarExpandir3D();
+montarPerguntas();
 montarMiniQuizzes();
 montarCmd();
 montarCrimparSim();
@@ -1601,13 +1603,21 @@ for (const art of $$('article.aula')) {
   const fim = document.createElement('section');
   fim.className = 'fim-aula';
   const aulaN = ($('.onde', art)?.textContent.match(/aula (\d+ de \d+)/) || [])[1];
-  fim.innerHTML = `<h2>${quiz ? 'Antes de seguir' : 'Fim da aula'}</h2><div class="fa-grade${quiz ? ' com-quiz' : ''}"><div class="fa-lado">${aulaN ? `<p class="fa-onde">Aula ${aulaN}</p>` : ''}${quiz ? '<p class="fa-dica">Responda o teste ao lado. Depois, marque a aula e siga para a próxima.</p>' : ''}</div></div>`;
+  fim.innerHTML = `<h2>${quiz ? 'Teste o que ficou' : 'Fim da aula'}</h2><div class="fa-grade${quiz ? ' com-quiz' : ''}"><div class="fa-lado">${aulaN ? `<p class="fa-onde">Aula ${aulaN}</p>` : ''}${quiz ? '<p class="fa-dica">Responda o teste e depois marque a aula como concluída.</p>' : ''}</div></div>`;
   const grade = $('.fa-grade', fim), lado = $('.fa-lado', fim);
   if (quiz) grade.prepend(quiz);
   lado.append(concluir);
-  if (rodape) lado.append(rodape);
+  if (rodape) {
+    lado.append(rodape);
+    if (rodape.children.length > 1) rodape.append(rodape.firstElementChild); // a próxima aula vem antes da anterior
+  }
   art.append(fim);
   if (sobra && sobra !== art && !sobra.children.length && !sobra.textContent.trim()) sobra.remove();
+  fim.addEventListener('quiz-concluir', () => {
+    if (!lidas.has(art.dataset.rota)) alternarConcluida(art.dataset.rota);
+    const prox = $('.rodape-aula .bt', fim);
+    if (prox) prox.click();
+  });
   fim.addEventListener('quiz-fim', () => { fim.classList.add('quiz-feito'); const d = $('.fa-dica', fim); if (d) d.textContent = 'Teste feito. Marque a aula como concluída e siga.'; });
 }
 window.addEventListener('bancada:perfil-salvo', () => desenharLista());

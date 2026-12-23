@@ -1,5 +1,6 @@
 import './miniQuiz.css';
 import { evento } from './analytics.js';
+import { perguntasParaRever, abrirPergunta } from './perguntas.js';
 
 const QUIZZES = {
   'linux-funciona': [
@@ -2291,6 +2292,17 @@ function embaralhar(lista) {
   return a;
 }
 
+// ordem em que as opções aparecem, para a resposta certa não cair sempre no mesmo lugar
+const prepararOrdem = perguntas => perguntas.map(q => (q.opcoes ? embaralhar(q.opcoes.map((_, i) => i)) : null));
+
+const CHAVE_NOTAS = 'bancada-quiz';
+const lerNotas = () => { try { return JSON.parse(localStorage.getItem(CHAVE_NOTAS)) || {}; } catch { return {}; } };
+function guardarNota(aula, n, total) {
+  const notas = lerNotas();
+  notas[aula] = [n, total];
+  try { localStorage.setItem(CHAVE_NOTAS, JSON.stringify(notas)); } catch { /* sem armazenamento */ }
+}
+
 function prepararBlocos(perguntas) {
   return perguntas.map((q) => {
     if (q.tipo !== 'montar-cmd') return null;
@@ -2329,7 +2341,9 @@ function renderizarQuiz(container, perguntas) {
   const respostas = new Array(total).fill(null);
   let montados = perguntas.map(() => []);
   let blocos = prepararBlocos(perguntas);
-  let atual = 0, fim = false;
+  let ordem = prepararOrdem(perguntas);
+  let atual = 0, fim = false, contado = false;
+  const anterior = lerNotas()[container.dataset.quiz];
   const temInterativo = perguntas.some(q => q.tipo === 'ache-erro' || q.tipo === 'montar-cmd');
   const certa = i => acertouItem(perguntas[i], respostas[i]);
   const acertos = () => respostas.filter((r, i) => r !== null && certa(i)).length;
@@ -2409,24 +2423,41 @@ function renderizarQuiz(container, perguntas) {
       ${controles}`;
     }
 
-    const opc = q.opcoes.map((t, i) => {
+    const opc = ordem[atual].map((i, pos) => {
       const cls = !resp ? '' : i === r ? (certa(atual) ? ' certa' : ' errada') : i === q.correta ? ' revelada' : '';
-      return `<button type="button" class="mq-opcao${cls}" data-op="${i}"${resp ? ' disabled' : ''}><span class="mq-letra">${LETRAS[i] || i + 1}</span><span>${esc(t)}</span></button>`;
+      const selo = cls === ' certa' ? 'Certa' : cls === ' errada' ? 'Sua resposta' : cls === ' revelada' ? 'Certa' : '';
+      return `<button type="button" class="mq-opcao${cls}" data-op="${i}"${resp ? ' disabled' : ''}><span class="mq-letra">${cls === ' errada' ? '✗' : cls ? '✓' : LETRAS[pos] || pos + 1}</span><span>${esc(q.opcoes[i])}</span>${selo ? `<span class="mq-selo">${selo}</span>` : ''}</button>`;
     }).join('');
     return `<div class="mq-opcoes">${opc}</div>`;
   }
 
-  function desenhar(foco) {
+  function telaFim() {
+    const n = acertos(), erros = total - n;
+    const msg = !erros ? 'Acertou tudo. Pode seguir para a próxima aula.' : n >= total / 2 ? 'Quase lá. Veja abaixo o que errou e tente de novo.' : 'Vale reler a aula. As explicações abaixo ajudam.';
+    const rever = perguntasParaRever(container.closest('article'));
+    const temProxima = Boolean(container.closest('.fim-aula')?.querySelector('.rodape-aula .bt'));
+    return `<div class="mq-corpo mq-fim">
+      <div class="mq-placar${erros ? '' : ' cheio'}" tabindex="-1">
+        <div class="mq-anel" style="--p:${Math.round(n / total * 100)}" aria-hidden="true"><b>${n}</b><span>de ${total}</span></div>
+        <p><strong>Você acertou ${n} de ${total}</strong>${esc(msg)}</p>
+      </div>
+      <ol class="mq-revisao">${perguntas.map((q, i) => `<li class="${certa(i) ? 'certa' : 'errada'}"><span class="mq-marca" aria-hidden="true">${certa(i) ? '✓' : '✗'}</span><div><b>${esc(q.pergunta)}</b>${certa(i) ? '' : `<p><strong>Resposta:</strong> ${esc(respostaCertaTexto(q))}</p><p>${esc(q.explicacao)}</p>`}</div></li>`).join('')}</ol>
+      ${rever.length ? `<div class="mq-rever"><b>Você marcou para rever</b>${rever.map((x, i) => `<button type="button" data-rever="${i}">${esc(x.texto)}</button>`).join('')}</div>` : ''}
+      <div class="mq-acoes">
+        <button type="button" class="mq-btn sec" data-a="refazer">Refazer tudo</button>
+        ${erros ? `<button type="button" class="mq-btn${erros === total ? ' sec' : ''}" data-a="erradas"${erros === total ? ' hidden' : ''}>Refazer ${erros === 1 ? 'a que errei' : `as ${erros} que errei`}</button>` : ''}
+        ${!erros && temProxima ? '<button type="button" class="mq-btn" data-a="concluir">Concluir aula e seguir</button>' : ''}
+      </div></div>`;
+  }
+
+  function desenhar(foco, anima = '') {
+    card.classList.toggle('mq-troca', anima === 'troca');
+    card.classList.toggle('mq-respondeu', anima === 'resposta');
     const qAtual = perguntas[atual];
     const rotuloCont = temInterativo ? `Desafio ${atual + 1} de ${total}` : `Pergunta ${atual + 1} de ${total}`;
-    const topo = `<div class="mq-topo"><span class="mq-badge">${esc(badgeDoItem(qAtual, fim))}</span><span class="mq-cont">${fim ? 'Resultado' : rotuloCont}</span></div>${barra()}`;
+    const topo = `<div class="mq-topo"><span class="mq-badge">${esc(badgeDoItem(qAtual, fim))}</span><span class="mq-cont">${fim ? 'Resultado' : rotuloCont}${!fim && anterior && !contado ? `<small>Da última vez: ${anterior[0]} de ${anterior[1]}</small>` : ''}</span></div>${barra()}`;
     if (fim) {
-      const n = acertos();
-      const msg = n === total ? 'Acertou tudo. Pode seguir para a próxima aula.' : n >= total / 2 ? 'Quase lá. Releia a explicação das que errou.' : 'Vale reler a aula antes de seguir. As explicações abaixo ajudam.';
-      card.innerHTML = `${topo}<div class="mq-corpo mq-fim">
-        <p class="mq-nota" tabindex="-1"><b>${n}</b> de ${total} <span>${esc(msg)}</span></p>
-        <ol class="mq-revisao">${perguntas.map((q, i) => `<li class="${certa(i) ? 'certa' : 'errada'}"><span class="mq-marca" aria-hidden="true">${certa(i) ? '✓' : '✗'}</span><div><b>${esc(q.pergunta)}</b>${certa(i) ? '' : `<p>Resposta: ${esc(respostaCertaTexto(q))}. ${esc(q.explicacao)}</p>`}</div></li>`).join('')}</ol>
-        <div class="mq-acoes"><button type="button" class="mq-btn sec" data-a="refazer">Refazer o teste</button></div></div>`;
+      card.innerHTML = `${topo}${telaFim()}`;
     } else {
       const q = perguntas[atual], r = respostas[atual], resp = r !== null;
       const ultima = respostas.every(x => x !== null);
@@ -2434,7 +2465,7 @@ function renderizarQuiz(container, perguntas) {
       card.innerHTML = `${topo}<div class="mq-corpo">
         <p class="mq-pergunta" tabindex="-1">${esc(q.pergunta)}</p>
         ${renderizarCorpoItem(q, r)}
-        ${resp ? `<div class="mq-feedback ${certa(atual) ? 'certa' : 'errada'}" role="status"><strong>${certa(atual) ? 'Na mosca.' : 'Quase lá.'}</strong> ${esc(q.explicacao)}</div>
+        ${resp ? `<div class="mq-feedback ${certa(atual) ? 'certa' : 'errada'}" role="status"><strong>${certa(atual) ? 'Certo.' : 'Não é essa.'}</strong> ${esc(q.explicacao)}</div>
         <div class="mq-acoes"><button type="button" class="mq-btn" data-a="seguir">${rotuloSeguir}</button></div>` : ''}</div>`;
     }
     if (foco) card.querySelector(foco)?.focus();
@@ -2442,7 +2473,10 @@ function renderizarQuiz(container, perguntas) {
 
   function registrarFimSeCompleto() {
     if (respostas.every(x => x !== null)) {
-      evento('Quiz', { aula: container.dataset.quiz, acertos: `${acertos()}/${total}` });
+      guardarNota(container.dataset.quiz, acertos(), total);
+      // só a primeira tentativa conta na estatística
+      if (!contado) evento('Quiz', { aula: container.dataset.quiz, acertos: `${acertos()}/${total}` });
+      contado = true;
     }
   }
 
@@ -2452,12 +2486,12 @@ function renderizarQuiz(container, perguntas) {
       if (respostas[atual] !== null) return;
       respostas[atual] = +b.dataset.op;
       registrarFimSeCompleto();
-      desenhar('[data-a="seguir"]');
+      desenhar('[data-a="seguir"]', 'resposta');
     } else if (b.dataset.linha !== undefined) {
       if (respostas[atual] !== null) return;
       respostas[atual] = +b.dataset.linha;
       registrarFimSeCompleto();
-      desenhar('[data-a="seguir"]');
+      desenhar('[data-a="seguir"]', 'resposta');
     } else if (b.dataset.chip !== undefined) {
       if (respostas[atual] !== null) return;
       const q = perguntas[atual];
@@ -2482,20 +2516,32 @@ function renderizarQuiz(container, perguntas) {
       const ok = textos.length === q.sequencia.length && textos.every((t, k) => t === q.sequencia[k]);
       respostas[atual] = { montado: textos, ok };
       registrarFimSeCompleto();
-      desenhar('[data-a="seguir"]');
+      desenhar('[data-a="seguir"]', 'resposta');
     } else if (b.dataset.a === 'seguir') {
       const prox = respostas.findIndex(x => x === null);
-      if (prox === -1) { fim = true; desenhar('.mq-nota'); container.dispatchEvent(new CustomEvent('quiz-fim', { bubbles: true })); }
-      else { atual = prox; desenhar('.mq-pergunta'); }
+      if (prox === -1) { fim = true; desenhar('.mq-placar', 'troca'); container.dispatchEvent(new CustomEvent('quiz-fim', { bubbles: true })); }
+      else { atual = prox; desenhar('.mq-pergunta', 'troca'); }
     } else if (b.dataset.a === 'refazer') {
       respostas.fill(null);
       montados = perguntas.map(() => []);
       blocos = prepararBlocos(perguntas);
+      ordem = prepararOrdem(perguntas);
       atual = 0; fim = false;
-      desenhar('.mq-pergunta');
+      desenhar('.mq-pergunta', 'troca');
+    } else if (b.dataset.a === 'erradas') {
+      const novos = prepararBlocos(perguntas), novaOrdem = prepararOrdem(perguntas);
+      const erradas = perguntas.map((_, i) => i).filter(i => !certa(i));
+      erradas.forEach(i => { respostas[i] = null; montados[i] = []; blocos[i] = novos[i]; ordem[i] = novaOrdem[i]; });
+      atual = erradas[0]; fim = false;
+      desenhar('.mq-pergunta', 'troca');
+    } else if (b.dataset.a === 'concluir') {
+      container.dispatchEvent(new CustomEvent('quiz-concluir', { bubbles: true }));
+    } else if (b.dataset.rever !== undefined) {
+      const x = perguntasParaRever(container.closest('article'))[+b.dataset.rever];
+      if (x) abrirPergunta(x.el);
     } else if (b.dataset.ir !== undefined) {
       atual = +b.dataset.ir; fim = false;
-      desenhar('.mq-pergunta');
+      desenhar('.mq-pergunta', 'troca');
     }
   });
   desenhar();

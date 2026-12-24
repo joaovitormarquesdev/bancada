@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bancadati.vercel.app"><img alt="Abrir o site" src="https://img.shields.io/badge/abrir%20a%20bancada-5753c9?style=for-the-badge"></a>
+  <a href="https://bancadati.vercel.app"><img alt="Abrir o site" src="https://img.shields.io/badge/abrir%20o%20bancada-5753c9?style=for-the-badge"></a>
   <a href="https://bancadati.vercel.app/trilhas"><img alt="13 trilhas" src="https://img.shields.io/badge/13%20trilhas-23263a?style=for-the-badge"></a>
   <a href="https://bancadati.vercel.app/trilhas"><img alt="145 aulas" src="https://img.shields.io/badge/145%20aulas-23263a?style=for-the-badge"></a>
 </p>
@@ -112,20 +112,13 @@ Não sabe por onde começar? Vá de **Hardware**, depois **Redes** e **Terminal 
 - [Guia de peças](https://bancadati.vercel.app/pecas): o que cada componente faz e o que acontece quando falha.
 - Busca em todo o site com `Ctrl + K`.
 
-## Rodar no seu computador
+## Como é feito
 
-```bash
-git clone https://github.com/joaovitormarquesdev/bancada.git
-cd bancada
-npm install
-npm run dev
-```
-
-O site é feito com JavaScript, [Vite](https://vite.dev) e [three.js](https://threejs.org). Use `npm test` para rodar os testes e `npm run build` para gerar a versão publicada, com uma página para cada aula.
+JavaScript, [Vite](https://vite.dev) e [three.js](https://threejs.org), com uma página para cada aula e testes automáticos dos simuladores.
 
 ## Quer ajudar?
 
-Achou um erro, quer sugerir um assunto ou melhorar uma explicação? Abra uma [issue](https://github.com/joaovitormarquesdev/bancada/issues) ou mande um pull request. A página [Apoie](https://bancadati.vercel.app/apoie) mostra o que mais ajuda agora.
+Achou um erro, quer sugerir um assunto ou melhorar uma explicação? Abra uma [issue](https://github.com/joaovitormarquesdev/bancada/issues). A página [Apoie](https://bancadati.vercel.app/apoie) mostra o que mais ajuda agora.
 
 <a href="https://github.com/joaovitormarquesdev/bancada/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=joaovitormarquesdev/bancada" alt="Colaboradores do projeto" />
@@ -133,7 +126,7 @@ Achou um erro, quer sugerir um assunto ou melhorar uma explicação? Abra uma [i
 
 ## Créditos
 
-Projeto criado e mantido por [João Vitor Marques](https://github.com/joaovitormarquesdev).
+Prazer, me chamo [João Vitor Marques](https://github.com/joaovitormarquesdev). Criei o Bancada para ajudar quem está iniciando na área e no dia a dia.
 
 Os vídeos indicados em algumas aulas são de outros criadores. Eles tocam pelo player do YouTube e o crédito aparece junto do vídeo.
 
@@ -141,4 +134,4 @@ O site usa o Vercel Web Analytics, que conta visitas sem cookies e sem identific
 
 ## Licença
 
-O código está sob a [GNU AGPL 3.0](LICENSE). Você pode usar, estudar, modificar e distribuir. Se publicar uma versão modificada, mesmo que só como site, precisa oferecer o código dela aos usuários sob a mesma licença.
+© 2026 João Vitor Marques. [Todos os direitos reservados](LICENSE). O site é gratuito para estudar. Copiar, modificar ou republicar o código e o conteúdo exige autorização.

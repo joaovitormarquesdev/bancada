@@ -33,9 +33,9 @@ const INCIDENTES = [
         </div>
         <div class="seg-sim-ev-corpo"><pre><span class="seg-hl-chave">From:</span> "Financeiro Banco Corp" &lt;cobranca@bancocorp.com.br&gt;
 <span class="seg-hl-chave">Return-Path:</span> &lt;bounce-9182@<span class="seg-hl-erro">fatura-banc0-corp.net</span>&gt;
-<span class="seg-hl-chave">Received-SPF:</span> <span class="seg-hl-erro">FAIL</span> (domain bancocorp.com.br does not designate 198.51.100.77 as permitted sender)
-<span class="seg-hl-chave">Authentication-Results:</span> spf=<span class="seg-hl-erro">fail</span>; dkim=<span class="seg-hl-erro">fail</span> (body hash did not verify)
-<span class="seg-hl-chave">Date:</span> Tue, 14 Oct 2026 10:18:04 -0300
+<span class="seg-hl-chave">Received-SPF:</span> <span class="seg-hl-erro">FAIL</span> (domain of fatura-banc0-corp.net does not designate 198.51.100.77 as permitted sender)
+<span class="seg-hl-chave">Authentication-Results:</span> spf=<span class="seg-hl-erro">fail</span>; dkim=<span class="seg-hl-erro">fail</span> (body hash did not verify); dmarc=<span class="seg-hl-erro">fail</span> header.from=bancocorp.com.br
+<span class="seg-hl-chave">Date:</span> Wed, 14 Oct 2026 10:18:04 -0300
 <span class="seg-hl-chave">Subject:</span> URGENTE: Fatura em atraso (bloqueio hoje)
 
 Corpo da mensagem:
@@ -45,7 +45,7 @@ Corpo da mensagem:
     `,
     pergunta: 'Quais sinais técnicos comprovam que este e-mail é phishing? (Marque todos os verdadeiros)',
     opcoes: [
-      { id: 'spf', texto: 'SPF e DKIM falharam, indicando que o servidor remetente não está autorizado pelo domínio.' },
+      { id: 'spf', texto: 'SPF, DKIM e DMARC falharam: o servidor não está autorizado e nada comprova que a mensagem veio do bancocorp.com.br.' },
       { id: 'ret', texto: 'Return-Path aponta para um domínio diferente e suspeito (fatura-banc0-corp.net).' },
       { id: 'dom', texto: 'O link usa domínio parecido com troca de letra por número (banc0 em vez de banco).' },
       { id: 'hora', texto: 'O e-mail foi enviado às 10:18 da manhã em dia útil.' },

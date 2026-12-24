@@ -12,18 +12,20 @@ const mesas = (x0, y0, cols, lins, dx, dy) => Array.from({ length: cols * lins }
 // medidas em metros
 export const CLIENTES = [
   { id: 'conta', nome: 'Contabilidade', pedido: '14 pessoas em uma sala de 32 por 18 metros.', w: 32, h: 18,
-    paredes: [[10, 0, 10, 7, 'drywall'], [0, 7, 7, 7, 'drywall'], [22, 0, 22, 7, 'vidro'], [22, 7, 29, 7, 'vidro'], [13, 11, 13, 18, 'concreto'], [19, 11, 19, 18, 'concreto'], [13, 11, 17, 11, 'concreto'], [0, 12, 8, 12, 'drywall']],
-    salas: [['Diretoria', 5, 1.4], ['Contábil', 16, 1.4], ['Reunião', 27, 1.4], ['Recepção', 4.5, 17.3], ['Copa', 16, 17.3], ['Fiscal', 25.5, 17.3]],
+    paredes: [[10, 0, 10, 7, 'drywall'], [0, 7, 7, 7, 'drywall'], [22, 0, 22, 7, 'vidro'], [22, 7, 29, 7, 'vidro'], [13, 11, 13, 18, 'concreto'], [19, 11, 19, 18, 'concreto'], [13, 11, 17, 11, 'concreto'], [0, 12, 8, 12, 'drywall'], [9.4, 12, 13, 12, 'drywall'], [9.4, 12, 9.4, 16.2, 'drywall'], [9.4, 16.2, 11.2, 16.2, 'drywall']],
+    vidros: [[32, 12.5, 32, 18], [27.5, 18, 32, 18]],
+    salas: [['Diretoria', 5, 1.4], ['Contábil', 16, 1.4], ['Reunião', 27, 1.4], ['Recepção', 4.5, 17.3], ['Depósito', 11.2, 15.8], ['Copa', 16, 17.3], ['Fiscal', 25.5, 17.3]],
     pontos: [['pc', 3, 4], ...mesas(12.5, 3, 3, 2, 3.6, 3), ['pc', 26, 4], ...mesas(21.5, 12, 3, 2, 3.6, 2.8), ['imp', 20, 8.6], ['imp', 30.5, 9], ['cam', 1, 13], ['cam', 31, 1]],
     locais: [
       { x: 14.7, y: 13.2, nome: 'Armário na copa', ok: false, por: 'Do outro lado da parede tem uma pia. Um cano furado molha o rack.' },
-      { x: 11.4, y: 14, nome: 'Depósito sem janela', ok: true, por: 'Fica no meio do escritório, tranca com chave e não pega sol. Só falta um exaustor ou ar-condicionado.' },
+      { x: 11.2, y: 13.7, nome: 'Depósito sem janela', ok: true, por: 'Fica perto do centro, tranca com chave e não pega sol. Só falta um exaustor ou ar-condicionado.' },
       { x: 2, y: 15.3, nome: 'Atrás da recepção', ok: false, por: 'Visitante passa ao lado. Qualquer pessoa alcança um cabo ou uma porta livre do switch.' },
       { x: 30.6, y: 15.8, nome: 'Canto envidraçado', ok: false, por: 'O sol da tarde bate ali. Acima de 35 °C, o switch reinicia e a bateria do nobreak dura menos.' },
     ] },
   { id: 'loja', nome: 'Loja com galpão', pedido: 'Loja na frente e estoque atrás, em 84 por 46 metros.', w: 84, h: 46,
-    paredes: [[24, 0, 24, 16, 'concreto'], [24, 24, 24, 46, 'concreto'], [0, 15, 18, 15, 'drywall'], [0, 31, 18, 31, 'drywall'], [54, 0, 54, 18, 'drywall'], [54, 28, 54, 46, 'drywall']],
-    salas: [['Escritório', 11, 3.2], ['Loja', 11, 20], ['Caixas', 11, 44], ['Estoque', 39, 3.2], ['Expedição', 69, 3.2]],
+    paredes: [[24, 0, 24, 16, 'concreto'], [24, 24, 24, 46, 'concreto'], [0, 15, 18, 15, 'drywall'], [0, 31, 18, 31, 'drywall'], [54, 0, 54, 18, 'drywall'], [54, 28, 54, 46, 'drywall'], [24, 25, 34, 25, 'drywall'], [34, 25, 34, 30, 'drywall'], [24, 33.5, 34, 33.5, 'drywall']],
+    vidros: [], doca: [84, 36, 84, 43],
+    salas: [['Escritório', 11, 3.2], ['Loja', 11, 20], ['Caixas', 11, 44], ['Estoque', 39, 3.2], ['Expedição', 69, 3.2], ['Sala', 29, 32.6], ['Doca', 74.5, 42]],
     pontos: [...mesas(4, 6.5, 3, 2, 6, 5), ...mesas(4, 35, 3, 1, 6, 5), ['pc', 70, 12], ['pc', 78, 12], ['pc', 70, 36], ['imp', 21, 10], ['imp', 21, 35], ['imp', 80, 36],
       ['cam', 1.5, 17], ['cam', 1.5, 29], ['cam', 26, 2], ['cam', 26, 44], ['cam', 40, 23], ['cam', 52, 2], ['cam', 52, 44], ['cam', 82, 2], ['cam', 82, 23], ['cam', 82, 44], ['tel', 9, 24], ['tel', 16, 24], ['tel', 74, 20], ['tel', 74, 28]],
     locais: [
@@ -92,7 +94,7 @@ export function montarEscritorio(raiz = document) {
     else out.push([true, 'PoE suficiente', `${num(p.wPoe)} W de ${sw.poe} W.`]);
     if (pp.n * 24 < p.pontos) { if (pp.n * 24 < p.usados) cli.pontos.slice(Math.max(0, vagas)).forEach(x => pontosMortos.add(x)); out.push([false, 'Patch panel pequeno', `São ${p.pontos} pontos para ${pp.n * 24} portas.`]); }
     const u = p.patchPanels * 2 + 4;
-    out.push(rack.u < u ? [false, 'O rack não fecha', `Os equipamentos ocupam ${u}U e o rack tem ${rack.u}U.`] : rack.u > u * 2.5 ? [null, 'Rack grande demais', `Funciona, mas ${rack.u - u}U ficam vazios.`] : [true, 'Tudo coube no rack', `${u}U ocupados de ${rack.u}U.`]);
+    out.push(rack.u < u ? [false, 'O rack não fecha', `Os equipamentos ocupam ${u}U e o rack tem ${rack.u}U.`] : rack.u < u + 2 ? [null, 'Rack sem espaço livre', `Coube, com ${u}U de ${rack.u}U. O próximo equipamento não entra.`] : rack.u > u * 2.5 ? [null, 'Rack grande demais', `Funciona, mas ${rack.u - u}U ficam vazios.`] : [true, 'Tudo coube no rack', `${u}U ocupados de ${rack.u}U.`]);
     const carga = p.wRack / nb.w;
     out.push(carga > 1 ? [false, 'O nobreak desarma', `${num(p.wRack)} W em um nobreak de ${nb.w} W.`] : carga > 0.77 ? [false, 'Nobreak no limite', 'Um access point a mais já passa da folga.'] : carga < 0.15 ? [null, 'Nobreak folgado demais', `Só ${num(carga * 100)}% da capacidade em uso.`] : [true, 'Nobreak com folga', `${num(carga * 100)}% da capacidade em uso.`]);
     return { out, pontosMortos };
@@ -105,6 +107,8 @@ export function montarEscritorio(raiz = document) {
     if (passo >= 1 && aps.length) { const c = cobertura(cli, aps); s += `<g shape-rendering="crispEdges" opacity="${passo === 1 ? 0.55 : 0.28}">${c.cel.map(([x, y, d]) => `<rect x="${((x - c.passo / 2) * e).toFixed(1)}" y="${((y - c.passo / 2) * e).toFixed(1)}" width="${(c.passo * e + 0.4).toFixed(1)}" height="${(c.passo * e + 0.4).toFixed(1)}" fill="${corSinal(d)}"/>`).join('')}</g>`; }
     s += `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" fill="none" stroke="#23263a" stroke-width="5"/>`;
     s += cli.paredes.map(([a, b, c, d, m]) => `<line x1="${a * e}" y1="${b * e}" x2="${c * e}" y2="${d * e}" stroke="${m === 'vidro' ? '#6aa5d8' : '#23263a'}" stroke-width="${m === 'concreto' ? 8 : 4}"/>`).join('');
+    s += cli.vidros.map(([a, b, c, d]) => `<line x1="${a * e}" y1="${b * e}" x2="${c * e}" y2="${d * e}" stroke="#6aa5d8" stroke-width="12"/>`).join('');
+    if (cli.doca) { const [a, b, c, d] = cli.doca; s += `<line x1="${a * e}" y1="${b * e}" x2="${c * e}" y2="${d * e}" stroke="#e0a21b" stroke-width="16" stroke-dasharray="9 5"/>`; }
     s += cli.salas.map(([n, x, y]) => `<text x="${x * e}" y="${y * e}" class="es-sala" text-anchor="middle">${n}</text>`).join('');
     if (local) s += cli.pontos.map((p, i) => { const longe = cabo(local, p) > LIMITE; return `<path class="es-cabo" style="--i:${i}" pathLength="1" d="M${local.x * e} ${local.y * e}H${p[1] * e}V${p[2] * e}" fill="none" stroke="${longe ? '#c0362f' : '#2f6bb8'}" stroke-width="${longe ? 3 : 1.8}" opacity="${passo === 0 ? 0.75 : 0.25}"/>`; }).join('');
     s += cli.pontos.map(p => { const x = p[1] * e, y = p[2] * e, ruim = mortos.has(p) || (passo === 0 && local && cabo(local, p) > LIMITE), f = ruim ? '#e25549' : passo === 3 ? '#2d9a55' : '#fff';

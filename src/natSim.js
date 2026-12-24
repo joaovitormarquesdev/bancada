@@ -17,6 +17,9 @@ const RESPOSTAS_CGNAT = [
   ['O DVR da filial está desligado', false, 'Se fosse isso, de dentro da filial o DVR também não abriria, e ele abre. O pacote de fora nem chega no roteador.'],
 ];
 
+// a página do DVR só responde na porta 80: chegar no aparelho com outra porta interna não conta
+export const dvrNoAr = regras => { const r = acessoExterno({ regras, porta: 8080, dispositivos: DISPOSITIVOS }); return r.chega && r.disp.ip === '192.168.0.50' && +r.regra.interna === 80; };
+
 function explicar(r, porta) {
   if (r.motivo === 'sem-regra') return [false, `Nada respondeu. Não existe regra para a porta ${porta}, então o roteador descartou o pacote. Isso é o NAT protegendo a rede: de fora, só entra o que você liberar.`];
   if (r.motivo === 'protocolo') return [false, 'A regra está só em UDP, mas a página do DVR abre por TCP, como todo site. Mude o protocolo para TCP.'];
@@ -35,7 +38,7 @@ export function montarNatSim() {
 
   const missoes = () => [
     ['Câmeras pelo celular', `O dono quer ver o DVR de fora digitando ${IP_PUBLICO}:8080 no celular. O DVR mostra a imagem na porta 80. Crie a regra.`,
-      acessoExterno({ regras, porta: 8080, dispositivos: DISPOSITIVOS }).disp?.ip === '192.168.0.50'],
+      dvrNoAr(regras)],
     ['Feche a porta perigosa', 'Um técnico antigo deixou a Área de Trabalho Remota (porta 3389) do servidor aberta para a internet. Apague essa regra: quem trabalha de fora usa VPN.',
       !regras.some(r => +r.interna === 3389)],
     ['Filial com CGNAT', 'Na filial, a mesma regra do DVR foi criada, mas de fora não abre. O painel de lá mostra WAN 100.72.18.4. Responda abaixo o que está acontecendo.',

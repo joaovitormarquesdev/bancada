@@ -91,7 +91,7 @@ const CENARIOS_OSI = {
     rotulo: 'Porta 443 bloqueada (L4)',
     falhaEm: 4,
     sintoma: 'O ping para 10.0.10.5 responde normal, mas o navegador fica carregando até dar "Tempo limite esgotado".',
-    detalheFalha: 'Travou na Camada 4 (Transporte): a rota IP funciona, mas o firewall bloqueou a porta TCP 443 (ou o serviço web está parado).',
+    detalheFalha: 'Travou na Camada 4 (Transporte): a rota IP funciona, mas o firewall descarta o que chega na porta TCP 443. Se o serviço estivesse parado, a resposta seria "conexão recusada" na hora.',
   },
   dns: {
     rotulo: 'DNS fora do ar (L7)',
@@ -475,7 +475,7 @@ const ZONAS_DNS = {
       A: { valor: '203.0.113.10', desc: 'Aponta o domínio principal para o endereço IPv4 do servidor web.' },
       AAAA: { valor: '2804:14d:5c60::10', desc: 'Aponta o domínio principal para o endereço IPv6 público.' },
       CNAME: { valor: 'www.site.empresa.com.br -> site.empresa.com.br', desc: 'Cria o apelido www apontando para o nome principal.' },
-      MX: { valor: '10 aspmx.l.google.com', desc: 'Define qual servidor recebe os e-mails @empresa.com.br.' },
+      MX: { valor: '10 aspmx.l.google.com', desc: 'Define qual servidor recebe os e-mails deste domínio.' },
       TXT: { valor: 'v=spf1 include:_spf.google.com ~all', desc: 'Regra SPF que autoriza o Google a enviar e-mails em nome do domínio.' },
     },
   },
@@ -527,7 +527,7 @@ export function consultarDnsSim(dominio, tipo = 'A', { cacheAntigo = false } = {
     valor: valorFinal,
     valorAtual: reg.valor,
     desc: usaCache
-      ? `O cache local ainda guarda o IP antigo (${zona.cacheAntigo}) enquanto o TTL não expira. Rode ipconfig /flushdns para buscar o novo IP (${reg.valor}).`
+      ? `O cache local ainda guarda o IP antigo (${zona.cacheAntigo}) enquanto o TTL não expira. O nslookup não olha esse cache, então os dois discordam. Rode ipconfig /flushdns para buscar o novo IP (${reg.valor}).`
       : reg.desc,
   };
 }
@@ -576,13 +576,20 @@ export function montarSimDns(raiz = document) {
         </div>
       `;
 
-      const nslookupTxt = `C:\\&gt; nslookup -type=${r.tipo} ${r.dominio}
+      // o nslookup pergunta direto ao servidor e ignora o cache do Windows: quem mostra o IP velho é o ping
+      const nslookupTxt = r.usouCache ? `C:\\&gt; ping ${r.dominio}
+Disparando ${r.dominio} [${r.valor}] com 32 bytes de dados:
+Esgotado o tempo limite do pedido.
+
+C:\\&gt; nslookup ${r.dominio}
+Servidor:  ${r.recursivo}
+Nome:    ${r.dominio}
+Address:  ${r.valorAtual}` : `C:\\&gt; nslookup -type=${r.tipo} ${r.dominio}
 Servidor:  ${r.recursivo}
 ${r.erro
   ? `*** ${r.recursivo} não encontrou ${r.dominio}: Non-existent domain (NXDOMAIN)`
-  : `${r.usouCache ? 'Resposta em cache local (TTL ainda ativo):' : 'Resposta não autoritativa:'}
-Nome:    ${r.dominio}
-${r.tipo.padEnd(7, ' ')}: ${r.valor}${r.ttl ? `\nTTL    : ${r.ttl}s` : ''}`}`;
+  : `${r.zonaTipo === 'interno' ? '' : 'Resposta não autoritativa:\n'}Nome:    ${r.dominio}
+${r.tipo.padEnd(7, ' ')}: ${r.valor}`}`;
 
       const tabelaHtml = Object.entries(zona.registros).map(([t, info]) =>
         `<tr class="${t === tipo ? 'ativo' : ''}">
@@ -618,7 +625,7 @@ ${r.tipo.padEnd(7, ' ')}: ${r.valor}${r.ttl ? `\nTTL    : ${r.ttl}s` : ''}`}`;
           ${flushMsg ? `<div class="rs-alerta ok">${esc(flushMsg)}</div>` : ''}
           <div class="dns-fluxo" aria-label="Caminho da resolução DNS">${fluxoHtml}</div>
           <div class="tu-term">
-            <div class="tu-term-cab"><span>Saída simulada do nslookup</span><span>${r.zonaTipo === 'interno' ? 'DNS Interno' : r.zonaTipo === 'externo' ? 'DNS Público' : 'Falha NXDOMAIN'}</span></div>
+            <div class="tu-term-cab"><span>${r.usouCache ? 'O ping usa o cache do Windows. O nslookup não' : 'Prompt de Comando'}</span><span>${r.zonaTipo === 'interno' ? 'DNS Interno' : r.zonaTipo === 'externo' ? 'DNS Público' : 'Falha NXDOMAIN'}${r.ttl ? `, TTL ${r.ttl} s` : ''}</span></div>
             <pre><code>${nslookupTxt}</code></pre>
           </div>
           <div class="rs-alerta ${r.erro ? 'erro' : r.usouCache ? 'aviso' : 'ok'}"><strong>Explicação:</strong> ${esc(r.desc)}</div>

@@ -43,6 +43,12 @@ nav.menu a[aria-current="page"]::before{content:""; position:absolute; right:7px
 .bt-apoie{font:650 14px var(--texto); color:var(--tinta); text-decoration:none; padding:7px 14px; border:1.5px solid var(--tinta); border-radius:999px; background:var(--amarelo); box-shadow:3px 3px 0 var(--tinta)}
 .bt-apoie:hover{transform:translate(1px,1px); box-shadow:2px 2px 0 var(--tinta)}
 .bt-apoie[aria-current="page"]{background:var(--branco)}
+.bt-apoie{display:inline-flex; align-items:center; gap:7px; font-weight:750; white-space:nowrap} .bt-apoie svg{flex:none} .bt-apoie.grande{padding:10px 18px; font-size:16px}
+.ap-mais{margin-left:-3px} @media (max-width:1080px){ .ap-mais{display:none} }
+/* a xícara solta fumaça três vezes ao abrir o site, e de novo quando o mouse passa */
+@media (prefers-reduced-motion:no-preference){ .bt-apoie .fumaca{animation:fumaca 1.3s ease-in-out 1.2s 3} .bt-apoie:hover .fumaca{animation:fumaca-b 1s ease-in-out infinite} }
+@keyframes fumaca{0%,100%{transform:none; opacity:1} 45%{transform:translateY(-2.5px); opacity:.15} 55%{transform:translateY(2px); opacity:.15}}
+@keyframes fumaca-b{0%,100%{transform:none; opacity:1} 45%{transform:translateY(-2.5px); opacity:.15} 55%{transform:translateY(2px); opacity:.15}}
 .bt-gh{display:grid; place-items:center; width:40px; height:40px; border-radius:9px; color:var(--tinta); border:1.5px solid var(--tinta); background:var(--branco)}
 .bt-gh:hover{background:var(--tinta); color:#fff}
 @media (max-width:760px){
@@ -176,7 +182,10 @@ input[type=number],select{width:100%; font:inherit; font-size:16px; padding:9px 
 /* aula */
 .aula{max-width:1120px; margin:0 auto; padding:40px 24px 72px}
 .aula .txt{max-width:680px}
-.aula .volta{font-weight:600; font-size:15px; text-decoration:none}
+.aula .volta{display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:8px 17px 8px 13px; font-weight:700; font-size:16px; line-height:1.2; color:var(--tinta); text-decoration:none; background:var(--branco); border:1.5px solid var(--tinta); border-radius:10px; transition:background .12s}
+.aula .volta::before,.indice-volta::before{content:"←"; content:"←" / ""; font-size:1.2em; line-height:1; transition:transform .15s} .aula .volta:hover{background:#fff3c9} .aula .volta:hover::before,.indice-volta:hover::before{transform:translateX(-3px)}
+.indice .indice-volta{display:flex; align-items:center; gap:8px; margin:-4px 0 12px; padding:0 0 11px; border-bottom:1px solid var(--linha); font-weight:700; color:var(--tinta); text-decoration:none}
+@media (prefers-reduced-motion:reduce){ .aula .volta::before,.indice-volta::before{transition:none} }
 .aula .onde{font:500 13px var(--mono); color:var(--roxo); margin:28px 0 10px}
 .aula h1{font-size:clamp(36px,5vw,52px); letter-spacing:-.035em}
 .aula .lead{font-size:19px; color:var(--tinta-2)}
@@ -268,9 +277,15 @@ details p{margin:10px 0 0}
 dl.glo{max-width:680px}
 dl.glo dt{font-weight:700; font-size:19px; letter-spacing:-.02em; margin-top:22px}
 dl.glo dd{margin:4px 0 0; padding-bottom:16px; border-bottom:1px solid var(--linha); color:var(--tinta-2)}
-footer{border-top:1px solid var(--linha); padding:32px 0 48px; font-size:14px; color:var(--tinta-2)}
-footer .wrap{display:flex; flex-wrap:wrap; gap:16px 48px; justify-content:space-between}
-footer p{margin:0; max-width:46em}
+footer{border-top:1.5px solid var(--tinta); background:var(--branco); padding:44px 0 34px; font-size:15px; color:var(--tinta-2)}
+.rp{display:grid; grid-template-columns:minmax(0,2.5fr) repeat(3,minmax(0,1fr)); gap:26px 36px}
+.rp p{margin:0; line-height:1.5} .rp-marca{display:flex; align-items:center; gap:22px} .rp-marca>img{flex:none; border-radius:50%; border:2px solid var(--tinta)} .rp-marca p{max-width:22em; margin-bottom:14px} .rp-marca p a{font-weight:700; color:var(--tinta)}
+.rp .rp-nome{margin-bottom:5px; font-size:25px; font-weight:750; line-height:1.1; letter-spacing:-.03em; color:var(--tinta)}
+.rp nav{display:flex; flex-direction:column; align-items:flex-start} .rp nav h2{margin:0 0 7px; font-size:16px; letter-spacing:-.01em; color:var(--tinta)}
+.rp nav a{padding:5px 0; color:var(--tinta-2); text-decoration:none} .rp nav a:hover{color:var(--tinta); text-decoration:underline; text-underline-offset:3px}
+.rp .rp-fim{grid-column:1/-1; max-width:none; font-size:13.5px}
+@media (max-width:960px){ .rp{grid-template-columns:repeat(3,minmax(0,1fr))} .rp-marca{grid-column:1/-1} }
+@media (max-width:560px){ .rp{grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 24px} .rp-marca{align-items:flex-start; gap:16px} .rp-marca>img{width:96px; height:96px} .rp nav a{padding:9px 0} }
 
 /* aula com passo a passo animado */
 .lab-cena.alta{aspect-ratio:16/10}
@@ -511,7 +526,7 @@ footer p{margin:0; max-width:46em}
 @media (max-width:980px){
   .corrida{grid-template-columns:1fr; gap:0}
   .indice{position:static; order:-1; max-height:none; margin:20px 0 0}
-  .indice ol ol{display:none}
+  .indice ol ol,.indice .indice-volta{display:none}
   .indice > ol{display:flex; flex-wrap:wrap; gap:6px}
   .indice > ol > li > a{border:1.3px solid var(--borda); padding:5px 12px}
 }
@@ -925,80 +940,6 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
   min-height: 1.2em;
 }
 
-/* Caminho sugerido personalizado pelo perfil */
-.caminho-sug {
-  margin: 14px 0 18px;
-  padding: 14px 16px;
-  background: #f5f3ff;
-  border: 1.5px solid var(--tinta, #1e1b2e);
-  border-radius: 12px;
-  box-shadow: 4px 4px 0 var(--roxo, #5346d6);
-}
-.caminho-sug .cs-topo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-  background: transparent;
-  padding: 0;
-  border: 0;
-}
-.cs-badge {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--amarelo, #f4c44e);
-  border: 1.5px solid var(--tinta, #1e1b2e);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .02em;
-}
-.cs-meta {
-  font-size: 13.5px;
-  color: var(--mutado, #4c4a55);
-}
-.cs-passos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 8px;
-}
-.cs-passos a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 11px;
-  background: var(--branco, #fff);
-  border: 1.5px solid var(--tinta, #1e1b2e);
-  border-radius: 8px;
-  text-decoration: none;
-  color: var(--tinta, #1e1b2e);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-.cs-passos a:hover { background: #fff9e6; }
-.cs-n {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--tinta, #1e1b2e);
-  color: #fff;
-  font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.cs-t { flex: 1; line-height: 1.25; }
-.cs-p {
-  font-family: var(--mono, monospace);
-  font-size: 12px;
-  color: var(--roxo, #5346d6);
-}
-
 /* Dicas recolhíveis sem spoiler nos sandboxes Git, SQL e Docker */
 .sim-missao-corpo {
   flex: 1;
@@ -1219,3 +1160,6 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 svg.uml text { font: 500 14px var(--texto); fill: var(--tinta); stroke: none; } svg.uml text.b { font: 700 14px var(--texto); fill: var(--tinta); } svg.uml text.p { font-size: 12.5px; fill: #55586a; } svg.uml text.a { font: 500 12.5px var(--mono); } svg.uml text.c { fill: #fff; font-weight: 700; } svg.uml text.g { font: 700 16px var(--texto); }
 svg.uml .um-n { stroke: var(--tinta); stroke-width: 1.7; } svg.uml .um-l { stroke-width: 2; } svg.uml .alvo { stroke: none; } svg.uml .front { fill: #faf9f6; stroke: var(--tinta); stroke-width: 1.5; } svg.uml .tag rect { fill: #fff; stroke: #cfccc1; stroke-width: 1; } svg.uml .tag text { font-size: 13px; font-weight: 600; } svg.uml .tag.q text { font: 700 13px var(--mono); } svg.uml .ativa { fill: #fdf0c2; stroke: var(--tinta); stroke-width: 1.4; }
 .parte-sec :is(.vc-host, #sim-controladora) { width: auto; max-width: none; margin-inline: 0; padding-inline: 0; }
+
+.autor{display:flex; align-items:center; gap:30px; margin-top:40px} .autor img{flex:none; border-radius:50%; border:2px solid var(--tinta)} .aula .autor h2{margin:0 0 8px; font-size:28px} .autor p{margin:0 0 6px; max-width:34em}
+@media (max-width:520px){ .autor{flex-direction:column; align-items:flex-start; gap:16px} .autor img{width:168px; height:168px} }

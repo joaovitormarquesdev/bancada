@@ -60,7 +60,7 @@ export function montarPaginas(raiz) {
   aulas.forEach((a, i) => {
     const { rota, titulo, resumo, trilha } = a;
     const viz = [aulas[i - 1], aulas[i + 1]].map(v => v?.trilha === trilha ? v : null);
-    const corpo = arrumar(rotas[rota].html.replace(/<a class="volta" href="#aulas">[^<]*<\/a>/, `<a class="volta" href="${caminhoDe(trilha.rota)}">Voltar para ${esc(trilha.titulo)}</a>`)
+    const corpo = arrumar(rotas[rota].html.replace(/<a class="volta" href="#aulas">[^<]*<\/a>/, `<a class="volta" href="${caminhoDe(trilha.rota)}">Voltar para ${esc(trilha.nome)}</a>`)
       .replace(/<p class="onde">\s*<\/p>/, `<p class="onde">${esc(trilha.titulo)}, ${esc(a.modulo)}</p>`));
     out.push(pagina(rota, {
       titulo: `${titulo} | Bancada`, descricao: curto(resumo), tipo: 'article',
@@ -86,7 +86,7 @@ export function montarPaginas(raiz) {
     cola: ['Cola rápida de TI: comandos, portas e atalhos | Bancada', 'Comandos de Windows, Linux, rede, Git, SQL e Docker, portas TCP/UDP, padrão T568A e teclas de BIOS em uma página só.', ''],
     glossario: ['Glossário de TI em português | Bancada', `${TERMOS.length} termos de TI explicados em português simples: redes, hardware, sistema, segurança, Linux e Git.`, `<dl>${TERMOS.map(([t, , d, r]) => `<dt>${r && caminhoDe(r) ? link(r, t) : esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`],
     pecas: ['Guia visual de peças de computador e rede | Bancada', 'O que faz cada peça de computador e equipamento de rede, como reconhecer e o que acontece quando dá defeito.', `<ul>${PECAS.map(p => `<li>${link('peca-' + p.id, p.nome)}<p>${esc(p.texto)}</p></li>`).join('')}</ul>`],
-    apoie: ['Apoie a Bancada', 'Como ajudar a Bancada, um projeto gratuito e aberto de ensino de TI: sugerir temas, avisar de erros e contribuir no GitHub.', ''],
+    apoie: ['Apoie o Bancada', 'Como ajudar o Bancada, um projeto gratuito de ensino de TI: dar uma estrela, pagar um café, sugerir temas e avisar de erros.', ''],
   };
   for (const [rota, [titulo, descricao, extra]] of Object.entries(soltas)) {
     out.push(pagina(rota, { titulo, descricao, corpo: arrumar(rotas[rota].html) + extra, dados: rota === 'inicio' ? [{ '@type': 'WebSite', name: 'Bancada', url: SITE + '/', inLanguage: 'pt-BR', description: descricao }] : [] }));

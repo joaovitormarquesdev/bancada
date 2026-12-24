@@ -498,41 +498,6 @@ function desenharLista() {
       <p class="pg-sync-msg" data-sync-msg aria-live="polite"></p>
     </div>`;
   }
-  const caminhoHost = $('#caminho-sugerido-host');
-  if (caminhoHost) {
-    let perfil = null;
-    try { perfil = JSON.parse(localStorage.getItem('bancada-perfil-aluno-v1') || 'null'); } catch { perfil = null; }
-    const ROTAS_PERFIL = {
-      'Hardware e BIOS': ['sistema', 'manutencao', 'notebooks', 'eletronica'],
-      'Redes e Infra': ['rede', 'comandos', 'infra', 'ad'],
-      'Linux e Terminal': ['comandos', 'rede', 'git', 'ad'],
-      'Active Directory': ['rede', 'comandos', 'ad', 'seguranca'],
-      'Rotina e Chamados': ['rede', 'infra', 'comandos', 'seguranca'],
-      'Segurança': ['rede', 'seguranca', 'comandos', 'web'],
-      'Git e GitHub': ['comandos', 'git', 'web', 'dados'],
-      'Web, HTTP e Bancos de Dados': ['rede', 'git', 'web', 'dados'],
-    };
-    if (perfil && perfil.foco && ROTAS_PERFIL[perfil.foco]) {
-      const ids = perfil.nivel === 'Começando do zero' && !ROTAS_PERFIL[perfil.foco].includes('sistema')
-        ? ['sistema', ...ROTAS_PERFIL[perfil.foco].slice(0, 3)]
-        : ROTAS_PERFIL[perfil.foco];
-      const itens = ids.map(id => TRILHAS.find(t => t.id === id)).filter(Boolean);
-      caminhoHost.hidden = false;
-      caminhoHost.innerHTML = `<div class="caminho-sug">
-        <div class="cs-topo">
-          <span class="cs-badge">Seu caminho sugerido</span>
-          <span class="cs-meta">Baseado no seu foco em <strong>${esc(perfil.foco)}</strong>${perfil.nivel ? ` (${esc(perfil.nivel)})` : ''}</span>
-        </div>
-        <ol class="cs-passos">${itens.map((t, idx) => {
-          const r = resumoTrilha(t);
-          return `<li><a href="#${esc(t.rota)}"><span class="cs-n">${idx + 1}</span><span class="cs-t">${esc(t.titulo)}</span><span class="cs-p">${r.pct}%</span></a></li>`;
-        }).join('')}</ol>
-      </div>`;
-    } else {
-      caminhoHost.hidden = true;
-      caminhoHost.innerHTML = '';
-    }
-  }
   const ult = ultimaAula && todasRotas.find(([r]) => r === ultimaAula);
   $$('[data-continuar]').forEach(el => {
     if (!ult) { el.hidden = true; return; }
@@ -1360,7 +1325,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
   if (!art) return;
   const el = $('.onde', art);
   if (el) el.textContent = `${secao}, ${nome}, aula ${n + 1} de ${itens.length}${anim ? ', animada' : ''}`;
-  $$('a[href="#aulas"]', art).forEach(a => { a.href = '#' + trilhaRota; a.textContent = `Voltar para ${secao}`; });
+  $$('a[href="#aulas"]', art).forEach(a => { a.href = '#' + trilhaRota; a.textContent = `Voltar para ${TRILHAS.find(t => t.rota === trilhaRota)?.nome || secao}`; });
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
@@ -1400,7 +1365,6 @@ for (const art of $$('article.aula')) {
   });
   fim.addEventListener('quiz-fim', () => { fim.classList.add('quiz-feito'); const d = $('.fa-dica', fim); if (d) d.textContent = 'Teste feito. Marque a aula como concluída e siga.'; });
 }
-window.addEventListener('bancada:perfil-salvo', () => desenharLista());
 document.addEventListener('click', async e => {
   const tog = e.target.closest?.('[data-sync-toggle]');
   if (tog) {

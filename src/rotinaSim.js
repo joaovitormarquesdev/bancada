@@ -3,7 +3,7 @@ import './rotinaSim.css';
 import { evento } from './analytics.js';
 
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const hora = (min, base = 9 * 60) => { const t = base + min; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+const hora = (min, base = 9 * 60) => { const t = base + min; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 function moldura(host, titulo, pedido, classe) {

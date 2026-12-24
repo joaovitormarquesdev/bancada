@@ -10,9 +10,9 @@ const ATALHOS = {
 };
 
 const BOAS_VINDAS = {
-  cmd: 'Microsoft Windows [versão 10.0.22631.4169]\nLaboratório da Bancada. Digite "help" para ver os comandos disponíveis.',
-  ps: 'Windows PowerShell\nLaboratório da Bancada. Digite "help" para testar Get-Process, Get-Service e Test-NetConnection.',
-  bash: 'Linux Mint 22 Wilma (bancada-01)\nLaboratório da Bancada. Suporta pipes (|), grep, tail, chmod e systemctl. Digite "help".',
+  cmd: 'Microsoft Windows [versão 10.0.22631.4169]\nLaboratório do Bancada. Digite "help" para ver os comandos disponíveis.',
+  ps: 'Windows PowerShell\nLaboratório do Bancada. Digite "help" para testar Get-Process, Get-Service e Test-NetConnection.',
+  bash: 'Linux Mint 22 Wilma (bancada-01)\nLaboratório do Bancada. Suporta pipes (|), grep, tail, chmod e systemctl. Digite "help".',
 };
 
 function prefixoComum(lista) {

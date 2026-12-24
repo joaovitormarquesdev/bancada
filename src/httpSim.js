@@ -35,10 +35,13 @@ export function responder(q, e) {
   }
   return r(405, 2, 'O caminho existe, mas não aceita esse método.', { erro: 'método não permitido' }, { allow: path === '/pedidos' ? 'GET, POST' : 'GET, DELETE' }, 'allow');
 }
+// a missão só fecha no endereço que ela pede: outro caminho que responda 200 não conta
+const limpo = p => p.trim().replace(/\/+$/, '');
+export const cumpriu = (mi, r, q) => mi.ok(r, q) && limpo(q.path) === (mi.alvo || limpo(mi.q.path));
 const J = ['Content-Type', 'application/json'];
 export const MISSOES_HTTP = [
   { t: 'Liste os produtos', d: 'Envie o pedido e veja até onde ele vai.', q: { metodo: 'GET', path: '/produtos', headers: [['Accept', 'application/json']], body: '' }, ok: r => r.s === 200, dica: 'Só clique em Enviar.' },
-  { t: 'Abra só o produto 2', d: 'O link do sistema antigo dá 404. Corrija o caminho.', q: { metodo: 'GET', path: '/produto/2', headers: [['Accept', 'application/json']], body: '' }, ok: (r, q) => r.s === 200 && /\/2$/.test(q.path.trim()), dica: 'A lista era /produtos, no plural.' },
+  { t: 'Abra só o produto 2', alvo: '/produtos/2', d: 'O link do sistema antigo dá 404. Corrija o caminho.', q: { metodo: 'GET', path: '/produto/2', headers: [['Accept', 'application/json']], body: '' }, ok: (r, q) => r.s === 200 && /\/2$/.test(q.path.trim()), dica: 'A lista era /produtos, no plural.' },
   { t: 'Veja os pedidos', d: 'Essa parte da API exige saber quem você é.', q: { metodo: 'GET', path: '/pedidos', headers: [['Accept', 'application/json']], body: '' }, ok: r => r.s === 200, dica: 'Use o botão "Token da Ana". Ele acrescenta o cabeçalho Authorization.' },
   { t: 'Conserte o JSON', d: 'Este pedido devia criar uma venda. Envie, leia o erro e corrija o corpo.', q: { metodo: 'POST', path: '/pedidos', headers: [J, ['Authorization', 'Bearer tok-ana']], body: '{\n  "cliente_id": 10\n  "valor": 150\n}' }, ok: r => r.s === 201, dica: 'Falta uma vírgula depois do 10.' },
   { t: 'Dois erros seguidos', d: 'Corrija o primeiro e a API mostra o segundo. Chegue ao 201.', q: { metodo: 'POST', path: '/pedidos', headers: [['Content-Type', 'text/plain'], ['Authorization', 'Bearer tok-ana']], body: '{\n  "cliente_id": 10\n}' }, ok: r => r.s === 201, dica: 'Content-Type vira application/json. Depois acrescente "valor": 150 no corpo, com vírgula antes.' },
@@ -85,7 +88,7 @@ function montar(host) {
     if (foco) host.querySelector(foco)?.focus({ preventScroll: true });
   };
   const enviar = () => {
-    res = responder(q, e); indo = 1; if (MISSOES_HTTP[m].ok(res, q)) feita = true; desenhar(feita ? '[data-a="prox"]' : '[data-a="enviar"]'); indo = 0;
+    res = responder(q, e); indo = 1; if (cumpriu(MISSOES_HTTP[m], res, q)) feita = true; desenhar(feita ? '[data-a="prox"]' : '[data-a="enviar"]'); indo = 0;
     if (res.s === 429) { espera = 5; const bt = () => host.querySelector('[data-a="enviar"]'); bt().disabled = true; bt().textContent = 'Aguarde 5 s'; clearInterval(relogio); relogio = setInterval(() => { espera--; if (espera <= 0) { clearInterval(relogio); espera = 0; e.limite = false; } const b = bt(); if (b) { b.disabled = espera > 0; b.textContent = espera ? `Aguarde ${espera} s` : 'Enviar'; } }, 1000); }
   };
   host.addEventListener('submit', ev => { ev.preventDefault(); if (!espera) enviar(); });

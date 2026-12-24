@@ -1,5 +1,6 @@
 const MAX_CAMPO = 80;
 const MAX_SUGESTAO = 240;
+const CAMPOS = [['momento', 'Momento'], ['objetivo', 'Objetivo'], ['foco', 'Primeiro assunto'], ['origem', 'Chegou por']];
 const TIMEOUT_WEBHOOK_MS = 3000;
 
 function limparTexto(valor, max) {
@@ -32,11 +33,8 @@ async function enviarWebhook(url, registro) {
   const timer = setTimeout(() => controller.abort(), TIMEOUT_WEBHOOK_MS);
   try {
     const linhas = [
-      '**Novo perfil anonimo na Bancada**',
-      `Nivel: ${registro.nivel}`,
-      `Faculdade/curso: ${registro.faculdade}`,
-      `Estagio/trabalho: ${registro.estagio}`,
-      `Foco: ${registro.foco}`,
+      '**Novo perfil anonimo no Bancada**',
+      ...CAMPOS.map(([k, nome]) => `${nome}: ${registro[k]}`),
     ];
     if (registro.sugestao) {
       linhas.push(`Sugestao: ${registro.sugestao}`);
@@ -44,6 +42,7 @@ async function enviarWebhook(url, registro) {
 
     const payload = {
       content: linhas.join('\n'),
+      allowed_mentions: { parse: [] },
       ...registro,
     };
 
@@ -76,22 +75,16 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: 'Invalid JSON payload' });
   }
 
-  const nivel = limparTexto(body.nivel, MAX_CAMPO);
-  const faculdade = limparTexto(body.faculdade, MAX_CAMPO);
-  const estagio = limparTexto(body.estagio, MAX_CAMPO);
-  const foco = limparTexto(body.foco, MAX_CAMPO);
+  const respostas = Object.fromEntries(CAMPOS.map(([k]) => [k, limparTexto(body[k], MAX_CAMPO)]));
   const sugestao = limparTexto(body.sugestao, MAX_SUGESTAO);
 
-  if (!nivel || !faculdade || !estagio || !foco) {
+  if (Object.values(respostas).some((v) => !v)) {
     return res.status(400).json({ ok: false, error: 'Missing required profile fields' });
   }
 
   const registro = {
     ts: new Date().toISOString(),
-    nivel,
-    faculdade,
-    estagio,
-    foco,
+    ...respostas,
   };
 
   if (sugestao) {

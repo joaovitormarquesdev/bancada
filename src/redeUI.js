@@ -10,6 +10,12 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // <div data-abas> com <section data-aba="Nome"> dentro. As partes ficam todas visíveis, uma depois da outra,
 // com um título de seção e um índice fixo ao lado que acompanha a rolagem.
 const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// o índice acompanha a rolagem: leva junto o caminho de volta para a trilha
+const voltaDaAula = art => {
+  const v = art?.querySelector('.volta');
+  return v ? `<a class="indice-volta" href="${v.getAttribute('href')}">${v.textContent.replace('Voltar para ', '')}</a>` : '';
+};
+
 export function montarAbas() {
   $$('[data-abas]').forEach(host => {
     const art = host.closest('[data-rota]');
@@ -39,12 +45,12 @@ export function montarAbas() {
     const indice = document.createElement('nav');
     indice.className = 'indice';
     indice.setAttribute('aria-label', 'Nesta página');
-    indice.innerHTML = `<p class="indice-t">Nesta página</p><ol>${itens.map(({ sec, nome, subs }) =>
+    indice.innerHTML = `${voltaDaAula(art)}<p class="indice-t">Nesta página</p><ol>${itens.map(({ sec, nome, subs }) =>
       `<li><a href="#${sec.id}" data-sec="${sec.id}">${esc(nome)}</a>${subs.length ? `<ol>${subs.map(s => `<li><a href="#${s.id}" data-sub>${esc(s.textContent)}</a></li>`).join('')}</ol>` : ''}</li>`).join('')}</ol>`;
     host.replaceChildren(corpo, indice);
     // os links do índice rolam até a parte sem trocar a rota (o hash é a rota da aula)
     indice.addEventListener('click', e => {
-      const a = e.target.closest('a'); if (!a) return;
+      const a = e.target.closest('a'); if (!a || a.classList.contains('indice-volta')) return;
       e.preventDefault();
       document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     });

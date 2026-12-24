@@ -120,13 +120,14 @@ export function notificarAulaConcluida(totalConcluidas) {
           <path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z"/>
         </svg>
       </div>
-      <h2 id="pop-star-tit">Curtiu a aula? Apoie o Bancada no GitHub</h2>
-      <p>O Bancada é um projeto 100% gratuito e aberto feito para ajudar quem está começando na TI. Se ele está te ajudando, deixar uma estrela no GitHub faz o projeto chegar a mais pessoas!</p>
+      <h2 id="pop-star-tit">${totalConcluidas} aulas concluídas. Está ajudando?</h2>
+      <p>Uma estrela no GitHub leva um clique e faz o Bancada aparecer para mais gente que está começando.</p>
       <div class="pop-acoes">
-        <a class="bt bt-star" href="${GH_URL}" target="_blank" rel="noopener" data-pop-star>Dar uma estrela no GitHub ★</a>
+        <a class="bt bt-star" href="${GH_URL}" target="_blank" rel="noopener" data-pop-star>Dar uma estrela no GitHub</a>
+        <a class="bt claro" href="#apoie" data-pop-cafe>Pagar um café por Pix</a>
         <div class="pop-sub-acoes">
           <button type="button" class="pop-link" data-pop-agora-nao>Agora não</button>
-          <button type="button" class="pop-link" data-pop-ja-dei>Já dei estrela / Não mostrar mais</button>
+          <button type="button" class="pop-link" data-pop-ja-dei>Já dei, não mostrar mais</button>
         </div>
       </div>
     `,
@@ -136,6 +137,8 @@ export function notificarAulaConcluida(totalConcluidas) {
     salvarLocal('bancada-gh-star-ok', '1');
     fechar('star');
   });
+
+  cx.querySelector('[data-pop-cafe]')?.addEventListener('click', () => fechar('cafe'));
 
   cx.querySelector('[data-pop-agora-nao]')?.addEventListener('click', () => {
     fechar('agora-nao');

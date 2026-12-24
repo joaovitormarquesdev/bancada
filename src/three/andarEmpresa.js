@@ -15,7 +15,7 @@ const COR = {
   v10: 0x5b8fd6,    // ADM / Financeiro (azul)
   v20: 0x3f9b5a,    // Operação / Equipe (verde)
   v30: 0xe8862a,    // Recepção / Visitantes (laranja/amarelo)
-  trunk: 0x5753c9,  // Cabos trunk / PoE (roxo da Bancada)
+  trunk: 0x5753c9,  // Cabos trunk / PoE (roxo do Bancada)
   rack: 0x2b2f36,
 };
 

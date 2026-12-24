@@ -431,10 +431,10 @@ function desenharLista() {
   };
   // Só redes e infraestrutura formam grupo; as outras ficam juntas
   const DE_REDES = TRILHAS.filter(t => t.grupo === 'redes'), OUTRAS = TRILHAS.filter(t => t.grupo !== 'redes');
-  const grupos = card => `<div class="trilhas-grade tres">${OUTRAS.map(card).join('')}</div>
-    <div class="trilhas-redes"><h3>Redes e infraestrutura</h3><div class="trilhas-grade quatro">${DE_REDES.map(card).join('')}</div></div>`;
-  $$('[data-trilhas-home]').forEach(el => { el.innerHTML = grupos(renderCardCurto); });
-  $$('[data-trilhas]').forEach(el => { el.innerHTML = grupos(renderCardTrilha); });
+  const gradeRedes = card => `<div class="trilhas-grade quatro">${DE_REDES.map(card).join('')}</div>`, gradeOutras = card => `<div class="trilhas-grade tres">${OUTRAS.map(card).join('')}</div>`;
+  $$('[data-trilhas-redes]').forEach(el => { el.innerHTML = gradeRedes(renderCardCurto); });
+  $$('[data-trilhas-home]').forEach(el => { el.innerHTML = gradeOutras(renderCardCurto); });
+  $$('[data-trilhas]').forEach(el => { el.innerHTML = `<div class="trilhas-redes"><h2>Redes e infraestrutura</h2>${gradeRedes(renderCardTrilha)}</div><div class="trilhas-redes"><h2>Outras trilhas</h2>${gradeOutras(renderCardTrilha)}</div>`; });
   for (const t of TRILHAS) {
     const prog = $(`[data-prog="${t.id}"]`); if (!prog) continue;
     const r = resumoTrilha(t);

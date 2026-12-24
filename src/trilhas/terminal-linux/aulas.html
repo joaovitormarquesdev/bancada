@@ -52,6 +52,12 @@
       <div class="seguranca"><strong>Cuidado com comandos de disco</strong>No Windows real, comandos como <code>del</code> e <code>rmdir /s</code> apagam arquivos direto, sem mandar para a Lixeira. Confira sempre a pasta onde o prompt está antes de confirmar.</div>
     </div></section>
 
+    <section data-aba="Pratique no Prompt"><div class="txt">
+      <p>O terminal abaixo responde de verdade aos comandos desta aula. Complete as seis missões ao lado. Se travar em alguma, abra a dica ou clique em um comando rápido.</p>
+    </div>
+    <div data-terminal="cmd" data-roteiro="cmd-essencial"></div>
+    </section>
+
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details><summary>Por que alguns comandos pedem "Executar como administrador"?</summary><p>Porque alteram configurações do sistema inteiro ou reparam arquivos protegidos do Windows, como o <code>sfc /scannow</code> e o <code>chkdsk</code>. Sem permissão elevada, o Windows bloqueia a ação.</p></details>
       <details><summary>O ping no roteador (192.168.0.1) respondeu, mas um site não abre. Qual o próximo teste?</summary><p>Teste <code>ping 8.8.8.8</code> para ver se há saída para a internet e depois <code>nslookup google.com</code> para conferir se o DNS está traduzindo nomes.</p></details>
@@ -59,13 +65,6 @@
       <details><summary>O que faz o <code>/t 0</code> em <code>shutdown /r /t 0</code>?</summary><p>Define o tempo de espera em segundos antes de reiniciar. Com <code>0</code>, o reinício acontece imediatamente.</p></details>
     </div></section>
   </div>
-
-  <div class="txt">
-    <h2>Pratique agora no terminal</h2>
-    <p>O terminal abaixo responde de verdade aos comandos desta aula. Complete as seis missões ao lado. Se travar em alguma, abra a dica ou clique em um comando rápido.</p>
-  </div>
-
-  <div data-terminal="cmd" data-roteiro="cmd-essencial"></div>
 
   <div class="txt">
     <div class="rodape-aula" data-auto></div>
@@ -341,6 +340,12 @@ sudo nano /etc/hosts</code></pre>
       </ul>
     </div></section>
 
+    <section data-aba="Pratique no terminal"><div class="txt">
+      <p>Use o terminal abaixo para completar as sete missões. Experimente também rodar <code>neofetch</code>, <code>df -h</code>, <code>free -h</code> ou <code>man ls</code> para ver resumos rápidos em português.</p>
+    </div>
+    <div data-terminal="bash" data-roteiro="linux-basico"></div>
+    </section>
+
     <section data-aba="Ferramentas úteis via apt"><div class="txt">
       <h2>10 programas que ajudam no dia a dia</h2>
       <p>Além dos comandos nativos, existe um kit de ferramentas leves que quase todo técnico e dev instala logo no primeiro dia no Ubuntu, Debian ou Linux Mint. Você pode instalar só as que quiser ou várias de uma vez:</p>
@@ -392,13 +397,6 @@ sudo apt install fastfetch</code></pre>
       <details><summary>Como sair do editor <code>nano</code> depois de editar um arquivo?</summary><p>Aperte <code>Ctrl + O</code> e depois <code>Enter</code> para salvar, e em seguida <code>Ctrl + X</code> para sair e voltar ao prompt.</p></details>
     </div></section>
   </div>
-
-  <div class="txt">
-    <h2>Pratique no terminal do Linux</h2>
-    <p>Use o terminal abaixo para completar as sete missões. Experimente também rodar <code>neofetch</code>, <code>df -h</code>, <code>free -h</code> ou <code>man ls</code> para ver resumos rápidos em português.</p>
-  </div>
-
-  <div data-terminal="bash" data-roteiro="linux-basico"></div>
 
   <div class="txt">
     <div class="rodape-aula" data-auto></div>

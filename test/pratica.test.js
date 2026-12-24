@@ -162,7 +162,7 @@ for (const [id, { prova, etapas }] of Object.entries(CONSERTOS)) {
 for (const caso of CASOS) for (const a of caso.remoto.acoes || []) assert.ok(!/Minha (anotação|conclusão)/.test(a.conteudo), `${caso.id}: evidência entrega a resposta`);
 
 // Garantir zero travessoes tambem nos arquivos de UI, CSS e HTML
-for (const rel of ['src/praticaData.js', 'src/praticaConsertos.js', 'src/praticaCasos.js', 'src/glpi.css', 'src/praticaUI.js', 'src/pratica.css', 'src/paginas/pratica.html']) {
+for (const rel of ['src/praticaData.js', 'src/praticaGestao.js', 'src/praticaConsertos.js', 'src/praticaCasos.js', 'src/glpi.css', 'src/praticaUI.js', 'src/pratica.css', 'src/paginas/pratica.html']) {
   const conteudo = fs.readFileSync(path.join(raiz, rel), 'utf8');
   assert.ok(!TRAVESSAO.test(conteudo), `Travessao encontrado no arquivo ${rel}`);
 }
@@ -174,3 +174,13 @@ console.log(
 // Pix copia e cola: confere com o exemplo do manual do Banco Central
 const { codigoPix } = await import('../src/pix.js');
 assert.strictEqual(codigoPix({ chave: '123e4567-e12b-12d1-a456-426655440000', nome: 'Fulano de Tal', cidade: 'BRASILIA' }), '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D');
+
+// Gestão: ficha e artigo para cada chamado, e estatística que aponta a área com mais erros
+const { FICHAS, ARTIGOS, passosDoArtigo, resumo } = await import('../src/praticaGestao.js');
+for (const c of CASOS) {
+  assert.ok(FICHAS[c.id]?.pecas.length && FICHAS[c.id].hist.length, `${c.id}: sem ficha`);
+  assert.strictEqual(ARTIGOS[c.id]?.length, 3, `${c.id}: sem artigo`);
+  assert.ok(passosDoArtigo(c.id).every((x) => x.texto && !x.itens.some((i) => /undefined/.test(i))), `${c.id}: passo do artigo incompleto`);
+}
+const r = resumo(new Set(['falha-dns', 'consulta-lenta']), { 'falha-dns': { erros: 0, testes: 3, conserto: 1 }, 'consulta-lenta': { erros: 2, testes: 5, conserto: 1 } });
+assert.deepStrictEqual([r.primeira, r.testes, r.conserto, r.fraca.area], [1, 4, 2, 'Banco de dados']);

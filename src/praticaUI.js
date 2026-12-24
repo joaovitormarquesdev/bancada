@@ -2,6 +2,15 @@ import './pratica.css';
 import './glpi.css';
 import { CASOS, AREAS } from './praticaData.js';
 import { CONSERTOS } from './praticaConsertos.js';
+import { ativosHTML, ativoDoCaso, fichaHTML, baseHTML, listaArtigosHTML, estatisticasHTML } from './praticaGestao.js';
+
+const CHAVE_DADOS = 'bancada-pratica-dados';
+function lerDados() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_DADOS)) || {}; } catch { return {}; }
+}
+function salvarDados(d) {
+  try { localStorage.setItem(CHAVE_DADOS, JSON.stringify(d)); } catch { /* navegador sem armazenamento */ }
+}
 
 const CHAVE_STORAGE = 'bancada-pratica';
 
@@ -279,6 +288,12 @@ function montarInstanciaPratica(host) {
   let painel = 'testes';
   let ultimosItens = '';
   let consertoAberto = false;
+  const dados = lerDados();
+  let tipoAtivo = '';
+  let ativoAtual = null;
+  let origemAtivo = null;
+  let artigoAtual = null;
+  let buscaArtigo = '';
   let casoAtualId = null;
   let modalRemotoAberto = false;
   let acaoRemotaAtualId = null;
@@ -315,6 +330,7 @@ function montarInstanciaPratica(host) {
   function sidebarHTML() {
     const total = CASOS.length;
     const feitos = resolvidos.size;
+    const item = (nav, nome, extra = '') => `<button type="button" class="gm-item${abaAtual === nav ? ' ativo' : ''}" data-nav="${nav}">${nome}${extra}</button>`;
     const secao = (ico, nome) => `<span class="gm-sec">${iconeSVG(ico, 'glpi-nav-ico')}${nome}</span>`;
     return `
       <aside class="glpi-sidebar">
@@ -323,10 +339,13 @@ function montarInstanciaPratica(host) {
           <button type="button" class="gm-sec gm-ativos${abaAtual === 'ativos' ? ' ativo' : ''}" data-nav="ativos">${iconeSVG('ativos', 'glpi-nav-ico')}Ativos</button>
           <div class="gm-grupo">
             ${secao('ticket', 'Assistência')}
-            <button type="button" class="gm-item${abaAtual === 'chamados' ? ' ativo' : ''}" data-nav="chamados">Chamados <i>${total - feitos}</i></button>
-            <span class="gm-item gm-off">Problemas</span><span class="gm-item gm-off">Mudanças</span><span class="gm-item gm-off">Planejamento</span><span class="gm-item gm-off">Estatísticas</span>
+            ${item('chamados', 'Chamados', ` <i>${total - feitos}</i>`)}
+            ${item('estatisticas', 'Estatísticas')}
           </div>
-          <div class="gm-resto gm-off">${secao('painel', 'Gerência')}${secao('cmd', 'Ferramentas')}${secao('user', 'Administração')}${secao('rede', 'Configurar')}</div>
+          <div class="gm-grupo">
+            ${secao('cmd', 'Ferramentas')}
+            ${item('base', 'Base de conhecimento', feitos ? ` <i>${feitos}</i>` : '')}
+          </div>
         </nav>
         <div class="glpi-sb-prog" aria-live="polite">
           <div class="glpi-sb-prog-top"><span>${feitos === total ? 'Fila zerada!' : 'Solucionados'}</span><strong>${feitos}/${total}</strong></div>
@@ -339,7 +358,9 @@ function montarInstanciaPratica(host) {
   function topbarHTML(casoAtual) {
     const sep = '<span class="glpi-sep" aria-hidden="true">/</span>';
     const caminho = abaAtual === 'ativos'
-      ? '<strong>Ativos</strong>'
+      ? (ativoAtual ? `<button type="button" class="glpi-crumb-link" data-nav="ativos">Ativos</button>${sep}<strong>${esc(parseEquipamento(CASOS.find((c) => c.id === ativoAtual).equipamento).hostname)}</strong>` : '<strong>Ativos</strong>')
+      : abaAtual === 'base' ? `<span>Ferramentas</span>${sep}<strong>Base de conhecimento</strong>`
+      : abaAtual === 'estatisticas' ? `<span>Assistência</span>${sep}<strong>Estatísticas</strong>`
       : `<span>Assistência</span>${sep}${casoAtual ? `<button type="button" class="glpi-crumb-link" data-acao="voltar">Chamados</button>${sep}<strong>${esc(casoAtual.numero.slice(1))}</strong>` : '<strong>Chamados</strong>'}`;
     return `
       <header class="glpi-topbar">
@@ -423,66 +444,10 @@ function montarInstanciaPratica(host) {
   }
 
   function renderAtivos() {
-    const onlineQtd = CASOS.filter((c) => c.remoto && c.remoto.disponivel).length;
-    const offlineQtd = CASOS.length - onlineQtd;
-
-    const linhasHTML = CASOS.map((caso) => {
-      const eq = parseEquipamento(caso.equipamento);
-      const setor = extrairSetor(caso.requerente, caso.area);
-      const online = Boolean(caso.remoto && caso.remoto.disponivel);
-      const st = statusDoChamado(caso.id);
-
-      return `
-        <div class="glpi-ativo-row">
-          <span class="glpi-ativo-pat">${esc(eq.patrimonio)}</span>
-          <span class="glpi-ativo-host">
-            <strong>${esc(eq.hostname)}</strong>
-            <small>${esc(setor)} · ${esc(caso.requerente.split('(')[0].trim())}</small>
-          </span>
-          <span class="glpi-ativo-ip">${esc(eq.endereco)}</span>
-          <span class="glpi-ativo-st">
-            <span class="glpi-net-dot ${online ? 'on' : 'off'}">${online ? 'Online' : 'Offline'}</span>
-          </span>
-          <span class="glpi-ativo-acao">
-            <button type="button" class="glpi-ativo-btn" data-abrir="${esc(caso.id)}">
-              ${esc(caso.numero)} · ${esc(st.rotulo.replace(' (atribuído)', ''))}
-            </button>
-          </span>
-        </div>
-      `;
-    }).join('');
-
-    const corpoHTML = `
-      <div class="glpi-ativos-resumo">
-        <div class="glpi-kpi">
-          <span>Total de ativos</span>
-          <strong>${CASOS.length}</strong>
-        </div>
-        <div class="glpi-kpi ok">
-          <span>Acessíveis na rede</span>
-          <strong>${onlineQtd}</strong>
-        </div>
-        <div class="glpi-kpi off">
-          <span>Offline / Bancada</span>
-          <strong>${offlineQtd}</strong>
-        </div>
-      </div>
-
-      <div class="glpi-page-card">
-        <div class="glpi-ativos-head" aria-hidden="true">
-          <span>Patrimônio</span>
-          <span>Equipamento e Setor</span>
-          <span>IP / Localização</span>
-          <span>Rede</span>
-          <span>Chamado vinculado</span>
-        </div>
-        <div class="glpi-ativos-lista">
-          ${linhasHTML}
-        </div>
-      </div>
-    `;
-
-    host.innerHTML = montarShellHTML(null, corpoHTML);
+    const caso = CASOS.find((c) => c.id === ativoAtual);
+    host.innerHTML = montarShellHTML(null, caso
+      ? fichaHTML(caso, CASOS.find((c) => c.id === origemAtivo), (id) => statusDoChamado(id).rotulo.replace(' (atribuído)', ''))
+      : ativosHTML(tipoAtivo));
   }
 
   function renderModalRemotoHTML(caso, idx, st) {
@@ -658,7 +623,7 @@ function montarInstanciaPratica(host) {
 
   // Conserto: a pessoa executa o que escolheu, na ferramenta do caso
   function novoConserto() {
-    return { etapa: 0, feitos: [], linhas: [], erros: 0, dica: '', prompt: '', valores: [], registro: [], pronto: false };
+    return { etapa: 0, feitos: [], linhas: [], erros: 0, total: 0, dica: '', prompt: '', valores: [], registro: [], pronto: false };
   }
 
   function valoresDaEtapa(etapa, f) {
@@ -739,6 +704,7 @@ function montarInstanciaPratica(host) {
 
   function errarConserto(f, dica, foco) {
     f.erros += 1;
+    f.total += 1;
     f.dica = dica;
     desenharConserto(foco);
   }
@@ -865,6 +831,7 @@ function montarInstanciaPratica(host) {
           <h3>Chamado solucionado</h3>
           <p>${esc(caso.opcoes.find((o) => o.correta).feedback)}</p>
           <div class="gl-fecho-pe"><span class="gl-aulas">Para revisar: ${aulasHTML}</span>
+          <button type="button" class="ga-volta" data-artigo="${esc(caso.id)}">Ler o artigo liberado</button>
           ${proximo ? `<button type="button" class="gl-bt" data-abrir="${esc(proximo.id)}">Próximo chamado</button>` : '<button type="button" class="gl-bt" data-acao="voltar">Ver a fila zerada</button>'}</div>
         </div>`
       : painel === 'solucao' && st.conserto
@@ -925,7 +892,7 @@ function montarInstanciaPratica(host) {
             <dt>Nome</dt><dd>${esc(eq.hostname)}</dd>
             <dt>Patrimônio</dt><dd>${esc(eq.patrimonio)}</dd>
             <dt>Endereço</dt><dd>${esc(eq.endereco)}</dd>
-          </dl></details>
+          </dl><button type="button" class="ga-volta gl-ficha" data-ativo="${esc(ativoDoCaso(caso).id)}">Abrir a ficha</button></details>
           <details open><summary>${iconeSVG('clock', 'gl-ic')}Nível de serviço</summary><dl>
             <dt>Tempo para solução</dt><dd>${esc(prazoDoCaso(caso))}</dd>
           </dl></details>
@@ -951,9 +918,17 @@ function montarInstanciaPratica(host) {
       renderCaso();
     } else if (abaAtual === 'ativos') {
       renderAtivos();
+    } else if (abaAtual === 'base') {
+      host.innerHTML = montarShellHTML(null, baseHTML(resolvidos, artigoAtual, buscaArtigo));
+    } else if (abaAtual === 'estatisticas') {
+      host.innerHTML = montarShellHTML(null, estatisticasHTML(resolvidos, dados));
     } else {
       renderLista();
     }
+    // no celular o menu rola de lado: deixa a aba aberta à vista
+    const nav = host.querySelector('.gm-nav');
+    const aba = nav.querySelector('.ativo');
+    if (aba) nav.scrollLeft = aba.offsetLeft - nav.offsetLeft - 40;
   }
 
   host.addEventListener('click', (ev) => {
@@ -977,6 +952,8 @@ function montarInstanciaPratica(host) {
         st.timeline.push({ origem: 'solucao', op: caso.opcoes.find((x) => x.correta), feito: st.conserto.registro });
         resolvidos.add(caso.id);
         salvarResolvidos(resolvidos);
+        dados[caso.id] = { erros: st.tentativas.length, testes: st.reveladas.length + st.remotas.length, conserto: st.conserto.total };
+        salvarDados(dados);
         renderCaso();
       } else if (ev.target.closest('.conserto-term')) host.querySelector('#conserto-cmd').focus();
       const gesto = cs === 'fundo' && ev.target.closest('[data-gesto]')?.dataset.gesto;
@@ -994,9 +971,41 @@ function montarInstanciaPratica(host) {
       return;
     }
 
+    const btnTipo = ev.target.closest('[data-tipo]');
+    if (btnTipo) {
+      tipoAtivo = btnTipo.dataset.tipo;
+      render();
+      host.querySelector(`[data-tipo="${tipoAtivo}"]`).focus();
+      return;
+    }
+    const btnAtivo = ev.target.closest('[data-ativo]');
+    if (btnAtivo) {
+      ativoAtual = btnAtivo.dataset.ativo;
+      origemAtivo = casoAtualId;
+      casoAtualId = null;
+      abaAtual = 'ativos';
+      render();
+      host.querySelector('.gl-voltar').focus({ preventScroll: true });
+      return;
+    }
+    const btnArtigo = ev.target.closest('[data-artigo]');
+    if (btnArtigo) {
+      artigoAtual = btnArtigo.dataset.artigo;
+      casoAtualId = null;
+      abaAtual = 'base';
+      const rolagem = host.querySelector('.gb-rola')?.scrollTop || 0;
+      render();
+      host.querySelector('.gb-rola').scrollTop = rolagem;
+      host.querySelector('.gb-artigo').focus({ preventScroll: true });
+      return;
+    }
+
     const btnNav = ev.target.closest('[data-nav]');
     if (btnNav) {
-      abaAtual = btnNav.dataset.nav === 'ativos' ? 'ativos' : 'chamados';
+      abaAtual = btnNav.dataset.nav;
+      ativoAtual = null;
+      origemAtivo = null;
+      if (abaAtual === 'base') artigoAtual = null;
       casoAtualId = null;
       modalRemotoAberto = false;
       acaoRemotaAtualId = null;
@@ -1054,6 +1063,9 @@ function montarInstanciaPratica(host) {
     const btnLimpar = ev.target.closest('[data-acao="limpar-progresso"]');
     if (btnLimpar) {
       resolvidos.clear();
+      for (const k of Object.keys(dados)) delete dados[k];
+      salvarDados(dados);
+      artigoAtual = null;
       salvarResolvidos(resolvidos);
       sessao.clear();
       modalRemotoAberto = false;
@@ -1182,6 +1194,11 @@ function montarInstanciaPratica(host) {
   });
 
   host.addEventListener('input', (ev) => {
+    if (ev.target.matches('[data-busca-artigo]')) {
+      buscaArtigo = ev.target.value;
+      host.querySelector('.gb-rola').innerHTML = listaArtigosHTML(resolvidos, artigoAtual, buscaArtigo);
+      return;
+    }
     if (ev.target.matches('[data-busca]')) busca = ev.target.value;
     else if (ev.target.matches('[data-area]')) filtro = ev.target.value;
     else return;

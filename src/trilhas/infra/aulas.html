@@ -462,13 +462,13 @@ show interfaces trunk
 write memory</pre>
       <p>O que você digita vale na hora, mas fica na <strong>RAM</strong> (<code>running-config</code>). O <code>write memory</code> copia para a <strong>NVRAM</strong> (<code>startup-config</code>), que é o que o switch lê ao ligar.</p>
     </div></section>
-  </div>
 
-  <div class="txt sim-intro">
-    <h2>No terminal: configure o switch</h2>
-    <p>Cinco missões para montar a rede e quatro chamados para consertar. Digite <code>?</code> quando travar.</p>
+    <section data-aba="Configure o switch"><div class="txt">
+      <p>Cinco missões para montar a rede e quatro chamados para consertar. Digite <code>?</code> quando travar.</p>
+    </div>
+    <div class="vc-host" data-sim-vlan-cli></div>
+    </section>
   </div>
-  <div class="vc-host" data-sim-vlan-cli></div>
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
       <p>Em campo, quase todo erro de VLAN em empresa pequena acontece por um de dois motivos: esquecer de liberar a VLAN nova no comando <code>switchport trunk allowed vlan</code> da porta do firewall/AP, ou configurar tudo certo e esquecer o <code>write memory</code> antes da próxima queda de energia.</p>
@@ -557,23 +557,24 @@ write memory</pre>
       </dl>
       <p>Com três APs ou mais, vale usar uma <a href="#infra-controladora">controladora</a>: você cria a rede uma vez e ela vai para todos.</p>
     </div></section>
+
+    <section data-aba="No simulador: abra um AP e cubra um escritório"><div class="txt">
+      <p>Primeiro veja as peças por dentro. Depois vá para o escritório, arraste a pessoa e os APs e acompanhe o sinal parede por parede. São três missões.</p>
+    </div>
+    <div class="rk ap-lab" id="lab-ap">
+    <div class="lab-cena">
+      <div class="cena-host" data-cena="c-ap" tabindex="0" role="img" aria-label="Access point em 3D, aberto em camadas ou instalado no teto de um escritório com mapa de sinal. A barra de baixo tem botões para todas as ações."></div>
+      <div class="rk-cams" id="ap-modos" role="group" aria-label="O que ver"><button type="button" data-ap-modo="dentro" aria-pressed="true">Por dentro</button><button type="button" data-ap-modo="andar" aria-pressed="false">No escritório</button><button type="button" data-vista="c-ap">Ver tudo</button></div>
+    </div>
+    <div id="ap-painel" class="rk-painel"></div>
+  </div>
+    </section>
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details><summary>Colocar a potência no máximo melhora o Wi-Fi?</summary><p>Quase nunca. O celular ouve o AP de longe, mas o AP não ouve o celular, que transmite fraco. A conexão fica instável. Mais APs em potência média funcionam melhor que um no máximo.</p></details>
       <details><summary>Quantas pessoas um AP aguenta?</summary><p>Depende do modelo e do uso. Uma conta prática para escritório é um AP para cada 20 a 30 pessoas, e um por sala fechada com paredes grossas.</p></details>
       <details><summary>Por que o Wi-Fi cai num canto da sala?</summary><p>Pode ser distância, parede, armário de metal ou dois APs no mesmo canal. Um aplicativo de análise de Wi-Fi mostra o sinal e os canais em uso.</p></details>
       <details><summary>Posso usar o mesmo nome de rede em todos os APs?</summary><p>Deve. Com o mesmo SSID e a mesma senha, o aparelho passa de um AP para outro enquanto a pessoa anda, o roaming. Com nomes diferentes, ele fica preso no primeiro até o sinal acabar.</p></details>
     </div></section>
-  </div>
-  <div class="txt sim-intro">
-    <h2>No simulador: abra um AP e cubra um escritório</h2>
-    <p>Primeiro veja as peças por dentro. Depois vá para o escritório, arraste a pessoa e os APs e acompanhe o sinal parede por parede. São três missões.</p>
-  </div>
-  <div class="rk ap-lab" id="lab-ap">
-    <div class="lab-cena">
-      <div class="cena-host" data-cena="c-ap" tabindex="0" role="img" aria-label="Access point em 3D, aberto em camadas ou instalado no teto de um escritório com mapa de sinal. A barra de baixo tem botões para todas as ações."></div>
-      <div class="rk-cams" id="ap-modos" role="group" aria-label="O que ver"><button type="button" data-ap-modo="dentro" aria-pressed="true">Por dentro</button><button type="button" data-ap-modo="andar" aria-pressed="false">No escritório</button><button type="button" data-vista="c-ap">Ver tudo</button></div>
-    </div>
-    <div id="ap-painel" class="rk-painel"></div>
   </div>
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
@@ -659,6 +660,12 @@ write memory</pre>
       <p>Pare em três ou quatro redes. Cada nome extra é anunciado várias vezes por segundo, em todos os APs, e gasta tempo de rádio de todo mundo.</p>
     </div></section>
 
+    <section data-aba="No simulador: um andar com cinco problemas"><div class="txt">
+      <p>AP sem dono, canais brigando, chamada que trava andando, visitante na rede da empresa e câmera que não conecta. Resolva na ordem.</p>
+    </div>
+    <div id="sim-controladora"></div>
+    </section>
+
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details><summary>Por que não usar o canal 3 em 2,4 GHz?</summary><p>Cada canal é mais largo do que o número sugere. O 3 invade parte do 1 e parte do 6 e atrapalha os dois. Usando só 1, 6 e 11, ninguém encosta em ninguém.</p></details>
       <details><summary>E quando há mais de três APs?</summary><p>Os canais se repetem, com o maior espaço possível entre os iguais. Muita gente também desliga o 2,4 GHz de alguns APs e deixa o trabalho para o 5 GHz.</p></details>
@@ -666,12 +673,6 @@ write memory</pre>
       <details><summary>Posso misturar marcas?</summary><p>Na mesma controladora, quase nunca. A do Omada só cuida de Omada e a do UniFi só de UniFi. Por isso a marca do primeiro AP costuma decidir a dos próximos.</p></details>
     </div></section>
   </div>
-
-  <div class="txt sim-intro">
-    <h2>No simulador: um andar com cinco problemas</h2>
-    <p>AP sem dono, canais brigando, chamada que trava andando, visitante na rede da empresa e câmera que não conecta. Resolva na ordem.</p>
-  </div>
-  <div id="sim-controladora"></div>
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
       <p>As telas mudam de marca para marca, mas os nomes são quase os mesmos: dispositivos, redes Wi-Fi e clientes.</p>

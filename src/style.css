@@ -614,7 +614,7 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .trilhas-grade.tres{grid-template-columns:repeat(3, minmax(0, 1fr))}
 .trilhas-grade.quatro{grid-template-columns:repeat(4, minmax(0, 1fr))}
 .trilhas-todas{margin-top:28px} .trilhas-todas .quatro{grid-template-columns:repeat(2, minmax(0, 1fr))}
-.trilhas-redes{margin-top:34px} .trilhas-redes h3{margin:0 0 14px; font-size:23px; letter-spacing:-.02em}
+.trilhas-redes{margin-top:34px} .trilhas-redes h2{margin:0 0 14px} .inicio-redes{margin-bottom:46px} .inicio-redes h2{margin-bottom:16px}
 .trilha-card.curto{display:grid; grid-template-columns:44px minmax(0, 1fr); grid-template-rows:auto 1fr auto; gap:4px 14px; padding:16px 18px; box-shadow:5px 5px 0 var(--roxo)}
 .trilha-card.curto.destaque-comeco{box-shadow:5px 5px 0 var(--amarelo)}
 .trilha-card.curto .tc-ico{grid-row:1 / 4} .trilha-card.curto h4{margin:0; font-size:19px; line-height:1.25; letter-spacing:-.02em}
@@ -1218,3 +1218,4 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 /* símbolos de UML dentro das figuras */
 svg.uml text { font: 500 14px var(--texto); fill: var(--tinta); stroke: none; } svg.uml text.b { font: 700 14px var(--texto); fill: var(--tinta); } svg.uml text.p { font-size: 12.5px; fill: #55586a; } svg.uml text.a { font: 500 12.5px var(--mono); } svg.uml text.c { fill: #fff; font-weight: 700; } svg.uml text.g { font: 700 16px var(--texto); }
 svg.uml .um-n { stroke: var(--tinta); stroke-width: 1.7; } svg.uml .um-l { stroke-width: 2; } svg.uml .alvo { stroke: none; } svg.uml .front { fill: #faf9f6; stroke: var(--tinta); stroke-width: 1.5; } svg.uml .tag rect { fill: #fff; stroke: #cfccc1; stroke-width: 1; } svg.uml .tag text { font-size: 13px; font-weight: 600; } svg.uml .tag.q text { font: 700 13px var(--mono); } svg.uml .ativa { fill: #fdf0c2; stroke: var(--tinta); stroke-width: 1.4; }
+.parte-sec :is(.vc-host, #sim-controladora) { width: auto; max-width: none; margin-inline: 0; padding-inline: 0; }

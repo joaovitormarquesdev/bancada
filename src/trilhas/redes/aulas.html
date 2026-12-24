@@ -487,6 +487,12 @@ LISTEN  [::]:443             nginx</code></pre>
       <p>Significa que o computador pediu um IP automático na rede, ninguém respondeu, e o Windows inventou esse endereço provisório para não ficar zerado. Quando vir <code>169.254.x.x</code>, o problema está antes da internet: cabo mal encaixado, porta na VLAN errada, DHCP parado ou faixa de IPs lotada.</p>
     </div></section>
 
+    <section data-aba="Pratique no Prompt"><div class="txt">
+      <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+    </div>
+    <div data-terminal="cmd" data-roteiro="rede-ip"></div>
+    </section>
+
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
       <summary>Se o IP da minha casa é 192.168.0.10 e o do meu amigo também é 192.168.0.10, por que não dá conflito?</summary>
@@ -512,10 +518,7 @@ LISTEN  [::]:443             nginx</code></pre>
     <li><b>Painel do roteador</b>: a lista de aparelhos conectados mostra quem está usando cada IP.</li>
     </ul>
     </aside>
-    <h2>Pratique no Prompt</h2>
-    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
-  </div>
-  <div data-terminal="cmd" data-roteiro="rede-ip"></div>
+    </div>
   <div class="txt">
     <div data-quiz="infra-enderecos"></div>
     <div class="rodape-aula" data-auto></div>
@@ -575,6 +578,12 @@ LISTEN  [::]:443             nginx</code></pre>
       <p>Quando um computador consegue imprimir na impressora da sala e abrir pastas do servidor local, mas não abre nenhum site e falha no <code>ping 8.8.8.8</code>, olhe direto para o campo <strong>Gateway Padrão</strong> no <code>ipconfig</code>. Se estiver em branco ou digitado errado, o PC enxerga tudo dentro da rede local, mas não sabe por onde sair.</p>
     </div></section>
 
+    <section data-aba="Pratique no Prompt"><div class="txt">
+      <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+    </div>
+    <div data-terminal="cmd" data-roteiro="rede-dhcp"></div>
+    </section>
+
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
       <summary>O computador pegou IP 169.254.x.x (APIPA). Colocar um IP fixo na mão resolve?</summary>
@@ -596,10 +605,7 @@ LISTEN  [::]:443             nginx</code></pre>
         <li><b>Planilha de IPs</b>: anote qual faixa é automática (ex.: .100 a .220) e qual fica reservada para IPs fixos.</li>
       </ul>
     </aside>
-    <h2>Pratique no Prompt</h2>
-    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
-  </div>
-  <div data-terminal="cmd" data-roteiro="rede-dhcp"></div>
+    </div>
   <div class="txt">
     <div data-quiz="infra-dhcp"></div>
     <div class="rodape-aula" data-auto></div>
@@ -664,6 +670,12 @@ LISTEN  [::]:443             nginx</code></pre>
       <p>Para confirmar, rode <code>nslookup google.com</code> para ver qual servidor DNS está respondendo. Se o cache local do Windows estiver preso com um IP antigo, <code>ipconfig /flushdns</code> limpa a agenda na hora.</p>
     </div></section>
 
+    <section data-aba="Pratique no Prompt"><div class="txt">
+      <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+    </div>
+    <div data-terminal="cmd" data-roteiro="rede-dns"></div>
+    </section>
+
     <section data-aba="Simulador de DNS e cache"><div class="txt">
       <h2>Consulte registros e teste o cache (TTL)</h2>
       <p>Escolha um domínio público, interno ou inexistente, troque o tipo de registro (<code>A</code>, <code>AAAA</code>, <code>CNAME</code>, <code>MX</code>, <code>TXT</code>) e simule um IP antigo preso em cache para ver o efeito do <code>ipconfig /flushdns</code>.</p>
@@ -691,10 +703,7 @@ LISTEN  [::]:443             nginx</code></pre>
         <li><b>DNS públicos (1.1.1.1 / 8.8.8.8)</b>: úteis para testar se o problema está no DNS da operadora.</li>
       </ul>
     </aside>
-    <h2>Pratique no Prompt</h2>
-    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
-  </div>
-  <div data-terminal="cmd" data-roteiro="rede-dns"></div>
+    </div>
   <div class="txt">
     <div data-quiz="infra-dns"></div>
     <div class="rodape-aula" data-auto></div>
@@ -850,6 +859,12 @@ LISTEN  [::]:443             nginx</code></pre>
       <h2>Hub, switch e roteador</h2>
       <p>O hub repete tudo e não se fabrica mais. O switch entrega cada pacote na porta certa dentro da mesma rede. O roteador liga redes diferentes, como a do escritório e a internet. A <a href="#infra-roteador">aula do roteador</a> mostra a parte dele.</p>
     </div></section>
+
+    <section data-aba="Pratique no Prompt"><div class="txt">
+      <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+    </div>
+    <div data-terminal="cmd" data-roteiro="rede-switch"></div>
+    </section>
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details><summary>Posso ligar um switch em outro?</summary><p>Pode, é assim que a rede cresce. Use um cabo só entre os dois. Dois cabos entre os mesmos switches formam um loop, a não ser que eles sejam gerenciáveis e estejam configurados para isso.</p></details>
       <details><summary>Um switch de 1 Gb/s deixa a internet mais rápida?</summary><p>Não. A internet continua limitada pelo plano da operadora. O que fica mais rápido é a cópia de arquivos entre computadores e o acesso ao servidor da própria empresa.</p></details>
@@ -880,10 +895,7 @@ LISTEN  [::]:443             nginx</code></pre>
         <li><b>TP-Link, Intelbras e D-Link</b>: as marcas que você mais vai ver em escritórios no Brasil.</li>
       </ul>
     </aside>
-    <h2>Pratique no Prompt</h2>
-    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
-  </div>
-  <div data-terminal="cmd" data-roteiro="rede-switch"></div>
+    </div>
   <div class="txt">
     <div data-quiz="infra-3"></div>
   </div>
@@ -920,6 +932,12 @@ LISTEN  [::]:443             nginx</code></pre>
       </dl>
       <p>Roteador liga redes diferentes. Switch distribui dentro da mesma rede. Access point leva a rede para o Wi-Fi. Numa caixa de casa, os três estão juntos, e por isso a confusão.</p>
     </div></section>
+
+    <section data-aba="Pratique no Prompt"><div class="txt">
+      <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+    </div>
+    <div data-terminal="cmd" data-roteiro="rede-roteador"></div>
+    </section>
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details><summary>Qual é o IP do roteador?</summary><p>É o gateway padrão que aparece no <code>ipconfig</code>. Os mais comuns são 192.168.0.1 e 192.168.1.1. Digite esse número no navegador para abrir a página de configuração.</p></details>
       <details><summary>Posso apertar o reset?</summary><p>Só se tiver os dados de acesso da operadora e a senha do Wi-Fi anotados. O reset apaga tudo, inclusive o usuário que a operadora configurou para a internet funcionar.</p></details>
@@ -944,10 +962,7 @@ LISTEN  [::]:443             nginx</code></pre>
         <li><b>Painel do roteador</b>: pelo navegador, no endereço do gateway (192.168.0.1 ou 192.168.1.1).</li>
       </ul>
     </aside>
-    <h2>Pratique no Prompt</h2>
-    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
-  </div>
-  <div data-terminal="cmd" data-roteiro="rede-roteador"></div>
+    </div>
   <div class="txt">
     <div data-quiz="infra-roteador"></div>
   </div>
@@ -1580,6 +1595,12 @@ PersistentKeepalive = 25</code></pre>
       <div class="seguranca"><strong>Resumo da escada</strong>Mídia desconectada: camada física (cabo/porta). IP 169.254: DHCP não respondeu. Ping no gateway falha: rede local. Ping no gateway ok e 8.8.8.8 falha: link/operadora. Ping no 8.8.8.8 ok e nome falha: DNS.</div>
     </div></section>
 
+    <section data-aba="Pratique no Prompt"><div class="txt">
+      <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
+    </div>
+    <div data-terminal="cmd" data-roteiro="rede-testes"></div>
+    </section>
+
     <section data-aba="Falhas comuns e rota"><div class="txt">
       <h2>Os dois retornos mais comuns do ipconfig</h2>
       <p>Bater o olho na saída do <code>ipconfig</code> já separa cabo solto de falha no DHCP:</p>
@@ -1642,10 +1663,7 @@ PersistentKeepalive = 25</code></pre>
         <li><b>Downdetector</b>: confirma queda geral de operadora ou serviço externo.</li>
       </ul>
     </aside>
-    <h2>Pratique no Prompt</h2>
-    <p>Digite os comandos no terminal abaixo. Cada tarefa se completa sozinha quando o comando certo roda, e a dica mostra o que digitar se travar.</p>
-  </div>
-  <div data-terminal="cmd" data-roteiro="rede-testes"></div>
+    </div>
   <div class="txt">
     <div data-quiz="infra-4"></div>
     <div class="rodape-aula" data-auto></div>

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CASOS, AREAS } from '../src/praticaData.js';
+import { CONSERTOS } from '../src/praticaConsertos.js';
 import { MODULOS, TRILHAS } from '../src/catalogo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -141,8 +142,27 @@ for (const caso of CASOS) {
 assert.strictEqual(qtdRemotos, 18, `Esperado exatamente 18 casos com acesso remoto disponivel (encontrados: ${qtdRemotos})`);
 assert.strictEqual(qtdPresenciais, 6, `Esperado exatamente 6 casos presenciais (encontrados: ${qtdPresenciais})`);
 
+// Cada chamado tem conserto: o exemplo do terminal é aceito e o painel não começa resolvido
+assert.deepStrictEqual(Object.keys(CONSERTOS).sort(), CASOS.map((c) => c.id).sort(), 'Todo chamado precisa de um conserto');
+for (const [id, { prova, etapas }] of Object.entries(CONSERTOS)) {
+  assert.ok(prova && etapas.length, `${id}: conserto incompleto`);
+  for (const e of etapas) {
+    if (e.tipo === 'terminal') {
+      e.passos.forEach((x, i) => {
+        assert.ok(x.re.test(x.ex), `${id}: o exemplo "${x.ex}" não é aceito`);
+        assert.ok(!e.passos.some((y, j) => j !== i && y.re.test(x.ex)), `${id}: "${x.ex}" serve para dois passos`);
+      });
+    } else if (e.tipo === 'painel') {
+      const v = e.campos.map((x) => x.v);
+      for (const x of e.campos) if (x.op) assert.ok(x.op.includes(x.v), `${id}: valor inicial fora da lista em ${x.nome}`);
+      assert.ok(e.campos.some((x) => x.ok(x.v, [['', '192.168.0.200']], v) !== true), `${id}: painel já começa certo`);
+    }
+  }
+}
+for (const caso of CASOS) for (const a of caso.remoto.acoes || []) assert.ok(!/Minha (anotação|conclusão)/.test(a.conteudo), `${caso.id}: evidência entrega a resposta`);
+
 // Garantir zero travessoes tambem nos arquivos de UI, CSS e HTML
-for (const rel of ['src/praticaData.js', 'src/praticaCasos.js', 'src/glpi.css', 'src/praticaUI.js', 'src/pratica.css', 'src/paginas/pratica.html']) {
+for (const rel of ['src/praticaData.js', 'src/praticaConsertos.js', 'src/praticaCasos.js', 'src/glpi.css', 'src/praticaUI.js', 'src/pratica.css', 'src/paginas/pratica.html']) {
   const conteudo = fs.readFileSync(path.join(raiz, rel), 'utf8');
   assert.ok(!TRAVESSAO.test(conteudo), `Travessao encontrado no arquivo ${rel}`);
 }
@@ -150,3 +170,7 @@ for (const rel of ['src/praticaData.js', 'src/praticaCasos.js', 'src/glpi.css', 
 console.log(
   `OK: ${CASOS.length} chamados GLPI validados com sucesso (${qtdRemotos} remotos, ${qtdPresenciais} presenciais).`
 );
+
+// Pix copia e cola: confere com o exemplo do manual do Banco Central
+const { codigoPix } = await import('../src/pix.js');
+assert.strictEqual(codigoPix({ chave: '123e4567-e12b-12d1-a456-426655440000', nome: 'Fulano de Tal', cidade: 'BRASILIA' }), '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D');

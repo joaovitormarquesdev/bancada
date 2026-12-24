@@ -1517,7 +1517,7 @@ function rota() {
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (ROTAS_MOD[h]) salvarUltimaAula(h);
   paginaVista(ehPeca ? 'peca' : h);
-  if (h === 'apoie') carregarIssues();
+  if (h === 'apoie') { carregarIssues(); import('./pix.js').then((m) => m.montarPix()); }
   if ($('[data-bancada-desafio]', alvo)) lazy('bancada', () => import('./bancadaDesafio.js')).then(m => m.montarBancadasDesafio(alvo));
   if ($('[data-git-sim]', alvo)) lazy('git', () => import('./gitSim.js')).then(m => m.montarGitSim(alvo));
   if ($('[data-sql-sim]', alvo)) lazy('sql', () => import('./sqlSim.js')).then(m => m.montarSqlSim(alvo));

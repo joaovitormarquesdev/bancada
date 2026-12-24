@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://bancadati.vercel.app"><img src="docs/inicio.webp" alt="Mesa em 3D com mini rack, notebook com Linux, monitor com comandos, alicate de crimpar e multímetro" width="92%"></a>
+  <a href="https://bancadati.vercel.app"><img src="docs/inicio.webp" alt="Mesa em 3D com mini rack, notebook com o VS Code aberto, monitor com comandos, alicate de crimpar e multímetro" width="92%"></a>
 </p>
 
 ## Para quem é
@@ -27,12 +27,12 @@ O progresso fica salvo no próprio navegador.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/montar-pc-em-3d"><img src="docs/montar-pc.webp" alt="Gabinete aberto em 3D com o guia no passo de instalar a fonte"></a><br><b>Montagem de PC</b><br>14 passos, da tampa do gabinete ao primeiro boot.</td>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/montar-rack-em-3d"><img src="docs/rack.webp" alt="Rack de 19 polegadas em uma sala técnica 3D"></a><br><b>Rack de 19"</b><br>Encaixe patch panel, switch, servidor e nobreak na ordem certa.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/montar-pc-em-3d"><img src="docs/montar-pc.webp" alt="Gabinete aberto em 3D ligado a um monitor, no chamado da memória"></a><br><b>Montagem de PC</b><br>Da peça na mesa ao primeiro boot, com três defeitos para resolver no fim.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/montar-rack-em-3d"><img src="docs/rack.webp" alt="Rack montado em uma sala técnica 3D, com o nobreak apitando"></a><br><b>Rack de 19"</b><br>Parafuse, passe os cabos, ligue o nobreak e atenda os chamados da sala.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/por-dentro-de-uma-empresa"><img src="docs/empresa.webp" alt="Escritório em 3D com setores, pessoas e sala técnica"></a><br><b>Empresa por dentro</b><br>Clique nas pessoas e veja como a TI aparece em cada setor.</td>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/crimpar-cabo-de-rede"><img src="docs/crimpagem.webp" alt="Testador de cabo de rede ligado nas duas pontas em 3D"></a><br><b>Crimpagem de cabo</b><br>Do corte da capa ao teste nas duas pontas.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-de-rede"><img src="docs/cabo-ao-site.webp" alt="Casa em 3D com o pedido saindo do computador até o servidor DNS"></a><br><b>Do cabo ao site</b><br>Acompanhe o pedido do computador ao servidor e a resposta voltando.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/crimpar-cabo-de-rede"><img src="docs/crimpagem.webp" alt="Alicate cortando os fios de um cabo de rede em 3D"></a><br><b>Crimpagem de cabo</b><br>Do corte da capa ao teste nas duas pontas.</td>
   </tr>
 </table>
 
@@ -42,22 +42,24 @@ Todas as cenas estão nos [laboratórios](https://bancadati.vercel.app/laborator
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-active-directory"><img src="docs/active-directory.webp" alt="Simulador de Usuários e Computadores do Active Directory"></a><br><b>Active Directory</b><br>Usuários, OUs, grupos e o famoso "Acesso negado".</td>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/configurar-vlan-no-switch"><img src="docs/switch.webp" alt="Terminal de um switch gerenciável configurando VLANs"></a><br><b>Terminal do switch</b><br>Crie VLANs, portas access e trunks de uma empresa pequena.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-sql"><img src="docs/sql.webp" alt="Diagrama das tabelas de uma loja em uma tela no estilo do DB Browser"></a><br><b>SQL</b><br>17 missões em uma tela no estilo do DB Browser, com diagrama do banco.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-git"><img src="docs/git.webp" alt="Grafo de commits com duas branches, terminal e pull requests"></a><br><b>Git e GitHub</b><br>Cada comando muda o grafo, até o merge do pull request.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-sql"><img src="docs/sql.webp" alt="Consulta SQL com JOIN e o resultado na tabela"></a><br><b>SQL</b><br>Escreva consultas de verdade e veja o resultado na hora.</td>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-git"><img src="docs/git.webp" alt="Grafo de commits do Git com duas branches"></a><br><b>Git</b><br>Cada comando muda o grafo de commits ao vivo.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-docker"><img src="docs/docker.webp" alt="Dois contêineres rodando, com o terminal e o navegador ao lado"></a><br><b>Docker</b><br>Suba contêineres e abra o resultado no navegador.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/configurar-vlan-no-switch"><img src="docs/switch.webp" alt="Terminal de um switch ao lado do desenho da rede"></a><br><b>Terminal do switch</b><br>Crie VLANs e veja na hora quem consegue falar com quem.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-bios"><img src="docs/bios.webp" alt="Simulador de BIOS com missões práticas"></a><br><b>BIOS e UEFI</b><br>Ordem de boot, Secure Boot e virtualização pelo teclado.</td>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-de-terminal"><img src="docs/terminal.webp" alt="Prompt do Windows com missão de diagnóstico de rede"></a><br><b>Terminal</b><br>Missões no Prompt do Windows e no bash.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/controladora-wifi"><img src="docs/wifi.webp" alt="Controladora Wi-Fi com o mapa de sinal do escritório"></a><br><b>Controladora Wi-Fi</b><br>Adote access points e acerte sinal, canais e redes.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-api-http"><img src="docs/api.webp" alt="Pedido HTTP passando por proxy, API e banco, com resposta 200"></a><br><b>APIs e HTTP</b><br>Monte pedidos e siga cada um até o banco de dados.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-docker"><img src="docs/docker.webp" alt="Terminal com contêineres Docker rodando"></a><br><b>Docker</b><br>Suba contêineres, leia logs e use o Compose.</td>
-    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-seguranca"><img src="docs/seguranca.webp" alt="Análise do cabeçalho de um e-mail de phishing"></a><br><b>Segurança</b><br>Investigue phishing, ransomware e logs suspeitos.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-uml"><img src="docs/uml.webp" alt="Diagrama de sequência de um pagamento por Pix"></a><br><b>UML</b><br>Desenhe os diagramas e rode a sequência para ver a mensagem andar.</td>
+    <td width="50%" valign="top"><a href="https://bancadati.vercel.app/aula/laboratorio-active-directory"><img src="docs/active-directory.webp" alt="Usuários e Computadores do Active Directory com quatro missões"></a><br><b>Active Directory</b><br>Usuários, OUs, grupos e o famoso "Acesso negado".</td>
   </tr>
 </table>
+
+Tem também BIOS, firewall, nobreak, segurança, programação orientada a objetos e terminal do Windows e do Linux.
 
 ## Resolva chamados como no trabalho
 
@@ -65,7 +67,11 @@ Todas as cenas estão nos [laboratórios](https://bancadati.vercel.app/laborator
   <a href="https://bancadati.vercel.app/chamados"><img src="docs/chamados.webp" alt="Fila de chamados no estilo GLPI com 24 chamados" width="92%"></a>
 </p>
 
-São 24 casos do dia a dia numa fila no estilo GLPI: PC sem internet, impressora que some toda segunda, "acesso negado" na pasta de rede, e-mail caindo no spam. Você investiga, responde e vê se o diagnóstico bateu e qual aula explica o caso.
+São 24 casos em uma fila no estilo GLPI: PC sem internet, porta na VLAN errada, disco do servidor cheio, consulta lenta. Você testa no local ou por acesso remoto, escolhe o caminho e faz o conserto na ferramenta. O chamado só fecha quando o teste final passa.
+
+<p align="center">
+  <a href="https://bancadati.vercel.app/chamados"><img src="docs/conserto.webp" alt="Terminal do switch aberto sobre o chamado, com o comando que muda a porta de VLAN" width="92%"></a>
+</p>
 
 ## Trilhas
 

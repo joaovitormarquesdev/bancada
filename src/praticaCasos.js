@@ -252,7 +252,7 @@ export const NOVOS = [
     titulo: 'Todos os clientes estão com o mesmo telefone',
     cenario: 'Fui ligar para um cliente e caiu em outro. Conferi e todos os clientes do sistema estão com o mesmo número de telefone. De manhã estava certo.',
     remoto: { disponivel: true, ferramenta: 'psql', alvo: 'SRV-DB01 (192.168.10.25)', sistema: 'PostgreSQL no Linux', acoes: acoes([
-      ['cmd', 'cmd', 'Contei os telefones diferentes', 'psql · loja', 'loja=# SELECT COUNT(*), COUNT(DISTINCT telefone) FROM clientes;\n count | count\n  3412 |     1'],
+      ['cmd', 'cmd', 'Contei os telefones diferentes', 'psql · loja', 'loja=# SELECT COUNT(*), COUNT(DISTINCT telefone) FROM clientes;\n count | count\n  3414 |     3'],
       ['cmd', 'cmd', 'Procurei o comando no log do banco', 'psql · log', "14:58:07 usuario=ana.dev base=loja\nUPDATE clientes SET telefone = '(00) 90000-0000';\nUPDATE 3412\n14:58:07 COMMIT"],
       ['cmd', 'cmd', 'Listei os backups', 'SSH · suporte@srv-db01', 'suporte@srv-db01:~$ ls -lh /backup/loja/\nloja_ontem_2300.dump   1,8G\nloja_hoje_1200.dump    1,8G'],
     ]) },

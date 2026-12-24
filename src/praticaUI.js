@@ -1,6 +1,7 @@
 import './pratica.css';
 import './glpi.css';
 import { CASOS, AREAS } from './praticaData.js';
+import { CONSERTOS } from './praticaConsertos.js';
 
 const CHAVE_STORAGE = 'bancada-pratica';
 
@@ -220,7 +221,7 @@ function formatarCorpoPainelHTML(conteudo) {
     }
 
     const temErro =
-      /SEM SINAL|Link Down|Offline|Nenhum monitor|Nenhuma cadastrada|192\.168\.0\.99|Cabo desconectado/i.test(
+      /SEM SINAL|Offline/i.test(
         linha
       );
     const temOk = /\bATIVA\b|\[OK\]/i.test(linha);
@@ -275,6 +276,7 @@ function montarInstanciaPratica(host) {
   let rolagemLista = 0;
   let painel = 'testes';
   let ultimosItens = '';
+  let consertoAberto = false;
   let casoAtualId = null;
   let modalRemotoAberto = false;
   let acaoRemotaAtualId = null;
@@ -652,6 +654,129 @@ function montarInstanciaPratica(host) {
     `;
   }
 
+  // Conserto: a pessoa executa o que escolheu, na ferramenta do caso
+  function novoConserto() {
+    return { etapa: 0, feitos: [], linhas: [], erros: 0, dica: '', prompt: '', valores: [], registro: [], pronto: false };
+  }
+
+  function valoresDaEtapa(etapa, f) {
+    return f.valores[f.etapa] || etapa.campos.map((x) => x.v);
+  }
+
+  function consertoHTML(caso, st) {
+    if (!consertoAberto || !st.conserto) return '';
+    const plano = CONSERTOS[caso.id];
+    const f = st.conserto;
+    const etapa = plano.etapas[f.etapa];
+    let corpo;
+    if (f.pronto) {
+      corpo = `
+        <p class="conserto-pede ok"><b>Funcionou.</b> Este é o teste depois do conserto:</p>
+        <pre class="conserto-prova">${esc(plano.prova)}</pre>
+        <div class="conserto-pe"><button type="button" class="gl-bt" data-cs="concluir">Registrar solução no chamado</button></div>`;
+    } else {
+      let ferramenta;
+      if (etapa.tipo === 'terminal') {
+        const linhas = f.linhas.map((l) => `<div class="${l.erro ? 'conserto-erro' : ''}">${esc(l.txt)}</div>`).join('');
+        ferramenta = `
+          <div class="conserto-term">${linhas}
+            <form class="conserto-linha"><label for="conserto-cmd">${esc(f.prompt || etapa.prompt)}</label><input id="conserto-cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Digite o comando"></form>
+          </div>`;
+      } else if (etapa.tipo === 'painel') {
+        const v = valoresDaEtapa(etapa, f);
+        ferramenta = `
+          <form class="conserto-painel${etapa.escuro ? ' escuro' : ''}">
+            ${etapa.campos.map((x, i) => `<label><span>${esc(x.nome)}</span>${x.op
+              ? `<select data-campo="${i}">${x.op.map((y) => `<option${y === v[i] ? ' selected' : ''}>${esc(y)}</option>`).join('')}</select>`
+              : `<input data-campo="${i}" value="${esc(v[i])}" autocomplete="off" autocapitalize="off" spellcheck="false">`}</label>`).join('')}
+            <button type="submit">${esc(etapa.botao)}</button>
+          </form>`;
+      } else {
+        const todos = [...etapa.passos, ...etapa.extras.map(([x]) => x)].sort((a, b) => a.length % 7 - b.length % 7 || a.localeCompare(b));
+        ferramenta = `
+          <div class="conserto-ordem">
+            <ol>${f.feitos.map((x) => `<li>${esc(etapa.passos[x])}</li>`).join('')}</ol>
+            <div>${todos.filter((x) => !f.feitos.some((y) => etapa.passos[y] === x)).map((x) => `<button type="button" data-gesto="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+          </div>`;
+      }
+      const falta = etapa.tipo === 'terminal' ? etapa.passos.find((_, i) => !f.feitos.includes(i)) : null;
+      corpo = `
+        <p class="conserto-pede">${esc(etapa.pede)}</p>
+        ${ferramenta}
+        ${f.dica ? `<p class="conserto-dica" role="status">${esc(f.dica)}</p>` : ''}
+        ${falta && f.erros > 1 ? '<div class="conserto-pe"><button type="button" class="conserto-ver" data-cs="exemplo">Ver o comando</button></div>' : ''}`;
+    }
+    const n = plano.etapas.length;
+    return `
+      <div class="glpi-modal-backdrop" data-cs="fundo" role="dialog" aria-modal="true" aria-label="Conserto do chamado ${esc(caso.numero)}">
+        <div class="conserto-janela">
+          <div class="conserto-topo"><strong>${esc(f.pronto ? 'Teste final' : etapa.janela)}</strong>${n > 1 && !f.pronto ? `<span>Etapa ${f.etapa + 1} de ${n}</span>` : ''}<button type="button" data-cs="fechar" aria-label="Fechar">×</button></div>
+          <div class="conserto-corpo">${corpo}</div>
+        </div>
+      </div>`;
+  }
+
+  function desenharConserto(foco) {
+    renderCaso();
+    const term = host.querySelector('.conserto-term');
+    if (term) term.scrollTop = term.scrollHeight;
+    const alvo = host.querySelector(foco || '#conserto-cmd, .conserto-painel [data-campo], .conserto-ordem button, .conserto-janela .gl-bt');
+    if (alvo) alvo.focus({ preventScroll: true });
+  }
+
+  function avancarConserto(caso, f, registro) {
+    const plano = CONSERTOS[caso.id];
+    f.registro.push(...registro);
+    f.dica = '';
+    f.erros = 0;
+    if (f.etapa + 1 < plano.etapas.length) {
+      Object.assign(f, { etapa: f.etapa + 1, feitos: [], linhas: [], prompt: '' });
+    } else f.pronto = true;
+    desenharConserto();
+  }
+
+  function errarConserto(f, dica, foco) {
+    f.erros += 1;
+    f.dica = dica;
+    desenharConserto(foco);
+  }
+
+  function enviarConserto(form) {
+    const caso = CASOS.find((c) => c.id === casoAtualId);
+    const f = estadoCaso(caso.id).conserto;
+    const etapa = CONSERTOS[caso.id].etapas[f.etapa];
+    if (etapa.tipo === 'painel') {
+      const v = [...form.querySelectorAll('[data-campo]')].map((x) => x.value);
+      f.valores[f.etapa] = v;
+      const respostas = etapa.campos.map((x, i) => x.ok(v[i], f.valores, v));
+      const ruim = respostas.findIndex((r) => r !== true);
+      if (ruim >= 0) return errarConserto(f, respostas[ruim], `[data-campo="${ruim}"]`);
+      return avancarConserto(caso, f, etapa.campos.map((x, i) => `${x.nome}: ${v[i]}`));
+    }
+    const cmd = form.querySelector('input').value.trim().replace(/\s+/g, ' ');
+    if (!cmd) return undefined;
+    const prompt = f.prompt || etapa.prompt;
+    f.linhas.push({ txt: `${prompt} ${cmd}`.replace(/> /, '>') });
+    const abertos = etapa.passos.map((_, i) => i).filter((i) => !f.feitos.includes(i));
+    const certo = (etapa.livre ? abertos : abertos.slice(0, 1)).find((i) => etapa.passos[i].re.test(cmd));
+    if (certo === undefined) {
+      const conhecido = (etapa.errados || []).find(([re]) => re.test(cmd));
+      const repetido = f.feitos.some((i) => etapa.passos[i].re.test(cmd));
+      const saida = repetido ? '' : conhecido ? conhecido[1] : 'Comando não reconhecido neste terminal.';
+      if (saida) f.linhas.push({ txt: saida, erro: true });
+      return errarConserto(f, repetido ? 'Esse comando já foi feito. Siga para o próximo.' : conhecido ? conhecido[2] : 'Esse comando não resolve esta etapa. Releia o pedido acima e confira a escrita.');
+    }
+    const passo = etapa.passos[certo];
+    f.feitos.push(certo);
+    f.dica = '';
+    f.erros = 0;
+    if (passo.sai) f.linhas.push({ txt: passo.sai });
+    if (passo.prompt) f.prompt = passo.prompt;
+    f.registro.push(cmd);
+    if (f.feitos.length === etapa.passos.length) return avancarConserto(caso, f, []);
+    return desenharConserto();
+  }
+
   function renderCaso() {
     const idx = CASOS.findIndex((c) => c.id === casoAtualId);
     if (idx < 0) {
@@ -693,6 +818,7 @@ function montarInstanciaPratica(host) {
             <div class="glpi-bubble gl-solucao ${ok ? 'aceita' : 'recusada'}">
               <p class="gl-quem"><span>${iconeSVG('clock', 'gl-ic')}Agora</span><span>${iconeSVG('user', 'gl-ic')}<b>Você</b></span><em>${ok ? 'Solução aceita' : 'Solução recusada'}</em></p>
               <p class="glpi-bubble-txt">${esc(item.op.texto)}</p>
+              ${item.feito ? `<pre class="gl-feito">${esc(item.feito.join('\n'))}</pre>` : ''}
             </div>
           </article>
           <article class="glpi-tl-row${novo}">
@@ -739,6 +865,10 @@ function montarInstanciaPratica(host) {
           <div class="gl-fecho-pe"><span class="gl-aulas">Para revisar: ${aulasHTML}</span>
           ${proximo ? `<button type="button" class="gl-bt" data-abrir="${esc(proximo.id)}">Próximo chamado</button>` : '<button type="button" class="gl-bt" data-acao="voltar">Ver a fila zerada</button>'}</div>
         </div>`
+      : painel === 'solucao' && st.conserto
+        ? `<div class="gl-resp gl-plano"><p class="gl-perg">Caminho certo. Agora faça o conserto.</p>
+            <p>${esc(caso.opcoes.find((x) => x.correta).texto)}</p>
+            <button type="button" class="gl-bt" data-cs="abrir">${st.conserto.registro.length || st.conserto.pronto ? 'Continuar o conserto' : 'Fazer o conserto'}</button></div>`
       : painel === 'solucao'
         ? `<div class="gl-resp">
             ${ultima ? `<p class="gl-dica" role="status">${esc(ultima.feedback)}</p>` : ''}
@@ -804,7 +934,7 @@ function montarInstanciaPratica(host) {
     host.innerHTML = montarShellHTML(
       caso,
       corpoHTML,
-      renderModalRemotoHTML(caso, idx, st)
+      renderModalRemotoHTML(caso, idx, st) + consertoHTML(caso, st)
     );
     const conversa = host.querySelector('.gl-conversa');
     const itens = `${caso.id}:${st.timeline.length}`;
@@ -825,6 +955,43 @@ function montarInstanciaPratica(host) {
   }
 
   host.addEventListener('click', (ev) => {
+    const cs = ev.target.closest('[data-cs]')?.dataset.cs;
+    if (cs && casoAtualId) {
+      const caso = CASOS.find((c) => c.id === casoAtualId);
+      const st = estadoCaso(caso.id);
+      if (cs === 'abrir') {
+        consertoAberto = true;
+        desenharConserto();
+      } else if (cs === 'fechar' || (cs === 'fundo' && ev.target.matches('[data-cs="fundo"]'))) {
+        consertoAberto = false;
+        renderCaso();
+      } else if (cs === 'exemplo') {
+        const f = st.conserto;
+        const etapa = CONSERTOS[caso.id].etapas[f.etapa];
+        f.dica = `Digite: ${etapa.passos.find((_, i) => !f.feitos.includes(i)).ex}`;
+        desenharConserto();
+      } else if (cs === 'concluir') {
+        consertoAberto = false;
+        st.timeline.push({ origem: 'solucao', op: caso.opcoes.find((x) => x.correta), feito: st.conserto.registro });
+        resolvidos.add(caso.id);
+        salvarResolvidos(resolvidos);
+        renderCaso();
+      } else if (ev.target.closest('.conserto-term')) host.querySelector('#conserto-cmd').focus();
+      const gesto = cs === 'fundo' && ev.target.closest('[data-gesto]')?.dataset.gesto;
+      if (gesto) {
+        const f = st.conserto;
+        const etapa = CONSERTOS[caso.id].etapas[f.etapa];
+        const i = etapa.passos.indexOf(gesto);
+        if (i === f.feitos.length) {
+          f.feitos.push(i);
+          f.dica = '';
+          if (f.feitos.length === etapa.passos.length) avancarConserto(caso, f, etapa.passos);
+          else desenharConserto();
+        } else errarConserto(f, i < 0 ? etapa.extras.find(([x]) => x === gesto)[1] : 'Ainda não. Falta um passo antes desse.');
+      }
+      return;
+    }
+
     const btnNav = ev.target.closest('[data-nav]');
     if (btnNav) {
       abaAtual = btnNav.dataset.nav === 'ativos' ? 'ativos' : 'chamados';
@@ -981,13 +1148,21 @@ function montarInstanciaPratica(host) {
       const st = estadoCaso(casoAtualId);
       const escolhida = caso.opcoes.find((o) => o.id === btnOp.dataset.opcao);
       st.tentativas.push(escolhida.id);
-      st.timeline.push({ origem: 'solucao', op: escolhida });
-      if (escolhida && escolhida.correta) {
-        resolvidos.add(caso.id);
-        salvarResolvidos(resolvidos);
+      if (escolhida.correta) {
+        st.conserto = novoConserto();
+        consertoAberto = true;
+        desenharConserto();
+        return;
       }
+      st.timeline.push({ origem: 'solucao', op: escolhida });
       renderCaso();
     }
+  });
+
+  host.addEventListener('submit', (ev) => {
+    if (!ev.target.closest('.conserto-janela')) return;
+    ev.preventDefault();
+    enviarConserto(ev.target);
   });
 
   host.addEventListener('input', (ev) => {
@@ -1002,7 +1177,10 @@ function montarInstanciaPratica(host) {
 
   const doc = host.ownerDocument || document;
   doc.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && modalRemotoAberto) {
+    if (ev.key === 'Escape' && consertoAberto) {
+      consertoAberto = false;
+      renderCaso();
+    } else if (ev.key === 'Escape' && modalRemotoAberto) {
       modalRemotoAberto = false;
       renderCaso();
     }

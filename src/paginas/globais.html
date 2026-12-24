@@ -27,43 +27,50 @@
 </section>
 
 <section data-rota="apoie" class="aula" hidden>
-  <div class="txt">
-    <h1>Apoie a Bancada</h1>
-    <p class="lead">A Bancada é gratuita e o código é aberto no GitHub. Dá para ajudar sem programar: apontando um erro, sugerindo uma aula ou contando para quem está começando na TI.</p>
-    <div class="apoio-acoes">
-      <a class="bt" href="https://github.com/joaovitormarquesdev/bancada" target="_blank" rel="noopener">Dar uma estrela no GitHub</a>
-      <button type="button" class="bt claro" id="compartilhar">Compartilhar o site</button>
-      <span class="apoio-aviso" id="compartilhar-ok" aria-live="polite"></span>
+  <div class="wrap apoio">
+    <div class="apoio-topo">
+      <div>
+        <h1>Apoie a Bancada</h1>
+        <p class="lead">A Bancada é gratuita e o código é aberto. Uma estrela no GitHub ajuda mais gente a encontrar o projeto, e avisar de um erro melhora a aula para quem vem depois.</p>
+        <div class="apoio-acoes">
+          <a class="bt" href="https://github.com/joaovitormarquesdev/bancada" target="_blank" rel="noopener"><svg class="apoio-estrela" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg>Dar uma estrela no GitHub</a>
+          <button type="button" class="bt claro" id="compartilhar">Compartilhar o site</button>
+          <span class="apoio-aviso" id="compartilhar-ok" aria-live="polite"></span>
+        </div>
+      </div>
+      <aside class="pix" id="apoio-pix" aria-labelledby="pix-titulo" hidden>
+        <div class="pix-qr"></div>
+        <div>
+          <h2 id="pix-titulo"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M5 13h17v8a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6z" fill="#f4c542"/><path d="M5 13h17v8a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6zM22 15h2.5a3.5 3.5 0 0 1 0 7H22M10 9c-2-2 2-3 0-5M16 9c-2-2 2-3 0-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Pague um café</h2>
+          <p>Aponte a câmera do app do banco. O valor é você quem escolhe.</p>
+          <button type="button" class="bt claro peq">Copiar código Pix</button>
+        </div>
+      </aside>
     </div>
 
-    <h2>O que está aberto agora</h2>
-    <p>Pedidos e correções que já estão no GitHub. Se o seu já estiver na lista, comente nele em vez de abrir outro.</p>
-    <div class="issues" id="issues"><p class="issues-msg">Carregando as issues...</p></div>
-
-    <h2>Ideias que ajudariam</h2>
-    <dl class="variacoes">
-      <dt>Revisar o conteúdo</dt><dd>Trabalha com manutenção ou rede? Leia uma aula e aponte o que está errado, incompleto ou diferente do que você vê no dia a dia.</dd>
-      <dt>Sugerir aulas</dt><dd>Já estão na fila: solda básica, montar e desmontar um PC do zero e manutenção de impressoras. Diga o que faltou quando você começou na TI.</dd>
-      <dt>Fotos de equipamentos</dt><dd>Fotos suas de rack, patch panel, nobreak aberto ou placa com defeito ajudam a deixar os desenhos e os modelos 3D mais fiéis.</dd>
-      <dt>Testar no celular</dt><dd>As aulas em 3D precisam rodar em aparelho simples. Conte o modelo do celular e se alguma aula travou.</dd>
-      <dt>Acessibilidade</dt><dd>Usa leitor de tela ou navega só pelo teclado? Qualquer ponto em que você ficou preso vale uma issue.</dd>
-      <dt>Código</dt><dd>O site é HTML, CSS e JavaScript com three.js, sem framework. Para começar por algo pequeno, comente numa issue pedindo uma tarefa simples.</dd>
+    <h2>Outras formas de ajudar</h2>
+    <dl class="apoio-formas">
+      <div><dt>Revise uma aula</dt><dd>Trabalha na área? Aponte o que está errado, incompleto ou diferente do que você vê no dia a dia.</dd></div>
+      <div><dt>Sugira um chamado</dt><dd>Conte um problema que você já resolveu. Ele pode virar um caso da <a href="#pratica">central de chamados</a>.</dd></div>
+      <div><dt>Mande fotos de equipamentos</dt><dd>Rack, patch panel, nobreak aberto ou placa com defeito ajudam a deixar os modelos 3D mais fiéis.</dd></div>
+      <div><dt>Teste no celular</dt><dd>Diga o modelo do aparelho e em qual aula ou simulador ele travou.</dd></div>
+      <div><dt>Teste a acessibilidade</dt><dd>Usa leitor de tela ou só o teclado? Conte onde você ficou sem saída.</dd></div>
+      <div><dt>Contribua com código</dt><dd>O site usa JavaScript, Vite e three.js. Comente em uma issue pedindo uma tarefa pequena para começar.</dd></div>
     </dl>
 
-    <h2>Como abrir uma issue</h2>
-    <ol class="rotina">
-      <li>Crie uma conta grátis no <a href="https://github.com/signup" target="_blank" rel="noopener">GitHub</a>, se ainda não tiver.</li>
-      <li>Abra a <a href="https://github.com/joaovitormarquesdev/bancada/issues/new/choose" target="_blank" rel="noopener">página de nova issue</a> do projeto.</li>
-      <li>Escolha o modelo: "Erro no site" ou "Sugestão de aula".</li>
-      <li>Escreva um título que diga o problema, como "Aula do nobreak: conta de VA errada".</li>
-      <li>Conte em qual página foi, o que você esperava e o que aconteceu. Diga o aparelho e o navegador.</li>
-      <li>Se puder, cole um print. Dá para colar direto na caixa de texto.</li>
-    </ol>
-
-    <section class="pix" id="apoio-financeiro" hidden>
-      <h2>Apoio financeiro</h2>
-      <p>Se quiser ajudar a pagar a hospedagem e o tempo das aulas novas, qualquer valor ajuda.</p>
-      <p class="pix-chave">Chave Pix: <code id="pix-chave"></code> <button type="button" class="bt claro peq" id="pix-copiar">Copiar</button></p>
-    </section>
+    <div class="apoio-issues">
+      <div>
+        <h2>Como avisar de um erro</h2>
+        <ol class="rotina">
+          <li>Entre no <a href="https://github.com/signup" target="_blank" rel="noopener">GitHub</a>. A conta é grátis.</li>
+          <li>Abra uma <a href="https://github.com/joaovitormarquesdev/bancada/issues/new/choose" target="_blank" rel="noopener">nova issue</a> e escolha "Erro no site" ou "Sugestão de aula".</li>
+          <li>Diga a página, o que você esperava e o que aconteceu. Se puder, cole um print.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>O que está aberto agora</h2>
+        <div class="issues" id="issues"><p class="issues-msg">Carregando as issues...</p></div>
+      </div>
+    </div>
   </div>
 </section>

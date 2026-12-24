@@ -29,7 +29,7 @@ const PRIMEIROS = [
           telaTitulo: 'SW-FIN-01 · Status das Portas Ethernet',
           tipo: 'painel',
           conteudo:
-            'Porta 05 (FIN-PC05): ATIVA · 1000 Mbps Full Duplex\nPorta 06 (FIN-PC06): ATIVA · 1000 Mbps Full Duplex\nPorta 07 (FIN-PC07): SEM SINAL (Link Down) · Cabo desconectado\nPorta 08 (FIN-PC08): ATIVA · 1000 Mbps Full Duplex\n\nMinha anotação: só a porta 07 do PC da Carla está sem sinal no switch.'
+            'Porta 05 (FIN-PC05): ATIVA · 1000 Mbps Full Duplex\nPorta 06 (FIN-PC06): ATIVA · 1000 Mbps Full Duplex\nPorta 07 (FIN-PC07): SEM SINAL (Link Down)\nPorta 08 (FIN-PC08): ATIVA · 1000 Mbps Full Duplex'
         },
         {
           id: 'r2',
@@ -38,7 +38,7 @@ const PRIMEIROS = [
           telaTitulo: 'Roteador 192.168.0.1 · Concessões DHCP Ativas',
           tipo: 'painel',
           conteudo:
-            '192.168.0.21  FIN-PC05  Ativo  (expira em 21h)\n192.168.0.24  FIN-PC06  Ativo  (expira em 19h)\n192.168.0.29  FIN-PC08  Ativo  (expira em 22h)\n\nMinha anotação: procurei o hostname FIN-PC07 na lista e ele não pegou nenhuma concessão DHCP ativa hoje.'
+            '192.168.0.21  FIN-PC05  Ativo  (expira em 21h)\n192.168.0.24  FIN-PC06  Ativo  (expira em 19h)\n192.168.0.29  FIN-PC08  Ativo  (expira em 22h)'
         },
         {
           id: 'r3',
@@ -47,7 +47,7 @@ const PRIMEIROS = [
           telaTitulo: 'Diagnóstico SSH · root@roteador-escritorio:~#',
           tipo: 'cmd',
           conteudo:
-            'root@roteador:~# ping -c 3 192.168.0.27\nPING 192.168.0.27 (192.168.0.27): 56 data bytes\n--- 192.168.0.27 ping statistics ---\n3 packets transmitted, 0 packets received, 100% packet loss\n\nMinha conclusão: o PC não me responde pela rede. Não consegui abrir acesso remoto direto na máquina porque falta enlace físico na porta 07.'
+            'root@roteador:~# ping -c 3 192.168.0.27\nPING 192.168.0.27 (192.168.0.27): 56 data bytes\n--- 192.168.0.27 ping statistics ---\n3 packets transmitted, 0 packets received, 100% packet loss'
         }
       ]
     },
@@ -229,7 +229,7 @@ const PRIMEIROS = [
           telaTitulo: 'Propriedades de HP LaserJet Recepção > Aba Portas',
           tipo: 'painel',
           conteudo:
-            'Impressora: HP LaserJet Pro M404dn (Recepção)\nStatus na fila: Offline (3 documentos aguardando)\nPorta marcada: Standard TCP/IP Port -> 192.168.0.41\n\nMinha anotação: o Windows do Marcos continua apontando para o IP 192.168.0.41.'
+            'Impressora: HP LaserJet Pro M404dn (Recepção)\nStatus na fila: Offline (3 documentos aguardando)\nPorta marcada: Standard TCP/IP Port -> 192.168.0.41'
         },
         {
           id: 'r2',
@@ -247,7 +247,7 @@ const PRIMEIROS = [
           telaTitulo: 'Navegador · http://192.168.0.1/dhcp',
           tipo: 'painel',
           conteudo:
-            'Faixa DHCP ativa: 192.168.0.20 até 192.168.0.150\nTempo de empréstimo (Lease Time): 24 horas\n\nDispositivo encontrado:\n  Nome: HP-M404-RECEPCAO\n  MAC: 3C-2A-F4-18-9B-02\n  IP atual: 192.168.0.58 (Dinâmico)\n  Reserva de IP fixo: Nenhuma cadastrada\n\nMinha conclusão: a impressora pegou um IP novo (192.168.0.58) porque não tem reserva no DHCP.'
+            'Faixa DHCP ativa: 192.168.0.20 até 192.168.0.150\nTempo de empréstimo (Lease Time): 24 horas\n\nDispositivo encontrado:\n  Nome: HP-M404-RECEPCAO\n  MAC: 3C-2A-F4-18-9B-02\n  IP atual: 192.168.0.58 (Dinâmico)\n  Reserva de IP fixo: Nenhuma cadastrada'
         }
       ]
     },
@@ -344,7 +344,7 @@ const PRIMEIROS = [
           telaTitulo: 'Gerenciador de Dispositivos · Adaptadores de Vídeo',
           tipo: 'painel',
           conteudo:
-            'Adaptadores de vídeo:\n  [OK] NVIDIA GeForce GTX 1650 (Placa dedicada ativa)\n\nMinha anotação: consegui conectar remoto normal! O Windows subiu certinho e a GPU dedicada está ativa sem nenhum erro. Quando tem GPU dedicada, a saída de vídeo da placa-mãe fica desativada.'
+            'Adaptadores de vídeo:\n  [OK] NVIDIA GeForce GTX 1650 (Placa dedicada ativa)'
         },
         {
           id: 'r2',
@@ -353,7 +353,7 @@ const PRIMEIROS = [
           telaTitulo: 'Configurações do Windows > Sistema > Tela',
           tipo: 'painel',
           conteudo:
-            'Monitores físicos detectados na placa de vídeo: Nenhum monitor conectado na saída da GPU.\nSessão atual exibida via driver virtual de Acesso Remoto.\n\nMinha conclusão: o PC ligou e carregou o Windows direitinho, só não detectou nenhum cabo de monitor plugado na placa de vídeo!'
+            'Monitores físicos detectados na placa de vídeo: Nenhum monitor conectado na saída da GPU.\nSessão atual exibida via driver virtual de Acesso Remoto.'
         },
         {
           id: 'r3',
@@ -362,7 +362,7 @@ const PRIMEIROS = [
           telaTitulo: 'Prompt de Comando · COM-PC11',
           tipo: 'cmd',
           conteudo:
-            'C:\\Users\\anapaula>systeminfo | findstr /B /C:"Nome do host" /C:"Tempo de Inicialização"\nNome do host:                      COM-PC11\nTempo de Inicialização do Sistema: Hoje, 09:41:12\n\nMinha conclusão: o PC completou o POST e subiu o Windows normalmente. Já descartei fonte, memória RAM e problema no sistema.'
+            'C:\\Users\\anapaula>systeminfo | findstr /B /C:"Nome do host" /C:"Tempo de Inicialização"\nNome do host:                      COM-PC11\nTempo de Inicialização do Sistema: Hoje, 09:41:12'
         }
       ]
     },
@@ -470,14 +470,14 @@ const PRIMEIROS = [
         acao: 'Medi a tensão do carregador com o multímetro',
         tipo: 'medida',
         resultado:
-          'Medi 19,48 V DC na ponta do plugue. O carregador está entregando a tensão nominal direitinho.'
+          'Medi 19,48 V DC na ponta do plugue. A etiqueta do carregador diz 19,5 V.'
       },
       {
         id: 'p4',
         acao: 'Movimentei a tampa devagar observando o visor',
         tipo: 'olho',
         resultado:
-          'Abri e fechei a tampa aos poucos para testar mau contato, mas a iluminação não piscou nem voltou em nenhum ângulo; o painel interno seguiu escuro.'
+          'Abri e fechei a tampa aos poucos para testar mau contato, mas nada mudou em nenhum ângulo.'
       }
     ],
     pergunta: 'O que esse conjunto de testes mostra sobre o defeito?',
@@ -548,7 +548,7 @@ const PRIMEIROS = [
         acao: 'Olhei o modo de boot e a data na BIOS/UEFI',
         tipo: 'olho',
         resultado:
-          'Vi que a data zerou para 01/01/2020 e o Boot Mode voltou para "Legacy / CSM", que é o padrão de fábrica dessa placa.'
+          'Vi que a data zerou para 01/01/2020 e o Boot Mode voltou para "Legacy / CSM".'
       },
       {
         id: 'p3',
@@ -637,16 +637,16 @@ const PRIMEIROS = [
           telaTitulo: 'Propriedades de Protocolo IP Versão 4 (TCP/IPv4)',
           tipo: 'painel',
           conteudo:
-            '(x) Obter um endereço IP automaticamente (192.168.0.41)\n\n(x) Usar os seguintes endereços de servidor DNS:\n    Servidor DNS preferencial: 192.168.0.99\n    Servidor DNS alternativo:  (vazio)\n\nMinha anotação: achei o DNS fixado na mão para 192.168.0.99, que era um servidor antigo desligado na semana passada!'
+            '(x) Obter um endereço IP automaticamente (192.168.0.41)\n\n(x) Usar os seguintes endereços de servidor DNS:\n    Servidor DNS preferencial: 192.168.0.99\n    Servidor DNS alternativo:  (vazio)'
         },
         {
           id: 'r3',
           rotulo: 'Testei um DNS alternativo (1.1.1.1) no nslookup',
           icone: 'cmd',
-          telaTitulo: 'Prompt de Comando · Teste com nslookup',
+          telaTitulo: 'Prompt de Comando · EXP-PC04',
           tipo: 'cmd',
           conteudo:
-            'C:\\Users\\juliana>nslookup google.com 1.1.1.1\nServidor:  one.one.one.one\nAddress:  1.1.1.1\n\nNão é resposta autoritativa:\nNome:    google.com\nAddress:  142.250.79.46\n\nMinha conclusão: a internet está funcionando perfeitamente, só o DNS manual 192.168.0.99 é que está fora do ar.'
+            'C:\\Users\\juliana>nslookup google.com 1.1.1.1\nServidor:  one.one.one.one\nAddress:  1.1.1.1\n\nNão é resposta autoritativa:\nNome:    google.com\nAddress:  142.250.79.46'
         }
       ]
     },
@@ -743,7 +743,7 @@ const PRIMEIROS = [
           telaTitulo: 'Propriedades de Financeiro > Aba Segurança (NTFS)',
           tipo: 'painel',
           conteudo:
-            'Pasta local: D:\\Compartilhamentos\\Financeiro\nGrupo: GRP_Financeiro\nPermissões NTFS: Modificar, Ler e executar, Listar conteúdo, Leitura, Gravação (Permitir)\n\nMinha anotação: aqui na aba Segurança (NTFS) o grupo GRP_Financeiro já tem permissão completa para editar e salvar.'
+            'Pasta local: D:\\Compartilhamentos\\Financeiro\nGrupo: GRP_Financeiro\nPermissões NTFS: Modificar, Ler e executar, Listar conteúdo, Leitura, Gravação (Permitir)'
         },
         {
           id: 'r2',
@@ -752,7 +752,7 @@ const PRIMEIROS = [
           telaTitulo: 'Propriedades de Financeiro > Aba Compartilhamento (SMB)',
           tipo: 'painel',
           conteudo:
-            'Caminho de rede: \\\\SRV-ARQ01\\Financeiro\nGrupo: GRP_Financeiro\nPermissão de Compartilhamento (SMB): Somente Leitura\nPermissão Alterar / Controle Total: Desmarcada\n\nMinha conclusão: achei o bloqueio! Pela rede o Windows cruza NTFS e SMB e aplica a mais restritiva.'
+            'Caminho de rede: \\\\SRV-ARQ01\\Financeiro\nGrupo: GRP_Financeiro\nPermissão de Compartilhamento (SMB): Somente Leitura\nPermissão Alterar / Controle Total: Desmarcada'
         },
         {
           id: 'r3',
@@ -761,7 +761,7 @@ const PRIMEIROS = [
           telaTitulo: 'Active Directory (ADUC) · Usuários e Grupos',
           tipo: 'painel',
           conteudo:
-            'Usuário: patricia.gomes (Patrícia Gomes)\nStatus da conta: ATIVA\nMembro de: Usuários do Domínio, GRP_Financeiro\n\nMinha anotação: a conta patricia.gomes está ativa e corretamente dentro do grupo GRP_Financeiro no AD.'
+            'Usuário: patricia.gomes (Patrícia Gomes)\nStatus da conta: ATIVA\nMembro de: Usuários do Domínio, GRP_Financeiro'
         }
       ]
     },
@@ -857,7 +857,7 @@ const PRIMEIROS = [
           telaTitulo: 'Fila de Impressão · Brother Laser Comercial',
           tipo: 'painel',
           conteudo:
-            'Documentos na fila: 15 arquivos presos\n1. catalogo_200mb.pdf | Status: Excluindo | 198 MB (travado há 40 min)\n2. proposta_comercial.pdf | Status: Na fila | 1,4 MB\n3. pedido_4412.docx | Status: Na fila | 420 KB\n\nMinha anotação: o primeiro PDF travou em "Excluindo" e está segurando os outros 14 arquivos atrás dele.'
+            'Documentos na fila: 15 arquivos presos\n1. catalogo_200mb.pdf | Status: Excluindo | 198 MB (há 40 min)\n2. proposta_comercial.pdf | Status: Na fila | 1,4 MB\n3. pedido_4412.docx | Status: Na fila | 420 KB'
         },
         {
           id: 'r2',
@@ -866,16 +866,16 @@ const PRIMEIROS = [
           telaTitulo: 'Serviços (services.msc) · Spooler de Impressão',
           tipo: 'painel',
           conteudo:
-            'Serviço: Spooler de Impressão (Spooler)\nStatus: Em execução (travado ao descartar fila)\nTipo de inicialização: Automático\nPasta de spool: C:\\Windows\\System32\\spool\\PRINTERS\n\nMinha anotação: enquanto o serviço Spooler continuar rodando, o Windows segura travados os arquivos temporários (.SPL e .SHD) na pasta PRINTERS.'
+            'Serviço: Spooler de Impressão (Spooler)\nStatus: Em execução\nTipo de inicialização: Automático\nPasta de spool: C:\\Windows\\System32\\spool\\PRINTERS'
         },
         {
           id: 'r3',
-          rotulo: 'Limpei a fila e reiniciei o Spooler no Prompt',
+          rotulo: 'Listei a pasta de spool no Prompt',
           icone: 'cmd',
           telaTitulo: 'Prompt de Comando (Administrador) · COM-PC05',
           tipo: 'cmd',
           conteudo:
-            'C:\\Windows\\System32>net stop spooler\nO serviço de Spooler de Impressão está sendo finalizado.\nO serviço de Spooler de Impressão foi finalizado com êxito.\n\nC:\\Windows\\System32>del /Q /F C:\\Windows\\System32\\spool\\PRINTERS\\*.*\n\nC:\\Windows\\System32>net start spooler\nO serviço de Spooler de Impressão foi iniciado com êxito.\n\nMinha conclusão: limpei a fila e destravei o Spooler sem nem precisar reiniciar o PC!'
+            'C:\\Windows\\System32>dir /B spool\\PRINTERS\n00041.SHD\n00041.SPL\n00042.SHD\n00042.SPL\n(mais 26 arquivos)\n\nC:\\Windows\\System32>sc query spooler | findstr ESTADO\nESTADO : 4  RUNNING'
         }
       ]
     },
@@ -906,7 +906,7 @@ const PRIMEIROS = [
         acao: 'Conferi o serviço Spooler de Impressão no services.msc',
         tipo: 'olho',
         resultado:
-          'Abri o services.msc e vi o Spooler de Impressão em execução, mas travado tentando processar o trabalho corrompido dentro da pasta PRINTERS.'
+          'Abri o services.msc e vi o Spooler de Impressão em execução, com início automático.'
       }
     ],
     pergunta: 'Como destravar essa fila de impressão de forma limpa e rápida?',
@@ -971,7 +971,7 @@ const PRIMEIROS = [
           telaTitulo: 'Terminal · nslookup -type=mx empresa.com.br',
           tipo: 'cmd',
           conteudo:
-            'admin@dns-srv:~$ nslookup -type=mx empresa.com.br\nResposta não autoritativa:\nempresa.com.br  MX preference = 10, mail exchanger = mail-novo.empresa.com.br\nmail-novo.empresa.com.br  internet address = 203.0.113.50\n\nMinha conclusão: o registro MX já está atualizado apontando para o servidor novo (203.0.113.50), por isso o recebimento funciona.'
+            'admin@dns-srv:~$ nslookup -type=mx empresa.com.br\nResposta não autoritativa:\nempresa.com.br  MX preference = 10, mail exchanger = mail-novo.empresa.com.br\nmail-novo.empresa.com.br  internet address = 203.0.113.50'
         },
         {
           id: 'r2',
@@ -980,7 +980,7 @@ const PRIMEIROS = [
           telaTitulo: 'Terminal · nslookup -type=txt empresa.com.br',
           tipo: 'cmd',
           conteudo:
-            'admin@dns-srv:~$ nslookup -type=txt empresa.com.br\nResposta não autoritativa:\nempresa.com.br  text = "v=spf1 ip4:198.51.100.20 -all"\n\nadmin@dns-srv:~$ nslookup -type=txt default._domainkey.empresa.com.br\n*** Nenhum registro TXT (DKIM) encontrado.\n\nMinha anotação: achei o problema! O SPF ainda só autoriza o IP velho (198.51.100.20), não inclui o novo (203.0.113.50), e não tem nenhum registro DKIM publicado.'
+            'admin@dns-srv:~$ nslookup -type=txt empresa.com.br\nResposta não autoritativa:\nempresa.com.br  text = "v=spf1 ip4:198.51.100.20 -all"\n\nadmin@dns-srv:~$ nslookup -type=txt default._domainkey.empresa.com.br\n*** Nenhum registro TXT (DKIM) encontrado.'
         },
         {
           id: 'r3',
@@ -989,7 +989,7 @@ const PRIMEIROS = [
           telaTitulo: 'Cabeçalho do e-mail devolvido · Análise de Autenticação',
           tipo: 'painel',
           conteudo:
-            'Servidor remetente: mail-novo.empresa.com.br (203.0.113.50)\nSPF: FAIL (IP 203.0.113.50 não autorizado no registro TXT do domínio)\nDKIM: NONE (mensagem enviada sem assinatura DKIM válida)\nDMARC: FAIL (encaminhado para Spam ou recusado pelo destino)\n\nMinha conclusão: sem o SPF atualizado e sem DKIM, os provedores dos clientes tratam nosso novo servidor como remetente não autorizado.'
+            'Servidor remetente: mail-novo.empresa.com.br (203.0.113.50)\nSPF: FAIL (IP 203.0.113.50 não autorizado no registro TXT do domínio)\nDKIM: NONE (mensagem enviada sem assinatura DKIM válida)\nDMARC: FAIL (encaminhado para Spam ou recusado pelo destino)'
         }
       ]
     },
@@ -999,21 +999,21 @@ const PRIMEIROS = [
         acao: 'Consultei o registro MX com nslookup -type=mx empresa.com.br',
         tipo: 'cmd',
         resultado:
-          'Conferi o MX e ele já aponta para mail-novo.empresa.com.br (203.0.113.50), por isso continuamos recebendo e-mails normalmente.'
+          'Conferi o MX e ele já aponta para mail-novo.empresa.com.br (203.0.113.50).'
       },
       {
         id: 'p2',
         acao: 'Consultei os registros TXT com nslookup -type=txt empresa.com.br',
         tipo: 'cmd',
         resultado:
-          'Vi que o registro SPF publicado ainda está como "v=spf1 ip4:198.51.100.20 -all", listando apenas o IP do servidor antigo.'
+          'Vi que o registro SPF publicado ainda está como "v=spf1 ip4:198.51.100.20 -all".'
       },
       {
         id: 'p3',
         acao: 'Chequei se existe chave DKIM publicada no DNS do domínio',
         tipo: 'cmd',
         resultado:
-          'Consultei default._domainkey.empresa.com.br e não encontrei nenhum registro TXT; esqueceram de publicar o DKIM na migração.'
+          'Consultei default._domainkey.empresa.com.br e não encontrei nenhum registro TXT.'
       },
       {
         id: 'p4',

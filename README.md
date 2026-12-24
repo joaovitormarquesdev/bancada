@@ -62,10 +62,10 @@ Todas as cenas estão nos [laboratórios](https://bancadati.vercel.app/laborator
 ## Resolva chamados como no trabalho
 
 <p align="center">
-  <a href="https://bancadati.vercel.app/chamados"><img src="docs/chamados.webp" alt="Fila de chamados no estilo GLPI com 10 casos" width="92%"></a>
+  <a href="https://bancadati.vercel.app/chamados"><img src="docs/chamados.webp" alt="Fila de chamados no estilo GLPI com 24 chamados" width="92%"></a>
 </p>
 
-São 10 casos do dia a dia numa fila no estilo GLPI: PC sem internet, impressora que some toda segunda, "acesso negado" na pasta de rede, e-mail caindo no spam. Você investiga, responde e vê se o diagnóstico bateu e qual aula explica o caso.
+São 24 casos do dia a dia numa fila no estilo GLPI: PC sem internet, impressora que some toda segunda, "acesso negado" na pasta de rede, e-mail caindo no spam. Você investiga, responde e vê se o diagnóstico bateu e qual aula explica o caso.
 
 ## Trilhas
 

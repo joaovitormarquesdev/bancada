@@ -1,6 +1,8 @@
-export const AREAS = ['Rede', 'Hardware', 'Notebook', 'Sistema', 'Comandos'];
+import { NOVOS } from './praticaCasos.js';
 
-export const CASOS = [
+export const AREAS = ['Rede', 'Computador', 'Windows', 'Servidores', 'Banco de dados', 'Segurança'];
+
+const PRIMEIROS = [
   {
     id: 'pc-sem-internet',
     numero: '#1041',
@@ -325,7 +327,7 @@ export const CASOS = [
     categoria: 'Hardware > Vídeo',
     abertura: 'Hoje, 09:47',
     titulo: 'PC liga as ventoinhas, mas a tela fica preta',
-    area: 'Hardware',
+    area: 'Computador',
     dificuldade: 'Iniciante',
     cenario:
       'Mudei meu computador de mesa de lugar para o outro lado da sala e ele parou de dar imagem. Quando aperto o botão de ligar, as ventoinhas giram e os LEDs do gabinete acendem, mas o meu monitor só mostra "Sem sinal" e entra em espera.',
@@ -439,7 +441,7 @@ export const CASOS = [
     categoria: 'Notebook > Tela',
     abertura: 'Hoje, 10:22',
     titulo: 'Notebook liga o LED, mas a tela fica apagada',
-    area: 'Notebook',
+    area: 'Computador',
     dificuldade: 'Iniciante',
     cenario:
       'Meu notebook parou de dar vídeo na tela. Quando aperto o botão de ligar, o LED de energia acende, escuto a ventoinha girar e a luz do disco pisca normalmente, mas o visor fica completamente escuro.',
@@ -524,7 +526,7 @@ export const CASOS = [
     categoria: 'Sistema > Inicialização',
     abertura: 'Hoje, 11:10',
     titulo: 'PC parou de entrar no Windows depois que trocaram a pilha da placa-mãe',
-    area: 'Sistema',
+    area: 'Windows',
     dificuldade: 'Intermediário',
     cenario:
       'O relógio do meu computador atrasava todo dia, então trocaram a pilha CR2032 da placa-mãe agora há pouco. Depois disso, quando ligo o PC, ele passa pelo logo da fabricante e para numa tela preta escrito "Reboot and Select proper Boot device".',
@@ -609,7 +611,7 @@ export const CASOS = [
     categoria: 'Rede > DNS',
     abertura: 'Hoje, 14:05',
     titulo: 'Site não abre pelo nome, mas o ping para 8.8.8.8 responde',
-    area: 'Comandos',
+    area: 'Rede',
     dificuldade: 'Iniciante',
     cenario:
       'Nenhum site está abrindo aqui no meu computador da expedição. Consigo acessar o sistema interno digitando o número do IP no navegador, mas qualquer site normal falha com "Não é possível acessar esse site" (DNS_PROBE_FINISHED_BAD_CONFIG).',
@@ -724,7 +726,7 @@ export const CASOS = [
     categoria: 'Servidores > Pastas de Rede',
     abertura: 'Hoje, 14:35',
     titulo: 'Usuária lê planilhas na pasta de rede, mas leva "Acesso negado" ao salvar',
-    area: 'Sistema',
+    area: 'Windows',
     dificuldade: 'Intermediário',
     cenario:
       'Estou tentando atualizar minhas planilhas na pasta \\\\SRV-ARQ01\\Financeiro, mas dá "Acesso negado" toda vez que tento salvar uma edição ou criar um arquivo novo. Para abrir e ler os arquivos está funcionando normalmente.',
@@ -838,7 +840,7 @@ export const CASOS = [
     categoria: 'Impressoras > Fila travada',
     abertura: 'Hoje, 15:10',
     titulo: 'PDF grande travou em "Excluindo" e segurou outros 14 documentos na fila',
-    area: 'Sistema',
+    area: 'Windows',
     dificuldade: 'Iniciante',
     cenario:
       'Minha impressora do Comercial parou de imprimir. Mandei um catálogo em PDF faz 40 minutos e ele ficou travado em "Excluindo" na fila do meu PC. A impressora está ligada e com papel, mas travou tudo e segurou outros 14 documentos sem sair nada.',
@@ -952,7 +954,7 @@ export const CASOS = [
     categoria: 'E-mail > Entrega e DNS',
     abertura: 'Hoje, 15:48',
     titulo: 'Depois da troca do servidor de e-mail, todos os orçamentos caem no Spam',
-    area: 'Rede',
+    area: 'Servidores',
     dificuldade: 'Intermediário',
     cenario:
       'Depois que trocaram o servidor de e-mail da empresa ontem, meus e-mails começaram a falhar. Continuo recebendo mensagens normalmente, mas vários clientes avisaram que meus orçamentos estão caindo direto no Spam, e alguns provedores devolveram a mensagem recusada.',
@@ -1058,3 +1060,5 @@ export const CASOS = [
     ]
   }
 ];
+
+export const CASOS = [...PRIMEIROS, ...NOVOS];

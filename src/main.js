@@ -394,7 +394,6 @@ function desenharLista() {
     infra: ['firewall', 'wifi', 'ups'],
     rede: ['switchNet', 'fibra'],
   };
-  const filtroAtivo = $('#trilhas-filtros [aria-pressed="true"]')?.dataset.trilhaFiltro || 'todas';
   const renderCardTrilha = t => {
     const r = resumoTrilha(t);
     const ehComeco = t.id === 'sistema';
@@ -405,7 +404,7 @@ function desenharLista() {
       const nome = pair ? pair[1] : k;
       return `<span class="tc-mini-ico" title="${esc(nome)}">${ICONS_STACK[k] || ''}</span>`;
     }).join('');
-    return `<a class="trilha-card${ehComeco ? ' destaque-comeco' : ''}" data-trilha-grupo="${t.grupo}" href="#${t.rota}">
+    return `<a class="trilha-card${ehComeco ? ' destaque-comeco' : ''}" href="#${t.rota}">
       <div class="tc-topo">
         ${mainIco ? `<span class="tc-ico" aria-hidden="true">${mainIco}</span>` : ''}
         <span class="tc-tag${ehComeco ? ' inicio' : ''}">${esc(t.tag)}</span>
@@ -418,38 +417,24 @@ function desenharLista() {
       <div class="tc-rod"><span>${r.total} ${r.total === 1 ? 'aula' : 'aulas'}${r.feitas ? ` · ${r.feitas} ${r.feitas === 1 ? 'concluída' : 'concluídas'}` : ''}</span><b>Abrir trilha →</b></div>
     </a>`;
   };
-  const trilhasPrincipais = TRILHAS.filter(t => t.grupo !== 'extra');
-  const filtroHome = $('#inicio-trilhas-filtros [aria-pressed="true"]')?.dataset.trilhaFiltroHome || 'todas';
-  const FAIXAS_HOME = [
-    { grupo: 'hardware', titulo: 'Hardware, PCs e Sistemas', desc: 'Montagem, BIOS, formatação e diagnóstico de PCs e notebooks.' },
-    { grupo: 'redes', titulo: 'Redes, Infraestrutura e Servidores', desc: 'Cabeamento, IP/CIDR, firewall, Wi-Fi, Active Directory, servidores e rotina corporativa.' },
-    { grupo: 'dev', titulo: 'Terminal, Git e Segurança', desc: 'Prompt, Linux, versionamento com Git/GitHub e segurança no dia a dia.' },
-    { grupo: 'dados', titulo: 'Web, Dados, POO e Cloud', desc: 'HTTP/APIs, bancos de dados SQL/NoSQL, UML, orientação a objetos e Docker/Nuvem.' },
-  ];
-  $$('[data-trilhas-home]').forEach(el => {
-    if (filtroHome === 'todas') {
-      el.innerHTML = FAIXAS_HOME.map(f => {
-        const itens = trilhasPrincipais.filter(t => t.grupo === f.grupo);
-        if (!itens.length) return '';
-        return `<div class="trilhas-faixa">
-          <div class="trilhas-faixa-cab">
-            <div><h3>${esc(f.titulo)}</h3><p>${esc(f.desc)}</p></div>
-            <span class="tf-qtd">${itens.length} ${itens.length === 1 ? 'trilha' : 'trilhas'}</span>
-          </div>
-          <div class="trilhas-grade">${itens.map(renderCardTrilha).join('')}</div>
-        </div>`;
-      }).join('');
-    } else {
-      const filtradas = trilhasPrincipais.filter(t => t.grupo === filtroHome);
-      el.innerHTML = `<div class="trilhas-grade">${filtradas.map(renderCardTrilha).join('')}</div>`;
-    }
-  });
-  $$('[data-trilhas]').forEach(el => {
-    const lista = el.id === 'grade-trilhas' && filtroAtivo !== 'todas'
-      ? trilhasPrincipais.filter(t => t.grupo === filtroAtivo)
-      : trilhasPrincipais;
-    el.innerHTML = lista.map(renderCardTrilha).join('');
-  });
+  // Na home o card é curto: ícone, nome, uma frase e o total de aulas
+  const renderCardCurto = t => {
+    const r = resumoTrilha(t);
+    const comeco = t.id === 'sistema';
+    return `<a class="trilha-card curto${comeco ? ' destaque-comeco' : ''}" href="#${t.rota}">
+      <span class="tc-ico" aria-hidden="true">${ICONS_STACK[CARD_ICON_TRILHA[t.id]] || ''}</span>
+      <h4>${esc(t.nome)}</h4>
+      <p>${esc(t.curto)}</p>
+      <div class="tc-pe"><span>${r.feitas ? `${r.feitas} de ${r.total} aulas` : `${r.total} aulas`}</span>${comeco ? '<b>Comece aqui</b>' : ''}</div>
+      ${r.feitas ? `<div class="tc-barra" aria-hidden="true"><i style="width:${r.pct}%"></i></div>` : ''}
+    </a>`;
+  };
+  // Só redes e infraestrutura formam grupo; as outras ficam juntas
+  const DE_REDES = TRILHAS.filter(t => t.grupo === 'redes'), OUTRAS = TRILHAS.filter(t => t.grupo !== 'redes');
+  const grupos = card => `<div class="trilhas-grade tres">${OUTRAS.map(card).join('')}</div>
+    <div class="trilhas-redes"><h3>Redes e infraestrutura</h3><div class="trilhas-grade quatro">${DE_REDES.map(card).join('')}</div></div>`;
+  $$('[data-trilhas-home]').forEach(el => { el.innerHTML = grupos(renderCardCurto); });
+  $$('[data-trilhas]').forEach(el => { el.innerHTML = grupos(renderCardTrilha); });
   for (const t of TRILHAS) {
     const prog = $(`[data-prog="${t.id}"]`); if (!prog) continue;
     const r = resumoTrilha(t);
@@ -1460,22 +1445,9 @@ document.addEventListener('click', async e => {
     }
   }
 });
-$('#trilhas-filtros')?.addEventListener('click', e => {
-  const b = e.target.closest('[data-trilha-filtro]');
-  if (!b) return;
-  $$('#trilhas-filtros [data-trilha-filtro]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  desenharLista();
-});
-$('#inicio-trilhas-filtros')?.addEventListener('click', e => {
-  const b = e.target.closest('[data-trilha-filtro-home]');
-  if (!b) return;
-  $$('#inicio-trilhas-filtros [data-trilha-filtro-home]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  desenharLista();
-});
-
 // busca global (Ctrl+K) reunindo trilhas, aulas, prática, peças e glossário
 montarBusca([
-  { tipo: 'Prática', titulo: 'Central de Chamados (GLPI)', sub: 'Investigue pistas, acesse máquinas remotamente e resolva 10 casos reais', rota: 'pratica', prio: 0, destaque: true },
+  { tipo: 'Prática', titulo: 'Central de Chamados (GLPI)', sub: 'Investigue pistas, acesse máquinas remotamente e resolva 24 chamados reais', rota: 'pratica', prio: 0, destaque: true },
   { tipo: 'Consulta', titulo: 'Cola rápida do dia a dia', sub: 'Cores T568A, teclas de BIOS, portas TCP, cmd × bash e faixas IP', rota: 'cola', prio: 0, destaque: true },
   ...TRILHAS.map(t => ({ tipo: 'Trilha', titulo: t.titulo, sub: t.resumo, rota: t.rota, prio: 1, destaque: ['manutencao', 'rede', 'comandos', 'sistema'].includes(t.id) })),
   ...Object.entries(MODULOS).flatMap(([lista, itens]) => itens.filter(([r, , , , breve]) => r && !breve).map(([r, tit, txt]) => ({

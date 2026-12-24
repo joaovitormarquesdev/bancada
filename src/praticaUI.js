@@ -1,4 +1,5 @@
 import './pratica.css';
+import './glpi.css';
 import { CASOS, AREAS } from './praticaData.js';
 
 const CHAVE_STORAGE = 'bancada-pratica';
@@ -70,6 +71,16 @@ function classeUrgencia(urgencia) {
   if (urgencia === 'Média') return 'urg-media';
   return 'urg-baixa';
 }
+
+// Prazo de atendimento conforme a urgência, contado da abertura
+const HORAS_SLA = { Alta: 4, Média: 8, Baixa: 24 };
+function prazoDoCaso(caso) {
+  const m = caso.abertura.match(/(\d{2}):(\d{2})/);
+  const total = Number(m[1]) + HORAS_SLA[caso.urgencia];
+  return `${total >= 24 ? 'Amanhã' : 'Hoje'}, ${String(total % 24).padStart(2, '0')}:${m[2]}`;
+}
+
+const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 function anydeskIdParaCaso(caso, idx) {
   const base = 482000000 + (idx + 1) * 319107;
@@ -259,6 +270,11 @@ function montarInstanciaPratica(host) {
   const sessao = new Map();
   let abaAtual = 'chamados';
   let filtro = 'Todos';
+  let filtroStatus = '';
+  let busca = '';
+  let rolagemLista = 0;
+  let painel = 'testes';
+  let ultimosItens = '';
   let casoAtualId = null;
   let modalRemotoAberto = false;
   let acaoRemotaAtualId = null;
@@ -269,9 +285,14 @@ function montarInstanciaPratica(host) {
         reveladas: [],
         remotas: [],
         timeline: [],
-        escolhida: null,
-        solucaoAberta: false
+        tentativas: []
       });
+      // Chamado resolvido em outra visita: mostra a solução que ficou registrada
+      if (resolvidos.has(id)) {
+        const certa = CASOS.find((c) => c.id === id).opcoes.find((o) => o.correta);
+        sessao.get(id).timeline.push({ origem: 'solucao', op: certa });
+        sessao.get(id).tentativas.push(certa.id);
+      }
     }
     return sessao.get(id);
   }
@@ -281,7 +302,7 @@ function montarInstanciaPratica(host) {
       return { rotulo: 'Solucionado', classe: 'st-ok' };
     }
     const st = sessao.get(casoId);
-    if (st && (st.timeline.length > 0 || st.escolhida !== null)) {
+    if (st && st.timeline.length > 0) {
       return { rotulo: 'Em atendimento', classe: 'st-atend' };
     }
     return { rotulo: 'Novo', classe: 'st-novo' };
@@ -400,72 +421,56 @@ function montarInstanciaPratica(host) {
     `;
   }
 
+  function casosFiltrados() {
+    const alvo = semAcento(busca.trim());
+    return CASOS.filter((c) =>
+      (filtro === 'Todos' || c.area === filtro) &&
+      (!filtroStatus || statusDoChamado(c.id).classe === filtroStatus) &&
+      (!alvo || semAcento(`${c.numero} ${c.titulo} ${c.requerente} ${c.categoria} ${c.equipamento}`).includes(alvo))
+    );
+  }
+
+  function linhasHTML() {
+    const lista = casosFiltrados();
+    if (!lista.length) {
+      return '<p class="gl-vazio">Nenhum chamado com esse filtro. <button type="button" data-acao="limpar-filtros">Mostrar todos</button></p>';
+    }
+    return lista.map((caso) => {
+      const st = statusDoChamado(caso.id);
+      const remotoOk = caso.remoto.disponivel;
+      return `
+        <button type="button" class="gl-linha${resolvidos.has(caso.id) ? ' solucionado' : ''}" data-abrir="${esc(caso.id)}">
+          <span class="gl-id">${esc(caso.numero.slice(1))}</span>
+          <span class="gl-tit"><strong>${esc(caso.titulo)}</strong><small>${esc(caso.requerente)} · ${esc(caso.categoria)}</small></span>
+          <span class="gl-st"><span class="glpi-pill ${st.classe}">${esc(st.rotulo)}</span></span>
+          <span class="gl-urg ${classeUrgencia(caso.urgencia)}">${esc(caso.urgencia)}</span>
+          <span class="gl-prazo">${esc(prazoDoCaso(caso))}</span>
+          <span class="gl-acesso">${iconeSVG(remotoOk ? 'monitor' : 'user', 'gl-ic')}${remotoOk ? 'Remoto' : 'No local'}</span>
+        </button>`;
+    }).join('');
+  }
+
   function renderLista() {
-    const areas = ['Todos', ...AREAS];
-    const filtrados =
-      filtro === 'Todos' ? CASOS : CASOS.filter((c) => c.area === filtro);
-
-    const filtrosHTML = areas
-      .map((a) => {
-        const ativo = a === filtro;
-        const qtd =
-          a === 'Todos'
-            ? CASOS.length
-            : CASOS.filter((c) => c.area === a).length;
-        return `<button type="button" class="pratica-filtro" data-filtro="${esc(a)}" aria-pressed="${ativo}">${esc(a)} (${qtd})</button>`;
-      })
+    const conta = (classe) => CASOS.filter((c) => statusDoChamado(c.id).classe === classe).length;
+    const numeros = [['', 'Todos', CASOS.length], ['st-novo', 'Novos', conta('st-novo')], ['st-atend', 'Em atendimento', conta('st-atend')], ['st-ok', 'Solucionados', conta('st-ok')]]
+      .map(([v, nome, n]) => `<button type="button" class="gl-num ${v || 'st-todos'}" data-status="${v}" aria-pressed="${filtroStatus === v}"><strong>${n}</strong><span>${nome}</span></button>`)
+      .join('');
+    const areas = ['Todos', ...AREAS]
+      .map((a) => `<option value="${esc(a)}"${a === filtro ? ' selected' : ''}>${a === 'Todos' ? 'Todas as áreas' : esc(a)}</option>`)
       .join('');
 
-    const linhasHTML = filtrados
-      .map((caso) => {
-        const st = statusDoChamado(caso.id);
-        const remotoOk = Boolean(caso.remoto && caso.remoto.disponivel);
-        return `
-          <button type="button" class="glpi-row${resolvidos.has(caso.id) ? ' solucionado' : ''}" data-abrir="${esc(caso.id)}">
-            <span class="glpi-col-id">${esc(caso.numero)}</span>
-            <span class="glpi-col-tit">
-              <strong>${esc(caso.titulo)}</strong>
-              <small>${esc(caso.requerente)} · ${esc(caso.categoria)} · ${esc(caso.abertura)}</small>
-            </span>
-            <span class="glpi-col-status">
-              <span class="glpi-pill ${st.classe}">${esc(st.rotulo)}</span>
-            </span>
-            <span class="glpi-col-urg">
-              <span class="glpi-urg ${classeUrgencia(caso.urgencia)}">${esc(caso.urgencia)}</span>
-            </span>
-            <span class="glpi-col-acesso">
-              <span class="glpi-acesso ${remotoOk ? 'remoto' : 'presencial'}">
-                ${remotoOk ? 'Remoto' : 'Presencial'}
-              </span>
-            </span>
-          </button>
-        `;
-      })
-      .join('');
-
-    const corpoHTML = `
-      <div class="glpi-page-card">
-        <div class="glpi-subbar">
-          <div class="pratica-filtros" role="group" aria-label="Filtrar chamados por área">
-            ${filtrosHTML}
-          </div>
+    host.innerHTML = montarShellHTML(null, `
+      <div class="gl-nums" role="group" aria-label="Filtrar por status">${numeros}</div>
+      <div class="gl-tabela">
+        <div class="gl-busca">
+          <input type="search" data-busca value="${esc(busca)}" placeholder="Buscar por título, pessoa ou patrimônio" aria-label="Buscar chamado">
+          <select data-area aria-label="Área">${areas}</select>
         </div>
-        <div class="glpi-tabela-wrap">
-          <div class="glpi-thead" aria-hidden="true">
-            <span>#ID</span>
-            <span>Título e Requerente</span>
-            <span>Status</span>
-            <span>Urgência</span>
-            <span>Acesso</span>
-          </div>
-          <div class="glpi-lista">
-            ${linhasHTML}
-          </div>
-        </div>
+        <div class="gl-cab" aria-hidden="true"><span>ID</span><span>Título</span><span>Status</span><span>Urgência</span><span>Prazo</span><span>Acesso</span></div>
+        <div class="gl-linhas" tabindex="-1">${linhasHTML()}</div>
       </div>
-    `;
-
-    host.innerHTML = montarShellHTML(null, corpoHTML);
+    `);
+    host.querySelector('.gl-linhas').scrollTop = rolagemLista;
   }
 
   function renderAtivos() {
@@ -536,6 +541,7 @@ function montarInstanciaPratica(host) {
 
     const { remoto } = caso;
     const ehWindows = /windows/i.test(remoto.sistema || '');
+    const ehAnydesk = /anydesk/i.test(remoto.ferramenta);
     const acaoAtiva =
       remoto.acoes.find((a) => a.id === acaoRemotaAtualId) || null;
     const anydeskId = anydeskIdParaCaso(caso, idx);
@@ -585,7 +591,7 @@ function montarInstanciaPratica(host) {
       <div class="rdp-idle-card">
         <div class="rdp-idle-badge">Sessão remota pronta</div>
         <h4>Conectado em ${esc(remoto.alvo)}</h4>
-        <p>Você está vendo a área de trabalho remota (${esc(remoto.sistema)}). Clique nos ícones da área de trabalho à esquerda ou na barra de tarefas para abrir o Prompt de Comando e os painéis do sistema.</p>
+        <p>Você está vendo a área de trabalho remota (${esc(remoto.sistema)}). Abra os ícones para investigar. O que você achar entra na conversa do chamado.</p>
         <div class="rdp-idle-count">
           <span>${st.remotas.length} de ${remoto.acoes.length} verificações coletadas</span>
         </div>
@@ -598,7 +604,7 @@ function montarInstanciaPratica(host) {
           <div class="rdp-win rdp-win-cmd">
             <div class="rdp-win-bar cmd">
               <div class="rdp-win-title">
-                <span class="rdp-cmd-badge" aria-hidden="true">C:\\</span>
+                <span class="rdp-cmd-badge" aria-hidden="true">${ehWindows ? 'C:\\\\' : '&gt;_'}</span>
                 <span>${esc(acaoAtiva.telaTitulo)}</span>
               </div>
               <div class="rdp-win-ctrls">
@@ -611,7 +617,7 @@ function montarInstanciaPratica(host) {
               <pre class="rdp-cmd-pre">${esc(acaoAtiva.conteudo)}</pre>
             </div>
             <div class="rdp-win-foot">
-              <span class="rdp-foot-ok">✓ Evidência anexada automaticamente na timeline do GLPI</span>
+              <span class="rdp-foot-ok">✓ Anexado à conversa do chamado</span>
             </div>
           </div>
         `;
@@ -649,7 +655,7 @@ function montarInstanciaPratica(host) {
               ${formatarCorpoPainelHTML(acaoAtiva.conteudo)}
             </div>
             <div class="rdp-win-foot">
-              <span class="rdp-foot-ok">✓ Evidência anexada automaticamente na timeline do GLPI</span>
+              <span class="rdp-foot-ok">✓ Anexado à conversa do chamado</span>
             </div>
           </div>
         `;
@@ -661,8 +667,8 @@ function montarInstanciaPratica(host) {
         <div class="rdp-modal">
           <div class="rdp-anydesk-bar">
             <div class="rdp-anydesk-left">
-              <span class="rdp-anydesk-badge">AnyDesk</span>
-              <span class="rdp-anydesk-id">ID ${esc(anydeskId)} · ${esc(remoto.alvo)}</span>
+              <span class="rdp-anydesk-badge">${esc(ehAnydesk ? 'AnyDesk' : remoto.ferramenta)}</span>
+              <span class="rdp-anydesk-id">${ehAnydesk ? `ID ${esc(anydeskId)} · ` : ''}${esc(remoto.alvo)}</span>
               <span class="rdp-anydesk-ping">
                 <span class="glpi-led-pulse" aria-hidden="true"></span>
                 Conectado · ${latencia} ms
@@ -711,261 +717,136 @@ function montarInstanciaPratica(host) {
       return;
     }
 
+    const rolagem = host.querySelector('.gl-conversa')?.scrollTop || 0;
+    const ativo = host.contains(document.activeElement) ? document.activeElement : null;
+    const dado = ativo && [...ativo.attributes].find((a) => a.name.startsWith('data-'));
+    const foco = dado ? `[${dado.name}="${dado.value}"]:not(:disabled)` : '';
+
     const caso = CASOS[idx];
     const st = estadoCaso(caso.id);
     const status = statusDoChamado(caso.id);
-    const proximo = CASOS[(idx + 1) % CASOS.length];
-    const remoto = caso.remoto || { disponivel: false, motivo: 'Acesso remoto indisponível.' };
-    const setor = extrairSetor(caso.requerente, caso.area);
-    const mostrarSolucao =
-      st.solucaoAberta || st.escolhida !== null || resolvidos.has(caso.id);
+    const { remoto } = caso;
+    const resolvido = resolvidos.has(caso.id);
+    const ordem = [...CASOS.slice(idx + 1), ...CASOS.slice(0, idx)];
+    const proximo = ordem.find((c) => !resolvidos.has(c.id));
 
-    const botoesPistasHTML = caso.pistas
+    const testesHTML = caso.pistas
       .map((p) => {
         const jaViu = st.reveladas.includes(p.id);
-        const tipo = p.tipo || 'olho';
-        return `
-          <button type="button" class="pratica-pista-btn" data-pista="${esc(p.id)}" ${jaViu ? 'disabled' : ''}>
-            <span class="pratica-tipo-tag ${esc(tipo)}">${esc(rotuloTipo(tipo))}</span>
-            <span>${esc(p.acao)}${jaViu ? ' (feito)' : ''}</span>
-          </button>
-        `;
+        const ico = p.tipo === 'cmd' ? 'cmd' : p.tipo === 'medida' ? 'clock' : 'user';
+        return `<button type="button" class="gl-teste" data-pista="${esc(p.id)}" ${jaViu ? 'disabled' : ''}>${jaViu ? '<b class="gl-ok" aria-label="Feito">✓</b>' : iconeSVG(ico, 'gl-ic')}<span>${esc(p.acao)}</span></button>`;
       })
       .join('');
 
-    const timelineItensHTML = st.timeline
-      .map((item) => {
-        const ehRemoto = item.origem === 'remoto';
-        let corpo = `<p class="glpi-bubble-txt">${esc(item.conteudo)}</p>`;
-        if (item.tipo === 'cmd') {
-          corpo = `<pre class="pratica-nota-cmd">${esc(item.conteudo)}</pre>`;
-        } else if (item.tipo === 'medida') {
-          corpo = `<p class="pratica-nota-medida">${esc(item.conteudo)}</p>`;
-        } else if (item.tipo === 'painel') {
-          corpo = `<pre class="pratica-nota-painel">${esc(item.conteudo)}</pre>`;
-        }
-
-        const etiquetaRodape = ehRemoto
-          ? `${iconeSVG('monitor', 'glpi-foot-ico')} Acesso Remoto`
-          : `${iconeSVG('mail', 'glpi-foot-ico')} Acompanhamento`;
-
+    const itemHTML = (item, i) => {
+      const novo = i === st.timeline.length - 1 ? ' novo' : '';
+      if (item.origem === 'solucao') {
+        const ok = item.op.correta;
         return `
-          <article class="glpi-tl-row">
-            <span class="glpi-tl-avatar ${ehRemoto ? 'av-remoto' : 'av-ti'}" aria-hidden="true">TI</span>
-            <div class="glpi-bubble glpi-bubble-tech">
-              <div class="glpi-meta-pill">
-                <span>Criado em:</span>
-                <span class="glpi-meta-ic">${iconeSVG('clock', 'glpi-mini-ico')} Agora mesmo</span>
-                <span>por</span>
-                <span class="glpi-meta-ic">${iconeSVG('user', 'glpi-mini-ico')} Você (TI)</span>
-              </div>
-              <h4 class="glpi-bubble-title">${esc(item.titulo)}</h4>
-              ${corpo}
-              <div class="glpi-bubble-foot">
-                <span class="glpi-tag-blue">${etiquetaRodape}</span>
-                <span class="glpi-tag-sub">${esc(item.subtitulo || rotuloTipo(item.tipo))}</span>
-              </div>
+          <article class="glpi-tl-row${novo}">
+            <span class="glpi-tl-avatar av-ti" aria-hidden="true">TI</span>
+            <div class="glpi-bubble gl-solucao ${ok ? 'aceita' : 'recusada'}">
+              <p class="gl-quem"><b>Você</b> propôs uma solução</p>
+              <p class="glpi-bubble-txt">${esc(item.op.texto)}</p>
             </div>
           </article>
-        `;
-      })
-      .join('');
+          <article class="glpi-tl-row${novo}">
+            <span class="glpi-tl-avatar av-req" aria-hidden="true">${esc(iniciais(caso.requerente))}</span>
+            <div class="glpi-bubble glpi-bubble-req">
+              <p class="gl-quem"><b>${esc(caso.requerente.split('(')[0].trim())}</b> ${ok ? 'aprovou a solução' : 'recusou a solução'}</p>
+              <p class="glpi-bubble-txt">${ok ? 'Testei aqui e voltou a funcionar. Obrigado!' : 'O problema continua do mesmo jeito.'}</p>
+            </div>
+          </article>`;
+      }
+      const corpo = item.tipo === 'cmd'
+        ? `<pre class="pratica-nota-cmd">${esc(item.conteudo)}</pre>`
+        : item.tipo === 'medida' ? `<p class="pratica-nota-medida">${esc(item.conteudo)}</p>`
+        : item.tipo === 'painel' ? `<pre class="pratica-nota-painel">${esc(item.conteudo)}</pre>`
+        : `<p class="glpi-bubble-txt">${esc(item.conteudo)}</p>`;
+      const ehRemoto = item.origem === 'remoto';
+      return `
+        <article class="glpi-tl-row${novo}">
+          <span class="glpi-tl-avatar ${ehRemoto ? 'av-remoto' : 'av-ti'}" aria-hidden="true">TI</span>
+          <div class="glpi-bubble glpi-bubble-tech">
+            <p class="gl-quem"><b>Você</b> ${ehRemoto ? 'pelo acesso remoto' : 'no local'}</p>
+            <h4 class="glpi-bubble-title">${esc(item.titulo)}</h4>
+            ${corpo}
+          </div>
+        </article>`;
+    };
 
-    const timelineVazioHTML = st.timeline.length
-      ? ''
-      : `
-        <div class="glpi-tl-vazio">
-          Nenhum acompanhamento registrado ainda. ${remoto.disponivel ? 'Clique em "Acessar máquina remotamente" na barra lateral ou execute um teste presencial abaixo.' : 'Execute um teste presencial abaixo para investigar e registrar evidências na timeline.'}
-        </div>
-      `;
-
+    const ultima = caso.opcoes.find((o) => o.id === st.tentativas[st.tentativas.length - 1]);
+    const evidencias = st.reveladas.length + st.remotas.length;
     const opcoesHTML = caso.opcoes
       .map((op) => {
-        let cls = 'pratica-op';
-        if (st.escolhida === op.id) {
-          cls += op.correta ? ' correta' : ' errada';
-        }
-        return `
-          <button type="button" class="${cls}" data-opcao="${esc(op.id)}">
-            <span class="pratica-op-letra">${esc(op.id)}</span>
-            <span>${esc(op.texto)}</span>
-          </button>
-        `;
+        const usada = st.tentativas.includes(op.id);
+        return `<button type="button" class="gl-op" data-opcao="${esc(op.id)}" ${usada ? 'disabled' : ''}>${usada ? '<b aria-label="Recusada">×</b>' : ''}<span>${esc(op.texto)}</span></button>`;
       })
       .join('');
-
-    const opSelecionada = caso.opcoes.find((o) => o.id === st.escolhida);
-    const feedbackHTML = opSelecionada
-      ? `
-        <div class="pratica-feedback ${opSelecionada.correta ? 'ok' : 'err'}" role="status">
-          <strong>${opSelecionada.correta ? 'Chamado solucionado! Diagnóstico certeiro.' : 'Ainda não é por aí. Vamos pensar juntos:'}</strong>
-          <p>${esc(opSelecionada.feedback)}</p>
-        </div>
-      `
-      : '';
-
     const aulasHTML = caso.aulas
-      .map(([rota, titulo]) => `<a class="pratica-aula-link" href="#${esc(rota)}">${esc(titulo)}</a>`)
+      .map(([rota, titulo]) => `<a href="#${esc(rota)}">${esc(titulo)}</a>`)
       .join('');
 
-    const solucaoBlocoHTML = mostrarSolucao
-      ? `
-        <section class="glpi-solucao-card" id="glpi-bloco-solucao" tabindex="-1" aria-label="Solução do chamado">
-          <div class="glpi-solucao-head">
-            <h3>${iconeSVG('chat', 'glpi-ico')} Solução do chamado</h3>
-            <span class="glpi-pill ${status.classe}">${esc(status.rotulo)}</span>
-          </div>
-          <p class="glpi-pergunta">${esc(caso.pergunta)}</p>
-          <div class="pratica-opcoes">
-            ${opcoesHTML}
-          </div>
-          ${feedbackHTML}
-          <div class="pratica-aulas">
-            <p class="pratica-aulas-tit">Aulas relacionadas para revisar</p>
-            <div class="pratica-aulas-lista">
-              ${aulasHTML}
-            </div>
-          </div>
-          <div class="pratica-rodape">
-            <button type="button" class="glpi-btn-sec" data-acao="voltar">Voltar para chamados</button>
-            <button type="button" class="glpi-btn-next" data-abrir="${esc(proximo.id)}">Próximo chamado →</button>
-          </div>
-        </section>
-      `
-      : '';
+    const painelHTML = resolvido
+      ? `<div class="gl-fecho" role="status">
+          <h3>Chamado solucionado</h3>
+          <p>${esc(caso.opcoes.find((o) => o.correta).feedback)}</p>
+          <div class="gl-fecho-pe"><span class="gl-aulas">Para revisar: ${aulasHTML}</span>
+          ${proximo ? `<button type="button" class="gl-bt" data-abrir="${esc(proximo.id)}">Próximo chamado</button>` : '<button type="button" class="gl-bt" data-acao="voltar">Ver a fila zerada</button>'}</div>
+        </div>`
+      : painel === 'solucao'
+        ? `<div class="gl-resp">
+            ${ultima ? `<p class="gl-dica" role="status">${esc(ultima.feedback)}</p>` : ''}
+            <p class="gl-perg">${esc(caso.pergunta)}${evidencias ? '' : ' <span>Você ainda não fez nenhum teste.</span>'}</p>
+            <div class="gl-ops">${opcoesHTML}</div>
+          </div>`
+        : `<div class="gl-testes">${testesHTML}</div>`;
 
-    const cardRemotoHTML = remoto.disponivel
-      ? `
-        <div class="glpi-side-card glpi-remoto-card disponivel">
-          <div class="glpi-side-tit">
-            <h3>Acesso Remoto</h3>
-            <span class="glpi-acesso remoto">Online</span>
-          </div>
-          <dl class="glpi-props">
-            <dt>Ferramenta</dt>
-            <dd>${esc(remoto.ferramenta)}</dd>
-            <dt>Alvo</dt>
-            <dd>${esc(remoto.alvo)}</dd>
-            <dt>Sistema</dt>
-            <dd>${esc(remoto.sistema)}</dd>
-          </dl>
-          <button type="button" class="glpi-btn-remoto" data-acao="abrir-remoto">
-            ${iconeSVG('monitor')}
-            <span>Acessar máquina remotamente</span>
-          </button>
-          <p class="glpi-remoto-dica">${st.remotas.length} de ${remoto.acoes.length} verificações remotas feitas</p>
-        </div>
-      `
-      : `
-        <div class="glpi-side-card glpi-remoto-card indisponivel">
-          <div class="glpi-side-tit">
-            <h3>Atendimento Presencial</h3>
-            <span class="glpi-acesso presencial">Sem acesso remoto</span>
-          </div>
-          <button type="button" class="glpi-btn-remoto-off" disabled>
-            ${iconeSVG('offline')}
-            <span>Acesso remoto indisponível</span>
-          </button>
-          <p class="glpi-remoto-motivo">${esc(remoto.motivo)}</p>
-        </div>
-      `;
+    const abasHTML = resolvido ? '' : `
+      <div class="gl-abas" role="group" aria-label="Ações do chamado">
+        <button type="button" data-painel="testes" aria-pressed="${painel === 'testes'}">Testar no local <i>${st.reveladas.length}/${caso.pistas.length}</i></button>
+        ${remoto.disponivel ? `<button type="button" data-acao="abrir-remoto">${iconeSVG('monitor', 'gl-ic')}Acessar remotamente <i>${st.remotas.length}/${remoto.acoes.length}</i></button>` : ''}
+        <button type="button" class="gl-solucionar" data-painel="solucao" aria-pressed="${painel === 'solucao'}">Propor solução</button>
+      </div>`;
 
+    const eq = parseEquipamento(caso.equipamento);
     const corpoHTML = `
-      <div class="glpi-ticket-headbar">
-        <div class="glpi-ticket-head-left">
-          <button type="button" class="glpi-btn-voltar" data-acao="voltar">← Chamados</button>
-          <span class="glpi-ticket-num">${esc(caso.numero)}</span>
-          <span class="glpi-pill ${status.classe}">${esc(status.rotulo)}</span>
-          <span class="glpi-urg ${classeUrgencia(caso.urgencia)}">Urgência ${esc(caso.urgencia)}</span>
-        </div>
-        <span class="glpi-ticket-area">${esc(caso.area)} · ${esc(caso.dificuldade)}</span>
+      <div class="gl-topo">
+        <button type="button" class="gl-voltar" data-acao="voltar" aria-label="Voltar para a fila">←</button>
+        <h2>${esc(caso.titulo)}</h2>
+        <span class="glpi-pill ${status.classe}">${esc(status.rotulo)}</span>
       </div>
-
-      <div class="glpi-grid">
-        <div class="glpi-main">
-          <div class="glpi-timeline-wrap" aria-live="polite">
+      <div class="gl-caso">
+        <div class="gl-main">
+          <div class="gl-conversa" tabindex="-1" aria-live="polite">
             <article class="glpi-tl-row">
               <span class="glpi-tl-avatar av-req" aria-hidden="true">${esc(iniciais(caso.requerente))}</span>
               <div class="glpi-bubble glpi-bubble-req">
-                <div class="glpi-meta-pill">
-                  <span>Criado em:</span>
-                  <span class="glpi-meta-ic">${iconeSVG('clock', 'glpi-mini-ico')} ${esc(caso.abertura)}</span>
-                  <span>por</span>
-                  <span class="glpi-meta-ic">${iconeSVG('user', 'glpi-mini-ico')} ${esc(caso.requerente)}</span>
-                </div>
-                <h2 class="glpi-req-title">${esc(caso.titulo)}</h2>
-                <dl class="glpi-form-fields">
-                  <div class="glpi-form-row">
-                    <dt>1) Patrimônio / Equipamento:</dt>
-                    <dd class="glpi-form-mono">${esc(caso.equipamento)}</dd>
-                  </div>
-                  <div class="glpi-form-row">
-                    <dt>2) Categoria:</dt>
-                    <dd>${esc(caso.categoria)}</dd>
-                  </div>
-                  <div class="glpi-form-row">
-                    <dt>3) Local / Setor:</dt>
-                    <dd>${esc(setor)}</dd>
-                  </div>
-                  <div class="glpi-form-row desc">
-                    <dt>4) Descrição da Solicitação:</dt>
-                    <dd>${esc(caso.cenario)}</dd>
-                  </div>
-                </dl>
+                <p class="gl-quem"><b>${esc(caso.requerente)}</b> ${esc(caso.abertura)}</p>
+                <p class="glpi-bubble-txt">${esc(caso.cenario)}</p>
               </div>
             </article>
-
-            ${timelineItensHTML}
-            ${timelineVazioHTML}
+            ${remoto.disponivel ? '' : `<p class="gl-aviso">${iconeSVG('offline', 'gl-ic')}<span><b>Sem acesso remoto.</b> ${esc(remoto.motivo)}</span></p>`}
+            ${st.timeline.map(itemHTML).join('')}
           </div>
-
-          <section class="glpi-pistas-card" aria-label="Investigação presencial">
-            <div class="glpi-pistas-head">
-              <h3>Testes presenciais / bancada</h3>
-              <span>${st.reveladas.length} de ${caso.pistas.length} feitos</span>
-            </div>
-            <div class="pratica-pistas-acoes">
-              ${botoesPistasHTML}
-            </div>
-          </section>
-
-          <div class="glpi-timeline-bar">
-            <button type="button" class="glpi-btn-responder" data-acao="abrir-solucao">
-              ${iconeSVG('chat', 'glpi-ico')}
-              <span>Responder / Solucionar</span>
-            </button>
-            <span class="glpi-bar-hint">
-              ${resolvidos.has(caso.id) ? 'Chamado encerrado como Solucionado.' : `${st.timeline.length} evidência${st.timeline.length === 1 ? '' : 's'} na timeline`}
-            </span>
-          </div>
-
-          ${solucaoBlocoHTML}
+          <div class="gl-acoes">${abasHTML}${painelHTML}</div>
         </div>
-
-        <aside class="glpi-side" aria-label="Propriedades do chamado">
-          ${cardRemotoHTML}
-
-          <div class="glpi-side-card">
-            <div class="glpi-side-tit">
-              <h3>Propriedades do chamado</h3>
-            </div>
-            <dl class="glpi-props">
-              <dt>Chamado</dt>
-              <dd><strong>${esc(caso.numero)}</strong></dd>
-              <dt>Status</dt>
-              <dd><span class="glpi-pill ${status.classe}">${esc(status.rotulo)}</span></dd>
-              <dt>Urgência</dt>
-              <dd><span class="glpi-urg ${classeUrgencia(caso.urgencia)}">${esc(caso.urgencia)}</span></dd>
-              <dt>Categoria</dt>
-              <dd>${esc(caso.categoria)}</dd>
-              <dt>Requerente</dt>
-              <dd>${esc(caso.requerente)}</dd>
-              <dt>Equipamento</dt>
-              <dd class="glpi-mono">${esc(caso.equipamento)}</dd>
-              <dt>Trilha e nível</dt>
-              <dd>${esc(caso.area)} · ${esc(caso.dificuldade)}</dd>
-            </dl>
-          </div>
+        <aside class="gl-lado" aria-label="Dados do chamado">
+          <h3>Chamado</h3>
+          <dl>
+            <dt>Categoria</dt><dd>${esc(caso.categoria)}</dd>
+            <dt>Urgência</dt><dd class="gl-urg ${classeUrgencia(caso.urgencia)}">${esc(caso.urgencia)}</dd>
+            <dt>Resolver até</dt><dd>${esc(prazoDoCaso(caso))}</dd>
+            <dt>Atribuído a</dt><dd>Você (Suporte TI)</dd>
+            <dt>Nível</dt><dd>${esc(caso.dificuldade)}</dd>
+          </dl>
+          <h3>Equipamento</h3>
+          <dl>
+            <dt>Patrimônio</dt><dd>${esc(eq.patrimonio)}</dd>
+            <dt>Nome</dt><dd>${esc(eq.hostname)}</dd>
+            <dt>Endereço</dt><dd>${esc(eq.endereco)}</dd>
+            <dt>Conexão remota</dt><dd>${remoto.disponivel ? esc(remoto.alvo) : 'Indisponível'}</dd>
+          </dl>
         </aside>
       </div>
     `;
@@ -975,6 +856,12 @@ function montarInstanciaPratica(host) {
       corpoHTML,
       renderModalRemotoHTML(caso, idx, st)
     );
+    const conversa = host.querySelector('.gl-conversa');
+    const itens = `${caso.id}:${st.timeline.length}`;
+    if (itens !== ultimosItens && st.timeline.length) conversa.scrollTop = conversa.scrollHeight;
+    else if (itens === ultimosItens) conversa.scrollTop = rolagem;
+    ultimosItens = itens;
+    if (foco) (host.querySelector(foco) || conversa).focus({ preventScroll: true });
   }
 
   function render() {
@@ -998,17 +885,36 @@ function montarInstanciaPratica(host) {
       return;
     }
 
-    const btnFiltro = ev.target.closest('[data-filtro]');
-    if (btnFiltro) {
-      filtro = btnFiltro.dataset.filtro;
+    const btnStatus = ev.target.closest('[data-status]');
+    if (btnStatus) {
+      filtroStatus = btnStatus.dataset.status;
+      rolagemLista = 0;
       renderLista();
+      host.querySelector(`[data-status="${filtroStatus}"]`).focus({ preventScroll: true });
+      return;
+    }
+
+    if (ev.target.closest('[data-acao="limpar-filtros"]')) {
+      filtro = 'Todos';
+      filtroStatus = '';
+      busca = '';
+      renderLista();
+      return;
+    }
+
+    const btnPainel = ev.target.closest('[data-painel]');
+    if (btnPainel) {
+      painel = btnPainel.dataset.painel;
+      renderCaso();
       return;
     }
 
     const btnAbrir = ev.target.closest('[data-abrir]');
     if (btnAbrir) {
       abaAtual = 'chamados';
+      rolagemLista = host.querySelector('.gl-linhas')?.scrollTop ?? rolagemLista;
       casoAtualId = btnAbrir.dataset.abrir;
+      painel = 'testes';
       modalRemotoAberto = false;
       acaoRemotaAtualId = null;
       renderCaso();
@@ -1034,19 +940,6 @@ function montarInstanciaPratica(host) {
       modalRemotoAberto = false;
       acaoRemotaAtualId = null;
       render();
-      return;
-    }
-
-    const btnSolucao = ev.target.closest('[data-acao="abrir-solucao"]');
-    if (btnSolucao && casoAtualId) {
-      const st = estadoCaso(casoAtualId);
-      st.solucaoAberta = true;
-      renderCaso();
-      const bloco = host.querySelector('#glpi-bloco-solucao');
-      if (bloco) {
-        bloco.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        bloco.focus({ preventScroll: true });
-      }
       return;
     }
 
@@ -1136,15 +1029,24 @@ function montarInstanciaPratica(host) {
       const caso = CASOS.find((c) => c.id === casoAtualId);
       if (!caso) return;
       const st = estadoCaso(casoAtualId);
-      st.escolhida = btnOp.dataset.opcao;
-      st.solucaoAberta = true;
-      const escolhida = caso.opcoes.find((o) => o.id === st.escolhida);
+      const escolhida = caso.opcoes.find((o) => o.id === btnOp.dataset.opcao);
+      st.tentativas.push(escolhida.id);
+      st.timeline.push({ origem: 'solucao', op: escolhida });
       if (escolhida && escolhida.correta) {
         resolvidos.add(caso.id);
         salvarResolvidos(resolvidos);
       }
       renderCaso();
     }
+  });
+
+  host.addEventListener('input', (ev) => {
+    if (ev.target.matches('[data-busca]')) busca = ev.target.value;
+    else if (ev.target.matches('[data-area]')) filtro = ev.target.value;
+    else return;
+    const linhas = host.querySelector('.gl-linhas');
+    linhas.innerHTML = linhasHTML();
+    linhas.scrollTop = 0;
   });
 
   const doc = host.ownerDocument || document;

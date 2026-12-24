@@ -3,42 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CASOS, AREAS } from '../src/praticaData.js';
+import { MODULOS, TRILHAS } from '../src/catalogo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const raiz = path.resolve(__dirname, '..');
 
-const ROTAS_VALIDAS = new Set([
-  'ad-smb', 'ad-gpos', 'seg-senhas', 'seg-bitlocker',
-  'infra-1',
-  'infra-2',
-  'infra-3',
-  'infra-4',
-  'infra-6',
-  'infra-roteador',
-  'infra-vlan',
-  'infra-patch',
-  'infra-enderecos',
-  'infra-dhcp',
-  'infra-dns',
-  'desk-4',
-  'desk-6',
-  'fonteatx',
-  'boot',
-  'note-1',
-  'note-4',
-  'dcjack',
-  'cmd-1',
-  'linux-1',
-  'linux-escolher',
-  'linux-help',
-  'sys-2',
-  'sys-ad-pastas',
-  'sys-impressoras',
-  'ad-gpo',
-  'srv-virtualizacao',
-  'srv-ssh',
-  'srv-email'
-]);
+// Só aulas publicadas
+const ROTAS_VALIDAS = new Set(TRILHAS.flatMap((t) => t.listas).flatMap((id) => MODULOS[id]).map(([rota]) => rota).filter(Boolean));
 
 const DIFICULDADES_VALIDAS = new Set(['Iniciante', 'Intermediário']);
 const URGENCIAS_VALIDAS = new Set(['Alta', 'Média', 'Baixa']);
@@ -49,7 +20,7 @@ const AREAS_VALIDAS = new Set(AREAS);
 const TRAVESSAO = /[—–]/;
 
 assert.ok(Array.isArray(CASOS), 'CASOS deve ser um array');
-assert.strictEqual(CASOS.length, 10, 'CASOS deve conter 10 casos');
+assert.strictEqual(CASOS.length, 24, 'CASOS deve conter 24 chamados');
 
 const idsCasos = new Set();
 const numerosCasos = new Set();
@@ -167,11 +138,11 @@ for (const caso of CASOS) {
   }
 }
 
-assert.strictEqual(qtdRemotos, 7, `Esperado exatamente 7 casos com acesso remoto disponivel (encontrados: ${qtdRemotos})`);
-assert.strictEqual(qtdPresenciais, 3, `Esperado exatamente 3 casos presenciais (encontrados: ${qtdPresenciais})`);
+assert.strictEqual(qtdRemotos, 18, `Esperado exatamente 18 casos com acesso remoto disponivel (encontrados: ${qtdRemotos})`);
+assert.strictEqual(qtdPresenciais, 6, `Esperado exatamente 6 casos presenciais (encontrados: ${qtdPresenciais})`);
 
 // Garantir zero travessoes tambem nos arquivos de UI, CSS e HTML
-for (const rel of ['src/praticaData.js', 'src/praticaUI.js', 'src/pratica.css', 'src/paginas/pratica.html']) {
+for (const rel of ['src/praticaData.js', 'src/praticaCasos.js', 'src/glpi.css', 'src/praticaUI.js', 'src/pratica.css', 'src/paginas/pratica.html']) {
   const conteudo = fs.readFileSync(path.join(raiz, rel), 'utf8');
   assert.ok(!TRAVESSAO.test(conteudo), `Travessao encontrado no arquivo ${rel}`);
 }

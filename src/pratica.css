@@ -289,118 +289,6 @@
   overflow: hidden;
 }
 
-.glpi-subbar {
-  padding: 12px 16px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.pratica-filtros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.pratica-filtro {
-  font: 600 13px var(--texto);
-  padding: 5px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #334155;
-  cursor: pointer;
-  transition: background 0.12s, color 0.12s, border-color 0.12s;
-}
-
-.pratica-filtro:hover {
-  background: #eef6f9;
-  border-color: #0d5c75;
-  color: #0d5c75;
-}
-
-.pratica-filtro[aria-pressed="true"] {
-  background: #0d5c75;
-  border-color: #0d5c75;
-  color: #ffffff;
-}
-
-.glpi-tabela-wrap {
-  background: #ffffff;
-}
-
-.glpi-thead,
-.glpi-row {
-  display: grid;
-  grid-template-columns: 70px minmax(0, 1fr) 128px 84px 104px;
-  gap: 10px;
-  align-items: center;
-}
-
-.glpi-thead {
-  padding: 9px 16px;
-  background: #f1f5f9;
-  border-bottom: 1px solid #dce2ea;
-  font: 700 11px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #475569;
-}
-
-.glpi-lista {
-  display: grid;
-}
-
-.glpi-row {
-  appearance: none;
-  width: 100%;
-  text-align: left;
-  font: inherit;
-  color: #1e293b;
-  background: #ffffff;
-  border: 0;
-  border-bottom: 1px solid #edf1f5;
-  padding: 13px 16px;
-  cursor: pointer;
-  transition: background 0.12s;
-}
-
-.glpi-row:last-child {
-  border-bottom: 0;
-}
-
-.glpi-row:hover {
-  background: #f0f7fa;
-}
-
-.glpi-row.solucionado {
-  background: #f6fcf7;
-}
-
-.glpi-row.solucionado:hover {
-  background: #e9f7ec;
-}
-
-.glpi-col-id {
-  font: 700 13px var(--mono);
-  color: #0d5c75;
-}
-
-.glpi-col-tit {
-  display: grid;
-  gap: 3px;
-}
-
-.glpi-col-tit strong {
-  font-size: 14.5px;
-  line-height: 1.3;
-  color: #0f172a;
-}
-
-.glpi-col-tit small {
-  font-size: 12.5px;
-  color: #64748b;
-}
-
 /* ==================== ABA ATIVOS ==================== */
 .glpi-ativos-resumo {
   display: grid;
@@ -450,7 +338,6 @@
   background: #f1f5f9;
   border-bottom: 1px solid #dce2ea;
   font: 700 11px var(--mono);
-  text-transform: uppercase;
   color: #475569;
 }
 
@@ -494,7 +381,6 @@
   align-items: center;
   gap: 6px;
   font: 700 11px var(--mono);
-  text-transform: uppercase;
   padding: 3px 8px;
   border-radius: 999px;
 }
@@ -543,7 +429,6 @@
   align-items: center;
   gap: 6px;
   font: 700 10.5px var(--mono);
-  text-transform: uppercase;
   padding: 3px 8px;
   border-radius: 999px;
   border: 1px solid transparent;
@@ -576,135 +461,11 @@
   border-color: #65b880;
 }
 
-.glpi-urg {
-  display: inline-block;
-  font: 700 10.5px var(--mono);
-  text-transform: uppercase;
-  padding: 2px 7px;
-  border-radius: 5px;
-  border: 1px solid #cbd5e1;
-  white-space: nowrap;
-}
-
-.glpi-urg.urg-alta {
-  background: #fdecec;
-  color: #9b2226;
-  border-color: #e7b4b6;
-}
-
-.glpi-urg.urg-media {
-  background: #fff4d6;
-  color: #855200;
-  border-color: #e7c268;
-}
-
-.glpi-urg.urg-baixa {
-  background: #eef6f0;
-  color: #2b5c39;
-  border-color: #a7cfaf;
-}
-
-.glpi-acesso {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font: 700 10.5px var(--mono);
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.glpi-acesso.remoto {
-  background: #e7f5ea;
-  color: #16592d;
-  border: 1px solid #88c798;
-}
-
-.glpi-acesso.remoto::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #22a055;
-}
-
-.glpi-acesso.presencial {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #cbd5e1;
-}
-
 /* ==================== CABEÇALHO DO CHAMADO ==================== */
-.glpi-ticket-headbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
-  background: #ffffff;
-  border: 1px solid #dce2ea;
-  border-radius: 8px;
-}
-
-.glpi-ticket-head-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.glpi-btn-voltar {
-  appearance: none;
-  padding: 5px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: #f8fafc;
-  color: #1e293b;
-  font: 600 13px var(--texto);
-  cursor: pointer;
-}
-
-.glpi-btn-voltar:hover {
-  background: #e2e8f0;
-}
-
-.glpi-ticket-num {
-  font: 700 14px var(--mono);
-  color: #0d5c75;
-}
-
-.glpi-ticket-area {
-  font: 600 12px var(--mono);
-  color: #64748b;
-}
 
 /* ==================== GRID DO CHAMADO (TIMELINE + PROPRIEDADES) ==================== */
-.glpi-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 264px;
-  gap: 16px;
-  align-items: start;
-}
-
-.glpi-main {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-
-.glpi-side {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
 
 /* ==================== TIMELINE FIEL AO GLPI 10 ==================== */
-.glpi-timeline-wrap {
-  display: grid;
-  gap: 14px;
-}
 
 .glpi-tl-row {
   display: grid;
@@ -796,76 +557,6 @@
 }
 
 /* Pílula cinza no topo do balão */
-.glpi-meta-pill {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-  padding: 3px 9px;
-  margin-bottom: 10px;
-  border-radius: 4px;
-  background: rgba(148, 163, 184, 0.2);
-  border: 1px solid rgba(100, 116, 139, 0.2);
-  font-size: 12px;
-  color: #475569;
-}
-
-.glpi-meta-ic {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-weight: 600;
-  color: #1e293b;
-}
-
-.glpi-mini-ico {
-  width: 13px;
-  height: 13px;
-  opacity: 0.78;
-  flex: none;
-}
-
-.glpi-req-title {
-  margin: 0 0 10px;
-  font-size: 18px;
-  line-height: 1.28;
-  color: #154223;
-}
-
-.glpi-form-fields {
-  margin: 0;
-  display: grid;
-  gap: 7px;
-  font-size: 14px;
-  line-height: 1.48;
-}
-
-.glpi-form-row {
-  display: grid;
-  gap: 2px;
-}
-
-.glpi-form-row dt {
-  font-weight: 700;
-  font-size: 13px;
-  color: #154223;
-}
-
-.glpi-form-row dd {
-  margin: 0;
-  color: #1c542d;
-}
-
-.glpi-form-mono {
-  font: 600 12.5px var(--mono);
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(150, 201, 162, 0.7);
-  border-radius: 4px;
-  padding: 4px 8px;
-  display: inline-block;
-  width: fit-content;
-  max-width: 100%;
-}
 
 .glpi-bubble-title {
   margin: 0 0 8px;
@@ -916,523 +607,18 @@
   font: 600 13.5px/1.45 var(--mono);
 }
 
-.glpi-bubble-foot {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(148, 163, 184, 0.28);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.glpi-tag-blue {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 9px;
-  border-radius: 4px;
-  background: #e8f1fb;
-  border: 1px solid #b8d4f4;
-  color: #1d5fa7;
-  font: 600 11.5px var(--texto);
-}
-
-.glpi-foot-ico {
-  width: 13px;
-  height: 13px;
-  flex: none;
-}
-
-.glpi-tag-sub {
-  font: 600 11px var(--mono);
-  color: #64748b;
-  text-transform: uppercase;
-}
-
-.glpi-tl-vazio {
-  margin-left: 50px;
-  padding: 12px 14px;
-  border: 1.5px dashed #cbd5e1;
-  border-radius: 7px;
-  background: #ffffff;
-  color: #64748b;
-  font-size: 13.5px;
-  line-height: 1.48;
-}
-
 /* ==================== TESTES PRESENCIAIS / BANCADA ==================== */
-.glpi-pistas-card {
-  background: #ffffff;
-  border: 1px solid #dce2ea;
-  border-radius: 8px;
-  padding: 13px 15px;
-}
-
-.glpi-pistas-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.glpi-pistas-head h3 {
-  margin: 0;
-  font-size: 14.5px;
-  color: #0f172a;
-}
-
-.glpi-pistas-head span {
-  font: 600 11.5px var(--mono);
-  color: #64748b;
-}
-
-.pratica-pistas-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.pratica-pista-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 11px;
-  font: 600 13px var(--texto);
-  color: #1e293b;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.12s, border-color 0.12s;
-}
-
-.pratica-pista-btn:hover:not(:disabled) {
-  background: #eef6f9;
-  border-color: #0d5c75;
-}
-
-.pratica-pista-btn:disabled {
-  background: #f1f5f9;
-  color: #94a3b8;
-  border-color: #e2e8f0;
-  cursor: default;
-}
-
-.pratica-tipo-tag {
-  font: 700 10px var(--mono);
-  text-transform: uppercase;
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #f5d073;
-  white-space: nowrap;
-}
-
-.pratica-tipo-tag.cmd {
-  background: #1e293b;
-  color: #f8fafc;
-  border-color: #1e293b;
-}
-
-.pratica-tipo-tag.medida {
-  background: #dcfce7;
-  color: #166534;
-  border-color: #86efac;
-}
-
-.pratica-tipo-tag.painel {
-  background: #e0f2fe;
-  color: #075985;
-  border-color: #7dd3fc;
-}
-
-.pratica-pista-btn:disabled .pratica-tipo-tag {
-  opacity: 0.6;
-}
 
 /* ==================== BARRA INFERIOR FIXA DA TIMELINE (BOTÃO AMARELO GLPI) ==================== */
-.glpi-timeline-bar {
-  position: sticky;
-  bottom: 10px;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(4px);
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-}
-
-.glpi-btn-responder {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
-  font: 700 14px var(--texto);
-  color: #1f2937;
-  background: #f5c344;
-  border: 1px solid #d8a322;
-  border-radius: 6px;
-  cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  transition: background 0.12s, transform 0.1s;
-}
-
-.glpi-btn-responder:hover {
-  background: #ebb632;
-}
-
-.glpi-btn-responder:active {
-  transform: translateY(1px);
-}
-
-.glpi-bar-hint {
-  font: 600 12px var(--mono);
-  color: #64748b;
-}
 
 /* ==================== BLOCO SOLUÇÃO DO CHAMADO ==================== */
-.glpi-solucao-card {
-  background: #ffffff;
-  border: 1.5px solid #d8a322;
-  border-top: 4px solid #f5c344;
-  border-radius: 8px;
-  padding: 16px 18px;
-  outline: none;
-}
-
-.glpi-solucao-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.glpi-solucao-head h3 {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  font-size: 16.5px;
-  color: #0f172a;
-}
-
-.glpi-pergunta {
-  margin: 0 0 12px;
-  font-weight: 600;
-  font-size: 15px;
-  color: #1e293b;
-}
-
-.pratica-opcoes {
-  display: grid;
-  gap: 9px;
-}
-
-.pratica-op {
-  appearance: none;
-  width: 100%;
-  text-align: left;
-  display: grid;
-  grid-template-columns: 28px 1fr;
-  gap: 11px;
-  align-items: start;
-  padding: 11px 13px;
-  font: 500 14.5px/1.45 var(--texto);
-  color: #1e293b;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 7px;
-  cursor: pointer;
-  transition: background 0.12s, border-color 0.12s;
-}
-
-.pratica-op:hover {
-  background: #fffbeb;
-  border-color: #d8a322;
-}
-
-.pratica-op-letra {
-  width: 26px;
-  height: 26px;
-  border-radius: 5px;
-  border: 1px solid #cbd5e1;
-  background: #f1f5f9;
-  display: grid;
-  place-items: center;
-  font: 700 12.5px var(--mono);
-  text-transform: uppercase;
-  flex: none;
-}
-
-.pratica-op.correta {
-  background: #e7f5ea;
-  border-color: #2e8b57;
-}
-
-.pratica-op.correta .pratica-op-letra {
-  background: #2e8b57;
-  color: #ffffff;
-  border-color: #2e8b57;
-}
-
-.pratica-op.errada {
-  background: #fdecec;
-  border-color: #c8423a;
-}
-
-.pratica-op.errada .pratica-op-letra {
-  background: #c8423a;
-  color: #ffffff;
-  border-color: #c8423a;
-}
-
-.pratica-feedback {
-  margin-top: 14px;
-  padding: 13px 15px;
-  border-radius: 7px;
-  border: 1px solid #cbd5e1;
-  border-left-width: 5px;
-  font-size: 14.5px;
-  line-height: 1.52;
-}
-
-.pratica-feedback.ok {
-  background: #e7f5ea;
-  border-color: #96c9a2;
-  border-left-color: #2e8b57;
-  color: #154223;
-}
-
-.pratica-feedback.err {
-  background: #fdecec;
-  border-color: #e7b4b6;
-  border-left-color: #c8423a;
-  color: #69191c;
-}
-
-.pratica-feedback strong {
-  display: block;
-  font-size: 15px;
-  margin-bottom: 4px;
-}
-
-.pratica-feedback p {
-  margin: 0;
-}
-
-.pratica-aulas {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #e2e8f0;
-}
-
-.pratica-aulas-tit {
-  margin: 0 0 9px;
-  font: 700 11.5px var(--mono);
-  text-transform: uppercase;
-  color: #64748b;
-}
-
-.pratica-aulas-lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.pratica-aula-link {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 11px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
-  font: 600 13px var(--texto);
-  color: #0d5c75;
-  text-decoration: none;
-}
-
-.pratica-aula-link:hover {
-  background: #0d5c75;
-  border-color: #0d5c75;
-  color: #ffffff;
-}
-
-.pratica-rodape {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.glpi-btn-sec {
-  padding: 8px 14px;
-  border-radius: 6px;
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  color: #334155;
-  font: 600 13.5px var(--texto);
-  cursor: pointer;
-}
-
-.glpi-btn-sec:hover {
-  background: #e2e8f0;
-}
-
-.glpi-btn-next {
-  padding: 8px 15px;
-  border-radius: 6px;
-  border: 1px solid #0d5c75;
-  background: #0d5c75;
-  color: #ffffff;
-  font: 600 13.5px var(--texto);
-  cursor: pointer;
-}
-
-.glpi-btn-next:hover {
-  background: #094558;
-}
 
 /* ==================== COLUNA DIREITA (PROPRIEDADES E ACESSO REMOTO) ==================== */
-.glpi-side-card {
-  background: #ffffff;
-  border: 1px solid #dce2ea;
-  border-radius: 8px;
-  padding: 14px;
-}
-
-.glpi-side-tit {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 11px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid #edf1f5;
-}
-
-.glpi-side-tit h3 {
-  font-size: 14px;
-  font-weight: 700;
-  margin: 0;
-  color: #0f172a;
-}
-
-.glpi-props {
-  display: grid;
-  gap: 7px;
-  margin: 0;
-}
-
-.glpi-props dt {
-  font: 700 10.5px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #64748b;
-}
-
-.glpi-props dd {
-  margin: -4px 0 4px;
-  font-size: 13.5px;
-  color: #1e293b;
-  word-break: break-word;
-}
-
-.glpi-props dd.glpi-mono {
-  font: 600 12px var(--mono);
-  background: #f8fafc;
-  padding: 5px 8px;
-  border-radius: 5px;
-  border: 1px solid #e2e8f0;
-}
-
-.glpi-remoto-card.disponivel {
-  background: #f4fbf6;
-  border-color: #96c9a2;
-}
-
-.glpi-remoto-card.indisponivel {
-  background: #fafbfc;
-}
 
 .glpi-ico {
   width: 17px;
   height: 17px;
   flex: none;
-}
-
-.glpi-btn-remoto {
-  width: 100%;
-  margin-top: 11px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 12px;
-  font: 700 13.5px var(--texto);
-  color: #ffffff;
-  background: #0d5c75;
-  border: 1px solid #094558;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.12s, transform 0.1s;
-}
-
-.glpi-btn-remoto:hover {
-  background: #094558;
-}
-
-.glpi-btn-remoto:active {
-  transform: translateY(1px);
-}
-
-.glpi-remoto-dica {
-  margin: 9px 0 0;
-  font: 600 11.5px var(--mono);
-  color: #1c542d;
-  text-align: center;
-}
-
-.glpi-btn-remoto-off {
-  width: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 9px 11px;
-  font: 600 13px var(--texto);
-  color: #64748b;
-  background: #eef2f6;
-  border: 1px dashed #cbd5e1;
-  border-radius: 6px;
-  cursor: not-allowed;
-}
-
-.glpi-remoto-motivo {
-  margin: 10px 0 0;
-  padding: 9px 11px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-left: 3px solid #c8423a;
-  border-radius: 5px;
-  font-size: 13px;
-  line-height: 1.48;
-  color: #334155;
 }
 
 /* ==================== MODAL MINI-DESKTOP REMOTO (ANYDESK / WINDOWS 11) ==================== */
@@ -1682,7 +868,6 @@
   border: 1px solid rgba(74, 222, 128, 0.45);
   color: #86efac;
   font: 700 11px var(--mono);
-  text-transform: uppercase;
 }
 
 .rdp-idle-card h4 {
@@ -2106,14 +1291,6 @@
 }
 
 /* ==================== RESPONSIVIDADE ==================== */
-@media (max-width: 980px) {
-  .glpi-grid {
-    grid-template-columns: 1fr;
-  }
-  .glpi-side {
-    order: -1;
-  }
-}
 
 @media (max-width: 760px) {
   .glpi-shell {
@@ -2185,52 +1362,6 @@
     padding: 12px;
     gap: 12px;
   }
-  .glpi-subbar {
-    padding: 10px 12px;
-  }
-  .pratica-filtros {
-    gap: 6px;
-  }
-  .pratica-filtro {
-    font-size: 12px;
-    padding: 5px 10px;
-  }
-  .glpi-thead {
-    display: none;
-  }
-  .glpi-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 10px;
-    padding: 12px;
-    min-width: 0;
-  }
-  .glpi-col-id {
-    grid-column: 1;
-  }
-  .glpi-col-status {
-    grid-column: 2;
-    justify-self: end;
-  }
-  .glpi-col-tit {
-    grid-column: 1 / -1;
-    min-width: 0;
-  }
-  .glpi-col-tit strong {
-    font-size: 14px;
-    overflow-wrap: anywhere;
-  }
-  .glpi-col-tit small {
-    font-size: 12px;
-    line-height: 1.38;
-    overflow-wrap: anywhere;
-  }
-  .glpi-col-urg {
-    grid-column: 1;
-  }
-  .glpi-col-acesso {
-    grid-column: 2;
-    justify-self: end;
-  }
   .glpi-ativos-resumo {
     grid-template-columns: 1fr;
   }
@@ -2259,13 +1390,6 @@
   }
   .glpi-bubble {
     padding: 11px 12px;
-  }
-  .glpi-form-mono {
-    white-space: normal;
-    word-break: break-word;
-  }
-  .glpi-tl-vazio {
-    margin-left: 0;
   }
   /* Modal Mini-Desktop Remoto no celular */
   .glpi-modal-backdrop {
@@ -2410,16 +1534,7 @@
   .glpi-content {
     padding: 10px;
   }
-  .glpi-row {
-    padding: 11px 10px;
-    gap: 6px 8px;
-  }
-  .glpi-col-tit strong {
-    font-size: 13.5px;
-  }
-  .glpi-pill,
-  .glpi-acesso,
-  .glpi-urg {
+  .glpi-pill{
     font-size: 10px;
     padding: 2px 7px;
   }
@@ -2440,18 +1555,6 @@
   .glpi-bubble::before,
   .glpi-bubble::after {
     display: none;
-  }
-  .glpi-timeline-bar {
-    padding: 9px 10px;
-  }
-  .glpi-btn-responder {
-    width: 100%;
-    justify-content: center;
-  }
-  .pratica-op {
-    padding: 10px;
-    gap: 9px;
-    font-size: 13.5px;
   }
   .glpi-modal-backdrop {
     padding: 4px;

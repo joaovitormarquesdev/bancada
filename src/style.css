@@ -610,8 +610,20 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .glo-pop-all:hover{color:var(--tinta); text-decoration:underline}
 
 /* trilhas: grade de cartões e páginas por trilha */
-.trilhas-grade{display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:18px; margin-top:26px}
-.trilhas-grade.grande{grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:22px; margin-top:32px}
+.trilhas-grade{display:grid; gap:20px}
+.trilhas-grade.tres{grid-template-columns:repeat(3, minmax(0, 1fr))}
+.trilhas-grade.quatro{grid-template-columns:repeat(4, minmax(0, 1fr))}
+.trilhas-todas{margin-top:28px} .trilhas-todas .quatro{grid-template-columns:repeat(2, minmax(0, 1fr))}
+.trilhas-redes{margin-top:34px} .trilhas-redes h3{margin:0 0 14px; font-size:23px; letter-spacing:-.02em}
+.trilha-card.curto{display:grid; grid-template-columns:44px minmax(0, 1fr); grid-template-rows:auto 1fr auto; gap:4px 14px; padding:16px 18px; box-shadow:5px 5px 0 var(--roxo)}
+.trilha-card.curto.destaque-comeco{box-shadow:5px 5px 0 var(--amarelo)}
+.trilha-card.curto .tc-ico{grid-row:1 / 4} .trilha-card.curto h4{margin:0; font-size:19px; line-height:1.25; letter-spacing:-.02em}
+.trilha-card.curto p{font-size:15.5px; line-height:1.42}
+.trilha-card.curto .tc-pe{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:5px; font-size:14.5px; font-weight:600; color:var(--tinta-2)}
+.trilha-card.curto .tc-pe b{padding:1px 9px; border-radius:6px; background:var(--amarelo); color:var(--tinta); font-size:13.5px}
+.trilha-card.curto .tc-barra{grid-column:1 / -1; margin-top:4px}
+@media (max-width:1000px){ .trilhas-grade.tres, .trilhas-grade.quatro{grid-template-columns:repeat(2, minmax(0, 1fr))} .trilhas-grade.tres > :last-child:nth-child(odd){grid-column:1 / -1} }
+@media (max-width:620px){ .trilhas-grade.tres, .trilhas-grade.quatro, .trilhas-todas .quatro{grid-template-columns:minmax(0, 1fr); gap:14px} .trilha-card.curto{padding:13px 15px} }
 .trilha-card{position:relative; display:flex; flex-direction:column; gap:10px; padding:20px 22px; background:var(--branco); border:1.5px solid var(--tinta); border-radius:12px; box-shadow:6px 6px 0 var(--roxo); color:var(--tinta); text-decoration:none; transition:transform .12s, box-shadow .12s}
 .trilha-card:hover{transform:translate(-2px,-2px); box-shadow:8px 8px 0 var(--roxo)}
 .trilha-card .tc-topo{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
@@ -672,8 +684,6 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .trilha-prog .tp-bar{flex:1 1 140px; height:8px; background:var(--papel); border:1px solid var(--borda); border-radius:999px; overflow:hidden}
 .trilha-prog .tp-bar i{display:block; height:100%; background:var(--verde)}
 .trilha-prog .tp-cta{margin-left:auto; text-decoration:none}
-.trilhas-filtros{display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px}
-.trilhas-filtros button[aria-pressed="true"]{background:var(--tinta); color:#fff; border-color:var(--tinta)}
 .hero-cena{aspect-ratio:16/8.6}
 @media (max-width:700px){ .hero-cena{aspect-ratio:4/3} }
 
@@ -1058,35 +1068,6 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
   flex-direction: column;
   gap: 32px;
   margin-top: 18px;
-}
-.trilhas-faixa-cab {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding-bottom: 10px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--borda, #d8d1c2);
-}
-.trilhas-faixa-cab h3 {
-  margin: 0 0 2px;
-  font-size: 1.08rem;
-  letter-spacing: -0.01em;
-}
-.trilhas-faixa-cab p {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--mutado, #66625a);
-}
-.trilhas-faixa-cab .tf-qtd {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--mutado, #66625a);
-  white-space: nowrap;
-}
-.trilhas-faixa .trilhas-grade {
-  margin-top: 0;
 }
 .inicio-trilhas-rod {
   display: flex;

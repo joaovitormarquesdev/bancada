@@ -1,5 +1,6 @@
 import assert from 'node:assert';
 import { novoEstado, executar, sugestoes, promptDe, salvarNano, listarNcdu, ROTEIROS } from '../src/terminalCore.js';
+import { lerCron, proximas, igual, DESAFIOS_CRON } from '../src/cronCore.js';
 
 // ---------- 1. Estado inicial e prompts ----------
 const win = novoEstado('cmd');
@@ -304,6 +305,24 @@ testarRoteiro('linux-permissoes', ['ls -l', 'chmod +x backup.sh', './backup.sh',
 testarRoteiro('linux-programas', ['sudo apt install bat ripgrep ncdu tldr', 'batcat /etc/passwd', 'rg "192.168.0.10" /etc', 'tldr tar', 'ncdu ~']);
 testarRoteiro('linux-usuarios', ['sudo adduser carla', 'sudo groupadd vendas', 'sudo usermod -aG vendas carla', 'sudo usermod -aG vendas ana', 'sudo mkdir /srv/vendas', 'sudo chgrp vendas /srv/vendas', 'sudo chmod 2770 /srv/vendas', 'sudo -u carla touch /srv/vendas/metas.txt', 'sudo usermod -L -e 1 bruno']);
 testarRoteiro('linux-disco', ['df -h', 'sudo du -xh --max-depth=1 / | sort -h', 'sudo find /var -type f -size +1G', 'sudo truncate -s 0 /var/log/loja/debug.log', 'sudo apt clean', 'sudo journalctl --vacuum-size=200M', 'df -h']);
+
+// scripts e agendamento
+{
+  const passo = (rot, ls) => { const e = novoEstado('bash'), feitas = new Set(); ROTEIROS[rot].preparar(e); for (const l of ls) { const [cmd, txt] = [].concat(l); let r = executar('bash', e, cmd); if (r.nano) { const g = salvarNano(e, r.nano.caminho, txt, r.nano.sudo); r = { ok: g.ok, saida: '', comando: 'nano', args: r.args }; } ROTEIROS[rot].missoes.forEach(m => m.verificar(r.comando, r.args, e, r) && feitas.add(m.id)); } assert.strictEqual(feitas.size, ROTEIROS[rot].missoes.length, rot); return e; };
+  const bom = '#!/bin/bash\nDATA=$(date +%F)\nmkdir -p "$HOME/backup"\nif tar -czf "$HOME/backup/site-$DATA.tar.gz" "$HOME/site"; then\n  echo "Backup pronto"\nelse\n  echo "Falhou" >&2\n  exit 1\nfi';
+  passo('linux-script', ['chmod +x backup.sh', './backup.sh', ['nano backup.sh', bom], './backup.sh', 'tar -tf backup/site-2026-12-17.tar.gz']);
+  const c = passo('linux-cron', ['crontab -l', 'chmod +x scripts/backup.sh', '/home/aluno/scripts/backup.sh', ['crontab -e', '30 2 * * * /home/aluno/scripts/backup.sh >> /home/aluno/backup.log 2>&1'], 'grep CRON /var/log/syslog', 'cat backup.log']);
+  assert.match(executar('bash', c, 'cat backup.log').saida, /site-2026-12-18/, 'o cron roda no dia seguinte');
+  passo('final-servidor', ['sudo truncate -s 0 /var/log/loja/debug.log', 'sudo systemctl enable --now nginx', 'sudo chmod 644 /srv/site/index.html', 'sudo usermod -L -e 1 bruno', ['sudo crontab -e', '0 4 * * 0 /home/aluno/limpar.sh']]);
+  const e = novoEstado('bash'), roda = (txt, ...a) => { salvarNano(e, 't.sh', txt); return executar('bash', e, ['bash t.sh', ...a].join(' ')); };
+  assert.match(roda('NOME = ana').saida, /linha 1: NOME: comando não encontrado/); assert.match(roda('if [ -f x ]; then\necho a').saida, /Faltou o fi/);
+  assert.strictEqual(roda('for i in 1 2 3; do\n  if [ $i -eq 2 ]; then echo "dois"; else echo "$i"; fi\ndone').saida, '1\ndois\n3');
+  assert.strictEqual(roda('echo "$1 e $2, total $#"', 'ana', 'bruno').saida, 'ana e bruno, total 2'); assert.strictEqual(roda('exit 3').codigo, 3); assert.strictEqual(executar('bash', e, 'echo $?').saida, '0'.replace('0', '3'));
+  assert.strictEqual(executar('bash', e, "echo 'a b c' | awk '{print $2}'").saida, 'b', 'aspas simples seguram o $');
+  for (const d of DESAFIOS_CRON) { assert.ok(igual(d.certo, d.certo) && !igual(d.inicio, d.certo), d.pede); }
+  assert.ok(igual('0 4 * * 7', '0 4 * * 0') && igual('0 18 * * mon-fri', '0 18 * * 1-5')); assert.match(lerCron('61 * * * *').erro, /0 a 59/);
+  assert.strictEqual(proximas(lerCron('0 0 13 * 5'), new Date(2026, 11, 12), 2).map(x => x.getDate()).join(), '13,18', 'dia do mês ou dia da semana');
+}
 
 // contas e disco se comportam como em um servidor de verdade
 {

@@ -134,6 +134,8 @@ export const MODULOS = {
     ['linux-usuarios', 'Usuários e grupos: criar, organizar e bloquear', 'adduser, usermod -aG, pasta de equipe com setgid e o que fazer com a conta de quem saiu, com prática no terminal.', true],
     ['linux-disco', 'Disco cheio: achar o culpado e liberar espaço', 'df, du, ncdu e lsof em um servidor 100% cheio, com o jeito seguro de esvaziar logs e não deixar encher de novo.', true],
     ['linux-servicos', 'Processos, serviços e logs no Linux', 'ps, htop e kill, ligar e consertar serviços com systemctl e ler o que aconteceu com journalctl.'],
+    ['linux-script', 'Seu primeiro script', 'Variáveis, aspas, if, for e código de saída em um backup que avisa quando falha, escrito no nano.', true],
+    ['linux-cron', 'Agendar tarefas com cron', 'Os cinco campos, um montador de horário com a semana inteira e o roteiro para quando a tarefa não roda.', true],
   ],
   'lista-term-junta': [
     ['lab-terminal', 'Laboratório prático: laboratório de terminal', 'Duas missões de verdade, uma no Prompt e outra no Linux, o desafio de qual comando usar e o laboratório livre.'],

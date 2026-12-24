@@ -1,3 +1,4 @@
+import { dividir } from './scriptBash.js';
 import './terminal.css';
 import { novoEstado, executar, sugestoes, promptDe, ROTEIROS, salvarNano, listarNcdu } from './terminalCore.js';
 
@@ -229,12 +230,17 @@ function criarJanelaTerminal(tipo, aoExecutar, atalhosAula = null, preparar = nu
     return partes;
   }
 
+  // no bash: ; roda sempre, && só se deu certo e || só se deu errado. for e if vão inteiros
+  const encadear = t => { if (!t || /^(for|if)\s/.test(t)) return [{ cmd: t }]; const p = dividir(t).map(x => ({ cmd: x.cmd, exigirOk: x.sinal === '&&', exigirErro: x.sinal === '||' })); return p.length ? p : [{ cmd: t }]; };
+
   function rodarLinha(linha) {
     const textoBruto = String(linha || '').trim();
-    const passos = dividirEncadeados(textoBruto);
+    const passos = tipo === 'bash' ? encadear(textoBruto) : dividirEncadeados(textoBruto);
 
+    let certo = true;
     for (let idx = 0; idx < passos.length; idx++) {
-      const { cmd: texto, exigirOk } = passos[idx];
+      const { cmd: texto, exigirOk, exigirErro } = passos[idx];
+      if ((exigirOk && !certo) || (exigirErro && certo)) continue;
       const promptAntes = promptHTML(tipo, estado);
       const res = executar(tipo, estado, texto);
 
@@ -262,7 +268,7 @@ function criarJanelaTerminal(tipo, aoExecutar, atalhosAula = null, preparar = nu
       aoExecutar?.({ comando: res.comando, args: res.args, estado, res, reset: false });
       if (res.ncdu) { abrirNcdu(res.ncdu); break; }
       if (res.nano) { abrirNano(res.nano, res.args); break; }
-      if (exigirOk && !res.ok) break;
+      certo = res.ok;
     }
 
     histIdx = -1;

@@ -1967,7 +1967,7 @@ export const FIG = {
       });
       o += corpo(360, 92, 226, 94, B, 8) + t(473, 112, 'Não sabe o que faz?', 'b2', 'middle');
       o += r(376, 122, 194, 22, '#1c1d22', 4, 1) + `<text x="388" y="137" class="tela">$ ls --help</text>` + r(376, 150, 194, 22, '#1c1d22', 4, 1) + `<text x="388" y="165" class="tela">$ man ls</text>`;
-      o += t(473, 182, 'resumo rápido · manual completo', 'mini', 'middle');
+      o += '';
       return svg(600, 200, o);
     } },
   ipPartes: { legenda: 'Um endereço IP tem duas partes. A máscara diz onde termina a parte da rede (a rua) e começa a parte do aparelho (o número da casa).',

@@ -793,69 +793,20 @@ curl -I http://localhost</code></pre>
         <dt><i data-ico="debian"></i>Debian</dt><dd>Muda pouco e roda por anos sem quebrar. É mantido por voluntários, sem uma empresa por trás, e serve de base para o Ubuntu, que por sua vez é a base do Linux Mint, do Zorin e do Pop!_OS. Quem aprende Debian entende todos eles. <span class="va-aten"><strong>Saiba antes:</strong> Essa estabilidade tem um preço: os programas são mais antigos. Você também configura mais coisas na mão.</span> <span class="va-para">Para servidores e laboratório de TI</span></dd>
       </dl>
 
-      <h2>Resumo lado a lado</h2>
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Distro</th>
-            <th>Base</th>
-            <th>Interface padrão</th>
-            <th>RAM mínima recomendada</th>
-            <th>Melhor para</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Linux Mint</strong></td>
-            <td>Ubuntu / Debian</td>
-            <td>Cinnamon (ou XFCE)</td>
-            <td>4 GB (2 GB no XFCE)</td>
-            <td>Migrar do Windows sem dor de cabeça e uso geral</td>
-          </tr>
-          <tr>
-            <td><strong>Zorin OS</strong></td>
-            <td>Ubuntu / Debian</td>
-            <td>GNOME adaptado (Core)</td>
-            <td>4 GB (8 GB ideal)</td>
-            <td>Visual muito polido e transição suave do Windows 10/11</td>
-          </tr>
-          <tr>
-            <td><strong>Ubuntu</strong></td>
-            <td>Debian</td>
-            <td>GNOME</td>
-            <td>4 GB (8 GB ideal)</td>
-            <td>Tutoriais infinitos, estudos de TI e padrão de mercado</td>
-          </tr>
-          <tr>
-            <td><strong>Fedora Workstation</strong></td>
-            <td>Independente (ecossistema Red Hat)</td>
-            <td>GNOME</td>
-            <td>4 GB (8 GB ideal)</td>
-            <td>Programação, recursos novos e carreira Red Hat / Linux</td>
-          </tr>
-          <tr>
-            <td><strong>Pop!_OS</strong></td>
-            <td>Ubuntu / Debian</td>
-            <td>COSMIC / GNOME</td>
-            <td>8 GB</td>
-            <td>PC com placa NVIDIA dedicada, jogos na Steam e dev</td>
-          </tr>
-          <tr>
-            <td><strong>Debian</strong></td>
-            <td>Independente</td>
-            <td>Escolha na instalação (XFCE / GNOME)</td>
-            <td>2 GB (XFCE) / 4 GB</td>
-            <td>Servidores, laboratório de TI e PCs antigos estáveis</td>
-          </tr>
-        </tbody>
-      </table>
+      <h2>Na dúvida, comece por aqui</h2>
+      <table class="tabela"><thead><tr><th>Seu caso</th><th>Distro</th><th>Memória para usar bem</th></tr></thead><tbody>
+        <tr><td>Vindo do Windows</td><td>Linux Mint ou Zorin OS</td><td>4 GB</td></tr>
+        <tr><td>PC antigo</td><td>Mint XFCE ou Debian com XFCE</td><td>2 GB</td></tr>
+        <tr><td>Estudar para trabalhar com TI</td><td>Ubuntu, ou Fedora para quem mira Red Hat</td><td>8 GB</td></tr>
+        <tr><td>Placa NVIDIA e jogos</td><td>Pop!_OS</td><td>8 GB</td></tr>
+        <tr><td>Servidor</td><td>Debian ou Ubuntu Server</td><td>1 GB, sem interface</td></tr>
+      </tbody></table>
     </div></section>
 
     <section data-aba="Migrando do Windows sem medo"><div class="txt">
       <h2>Teste antes de instalar: o Modo Live USB</h2>
       <figure data-il="linuxLive"></figure>
-      <p>Uma das melhores coisas do Linux é que você <strong>não precisa apagar o Windows para experimentar</strong>. Quase toda distro vem com o chamado <strong>Modo Live</strong>: você coloca o arquivo ISO em um pendrive, dá boot por ele e o Linux abre completo direto da memória RAM do computador. Se desligar o PC e tirar o pendrive, o Windows volta exatamente como estava, sem perder um único arquivo.</p>
-      <p>O jeito mais prático de montar esse pendrive é usando o <strong>Ventoy</strong>: você prepara o pendrive uma vez e pode jogar várias ISOs diferentes dentro dele (por exemplo, Linux Mint, Ubuntu e Fedora) para escolher qual testar na hora do boot. Veja o passo a passo completo na aula de <a href="#sys-1">Pendrive bootável, formatação e partições</a>.</p>
+      <p>Para montar o pendrive, use o <strong>Ventoy</strong>: você prepara uma vez e depois só copia as ISOs para dentro, várias se quiser. O passo a passo está em <a href="#sys-1">Pendrive bootável, formatação e partições</a>.</p>
 
       <h2>Checklist do que testar no Modo Live</h2>
       <p>Antes de pensar em instalar no SSD, aproveite 10 minutos no Modo Live para conferir se todo o seu hardware conversa bem com a distro escolhida:</p>
@@ -868,7 +819,6 @@ curl -I http://localhost</code></pre>
       </ul>
 
       <h2>Equivalentes reais no dia a dia</h2>
-      <p>A maior dúvida de quem migra é: "e os programas que eu uso hoje?". Na prática, boa parte já roda direto no navegador ou tem substituto nativo muito bom:</p>
       <table class="tabela">
         <thead>
           <tr>
@@ -902,11 +852,11 @@ curl -I http://localhost</code></pre>
 
       <h2>3 jeitos seguros de começar</h2>
       <figure data-il="linuxExperimentar"></figure>
-      <ol>
-        <li><strong>Máquina Virtual no VirtualBox (risco zero):</strong> você instala o Linux dentro de uma janela do próprio Windows, como se fosse um programa comum. É o melhor caminho para perder o medo, treinar instalação e quebrar coisas à vontade. Veja como montar seu laboratório na aula de <a href="#srv-virtualizacao">Virtualização e laboratório em casa</a>.</li>
-        <li><strong>Dual Boot (Windows + Linux lado a lado):</strong> você divide o disco e, toda vez que liga o PC, aparece um menu perguntando se quer entrar no Windows ou no Linux. Ótimo para migrar aos poucos quando ainda depende de algum software específico do Windows.</li>
-        <li><strong>Instalação limpa (só Linux no PC):</strong> depois de testar no Modo Live e garantir que tudo funciona, você faz um backup completo dos seus arquivos importantes e instala o Linux como sistema principal. Antes de formatar qualquer disco, revise o checklist da aula de <a href="#sys-3">Backup, clonagem e pós-formatação</a>.</li>
-      </ol>
+      <ul>
+        <li><strong>Máquina virtual:</strong> monte a sua em <a href="#srv-virtualizacao">Virtualização e laboratório em casa</a>.</li>
+        <li><strong>Dois sistemas:</strong> instale o Windows primeiro e o Linux depois. Na ordem contrária, o Windows costuma esconder o menu de escolha.</li>
+        <li><strong>Só Linux:</strong> antes de formatar, siga <a href="#sys-3">Backup, clonagem e pós-formatação</a>.</li>
+      </ul>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -1133,7 +1083,6 @@ find site -type f -exec chmod 644 {} +</code></pre>
     <section data-aba="Anatomia de um comando"><div class="txt">
       <figure data-il="terminalAnatomia"></figure>
       <h2>Todo comando segue o mesmo molde</h2>
-      <p>Por mais assustador que um comando de Linux pareça na tela de alguém experiente, ele quase sempre se encaixa nesta estrutura simples de três pedaços:</p>
       <div class="formula">comando [OPÇÕES] &lt;ARGUMENTOS&gt;</div>
       <p>Veja isso funcionando em um comando real do dia a dia, como <code>ls -lh /var/log</code>:</p>
       <ul>
@@ -1144,11 +1093,7 @@ find site -type f -exec chmod 644 {} +</code></pre>
 
       <h2>Flag curta (<code>-a</code>) vs flag longa (<code>--all</code>)</h2>
       <figure data-il="linuxFlags"></figure>
-      <p>Você vai reparar rápido que quase toda opção no Linux tem dois jeitos de escrever: uma versão curta com <strong>um traço</strong> e uma letra só, e uma versão longa com <strong>dois traços</strong> e uma palavra inteira.</p>
-      <dl class="variacoes lista">
-        <dt>Traço simples (<code>-l</code>, <code>-a</code>, <code>-h</code>)</dt><dd>Usa apenas uma letra. É feita para digitar rápido no dia a dia. O melhor truque: quando várias flags curtas não pedem valor extra, você pode grudar todas atrás de um único traço. Escrever <code>ls -l -a -h</code> é exatamente a mesma coisa que escrever <code>ls -lah</code> (e a ordem delas não muda o resultado).</dd>
-        <dt>Traço duplo (<code>--all</code>, <code>--human-readable</code>)</dt><dd>Usa o nome por extenso em inglês. Não dá para grudar uma na outra, então fica mais comprida para digitar na hora. Em compensação, é excelente dentro de scripts e anotações da empresa: quem abrir seu script seis meses depois bate o olho em <code>grep --ignore-case --line-number</code> e entende na hora sem precisar consultar manual.</dd>
-      </dl>
+      <p>No teclado, use a curta. Em script, prefira a longa: quem ler daqui a seis meses entende sem consultar o manual.</p>
 
       <h2>Flags que pedem um valor logo depois</h2>
       <p>Algumas opções funcionam como liga e desliga (tipo <code>-a</code> para mostrar ocultos). Outras precisam de um número ou nome logo depois para fazer sentido:</p>
@@ -1167,14 +1112,13 @@ tar -czvf backup.tar.gz pasta/
 
 # ERRADO: o tar acha que "vz" é o nome do arquivo!
 tar -cfvz backup.tar.gz pasta/</pre>
-      <p>Em <code>tar -czvf</code>, <code>-c</code> (criar), <code>-z</code> (comprimir com gzip) e <code>-v</code> (mostrar os arquivos) são só liga/desliga, então podem ficar em qualquer ordem entre si. Já o <code>-f</code> (<em>file</em>) consome a próxima palavra como nome do arquivo, por isso sempre fecha o bloco.</p>
-    </div></section>
+          </div></section>
 
     <section data-aba="Os 6 símbolos do --help"><div class="txt">
       <h2>O código secreto que não é secreto</h2>
       <p>Todo mundo que começa no Linux já passou por isso: você esquece como usar um comando, digita <code>grep --help</code> para pedir ajuda e recebe na cara uma linha cheia de colchetes, reticências e letras maiúsculas:</p>
       <pre data-lg="txt">Usage: grep [OPTION]... PATTERNS [FILE]...</pre>
-      <p>A primeira reação de muita gente é tentar digitar os colchetes no terminal e receber um erro. Calma: aquela linha não é para copiar ao pé da letra. Ela é uma <strong>notação padrão</strong> usada em praticamente todo programa de terminal do mundo. Bastam seis símbolos para ler qualquer <code>--help</code> ou <code>man</code> sem tropeçar:</p>
+      <p>Não é para copiar assim. É uma <strong>notação</strong>, igual em quase todo programa, e são só seis símbolos:</p>
       <table class="tabela">
         <thead>
           <tr>
@@ -1232,20 +1176,6 @@ tar -cfvz backup.tar.gz pasta/</pre>
           <p class="hd-comp-nota">Nunca digite <code>[</code>, <code>]</code>, <code>&lt;</code>, <code>&gt;</code> ou <code>...</code>. Eles são só a legenda do manual.</p>
         </div>
       </div>
-
-      <div class="hd-comp">
-        <div class="hd-comp-card">
-          <p class="hd-comp-tit">O que o manual escreve</p>
-          <pre data-lg="txt">Usage: ping [options] &lt;destination&gt;</pre>
-          <p class="hd-comp-nota"><code>[options]</code> pode ficar vazio ou receber flags como <code>-c 4</code>. <code>&lt;destination&gt;</code> é obrigatório.</p>
-        </div>
-        <div class="hd-comp-card">
-          <p class="hd-comp-tit">O que você digita no terminal</p>
-          <p class="hd-comp-linha hd-comp-err"><span>ERRADO</span> <code>ping [-c 4] &lt;8.8.8.8&gt;</code></p>
-          <p class="hd-comp-linha hd-comp-ok"><span>CERTO</span> <code>ping -c 4 8.8.8.8</code></p>
-          <p class="hd-comp-nota">No bash, <code>&lt;</code> e <code>&gt;</code> significam redirecionamento de arquivo! Digitá-los aqui quebra o comando.</p>
-        </div>
-      </div>
     </div></section>
 
     <section data-aba="Decifrador de --help real"><div class="txt">
@@ -1260,26 +1190,14 @@ tar -cfvz backup.tar.gz pasta/</pre>
       <h2>A estrutura real de uma página <code>man</code></h2>
       <figure data-il="linuxManPartes"></figure>
       <p>Enquanto o <code>--help</code> mostra um resumo rápido na própria tela, o comando <code>man</code> (de <em>manual</em>) abre a documentação completa do programa em uma tela separada, como <code>man ls</code> ou <code>man ssh</code>.</p>
-      <p>Ninguém lê uma página <code>man</code> do começo ao fim como se fosse um livro. Toda página <code>man</code> segue as mesmas seções padrão, então você pula direto para o que precisa:</p>
-      <dl class="variacoes lista">
-        <dt><code>NAME</code></dt><dd>Uma única linha dizendo o nome do comando e o que ele faz (ótimo para confirmar se você abriu a ferramenta certa).</dd>
-        <dt><code>SYNOPSIS</code></dt><dd>A linha oficial de uso com colchetes, chaves e argumentos, no mesmo formato que você acabou de decifrar no <code>--help</code>.</dd>
-        <dt><code>DESCRIPTION</code></dt><dd>Explica em detalhes o comportamento padrão do comando e casos especiais.</dd>
-        <dt><code>OPTIONS</code></dt><dd>A lista completa de todas as flags curtas e longas em ordem alfabética (em geral a parte mais longa do manual).</dd>
-        <dt><code>EXAMPLES</code></dt><dd>Fica perto do final da página e costuma ser ouro puro: comandos prontos mostrando usos reais.</dd>
-        <dt><code>EXIT STATUS</code></dt><dd>Os códigos numéricos que o programa devolve ao terminar (<code>0</code> quase sempre significa sucesso; diferente de zero indica erro, muito usado em scripts).</dd>
-      </dl>
-
       <h2>Como navegar no <code>less</code> sem achar que travou</h2>
-      <p>Quem abre o <code>man</code> pela primeira vez quase sempre acha que o terminal travou, porque o prompt some e digitar comandos não faz nada. Ele não travou: você só está dentro do leitor de páginas (<code>less</code>). Guarde estas seis teclas e você domina qualquer manual:</p>
-      <dl class="variacoes lista">
-        <dt><code>Espaço</code> (ou <code>Page Down</code>)</dt><dd>Avança uma tela inteira para baixo.</dd>
-        <dt><code>b</code> (de <em>back</em>)</dt><dd>Volta uma tela inteira para cima.</dd>
-        <dt><code>/palavra</code> + Enter</dt><dd>Busca uma palavra dentro do manual inteiro. Por exemplo, digite <code>/EXAMPLES</code> ou <code>/size</code> e aperte Enter para pular direto para lá.</dd>
-        <dt><code>n</code></dt><dd>Pula para o próximo resultado da busca.</dd>
-        <dt><code>N</code> (<code>Shift + N</code>)</dt><dd>Volta para o resultado anterior da busca.</dd>
-        <dt><code>q</code></dt><dd>Sai do manual na hora e devolve o terminal normal (vem de <em>quit</em>).</dd>
-      </dl>
+      <p>O prompt some e digitar comandos não faz nada, mas não travou. Você está no leitor de páginas, o <code>less</code>.</p>
+      <table class="tabela"><thead><tr><th>Tecla</th><th>O que faz</th></tr></thead><tbody>
+        <tr><td><kbd>Espaço</kbd> e <kbd>b</kbd></td><td>Desce e sobe uma tela</td></tr>
+        <tr><td><kbd>/</kbd> palavra <kbd>Enter</kbd></td><td>Procura no manual. Tente <code>/EXAMPLES</code></td></tr>
+        <tr><td><kbd>n</kbd> e <kbd>N</kbd></td><td>Próximo resultado e anterior</td></tr>
+        <tr><td><kbd>q</kbd></td><td>Sai</td></tr>
+      </tbody></table>
 
       <h2>Quando usar <code>--help</code>, <code>man</code>, <code>tldr</code> ou <code>apropos</code></h2>
       <p>Cada ferramenta de ajuda resolve uma situação diferente no trabalho:</p>
@@ -1316,12 +1234,10 @@ tar -cfvz backup.tar.gz pasta/</pre>
       </table>
 
       <h2>O macete de 2 segundos: <code>--help | grep -i</code></h2>
-      <p>Ninguém quer ler 300 linhas de manual só para lembrar qual letra ordena por tamanho ou mostra números de linha. O truque que técnicos experientes usam o dia inteiro é juntar o <code>--help</code> com o <code>grep -i</code> usando o pipe (<code>|</code>), que pega a saída do primeiro comando e entrega filtrada para o segundo:</p>
+      <p>Em vez de três telas de texto, aparecem só as linhas com a palavra que você procura:</p>
       <pre data-lg="sh">ls --help | grep -i size
 grep --help | grep -i line
 tar --help | grep -i extract</pre>
-      <p>Em menos de dois segundos, em vez de três telas de texto, aparecem só as 2 ou 3 linhas que mencionam exatamente o que você está procurando.</p>
-
       <h2>Pratique sem medo no terminal</h2>
       <p>Teste agora mesmo no terminal abaixo. Experimente rodar <code>man ls</code>, <code>man grep</code>, <code>ls -lah</code>, <code>grep -i erro /var/log/syslog</code> e <code>ping -c 4 192.168.0.1</code> para comparar o antes e o depois com tranquilidade:</p>
     </div>
@@ -1608,12 +1524,150 @@ sudo lsof +L1</code></pre>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
+<article data-rota="linux-script" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Seu primeiro script</h1>
+    <p class="lead">Se você digitou os mesmos comandos três vezes, já tem um script pronto na cabeça. Falta colocar em um arquivo. Aqui você escreve um backup de verdade e aprende a fazer ele avisar quando falha.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Um script por dentro"><div class="txt">
+<h2>É um texto com comandos</h2>
+      <figure data-il="linuxScriptPartes"></figure>
+      <pre data-lg="sh"><code>nano backup.sh       # escreva os comandos
+chmod +x backup.sh   # deixe executável
+./backup.sh          # rode</code></pre>
+      <p>O <code>./</code> diz "está nesta pasta". Sem ele, o bash só procura nas pastas do sistema e responde "comando não encontrado".</p>
+    </div></section>
+
+    <section data-aba="Variáveis e aspas"><div class="txt">
+<h2>Guarde o que se repete</h2>
+      <pre data-lg="sh"><code>DESTINO="$HOME/backup"   # sem espaço em volta do =
+DATA=$(date +%F)         # resposta de um comando
+echo "$DESTINO/site-$DATA.tar.gz"</code></pre>
+      <p>Com espaço, <code>DATA = 1</code> vira um comando chamado <code>DATA</code>, e dá "comando não encontrado".</p>
+      <h2>Coloque a variável entre aspas</h2>
+      <figure data-il="linuxAspas"></figure>
+      <p>Isso importa mais com o <code>rm</code>. Se <code>PASTA</code> estiver vazia, <code>rm -rf "$PASTA"/*</code> vira <code>rm -rf /*</code>, com ou sem aspas. Use <code>rm -rf "${PASTA:?}"/*</code>: com a variável vazia, o script para ali.</p>
+      <h2>O que a pessoa digita depois do nome</h2>
+      <p>Em <code>./backup.sh site</code>, a palavra <code>site</code> chega em <code>$1</code>. A segunda chega em <code>$2</code>.</p>
+    </div></section>
+
+    <section data-aba="Saber se deu certo"><div class="txt">
+<h2>O código de saída</h2>
+      <figure data-il="linuxSaidaCodigo"></figure>
+      <pre data-lg="sh"><code>if tar -czf "$DESTINO/site-$DATA.tar.gz" "$HOME/site"; then
+  echo "Backup pronto"
+else
+  echo "Backup falhou" >&amp;2
+  exit 1
+fi</code></pre>
+      <h2>Os testes que você mais vai usar</h2>
+      <table class="tabela"><thead><tr><th>Escreva</th><th>Verdade quando</th></tr></thead><tbody>
+        <tr><td><code>[ -f config.txt ]</code></td><td>O arquivo existe</td></tr>
+        <tr><td><code>[ -d backup ]</code></td><td>A pasta existe</td></tr>
+        <tr><td><code>[ -z "$1" ]</code></td><td>Ninguém passou nada para o script</td></tr>
+        <tr><td><code>[ "$USER" = "root" ]</code></td><td>Os textos são iguais</td></tr>
+        <tr><td><code>[ "$USO" -gt 80 ]</code></td><td>O número é maior que 80</td></tr>
+      </tbody></table>
+      <p>Os espaços dentro dos colchetes são obrigatórios.</p>
+    </div></section>
+
+    <section data-aba="Repetir para vários"><div class="txt">
+<h2>O for faz a mesma coisa para cada item</h2>
+      <figure data-il="linuxForLaco"></figure>
+      <p>A lista também pode vir dos arquivos: <code>for f in /var/log/*.log; do</code>.</p>
+      <h2>Quando o script não faz o que você queria</h2>
+      <pre data-lg="sh"><code>bash -n backup.sh   # só confere a escrita, não roda
+bash -x backup.sh   # roda mostrando cada linha já com os valores</code></pre>
+      <p>Instale também o <code>shellcheck</code>. Ele aponta aspas esquecidas e outros erros comuns, com explicação.</p>
+    </div></section>
+
+    <section data-aba="Pratique no terminal"><div class="txt">
+<p>Este backup diz "pronto" mesmo quando falha. Conserte no <code>nano</code>, um passo por vez.</p>
+    </div>
+    <div data-terminal="bash" data-roteiro="linux-script"></div>
+    </section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Escrevi no Windows e dá <code>/bin/bash^M: bad interpreter</code>.</summary><p>O Windows termina a linha com um caractere a mais. Converta com <code>dos2unix backup.sh</code>, ou no VS Code troque CRLF por LF na barra de baixo.</p></details>
+      <details><summary>O que faz o <code>set -e</code> que vejo no começo dos scripts?</summary><p>Para o script no primeiro comando que falhar. Ajuda, mas não substitui o <code>if</code> nos passos importantes: dentro de <code>if</code> e de <code>||</code> ele não age.</p></details>
+      <details><summary>Posso guardar a senha do banco no script?</summary><p>Não. Quem lê o arquivo lê a senha. Coloque em outro arquivo, com permissão 600 e fora do Git, e faça o script ler de lá.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="linux-cron" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Agendar tarefas com cron</h1>
+    <p class="lead">O script pronto só vale se alguém lembrar de rodar. O cron lembra por você. Aqui você escreve o horário, entende por que a tarefa "não rodou" e aprende a provar que ela rodou.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Os cinco campos"><div class="txt">
+<h2>Quando, e depois o quê</h2>
+      <figure data-il="linuxCronCampos"></figure>
+      <pre data-lg="sh"><code>crontab -e        # editar a sua lista
+crontab -l        # ver a sua lista
+sudo crontab -e   # a lista do root</code></pre>
+      <p>Cuidado com o <code>crontab -r</code>: ele apaga a lista inteira sem perguntar, e o <code>r</code> fica ao lado do <code>e</code> no teclado.</p>
+    </div></section>
+
+    <section data-aba="Monte o horário"><div class="txt">
+<p>Escreva nos cinco campos e veja em que horas da semana a tarefa cai. São seis pedidos comuns de trabalho.</p>
+    </div>
+    <div data-sim-cron></div>
+    <div class="txt">
+    </div></section>
+
+    <section data-aba="Funciona na mão, falha no cron"><div class="txt">
+<h2>O cron não tem o seu ambiente</h2>
+      <figure data-il="linuxCronAmbiente"></figure>
+      <p>O <code>&gt;&gt; arquivo 2&gt;&amp;1</code> no fim guarda a saída e os erros. É a diferença entre "não sei por que parou" e ler o motivo.</p>
+      <div class="destaque"><strong>O % é especial</strong>Dentro do crontab, o <code>%</code> vira quebra de linha. Escreva <code>date +\%F</code>, ou deixe a data dentro do script.</div>
+    </div></section>
+
+    <section data-aba="Descobrir por que não rodou"><div class="txt">
+<h2>Quatro perguntas, nesta ordem</h2>
+      <figure data-il="linuxCronRoteiro"></figure>
+      <h2>Quando usar outra coisa</h2>
+      <table class="tabela"><thead><tr><th>Situação</th><th>Use</th></tr></thead><tbody>
+        <tr><td>Máquina ligada o tempo todo, tarefa simples</td><td>cron</td></tr>
+        <tr><td>Notebook, que pode estar desligado na hora</td><td>anacron, ou timer do systemd com <code>Persistent=true</code></td></tr>
+        <tr><td>Precisa de registro, de limite de memória ou de esperar outro serviço</td><td>timer do systemd</td></tr>
+        <tr><td>Só uma vez, daqui a duas horas</td><td><code>at now + 2 hours</code></td></tr>
+      </tbody></table>
+      <p>Veja os timers que o sistema já usa com <code>systemctl list-timers</code>.</p>
+    </div></section>
+
+    <section data-aba="Pratique no terminal"><div class="txt">
+<p>Agende o backup da madrugada. Ao salvar, o relógio do simulador anda até a hora marcada, e você vê se funcionou.</p>
+    </div>
+    <div data-terminal="bash" data-roteiro="linux-cron"></div>
+    </section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Agendei para as 2h e rodou às 23h. Por quê?</summary><p>O servidor está em outro fuso, quase sempre UTC. Confira com <code>timedatectl</code> e acerte com <code>sudo timedatectl set-timezone America/Sao_Paulo</code>.</p></details>
+      <details><summary>A tarefa demora mais que o intervalo. O que acontece?</summary><p>O cron começa outra por cima. Use <code>flock -n /tmp/backup.lock /caminho/backup.sh</code>: se a anterior não terminou, a nova desiste.</p></details>
+      <details><summary><code>0 0 13 * 5</code> roda só na sexta-feira 13?</summary><p>Não. Com o dia do mês e o da semana preenchidos, basta um dos dois bater. Ele roda todo dia 13 e também toda sexta.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
 <article data-rota="lab-terminal" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Laboratório prático: terminal Windows e Linux</h1>
-    <p class="lead">Pratique tudo o que você viu na trilha em quatro etapas organizadas: uma missão de suporte no Windows, uma missão de servidor no Linux, o desafio de raciocínio rápido e um terminal livre para testar à vontade.</p>
+    <p class="lead">Pratique tudo o que você viu na trilha uma missão de suporte no Windows, duas de servidor no Linux, um desafio rápido e um terminal livre.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -1629,6 +1683,13 @@ sudo lsof +L1</code></pre>
       <p>Use o terminal Linux abaixo para inspecionar logs, verificar o serviço <code>nginx</code>, liberar permissões e colocar o servidor de pé novamente.</p>
     </div>
     <div data-terminal="bash" data-roteiro="final-linux"></div>
+    </section>
+
+    <section data-aba="Missão 3: o servidor herdado"><div class="txt">
+      <h2>Cinco problemas na mesma máquina</h2>
+      <p>Quem cuidava deste servidor saiu da empresa. Ninguém deixou anotação. Resolva na ordem que preferir.</p>
+    </div>
+    <div data-terminal="bash" data-roteiro="final-servidor"></div>
     </section>
 
     <section data-aba="Desafio: qual comando?"><div class="txt">

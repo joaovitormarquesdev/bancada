@@ -1,6 +1,8 @@
 // Motor puro do simulador de terminal (Prompt do Windows e Linux bash).
 // Sem acesso ao DOM, para rodar tanto no navegador quanto nos testes em Node.
 import { CMDS_CONTA, contas, contasIniciais, gruposIniciais, gravarContas, tamanhoDe, humano, discoCheio, usoDoDisco, df, du, encherDisco, soltarOuPrender, journal, TLDR } from './adminBash.js';
+import { rodarTexto, lerScript, expandirVars, atribuicao, testar, dataHora } from './scriptBash.js';
+import { lerCrontab, proximas } from './cronCore.js';
 import { FILTROS, filtrar, separar, usoDe } from './filtrosBash.js';
 
 function arq(conteudo, perms = '-rw-r--r--', mtime = 'dez 17 09:30') {
@@ -1421,10 +1423,11 @@ function executarApt(estado, args, comSudo) {
 }
 
 function executarSystemctl(estado, args, comSudo) {
+  const agora = args.includes('--now'); args = args.filter(a => a !== '--now').map((a, i) => (i ? a.replace(/\.service$/, '') : a));
   const acao = args[0];
   const nome = args[1];
   if (!acao || !nome) {
-    return { saida: 'Uso: sudo systemctl status|start|stop|restart <ssh|nginx|NetworkManager>', ok: false };
+    return { saida: 'Uso: sudo systemctl status|start|stop|restart|enable|disable <ssh|nginx|NetworkManager>', ok: false };
   }
   const srv = estado.servicos[nome];
   if (!srv) {
@@ -1436,7 +1439,7 @@ function executarSystemctl(estado, args, comSudo) {
     return {
       saida: [
         `${bolinha} ${nome}.service - ${srv.desc}`,
-        `     Loaded: loaded (/lib/systemd/system/${nome}.service; enabled)`,
+        `     Loaded: loaded (/lib/systemd/system/${nome}.service; ${srv.desabilitado ? 'disabled' : 'enabled'})`,
         `     Active: ${st} since Thu 2026-12-17 08:01:15 -03`,
         srv.ativo ? `   Main PID: ${srv.pid} (${nome})` : '   Main PID: -',
       ].join('\n'),
@@ -1445,6 +1448,12 @@ function executarSystemctl(estado, args, comSudo) {
   }
   if (!comSudo) {
     return { saida: `Falha ao executar ${acao} em ${nome}.service: Permissão negada. Tente com sudo.`, ok: false };
+  }
+  if (acao === 'enable' || acao === 'disable') {
+    srv.desabilitado = acao === 'disable';
+    if (agora) { srv.ativo = acao === 'enable'; srv.pid = srv.ativo ? srv.pid || 1420 : null; }
+    const elo = `/etc/systemd/system/multi-user.target.wants/${nome}.service`;
+    return { saida: srv.desabilitado ? `Removed "${elo}".` : `Created symlink ${elo} → /usr/lib/systemd/system/${nome}.service.`, ok: true };
   }
   if (acao !== 'start' && estado.disco?.preso === nome) estado.disco.presos = 0;
   if (acao === 'start' || acao === 'restart') {
@@ -1476,6 +1485,7 @@ export function listarNcdu(estado, partes, sudo) {
   return Object.entries(no.filhos).map(([nome, f]) => ({ nome, dir: f.tipo === 'dir', tam: tamanhoDe(f), txt: humano(tamanhoDe(f)) })).sort((a, b) => b.tam - a.tam);
 }
 export function salvarNano(estado, caminho, texto, sudo) {
+  if (caminho === TMP_CRON) return instalarCron(estado, texto, sudo ? 'root' : estado.usuario);
   const { pai, nome } = resolverPai('bash', estado, caminho);
   if (!pai || !nome) return { ok: false, saida: `Erro ao gravar ${caminho}: Arquivo ou diretório inexistente` };
   if (pai.filhos[nome]?.tipo === 'dir') return { ok: false, saida: `Erro ao gravar ${caminho}: É um diretório` };
@@ -1488,13 +1498,34 @@ export function salvarNano(estado, caminho, texto, sudo) {
   return { ok: true, saida: n === 1 ? '1 linha gravada' : `${n} linhas gravadas` };
 }
 
-// Roda um arquivo de comandos, linha por linha
-function rodarScript(estado, no, sudo) {
+// Roda um arquivo de comandos com variáveis, if e for (ver scriptBash.js)
+const ambiente = e => ({ ...e.vars, HOME: e.home, USER: e.usuario, PWD: e.cwd, HOSTNAME: e.hostname, SHELL: '/bin/bash', PATH: '/usr/local/bin:/usr/bin:/bin' });
+function rodarScript(estado, no, sudo, nome, args = [], traco = false) {
   if ((estado.fundo = (estado.fundo || 0) + 1) > 5) { estado.fundo = 0; return { saida: 'bash: script chamando a si mesmo sem parar. Interrompido.', ok: false }; }
-  const saidas = []; let ok = true;
-  for (const l of no.conteudo.split('\n')) if (l.trim() && !l.trim().startsWith('#')) { const r = rodarBash(estado, l.trim(), sudo); if (r.saida) saidas.push(r.saida); ok = r.ok; }
-  estado.fundo = Math.max(0, estado.fundo - 1);
-  return { saida: saidas.join('\n'), ok };
+  const cwd = estado.cwd, antes = estado.cwdAnterior;
+  const r = rodarTexto(no.conteudo, {
+    nome, args, traco, vars: { HOME: estado.home, USER: sudo ? 'root' : estado.usuario, HOSTNAME: estado.hostname, get PWD() { return estado.cwd; } },
+    rodar: l => { const x = rodarBash(estado, l, sudo); return x.nano || x.ncdu ? { saida: '', ok: true } : x; },
+    tipoDe: c => resolverNo('bash', estado, c).no?.tipo, glob: l => parsearLinha(l, true).partes.flatMap(p => expandir(estado, p)),
+  });
+  estado.cwd = cwd; estado.cwdAnterior = antes; estado.fundo = Math.max(0, estado.fundo - 1);
+  return r;
+}
+// O cron roda sozinho: aqui o relógio adianta até a hora marcada, e a prova fica no syslog
+const TMP_CRON = '/tmp/crontab.x7Kd2a/crontab';
+function instalarCron(estado, texto, dono) {
+  const l = lerCrontab(texto); if (l.erro) return { ok: false, saida: l.erro };
+  (estado.cron ||= {})[dono] = texto && !texto.endsWith('\n') ? texto + '\n' : texto;
+  const log = acha(estado, '/var/log/syslog'), cwd = estado.cwd; let pid = 9120 + (estado.crons = (estado.crons || 0) + 10);
+  for (const t of l.tarefas) {
+    const [q] = proximas(t.cron, new Date(2026, 11, 17, 9, 35), 1); estado.cwd = dono === 'root' ? '/' : estado.home;
+    const hora = q ? `Dec ${String(q.getDate()).padStart(2)} ${String(q.getHours()).padStart(2, '0')}:${String(q.getMinutes()).padStart(2, '0')}:01` : ''; if (!q) continue;
+    estado.hoje = q;
+    const res = rodarBash(estado, t.cmd, dono === 'root'); t.ok = res.ok;
+    log.conteudo += `${hora} bancada-01 CRON[${++pid}]: (${dono}) CMD (${t.cmd})\n${res.saida ? `${hora} bancada-01 CRON[${pid}]: (CRON) info (No MTA installed, discarding output)\n` : ''}`;
+  }
+  delete estado.hoje; estado.cwd = cwd; estado.cronRodou = l.tarefas;
+  return { ok: true, saida: `crontab: installing new crontab${l.tarefas.length ? '. O relógio do simulador já andou até a hora marcada' : ''}` };
 }
 
 function executarBash(estado, cmd, args, comSudo = false, entrada = undefined) {
@@ -1503,7 +1534,8 @@ function executarBash(estado, cmd, args, comSudo = false, entrada = undefined) {
   if (negado) return volta(negado, false);
 
   if (/^(\.{0,2}|~)\//.test(cmd) || cmd === 'bash' || cmd === 'sh') {
-    const alvo = cmd === 'bash' || cmd === 'sh' ? args[0] : cmd;
+    const casca = cmd === 'bash' || cmd === 'sh', ops = casca ? args.filter((a, i) => a.startsWith('-') && !args.slice(0, i).some(x => !x.startsWith('-'))) : [];
+    const alvo = casca ? args[ops.length] : cmd;
     if (!alvo) return volta('');
     const { no } = resolverNo('bash', estado, alvo);
     if (!no) return volta(`bash: ${alvo}: Arquivo ou diretório inexistente`, false);
@@ -1511,8 +1543,36 @@ function executarBash(estado, cmd, args, comSudo = false, entrada = undefined) {
     // ./script precisa do x; bash script só precisa poder ler. Nem o root roda um arquivo sem nenhum x
     const semX = alvo === cmd && !(comSudo ? /[xs]/.test(no.perms) : pode(no, 'x'));
     if (trancado(estado, alvo, comSudo) || !pode(no, 'r', comSudo) || semX) return volta(`bash: ${alvo}: Permissão negada`, false);
-    const r = rodarScript(estado, no, comSudo);
-    return volta(r.saida, r.ok);
+    if (ops.includes('-n')) { try { lerScript(no.conteudo); return volta(''); } catch (e) { return volta(`${alvo}: linha ${e.linha}: ${e.msg}`, false); } }
+    const r = rodarScript(estado, no, comSudo, alvo, casca ? args.slice(ops.length + 1) : args, ops.includes('-x'));
+    return { ...volta(r.saida, r.ok), codigo: r.codigo, script: no.conteudo };
+  }
+  if (cmd === 'tar') {
+    const op = (args[0] || '').replace(/^-/, ''), nome = args[1], alvos = args.slice(2);
+    if (!/f$/.test(op) || !nome) return volta('tar: o f vem por último, colado no nome do arquivo. Exemplo: tar -czf copia.tar.gz pasta', false);
+    if (op.includes('c')) {
+      if (!alvos.length) return volta('tar: Recusando covardemente a criação de um arquivo vazio', false);
+      const nos = alvos.map(a => [a, resolverNo('bash', estado, a).no]), falta = nos.find(([, n]) => !n);
+      if (falta) return volta(`tar: ${falta[0]}: Não foi possível efetuar stat: Arquivo ou diretório inexistente`, false);
+      const { pai, nome: base } = resolverPai('bash', estado, nome); if (!pai) return volta(`tar: ${nome}: Não foi possível open: Arquivo ou diretório inexistente`, false);
+      if (!podeGravar(estado, nome, comSudo)) return volta(`tar: ${nome}: Não foi possível open: Permissão negada`, false);
+      const lista = [], anda = (c, n) => { lista.push(c + (n.tipo === 'dir' ? '/' : '')); if (n.tipo === 'dir') Object.entries(n.filhos).forEach(([k, f]) => anda(`${c}/${k}`, f)); }; nos.forEach(([a, n]) => anda(a.replace(/^\//, '').replace(/\/$/, ''), n));
+      pai.filhos[base] = nasce(pai, { ...arq('(arquivo compactado)\n'), tam: Math.max(512, Math.round(nos.reduce((t, [, n]) => t + tamanhoDe(n), 0) * 0.3)), dentro: { lista, nos: nos.map(([a, n]) => [a.replace(/\/$/, '').split('/').pop(), clonarNo(n)]) } }, comSudo);
+      return volta(op.includes('v') ? lista.join('\n') : '');
+    }
+    const no = resolverNo('bash', estado, nome).no; if (!no) return volta(`tar: ${nome}: Não foi possível open: Arquivo ou diretório inexistente`, false);
+    if (!no.dentro) return volta('tar: Isto não parece com um arquivo tar', false);
+    if (op.includes('t')) return volta(no.dentro.lista.join('\n'));
+    if (op.includes('x')) { const i = alvos.indexOf('-C'), { no: onde } = resolverNo('bash', estado, i >= 0 ? alvos[i + 1] || '' : '.'); if (onde?.tipo !== 'dir') return volta('tar: a pasta de destino não existe', false); no.dentro.nos.forEach(([k, n]) => { onde.filhos[k] = clonarNo(n); }); return volta(op.includes('v') ? no.dentro.lista.join('\n') : ''); }
+    return volta('tar: use c (criar), t (listar) ou x (extrair)', false);
+  }
+  if (cmd === 'crontab') {
+    const dono = comSudo ? 'root' : QUEM.nome || 'aluno', atual = estado.cron?.[dono];
+    if (args[0] === '-l') return volta(atual ? atual.replace(/\n$/, '') : `no crontab for ${dono}`, Boolean(atual));
+    if (args[0] === '-r') { if (estado.cron) delete estado.cron[dono]; return volta(''); }
+    if (args[0] === '-e') return { ...volta(''), nano: { caminho: TMP_CRON, texto: (atual ?? '# m h  dom mon dow   comando\n').replace(/\n$/, '') + '\n', novo: false, sudo: comSudo, trava: false } };
+    if (args[0] && !args[0].startsWith('-')) { const { no } = resolverNo('bash', estado, args[0]); if (!no) return volta(`${args[0]}: Arquivo ou diretório inexistente`, false); const g = instalarCron(estado, no.conteudo, dono); return volta(g.saida, g.ok); }
+    return volta('Uso: crontab -e (editar)  crontab -l (listar)  crontab -r (apagar tudo, sem perguntar)', false);
   }
 
   if (cmd === 'nano') return { ...abrirNano(estado, args, comSudo), comando: cmd, args };
@@ -1605,7 +1665,7 @@ function executarBash(estado, cmd, args, comSudo = false, entrada = undefined) {
     const p = estado.disco?.presos ? `COMMAND  PID USER     FD   TYPE  SIZE/OFF    NLINK NAME\n${estado.disco.preso.padEnd(7)} ${estado.servicos[estado.disco.preso].pid} www-data 3w   REG   ${estado.disco.presos} 0     /var/log/loja/debug.log (deleted)` : '';
     return args.includes('+L1') ? volta(p) : volta('Uso neste laboratório: sudo lsof +L1  (arquivos apagados que um programa ainda segura)', false);
   }
-  if (cmd === 'date') return volta('qui 17 dez 2026 09:35:12 -03');
+  if (cmd === 'date') return volta(dataHora(args.find(a => a.startsWith('+')), estado.hoje));
 
   if (cmd === 'rmdir') {
     for (const a of args) {
@@ -2343,7 +2403,12 @@ function expandir(estado, parte) {
 }
 
 /** Roda uma linha inteira do bash, com pipes e redirecionamento. */
-function rodarBash(estado, linha, comSudo = false) {
+function rodarBash(estado, crua, comSudo = false) {
+  const at = atribuicao(crua.trim()), sub = l => rodarBash(estado, l, comSudo);
+  if (at) { (estado.vars ||= {})[at[0]] = expandirVars(at[1], ambiente(estado), sub).replace(/^(['"])([\s\S]*)\1$/, '$2'); return { saida: '', comando: at[0], args: [], ok: true, linha: crua }; }
+  const teste = /^\[\s(.*)\s\]$/.exec(crua.trim());
+  const linha = expandirVars(crua, { ...ambiente(estado), '?': String(estado.ultimo ?? 0) }, sub).replace(/\s*\d?>&2/g, '');
+  if (teste) { const t = testar(expandirVars(teste[1], { ...ambiente(estado), '?': String(estado.ultimo ?? 0) }, sub), c => resolverNo('bash', estado, c).no?.tipo); return { saida: t.erro || '', comando: '[', args: [], ok: t.ok, linha }; }
   const { partes, redir, semErro } = parsearLinha(linha, true);
   const etapas = partes.map(p => expandir(estado, p));
   if (etapas.length === 1 && !etapas[0].length) return { saida: '', comando: '', args: [], ok: true, linha };
@@ -2377,7 +2442,10 @@ export function executar(tipo, estado, linha) {
   if (tipo === 'ps') {
     return executarPowerShell(estado, texto);
   }
-  if (tipo === 'bash') return rodarBash(estado, texto);
+  if (tipo === 'bash') {
+    // for e if escritos em uma linha só passam pelo mesmo leitor dos scripts
+    const r = /^(for|if)\s/.test(texto) ? { ...rodarScript(estado, { conteudo: texto }, false, 'bash'), comando: texto.split(' ')[0], args: [] } : rodarBash(estado, texto);
+    estado.ultimo = r.codigo ?? (r.ok ? 0 : /comando não encontrado/.test(r.saida) ? 127 : 1); return r; }
 
   const { tokens, redir } = parsearLinha(texto);
   if (!tokens.length) return { saida: '', comando: '', args: [], ok: true };
@@ -2400,7 +2468,7 @@ const COMANDOS_CMD = [
 ];
 
 const COMANDOS_BASH = [
-  ...CMDS_CONTA, 'chgrp', 'journalctl', 'truncate', 'lsof', 'ncdu', 'tldr',
+  ...CMDS_CONTA, 'crontab', 'chgrp', 'journalctl', 'truncate', 'lsof', 'ncdu', 'tldr',
   'ls', 'cd', 'pwd', 'mkdir', 'touch', 'cat', 'head', 'tail', 'grep', 'echo', 'cp', 'mv', 'rm', 'clear', 'find',
   'whoami', 'hostname', 'uname', 'lsb_release', 'neofetch', 'df', 'free', 'ps', 'top', 'chmod', 'sudo', 'apt',
   'systemctl', 'history', 'help', 'man',
@@ -2705,6 +2773,42 @@ export const ROTEIROS = {
       { id: 'dc-apt', titulo: 'Limpe os instaladores que o apt guardou', dica: 'sudo apt clean', explicacao: 'Os programas continuam instalados. Só saem os arquivos .deb já usados.', verificar: (c, a, e) => !Object.keys(acha(e, '/var/cache/apt/archives')?.filhos || {}).length },
       { id: 'dc-journal', titulo: 'Reduza o registro do sistema para 200 MB', dica: 'sudo journalctl --vacuum-size=200M', explicacao: 'Não apague a pasta journal na mão: o próprio journalctl corta os registros mais antigos.', verificar: (c, a, e) => tamanhoDe(acha(e, '/var/log/journal') || arq('')) < 0.3 * 1024 ** 3 },
       { id: 'dc-fim', titulo: 'Confirme que o disco voltou para menos de 50%', dica: 'df -h', explicacao: 'O backup antigo em Downloads fica: antes de apagar arquivo de alguém, pergunte.', verificar: (c, a, e, r) => r.ok && c === 'df' && usoDoDisco(e) < 50 },
+    ],
+  },
+  'linux-script': {
+    titulo: 'Missões: o backup que se faz sozinho',
+    tipo: 'bash', atalhos: ['cat backup.sh', 'nano backup.sh', './backup.sh', 'bash -x backup.sh', 'echo $?'],
+    preparar: e => { const c = acha(e, '~').filhos; c.site = dir({ 'index.html': arq('<h1>Loja da Ana</h1>\n'), 'app.js': arq('console.log("loja")\n') }); c['backup.sh'] = arq('#!/bin/bash\nORIGEM="$HOME/site"\nDESTINO="$HOME/backup"\n\ntar -czf $DESTINO/site.tar.gz $ORIGEM\necho "Backup pronto"\n'); },
+    missoes: [
+      { id: 'sc-roda', titulo: 'Deixe o backup.sh executável e rode', dica: 'chmod +x backup.sh  e depois  ./backup.sh', explicacao: 'Ele roda, mas olhe bem: deu erro no tar e mesmo assim disse "Backup pronto".', verificar: (c, a, e, r) => c.endsWith('/backup.sh') && Boolean(r.script) },
+      { id: 'sc-pasta', titulo: 'Faça o script criar a pasta de destino antes do tar', dica: 'nano backup.sh  e coloque  mkdir -p "$DESTINO"  antes da linha do tar', explicacao: 'O -p não reclama se a pasta já existir. Por isso ele é o certo em script.', verificar: (c, a, e, r) => Boolean(r.script) && r.ok && Object.values(acha(e, '~/backup')?.filhos || {}).some(f => f.dentro) },
+      { id: 'sc-data', titulo: 'Coloque a data no nome do arquivo, para um backup não apagar o outro', dica: 'DATA=$(date +%F)  e no tar  "$DESTINO/site-$DATA.tar.gz"', explicacao: 'O $( ) roda um comando e guarda a resposta.', verificar: (c, a, e, r) => Boolean(r.script) && Object.entries(acha(e, '~/backup')?.filhos || {}).some(([k, f]) => /2026-12-17/.test(k) && f.dentro) },
+      { id: 'sc-se', titulo: 'Só diga "Backup pronto" se o tar deu certo. Se falhar, avise e saia com exit 1', dica: 'if tar -czf ... ; then  echo "Backup pronto"  else  echo "Falhou"; exit 1  fi', explicacao: 'Quem chama o script confia no código de saída. Zero é sucesso.', verificar: (c, a, e, r) => { if (!r.script || !r.ok || !/\bif\b|\|\||set -e/.test(r.script)) return false; const x = novoEstado('bash'); acha(x, '~').filhos['t.sh'] = arq(r.script, '-rwxr-xr-x'); const f = rodarBash(x, './t.sh'); return !f.ok && f.codigo > 0 && !/pronto/i.test(f.saida); } },
+      { id: 'sc-prova', titulo: 'Confira o que ficou dentro do backup', dica: 'tar -tf backup/site-2026-12-17.tar.gz', explicacao: 'Backup que ninguém testou não é backup.', verificar: (c, a, e, r) => r.ok && c === 'tar' && /^-?\w*t/.test(a[0]) },
+    ],
+  },
+  'linux-cron': {
+    titulo: 'Missões: agende o backup da madrugada',
+    tipo: 'bash', atalhos: ['crontab -l', 'crontab -e', 'grep CRON /var/log/syslog', 'ls backup'],
+    preparar: e => { const c = acha(e, '~').filhos; c.site = dir({ 'index.html': arq('<h1>Loja da Ana</h1>\n') }); c.backup = dir({}); c.scripts = dir({ 'backup.sh': arq('#!/bin/bash\nDATA=$(date +%F)\nif tar -czf "$HOME/backup/site-$DATA.tar.gz" "$HOME/site"; then\n  echo "Backup pronto: site-$DATA.tar.gz"\nelse\n  echo "Backup falhou"\n  exit 1\nfi\n') }); },
+    missoes: [
+      { id: 'cr-lista', titulo: 'Veja o que já está agendado para você', dica: 'crontab -l', explicacao: 'Cada usuário tem a sua lista. A do root você vê com sudo crontab -l.', verificar: (c, a) => c === 'crontab' && a[0] === '-l' },
+      { id: 'cr-mao', titulo: 'Rode o script na mão, pelo caminho completo', dica: 'chmod +x scripts/backup.sh  e depois  /home/aluno/scripts/backup.sh', explicacao: 'Se não roda na sua mão, não vai rodar sozinho às 2h30.', verificar: (c, a, e, r) => c === '/home/aluno/scripts/backup.sh' && r.ok },
+      { id: 'cr-edita', titulo: 'Agende o backup para todo dia às 2h30, guardando a saída em backup.log', dica: 'crontab -e  e escreva  30 2 * * * /home/aluno/scripts/backup.sh >> /home/aluno/backup.log 2>&1', explicacao: 'Sem guardar a saída, a mensagem de erro se perde.', verificar: (c, a, e) => (e.cronRodou || []).some(t => t.cron.txt.join(' ') === '30 2 * * *' && /\/backup\.sh/.test(t.cmd) && />/.test(t.cmd) && t.ok) },
+      { id: 'cr-prova', titulo: 'Prove que o cron rodou, olhando o registro do sistema', dica: 'grep CRON /var/log/syslog', explicacao: 'Essa linha só diz que ele começou. Se deu certo, quem conta é o seu log.', verificar: (c, a, e, r) => /CRON\[\d+\].*CMD/.test(r.saida) && c !== 'crontab' },
+      { id: 'cr-log', titulo: 'Leia o log do seu script', dica: 'cat backup.log', explicacao: 'Se aqui aparecer um erro, é ele que você conserta, e não o agendamento.', verificar: (c, a, e, r) => r.ok && /Backup pronto/.test(r.saida) && a.some(x => /backup\.log$/.test(x)) },
+    ],
+  },
+  'final-servidor': {
+    titulo: 'Missão: o servidor herdado',
+    tipo: 'bash', atalhos: ['df -h', 'ls -l /srv/site', 'systemctl status nginx', 'crontab -l', 'clear'],
+    preparar: e => { encherDisco(e, { arq, dir }); e.servicos.nginx.desabilitado = true; acha(e, '/srv').filhos.site = dir({ 'index.html': arq('<h1>Loja da Ana</h1>\n', '-rw-------') }); acha(e, '~').filhos['limpar.sh'] = arq('#!/bin/bash\ntruncate -s 0 /var/log/loja/debug.log\n', '-rwxr-xr-x'); },
+    missoes: [
+      { id: 'fs-disco', titulo: 'A loja não grava pedido: descubra por quê e libere o disco para menos de 60%', dica: 'df -h, depois sudo du -xh --max-depth=1 /var/log | sort -h', explicacao: 'Log em uso se esvazia com truncate. Com rm, o espaço continua preso até reiniciar o serviço.', verificar: (c, a, e) => usoDoDisco(e) < 60 },
+      { id: 'fs-nginx', titulo: 'O site está fora do ar: ligue o nginx e deixe ligado depois de reiniciar', dica: 'sudo systemctl enable --now nginx', explicacao: 'O start vale agora. O enable vale para o próximo boot.', verificar: (c, a, e, r) => e.servicos.nginx.ativo && !e.servicos.nginx.desabilitado },
+      { id: 'fs-403', titulo: 'O site abre com erro 403: deixe o nginx ler /srv/site/index.html, sem usar 777', dica: 'sudo chmod 644 /srv/site/index.html', explicacao: 'Arquivo de site é 644: o dono edita, e os outros só leem.', verificar: (c, a, e) => /^-rw-r-?-?r--$/.test(acha(e, '/srv/site/index.html')?.perms || '') || acha(e, '/srv/site/index.html')?.perms === '-rw-r--r--' },
+      { id: 'fs-bruno', titulo: 'O Bruno saiu da empresa: bloqueie a conta, inclusive para chave SSH', dica: 'sudo usermod -L -e 1 bruno', explicacao: 'Só travar a senha deixa a chave SSH funcionando.', verificar: (c, a, e, r) => r.ok && a.includes('bruno') && a.some(x => /^-\w*e|--expiredate/.test(x)) && a.includes('usermod') },
+      { id: 'fs-cron', titulo: 'Não deixe acontecer de novo: agende o ~/limpar.sh como root, todo domingo às 4h', dica: 'sudo crontab -e  e escreva  0 4 * * 0 /home/aluno/limpar.sh', explicacao: 'O script mexe em /var/log, por isso vai no crontab do root.', verificar: (c, a, e) => /^0 4 \* \* (0|7|sun)\s+\/home\/aluno\/limpar\.sh/im.test(e.cron?.root || '') },
     ],
   },
   'linux-permissoes': {

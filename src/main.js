@@ -114,6 +114,8 @@ const META_AULAS = {
   'linux-porque': { tempo: '~8 min' },
   'linux-programas': { tempo: '~12 min', tipo: 'Simulador', classe: 'sim' },
   'linux-usuarios': { tempo: '~15 min', tipo: 'Terminal', classe: 'sim' },
+  'linux-script': { tempo: '~15 min', tipo: 'Terminal', classe: 'sim' },
+  'linux-cron': { tempo: '~15 min', tipo: 'Simulador', classe: 'sim' },
   'linux-disco': { tempo: '~15 min', tipo: 'Terminal', classe: 'sim' },
   'linux-funciona': { tempo: '~4 min', classe: 'quiz' },
   'linux-pastas': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
@@ -1524,6 +1526,7 @@ function rota() {
   if ($('[data-sim-firewall]', alvo)) lazy('firewall', () => import('./firewallSim.js')).then(m => m.montarFirewall(alvo));
   if ($('[data-sim-portas]', alvo)) lazy('portas', () => import('./portasSim.js')).then(m => m.montarPortas(alvo));
   if ($('[data-sim-programas]', alvo)) lazy('programas', () => import('./programasSim.js')).then(m => m.montarProgramas(alvo));
+  if ($('[data-sim-cron]', alvo)) lazy('cron', () => import('./cronSim.js')).then(m => m.montarCron(alvo));
   if ($('[data-sim-chmod]', alvo)) lazy('chmod', () => import('./chmodSim.js')).then(m => m.montarChmod(alvo));
   if ($('[data-sim-pipe]', alvo)) lazy('pipe', () => import('./pipeSim.js')).then(m => m.montarPipe(alvo));
   if ($('[data-sim-hash]', alvo)) lazy('hash', () => import('./hashSim.js')).then(m => m.montarHash(alvo));

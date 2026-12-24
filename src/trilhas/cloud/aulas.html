@@ -106,7 +106,7 @@
   <div class="abas-host" data-abas>
     <section data-aba="Comandos e flags essenciais"><div class="txt">
       <h2>Os comandos que você usa todo dia no terminal</h2>
-      <pre><code># 1. Subir um Nginx em segundo plano (-d), com nome, porta e reinício automático
+      <pre data-lg="sh"><code># 1. Subir um Nginx em segundo plano (-d), com nome, porta e reinício automático
 docker run -d --name site-web -p 8080:80 --restart unless-stopped nginx:1.27-alpine
 
 # 2. Listar contêineres ativos (adicione -a para ver também os parados/quebrados)
@@ -172,7 +172,7 @@ docker system prune</code></pre>
           <tr><td><strong>tmpfs</strong> (Memória RAM)</td><td><code>--tmpfs /tmp</code></td><td>Guarda arquivos só na RAM (some ao parar o contêiner). Útil para caches temporários ultrarrápidos ou segredos que nunca devem tocar o disco.</td></tr>
         </tbody>
       </table>
-      <pre><code># Exemplo completo: PostgreSQL 16 com Volume Nomeado seguro
+      <pre data-lg="sh"><code># Exemplo completo: PostgreSQL 16 com Volume Nomeado seguro
 docker run -d --name banco-pg \
   -e POSTGRES_PASSWORD=segredo_local \
   -p 127.0.0.1:5432:5432 \
@@ -248,7 +248,7 @@ docker run -d --name banco-pg \
       <h2>Como o cache de camadas economiza minutos em todo build</h2>
       <p>O Docker guarda em cache o resultado de cada linha do <code>Dockerfile</code>. Se uma linha muda (por exemplo, um arquivo copiado foi alterado), <strong>essa linha e todas as abaixo dela</strong> são reexecutadas do zero. Por isso a ordem importa muito:</p>
       <figure data-il="dockerCache"></figure>
-      <pre><code>FROM node:20-alpine
+      <pre data-lg="docker"><code>FROM node:20-alpine
 WORKDIR /app
 
 # 1. Copia SÓ os arquivos de dependência primeiro (muda pouco -> fica em cache!)
@@ -265,7 +265,7 @@ CMD ["node", "server.js"]</code></pre>
 
       <h2>O papel obrigatório do <code>.dockerignore</code></h2>
       <p>Antes de rodar o build, o Docker envia toda a pasta do projeto para o motor (<em>build context</em>). Sem um arquivo <code>.dockerignore</code>, ele copia sua pasta <code>node_modules</code> inteira, o histórico <code>.git</code> e até seu arquivo <code>.env</code> com senhas para dentro da imagem!</p>
-      <pre><code># Arquivo .dockerignore na raiz do projeto
+      <pre data-lg="conf"><code># Arquivo .dockerignore na raiz do projeto
 node_modules
 .git
 .env
@@ -278,7 +278,7 @@ dist</code></pre>
       <h2>De 900 MB para 45 MB separando build e execução</h2>
       <p>Para compilar um projeto TypeScript, React, Go ou Java, você precisa de compilador, SDK e ferramentas pesadas: mas na hora de <strong>rodar em produção</strong>, você só precisa do resultado compilado. O <strong>Multi-stage Build</strong> usa dois <code>FROM</code> no mesmo <code>Dockerfile</code> e joga fora tudo que não precisa:</p>
       <figure data-il="dockerEstagios"></figure>
-      <pre><code># ESTÁGIO 1 (builder): compila o front-end com Node completo
+      <pre data-lg="docker"><code># ESTÁGIO 1 (builder): compila o front-end com Node completo
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
@@ -335,7 +335,7 @@ EXPOSE 80</code></pre>
     <section data-aba="docker-compose.yml bloco por bloco"><div class="txt">
       <h2>Orquestrando vários contêineres com um único arquivo</h2>
       <p>Digitar comandos <code>docker run</code> gigantes para subir API, banco, rede e volumes na mão não escala. O <strong>Docker Compose</strong> descreve a pilha inteira num arquivo <code>docker-compose.yml</code>:</p>
-      <pre><code>services:
+      <pre data-lg="yaml"><code>services:
   api:
     build: .
     ports:
@@ -416,7 +416,7 @@ networks:
     <section data-aba="Variáveis de ambiente (.env)"><div class="txt">
       <h2>Mesmo contêiner, configurações diferentes por ambiente</h2>
       <p>Senhas de banco, chaves JWT e URLs nunca vão escritas direto no <code>Dockerfile</code> nem no <code>docker-compose.yml</code>. Tudo que muda entre desenvolvimento, homologação e produção fica num arquivo <code>.env</code>:</p>
-      <pre><code># Arquivo .env (fica só na máquina/servidor, NUNCA vai para o Git)
+      <pre data-lg="conf"><code># Arquivo .env (fica só na máquina/servidor, NUNCA vai para o Git)
 DB_HOST=banco
 DB_NAME=erp_producao
 DB_USER=app_user
@@ -473,7 +473,7 @@ JWT_SECRET=chave_aleatoria_longa_aqui</code></pre>
         <li><strong>HTTPS automático:</strong> gerencia e renova o certificado TLS (Let's Encrypt) na porta <code>443</code> e redireciona HTTP para HTTPS.</li>
         <li><strong>Roteamento por domínio:</strong> <code>site.empresa.com</code> vai para <code>http://frontend:80</code> e <code>api.empresa.com</code> vai para <code>http://api:3000</code> pela rede interna do Docker, sem precisar expor as portas 3000/4000 para fora.</li>
       </ul>
-      <pre><code># Bloco Nginx rodando como Proxy Reverso na rede do Docker Compose
+      <pre data-lg="nginx"><code># Bloco Nginx rodando como Proxy Reverso na rede do Docker Compose
 server {
   listen 443 ssl;
   server_name api.empresa.com;
@@ -499,7 +499,7 @@ server {
         <dt>4. Tags fixas (nunca <code>:latest</code>)</dt>
         <dd>Sempre versione suas imagens (ex.: <code>minha-api:1.4.2</code>) e fixe versões de bancos (<code>postgres:16.4-alpine</code>). Usar <code>:latest</code> pode atualizar uma versão principal sem avisar e quebrar o sistema no meio da madrugada.</dd>
       </dl>
-      <pre><code>services:
+      <pre data-lg="yaml"><code>services:
   api:
     image: minha-empresa/api:1.4.2
     restart: unless-stopped

@@ -142,7 +142,7 @@
 
     <section data-aba="Ler uma permissão NTFS"><div class="txt">
       <h2>Decifrar o icacls</h2>
-      <pre class="codigo"><code>OFICINA\GG_Financeiro:(OI)(CI)(M)
+      <pre data-lg="txt" class="codigo"><code>OFICINA\GG_Financeiro:(OI)(CI)(M)
 └── quem ─────────────┘ └ herança ┘ └ poder</code></pre>
       <table class="tabela"><thead><tr><th scope="col">Letra</th><th scope="col">Permite</th><th scope="col">Para quem</th></tr></thead><tbody>
         <tr><td><code>R</code></td><td>Ler</td><td>Consulta</td></tr>
@@ -257,7 +257,7 @@
         <dt>KEV</dt><dd>Lista da CISA com falhas que já estão sendo usadas em ataques. Está nela? Vai para o topo.</dd>
       </dl>
       <h3>O vetor conta mais que a nota</h3>
-      <pre class="codigo"><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H   = 9.8
+      <pre data-lg="txt" class="codigo"><code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H   = 9.8
          │         │    └ não precisa de clique
          │         └ não precisa de login
          └ pela rede</code></pre>
@@ -346,7 +346,7 @@
     </section>
 
     <section data-aba="Comandos da bancada"><div class="txt">
-      <pre class="codigo"><code>:: ver o estado
+      <pre data-lg="cmd" class="codigo"><code>:: ver o estado
 manage-bde -status C:
 
 :: guardar a chave no Active Directory
@@ -395,7 +395,7 @@ manage-bde -unlock E: -RecoveryPassword (os 48 dígitos)</code></pre>
 
       <figure data-il="segOwaspTop3"></figure>
 
-      <pre><code>// 1. SQL INJECTION (NUNCA concatene entrada do usuário no SQL!)
+      <pre data-lg="js"><code>// 1. SQL INJECTION (NUNCA concatene entrada do usuário no SQL!)
 // VULNERÁVEL: se o atacante digitar "' OR '1'='1", entra sem senha!
 const sqlRuim = "SELECT * FROM usuarios WHERE email = '" + email + "'";
 
@@ -403,7 +403,7 @@ const sqlRuim = "SELECT * FROM usuarios WHERE email = '" + email + "'";
 const sqlSeguro = "SELECT * FROM usuarios WHERE email = $1";
 db.query(sqlSeguro, [email]);</code></pre>
 
-      <pre><code>// 2. XSS (Cross-Site Scripting)
+      <pre data-lg="js"><code>// 2. XSS (Cross-Site Scripting)
 // VULNERÁVEL: jogar texto do usuário direto em innerHTML executa &lt;script&gt;!
 el.innerHTML = comentarioDoUsuario;
 

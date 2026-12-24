@@ -40,3 +40,34 @@ for (const [n, p] of Object.entries(PROVAS)) {
   for (const q of p.perguntas) for (const c of [q.certa].flat()) assert.ok(ids.includes(c), `${n}: ${c}`);
 }
 console.log('ok simuladores');
+
+// portas: todo caso começa com defeito, e o conserto pensado resolve
+const { CASOS, testar, resolvido, ocupada } = await import('../src/portasSim.js');
+CASOS.forEach(c => assert.ok(!resolvido(c, c.s), c.t));
+const mexe = (i, k, muda) => { const s = structuredClone(CASOS[i].s); Object.assign(s[k], muda); return resolvido(CASOS[i], s); };
+assert.ok(mexe(0, 0, { on: true }) && mexe(1, 0, { ip: '0.0.0.0' }) && mexe(2, 0, { regra: 'todos' }) && mexe(3, 1, { porta: 3001, on: true }) && mexe(4, 0, { regra: 'app' }));
+assert.ok(!mexe(4, 0, { regra: 'nada' }) && !mexe(4, 0, { on: false }));
+assert.deepEqual([testar(CASOS[0].s, 'pc', 443), testar(CASOS[1].s, 'local', 5432), testar(CASOS[1].s, 'app', 5432), testar(CASOS[2].s, 'local', 8080), testar(CASOS[2].s, 'pc', 8080)], ['recusada', 'aberta', 'recusada', 'aberta', 'esgotado']);
+assert.ok(ocupada(CASOS[3].s, CASOS[3].s[1]));
+const { sha, lento } = await import('../src/hashSim.js');
+assert.equal(await sha('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+assert.equal(await lento('password', 'salt', 1), '120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b');
+
+// código das aulas: todo bloco diz a linguagem, e colorir não muda o texto
+{
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const { NOMES, colorir } = await import('../src/codigo.js');
+  const texto = h => h.replace(/<[^>]+>/g, ''), volta = h => h.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  let n = 0;
+  for (const t of readdirSync('src/trilhas')) {
+    const html = readFileSync(`src/trilhas/${t}/aulas.html`, 'utf8');
+    for (const [, atr, dentro] of html.matchAll(/<pre\b([^>]*)>([\s\S]*?)<\/pre>/g)) {
+      const lg = atr.match(/data-lg="(\w+)"/)?.[1], src = volta(texto(dentro));
+      assert.ok(lg in NOMES, `bloco sem linguagem na trilha ${t}: ${src.slice(0, 50)}`);
+      assert.equal(volta(texto(colorir(src, lg))), src, `colorir mudou o texto (${t}, ${lg})`);
+      if (t === 'poo') assert.ok(['ts', 'java', 'py'].includes(lg));
+      n++;
+    }
+  }
+  assert.ok(n > 140);
+}

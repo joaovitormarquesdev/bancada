@@ -95,18 +95,14 @@
   <div class="lab">
     <div class="lab-topo"><span class="n">Notebook 02</span><span class="t">Plugue do carregador no multímetro</span>
       <div class="ctl"><button type="button" class="bt claro peq" data-vista="cn2">Vista inicial</button></div></div>
-    <div class="lab-cena"><div class="cena-host" data-cena="cn2" tabindex="0" role="img" aria-label="Carregador de notebook com o plugue medido pelo multímetro amarelo. Arraste ou use as setas para girar."></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
-    <div class="multi" style="border-top:1px solid var(--linha)"><div class="frente"><div id="mm2-host"></div></div>
-      <div class="lab-ctl" style="border-top:0">
+    <div class="lab-cena"><div class="cena-host" data-cena="cn2" tabindex="0" role="img" aria-label="Carregador de notebook com o plugue medido pelo multímetro amarelo. Arraste ou use as setas para girar."></div><span class="status"></span><div class="nb-mm"><div id="mm2-host"></div></div><span class="girar">Arraste para girar</span></div>
+    <div class="lab-ctl">
         <label>Carregador<select id="n2-alvo"><option value="p4">Carregador bom</option><option value="p4ruim">Carregador com defeito</option></select></label>
         <div class="acoes-lab">
           <button type="button" class="bt claro peq" id="n2-inv" aria-pressed="false">Inverter as pontas</button>
           <div class="seg" role="group" aria-label="Borne da ponta vermelha"><button type="button" data-jack2="v" aria-pressed="true">VΩmA</button><button type="button" data-jack2="a10" aria-pressed="false">10A</button></div>
         </div>
-        <p class="alerta ok" id="n2-nota" aria-live="polite"></p>
-      </div>
     </div>
-    <div class="bays" data-bays="n2"></div>
   </div>
   <div class="txt">
     <div class="seguranca"><strong>Segurança</strong>Não meça o carregador com a ponta vermelha no borne 10A: é curto direto na saída dele. E não abra o carregador ligado na tomada: dentro dele tem tensão da rede.</div>
@@ -216,7 +212,6 @@
       <button type="button" class="bt claro peq" id="n3-bat" aria-pressed="false">Tirar a bateria</button>
       <button type="button" class="bt claro peq" id="n3-abrir" aria-pressed="false">Abrir por baixo</button>
     </div></div>
-    <div class="bays" data-bays="n3"></div>
   </div>
   <div class="txt">
     <div class="seguranca"><strong>Segurança</strong>Dar um toque nos dois pinos do power com uma chave é um teste que técnicos usam, mas um deslize encosta em outro ponto da placa. Faça só quando tiver certeza do ponto.</div>
@@ -247,7 +242,6 @@
       <button type="button" class="bt claro peq" id="n4-img" aria-pressed="false">Monitor mostra imagem</button>
       <button type="button" class="bt claro peq" id="n4-ram" aria-pressed="false">Abrir e ver a memória</button>
     </div></div>
-    <div class="bays" data-bays="n4"></div>
   </div>
   <div class="txt">
     <div class="seguranca"><strong>Segurança</strong>Memória e placa não gostam de eletricidade estática. Toque em uma parte metálica sem pintura antes de mexer e segure os pentes pelas bordas.</div>
@@ -281,7 +275,6 @@
       <button type="button" data-tela="ssd" aria-pressed="false">Abrir: SSD</button>
       <button type="button" data-tela="fan" aria-pressed="false">Abrir: ventoinha</button>
     </div></div>
-    <div class="bays" data-bays="n5"></div>
   </div>
   <div class="txt">
     <div class="seguranca"><strong>Antes de formatar</strong>Pergunte sobre os arquivos do cliente. Formatar sem backup apaga fotos e documentos que ninguém vai recuperar depois.</div>

@@ -46,7 +46,7 @@ export const PONTOS_EMPRESA = [
     porque: 'Une diagnóstico de bancada com atendimento organizado por SLA e controle de patrimônio.',
     links: [
       ['#trilha-sistema', 'Hardware e Manutenção'],
-      ['#aula-5', 'Multímetro'],
+      ['#fonteatx', 'Multímetro na fonte'],
       ['#rotina-ti', 'GLPI'],
     ],
   },

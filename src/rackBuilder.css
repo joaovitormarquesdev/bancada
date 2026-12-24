@@ -11,11 +11,11 @@
 .balao.fora { opacity: 0; pointer-events: none; visibility: hidden; } .balao.entra { animation: balaoEntra .32s cubic-bezier(.2, 1.35, .5, 1); }
 .balao-linha { position: absolute; z-index: 5; height: 3px; border-radius: 2px; background: var(--tinta); transform-origin: 0 50%; pointer-events: none; } .balao-linha.fora { opacity: 0; } .balao-linha[hidden] { display: none; }
 @keyframes balaoEntra { from { opacity: 0; transform: scale(.88); } }
-.aula .balao h3 { margin: 0; font: 720 19px/1.25 var(--texto); letter-spacing: -.02em; }
-.aula .balao p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; max-width: none; }
-.aula .balao .rk-aviso { margin-top: 10px; padding: 8px 11px; border-radius: 9px; background: #fff1c4; font-weight: 600; font-size: 14.5px; animation: balaoEntra .25s ease-out; }
-.aula .rk-fala { margin: 0 0 10px; padding: 9px 12px; border: 0; border-radius: 9px; background: #eaf2fd; font-size: 14.5px; line-height: 1.4; } .rk-fala b { display: block; font-size: 13.5px; }
-.aula .balao .rk-ok { margin: 0 0 9px; padding: 7px 11px; border-radius: 9px; background: #e3f4e8; font-size: 14px; line-height: 1.4; }
+:is(.aula, .hero-cena) .balao h3 { margin: 0; font: 720 19px/1.25 var(--texto); letter-spacing: -.02em; }
+:is(.aula, .hero-cena) .balao p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; max-width: none; }
+:is(.aula, .hero-cena) .balao .rk-aviso { margin-top: 10px; padding: 8px 11px; border-radius: 9px; background: #fff1c4; font-weight: 600; font-size: 14.5px; animation: balaoEntra .25s ease-out; }
+:is(.aula, .hero-cena) .rk-fala { margin: 0 0 10px; padding: 9px 12px; border: 0; border-radius: 9px; background: #eaf2fd; font-size: 14.5px; line-height: 1.4; } .rk-fala b { display: block; font-size: 13.5px; }
+:is(.aula, .hero-cena) .balao .rk-ok { margin: 0 0 9px; padding: 7px 11px; border-radius: 9px; background: #e3f4e8; font-size: 14px; line-height: 1.4; }
 .balao .rk-botoes { margin-top: 11px; }
 .rk-opcoes { display: grid; gap: 6px; margin-top: 10px; } .rk-opcoes button { min-height: 42px; padding: 7px 12px; border: 1.5px solid var(--tinta); border-radius: 9px; background: var(--branco); color: var(--tinta); font: 600 15px/1.3 var(--texto); text-align: left; cursor: pointer; } .rk-opcoes button:hover { background: #fff1c4; }
 .rk-solte { position: absolute; z-index: 7; transform: translate(-50%, -50%); padding: 7px 14px; border-radius: 9px; background: #2d7a47; color: #fff; font: 700 15px var(--texto); white-space: nowrap; pointer-events: none; }
@@ -49,7 +49,7 @@
 @media (max-width: 820px) {
   .rk { height: calc(100svh - 124px); min-height: 480px; scroll-margin-top: 112px; }
   .rk-cams { left: 8px; bottom: 8px; } .rk-cams button { min-height: 36px; padding: 5px 9px; font-size: 13px; }
-  .balao { width: min(290px, calc(100% - 20px)); padding: 10px 12px 11px; } .aula .balao h3 { font-size: 16.5px; } .aula .balao p { font-size: 14px; line-height: 1.38; margin-top: 3px; } .aula .rk-fala, .aula .balao .rk-ok { font-size: 13.5px; padding: 6px 10px; margin-bottom: 7px; } .rk-opcoes button { font-size: 14px; min-height: 40px; padding: 5px 10px; }
+  .balao { width: min(290px, calc(100% - 20px)); padding: 10px 12px 11px; } :is(.aula, .hero-cena) .balao h3 { font-size: 16.5px; } :is(.aula, .hero-cena) .balao p { font-size: 14px; line-height: 1.38; margin-top: 3px; } :is(.aula, .hero-cena) .rk-fala, :is(.aula, .hero-cena) .balao .rk-ok { font-size: 13.5px; padding: 6px 10px; margin-bottom: 7px; } .rk-opcoes button { font-size: 14px; min-height: 40px; padding: 5px 10px; }
   .rk-painel { flex-wrap: wrap; gap: 8px; padding: 8px 10px; } .rk-prog { order: -1; flex: 1 0 100%; gap: 3px; } .rk-prog i { height: 6px; } .rk-lista summary { font-size: 14px; padding: 5px 10px; } .rk-painel .rk-botoes { flex: 1; justify-content: flex-end; flex-wrap: nowrap; } .rk-painel .rk-botoes button { white-space: nowrap; flex: none; } .rk-botoes button { min-height: 40px; padding: 5px 10px; font-size: 13.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .balao, .balao.entra { transition: opacity .16s; animation: none; } }

@@ -34,7 +34,7 @@
       <p>Para começar no Windows, basta instalar o <strong>Git for Windows</strong> (que também traz o terminal <em>Git Bash</em>) ou usar o comando <code>winget install Git.Git</code>. No Linux (Ubuntu/Debian), um simples <code>sudo apt install git</code> já resolve. Na primeira vez que for gravar alterações, diga quem você é para o Git assinar seus saves:</p>
 
       <figure data-il="gitFluxoBasico"></figure>
-<pre>git config --global user.name "Seu Nome"
+<pre data-lg="sh">git config --global user.name "Seu Nome"
 git config --global user.email "seuemail@exemplo.com"</pre>
     </div></section>
 
@@ -65,7 +65,7 @@ git config --global user.email "seuemail@exemplo.com"</pre>
 
       <h2>O fluxo completo em um exemplo real</h2>
       <p>Imagine que você baixou uma pasta de scripts de TI da equipe, corrigiu um comando de limpeza de spooler no arquivo <code>limpa-spooler.bat</code> e quer mandar essa melhoria para o GitHub:</p>
-<pre># 1. Conferir o que foi modificado na pasta
+<pre data-lg="sh"># 1. Conferir o que foi modificado na pasta
 git status
 
 # 2. Colocar as alterações na área de preparação
@@ -82,9 +82,9 @@ git push</pre>
     <section data-aba="Começando do zero, clone e erro rejected"><div class="txt">
       <h2>Clonar um projeto pronto vs começar uma pasta do zero</h2>
       <p>Quando o repositório já existe no GitHub (scripts da equipe, ferramentas open source), basta baixar com <code>git clone</code> e depois atualizar com <code>git pull</code>:</p>
-<pre>git clone https://github.com/usuario/nome-do-repositorio.git</pre>
+<pre data-lg="sh">git clone https://github.com/usuario/nome-do-repositorio.git</pre>
       <p>Já quando você criou uma pasta nova no seu computador do zero e quer subir pela primeira vez para um repositório vazio no GitHub, rode:</p>
-<pre># 1. Inicia o controle do Git na pasta atual
+<pre data-lg="sh"># 1. Inicia o controle do Git na pasta atual
 git init
 
 # 2. Cria o primeiro commit na branch main
@@ -293,7 +293,7 @@ git push -u origin main</pre>
       </ol>
 
       <h2>Modelo enxuto para copiar e adaptar</h2>
-<pre># Nome do Projeto
+<pre data-lg="md"># Nome do Projeto
 
 Resumo curto em uma frase explicando o que ele faz e para quem serve.
 
@@ -361,7 +361,7 @@ Distribuído sob a licença MIT.</pre>
       </div>
 
       <p>E o código Markdown exato para gerar essa fileira de ícones reais e os badges no seu perfil usando <strong>Skill Icons</strong> e <strong>Shields.io</strong>:</p>
-<pre>### Olá, eu sou o João 👋
+<pre data-lg="md">### Olá, eu sou o João 👋
 
 Técnico de Infraestrutura e Suporte de TI. Trabalho no dia a dia com redes, Linux, Windows Server/AD e Docker.
 
@@ -427,7 +427,7 @@ Técnico de Infraestrutura e Suporte de TI. Trabalho no dia a dia com redes, Lin
       <p>Sabe quando você mexeu em três arquivos diferentes, recebeu uma ligação no meio e depois não lembra mais exatamente qual linha alterou? Antes de rodar <code>git add .</code>, use o <strong><code>git diff</code></strong>.</p>
       <figure data-il="gitDiffLer"></figure>
       <p>Ele mostra linha por linha tudo o que você modificou e ainda não gravou no commit: linhas em vermelho com sinal de menos (<code>-</code>) foram removidas, e linhas em verde com sinal de mais (<code>+</code>) foram adicionadas.</p>
-<pre># Ver todas as mudancas feitas na pasta antes do commit
+<pre data-lg="sh"># Ver todas as mudancas feitas na pasta antes do commit
 git diff
 
 # Ver mudancas apenas de um arquivo especifico
@@ -435,7 +435,7 @@ git diff script-backup.ps1</pre>
 
       <h2>Lendo a linha do tempo com git log --oneline</h2>
       <p>O comando <code>git log</code> puro mostra uma lista bem longa com autor, data e texto completo. No dia a dia, o formato que todo mundo usa para bater o olho na história do projeto é o <strong><code>git log --oneline</code></strong>, que coloca um commit por linha com o código curto (hash) e a mensagem:</p>
-<pre>git log --oneline -n 5
+<pre data-lg="sh">git log --oneline -n 5
 
 # Exemplo de saida no terminal:
 a4f91c2 Adiciona verificacao de espaco em disco
@@ -451,7 +451,7 @@ a4f91c2 Adiciona verificacao de espaco em disco
       <h2>Errou na edição? Não apague a pasta do projeto</h2>
       <p>Um hábito clássico de quem está começando é estragar um arquivo editando, bater o desespero e apagar a pasta inteira para fazer <code>git clone</code> de novo. Você não precisa disso!</p>
       <p>Se você editou um arquivo, salvou, testou e viu que quebrou tudo (e ainda não deu commit), o comando <strong><code>git restore</code></strong> devolve aquele arquivo exatamente para a última versão salva no Git em menos de um segundo:</p>
-<pre># Desfaz as alteracoes locais de um arquivo antes do commit
+<pre data-lg="sh"># Desfaz as alteracoes locais de um arquivo antes do commit
 git restore script-backup.ps1
 
 # Se ja deu git add por engano e quer apenas tirar da area de preparacao
@@ -464,7 +464,7 @@ git restore --staged script-backup.ps1</pre>
     <section data-aba=".gitignore, README e colaboração open-source"><div class="txt">
       <h2>.gitignore: o escudo contra vazamento de senhas</h2>
       <p>Em projetos reais, quase sempre existem arquivos locais com senhas de banco, chaves de API ou configurações da sua máquina (como <code>.env</code>, <code>config.local.json</code> ou pastas pesadas como <code>node_modules/</code> e <code>dist/</code>). Listar esses padrões no arquivo <strong><code>.gitignore</code></strong> impede que o <code>git add .</code> capture esses arquivos por acidente.</p>
-<pre># Exemplo pratico de .gitignore
+<pre data-lg="conf"># Exemplo pratico de .gitignore
 .env
 .env.local
 *.log
@@ -553,7 +553,7 @@ node_modules/
       <h2>Exemplo real do começo ao fim</h2>
       <p>Veja como fica uma rotina completa criando uma branch para melhorar um script de diagnóstico, salvando o commit e juntando de volta na <code>main</code>:</p>
       <figure data-il="gitTresPassos"></figure>
-<pre># 1. Conferir em qual branch estou agora
+<pre data-lg="sh"># 1. Conferir em qual branch estou agora
 git branch
 
 # 2. Criar uma branch nova e entrar nela
@@ -616,16 +616,16 @@ git push</pre>
       <h2>Passo a passo real do começo ao fim</h2>
       <ol class="rotina">
         <li><strong>Atualize sua <code>main</code> e crie uma branch nova:</strong>
-<pre>git switch main
+<pre data-lg="sh">git switch main
 git pull
 git switch -c feat/filtro-usuarios</pre>
         </li>
         <li><strong>Faça suas alterações e grave commits claros na branch nova:</strong>
-<pre>git add .
+<pre data-lg="sh">git add .
 git commit -m "Adiciona busca por nome na lista de usuarios"</pre>
         </li>
         <li><strong>Envie a branch nova para o GitHub:</strong>
-<pre>git push -u origin feat/filtro-usuarios</pre>
+<pre data-lg="sh">git push -u origin feat/filtro-usuarios</pre>
         </li>
         <li><strong>Abra o Pull Request no GitHub:</strong> assim que você abrir o repositório no navegador, aparece uma faixa amarela com o botão verde <strong>Compare &amp; pull request</strong>. Clique nele, confira se está indo de <code>feat/filtro-usuarios</code> → <code>main</code>, escreva um título e descrição claros e clique em <strong>Create pull request</strong>.</li>
         <li><strong>Code Review (revisão) e ajustes:</strong> um colega abre a aba <strong>Files changed</strong>, vê exatamente o que foi adicionado (em verde) e removido (em vermelho) e pode comentar em linhas específicas. Se ele pedir um ajuste, você faz a correção na <strong>mesma branch</strong> no seu PC, dá <code>git commit</code> e <code>git push</code>, e o PR se atualiza sozinho!</li>
@@ -697,7 +697,7 @@ git commit -m "Adiciona busca por nome na lista de usuarios"</pre>
 
       <figure data-il="gitConflitoMerge"></figure>
 
-      <pre><code># 1. Veja quais arquivos estão em conflito
+      <pre data-lg="sh"><code># 1. Veja quais arquivos estão em conflito
 git status
 
 # 2. Abra o arquivo, deixe apenas o código final e apague os marcadores &lt;&lt;&lt; === &gt;&gt;&gt;

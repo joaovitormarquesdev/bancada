@@ -231,7 +231,7 @@
         <li><strong>Chaves <code>{ }</code></strong> guardam um objeto com pares de <code>"campo": valor</code>.</li>
         <li><strong>Colchetes <code>[ ]</code></strong> guardam uma lista de vários itens separados por vírgula.</li>
       </ul>
-      <pre><code>{
+      <pre data-lg="json"><code>{
   "id": 42,
   "nome": "Oficina Central",
   "ativo": true,
@@ -246,7 +246,7 @@
       <p>Veja exatamente o que vai e o que volta na rede em três situações reais de API:</p>
 
       <p><strong>Exemplo 1: Listar produtos (<code>200 OK</code>)</strong></p>
-      <pre><code># REQUISIÇÃO (o que o navegador/app envia)
+      <pre data-lg="http"><code># REQUISIÇÃO (o que o navegador/app envia)
 GET /produtos HTTP/1.1
 Host: api.loja.com.br
 Accept: application/json
@@ -261,7 +261,7 @@ Content-Type: application/json
 ]</code></pre>
 
       <p><strong>Exemplo 2: Criar pedido faltando campo obrigatório (<code>400 Bad Request</code>)</strong></p>
-      <pre><code># REQUISIÇÃO (esqueceu de mandar o campo "produto_id")
+      <pre data-lg="http"><code># REQUISIÇÃO (esqueceu de mandar o campo "produto_id")
 POST /pedidos HTTP/1.1
 Host: api.loja.com.br
 Content-Type: application/json
@@ -278,7 +278,7 @@ Content-Type: application/json
 }</code></pre>
 
       <p><strong>Exemplo 3: A diferença entre <code>401</code> e <code>403</code> na rota <code>GET /admin</code></strong></p>
-      <pre><code># CASO A: sem cabeçalho Authorization (sem crachá nenhum) -&gt; 401
+      <pre data-lg="http"><code># CASO A: sem cabeçalho Authorization (sem crachá nenhum) -&gt; 401
 GET /admin HTTP/1.1
 Host: api.loja.com.br
 
@@ -322,7 +322,7 @@ HTTP/1.1 403 Forbidden
     <section data-aba="Headers essenciais"><div class="txt">
       <h2>O envelope por fora da carta</h2>
       <p>Toda requisição e resposta HTTP tem duas partes: o <strong>corpo (Body)</strong>, onde vai o JSON ou HTML, e os <strong>cabeçalhos (Headers)</strong>, que são etiquetas no envelope dizendo o formato do conteúdo, quem está chamando e se o navegador pode guardar cache.</p>
-      <pre><code>POST /api/pedidos HTTP/1.1
+      <pre data-lg="http"><code>POST /api/pedidos HTTP/1.1
 Host: api.loja.com.br
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIs...

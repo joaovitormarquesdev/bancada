@@ -195,7 +195,6 @@ export const DESAFIOS = {
     tituloPistas: 'Pistas, do que a pessoa conta ao que a TI vê',
     pergunta: 'Onde está o problema?',
     fim: 'Nos casos que errou, olhe primeiro quem é afetado: um setor só aponta para VLAN ou firewall; todo mundo ao mesmo tempo aponta para energia ou entrada da rede; só no Wi-Fi aponta para AP e controladora.',
-    cena: { animada: 'rack-mesa', respostas: [] },
     opcoes: {
       firewall: { nome: 'Regra do firewall', aula: ['infra-firewall', 'Firewall'] },
       nat: { nome: 'Redirecionamento de porta (NAT)', aula: ['infra-nat', 'Portas, NAT e redirecionamento'] },

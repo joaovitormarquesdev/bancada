@@ -152,7 +152,7 @@
     <figure data-cmd="listDisk"></figure>
     <h2>Casos reais e conversão sem perder dados</h2>
     <p>Se você clonou um SSD antigo (MBR) para um PC novo em UEFI, ou limpou a CMOS e o Windows sumiu, verifique se o CSM/UEFI voltou ao padrão. Quando o Windows precisa migrar de MBR para GPT sem formatar, o próprio sistema traz o <code>mbr2gpt</code> (faça backup antes):</p>
-    <pre><code>mbr2gpt /validate /disk:0 /allowFullOS
+    <pre data-lg="cmd"><code>mbr2gpt /validate /disk:0 /allowFullOS
 mbr2gpt /convert /disk:0 /allowFullOS</code></pre>
     <p>Depois da conversão, entre na BIOS e mude o modo para UEFI. Se o disco aparece, o modo está certo e mesmo assim não inicia, use um pendrive do Windows para o reparo de inicialização.</p>
     <div data-quiz="desk-6"></div>

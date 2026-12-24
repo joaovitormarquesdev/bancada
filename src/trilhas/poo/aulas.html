@@ -28,15 +28,30 @@
         <dd>É a função especial que roda no instante em que um objeto novo é criado. Ele garante que o objeto já nasça com os dados mínimos obrigatórios preenchidos.</dd>
       </dl>
 
+      <h2>A linguagem desta trilha: TypeScript</h2>
+      <p>Todos os exemplos usam TypeScript, que é o JavaScript com tipos. A lógica vale para Java, C#, Python e PHP: muda a escrita, a ideia é a mesma. Se você nunca viu TypeScript, isto basta para acompanhar:</p>
+      <table class="tabela comp">
+        <thead><tr><th>No código</th><th>Como ler</th></tr></thead>
+        <tbody>
+          <tr><td><code>saldo: number</code></td><td>saldo guarda um número</td></tr>
+          <tr><td><code>titular: string</code></td><td>titular guarda um texto</td></tr>
+          <tr><td><code>notas: number[]</code></td><td>uma lista de números</td></tr>
+          <tr><td><code>sacar(valor: number): void</code></td><td>recebe um número e não devolve nada</td></tr>
+          <tr><td><code>media(): number</code></td><td>não recebe nada e devolve um número</td></tr>
+          <tr><td><code>private saldo</code></td><td>só a própria classe enxerga</td></tr>
+        </tbody>
+      </table>
+      <p>Para testar sem instalar nada, cole o exemplo no <a href="https://www.typescriptlang.org/play" target="_blank" rel="noopener">TypeScript Playground</a>.</p>
+
       <h3>A mesma ideia funciona em qualquer linguagem</h3>
-      <p>POO é um jeito de modelar o sistema, não é exclusivo de uma linguagem. Compare como o mesmo conceito muda apenas de "roupa" entre as linguagens mais usadas no mercado (nos exemplos completos desta trilha usamos sintaxe estilo JavaScript/TypeScript por ser curta e direta de ler):</p>
+      <p>POO é um jeito de modelar o sistema, não é exclusivo de uma linguagem. Compare como o mesmo conceito muda apenas de "roupa" entre as linguagens mais usadas no mercado:</p>
       <table class="tabela">
         <thead>
           <tr>
             <th>Conceito POO</th>
             <th>Python</th>
             <th>Java / C#</th>
-            <th>JavaScript / TypeScript</th>
+            <th>TypeScript</th>
           </tr>
         </thead>
         <tbody>
@@ -49,8 +64,7 @@
 
       <h2>Agora sim: como a ficha vira código (antes vs depois)</h2>
 
-      <pre><code>// ANTES (jeito bagunçado / erro clássico de iniciante):
-// Dados e regras espalhados em variáveis soltas. Com 2 consultas já vira caos!
+      <pre data-lg="ts"><code>// ANTES: dados e regras em variáveis soltas. Com 2 consultas já vira caos.
 let paciente1 = "Carla Souza";
 let medico1 = "Dr. Marcos";
 let horario1 = "14:00";
@@ -61,79 +75,89 @@ let medico2 = "Dra. Paula";
 let horario2 = "15:30";
 let confirmada2 = false;
 
-// Se você errar um número de variável, confirma a consulta do paciente errado!
+// Errou o número da variável? Confirmou a consulta do paciente errado.
 confirmada1 = true;
 
-// DEPOIS (jeito organizado em POO):
-// A Classe junta os dados (atributos) e as ações (métodos) no mesmo molde.
+// DEPOIS: a classe junta os dados (atributos) e as ações (métodos).
 class ConsultaMedica {
-  constructor(paciente, medico, horario) {
-    // "this" aponta para o objeto específico que acabou de nascer na memória.
+  // Atributos: o nome e o tipo de cada dado
+  paciente: string;
+  medico: string;
+  horario: string;
+  confirmada: boolean = false;
+
+  constructor(paciente: string, medico: string, horario: string) {
+    // "this" é o objeto que acabou de nascer na memória
     this.paciente = paciente;
     this.medico = medico;
     this.horario = horario;
-    this.confirmada = false;
   }
 
-  confirmar() {
+  confirmar(): void {
     this.confirmada = true;
   }
 
-  remarcar(novoHorario) {
+  remarcar(novoHorario: string): void {
     this.horario = novoHorario;
     this.confirmada = false; // mudou o horário, precisa confirmar de novo
   }
 }
 
-// Cada "new" reserva uma caixinha separada na memória (Heap):
+// Cada "new" reserva um espaço separado na memória (heap):
 const consultaCarla = new ConsultaMedica("Carla Souza", "Dr. Marcos", "14:00");
 const consultaDiego = new ConsultaMedica("Diego Alves", "Dra. Paula", "15:30");
 
-consultaCarla.confirmar();        // Só muda o objeto consultaCarla na memória
-consultaDiego.remarcar("16:00");  // consultaCarla continua às 14:00 e confirmada</code></pre>
+consultaCarla.confirmar();       // só muda a consulta da Carla
+consultaDiego.remarcar("16:00"); // a da Carla continua às 14:00 e confirmada</code></pre>
 
       <h2>Mais dois exemplos do dia a dia para fixar</h2>
       <p>Repare como o mesmo raciocínio funciona em qualquer sistema real: um banco, uma clínica ou uma escola. O molde é único, e cada objeto guarda o próprio estado:</p>
 
-      <pre><code>// Exemplo 2: Banco (ContaBancaria)
+      <pre data-lg="ts"><code>// Exemplo 2: banco
 class ContaBancaria {
-  constructor(titular, saldoInicial) {
-    this.titular = titular;     // guarda o nome dentro desta instância
-    this.saldo = saldoInicial;  // guarda o saldo inicial desta instância
+  titular: string;
+  saldo: number;
+
+  constructor(titular: string, saldoInicial: number) {
+    this.titular = titular;    // guarda o nome neste objeto
+    this.saldo = saldoInicial; // guarda o saldo neste objeto
   }
 
-  depositar(valor) {
-    this.saldo += valor;        // soma apenas no saldo deste objeto
+  depositar(valor: number): void {
+    this.saldo += valor;       // soma só no saldo deste objeto
   }
 }
 
-// Fabricando dois objetos independentes com o mesmo molde:
+// Dois objetos independentes, feitos com o mesmo molde:
 const contaAna = new ContaBancaria("Ana Silva", 500);
-const contaJoao = new ContaBancaria("Joao Lima", 1200);
+const contaJoao = new ContaBancaria("João Lima", 1200);
 
 contaAna.depositar(200);
-// Na memória: contaAna.saldo agora vale 700; contaJoao.saldo continua 1200.</code></pre>
+// contaAna.saldo agora vale 700. contaJoao.saldo continua 1200.</code></pre>
 
-      <pre><code>// Exemplo 3: Sistema Escolar (Matricula)
+      <pre data-lg="ts"><code>// Exemplo 3: sistema escolar
 class Matricula {
-  constructor(aluno, curso) {
+  aluno: string;
+  curso: string;
+  notas: number[] = []; // cada matrícula nasce com a própria lista vazia
+
+  constructor(aluno: string, curso: string) {
     this.aluno = aluno;
     this.curso = curso;
-    this.notas = []; // Cada matrícula nasce com a sua própria lista vazia na memória
   }
 
-  adicionarNota(nota) {
+  adicionarNota(nota: number): void {
     this.notas.push(nota);
   }
 
-  media() {
+  media(): number {
     if (this.notas.length === 0) return 0;
     const soma = this.notas.reduce((acc, n) =&gt; acc + n, 0);
     return soma / this.notas.length;
   }
 
-  situacao() {
-    return this.media() &gt;= 7 ? "Aprovado" : "Em recuperacao";
+  situacao(): string {
+    return this.media() &gt;= 7 ? "Aprovado" : "Em recuperação";
   }
 }
 
@@ -144,8 +168,8 @@ matLucas.adicionarNota(8);
 matLucas.adicionarNota(6);
 matMarina.adicionarNota(9.5);
 
-// Na memória: matLucas.notas é [8, 6] (média 7, Aprovado).
-// matMarina.notas é [9.5] (média 9.5, Aprovado). Um nunca invade os dados do outro.</code></pre>
+// matLucas.notas é [8, 6]: média 7, Aprovado.
+// matMarina.notas é [9.5]: média 9.5, Aprovado. Um não mexe nos dados do outro.</code></pre>
 
       <figure data-il="pooMoldeObjetos"></figure>
     </div></section>
@@ -155,17 +179,17 @@ matMarina.adicionarNota(9.5);
       <p>Quando você faz <code>const contaAna = new ContaBancaria("Ana", 500)</code>, a variável <code>contaAna</code> não guarda o objeto inteiro dentro dela: ela guarda o <strong>endereço de memória (referência)</strong> onde o objeto foi criado. Se você escrever <code>const copia = contaAna</code>, não existe uma segunda conta: as duas variáveis apontam para o <strong>mesmo objeto</strong>.</p>
       <p>Se alguém chamar <code>copia.depositar(100)</code>, o saldo de <code>contaAna</code> também sobe 100. Para ter outra conta independente, você precisa chamar <code>new ContaBancaria(...)</code> novamente.</p>
 
-      <pre><code>// ERRO CLÁSSICO: achar que "=" duplica o objeto na memória
-const contaAna = new ContaBancaria("Ana", 500); // Cria objeto no endereço #A1
-const contaReserva = contaAna;                  // NÃO cria objeto novo! Também aponta para #A1
+      <pre data-lg="ts"><code>// ERRO CLÁSSICO: achar que "=" copia o objeto
+const contaAna = new ContaBancaria("Ana", 500); // cria o objeto no endereço A1
+const contaReserva = contaAna;                  // não cria nada: também aponta para A1
 
 contaReserva.depositar(100);
-// Resultado inesperado: contaAna.saldo virou 600, porque ambas mexem no mesmo #A1!
+// contaAna.saldo virou 600, porque as duas mexem no mesmo objeto.
 
-// JEITO CERTO: usar "new" para criar outro objeto independente na memória
-const outraConta = new ContaBancaria("Ana (Reserva)", 500); // Novo endereço #B2
+// CERTO: usar "new" para criar outro objeto
+const outraConta = new ContaBancaria("Ana (reserva)", 500); // endereço novo, B2
 outraConta.depositar(100);
-// Agora contaAna.saldo (#A1) continua 600 e outraConta.saldo (#B2) vale 600, separados.</code></pre>
+// contaAna.saldo (A1) continua 600 e outraConta.saldo (B2) vale 600, separados.</code></pre>
 
       <h2>Ponte direta com UML e Banco de Dados</h2>
       <p>O que você desenhou em <a href="#uml-classes-oo">Diagrama de Classes (UML)</a> e modelou em <a href="#db-fundamentos">Bancos de Dados (Tabelas e Chaves)</a> conversa direto com o código orientado a objetos:</p>
@@ -249,7 +273,7 @@ outraConta.depositar(100);
 
       <h2>O bug silencioso do atributo público no sistema</h2>
       <p>Agora traga essa cena para um software: imagine um e-commerce onde <code>conta.saldo</code> é público (a gaveta destrancada). Um dev escreve na tela de reembolso <code>conta.saldo = conta.saldo + valor</code>. Outro dev, na pressa de testar um estorno, escreve <code>conta.saldo = -9999</code>. O código roda sem dar erro e salva um saldo impossível no banco de dados. Quando o financeiro descobre no fim do mês, ninguém sabe qual das 15 telas do sistema corrompeu o valor.</p>
-      <p>O <strong>Encapsulamento</strong> resolve isso escondendo os atributos sensíveis dentro da classe (seja com <code>private</code> em Java/C#/TypeScript, <code>#campo</code> em JavaScript ou convenção <code>_campo</code> em Python) e obrigando quem está de fora a passar por métodos que validam as regras de negócio. Os três níveis de visibilidade (os mesmos símbolos que vimos na UML) são:</p>
+      <p>O <strong>Encapsulamento</strong> resolve isso escondendo os atributos sensíveis dentro da classe (seja com <code>private</code> em TypeScript, Java e C#, ou a convenção <code>_campo</code> em Python) e obrigando quem está de fora a passar por métodos que validam as regras de negócio. Os três níveis de visibilidade (os mesmos símbolos que vimos na UML) são:</p>
       <table class="tabela">
         <thead>
           <tr>
@@ -290,89 +314,97 @@ outraConta.depositar(100);
       <h2>A armadilha do setter cego</h2>
       <p>Um hábito ruim muito comum é deixar o atributo <code>private saldo</code> e logo abaixo criar automaticamente um <code>setSaldo(novoValor)</code> sem nenhuma regra. Na prática, isso é um atributo público disfarçado: qualquer pessoa ainda pode chamar <code>conta.setSaldo(-9999)</code> e quebrar o sistema.</p>
       <p>Compare o jeito frágil com o jeito realmente encapsulado usando métodos de negócio:</p>
-      <pre><code>// JEITO FRÁGIL (setter cego): qualquer código corrompe o estado
-conta.setSaldo(-9999); // Passa liso, sem regra nenhuma!
+      <pre data-lg="ts"><code>// FRÁGIL (setter cego): qualquer código estraga o saldo
+conta.setSaldo(-9999); // passa liso, sem regra nenhuma
 
-// JEITO ENCAPSULADO (métodos de negócio com validação):
+// ENCAPSULADO: métodos de negócio que conferem antes de mudar
 class ContaBancaria {
-  #saldo = 0; // privado (em Java/C#/TS: private saldo)
+  private saldo: number = 0; // só esta classe enxerga
 
-  consultarSaldo() {
-    return this.#saldo;
+  consultarSaldo(): number {
+    return this.saldo;
   }
 
-  depositar(valor) {
-    if (valor &lt;= 0) throw new Error("Deposito precisa ser positivo.");
-    this.#saldo += valor;
+  depositar(valor: number): void {
+    if (valor &lt;= 0) throw new Error("Depósito precisa ser positivo.");
+    this.saldo += valor;
   }
 
-  sacar(valor) {
-    if (valor &lt;= 0) throw new Error("Valor de saque invalido.");
-    if (valor &gt; this.#saldo) throw new Error("Saldo insuficiente.");
-    this.#saldo -= valor;
+  sacar(valor: number): void {
+    if (valor &lt;= 0) throw new Error("Valor de saque inválido.");
+    if (valor &gt; this.saldo) throw new Error("Saldo insuficiente.");
+    this.saldo -= valor;
   }
 }</code></pre>
       <p>Repare na diferença: o getter <code>consultarSaldo()</code> permite ler o valor sem deixá-lo aberto para escrita. E para alterar o saldo, só existem duas portas oficiais: <code>depositar()</code> e <code>sacar()</code>, cada uma com sua validação e pronta para registrar log ou disparar auditoria.</p>
 
       <h2>Exemplo 2: E-commerce (Carrinho de Compras blindado)</h2>
       <p>Veja o estrago que acontece num carrinho de loja virtual quando os atributos ficam públicos versus quando a classe protege o próprio estado:</p>
-      <pre><code>// ANTES (jeito bagunçado / erro clássico): tudo público na memória
-const carrinhoRuim = { itens: [], total: 0 };
-carrinhoRuim.itens.push({ nome: "Teclado", preco: -150, qtd: 0 }); // Preço negativo passa!
-carrinhoRuim.total = 1; // Alguém sobrescreveu o total na mão para R$ 1!
+      <pre data-lg="ts"><code>// ANTES: tudo público
+const carrinhoRuim = { itens: [{ nome: "Teclado", preco: 150, qtd: 1 }], total: 150 };
+carrinhoRuim.itens.push({ nome: "Mouse", preco: -150, qtd: 0 }); // preço negativo passa
+carrinhoRuim.total = 1; // alguém trocou o total na mão para R$ 1
 
-// DEPOIS (encapsulado em POO): ninguém mexe na lista nem no total por fora
+// DEPOIS: ninguém mexe na lista nem no total por fora
+interface Item {
+  nome: string;
+  preco: number;
+  quantidade: number;
+}
+
 class CarrinhoDeCompras {
-  #itens = []; // Privado: só métodos desta classe acessam o array na memória
+  private itens: Item[] = [];
 
-  adicionarItem(nome, preco, quantidade) {
-    if (preco &lt;= 0) throw new Error("Preco precisa ser maior que zero.");
-    if (quantidade &lt; 1) throw new Error("Quantidade minima e 1.");
-    this.#itens.push({ nome, preco, quantidade });
+  adicionarItem(nome: string, preco: number, quantidade: number): void {
+    if (preco &lt;= 0) throw new Error("Preço precisa ser maior que zero.");
+    if (quantidade &lt; 1) throw new Error("Quantidade mínima é 1.");
+    this.itens.push({ nome, preco, quantidade });
   }
 
-  removerItem(nome) {
-    this.#itens = this.#itens.filter((item) =&gt; item.nome !== nome);
+  removerItem(nome: string): void {
+    this.itens = this.itens.filter((item) =&gt; item.nome !== nome);
   }
 
-  // O total não fica solto para ser adulterado: é sempre calculado na hora
-  calcularTotal() {
-    return this.#itens.reduce((soma, i) =&gt; soma + i.preco * i.quantidade, 0);
+  // O total não fica guardado para alguém alterar: é calculado na hora
+  calcularTotal(): number {
+    return this.itens.reduce((soma, i) =&gt; soma + i.preco * i.quantidade, 0);
   }
 }
 
 const carrinho = new CarrinhoDeCompras();
-carrinho.adicionarItem("Teclado", 150, 2); // OK: total calculado = 300
-// carrinho.#itens = []; // Erro de sintaxe! A linguagem bloqueia acesso externo.</code></pre>
+carrinho.adicionarItem("Teclado", 150, 2); // total calculado: 300
+// carrinho.itens = []; // não compila: "itens" é private</code></pre>
 
       <h2>Exemplo 3: Clínica Médica (protegendo o status da Consulta)</h2>
       <p>Numa clínica, uma consulta não pode pular direto de "Agendada" para "Concluída" sem o paciente fazer check-in na recepção, nem ser cancelada depois que o médico já atendeu:</p>
-      <pre><code>// ANTES (setter cego): qualquer tela grava qualquer texto no status
-consulta.setStatus("CONCLUIDA"); // Paciente nem chegou na clínica ainda!
+      <pre data-lg="ts"><code>// ANTES (setter cego): qualquer tela grava qualquer texto no status
+consulta.setStatus("CONCLUIDA"); // o paciente nem chegou na clínica ainda
 
-// DEPOIS (encapsulado com regras de negócio):
+// DEPOIS: o tipo limita os valores e os métodos cuidam da ordem
+type Status = "AGENDADA" | "EM_ESPERA" | "CONCLUIDA";
+
 class ConsultaMedica {
-  #status = "AGENDADA";
-  #laudo = "";
+  private status: Status = "AGENDADA";
+  private laudo: string = "";
 
-  obterStatus() {
-    return this.#status;
+  obterStatus(): Status {
+    return this.status;
   }
 
-  registrarCheckIn() {
-    if (this.#status !== "AGENDADA") {
-      throw new Error("So e possivel fazer check-in de consulta agendada.");
+  registrarCheckIn(): void {
+    if (this.status !== "AGENDADA") {
+      throw new Error("Só dá para fazer check-in de consulta agendada.");
     }
-    this.#status = "EM_ESPERA";
+    this.status = "EM_ESPERA";
   }
 
-  concluirAtendimento(laudo) {
-    if (this.#status !== "EM_ESPERA") {
-      throw new Error("Paciente precisa passar pelo check-in antes de concluir.");
+  concluirAtendimento(laudo: string): void {
+    if (this.status !== "EM_ESPERA") {
+      throw new Error("O paciente precisa passar pelo check-in antes.");
     }
     if (!laudo) throw new Error("Informe o resumo do atendimento.");
-    this.#laudo = laudo;
-    this.#status = "CONCLUIDA";
+    this.laudo = laudo;
+    this.status = "CONCLUIDA";
   }
 }</code></pre>
       <p>Com isso, nenhuma tela ou bug de clique duplo consegue deixar uma consulta num estado impossível. A própria classe virou o guarda-costas dos dados dela.</p>
@@ -428,13 +460,13 @@ class ConsultaMedica {
       <p>O problema começa quando as pessoas usam herança só para economizar digitação (ex.: fazer <code>Pedido extends Cliente</code> só para pegar o nome do cliente) ou criam árvores de 5 níveis (<code>Animal -&gt; Mamifero -&gt; Domestico -&gt; Cao -&gt; CaoPolicial</code>). Qualquer mudança na classe lá do topo quebra metade das subclasses de baixo.</p>
       <p>O pior sintoma do abuso de herança é a <strong>explosão de subclasses</strong>: quando você tenta combinar dois comportamentos (tipo de frete + tipo de desconto) herdando uma classe da outra, o número de classes explode rapidamente:</p>
 
-      <pre><code>// ERRO CLÁSSICO: abusar de Herança para combinar comportamentos
-// 3 tipos de frete x 2 tipos de desconto = 6 subclasses para manter!
+      <pre data-lg="ts"><code>// ERRO CLÁSSICO: usar herança para combinar comportamentos
+// 3 tipos de frete x 2 tipos de desconto = 6 subclasses para manter
 class Pedido { /* ... */ }
 class PedidoFreteSedex extends Pedido { /* ... */ }
 class PedidoFreteMotoboy extends Pedido { /* ... */ }
-class PedidoFreteSedexComCupom extends PedidoFreteSedex { /* pesadelo! */ }
-class PedidoFreteMotoboyComCupom extends PedidoFreteMotoboy { /* código duplicado! */ }</code></pre>
+class PedidoFreteSedexComCupom extends PedidoFreteSedex { /* pesadelo */ }
+class PedidoFreteMotoboyComCupom extends PedidoFreteMotoboy { /* código repetido */ }</code></pre>
 
       <table class="tabela">
         <thead>
@@ -470,41 +502,52 @@ class PedidoFreteMotoboyComCupom extends PedidoFreteMotoboy { /* código duplica
       <h2>"Tem um": montando objetos como peças de Lego</h2>
       <p>Por isso, a regra de ouro no mercado é: <strong>prefira Composição sobre Herança</strong>. Na <strong>Composição ("tem um")</strong>, você monta uma classe grande encaixando peças pequenas e independentes. Um <code>Pedido</code> <em>tem um</em> <code>Cliente</code>, <em>tem</em> uma lista de <code>ItemPedido</code> e <em>tem um</em> serviço de <code>Frete</code>. Você troca o cálculo de frete sem mexer na classe <code>Pedido</code>.</p>
 
-      <pre><code>// DEPOIS (Composição: "tem um"): peças independentes encaixadas na memória
+      <pre data-lg="ts"><code>// DEPOIS (composição, "tem um"): peças independentes que se encaixam
 class Cliente {
-  constructor(nome, cidade) {
+  nome: string;
+  cidade: string;
+
+  constructor(nome: string, cidade: string) {
     this.nome = nome;
     this.cidade = cidade;
   }
 }
 
-class FreteSedex {
-  calcular(pesoKg) {
+// O formato do encaixe: todo frete precisa saber calcular
+interface Frete {
+  calcular(pesoKg: number): number;
+}
+
+class FreteSedex implements Frete {
+  calcular(pesoKg: number): number {
     return 18 + pesoKg * 4;
   }
 }
 
-class FreteMotoboy {
-  calcular(pesoKg) {
+class FreteMotoboy implements Frete {
+  calcular(pesoKg: number): number {
     return 12 + pesoKg * 2;
   }
 }
 
 class Pedido {
-  constructor(cliente, servicoFrete) {
-    // O objeto Pedido guarda apenas referências para outros objetos na memória
+  cliente: Cliente;
+  servicoFrete: Frete;
+  subtotal: number = 0;
+
+  constructor(cliente: Cliente, servicoFrete: Frete) {
+    // O pedido guarda só a referência para os outros objetos
     this.cliente = cliente;
     this.servicoFrete = servicoFrete;
-    this.subtotal = 0;
   }
 
-  trocarFrete(novoFrete) {
-    // Vantagem real da Composição: muda o comportamento sem recriar o Pedido!
+  trocarFrete(novoFrete: Frete): void {
+    // Muda o comportamento sem recriar o pedido
     this.servicoFrete = novoFrete;
   }
 
-  totalComFrete(pesoKg) {
-    // Delega o cálculo para a peça encaixada, sem saber detalhes internos dela
+  totalComFrete(pesoKg: number): number {
+    // Quem faz a conta do frete é a peça encaixada
     return this.subtotal + this.servicoFrete.calcular(pesoKg);
   }
 }
@@ -512,10 +555,10 @@ class Pedido {
 const ana = new Cliente("Ana", "Curitiba");
 const pedido = new Pedido(ana, new FreteSedex());
 pedido.subtotal = 200;
-// pedido.totalComFrete(2) -&gt; 200 + (18 + 8) = 226
+pedido.totalComFrete(2); // 200 + (18 + 8) = 226
 
 pedido.trocarFrete(new FreteMotoboy());
-// pedido.totalComFrete(2) -&gt; 200 + (12 + 4) = 216</code></pre>
+pedido.totalComFrete(2); // 200 + (12 + 4) = 216</code></pre>
 
       <div class="seguranca"><strong>Teste rápido de 5 segundos</strong>Antes de escrever <code>extends</code>, diga a frase em voz alta: "um <em>Pedido</em> é um <em>Cliente</em>?". Não faz sentido! Um <em>Pedido</em> <strong>tem um</strong> <em>Cliente</em>. Se o "é um" soar forçado ou se a classe filha não precisar de metade dos métodos da mãe, use Composição.</div>
     </div></section>
@@ -560,16 +603,17 @@ pedido.trocarFrete(new FreteMotoboy());
 
   <div class="abas-host" data-abas>
     <section data-aba="Interfaces e Checkout"><div class="txt">
-      <h2>No mundo real: a tomada padrão de 3 pinos</h2>
-      <p>Olhe para a tomada na parede perto da sua mesa. Ela não tem um monte de fios perguntando "se for notebook faz isso, se for monitor faz aquilo, se for cafeteira faz outro". A tomada define apenas um <strong>contrato físico</strong> (o formato dos 3 pinos e a voltagem). Qualquer aparelho que siga esse contrato funciona na hora, mesmo aparelhos que ainda nem existiam quando a casa foi construída.</p>
-      <p>Em POO, esse contrato se chama <strong>Interface</strong>, e a capacidade de vários aparelhos (ou meios de pagamento) responderem ao mesmo comando cada um do seu jeito se chama <strong>Polimorfismo</strong>:</p>
+      <h2>Você já usa isso: o botão Compartilhar do celular</h2>
+      <p>Abra uma foto e toque em Compartilhar. Aparecem WhatsApp, e-mail, Drive e qualquer outro app instalado. A galeria não conhece nenhum deles por dentro. Ela só sabe que todo app daquela lista aceita um pedido: <code>receber(foto)</code>.</p>
+      <p>Cada app cumpre o pedido do seu jeito: um manda na conversa, outro anexa no e-mail, outro salva na nuvem. Instalou um app novo amanhã? Ele entra na lista sem ninguém mexer no código da galeria.</p>
+      <p>Em POO, o pedido combinado se chama <strong>interface</strong>. E cada classe responder a ele do seu jeito se chama <strong>polimorfismo</strong>. No checkout de uma loja é igual:</p>
 
-      <figure data-il="pooTomadaPolimorfismo"></figure>
+      <figure data-il="pooCompartilhar"></figure>
 
       <h2>Como isso acaba com o bloco gigante de <code>if/else</code> no código</h2>
       <p>Veja um código clássico que cresce até virar pesadelo em sistemas de vendas:</p>
-      <pre><code>// SEM POLIMORFISMO: cada novo meio de pagamento obriga editar esta função
-function finalizarCompra(tipo, valor) {
+      <pre data-lg="ts"><code>// SEM POLIMORFISMO: cada novo meio de pagamento obriga a editar esta função
+function finalizarCompra(tipo: string, valor: number): void {
   if (tipo === "pix") {
     gerarQrCodePix(valor);
   } else if (tipo === "cartao") {
@@ -584,21 +628,25 @@ function finalizarCompra(tipo, valor) {
         <li><strong>Interface (contrato):</strong> define apenas <em>o que</em> uma classe precisa saber fazer, sem dizer <em>como</em>. Exemplo: <code>interface MetodoPagamento { pagar(valor): void }</code>.</li>
         <li><strong>Polimorfismo (várias formas):</strong> classes diferentes (<code>PagamentoPix</code>, <code>PagamentoCartao</code>, <code>PagamentoBoleto</code>) implementam o mesmo contrato <code>pagar(valor)</code>, cada uma do seu jeito.</li>
       </ul>
-      <pre><code>// COM INTERFACE E POLIMORFISMO:
-class PagamentoPix {
-  pagar(valor) { /* gera QR Code PIX */ }
-}
-class PagamentoCartao {
-  pagar(valor) { /* envia para a adquirente */ }
-}
-class PagamentoBoleto {
-  pagar(valor) { /* emite boleto registrado */ }
+      <pre data-lg="ts"><code>// COM INTERFACE E POLIMORFISMO
+interface MetodoPagamento {
+  pagar(valor: number): void;
 }
 
-// O Checkout não precisa saber QUAL classe chegou, só que ela tem pagar():
+class PagamentoPix implements MetodoPagamento {
+  pagar(valor: number): void { /* gera o QR Code */ }
+}
+class PagamentoCartao implements MetodoPagamento {
+  pagar(valor: number): void { /* envia para a adquirente */ }
+}
+class PagamentoBoleto implements MetodoPagamento {
+  pagar(valor: number): void { /* emite o boleto registrado */ }
+}
+
+// O Checkout não sabe qual classe chegou, só que ela tem pagar():
 class Checkout {
-  finalizar(metodoPagamento, valor) {
-    metodoPagamento.pagar(valor);
+  finalizar(metodo: MetodoPagamento, valor: number): void {
+    metodo.pagar(valor);
   }
 }</code></pre>
       <p>No dia em que entrar o <code>PagamentoApplePay</code>, você cria uma classe nova que implementa <code>pagar(valor)</code> e não encosta em uma única linha da classe <code>Checkout</code>.</p>
@@ -609,49 +657,56 @@ class Checkout {
     <section data-aba="Frete e Clínica Médica"><div class="txt">
       <h2>Mais dois exemplos práticos de Polimorfismo</h2>
       <p>Veja o mesmo padrão limpando o cálculo de <strong>Frete em E-commerce</strong> e os avisos de <strong>Consulta na Clínica Médica</strong>:</p>
-      <pre><code>// Exemplo 2: E-commerce (Frete sem escada de if/else)
-// Todas as classes seguem o mesmo contrato: calcular(pesoKg, distanciaKm)
-class FretePac {
-  calcular(pesoKg, distanciaKm) {
+      <pre data-lg="ts"><code>// Exemplo 2: frete da loja sem escada de if/else
+interface Frete {
+  calcular(pesoKg: number, distanciaKm: number): number;
+}
+
+class FretePac implements Frete {
+  calcular(pesoKg: number, distanciaKm: number): number {
     return 12 + pesoKg * 2;
   }
 }
 
-class FreteMotoboy {
-  calcular(pesoKg, distanciaKm) {
+class FreteMotoboy implements Frete {
+  calcular(pesoKg: number, distanciaKm: number): number {
     return 8 + distanciaKm * 1.5;
   }
 }
 
-class FreteRetiradaLoja {
-  calcular(pesoKg, distanciaKm) {
-    return 0; // Grátis, mesmo contrato!
+class FreteRetiradaLoja implements Frete {
+  calcular(pesoKg: number, distanciaKm: number): number {
+    return 0; // grátis, mesmo contrato
   }
 }
 
-function mostrarResumoFrete(estrategiaFrete, pesoKg, distanciaKm) {
-  // Polimorfismo em ação: em tempo de execução, a memória chama o calcular()
-  // da classe real que foi passada aqui dentro, sem nenhum "if (tipo === ...)".
-  return estrategiaFrete.calcular(pesoKg, distanciaKm);
+function mostrarResumoFrete(frete: Frete, pesoKg: number, distanciaKm: number): number {
+  // Enquanto roda, o programa chama o calcular() da classe que chegou aqui.
+  // Nenhum "if (tipo === ...)".
+  return frete.calcular(pesoKg, distanciaKm);
 }</code></pre>
 
-      <pre><code>// Exemplo 3: Clínica Médica (Lembrete de Consulta por vários canais)
-class AvisoWhatsApp {
-  enviar(paciente, texto) {
+      <pre data-lg="ts"><code>// Exemplo 3: lembrete de consulta por vários canais
+interface CanalAviso {
+  enviar(paciente: string, texto: string): void;
+}
+
+class AvisoWhatsApp implements CanalAviso {
+  enviar(paciente: string, texto: string): void {
     console.log(`[WhatsApp] Para ${paciente}: ${texto}`);
   }
 }
 
-class AvisoEmail {
-  enviar(paciente, texto) {
+class AvisoEmail implements CanalAviso {
+  enviar(paciente: string, texto: string): void {
     console.log(`[E-mail] Para ${paciente}: ${texto}`);
   }
 }
 
 class AgendaClinica {
-  confirmarConsulta(paciente, horario, canalAviso) {
-    // A Agenda não sabe se é WhatsApp, E-mail ou SMS: só chama enviar()
-    canalAviso.enviar(paciente, `Sua consulta das ${horario} foi confirmada.`);
+  confirmarConsulta(paciente: string, horario: string, canal: CanalAviso): void {
+    // A agenda não sabe se é WhatsApp ou e-mail: só chama enviar()
+    canal.enviar(paciente, `Sua consulta das ${horario} foi confirmada.`);
   }
 }
 
@@ -699,7 +754,7 @@ agenda.confirmarConsulta("Diego", "15:30", new AvisoEmail());</code></pre>
       </details>
       <details>
         <summary>Como funciona Interface em linguagens dinâmicas como Python ou JavaScript?</summary>
-        <p>Mesmo quando a linguagem não exige a palavra <code>interface</code> (JavaScript puro usa duck typing; Python usa <code>Protocol</code> ou <code>ABC</code>; TypeScript, Java e C# têm <code>interface</code> nativa), o princípio arquitetural é idêntico: o código que chama espera um método com a mesma assinatura (<code>pagar(valor)</code>) e não pergunta qual é o tipo concreto do objeto.</p>
+        <p>Mesmo quando a linguagem não exige a palavra <code>interface</code> (em JavaScript puro basta o objeto ter o método; Python usa <code>Protocol</code> ou <code>ABC</code>; TypeScript, Java e C# têm <code>interface</code> nativa), o princípio arquitetural é idêntico: o código que chama espera um método com a mesma assinatura (<code>pagar(valor)</code>) e não pergunta qual é o tipo concreto do objeto.</p>
       </details>
       <details>
         <summary>Devo eliminar TODO <code>if</code> do meu sistema usando Polimorfismo?</summary>
@@ -719,6 +774,222 @@ agenda.confirmarConsulta("Diego", "15:30", new AvisoEmail());</code></pre>
     </aside>
   </div>
   <div class="txt"><div data-quiz="poo-polimorfismo-interfaces"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="poo-abstracao" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Abstração, classe abstrata e static: fechando os quatro pilares</h1>
+    <p class="lead">Você já viu encapsulamento, herança e polimorfismo. Falta o quarto pilar, e três palavras que aparecem em todo código de verdade: abstract, super e static.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Os quatro pilares"><div class="txt">
+      <h2>Quatro perguntas diferentes</h2>
+      <p>Prova e entrevista pedem os quatro nomes. Fica fácil quando cada um responde a uma pergunta.</p>
+      <figure data-il="pooPilares"></figure>
+      <h2>Abstração: escolher o que mostrar</h2>
+      <p>Uma pessoa tem altura, tipo sanguíneo e time do coração. No sistema da escola, <code>Aluno</code> tem nome, matrícula e notas. No do hospital, o mesmo ser humano vira <code>Paciente</code>, com tipo sanguíneo e alergias. Abstrair é ficar só com o que o problema pede.</p>
+      <p>Vale para os métodos também. Quem chama <code>pedido.finalizar()</code> não precisa saber que ali dentro há três tabelas, um gateway e um e-mail.</p>
+      <table class="tabela comp">
+        <thead><tr><th></th><th>Abstração</th><th>Encapsulamento</th></tr></thead>
+        <tbody>
+          <tr><td>Pergunta</td><td>O que aparece?</td><td>Quem pode mexer?</td></tr>
+          <tr><td>Decisão</td><td>Ao desenhar a classe</td><td>Ao escrever a classe</td></tr>
+          <tr><td>No código</td><td>Nomes de métodos, interface, classe abstrata</td><td><code>private</code>, validação</td></tr>
+          <tr><td>Se faltar</td><td>A tela precisa conhecer detalhes do banco</td><td>Alguém grava saldo negativo</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Classe abstrata"><div class="txt">
+      <h2>Parte pronta, parte por preencher</h2>
+      <p>Três relatórios buscam os dados, colocam cabeçalho e salvam do mesmo jeito. Só o formato muda. A classe abstrata guarda o que é igual e obriga cada filha a escrever o que falta.</p>
+      <figure data-il="pooAbstrata"></figure>
+      <pre data-lg="ts"><code>type Linha = [string, number];
+
+abstract class Relatorio {
+  protected titulo: string; // a classe e as filhas enxergam
+
+  constructor(titulo: string) {
+    this.titulo = titulo;
+  }
+
+  gerar(linhas: Linha[]): string { // igual para todas
+    return this.cabecalho() + this.formatar(linhas);
+  }
+
+  protected cabecalho(): string {
+    return this.titulo + "\n";
+  }
+
+  // Sem corpo: cada filha é obrigada a escrever
+  protected abstract formatar(linhas: Linha[]): string;
+}
+
+class RelatorioCsv extends Relatorio {
+  protected formatar(linhas: Linha[]): string {
+    return linhas.map((l) =&gt; l.join(";")).join("\n");
+  }
+}
+
+new RelatorioCsv("Vendas").gerar([["Ana", 150], ["Bruno", 90]]);
+// Vendas
+// Ana;150
+// Bruno;90
+
+// new Relatorio("Vendas"); // não compila: a classe é abstract</code></pre>
+      <p>O compilador cobra as duas coisas antes de rodar: ninguém cria <code>Relatorio</code> direto, e a filha que esquecer <code>formatar()</code> nem compila. Java e C# funcionam igual.</p>
+      <h2>Abstrata ou interface?</h2>
+      <table class="tabela comp">
+        <thead><tr><th></th><th>Classe abstrata</th><th>Interface</th></tr></thead>
+        <tbody>
+          <tr><td>Traz código pronto?</td><td>Sim</td><td>Em geral, não</td></tr>
+          <tr><td>Guarda atributos?</td><td>Sim</td><td>Não</td></tr>
+          <tr><td>Quantas a classe pode usar?</td><td>Uma só</td><td>Várias</td></tr>
+          <tr><td>Diz que a filha</td><td>É um tipo de</td><td>Sabe fazer</td></tr>
+          <tr><td>Exemplo</td><td><code>Relatorio</code>, com o passo a passo comum</td><td><code>Imprimivel</code>, para relatório, etiqueta e nota</td></tr>
+        </tbody>
+      </table>
+      <p>Comece pela interface. Vá para a abstrata quando as classes repetirem código de verdade.</p>
+    </div></section>
+
+    <section data-aba="super e sobrescrita"><div class="txt">
+      <h2>Mudar o comportamento da mãe</h2>
+      <p><strong>Sobrescrever</strong> é a filha escrever um método com o mesmo nome do da mãe. O dela vale. Com <code>super</code> ela aproveita o original e só acrescenta.</p>
+      <pre data-lg="ts"><code>class Conta {
+  titular: string;
+  private _saldo: number;
+
+  constructor(titular: string, saldo: number) {
+    this.titular = titular;
+    this._saldo = saldo;
+  }
+
+  get saldo(): number { // leitura liberada, escrita não
+    return this._saldo;
+  }
+
+  sacar(valor: number): void {
+    if (valor &gt; this._saldo) throw new Error("Saldo insuficiente.");
+    this._saldo -= valor;
+  }
+}
+
+class ContaComTarifa extends Conta {
+  private tarifa: number;
+
+  constructor(titular: string, saldo: number, tarifa: number) {
+    super(titular, saldo); // a mãe monta a parte dela primeiro
+    this.tarifa = tarifa;
+  }
+
+  override sacar(valor: number): void {
+    super.sacar(valor + this.tarifa); // regra da mãe, com a tarifa junto
+  }
+}
+
+const c = new ContaComTarifa("Ana", 100, 2);
+c.sacar(50);
+c.saldo; // 48</code></pre>
+      <dl class="variacoes lista">
+        <dt>Sobrescrita (<em>override</em>)</dt><dd>Mesmo nome e mesmos parâmetros, na filha. Decidida enquanto o programa roda.</dd>
+        <dt>Sobrecarga (<em>overload</em>)</dt><dd>Mesmo nome com parâmetros diferentes, na mesma classe. Java e C# têm de verdade. No TypeScript dá para declarar várias assinaturas, mas o corpo é um só. Em Python, o último escrito apaga os outros.</dd>
+      </dl>
+      <p>Esqueceu o <code>super(...)</code> no construtor? O TypeScript nem compila. Escreva também <code>override</code> (ou <code>@Override</code> em Java): se você errar o nome do método, o compilador avisa.</p>
+    </div></section>
+
+    <section data-aba="static"><div class="txt">
+      <h2>Da classe, e não do objeto</h2>
+      <p>Quantos chamados foram abertos hoje? Nenhum chamado sozinho sabe responder. Esse número é da classe.</p>
+      <figure data-il="pooStatic"></figure>
+      <pre data-lg="ts"><code>class Chamado {
+  static total: number = 0; // um só, da classe
+  titulo: string;           // um para cada objeto
+
+  constructor(titulo: string) {
+    this.titulo = titulo;
+    Chamado.total++;
+  }
+
+  static deEmail(email: { assunto: string }): Chamado {
+    return new Chamado(email.assunto);
+  }
+}
+
+new Chamado("Impressora");
+Chamado.deEmail({ assunto: "Sem rede" });
+Chamado.total; // 2, chamado pela classe</code></pre>
+      <dl class="variacoes lista">
+        <dt>Bom uso</dt><dd>Constante, função que só depende dos parâmetros e método que cria o objeto, como <code>deEmail</code>.</dd>
+        <dt>Cuidado</dt><dd>Um <code>static</code> que muda é uma variável global. Num servidor web, todos os usuários dividem o mesmo valor.</dd>
+        <dt>Erro comum</dt><dd>Usar <code>this.titulo</code> dentro de método <code>static</code>. Ali não existe um objeto específico.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Em outras linguagens"><div class="txt">
+      <h2>A mesma ideia, com outra escrita</h2>
+      <table class="tabela comp">
+        <thead><tr><th></th><th>Java</th><th>C#</th><th>TypeScript</th><th>Python</th></tr></thead>
+        <tbody>
+          <tr><td>Herdar</td><td><code>extends</code></td><td><code>:</code></td><td><code>extends</code></td><td><code>class B(A)</code></td></tr>
+          <tr><td>Interface</td><td><code>implements</code></td><td><code>:</code></td><td><code>implements</code></td><td><code>Protocol</code></td></tr>
+          <tr><td>Classe abstrata</td><td><code>abstract</code></td><td><code>abstract</code></td><td><code>abstract</code></td><td><code>ABC</code></td></tr>
+          <tr><td>Sobrescrever</td><td><code>@Override</code></td><td><code>virtual</code> e <code>override</code></td><td><code>override</code>, opcional</td><td>Só repetir o nome</td></tr>
+          <tr><td>Chamar a mãe</td><td><code>super.x()</code></td><td><code>base.X()</code></td><td><code>super.x()</code></td><td><code>super().x()</code></td></tr>
+          <tr><td>Privado</td><td><code>private</code></td><td><code>private</code></td><td><code>private</code></td><td><code>_x</code>, só combinado</td></tr>
+          <tr><td>O próprio objeto</td><td><code>this</code></td><td><code>this</code></td><td><code>this</code></td><td><code>self</code></td></tr>
+        </tbody>
+      </table>
+      <h2>O relatório em Java e em Python</h2>
+      <pre data-lg="java"><code>abstract class Relatorio {
+    protected final String titulo;
+    Relatorio(String titulo) { this.titulo = titulo; }
+    String gerar(List&lt;String[]&gt; linhas) { return titulo + "\n" + formatar(linhas); }
+    protected abstract String formatar(List&lt;String[]&gt; linhas);
+}</code></pre>
+      <pre data-lg="py"><code>from abc import ABC, abstractmethod
+
+class Relatorio(ABC):
+    def __init__(self, titulo):
+        self.titulo = titulo
+
+    def gerar(self, linhas):
+        return self.titulo + "\n" + self.formatar(linhas)
+
+    @abstractmethod
+    def formatar(self, linhas): ...</code></pre>
+      <p>Nos dois, tentar criar <code>Relatorio</code> direto dá erro. Em Java, nem compila.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Preciso usar os quatro pilares em toda classe?</summary>
+        <p>Não. Encapsulamento e abstração aparecem quase sempre. Herança e polimorfismo entram quando existe variação de verdade.</p>
+      </details>
+      <details>
+        <summary>Posso criar uma variável do tipo da classe abstrata?</summary>
+        <p>Pode, e é o melhor uso dela. <code>Relatorio r = new RelatorioCsv("Vendas")</code> funciona. O que não dá é <code>new Relatorio(...)</code>.</p>
+      </details>
+      <details>
+        <summary>Por que não deixar tudo static, já que não precisa de new?</summary>
+        <p>Porque aí não existem dois. Você não consegue ter duas contas com saldos diferentes, e fica difícil trocar a peça por uma falsa no teste.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Ao abrir um projeto novo, procure primeiro as interfaces e classes abstratas. Elas mostram o desenho do sistema em poucas linhas, antes de qualquer detalhe.</p>
+      <ul class="ferramentas">
+        <li><b>Ir para implementação (Ctrl+F12 no VS Code)</b>: a partir da classe abstrata, lista todas as filhas.</li>
+        <li><b>TypeScript</b>: bom para treinar: tem <code>abstract</code> e <code>interface</code>, e roda onde o JavaScript roda.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="poo-abstracao"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -745,47 +1016,52 @@ agenda.confirmarConsulta("Diego", "15:30", new AvisoEmail());</code></pre>
         <dd>O código deve ser <strong>aberto para extensão, mas fechado para modificação</strong>. É exatamente o que vimos no polimorfismo: para adicionar uma nova regra de desconto ou pagamento, você cria uma nova classe implementando o contrato, sem precisar abrir e editar a classe principal que já estava testada.</dd>
       </dl>
 
-      <pre><code>// [S] RESPONSABILIDADE ÚNICA (Sistema Escolar)
+      <pre data-lg="ts"><code>// [S] RESPONSABILIDADE ÚNICA (sistema escolar)
 // ERRO: uma classe só mistura regra de nota, SQL e envio de e-mail
 class MatriculaTudoEmUm {
-  fecharSemestre(notas, emailAluno) {
+  fecharSemestre(notas: number[], emailAluno: string): void {
     const media = notas.reduce((a, b) =&gt; a + b, 0) / notas.length;
-    // sql.query("UPDATE matriculas SET media = ...", media);  &lt;- banco misturado!
-    // smtp.send(emailAluno, "Sua media foi " + media);        &lt;- e-mail misturado!
+    // sql.query("UPDATE matriculas SET media = ...", media);  &lt;- banco misturado
+    // smtp.send(emailAluno, "Sua média foi " + media);        &lt;- e-mail misturado
   }
 }
 
-// CORREÇÃO: cada classe tem um único papel claro
+// CORREÇÃO: cada classe tem um papel claro
 class Boletim {
-  calcularMedia(notas) {
+  calcularMedia(notas: number[]): number {
     return notas.reduce((a, b) =&gt; a + b, 0) / notas.length;
   }
 }
 class MatriculaRepository {
-  salvarMedia(idMatricula, media) { /* só fala com o banco */ }
+  salvarMedia(idMatricula: number, media: number): void { /* só fala com o banco */ }
 }
 class NotificadorAluno {
-  enviarResultado(email, media) { /* só dispara o e-mail */ }
+  enviarResultado(email: string, media: number): void { /* só dispara o e-mail */ }
 }</code></pre>
 
-      <pre><code>// [O] ABERTO/FECHADO (E-commerce: Descontos)
-// ERRO: toda campanha nova obriga abrir e editar esta função
-function aplicarDescontoRuim(tipo, valor) {
+      <pre data-lg="ts"><code>// [O] ABERTO/FECHADO (descontos da loja)
+// ERRO: toda campanha nova obriga a abrir e editar esta função
+function aplicarDescontoRuim(tipo: string, valor: number): number {
   if (tipo === "cupom10") return valor * 0.9;
   if (tipo === "clienteVip") return valor * 0.85;
   return valor;
 }
 
-// CORREÇÃO: fechado para edição, aberto para novas classes de desconto
-class DescontoPercentual {
-  constructor(percentual) { this.percentual = percentual; }
-  aplicar(valor) { return valor * (1 - this.percentual); }
+// CORREÇÃO: fechado para edição, aberto para novas classes
+interface Desconto {
+  aplicar(valor: number): number;
 }
-class DescontoFixo {
-  constructor(reais) { this.reais = reais; }
-  aplicar(valor) { return Math.max(0, valor - this.reais); }
+
+class DescontoPercentual implements Desconto {
+  // Atalho do TypeScript: "private" no parâmetro já cria e preenche o atributo
+  constructor(private percentual: number) {}
+  aplicar(valor: number): number { return valor * (1 - this.percentual); }
 }
-// O Carrinho só chama desconto.aplicar(subtotal). Campanha nova = classe nova!</code></pre>
+class DescontoFixo implements Desconto {
+  constructor(private reais: number) {}
+  aplicar(valor: number): number { return Math.max(0, valor - this.reais); }
+}
+// O carrinho só chama desconto.aplicar(subtotal). Campanha nova é classe nova.</code></pre>
 
       <figure data-il="pooSolidMapa"></figure>
     </div></section>
@@ -797,28 +1073,25 @@ class DescontoFixo {
         <dd>Uma classe filha deve poder <strong>substituir a classe mãe sem quebrar quem a usa</strong>. Se a classe mãe promete um método e a filha joga <code>throw new Error("Nao suportado")</code>, o sistema quebra no meio do caminho. A correção é modelar a hierarquia com honestidade, colocando na classe mãe só o que vale para todas as filhas.</dd>
       </dl>
 
-      <pre><code>// [L] SUBSTITUIÇÃO DE LISKOV (Clínica Médica)
-// ERRO: ConsultaPresencial herda gerarLinkVideo() e explode em produção!
+      <pre data-lg="ts"><code>// [L] SUBSTITUIÇÃO DE LISKOV (clínica médica)
+// ERRO: a consulta presencial herda gerarLinkVideo() e quebra em produção
 class ConsultaRuim {
-  gerarLinkVideo() { return "https://clinica.com/sala/123"; }
+  gerarLinkVideo(): string { return "https://clinica.com/sala/123"; }
 }
 class ConsultaPresencialRuim extends ConsultaRuim {
-  gerarLinkVideo() { throw new Error("Presencial nao tem link!"); } // Quebra o contrato!
+  override gerarLinkVideo(): string { throw new Error("Presencial não tem link."); }
 }
 
-// CORREÇÃO: na classe mãe só fica o que TODA consulta realmente faz
+// CORREÇÃO: na mãe só fica o que toda consulta realmente faz
 class Consulta {
-  constructor(paciente, horario) {
-    this.paciente = paciente;
-    this.horario = horario;
-  }
-  resumo() { return `${this.paciente} as ${this.horario}`; }
+  constructor(protected paciente: string, protected horario: string) {}
+  resumo(): string { return `${this.paciente} às ${this.horario}`; }
 }
 class ConsultaOnline extends Consulta {
-  gerarLinkVideo() { return "https://clinica.com/sala/123"; } // Só quem é online tem link
+  gerarLinkVideo(): string { return "https://clinica.com/sala/123"; } // só a online tem link
 }
 class ConsultaPresencial extends Consulta {
-  numeroSala() { return "Consultorio 04"; } // Nenhuma subclasse mente ou quebra a mãe
+  numeroSala(): string { return "Consultório 04"; } // nenhuma filha promete o que não cumpre
 }</code></pre>
 
       <div class="seguranca"><strong>Dois sinais gritantes de violação do Liskov</strong>Desconfie imediatamente quando vir uma subclasse lançando erro do tipo <code>"Metodo nao suportado"</code> ou quando o código chamador precisa fazer <code>if (consulta instanceof ConsultaPresencial)</code> antes de chamar um método. Se você precisa perguntar qual é a filha para não explodir, a hierarquia precisa ser corrigida.</div>
@@ -873,46 +1146,59 @@ class ConsultaPresencial extends Consulta {
         <dd>Regras de negócio não devem depender de bibliotecas ou bancos fixos, e sim de <strong>interfaces (abstrações)</strong>. Em vez de <code>PedidoService</code> dar <code>new PostgresPedidoRepo()</code> lá dentro, ele recebe um <code>repositorio</code> no construtor. Assim você consegue rodar testes unitários com um repositório em memória e trocar o banco ou gateway no futuro sem reescrever o negócio.</dd>
       </dl>
 
-      <pre><code>// [I] SEGREGAÇÃO DE INTERFACES (Sistema Escolar)
-// ERRO: um contrato gordo obriga o Aluno a implementar métodos de Professor!
-// interface UsuarioPortalRuim { verBoletim(); lancarNota(); fecharDiario(); }
-class AlunoRuim {
-  verBoletim() { return "Notas: 8, 9"; }
-  lancarNota() { throw new Error("Aluno nao lanca nota!"); }      // Método inútil!
-  fecharDiario() { throw new Error("Aluno nao fecha diario!"); }  // Método inútil!
+      <pre data-lg="ts"><code>// [I] SEGREGAÇÃO DE INTERFACES (sistema escolar)
+// ERRO: um contrato gordo obriga o aluno a ter métodos de professor
+interface UsuarioPortalRuim {
+  verBoletim(): string;
+  lancarNota(aluno: string, nota: number): void;
+  fecharDiario(): void;
+}
+class AlunoRuim implements UsuarioPortalRuim {
+  verBoletim(): string { return "Notas: 8, 9"; }
+  lancarNota(): void { throw new Error("Aluno não lança nota."); }    // método inútil
+  fecharDiario(): void { throw new Error("Aluno não fecha diário."); } // método inútil
 }
 
-// CORREÇÃO: interfaces pequenas e focadas no que cada papel realmente faz
-// interface LeitorBoletim { verBoletim(); }
-// interface GestorNotas   { lancarNota(); fecharDiario(); }
-class Aluno {
-  verBoletim() { return "Notas: 8, 9"; } // Implementa só LeitorBoletim
+// CORREÇÃO: interfaces pequenas, uma para cada papel
+interface LeitorBoletim {
+  verBoletim(): string;
 }
-class Professor {
-  verBoletim() { return "Boletim da turma"; }
-  lancarNota(aluno, nota) { /* ... */ }
-  fecharDiario() { /* ... */ }           // Implementa os dois contratos
+interface GestorNotas {
+  lancarNota(aluno: string, nota: number): void;
+  fecharDiario(): void;
+}
+class Aluno implements LeitorBoletim {
+  verBoletim(): string { return "Notas: 8, 9"; }
+}
+class Professor implements LeitorBoletim, GestorNotas {
+  verBoletim(): string { return "Boletim da turma"; }
+  lancarNota(aluno: string, nota: number): void { /* ... */ }
+  fecharDiario(): void { /* ... */ }
 }</code></pre>
 
-      <pre><code>// [D] INVERSÃO DE DEPENDÊNCIA (E-commerce / Clínica)
-// ERRO: o serviço instancia o banco concreto lá dentro (impossível testar sem SQL!)
+      <pre data-lg="ts"><code>// [D] INVERSÃO DE DEPENDÊNCIA (pedidos da loja)
+interface Pedido { id: number; email: string; total: number; }
+
+// ERRO: o serviço cria o banco lá dentro, e não dá para testar sem SQL
 class PedidoServiceRuim {
-  criar(pedido) {
-    const banco = new PostgresPedidoRepo(); // Acoplamento duro!
+  criar(pedido: Pedido): void {
+    const banco = new PostgresPedidoRepo(); // preso a este banco
     banco.salvar(pedido);
   }
 }
 
-// CORREÇÃO: recebe o contrato (repositorio) pelo construtor (Injeção de Dependência)
-class PedidoService {
-  constructor(repositorio, notificador) {
-    // Depende apenas dos contratos salvar() e enviar(), não do driver do banco nem do SMTP
-    this.repositorio = repositorio;
-    this.notificador = notificador;
-  }
+// CORREÇÃO: recebe os contratos pelo construtor (injeção de dependência)
+interface PedidoRepo { salvar(pedido: Pedido): void; }
+interface Notificador { enviar(email: string, msg: string): void; }
 
-  criar(pedido) {
-    if (pedido.total &lt;= 0) throw new Error("Pedido precisa ter valor positivo.");
+class PedidoService {
+  constructor(
+    private repositorio: PedidoRepo,  // qualquer classe que saiba salvar()
+    private notificador: Notificador, // qualquer classe que saiba enviar()
+  ) {}
+
+  criar(pedido: Pedido): void {
+    if (pedido.total &lt;= 0) throw new Error("O pedido precisa ter valor positivo.");
     this.repositorio.salvar(pedido);
     this.notificador.enviar(pedido.email, "Pedido recebido com sucesso!");
   }
@@ -933,27 +1219,27 @@ class PedidoService {
         <dd>Além de substituir a dependência real, registra quantas vezes o método foi chamado e com quais argumentos (ex.: confirmar se o e-mail foi disparado exatamente 1 vez).</dd>
       </dl>
 
-      <pre><code>// Dublês leves criados só para os testes automatizados:
-class MemoriaPedidoRepo {
-  constructor() { this.salvos = []; }
-  salvar(pedido) { this.salvos.push(pedido); } // Fake em memória (sem PostgreSQL!)
+      <pre data-lg="ts"><code>// Dublês leves, criados só para o teste:
+class MemoriaPedidoRepo implements PedidoRepo {
+  salvos: Pedido[] = [];
+  salvar(pedido: Pedido): void { this.salvos.push(pedido); } // guarda na memória, sem PostgreSQL
 }
 
-class NotificadorMock {
-  constructor() { this.enviados = []; }
-  enviar(email, msg) { this.enviados.push({ email, msg }); } // Espiona as chamadas
+class NotificadorMock implements Notificador {
+  enviados: { email: string; msg: string }[] = [];
+  enviar(email: string, msg: string): void { this.enviados.push({ email, msg }); } // anota as chamadas
 }
 
-// Teste unitário rodando em 1 ms, offline e sem sujar nenhum banco real:
+// Teste unitário: roda em 1 ms, sem internet e sem sujar nenhum banco
 const repoFake = new MemoriaPedidoRepo();
 const mailMock = new NotificadorMock();
 const service = new PedidoService(repoFake, mailMock);
 
 service.criar({ id: 101, email: "ana@exemplo.com", total: 150 });
 
-// Asserções do teste:
-// repoFake.salvos.length === 1        -&gt; OK! Salvou o pedido na memória
-// mailMock.enviados.length === 1      -&gt; OK! Disparou 1 aviso para ana@exemplo.com</code></pre>
+// O que o teste confere:
+// repoFake.salvos.length === 1    -&gt; salvou o pedido na memória
+// mailMock.enviados.length === 1  -&gt; mandou 1 aviso para ana@exemplo.com</code></pre>
 
       <table class="tabela">
         <thead>

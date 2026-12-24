@@ -60,8 +60,7 @@ function montarUm(host, D) {
         const radio = lab.querySelector(`input[value="${caso.cena || caso.resposta}"]`);
         if (!radio) { if (++tentativas < 30) setTimeout(marcar, 150); return; }
         radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true }));
-        const irMedida = lab.querySelector('.def-ir');
-        if (irMedida && !irMedida.hidden) irMedida.querySelector('button').click();
+        lab.querySelector('.balao [data-a="medida"]')?.click();
       };
       marcar();
     }

@@ -22,7 +22,7 @@ p{margin:12px 0}
 .bt{display:inline-flex; align-items:center; gap:8px; min-height:44px; font:600 15px var(--texto); padding:10px 18px; border-radius:7px; border:1px solid var(--tinta); background:var(--tinta); color:#fff; text-decoration:none; cursor:pointer}
 .bt:hover{background:#34384f}
 .bt.claro{background:var(--branco); color:var(--tinta); border-color:var(--borda)}
-.bt.claro:hover{background:#fff}
+.bt.claro:not([aria-pressed="true"]):hover{background:#fff}
 .bt.peq{min-height:36px; padding:6px 14px; font-size:14px}
 .bt[aria-pressed="true"]{background:var(--tinta); color:#fff; border-color:var(--tinta)}
 
@@ -67,7 +67,7 @@ nav.menu a[aria-current="page"]::before{content:""; position:absolute; right:7px
 @media (prefers-reduced-motion:reduce){.hero h1 span{filter:none; opacity:1}}
 .mao{display:flex; justify-content:flex-end; align-items:flex-end; gap:6px; margin:24px 40px -18px 0; font:600 24px var(--mao); color:var(--roxo); transform:rotate(-3deg)}
 
-.bloco{padding:56px 0 8px}
+.bloco{padding:56px 24px 8px}
 .bloco h2{font-size:clamp(30px,4vw,42px)}
 .bloco > p{color:var(--tinta-2); max-width:40em}
 /* trilha da página inicial: uma trilha de placa com ilhas de solda em cada módulo */
@@ -295,8 +295,6 @@ footer p{margin:0; max-width:46em}
 .op-desc{font-size:13px; line-height:1.4; color:var(--tinta-2)}
 .op:has(input:checked){border:2px solid var(--tinta); background:#fff6d6; box-shadow:4px 4px 0 var(--roxo)}
 .op:has(input:focus-visible){outline:3px solid var(--roxo); outline-offset:2px}
-.def-ir{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:12px 0 0; font-size:14px}
-.def-ir[hidden]{display:none}
 .lista-passos{list-style:none; padding:0; margin:8px 0 0; display:grid; gap:2px; counter-reset:p}
 .lista-passos button{all:unset; box-sizing:border-box; width:100%; cursor:pointer; display:flex; gap:8px; padding:3px 4px; border-radius:4px; font:500 11px var(--mono); text-transform:uppercase; color:var(--tinta-2)}
 .lista-passos button:hover{background:var(--papel)}
@@ -475,35 +473,15 @@ footer p{margin:0; max-width:46em}
 .passo-fig .cmd{margin:0}
 .passo-fig .cmd-tela{font-size:11.5px; max-height:220px}
 .il text.b2.claro, .il-passos text.b2.claro{fill:#fff}
-/* aula animada: cena e painel do passo lado a lado, na mesma moldura */
-.palco{display:grid; grid-template-columns:minmax(0,1fr) 380px; height:clamp(520px, calc(100svh - 150px), 720px); border-bottom:1px solid var(--linha)}
-.palco .lab-cena{aspect-ratio:auto; height:100%; min-height:0}
-.painel-passo{display:grid; grid-template-rows:auto minmax(0,1fr) auto; border-left:1px solid var(--linha); background:var(--branco); min-height:0}
+/* aula animada: o resto do estilo fica em animada.css */
 .trilho{display:flex; flex-wrap:wrap; gap:3px; padding:12px 14px 10px; border-bottom:1px solid var(--linha); background:#fbf8f1}
 .trilho button{all:unset; box-sizing:border-box; min-width:27px; height:30px; display:grid; place-items:center; font:600 12px var(--mono); border:1.3px solid #cfc7b5; border-radius:6px; background:#fff; color:var(--tinta-2); cursor:pointer}
 .trilho button.feito{border-color:var(--tinta); color:var(--tinta)}
 .trilho button:hover{background:var(--papel)}
 .trilho button[aria-current="step"]{background:var(--tinta); border-color:var(--tinta); color:#fff}
 .trilho button:focus-visible{outline:2.5px solid var(--roxo); outline-offset:2px}
-.pp-corpo{overflow-y:auto; overscroll-behavior:contain; padding:16px 18px 18px; display:grid; gap:14px; align-content:start}
-.pp-corpo .passo-n{font:500 13px var(--mono); color:var(--roxo); margin:0}
-.pp-corpo h2{font-size:23px; margin:4px 0 8px}
-.pp-corpo .passo-x{margin:0; font-size:16px; line-height:1.55}
 .atencao{margin:12px 0 0; padding:9px 12px; font-size:14.5px; line-height:1.45; background:#fff6d6; border-left:4px solid var(--amarelo); border-radius:0 6px 6px 0}
 .atencao::before{content:"Atenção: "; font-weight:700}
-.pp-corpo .passo-fig .il{padding:8px; background:var(--papel); border:0}
-.pp-corpo .passo-fig .il svg{max-height:190px; border:0; background:none}
-.estado summary{font:600 13px var(--mono); color:var(--tinta-2); padding:4px 0}
-.estado .bays{grid-template-columns:1fr; padding:8px 0 0; background:none; border:0; gap:8px}
-.estado .bay{padding:8px 10px 10px}
-.painel-passo .passo-ctl{display:grid; grid-template-columns:auto auto 1fr; gap:8px; padding:12px 14px; border-top:1px solid var(--linha); background:#fbf8f1}
-.painel-passo .passo-ctl .bt{justify-content:center}
-@media (max-width:900px){
-  .palco{grid-template-columns:1fr; grid-template-rows:46svh auto; height:auto}
-  .painel-passo{border-left:0; border-top:1px solid var(--linha)}
-  .pp-corpo{max-height:42svh}
-  .painel-passo .passo-ctl{position:sticky; bottom:0}
-}
 
 /* páginas de equipamento: página corrida com índice fixo ao lado */
 .aula:has(.corrida){max-width:1260px}

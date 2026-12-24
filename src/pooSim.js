@@ -1,3 +1,4 @@
+import { colorir } from './codigo.js';
 import './pooSim.css';
 
 const esc = (t) =>
@@ -81,7 +82,7 @@ const ENCAP_ITENS = [
     correta: 'privado',
     opcoes: [
       { valor: 'publico', cod: 'A', rotulo: 'Manter saldo público e pedir nos comentários para ninguém alterar' },
-      { valor: 'privado', cod: 'B', rotulo: 'Tornar saldo privado (#saldo / private saldo) acessível só dentro da classe' },
+      { valor: 'privado', cod: 'B', rotulo: 'Tornar o saldo privado (private saldo) acessível só dentro da classe' },
       { valor: 'global', cod: 'C', rotulo: 'Mover saldo para uma variável global fora da classe' },
     ],
     motivo: 'Tornar o atributo privado impede mutações diretas de fora da classe e força toda alteração a passar pelos métodos públicos.',
@@ -89,11 +90,11 @@ const ENCAP_ITENS = [
   {
     id: 'validacao',
     titulo: '(b) Como garantir integridade no método sacar(valor)?',
-    pergunta: 'Depois de esconder #saldo, o que o método sacar(valor) precisa fazer antes de subtrair?',
+    pergunta: 'Depois de esconder o saldo, o que o método sacar(valor) precisa fazer antes de subtrair?',
     correta: 'validar_regra',
     opcoes: [
-      { valor: 'sem_checagem', cod: 'A', rotulo: 'Apenas executar this.#saldo -= valor sem checar o valor' },
-      { valor: 'validar_regra', cod: 'B', rotulo: 'Validar se valor > 0 e valor <= this.#saldo; caso contrário recusar o saque' },
+      { valor: 'sem_checagem', cod: 'A', rotulo: 'Apenas executar this.saldo -= valor sem checar o valor' },
+      { valor: 'validar_regra', cod: 'B', rotulo: 'Validar se valor > 0 e valor <= this.saldo; caso contrário recusar o saque' },
       { valor: 'zerar_sempre', cod: 'C', rotulo: 'Zerar o saldo sempre que o valor pedido for maior que o disponível' },
     ],
     motivo: 'Encapsulamento real combina atributo privado com invariantes validadas nos métodos (valor positivo e dentro do saldo disponível).',
@@ -106,8 +107,8 @@ const HERCOMP_ITENS = [
     id: 'cachorro_animal',
     par: 'Cachorro e Animal',
     contexto: 'Cachorro compartilha a natureza biológica de Animal (respirar, comer) e especializa comportamentos como emitirSom().',
-    previaHeranca: 'class Cachorro extends Animal { emitirSom() { return "Au au"; } }',
-    previaComp: 'class Cachorro { constructor(animal) { this.animal = animal; } }',
+    previaHeranca: 'class Cachorro extends Animal { emitirSom(): string { return "Au au"; } }',
+    previaComp: 'class Cachorro { constructor(private animal: Animal) {} }',
     correta: 'heranca',
     motivo: 'Cachorro "é um" Animal. A especialização faz sentido semântico e mantém o contrato da superclasse.',
   },
@@ -116,7 +117,7 @@ const HERCOMP_ITENS = [
     par: 'Carro e Motor',
     contexto: 'Um carro precisa de um motor para funcionar, mas pode trocar de motor elétrico para flex sem deixar de ser um carro.',
     previaHeranca: 'class Carro extends Motor { ... } // Carro seria um tipo de Motor!',
-    previaComp: 'class Carro { constructor(motor) { this.motor = motor; } }',
+    previaComp: 'class Carro { constructor(private motor: Motor) {} }',
     correta: 'composicao',
     motivo: 'Carro "tem um" Motor. Usar herança aqui criaria uma hierarquia artificial e acoplada; composição permite trocar a peça com segurança.',
   },
@@ -125,7 +126,7 @@ const HERCOMP_ITENS = [
     par: 'Pedido e ItemPedido',
     contexto: 'Um pedido agrupa vários itens comprados com quantidade e preço unitário, somando o total no fechamento.',
     previaHeranca: 'class Pedido extends ItemPedido { ... } // Quebra o modelo de domínio',
-    previaComp: 'class Pedido { constructor() { this.itens = []; } adicionar(item) { ... } }',
+    previaComp: 'class Pedido { itens: ItemPedido[] = []; adicionar(item: ItemPedido) { ... } }',
     correta: 'composicao',
     motivo: 'Pedido "tem vários" ItemPedido. Composição modela a relação todo-parte sem forçar herança frágil.',
   },
@@ -367,7 +368,7 @@ function montarInstancia(container) {
 
     if (acao === 'forcar_saldo') {
       if (estaPrivado) {
-        estado.sim2.log = 'SyntaxError / Acesso negado: #saldo é privado e não pode ser alterado diretamente fora da classe!';
+        estado.sim2.log = "Não compila: a propriedade 'saldo' é private e só pode ser usada dentro da classe ContaBancaria.";
         estado.sim2.logTipo = 'ok';
       } else {
         estado.sim2.saldo = -5000;
@@ -564,12 +565,12 @@ function montarInstancia(container) {
     const blindada = privado && valida;
 
     const codigoAtual = `class ContaBancaria {
-  ${privado ? '#saldo = 500; // privado: invisível fora da classe' : 'saldo = 500; // público: qualquer código altera!'}
+  ${privado ? 'private saldo: number = 500; // só esta classe enxerga' : 'saldo: number = 500; // público: qualquer código altera!'}
 
-  sacar(valor) {
+  sacar(valor: number): ${valida ? 'boolean' : 'void'} {
     ${valida
-      ? 'if (valor <= 0 || valor > this.#saldo) return false;\n    this.#saldo -= valor;\n    return true;'
-      : `this.${privado ? '#saldo' : 'saldo'} -= valor; // sem checar se há saldo!`}
+      ? 'if (valor <= 0 || valor > this.saldo) return false;\n    this.saldo -= valor;\n    return true;'
+      : `this.saldo -= valor; // sem checar se há saldo!`}
   }
 }`;
 
@@ -587,21 +588,21 @@ function montarInstancia(container) {
       <div class="poo-grid-2">
         <div class="poo-code-wrap">
           <div class="poo-code-bar">
-            <span>ContaBancaria.js (versão atual)</span>
+            <span>ContaBancaria.ts (versão atual)</span>
             <span class="poo-code-tag ${blindada ? 'ok' : 'erro'}">${blindada ? 'Blindada' : 'Vulnerável'}</span>
           </div>
-          <pre class="poo-code">${esc(codigoAtual)}</pre>
+          <pre class="poo-code">${colorir(codigoAtual, 'ts')}</pre>
         </div>
 
         <div class="poo-molde-card">
           <div class="poo-molde-cab ${blindada ? 'blindado' : 'vulneravel'}">
             <span>Teste ao vivo: contaAna</span>
-            <span class="poo-tag-mini">${privado ? '#saldo privado' : 'saldo público'}</span>
+            <span class="poo-tag-mini">${privado ? 'saldo privado' : 'saldo público'}</span>
           </div>
           <div class="poo-molde-sec">
             <span class="poo-molde-rotulo">Estado atual do objeto</span>
             <div class="poo-kv-linha">
-              <span>${privado ? '#saldo' : 'saldo'}:</span>
+              <span>saldo:</span>
               <span class="poo-saldo-val ${estado.sim2.saldo < 0 ? 'negativo' : ''}">${esc(fmtReais(estado.sim2.saldo))}</span>
             </div>
             <div class="poo-kv-linha">
@@ -645,7 +646,7 @@ function montarInstancia(container) {
         HERCOMP_OPCOES,
         it.par,
         it.contexto,
-        `<div class="poo-card-previa">${esc(previa)}</div>`
+        `<div class="poo-card-previa">${colorir(previa, 'ts')}</div>`
       );
     }).join('');
 
@@ -670,7 +671,7 @@ function montarInstancia(container) {
     const resp = estado.respostas.poli;
     const mostrouLimpo = resp.contrato === 'polimorfismo' && resp.chamada === 'despacho';
 
-    const codigoRuim = `function processarPagamento(tipo, valor) {
+    const codigoRuim = `function processarPagamento(tipo: string, valor: number) {
   if (tipo === 'PIX') {
     return gerarQrCodePix(valor);
   } else if (tipo === 'BOLETO') {
@@ -681,12 +682,13 @@ function montarInstancia(container) {
   // A cada novo meio, precisa abrir e editar esta função!
 }`;
 
-    const codigoLimpo = `// Contrato comum: MetodoPagamento { pagar(valor) }
-class Pix { pagar(valor) { return gerarQrCodePix(valor); } }
-class Boleto { pagar(valor) { return emitirLinhaDigitavel(valor); } }
-class Cartao { pagar(valor) { return autorizarOperadora(valor); } }
+    const codigoLimpo = `interface MetodoPagamento { pagar(valor: number): string; }
 
-function checkout(metodo, valor) {
+class Pix implements MetodoPagamento { pagar(valor: number) { return gerarQrCodePix(valor); } }
+class Boleto implements MetodoPagamento { pagar(valor: number) { return emitirLinhaDigitavel(valor); } }
+class Cartao implements MetodoPagamento { pagar(valor: number) { return autorizarOperadora(valor); } }
+
+function checkout(metodo: MetodoPagamento, valor: number) {
   return metodo.pagar(valor); // zero if/else por tipo!
 }`;
 
@@ -704,19 +706,19 @@ function checkout(metodo, valor) {
       <div class="${mostrouLimpo ? 'poo-grid-2' : ''}">
         <div class="poo-code-wrap">
           <div class="poo-code-bar">
-            <span>pagamentoLegado.js (antes)</span>
+            <span>pagamentoLegado.ts (antes)</span>
             <span class="poo-code-tag erro">Acoplado por tipo</span>
           </div>
-          <pre class="poo-code">${esc(codigoRuim)}</pre>
+          <pre class="poo-code">${colorir(codigoRuim, 'ts')}</pre>
         </div>
 
         ${mostrouLimpo ? `
           <div class="poo-code-wrap">
             <div class="poo-code-bar">
-              <span>checkoutPolimorfico.js (depois)</span>
+              <span>checkoutPolimorfico.ts (depois)</span>
               <span class="poo-code-tag ok">Polimórfico</span>
             </div>
-            <pre class="poo-code">${esc(codigoLimpo)}</pre>
+            <pre class="poo-code">${colorir(codigoLimpo, 'ts')}</pre>
           </div>
         ` : ''}
       </div>
@@ -736,7 +738,7 @@ function checkout(metodo, valor) {
     const desacoplado = resp.dependencia === 'interface_notificador';
 
     const codigoAcoplado = `class PedidoService {
-  confirmarPedido(pedido) {
+  confirmarPedido(pedido: Pedido): void {
     // Acoplamento forte: preso ao provedor concreto!
     const mailer = new SendGridEmail();
     mailer.send(pedido.email, "Pedido confirmado");
@@ -777,17 +779,17 @@ function checkout(metodo, valor) {
 
       <div class="poo-code-wrap">
         <div class="poo-code-bar">
-          <span>PedidoService.js (cenário atual)</span>
+          <span>PedidoService.ts (cenário atual)</span>
           <span class="poo-code-tag erro">Dependência concreta</span>
         </div>
-        <pre class="poo-code">${esc(codigoAcoplado)}</pre>
+        <pre class="poo-code">${colorir(codigoAcoplado, 'ts')}</pre>
       </div>
 
       <div class="poo-lista-cards">${cards}</div>
 
       <details class="sim-dica-box">
         <summary>Ver dica</summary>
-        <p>Pense na tomada elétrica: o aparelho não é soldado na usina, ele depende apenas do formato do pino (contrato) para funcionar com qualquer fonte compatível.</p>
+        <p>Pense no botão Compartilhar do celular: a galeria não conhece o WhatsApp por dentro, só sabe que todo app da lista aceita receber a foto. Trocar de app não muda a galeria.</p>
       </details>
     `;
   }
@@ -795,7 +797,7 @@ function checkout(metodo, valor) {
   // ---------- Renderizacao Etapa 6 ----------
   function renderEtapaSolid() {
     const codigoDeus = `class PedidoService {
-  finalizar(pedido) {
+  finalizar(pedido: Pedido): void {
     const frete = this.calcularFretePorCep(pedido.cep, pedido.peso);
     this.db.query("INSERT INTO pedidos VALUES (...)", [pedido, frete]);
     const pdf = this.montarPdfNotaFiscal(pedido, frete);
@@ -830,10 +832,10 @@ function checkout(metodo, valor) {
 
       <div class="poo-code-wrap">
         <div class="poo-code-bar">
-          <span>PedidoService.js (Classe Deus)</span>
+          <span>PedidoService.ts (Classe Deus)</span>
           <span class="poo-code-tag erro">4 motivos para mudar</span>
         </div>
-        <pre class="poo-code">${esc(codigoDeus)}</pre>
+        <pre class="poo-code">${colorir(codigoDeus, 'ts')}</pre>
       </div>
 
       <div class="poo-lista-cards">
@@ -855,7 +857,7 @@ cliente.limiteCredito = 999999;
 cliente.senhaHash = "1234";
 
 // [Problema 2] Desconto acoplado por tipo
-function calcularDesconto(cliente, total) {
+function calcularDesconto(cliente: Cliente, total: number): number {
   switch (cliente.plano) {
     case "OURO": return total * 0.15;
     case "PRATA": return total * 0.08;
@@ -864,9 +866,9 @@ function calcularDesconto(cliente, total) {
 }
 
 // [Problema 3] Herança forçada
-class AveVoadora { voar() { return "Voando"; } }
+class AveVoadora { voar(): string { return "Voando"; } }
 class Pinguim extends AveVoadora {
-  voar() { throw new Error("Pinguim não voa!"); }
+  override voar(): string { throw new Error("Pinguim não voa!"); }
 }`;
 
     const cards = REVIEW_ITENS.map((it) =>
@@ -882,10 +884,10 @@ class Pinguim extends AveVoadora {
 
       <div class="poo-code-wrap">
         <div class="poo-code-bar">
-          <span>pull-request-482.js</span>
+          <span>pull-request-482.ts</span>
           <span class="poo-code-tag erro">3 alertas no Review</span>
         </div>
-        <pre class="poo-code">${esc(codigoReview)}</pre>
+        <pre class="poo-code">${colorir(codigoReview, 'ts')}</pre>
       </div>
 
       <div class="poo-lista-cards">${cards}</div>
@@ -905,23 +907,6 @@ class Pinguim extends AveVoadora {
     const proxEtapa = idxAtiva >= 0 && idxAtiva < total - 1 ? ETAPAS[idxAtiva + 1] : null;
     const fb = estado.feedback[ativa];
 
-    const abasHtml = ETAPAS.map((et, i) => {
-      const feita = estado.concluidas[et.id];
-      const selecionada = et.id === ativa;
-      return `
-        <button
-          type="button"
-          class="poo-aba ${feita ? 'concluida' : ''}"
-          role="tab"
-          aria-selected="${selecionada ? 'true' : 'false'}"
-          data-aba="${et.id}"
-        >
-          <span class="poo-aba-num">${feita ? '✓' : i + 1}</span>
-          <span>${esc(et.curto)}</span>
-        </button>
-      `;
-    }).join('');
-
     let miolo = '';
     if (ativa === 'estado') miolo = renderEtapaEstado();
     else if (ativa === 'encap') miolo = renderEtapaEncap();
@@ -931,130 +916,52 @@ class Pinguim extends AveVoadora {
     else if (ativa === 'solid') miolo = renderEtapaSolid();
     else if (ativa === 'review') miolo = renderEtapaReview();
 
-    const IDE_META = {
-      estado: { arq: 'ContaBancaria.ts', testes: ['Instâncias isoladas na Heap (#0x1A vs #0x2B)', 'depositar() soma só na conta alvo', 'sacar() respeita estado próprio'] },
-      encap: { arq: 'ContaSegura.ts', testes: ['Bloqueia escrita direta conta.saldo = -5000', 'Valida valor > 0 em sacar()', 'Mantém invariante de saldo >= 0'] },
-      hercomp: { arq: 'PedidoComposicao.ts', testes: ['Evita explosão de subclasses', 'Troca peça de Frete em runtime', 'Relação "tem um" desacoplada'] },
-      poli: { arq: 'Checkout.ts', testes: ['Zero if/else por tipo de pagamento', 'Pix, Cartão e Boleto executam pagar()', 'Aceita novo meio sem editar Checkout'] },
-      iface: { arq: 'MetodoPagamento.ts', testes: ['Contrato define assinatura clara', 'Todas as classes implementam pagar(valor)', 'Desacoplamento por abstração'] },
-      solid: { arq: 'PedidoService.ts', testes: ['SRP: Regra separada de Banco e E-mail', 'OCP: Extensível por novas classes', 'DIP: Aceita FakeRepo em memória (1 ms)'] },
-      review: { arq: 'PullRequest_#48.diff', testes: ['Sem atributo público mutável', 'Sem subclasse mentindo contrato (LSP)', 'Sem acoplamento duro no banco'] },
-    };
-    const ide = IDE_META[ativa] || IDE_META.estado;
-    const passou = Boolean(estado.concluidas[ativa]);
-    const linhasCod = ativa === 'encap'
-      ? [
-          'class ContaBancaria {',
-          passou ? '  private saldo: number = 500; // protegido' : '  public saldo: number = 500;  // exposto!',
-          '  sacar(valor: number) {',
-          passou ? '    if (valor <= 0 || valor > this.saldo) throw Error();' : '    this.saldo -= valor; // sem validação!',
-          '    this.saldo -= valor;',
-          '  }',
-          '}',
-        ]
-      : ativa === 'poli'
-        ? [
-            'interface MetodoPagamento { pagar(valor: number): void; }',
-            'class Checkout {',
-            '  finalizar(meio: MetodoPagamento, valor: number) {',
-            passou ? '    meio.pagar(valor); // polimorfismo limpo!' : '    if (tipo === "pix") ... else if (tipo === "cartao") ...',
-            '  }',
-            '}',
-          ]
-        : [
-            `// Arquivo ativo: ${ide.arq}`,
-            `// Etapa: ${ETAPAS.find(e => e.id === ativa)?.titulo || ativa}`,
-            'const instanciaA = new Dominio("Ana", 500);',
-            'const instanciaB = new Dominio("Bruno", 1200);',
-            passou ? '// Status: arquitetura validada e pronta para PR' : '// Ajuste o design abaixo e clique em "Executar Testes"',
-          ];
-
-    const colorirTs = (linha) => {
-      const idx = linha.indexOf('//');
-      const cod = idx >= 0 ? linha.slice(0, idx) : linha;
-      const com = idx >= 0 ? linha.slice(idx) : '';
-      const codHtml = esc(cod).replace(/\b(class|interface|private|public|protected|const|new|if|throw|return|number|string|void)\b/g, '<span class="tok-kw">$1</span>');
-      return codHtml + (com ? `<span class="tok-com">${esc(com)}</span>` : '');
-    };
-
-    const ideHtml = `
-      <div class="poo-ide">
-        <div class="poo-ide-bar">
-          <div class="poo-ide-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-          <span class="poo-ide-app">VS Code · bancada-poo</span>
-          <span class="poo-ide-tab">${esc(ide.arq)}</span>
-          <span class="poo-ide-status ${passou ? 'ok' : 'pend'}">${passou ? '3/3 PASS (1 ms)' : 'Aguardando validação'}</span>
-          <button type="button" class="poo-ide-run" data-acao="validar">▶ Executar testes</button>
-        </div>
-        <div class="poo-ide-grid">
-          <div class="poo-ide-explorer" aria-label="Arquivos do projeto">
-            <div class="poo-ide-exp-tit">EXPLORER</div>
-            ${Object.entries(IDE_META).map(([k, m]) => `<button type="button" class="poo-ide-file ${k === ativa ? 'ativo' : ''}" data-aba="${k}">${esc(m.arq)}</button>`).join('')}
-          </div>
-          <div class="poo-ide-code"><pre>${linhasCod.map((l, idx) => `<span><em>${idx + 1}</em>${colorirTs(l)}</span>`).join('')}</pre></div>
-          <div class="poo-ide-tests">
-            <div class="poo-ide-tests-tit">Test Runner (Unitários + Heap)</div>
-            <ul>${ide.testes.map(t => `<li class="${passou ? 'ok' : ''}"><span>${passou ? '✓' : '○'}</span>${esc(t)}</li>`).join('')}</ul>
-          </div>
-        </div>
-      </div>
-    `;
+    const ARQUIVOS = { estado: 'ContaBancaria.ts', encap: 'ContaSegura.ts', hercomp: 'PedidoComposicao.ts', poli: 'Checkout.ts', iface: 'MetodoPagamento.ts', solid: 'PedidoService.ts', review: 'pull-request-482.ts' };
+    // cada etapa vem inteira: aqui ela é dividida em enunciado, palco (no meio) e uma pergunta por vez (à direita)
+    const molde = document.createElement('div'); molde.innerHTML = miolo;
+    const tira = (sel) => { const e = molde.querySelector(sel); e?.remove(); return e; };
+    const cab = tira('.poo-etapa-cab'), dica = tira('.sim-dica-box'), cards = [...(tira('.poo-lista-cards')?.children || [])];
+    const itens = cards.map((c) => { const id = c.querySelector('[data-item]').dataset.item; return { c, id, nome: c.querySelector('.poo-card-titulo').textContent, resp: estado.respostas[ativa][id], val: c.classList.contains('ok') ? 'ok' : c.classList.contains('erro') ? 'erro' : '' }; });
+    const n = Math.min(estado.pergunta ?? 0, itens.length - 1), previa = cards[n]?.querySelector('.poo-card-previa');
+    if (previa) { const w = document.createElement('div'); w.className = 'poo-code-wrap'; w.innerHTML = `<div class="poo-code-bar"><span>${esc(ARQUIVOS[ativa])}</span></div><pre class="poo-code"></pre>`; w.lastChild.innerHTML = previa.innerHTML; previa.remove(); molde.append(w); }
+    const respondidas = itens.filter((x) => x.resp).length, tudoOk = Boolean(estado.concluidas[ativa]);
 
     container.innerHTML = `
       <div class="poo-sim">
         <div class="poo-topo">
-          <div class="poo-titulo-wrap">
-            <span class="poo-titulo">POO Workbench</span>
-            <span class="poo-badge">Mini-IDE & Test Runner</span>
-          </div>
-          <div class="poo-topo-acoes">
-            <span class="poo-progresso ${concluidas === total ? 'completo' : ''}" aria-live="polite">${concluidas}/${total} concluídas</span>
-            <button type="button" class="poo-btn-reset" data-acao="reset">Reiniciar laboratório</button>
-          </div>
+          <span class="poo-ide-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="poo-titulo">bancada-poo</span>
+          <span class="poo-progresso ${concluidas === total ? 'completo' : ''}" aria-live="polite">${concluidas === total ? 'Laboratório completo' : `${concluidas} de ${total} etapas`}</span>
+          <button type="button" class="poo-btn-reset" data-acao="reset">Reiniciar</button>
         </div>
-
-        <div class="poo-abas" role="tablist" aria-label="Etapas do POO Workbench">
-          ${abasHtml}
-        </div>
-
-        <div class="poo-corpo" role="tabpanel">
-          ${concluidas === total ? `
-            <div class="poo-conclusao-banner">
-              <strong>Laboratório completo (${total}/${total})!</strong>
-              <span>Você dominou classe e estado, encapsulamento, composição, polimorfismo, contratos, SOLID e code review de produção.</span>
-            </div>
-          ` : ''}
-
-          ${ideHtml}
-          ${miolo}
-
-          <div class="poo-acoes">
-            <button type="button" class="poo-btn-validar" data-acao="validar">Validar etapa</button>
-            ${estado.concluidas[ativa] && proxEtapa ? `
-              <button type="button" class="poo-btn-prox" data-aba="${proxEtapa.id}">Próxima etapa: ${esc(proxEtapa.curto)} →</button>
-            ` : ''}
+        <div class="poo-tela">
+          <nav class="poo-arqs" aria-label="Etapas do laboratório"><p>Arquivos</p>
+            ${ETAPAS.map((et) => `<button type="button" data-aba="${et.id}" ${et.id === ativa ? 'aria-current="step"' : ''} class="${estado.concluidas[et.id] ? 'feita' : ''}"><i aria-hidden="true">${estado.concluidas[et.id] ? '✓' : 'TS'}</i><span>${esc(ARQUIVOS[et.id])}<small>${esc(et.curto)}</small></span></button>`).join('')}
+          </nav>
+          <div class="poo-meio"><div class="poo-etapa-cab">${cab.querySelector('h3').outerHTML}${cab.querySelector('p').outerHTML}</div>${molde.innerHTML}</div>
+          <div class="poo-testes">
+            <p class="poo-testes-tit"><b>Testes</b><span>${tudoOk ? 'todos passaram' : `${respondidas} de ${itens.length} respondidos`}</span></p>
+            <ul>${itens.map((x, i) => `<li><button type="button" data-pergunta="${i}" ${i === n ? 'aria-current="true"' : ''} class="${x.val || (x.resp ? 'resp' : '')}"><i aria-hidden="true">${x.val === 'ok' ? '✓' : x.val === 'erro' ? '✕' : i + 1}</i>${esc(x.nome)}</button></li>`).join('')}</ul>
+            <div class="poo-pergunta">${itens[n]?.c.outerHTML || ''}${fb && !tudoOk ? `<p class="poo-feedback ${fb.tipo}" role="status"><strong>${esc(fb.titulo)}</strong> ${esc(fb.texto)}</p>` : ''}${dica?.outerHTML || ''}</div>
+            <div class="poo-acoes">${tudoOk && proxEtapa ? `<button type="button" class="poo-btn-validar" data-aba="${proxEtapa.id}">Próxima: ${esc(proxEtapa.curto)}</button>` : `<button type="button" class="poo-btn-validar" data-acao="validar">Executar testes</button>`}</div>
           </div>
-
-          ${fb ? `
-            <div class="poo-feedback ${fb.tipo}" role="status" aria-live="polite">
-              <strong>${esc(fb.titulo)}</strong>
-              <span>${esc(fb.texto)}</span>
-            </div>
-          ` : ''}
         </div>
       </div>
     `;
   }
 
+  let avanco = 0;
   container.addEventListener('click', (ev) => {
     const alvo = ev.target.closest('button');
     if (!alvo || !container.contains(alvo)) return;
 
     if (alvo.dataset.aba) {
-      estado.etapaAtiva = alvo.dataset.aba;
+      estado.etapaAtiva = alvo.dataset.aba; estado.pergunta = 0;
       render();
       return;
     }
+
+    if (alvo.dataset.pergunta) { estado.pergunta = Number(alvo.dataset.pergunta); render(); return; }
 
     if (alvo.dataset.sim1Alvo && alvo.dataset.sim1Delta) {
       executarAcaoSim1(alvo.dataset.sim1Alvo, Number(alvo.dataset.sim1Delta));
@@ -1068,11 +975,16 @@ class Pinguim extends AveVoadora {
 
     if (alvo.dataset.etapa && alvo.dataset.item && alvo.dataset.valor) {
       definirResposta(alvo.dataset.etapa, alvo.dataset.item, alvo.dataset.valor);
+      clearTimeout(avanco); const de = estado.pergunta ?? 0;
+      // respondeu: passa sozinho para a próxima em branco
+      avanco = setTimeout(() => { if ((estado.pergunta ?? 0) !== de) return; const vaga = [...container.querySelectorAll('.poo-testes li button')].find((b) => !b.className); if (vaga) { estado.pergunta = Number(vaga.dataset.pergunta); render(); } }, 650);
       return;
     }
 
     if (alvo.dataset.acao === 'validar') {
       validarEtapa(estado.etapaAtiva);
+      // depois de testar, mostra o primeiro que falhou
+      const falhou = container.querySelector('.poo-testes li .erro'); if (falhou) { estado.pergunta = Number(falhou.dataset.pergunta); render(); }
       return;
     }
 

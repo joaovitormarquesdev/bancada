@@ -74,7 +74,7 @@
 
       <h2>O post-mortem</h2>
       <p>É o relatório curto que a equipe escreve depois de uma queda séria. Ele procura falhas no processo, e não culpados.</p>
-      <pre><code>Incidente:   ERP sem gravar, 14/03, das 03:05 às 03:31 (26 min)
+      <pre data-lg="txt"><code>Incidente:   ERP sem gravar, 14/03, das 03:05 às 03:31 (26 min)
 Impacto:     turno da noite sem registrar produção
 Causa raiz:  log de debug sem rotação encheu o disco
 
@@ -166,7 +166,7 @@ Ações:       logrotate em /var/log/erp
         </tbody>
       </table>
       <p>Uma GMUD simples responde a seis perguntas:</p>
-      <pre><code>O que muda:      ERP da versão 4.1 para a 4.2
+      <pre data-lg="txt"><code>O que muda:      ERP da versão 4.1 para a 4.2
 Por quê:         corrige o erro no relatório de impostos
 Quando:          quinta, das 20h às 22h
 Quem sente:      Financeiro e Faturamento (80 pessoas)
@@ -261,7 +261,7 @@ Como voltar:     restaurar o snapshot das 20h, leva 10 minutos</code></pre>
     <section data-aba="Criar e revogar contas"><div class="txt">
       <h2>Trinta contas em um minuto</h2>
       <p>Criar usuário clicando funciona para um. Para uma turma inteira, você usa uma planilha CSV e o módulo do Active Directory no PowerShell:</p>
-      <pre><code># novos.csv
+      <pre data-lg="ps"><code># novos.csv
 # Nome,Login,Setor
 # Ana Souza,ana.souza,Financeiro
 
@@ -278,7 +278,7 @@ Import-Csv .\novos.csv -Encoding UTF8 | ForEach-Object {
       <p>A pasta de rede e as configurações vêm sozinhas, pelo grupo e pela <a href="#ad-gpos">GPO</a>. Antes de rodar em produção, coloque <code>-WhatIf</code> no <code>New-ADUser</code>: ele mostra o que faria, sem criar nada.</p>
       <h2>Ache contas esquecidas</h2>
       <p>Conta parada é porta aberta. Este comando lista quem não entra há 90 dias:</p>
-      <pre><code>Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly |
+      <pre data-lg="ps"><code>Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly |
   Where-Object Enabled |
   Select-Object Name, LastLogonDate</code></pre>
 
@@ -325,7 +325,7 @@ Import-Csv .\novos.csv -Encoding UTF8 | ForEach-Object {
       <div data-rotina-sim="tunel"></div>
       <h2>Escreva uma vez só</h2>
       <p>Ninguém digita esses comandos inteiros todo dia. O arquivo <code>~/.ssh/config</code> guarda tudo:</p>
-      <pre><code>Host salto
+      <pre data-lg="conf"><code>Host salto
   HostName salto.empresa.com
   User ana
   IdentityFile ~/.ssh/id_ed25519
@@ -342,7 +342,7 @@ Host banco
       <p>Depois disso, <code>ssh erp</code> já passa pelo salto, e <code>ssh -N banco</code> abre só o túnel. Para criar a chave, veja <a href="#srv-ssh">SSH e cópia segura de arquivos</a>.</p>
       <h2>Feche o servidor de salto</h2>
       <p>Ele é a porta da rede, então merece mais cuidado. Em <code>/etc/ssh/sshd_config</code>:</p>
-      <pre><code>PasswordAuthentication no
+      <pre data-lg="conf"><code>PasswordAuthentication no
 PermitRootLogin no
 AllowUsers ana davi</code></pre>
       <div class="seguranca"><strong>Teste antes de sair</strong>Rode <code>sudo sshd -t</code> para conferir o arquivo e recarregue o serviço. Mantenha a sessão atual aberta e entre por outra janela. Se algo estiver errado, você ainda está dentro para corrigir.</div>

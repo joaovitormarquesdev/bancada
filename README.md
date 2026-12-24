@@ -9,8 +9,8 @@
 
 <p align="center">
   <a href="https://bancadati.vercel.app"><img alt="Abrir o site" src="https://img.shields.io/badge/abrir%20a%20bancada-5753c9?style=for-the-badge"></a>
-  <a href="https://bancadati.vercel.app/trilhas"><img alt="14 trilhas" src="https://img.shields.io/badge/14%20trilhas-23263a?style=for-the-badge"></a>
-  <a href="https://bancadati.vercel.app/trilhas"><img alt="147 aulas" src="https://img.shields.io/badge/147%20aulas-23263a?style=for-the-badge"></a>
+  <a href="https://bancadati.vercel.app/trilhas"><img alt="13 trilhas" src="https://img.shields.io/badge/13%20trilhas-23263a?style=for-the-badge"></a>
+  <a href="https://bancadati.vercel.app/trilhas"><img alt="145 aulas" src="https://img.shields.io/badge/145%20aulas-23263a?style=for-the-badge"></a>
 </p>
 
 <p align="center">
@@ -98,8 +98,6 @@ Não sabe por onde começar? Vá de **Hardware**, depois **Redes** e **Terminal 
 | [Análise de sistemas e UML](https://bancadati.vercel.app/trilha/uml-e-projetos) | Requisitos, diagramas UML, Scrum e Kanban |
 | [Programação orientada a objetos](https://bancadati.vercel.app/trilha/poo) | Classes, encapsulamento, herança, composição, interfaces e SOLID |
 | [Docker](https://bancadati.vercel.app/trilha/docker) | Contêineres, volumes, Dockerfile, Compose e produção |
-
-**Extra:** [Eletrônica para o diagnóstico](https://bancadati.vercel.app/trilha/eletronica), com tensão, corrente, Lei de Ohm e multímetro.
 
 ## Para consultar no dia a dia
 

@@ -65,6 +65,6 @@ export const DESAFIO = {
   tituloPistas: 'Pistas, na ordem dos testes',
   opcoes: OPCOES,
   casos: CASOS.map(c => ({ ...c, pistas: pistas(c.p) })),
-  cena: { animada: 'rede', respostas: ['mesa', 'rack', 'energia'] },
+  cena: { animada: 'rede', respostas: ['mesa', 'rack', 'energia', 'operadora', 'dns'] },
   fim: 'Nos casos que errou, refaça as pistas na ordem: quem, ícone, luz, cabo, ipconfig e os pings. O primeiro teste que falha mostra onde olhar.',
 };

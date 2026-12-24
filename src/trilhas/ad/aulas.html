@@ -177,11 +177,11 @@
     <section data-aba="Pastas de rede (SMB) e permissões"><div class="txt">
       <h2>Acessando pastas pela rede (SMB) e mapeando unidades</h2>
       <p>No Windows, o protocolo que faz os computadores enxergarem pastas e arquivos de um servidor na rede se chama <strong>SMB</strong> (Server Message Block). Para abrir uma pasta compartilhada, você digita o caminho de rede (chamado de caminho <strong>UNC</strong>) na barra do Explorador de Arquivos ou no Executar (<code>Win + R</code>), sempre começando com duas barras invertidas:</p>
-<pre>\\servidor-arquivos\financeiro</pre>
+<pre data-lg="txt">\\servidor-arquivos\financeiro</pre>
       <p>Se o DNS interno não estiver respondendo ou você quiser testar direto pelo endereço numérico, também funciona com o IP do servidor, como <code>\\192.168.0.10\financeiro</code>.</p>
       <p>Como ninguém merece digitar <code>\\servidor-arquivos\financeiro</code> toda vez que precisa abrir uma planilha, o TI costuma <strong>mapear uma unidade de rede</strong>. Mapear nada mais é do que dar uma letra de disco (como <code>Z:\</code>, <code>P:\</code> ou <code>F:\</code>) para aquele caminho de rede. Para o usuário, a pasta passa a aparecer em "Este Computador" como se fosse um HD extra ligado na máquina, embora os arquivos continuem salvos com segurança lá no servidor.</p>
       <p>No dia a dia, você também pode mapear ou listar unidades direto pelo Prompt de Comando com <code>net use</code> (muito útil para scripts de logon ou testes rápidos):</p>
-<pre>net use Z: \\srv-arq01\financeiro /persistent:yes</pre>
+<pre data-lg="cmd">net use Z: \\srv-arq01\financeiro /persistent:yes</pre>
 
       <h2>A porta TCP 445 e o cuidado no Firewall</h2>
       <figure data-il="smbMapeamento"></figure>
@@ -283,19 +283,19 @@
       <p>Você acabou de criar uma GPO no servidor para mapear a pasta do Financeiro, foi na máquina da Carla e nada mudou. Antes de achar que fez errado, lembre que o Windows só checa novidades de GPO a cada 90 minutos em média. Para testar na hora, abra o Prompt de Comando (CMD) na estação e use dois amigos inseparáveis:</p>
 
       <h3>1. Forçar a atualização na hora</h3>
-<pre>gpupdate /force</pre>
+<pre data-lg="cmd">gpupdate /force</pre>
       <p>Esse comando obriga o computador a ir até o Controlador de Domínio buscar todas as políticas de novo na hora. Se a GPO mexer em algo que só entra na hora do login (como mapeamento de pastas ou bloqueio de tela), o próprio CMD avisa: <em>"Algumas políticas só podem ser aplicadas durante o logon. Deseja fazer logoff? (S/N)"</em>.</p>
 
       <h3>2. Descobrir quais GPOs realmente chegaram na máquina</h3>
-<pre>gpresult /r</pre>
+<pre data-lg="cmd">gpresult /r</pre>
       <p>O <code>gpresult /r</code> imprime um resumo rápido mostrando em qual OU a máquina está, em quais grupos de segurança o usuário pertence e a lista exata de <strong>Objetos de Política de Grupo Aplicados</strong>. Se a sua GPO nova não apareceu na lista, você já sabe que o problema está no vínculo da OU, no filtro de segurança ou na rede com o servidor.</p>
 
       <h3>3. Gerar um relatório visual completo em HTML</h3>
-<pre>gpresult /h C:\Temp\relatorio-gpo.html</pre>
+<pre data-lg="cmd">gpresult /h C:\Temp\relatorio-gpo.html</pre>
       <p>Quando o ambiente tem dezenas de GPOs e você precisa ver exatamente qual regra está ganhando de qual, esse comando gera uma página HTML bem organizada que você abre no navegador para ler cada configuração aplicada e o motivo de alguma GPO ter sido ignorada.</p>
 
       <h3>4. Conferir em quais grupos o usuário está no login atual</h3>
-<pre>whoami /groups</pre>
+<pre data-lg="cmd">whoami /groups</pre>
       <p>Esse comando mostra na hora quais grupos do AD o crachá atual (<em>token</em>) da sessão está carregando. Se você acabou de colocar a pessoa no grupo <code>GRP_Financeiro</code> lá no servidor, mas ele ainda não aparece no <code>whoami /groups</code>, é a prova definitiva de que ela precisa fazer logoff e logon para atualizar o crachá.</p>
 
       <div class="seguranca"><strong>Dica rápida de permissão no CMD</strong>Rodar <code>gpresult /r</code> num CMD normal mostra apenas as GPOs do <strong>Usuário</strong>. Para enxergar também as GPOs de <strong>Computador</strong>, abra o Prompt de Comando como <strong>Administrador</strong> antes de rodar o comando.</div>

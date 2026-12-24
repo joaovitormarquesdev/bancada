@@ -1,5 +1,102 @@
 <!-- ============ AULAS: REDES ============ -->
 
+<article data-rota="infra-inicio" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como a rede funciona: MAC, IP, porta, gateway e DNS</h1>
+    <p class="lead">Cinco palavras aparecem em todas as aulas desta trilha. Aqui você vê o que cada uma faz enquanto um site abre.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Os três endereços"><div class="txt">
+      <h2>MAC, IP e porta</h2>
+      <p>Para uma página chegar na sua tela, o pacote precisa achar a placa certa, a máquina certa e o programa certo. Cada busca usa um endereço diferente.</p>
+      <figure data-il="redeTresEnderecos"></figure>
+      <dl class="variacoes lista">
+        <dt>Pacote</dt><dd>Um pedaço pequeno de dados com os endereços de origem e destino na frente. Uma foto vira centenas deles.</dd>
+        <dt>Switch</dt><dd>Liga os aparelhos da mesma rede. Entrega olhando o MAC.</dd>
+        <dt>Roteador</dt><dd>Liga redes diferentes, como a sua e a da operadora. Decide olhando o IP.</dd>
+        <dt>Gateway</dt><dd>O IP do roteador visto de dentro. É para onde vai tudo que não é da sua rede.</dd>
+        <dt>DNS</dt><dd>O serviço que troca o nome, como <code>loja.com</code>, pelo IP.</dd>
+        <dt>DHCP</dt><dd>O serviço que entrega IP, máscara, gateway e DNS quando o aparelho entra na rede.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Abrindo um site"><div class="txt">
+      <h2>O que acontece quando você aperta Enter</h2>
+      <p>Você digitou <code>https://loja.com</code>. Tudo abaixo cabe em menos de um segundo.</p>
+      <figure data-il="redeCaminhoClique"></figure>
+      <dl class="variacoes etapas">
+        <dt>O IP já existe</dt><dd>Quando o PC entrou na rede, o DHCP entregou IP, máscara, gateway e DNS.</dd>
+        <dt>Nome vira número</dt><dd>O PC pergunta ao DNS qual é o IP de <code>loja.com</code>. A resposta fica guardada por um tempo.</dd>
+        <dt>Dentro ou fora?</dt><dd>Com a <a href="#infra-enderecos">máscara</a>, o PC compara o IP do site com o dele. É de outra rede, então o pacote vai para o gateway.</dd>
+        <dt>O roteador troca a origem</dt><dd>O IP privado não existe na internet. O <a href="#infra-nat">NAT</a> coloca o IP público no lugar e anota a troca.</dd>
+        <dt>Conexão na porta 443</dt><dd>O servidor recebe, vê a <a href="#infra-portas">porta</a> 443 e entrega ao programa do site.</dd>
+        <dt>A resposta volta</dt><dd>O roteador consulta a anotação e devolve ao PC que pediu.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Dentro da mesma rede"><div class="txt">
+      <h2>ARP: de IP para MAC</h2>
+      <p>O PC sabe o IP da impressora, mas o switch só entrega por MAC. Então o PC pergunta para a rede inteira: "quem tem o 192.168.0.50?". A impressora responde com o MAC dela, e o PC guarda na tabela ARP.</p>
+      <p>Se o destino está em outra rede, o PC pergunta o MAC do gateway, e não o do site.</p>
+      <figure data-il="redeMacMuda"></figure>
+      <table class="tabela comp">
+        <thead><tr><th>Destino</th><th>Passa pelo gateway?</th><th>MAC de destino no pacote</th></tr></thead>
+        <tbody>
+          <tr><td>Impressora <code>192.168.0.50</code></td><td>Não, vai direto pelo switch</td><td>Da impressora</td></tr>
+          <tr><td>Site <code>203.0.113.80</code></td><td>Sim</td><td>Do roteador</td></tr>
+          <tr><td>Servidor <code>10.0.20.10</code>, em outra VLAN</td><td>Sim</td><td>Do roteador ou firewall</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Veja no seu PC"><div class="txt">
+      <h2>Os cinco conceitos no terminal</h2>
+      <p>Rode um por vez e procure o valor. São comandos de leitura, não mudam nada.</p>
+      <table class="tabela comp">
+        <thead><tr><th>O que ver</th><th>Windows</th><th>Linux</th></tr></thead>
+        <tbody>
+          <tr><td>IP, máscara, gateway, DNS e MAC</td><td><code>ipconfig /all</code></td><td><code>ip a</code>, <code>ip route</code>, <code>resolvectl status</code></td></tr>
+          <tr><td>Vizinhos já encontrados (ARP)</td><td><code>arp -a</code></td><td><code>ip neigh</code></td></tr>
+          <tr><td>Nome virando IP</td><td><code>nslookup google.com</code></td><td><code>nslookup google.com</code></td></tr>
+          <tr><td>Portas em uso agora</td><td><code>netstat -ano</code></td><td><code>ss -tunap</code></td></tr>
+          <tr><td>Caminho até o site</td><td><code>tracert 8.8.8.8</code></td><td><code>traceroute 8.8.8.8</code></td></tr>
+        </tbody>
+      </table>
+      <p>Na lista do <code>arp -a</code>, ache o IP do seu gateway. O MAC ao lado é o do roteador, e é para ele que vai todo pacote que sai para a internet.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Por que não usar só o MAC, já que ele é único?</summary>
+        <p>O MAC não diz onde o aparelho está. Um roteador na internet teria que guardar uma lista com todas as placas do mundo. O IP é organizado em redes, então basta saber o caminho até a rede.</p>
+      </details>
+      <details>
+        <summary>O MAC do meu PC chega até o site?</summary>
+        <p>Não. Ele é trocado a cada parada. O site vê o IP público da sua rede. Celulares e o Windows também podem usar um MAC sorteado no Wi-Fi.</p>
+      </details>
+      <details>
+        <summary>Internet e Wi-Fi são a mesma coisa?</summary>
+        <p>Não. O Wi-Fi liga o aparelho ao roteador sem fio. A internet é o que vem depois do roteador. Por isso dá para estar no Wi-Fi e sem internet.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quando alguém diz que está sem rede, descubra qual dos cinco falhou. Sem IP, é DHCP ou cabo. Com IP e sem gateway, é a rede local. Abre por IP e não por nome, é DNS.</p>
+      <ul class="ferramentas">
+        <li><b>ipconfig /all</b>: mostra quatro dos cinco conceitos em uma tela só.</li>
+        <li><b>arp -a</b>: confirma se o aparelho da mesma rede respondeu, mesmo quando o ping está bloqueado.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="infra-inicio"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
 <article data-rota="infra-osi-tcp" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -139,6 +236,7 @@
           <tr><td><code>5432</code> / <code>3306</code></td><td>TCP</td><td>PostgreSQL / MySQL</td><td>Conexão de aplicações e ferramentas de administração com bancos de dados relacionais</td></tr>
         </tbody>
       </table>
+      <p>Escutar, porta de origem, porta recusada e porta sem resposta têm uma aula só para isso: <a href="#infra-portas">Portas de rede</a>.</p>
     </div></section>
 
     <section data-aba="Simulador TCP/UDP e portas"><div class="txt">
@@ -170,6 +268,157 @@
     </aside>
     <div data-quiz="infra-tcp-udp"></div>
   </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="infra-portas" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Portas de rede: escutar, conectar e descobrir o que bloqueou</h1>
+    <p class="lead">O IP leva até a máquina. A porta leva até o programa. Entender quem escuta, onde e o que o erro diz resolve boa parte dos chamados de "não conecta".</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que é uma porta"><div class="txt">
+      <h2>Uma palavra, duas coisas</h2>
+      <p>Na mesma conversa alguém diz "porta 3 do switch" e "porta 443". Não têm relação nenhuma.</p>
+      <figure data-il="portaDuasPortas"></figure>
+      <p>Daqui em diante, porta é o número. Um programa pede ao sistema: "tudo que chegar na 443 é meu". Isso se chama <strong>escutar</strong>. Sem programa escutando, o número não leva a nada.</p>
+      <h2>Endereço completo: IP, protocolo e porta</h2>
+      <p><code>10.0.20.10:443</code> em TCP é um endereço completo, também chamado de <strong>socket</strong>. TCP e UDP têm numerações separadas: a 53 em TCP e a 53 em UDP são duas portas diferentes. Por isso toda regra de firewall pede o protocolo.</p>
+      <table class="tabela comp">
+        <thead><tr><th>Faixa</th><th>Nome</th><th>Quem usa</th></tr></thead>
+        <tbody>
+          <tr><td>1 a 1023</td><td>Bem conhecidas</td><td>Serviços padrão: 22, 53, 80, 443. No Linux, por padrão, só o administrador abre.</td></tr>
+          <tr><td>1024 a 49151</td><td>Registradas</td><td>Programas e bancos: 3306, 3389, 5432, 8080.</td></tr>
+          <tr><td>49152 a 65535</td><td>Dinâmicas</td><td>Sorteadas para a origem de cada conexão. O Linux costuma começar antes, na 32768.</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Origem e destino"><div class="txt">
+      <h2>Toda conversa tem duas portas</h2>
+      <p>Você abre duas abas no mesmo site. As duas vão para a 443 do mesmo servidor. Como a resposta não se mistura? O sistema sorteia uma porta de origem para cada conexão.</p>
+      <figure data-il="portaConversa"></figure>
+      <p>Quatro valores identificam a conversa: IP e porta de origem, IP e porta de destino. Mude um e já é outra conversa. É por isso que um servidor atende milhares de pessoas em uma porta só.</p>
+      <table class="tabela comp">
+        <thead><tr><th></th><th>Porta de destino</th><th>Porta de origem</th></tr></thead>
+        <tbody>
+          <tr><td>Quem escolhe</td><td>O serviço, e é sempre a mesma</td><td>O sistema, sorteada</td></tr>
+          <tr><td>Exemplo</td><td>443</td><td>51320</td></tr>
+          <tr><td>Na regra do firewall</td><td>É ela que você escreve</td><td>Deixe em "qualquer"</td></tr>
+          <tr><td>Quanto dura</td><td>Enquanto o serviço roda</td><td>Só até a conexão fechar</td></tr>
+        </tbody>
+      </table>
+      <p>Colocar a 443 no campo de origem é um erro clássico de firewall: a regra fica certa na aparência e nunca combina com nada.</p>
+    </div></section>
+
+    <section data-aba="Quem está escutando"><div class="txt">
+      <h2>Escutar em 127.0.0.1 ou em 0.0.0.0</h2>
+      <p>O programa escolhe também em qual endereço escuta. Muitos bancos vêm em <code>127.0.0.1</code> de fábrica, para não ficarem expostos sem querer.</p>
+      <figure data-il="portaEscuta"></figure>
+      <pre data-lg="sh"><code>$ ss -tlnp
+State   Local Address:Port   Process
+LISTEN  0.0.0.0:22           sshd
+LISTEN  0.0.0.0:443          nginx
+LISTEN  127.0.0.1:5432       postgres
+LISTEN  [::]:443             nginx</code></pre>
+      <dl class="variacoes lista">
+        <dt><code>127.0.0.1:5432</code></dt><dd>Só programas desta máquina entram.</dd>
+        <dt><code>0.0.0.0:443</code></dt><dd>Todas as placas IPv4.</dd>
+        <dt><code>[::]:443</code></dt><dd>Todas as placas IPv6. No Linux costuma aceitar IPv4 junto.</dd>
+        <dt><code>10.0.20.10:443</code></dt><dd>Só quem chega por essa placa.</dd>
+      </dl>
+      <h2>No Windows</h2>
+      <p><code>netstat -ano | findstr LISTENING</code> mostra a porta e o número do processo (PID). <code>tasklist /fi "PID eq 4312"</code> diz de quem é. No PowerShell, <code>Get-NetTCPConnection -State Listen</code>.</p>
+      <h2>"Address already in use"</h2>
+      <p>Dois programas não escutam na mesma porta e no mesmo endereço. Ache quem chegou primeiro com o comando acima e troque a porta de um dos dois.</p>
+    </div></section>
+
+    <section data-aba="O que o erro diz"><div class="txt">
+      <h2>Aberta, recusada ou sem resposta</h2>
+      <p>Antes de mexer em qualquer coisa, repare no tempo da falha.</p>
+      <figure data-il="portaTresRespostas"></figure>
+      <table class="tabela comp">
+        <thead><tr><th>O teste mostrou</th><th>O que aconteceu</th><th>Onde olhar</th></tr></thead>
+        <tbody>
+          <tr><td><code>succeeded</code> ou <code>TcpTestSucceeded : True</code></td><td>Tem programa escutando</td><td>No próprio sistema: login, configuração, erro 500</td></tr>
+          <tr><td><code>Connection refused</code></td><td>A máquina respondeu que ninguém escuta</td><td>Serviço parado, porta errada ou escuta em 127.0.0.1</td></tr>
+          <tr><td><code>timed out</code></td><td>Ninguém respondeu nada</td><td>Firewall, IP errado ou máquina desligada</td></tr>
+        </tbody>
+      </table>
+      <p>Um firewall configurado para rejeitar também devolve recusa. Por isso confirme no servidor com <code>ss -tlnp</code>.</p>
+      <h2>Testar do lugar certo</h2>
+      <dl class="variacoes etapas">
+        <dt>No próprio servidor</dt><dd><code>nc -zv 127.0.0.1 5432</code>. Falhou? O problema é o serviço.</dd>
+        <dt>No IP dele, ainda no servidor</dt><dd><code>nc -zv 10.0.20.10 5432</code>. Falhou só aqui? Escuta em 127.0.0.1.</dd>
+        <dt>De outra máquina</dt><dd><code>nc -zv</code> no Linux ou <code>Test-NetConnection 10.0.20.10 -Port 5432</code> no Windows. Falhou só aqui? Firewall no caminho.</dd>
+      </dl>
+      <p>O <code>Test-NetConnection</code> só testa TCP. Em UDP, silêncio não prova nada: o programa pode ter recebido e não respondido. Use o próprio serviço, como <code>nslookup</code> para a 53.</p>
+    </div></section>
+
+    <section data-aba="Portas do dia a dia"><div class="txt">
+      <h2>As que vale saber de cabeça</h2>
+      <table class="tabela comp">
+        <thead><tr><th>Porta</th><th>Serviço</th><th>Pode ficar aberta para a internet?</th></tr></thead>
+        <tbody>
+          <tr><td>22 TCP</td><td>SSH</td><td>Só com chave, e de preferência por VPN</td></tr>
+          <tr><td>25, 465, 587 TCP</td><td>E-mail saindo (SMTP)</td><td>25 só no servidor de e-mail. 465 e 587 para o programa enviar</td></tr>
+          <tr><td>53 UDP e TCP</td><td>DNS</td><td>Não, a menos que seja um DNS público</td></tr>
+          <tr><td>67 e 68 UDP</td><td>DHCP</td><td>Não, é da rede local</td></tr>
+          <tr><td>80 e 443 TCP</td><td>HTTP e HTTPS</td><td>Sim, são feitas para isso</td></tr>
+          <tr><td>443 UDP</td><td>HTTP/3</td><td>Sim, junto com a 443 TCP</td></tr>
+          <tr><td>445 TCP</td><td>Pastas do Windows (SMB)</td><td>Nunca</td></tr>
+          <tr><td>3306, 5432, 1433 TCP</td><td>MySQL, PostgreSQL, SQL Server</td><td>Nunca</td></tr>
+          <tr><td>3389 TCP</td><td>Área de Trabalho Remota</td><td>Nunca, use VPN</td></tr>
+          <tr><td>51820 UDP</td><td>VPN WireGuard</td><td>Sim, se a VPN for sua</td></tr>
+          <tr><td>9100 TCP</td><td>Impressora de rede</td><td>Nunca</td></tr>
+        </tbody>
+      </table>
+      <p>Mudar o SSH da 22 para a 2222 diminui o barulho no log, mas não protege: um robô varre as 65535 em minutos.</p>
+      <h2>Fechada, aberta e exposta</h2>
+      <dl class="variacoes lista">
+        <dt>Fechada</dt><dd>Nenhum programa escuta. Liberar no firewall não muda nada.</dd>
+        <dt>Aberta</dt><dd>Tem programa escutando, e quem alcança a máquina conecta.</dd>
+        <dt>Redirecionada</dt><dd>O roteador manda uma porta do IP público para uma máquina de dentro. Veja em <a href="#infra-nat">NAT e redirecionamento</a>.</dd>
+        <dt>Exposta</dt><dd>Aberta para a internet inteira. Cada uma precisa de um motivo.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Laboratório"><div class="txt">
+      <h2>Cinco chamados de "não conecta"</h2>
+      <p>Teste, leia o tipo de falha e mude o servidor. O caso fecha quando o teste passa.</p>
+      <div data-sim-portas></div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Abri a porta no firewall e continua recusando. Por quê?</summary>
+        <p>O firewall só deixa passar. Quem atende é o programa. Confira com <code>ss -tlnp</code> se ele está rodando e se escuta em <code>0.0.0.0</code>, e não em <code>127.0.0.1</code>.</p>
+      </details>
+      <details>
+        <summary>O ping responde, então a porta está aberta?</summary>
+        <p>Não. O ping usa ICMP, que nem tem porta. Ele prova que a máquina está viva. E o contrário também vale: muita máquina bloqueia ping e atende na 443.</p>
+      </details>
+      <details>
+        <summary>No Docker, o que quer dizer 8080:80?</summary>
+        <p>A 8080 da máquina leva à 80 de dentro do contêiner. Escreva <code>127.0.0.1:8080:80</code> se só a própria máquina deve acessar.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Quem abre o chamado diz "a porta está fechada". Peça a mensagem exata: recusada e tempo esgotado levam a equipes diferentes, a do servidor e a do firewall.</p>
+      <ul class="ferramentas">
+        <li><b>ss -tlnp e netstat -ano</b>: mostram quem escuta e em qual endereço.</li>
+        <li><b>nc -zv e Test-NetConnection</b>: testam uma porta TCP de fora.</li>
+        <li><b>nmap</b>: lista as portas abertas de uma máquina. Use só em rede sua ou com autorização por escrito.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="infra-portas"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -748,7 +997,7 @@
       <p>Quando alguém de dentro abre um site, o firewall anota a conversa em uma tabela de estados: origem, destino e portas. A resposta bate com a anotação e passa. Por isso você só escreve a regra de ida.</p>
       <h2>Publicar um servidor</h2>
       <p>Para o site da DMZ aparecer na internet são duas peças: o <strong>DNAT</strong>, que troca o IP público pelo do servidor, e a <strong>regra</strong> que permite. Esquecer uma das duas é o motivo de "abri a porta e não funciona".</p>
-      <pre class="codigo"><code># nftables, no Linux
+      <pre data-lg="sh" class="codigo"><code># nftables, no Linux
 nft add rule ip nat prerouting iifname "wan" tcp dport 443 dnat to 10.0.50.10
 nft add rule inet filter forward iifname "wan" ip daddr 10.0.50.10 tcp dport 443 accept</code></pre>
       <h2>NGFW: olhar dentro</h2>
@@ -768,7 +1017,7 @@ nft add rule inet filter forward iifname "wan" ip daddr 10.0.50.10 tcp dport 443
         <li><strong>O pacote chegou?</strong> No firewall, <code>tcpdump -ni wan port 443</code>. Se nada aparece, o problema é antes dele: provedor, CGNAT ou IP errado.</li>
         <li><strong>Qual regra pegou?</strong> Ligue o log na regra e teste de novo. O contador da linha certa precisa subir.</li>
         <li><strong>O NAT está certo?</strong> Confira o IP interno do servidor. Ele muda se não tiver reserva no DHCP.</li>
-        <li><strong>O servidor escuta?</strong> No Linux, <code>ss -tlnp</code>. No Windows, <code>Test-NetConnection servidor -Port 443</code>.</li>
+        <li><strong>O servidor escuta?</strong> No Linux, <code>ss -tlnp</code>. No Windows, <code>Get-NetTCPConnection -State Listen</code>.</li>
         <li><strong>A volta sai pelo mesmo lugar?</strong> Se o gateway do servidor for outro roteador, a resposta se perde.</li>
       </ol>
       <details>
@@ -837,7 +1086,7 @@ nft add rule inet filter forward iifname "wan" ip daddr 10.0.50.10 tcp dport 443
     <section data-aba="Configurar no terminal"><div class="txt">
       <h2>O navegador abre e o apt não</h2>
       <p>Cada programa lê o proxy em um lugar diferente. É a causa mais comum de "só funciona no navegador".</p>
-      <pre class="codigo"><code># apt: /etc/apt/apt.conf.d/95proxy
+      <pre data-lg="conf" class="codigo"><code># apt: /etc/apt/apt.conf.d/95proxy
 Acquire::http::Proxy "http://10.0.0.5:3128";
 Acquire::https::Proxy "http://10.0.0.5:3128";
 
@@ -910,7 +1159,7 @@ netsh winhttp show proxy</code></pre>
         </tbody>
       </table>
       <h2>Uma VPN WireGuard inteira</h2>
-      <pre class="codigo"><code>[Interface]
+      <pre data-lg="conf" class="codigo"><code>[Interface]
 PrivateKey = (chave privada deste notebook)
 Address    = 10.8.0.12/32
 DNS        = 10.0.10.5
@@ -1408,7 +1657,7 @@ PersistentKeepalive = 25</code></pre>
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Laboratório prático: do cabo ao site</h1>
-    <p class="lead">Percorra o caminho completo de um pacote no escritório em 3D e depois resolva sete falhas reais de rede testando na ordem certa.</p>
+    <p class="lead">Alguém abre um site no escritório em 3D. Siga cada pacote até o servidor, veja o que ele carrega e depois resolva sete falhas reais de rede.</p>
   </div>
   <div data-animada="rede"></div>
   <div class="txt">

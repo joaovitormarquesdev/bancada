@@ -94,7 +94,7 @@
 
       <h2>Como essas tabelas são criadas em SQL (CREATE TABLE)</h2>
       <p>Na prática, o código SQL que cria as duas tabelas com tipos fixos, restrições (<code>NOT NULL</code>, <code>UNIQUE</code>) e a ligação entre PK e FK fica assim:</p>
-      <pre><code>CREATE TABLE clientes (
+      <pre data-lg="sql"><code>CREATE TABLE clientes (
   id       INT PRIMARY KEY,
   nome     VARCHAR(120) NOT NULL,
   email    VARCHAR(150) NOT NULL UNIQUE,
@@ -265,7 +265,7 @@ CREATE TABLE pedidos (
     <section data-aba="MongoDB na prática (Documentos JSON)"><div class="txt">
       <h2>Como o MongoDB guarda registros com formatos diferentes</h2>
       <p>No MongoDB não existem tabelas rígidas com colunas fixas: existem <strong>coleções (collections)</strong> que guardam <strong>documentos</strong> em formato JSON (internamente BSON). Veja dois produtos convivendo na mesma coleção <code>produtos</code> sem nenhuma coluna desperdiçada:</p>
-      <pre><code>// Documento 1: Camiseta (campos de vestuário)
+      <pre data-lg="json"><code>// Documento 1: Camiseta (campos de vestuário)
 {
   "_id": "prod_101",
   "nome": "Camiseta Algodão",
@@ -286,7 +286,7 @@ CREATE TABLE pedidos (
   }
 }</code></pre>
       <p>Para consultar documentos na coleção, em vez de SQL você passa filtros em formato de objeto:</p>
-      <pre><code>// Busca todos os produtos com preço abaixo de R$ 100
+      <pre data-lg="js"><code>// Busca todos os produtos com preço abaixo de R$ 100
 db.produtos.find({ preco: { $lt: 100 } })
 
 // Busca notebooks com 16 GB de RAM dentro do objeto aninhado "specs"
@@ -297,7 +297,7 @@ db.produtos.find({ "specs.ram_gb": 16 })</code></pre>
     <section data-aba="Redis na prática (Cache em RAM)"><div class="txt">
       <h2>Chave-valor em memória: menos de 1 milissegundo por resposta</h2>
       <p>O <strong>Redis</strong> trabalha principalmente na <strong>memória RAM</strong> guardando pares de <code>chave -&gt; valor</code>. Um dos seus maiores superpoderes é o <strong>TTL (Time To Live)</strong>: você define um prazo de validade em segundos e o próprio Redis apaga o dado quando vencer.</p>
-      <pre><code># 1. Grava sessão de login do usuário 42 com validade de 30 minutos (1800s)
+      <pre data-lg="redis"><code># 1. Grava sessão de login do usuário 42 com validade de 30 minutos (1800s)
 SET sessao:tk_9f2a '{"user_id":42,"perfil":"admin"}' EX 1800
 
 # 2. Lê a sessão a cada requisição (responde em menos de 1 ms)
@@ -365,7 +365,7 @@ EXPIRE tentativas_login:187.45.10.22 600</code></pre>
     <section data-aba="SELECT, WHERE e LIMIT"><div class="txt">
       <h2>A estrutura básica de uma consulta limpa</h2>
       <p>Toda consulta de leitura começa escolhendo <strong>quais colunas</strong> você quer ver (<code>SELECT</code>), <strong>de qual tabela</strong> (<code>FROM</code>) e <strong>quais linhas interessam</strong> (<code>WHERE</code>):</p>
-      <pre><code>-- Lista nome, email e cidade dos clientes ativos de SP, do mais recente para o antigo
+      <pre data-lg="sql"><code>-- Lista nome, email e cidade dos clientes ativos de SP, do mais recente para o antigo
 SELECT nome, email, cidade
 FROM clientes
 WHERE ativo = 1
@@ -381,7 +381,7 @@ LIMIT 20;</code></pre>
       <figure data-il="sqlFunilFiltro"></figure>
 
       <h3>3 exemplos reais de filtro que você vai usar toda semana</h3>
-      <pre><code>-- Exemplo 1: LIKE (busca por trecho de texto; % significa "qualquer coisa")
+      <pre data-lg="sql"><code>-- Exemplo 1: LIKE (busca por trecho de texto; % significa "qualquer coisa")
 -- Traz todos os clientes cujo e-mail termina com "@empresa.com.br"
 SELECT nome, email
 FROM clientes
@@ -460,7 +460,7 @@ SELECT nome FROM clientes WHERE telefone IS NULL;</code></pre>
     <section data-aba="GROUP BY e funções de resumo"><div class="txt">
       <h2>Contando e somando por baldes (GROUP BY)</h2>
       <p>As cinco funções de agregação que resolvem quase qualquer relatório são <code>COUNT(*)</code> (contar linhas), <code>SUM()</code> (somar), <code>AVG()</code> (média), <code>MIN()</code> (menor valor) e <code>MAX()</code> (maior valor):</p>
-      <pre><code>SELECT status,
+      <pre data-lg="sql"><code>SELECT status,
        COUNT(*) AS qtd_pedidos,
        SUM(valor) AS total_reais,
        AVG(valor) AS ticket_medio
@@ -496,7 +496,7 @@ ORDER BY total_reais DESC;</code></pre>
         </tbody>
       </table>
       <p>Agora rodamos esta consulta:</p>
-      <pre><code>SELECT status, COUNT(*) AS qtd, SUM(valor) AS total
+      <pre data-lg="sql"><code>SELECT status, COUNT(*) AS qtd, SUM(valor) AS total
 FROM pedidos
 WHERE status &lt;&gt; 'cancelado' AND valor &gt;= 100
 GROUP BY status
@@ -546,7 +546,7 @@ LIMIT 2;</code></pre>
     <section data-aba="INNER JOIN na prática"><div class="txt">
       <h2>Juntando pedidos com o nome do cliente</h2>
       <p>Na tabela <code>pedidos</code> existe apenas a coluna <code>cliente_id</code>. Se você precisa mostrar o nome do cliente ao lado de cada pedido, usa o <code>INNER JOIN</code> (ou simplesmente <code>JOIN</code>) ligando a chave primária de uma tabela à chave estrangeira da outra:</p>
-      <pre><code>SELECT c.nome, p.id AS pedido_id, p.valor
+      <pre data-lg="sql"><code>SELECT c.nome, p.id AS pedido_id, p.valor
 FROM pedidos AS p
 INNER JOIN clientes AS c ON c.id = p.cliente_id
 WHERE p.valor &gt; 500
@@ -561,12 +561,12 @@ ORDER BY p.valor DESC;</code></pre>
       <h2>Quando você NÃO pode esconder quem não tem par</h2>
       <p>Imagine que o diretor comercial pediu: "Liste todos os clientes cadastrados e quanto cada um comprou neste mês". Se você usar <code>INNER JOIN</code>, os clientes que compraram zero reais somem do relatório e o time acha que todos compraram.</p>
       <p>Para manter <strong>todas as linhas da tabela da esquerda</strong> (<code>clientes</code>), mesmo quando não existe pedido correspondente, use <strong><code>LEFT JOIN</code></strong>:</p>
-      <pre><code>-- Traz todos os clientes; quem não tem pedido aparece com pedido_id e valor como NULL
+      <pre data-lg="sql"><code>-- Traz todos os clientes; quem não tem pedido aparece com pedido_id e valor como NULL
 SELECT c.id, c.nome, p.id AS pedido_id, p.valor
 FROM clientes AS c
 LEFT JOIN pedidos AS p ON p.cliente_id = c.id;</code></pre>
       <p>Truque clássico de suporte e vendas: quer descobrir exatamente <strong>quais clientes nunca fizeram nenhum pedido</strong>? Basta usar <code>LEFT JOIN</code> e filtrar onde o lado direito ficou vazio:</p>
-      <pre><code>SELECT c.id, c.nome
+      <pre data-lg="sql"><code>SELECT c.id, c.nome
 FROM clientes AS c
 LEFT JOIN pedidos AS p ON p.cliente_id = c.id
 WHERE p.id IS NULL;</code></pre>
@@ -632,7 +632,7 @@ WHERE p.id IS NULL;</code></pre>
         <dt>Somar valores depois de um JOIN 1:N</dt>
         <dd>Se um pedido de R$ 1.000 tem 4 itens na tabela <code>itens_pedido</code> e você faz <code>JOIN</code> com os itens e roda <code>SUM(p.valor)</code>, o valor do pedido vai ser somado 4 vezes (dando R$ 4.000!). Antes de somar, confira sempre se o <code>JOIN</code> aumentou o número de linhas.</dd>
       </dl>
-      <pre><code>-- PERIGO (Produto Cartesiano): sem ON, cruza todo mundo com todo mundo!
+      <pre data-lg="sql"><code>-- PERIGO (Produto Cartesiano): sem ON, cruza todo mundo com todo mundo!
 -- 1.000 clientes x 5.000 pedidos = 5.000.000 de linhas travando o banco
 SELECT c.nome, p.id, p.valor
 FROM clientes c, pedidos p;
@@ -689,7 +689,7 @@ INNER JOIN pedidos p ON p.cliente_id = c.id;</code></pre>
 
       <figure data-il="sqlCteCase"></figure>
 
-      <pre><code>-- Exemplo real: listar clientes cujo total pago passa de R$ 500
+      <pre data-lg="sql"><code>-- Exemplo real: listar clientes cujo total pago passa de R$ 500
 WITH totais_por_cliente AS (
   SELECT cliente_id,
          COUNT(*) AS qtd_pedidos,
@@ -710,7 +710,7 @@ ORDER BY t.total_gasto DESC;</code></pre>
       <h2>Criando rótulos e faixas direto no banco</h2>
       <p>O <code>CASE WHEN</code> funciona como um <code>if / else if / else</code> dentro do <code>SELECT</code>. Ele permite classificar pedidos, clientes ou chamados por faixa sem precisar exportar para o Excel:</p>
       <figure data-il="sqlCaseSoma"></figure>
-      <pre><code>SELECT id,
+      <pre data-lg="sql"><code>SELECT id,
        valor,
        CASE
          WHEN valor &gt;= 1000 THEN 'Pedido Alto'
@@ -756,7 +756,7 @@ ORDER BY valor DESC;</code></pre>
       <h2>Alterando dados sem susto</h2>
       <p>Além do <code>SELECT</code>, três comandos gravam ou removem informações no banco:</p>
       <figure data-il="sqlTesteWhere"></figure>
-      <pre><code>-- 1. Inserir um registro novo
+      <pre data-lg="sql"><code>-- 1. Inserir um registro novo
 INSERT INTO clientes (nome, email, ativo)
 VALUES ('Oficina Central', 'contato@oficina.com', 1);
 
@@ -773,7 +773,7 @@ WHERE id = 509;</code></pre>
 
       <h3>Roteiro completo de uma alteração segura em produção</h3>
       <p>Quando precisar corrigir um dado manualmente no banco da empresa, faça exatamente nesta ordem:</p>
-      <pre><code>-- Passo 1: abra uma transação (nada fica definitivo ainda)
+      <pre data-lg="sql"><code>-- Passo 1: abra uma transação (nada fica definitivo ainda)
 BEGIN;
 
 -- Passo 2: rode um SELECT com o MESMO WHERE para ver quem será afetado
@@ -802,7 +802,7 @@ COMMIT;
       <p>Imagine uma transferência PIX de R$ 500 da conta da Ana para a conta do Carlos. São dois comandos <code>UPDATE</code> separados: primeiro tira R$ 500 da Ana, depois soma R$ 500 no Carlos. E se faltar luz no servidor exatamente entre o primeiro e o segundo comando? O dinheiro sumiria da Ana e nunca chegaria no Carlos.</p>
       <p>Para impedir operações pela metade, o banco usa <strong>Transações</strong>:</p>
       <figure data-il="sqlTransacaoPix"></figure>
-      <pre><code>BEGIN;
+      <pre data-lg="sql"><code>BEGIN;
   UPDATE contas SET saldo = saldo - 500 WHERE id = 10;
   UPDATE contas SET saldo = saldo + 500 WHERE id = 11;
 COMMIT;
@@ -860,7 +860,7 @@ COMMIT;
       <h2>Por que um relatório trava o servidor inteiro?</h2>
       <p>Imagine procurar o capítulo sobre "VLAN" num livro de 800 páginas sem índice: você teria que folhear página por página do começo ao fim. No banco de dados isso se chama <strong>Full Table Scan</strong> (leitura completa da tabela). Numa tabela com 2 milhões de pedidos, fazer isso várias vezes por minuto joga a CPU e o disco do servidor em 100%.</p>
       <p>Criar um <strong>Índice</strong> numa coluna muito usada no <code>WHERE</code> ou no <code>JOIN</code> (como <code>cliente_id</code> ou <code>data_pedido</code>) funciona como o índice remissivo no final do livro: o banco vai direto na linha certa em poucos milissegundos.</p>
-      <pre><code>-- Índice simples numa chave estrangeira muito filtrada
+      <pre data-lg="sql"><code>-- Índice simples numa chave estrangeira muito filtrada
 CREATE INDEX idx_pedidos_cliente ON pedidos (cliente_id);
 
 -- Índice composto quando o sistema sempre filtra por status E data juntos
@@ -888,7 +888,7 @@ CREATE INDEX idx_pedidos_status_data ON pedidos (status, data_pedido);</code></p
 
       <h3>Como descobrir se sua consulta está usando índice (EXPLAIN)</h3>
       <p>Em vez de chutar por que uma consulta está lenta, peça ao próprio banco o plano de execução usando <code>EXPLAIN</code> (ou <code>EXPLAIN ANALYZE</code> no PostgreSQL):</p>
-      <pre><code>EXPLAIN ANALYZE
+      <pre data-lg="sql"><code>EXPLAIN ANALYZE
 SELECT id, valor
 FROM pedidos
 WHERE cliente_id = 42;</code></pre>
@@ -898,7 +898,7 @@ WHERE cliente_id = 42;</code></pre>
     <section data-aba="Backup e Teste de Restore"><div class="txt">
       <h2>Backup de banco só existe depois que você testa o restore</h2>
       <p>Copiar a pasta de arquivos do banco com o serviço rodando costuma gerar backup corrompido, porque o banco está escrevendo no disco naquele segundo. O jeito certo é usar as ferramentas oficiais de dump, que geram uma cópia consistente:</p>
-      <pre><code># PostgreSQL: gera arquivo comprimido (-Fc) com data no nome
+      <pre data-lg="sh"><code># PostgreSQL: gera arquivo comprimido (-Fc) com data no nome
 pg_dump -U postgres -Fc producao_erp -f backup_erp_2026-04-10.dump
 
 # PostgreSQL: restaurar em um banco de teste para validar o backup
@@ -954,6 +954,177 @@ mysql -u root -p teste_restore &lt; backup_erp.sql</code></pre>
     </aside>
   </div>
   <div class="txt"><div data-quiz="db-indices-backup"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="db-hash" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Hash no banco: senhas, índices e integridade</h1>
+    <p class="lead">Um hash transforma qualquer texto em um código de tamanho fixo, sem caminho de volta. No banco ele aparece em três lugares: na senha, no índice e na conferência de dados.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que é um hash"><div class="txt">
+      <h2>Mesma entrada, mesmo código</h2>
+      <p>Troque uma letra e o resultado muda inteiro. Os dois exemplos abaixo começam o SHA-256 real.</p>
+      <table class="tabela comp">
+        <thead><tr><th>Entrada</th><th>SHA-256 (começo)</th></tr></thead>
+        <tbody>
+          <tr><td><code>bancada</code></td><td><code>8ee16e375954fa24628f5d85</code></td></tr>
+          <tr><td><code>Bancada</code></td><td><code>af15a6d93773ae42e556163c</code></td></tr>
+        </tbody>
+      </table>
+      <dl class="variacoes lista">
+        <dt>Sempre igual</dt><dd>A mesma entrada dá o mesmo resultado, em qualquer máquina.</dd>
+        <dt>Tamanho fixo</dt><dd>Uma palavra vira 64 caracteres. Um filme inteiro também.</dd>
+        <dt>Sem volta</dt><dd>Não existe "deshash". Só dá para chutar entradas e comparar.</dd>
+      </dl>
+      <h2>Hash, criptografia e codificação</h2>
+      <table class="tabela comp">
+        <thead><tr><th></th><th>Hash</th><th>Criptografia</th><th>Base64</th></tr></thead>
+        <tbody>
+          <tr><td>Tem volta?</td><td>Não</td><td>Sim, com a chave</td><td>Sim, para qualquer um</td></tr>
+          <tr><td>Serve para</td><td>Conferir</td><td>Esconder e ler depois</td><td>Transportar</td></tr>
+          <tr><td>No banco</td><td>Senha de usuário</td><td>CPF, token de outro sistema</td><td>Nunca para proteger</td></tr>
+          <tr><td>Exemplo</td><td>bcrypt, SHA-256</td><td>AES</td><td><code>YmFuY2FkYQ==</code></td></tr>
+        </tbody>
+      </table>
+      <p>Senha de usuário usa hash porque o sistema nunca precisa ler a senha, só conferir. Se um site manda a sua senha antiga por e-mail, ele guardou do jeito errado.</p>
+    </div></section>
+
+    <section data-aba="Senha na tabela"><div class="txt">
+      <h2>Guarde o hash, nunca a senha</h2>
+      <p>Senha pede um hash <strong>lento</strong>, feito para isso, e um <strong>sal</strong>: um texto sorteado para cada pessoa, que entra na conta junto com a senha.</p>
+      <figure data-il="dbSenhaHash"></figure>
+      <pre data-lg="sql"><code>CREATE TABLE usuarios (
+  id          INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email       VARCHAR(254) NOT NULL UNIQUE,
+  senha_hash  VARCHAR(255) NOT NULL,
+  criado_em   TIMESTAMPTZ  NOT NULL DEFAULT now()
+);</code></pre>
+      <dl class="variacoes lista">
+        <dt>Nome da coluna</dt><dd><code>senha_hash</code>. Quem lê a tabela já sabe o que tem ali.</dd>
+        <dt>Tamanho</dt><dd>255. O bcrypt usa 60 caracteres, mas o Argon2id passa disso. Coluna curta corta o hash, e ninguém mais entra.</dd>
+        <dt>E o sal?</dt><dd>Não precisa de coluna. Ele vai dentro do próprio hash, e não é segredo.</dd>
+      </dl>
+      <h2>Lendo um hash de bcrypt</h2>
+      <table class="tabela comp">
+        <thead><tr><th>Pedaço</th><th>O que é</th></tr></thead>
+        <tbody>
+          <tr><td><code>$2b$</code></td><td>A versão do algoritmo</td></tr>
+          <tr><td><code>12$</code></td><td>O custo. Cada número a mais dobra o trabalho</td></tr>
+          <tr><td>22 caracteres seguintes</td><td>O sal</td></tr>
+          <tr><td>31 últimos</td><td>O resultado</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="No código"><div class="txt">
+      <h2>Cadastro e login</h2>
+      <p>A conta fica na aplicação. O banco só recebe o resultado.</p>
+      <pre data-lg="js"><code>import bcrypt from "bcrypt";
+
+// cadastro
+const hash = await bcrypt.hash(senha, 12);
+await db.query("INSERT INTO usuarios (email, senha_hash) VALUES ($1, $2)", [email, hash]);
+
+// login
+const { rows } = await db.query("SELECT id, senha_hash FROM usuarios WHERE email = $1", [email]);
+const certo = rows[0] &amp;&amp; await bcrypt.compare(senha, rows[0].senha_hash);
+if (!certo) return res.status(401).json({ erro: "E-mail ou senha incorretos" });</code></pre>
+      <dl class="variacoes lista">
+        <dt>Busque pelo e-mail</dt><dd><code>WHERE senha_hash = ...</code> não funciona: com sal, a mesma senha nunca gera o mesmo hash.</dd>
+        <dt>Uma mensagem só</dt><dd>"E-mail não existe" entrega a um invasor quem tem conta.</dd>
+        <dt>Valores com <code>$1</code></dt><dd>Juntar texto no SQL abre a porta para <a href="#seg-owasp">injeção</a>.</dd>
+      </dl>
+      <h2>Direto no PostgreSQL</h2>
+      <p>A extensão <code>pgcrypto</code> faz bcrypt em SQL. Serve para um script de carga. No sistema, prefira a aplicação: aqui a senha viaja no comando e pode parar no log do banco.</p>
+      <pre data-lg="sql"><code>CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+INSERT INTO usuarios (email, senha_hash)
+VALUES ('ana@loja.com', crypt('senha-de-teste', gen_salt('bf', 12)));
+
+SELECT id FROM usuarios
+WHERE email = 'ana@loja.com'
+  AND senha_hash = crypt('senha-de-teste', senha_hash);</code></pre>
+      <h2>Herdei uma tabela com senha em texto puro</h2>
+      <dl class="variacoes etapas">
+        <dt>Crie a coluna</dt><dd><code>senha_hash</code>, aceitando nulo por enquanto.</dd>
+        <dt>Converta tudo de uma vez</dt><dd>Um script calcula o bcrypt de cada senha e grava. Não espere o próximo login.</dd>
+        <dt>Troque o login</dt><dd>Passe a comparar com <code>bcrypt.compare</code>.</dd>
+        <dt>Apague a antiga</dt><dd><code>ALTER TABLE usuarios DROP COLUMN senha;</code> e lembre dos backups, que ainda têm as senhas.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Hash em índice"><div class="txt">
+      <h2>Achar sem ler a tabela</h2>
+      <p>Aqui ninguém quer segredo, só velocidade. O banco calcula o hash do valor e vai direto na gaveta. É a mesma ideia do objeto do JavaScript e do dicionário do Python.</p>
+      <figure data-il="dbIndiceHash"></figure>
+      <pre data-lg="sql"><code>-- PostgreSQL
+CREATE INDEX idx_links_url ON links USING hash (url);
+SELECT * FROM links WHERE url = 'https://loja.com/p/123';</code></pre>
+      <p>Na dúvida, fique com o <a href="#db-indices-backup">B-tree</a>, que é o padrão e também resolve igualdade. O de hash compensa em textos longos, como URL, porque ocupa menos espaço. Ele não garante valor único.</p>
+      <h2>Hash join no EXPLAIN</h2>
+      <p>Apareceu <code>Hash Join</code> no plano? O banco montou uma tabela de hash com o lado menor do JOIN e passou o lado maior por ela. Com tabelas grandes, costuma ser bom sinal.</p>
+    </div></section>
+
+    <section data-aba="Conferir dados"><div class="txt">
+      <h2>O arquivo ainda é o mesmo?</h2>
+      <p>Guarde o SHA-256 junto com o arquivo. Se um dia o cálculo der outro valor, algo mudou.</p>
+      <table class="tabela comp">
+        <thead><tr><th>Uso</th><th>Como fica</th></tr></thead>
+        <tbody>
+          <tr><td>Backup chegou inteiro</td><td><code>sha256sum loja.dump</code> antes e depois de copiar</td></tr>
+          <tr><td>Mesmo arquivo enviado duas vezes</td><td><code>sha256 CHAR(64) UNIQUE</code> na tabela de anexos</td></tr>
+          <tr><td>Linha mudou entre dois sistemas</td><td>Compare o hash da linha em vez de vinte colunas</td></tr>
+          <tr><td>Token de "esqueci a senha"</td><td>Grave só o SHA-256 dele. O token já é longo e sorteado, então o hash rápido serve</td></tr>
+        </tbody>
+      </table>
+      <pre data-lg="sql"><code>-- PostgreSQL: dois clientes com exatamente os mesmos dados
+SELECT encode(sha256(convert_to(nome || '|' || email, 'UTF8')), 'hex') AS marca, count(*)
+FROM clientes
+GROUP BY marca
+HAVING count(*) &gt; 1;</code></pre>
+      <h2>CPF com hash não fica escondido</h2>
+      <p>Existem só 1 bilhão de CPFs válidos. Um computador comum calcula o SHA-256 de todos em pouco tempo e monta a tabela de volta. Para CPF, use criptografia, ou um HMAC com a chave guardada fora do banco se você só precisa comparar.</p>
+    </div></section>
+
+    <section data-aba="Laboratório"><div class="txt">
+      <h2>O banco vazou. O que o invasor consegue?</h2>
+      <p>Troque o jeito de guardar e rode o ataque. Invente uma senha de teste, nunca a sua de verdade. As contas são feitas aqui no navegador, e nada é enviado.</p>
+      <div data-sim-hash></div>
+      <p>O laboratório usa PBKDF2, que o navegador já traz pronto. bcrypt e Argon2id seguem a mesma ideia.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Posso usar MD5 ou SHA-256 para senha, com sal?</summary>
+        <p>Não. O sal impede a lista pronta, mas a conta continua rápida, e uma placa de vídeo testa bilhões por segundo. Senha pede Argon2id, bcrypt, scrypt ou PBKDF2.</p>
+      </details>
+      <details>
+        <summary>Qual custo usar no bcrypt?</summary>
+        <p>Meça no seu servidor e fique perto de um quarto de segundo por login. O 12 é um bom começo. Lembre que ele só considera os primeiros 72 bytes da senha.</p>
+      </details>
+      <details>
+        <summary>Como aumentar o custo depois, se não sei as senhas?</summary>
+        <p>No login. A pessoa acabou de digitar a senha certa: se o hash dela usa o custo antigo, calcule um novo e grave.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Procure hoje no seu banco: <code>SELECT senha FROM usuarios LIMIT 5</code>. Se der para ler, ou se tiver 32 caracteres de 0 a f, que é MD5, essa correção vem antes de qualquer tela nova.</p>
+      <ul class="ferramentas">
+        <li><b>Argon2id e bcrypt</b>: os dois mais usados para senha hoje. Toda linguagem tem biblioteca pronta.</li>
+        <li><b>sha256sum e Get-FileHash</b>: conferem arquivo no Linux e no Windows.</li>
+        <li><b>Backup</b>: também guarda a tabela de usuários. Trate o arquivo como dado sensível.</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="db-hash"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 

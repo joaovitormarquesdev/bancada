@@ -3,6 +3,8 @@
 // a divisória entre as salas é de vidro, para o cabo aparecer atravessando por cima.
 import * as THREE from 'three';
 import { malha, V } from './pecas.js';
+import { montarPessoa } from './escritorioBase.js';
+import { telaNavegador } from './telaNavegador.js';
 
 const caixa = (w, h, d, cor, x, y, z, o) => { const g = malha(new THREE.BoxGeometry(w, h, d), cor, o); g.position.set(x, y, z); return g; };
 const U = 4.445; // uma unidade de rack, em cm
@@ -146,7 +148,7 @@ export function escritorio() {
   for (const [x, z] of [[384, 8], [526, 8], [384, 72], [526, 72]]) g.add(caixa(4, 72, 4, 0x8a8f9c, x, 36, z));
   // monitor
   g.add(caixa(56, 34, 2.5, 0x1c1d22, 450, 108, 22));
-  g.add(caixa(52, 30, 0.4, 0x3a6ea5, 450, 108, 23.4, { contorno: false, sombra: false }));
+  const navegador = telaNavegador(); navegador.malha.position.set(450, 108, 23.6); g.add(navegador.malha); pecas.navegador = navegador;
   g.add(caixa(4, 14, 4, 0x2b2f36, 450, 82, 18)); g.add(caixa(20, 1.5, 14, 0x2b2f36, 450, 76, 20));
   g.add(caixa(44, 2, 15, 0x2b2f36, 450, 76.5, 48)); // teclado
   g.add(caixa(6, 2, 10, 0x2b2f36, 485, 76.5, 50));
@@ -156,8 +158,9 @@ export function escritorio() {
   ledPC.position.set(500 - 0.2, 30, 22); g.add(ledPC); pecas.ledPC = ledPC;
   g.add(caixa(0.4, 1.6, 1.6, 0x1c1d22, 499.8, 28, 20, { contorno: false, sombra: false }));
   // cadeira
-  g.add(caixa(46, 6, 46, 0x2b2f36, 450, 46, 115)); g.add(caixa(46, 50, 6, 0x2b2f36, 450, 76, 140)); g.add(caixa(4, 40, 4, 0x8a8f9c, 450, 22, 115));
-  for (const a of [0, 1.26, 2.51, 3.77, 5.03]) g.add(caixa(26, 3, 4, 0x1c1d22, 450 + Math.cos(a) * 12, 3, 115 + Math.sin(a) * 12));
+  g.add(caixa(46, 6, 46, 0x2b2f36, 450, 37, 106)); g.add(caixa(42, 42, 5, 0x2b2f36, 450, 70, 126)); g.add(caixa(4, 32, 4, 0x8a8f9c, 450, 18, 106));
+  for (const a of [0, 1.26, 2.51, 3.77, 5.03]) g.add(caixa(26, 3, 4, 0x1c1d22, 450 + Math.cos(a) * 12, 3, 106 + Math.sin(a) * 12));
+  montarPessoa(g, 450, 104, { sentado: true, rotY: Math.PI, corCamisa: 0xe8792a, corCalca: 0x33405e });
   // vaso de planta
   g.add(caixa(26, 30, 26, 0xc8a27a, 250, 15, 30)); g.add(malha(new THREE.SphereGeometry(24, 12, 8), 0x5a8a5a).translateX(250).translateY(52).translateZ(30));
   // batente do vão da porta (a porta fica de fora para não tapar o rack)
@@ -171,8 +174,44 @@ export function escritorio() {
   rotulos.tecnica = ['sala técnica', V(95, 4, 250)];
   rotulos.trabalho = ['sala de trabalho', V(360, 4, 250)];
 
+  // ---------- saída para a internet ----------
+  // patch cord do switch ao roteador, cabo até a ONU na parede e a fibra até a operadora
+  const fioDe = (pts, raio, cor) => { const c = new THREE.CatmullRomCurve3(pts); g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 40, raio, 6), new THREE.MeshLambertMaterial({ color: cor }))); return c.getPoints(24); };
+  const yRot = yU(16) + 1, trechos = {};
+  trechos.swRot = fioDe([V(portaX(1), yU(20) - 0.5, frente + 0.5), V(portaX(1) - 3, yU(19), frente + 7), V(RX - 16, yRot + 4, frente + 6), V(RX - 16, yRot, frente - 3.5)], 0.45, 0xf0c419);
+  trechos.rotOnu = fioDe([V(RX - 4, yRot, frente - 3.5), V(RX - 10, yRot + 2, frente + 8), V(40, 92, 82), V(12, 118, 104), V(6, 138, 110)], 0.5, 0x5a8a5a);
+  g.add(caixa(5, 20, 28, 0xfbfaf6, 3, 150, 110));
+  const ledsOnu = [0, 1, 2, 3].map(i => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2, 2), new THREE.MeshBasicMaterial({ color: 0x6fd16a })); l.position.set(5.8, 153, 119 - i * 6); g.add(l); return l; });
+  pecas.ledsOnu = ledsOnu; rotulos.onu = ['ONU: a fibra chega aqui', V(6, 166, 110)];
+  // a internet: uma ilha ao lado do escritório, com a operadora e os dois servidores
+  const piso = new THREE.Shape(), X0 = -560, X1 = -70, Z0 = 0, Z1 = 330, R = 46;
+  piso.moveTo(X0 + R, Z0); piso.lineTo(X1 - R, Z0); piso.quadraticCurveTo(X1, Z0, X1, Z0 + R); piso.lineTo(X1, Z1 - R); piso.quadraticCurveTo(X1, Z1, X1 - R, Z1); piso.lineTo(X0 + R, Z1); piso.quadraticCurveTo(X0, Z1, X0, Z1 - R); piso.lineTo(X0, Z0 + R); piso.quadraticCurveTo(X0, Z0, X0 + R, Z0);
+  const geoPiso = new THREE.ExtrudeGeometry(piso, { depth: 6, bevelEnabled: false }); geoPiso.rotateX(Math.PI / 2); g.add(malha(geoPiso, 0xbcd4f2));
+  const OP = V(-215, 0, 130), DNS = V(-395, 0, 60), WEB = V(-430, 0, 255);
+  // operadora: armário e poste por onde a fibra desce
+  g.add(caixa(60, 76, 46, 0xe9e9ec, OP.x, 38, OP.z), caixa(5, 190, 5, 0x8a8f9c, OP.x + 44, 95, OP.z), caixa(36, 4, 4, 0x8a8f9c, OP.x + 44, 182, OP.z));
+  for (let i = 0; i < 4; i++) g.add(caixa(44, 3, 0.6, 0x9aa0aa, OP.x, 24 + i * 12, OP.z + 23.4, { contorno: false, sombra: false }));
+  // servidor: gabinete alto com gavetas e luzes
+  const servidor = (p, cor, n) => {
+    g.add(caixa(58, n * 15 + 12, 50, 0x2b2f36, p.x, (n * 15 + 12) / 2, p.z)); const luzes = [];
+    for (let i = 0; i < n; i++) { g.add(caixa(50, 11, 1, cor, p.x, 13 + i * 15, p.z + 25.4, { contorno: false, sombra: false })); for (let k = 0; k < 3; k++) { const l = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 0.6), new THREE.MeshBasicMaterial({ color: 0x8ff08a })); l.position.set(p.x + 8 + k * 6, 13 + i * 15, p.z + 26.2); g.add(l); luzes.push(l); } }
+    return luzes;
+  };
+  pecas.ledsDns = servidor(DNS, 0x5b4bc4, 5); servidor(WEB, 0x2a59c9, 7);
+  trechos.onuOp = fioDe([V(3, 158, 110), V(-10, 196, 110), V(-90, 176, OP.z), V(OP.x + 44, 180, OP.z), V(OP.x + 36, 120, OP.z), V(OP.x + 28, 70, OP.z)], 1, 0xe8a020);
+  const chao = (a, b) => fioDe([V(a.x - 30, 10, a.z + 6), V((a.x + b.x) / 2, 4, (a.z + b.z) / 2 + 10), V(b.x + 30, 10, b.z + 6)], 1.6, 0x2a59c9);
+  trechos.opDns = chao(OP, DNS); trechos.opSite = chao(V(OP.x, 0, OP.z + 14), WEB);
+  rotulos.internet = ['internet', V(-190, 4, 290)];
+  rotulos.op = ['operadora', V(OP.x, 84, OP.z)];
+  rotulos.dns = ['servidor DNS', V(DNS.x, 96, DNS.z)];
+  rotulos.site = ['servidor da loja', V(WEB.x, 126, WEB.z)];
+  rotulos.monitor = ['quem vai abrir o site', V(450, 142, 100)];
+
   // pontos para o fluxo de dados (switch até o PC)
   pontos.dados = [fim.clone(), ...curvaRack.getPoints(12).reverse(), ...Object.values(P), ...curvaMesa.getPoints(14)];
+  // o caminho inteiro em trechos, da placa de rede do PC até os servidores
+  trechos.pcSw = [...pontos.dados].reverse();
+  pontos.trechos = trechos;
   return { objeto: g, pecas, rotulos, pontos };
 }
 

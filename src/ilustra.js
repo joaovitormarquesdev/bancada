@@ -4,6 +4,7 @@
 import { ajustarTexto } from './ilTexto.js';
 import { FIG_UML } from './ilUml.js';
 import { FIG_EXTRA } from './ilExtra.js';
+import { FIG_BASE } from './ilBase.js';
 import { FIG_AULAS } from './ilAulas.js';
 const INK = '#23263a', ROXO = '#5753c9', B = '#fffdf8', CIN = '#d9d4c7', ESC = '#3a3f4a', PRETO = '#1c1d22';
 const PCB = '#2f6b4a', OURO = '#d9b45a', AM = '#f0c419', VERM = '#c8423a', LAR = '#e8862a', ROX = '#7a4bb0', AZ = '#2a59c9', VERDE = '#3f9b5a';
@@ -4404,64 +4405,17 @@ export const FIG = {
       o += t(468, 270, 'Mudou de Sedex para Motoboy? Só troca a peça encaixada.', 'mini');
       return svg(860, 320, o);
     } },
-  pooTomadaPolimorfismo: { legenda: 'Na parede, a tomada padrão 3 pinos (Interface) aceita qualquer aparelho sem saber o circuito interno dele. No sistema, o Checkout chama pagar(valor) e cada meio executa do seu jeito.',
+  pooCompartilhar: { legenda: 'A galeria chama receber(foto) sem saber qual app vai atender. No sistema, o Checkout chama pagar(valor) e cada meio de pagamento faz do seu jeito.',
     svg: () => {
-      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
-      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'Polimorfismo no mundo real: a tomada padrão -> interface no código', 'b2', 'middle');
-
-      // Metade superior: Mundo Real (Tomada 3 pinos)
-      o += sombra(20, 44, 820, 114, 8);
-      o += `<rect x="20" y="44" width="820" height="114" rx="8" fill="#fffbeb" stroke="${AMB}" stroke-width="1.6"/>`;
-      o += t(34, 64, '1. No mundo real: a parede não tem "if (notebook) ... else if (monitor)"', 'b2');
-
-      // Tomada
-      o += `<rect x="44" y="78" width="184" height="64" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
-      o += `<circle cx="72" cy="110" r="14" fill="#f1f5f9" stroke="${BORDA}" stroke-width="1.4"/>`;
-      o += `<circle cx="66" cy="110" r="2.5" fill="${BORDA}"/><circle cx="78" cy="110" r="2.5" fill="${BORDA}"/><circle cx="72" cy="103" r="2.5" fill="${BORDA}"/>`;
-      o += t(96, 105, 'Tomada padrão', 'b2');
-      o += t(96, 123, 'Contrato: 3 pinos', 'mini');
-
-      // Setas para 3 aparelhos
-      o += p('M232 110 H282', 'none', AMB, 2.2) + p('M276 105 L284 110 L276 115', 'none', AMB, 2);
-
-      const aparelhos = [
-        { x: 290, tit: 'Notebook', sub: 'Carrega bateria' },
-        { x: 472, tit: 'Monitor', sub: 'Acende tela IPS' },
-        { x: 654, tit: 'Cafeteira', sub: 'Esquenta água' }
-      ];
-      aparelhos.forEach(ap => {
-        o += `<rect x="${ap.x}" y="78" width="166" height="64" rx="7" fill="#ffffff" stroke="${AMB}" stroke-width="1.4"/>`;
-        o += t(ap.x + 83, 104, ap.tit, 'b2', 'middle');
-        o += t(ap.x + 83, 124, ap.sub, 'mini', 'middle');
-      });
-
-      // Seta conectando mundo real -> código
-      o += p('M430 160 V176', 'none', IND, 2.4) + p('M425 170 L430 178 L435 170', 'none', IND, 2);
-
-      // Metade inferior: Código (Checkout -> Interface MetodoPagamento)
-      o += sombra(20, 180, 820, 118, 8);
-      o += `<rect x="20" y="180" width="820" height="118" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
-      o += t(34, 200, '2. No sistema: o Checkout só conhece o contrato pagar(valor)', 'b2');
-
-      o += `<rect x="44" y="214" width="184" height="68" rx="8" fill="#eef2ff" stroke="${IND}" stroke-width="1.6"/>`;
-      o += t(136, 238, 'Interface: Pagamento', 'b2', 'middle');
-      o += t(136, 258, 'pagar(valor)', 'b2', 'middle');
-      o += t(136, 274, '(Mesmo plugue para todos)', 'mini', 'middle');
-
-      o += p('M232 248 H282', 'none', IND, 2.2) + p('M276 243 L284 248 L276 253', 'none', IND, 2);
-
-      const meios = [
-        { x: 290, cor: TEAL, bg: '#ecfdf5', tit: 'PagamentoPix', sub: 'Gera QR Code' },
-        { x: 472, cor: IND, bg: '#eef2ff', tit: 'PagamentoCartao', sub: 'Cobra adquirente' },
-        { x: 654, cor: ROX2, bg: '#f5f3ff', tit: 'PagamentoBoleto', sub: 'Emite linha digitavel' }
-      ];
-      meios.forEach(m => {
-        o += `<rect x="${m.x}" y="214" width="166" height="68" rx="7" fill="${m.bg}" stroke="${m.cor}" stroke-width="1.5"/>`;
-        o += t(m.x + 83, 240, m.tit, 'b2', 'middle');
-        o += t(m.x + 83, 260, m.sub, 'mini', 'middle');
-      });
-      return svg(860, 320, o);
+      const B = '#23263a', faixa = (y, fundo, cor, tit, quem, met, itens) => {
+        let o = r(10, y, 840, 176, fundo, 12, 0) + t(30, y + 30, tit, 'b2');
+        o += r(30, y + 52, 190, 96, '#fff', 10, 2) + t(125, y + 92, quem, 'b2', 'middle') + t(125, y + 118, 'só faz o pedido', 'mini', 'middle');
+        o += p(`M222 ${y + 100} H296`, 'none', B, 2.4) + p(`M288 ${y + 94} L297 ${y + 100} L288 ${y + 106}`, 'none', B, 2.4);
+        o += `<rect x="300" y="${y + 68}" width="172" height="64" rx="10" fill="${B}"/><text x="386" y="${y + 95}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="var(--mono)">${met}</text><text x="386" y="${y + 117}" text-anchor="middle" fill="#f5c84b" font-size="13.5" font-weight="600">interface</text>`;
+        itens.forEach(([nome, faz], i) => { const yy = y + 14 + i * 54; o += p(`M474 ${y + 100} C520 ${y + 100} 510 ${yy + 23} 552 ${yy + 23}`, 'none', cor, 2.4) + `<rect x="556" y="${yy}" width="276" height="46" rx="9" fill="#fff" stroke="${cor}" stroke-width="2"/>` + `<circle cx="580" cy="${yy + 23}" r="9" fill="${cor}"/>` + t(600, yy + 20, nome, 'b2') + t(600, yy + 37, faz, 'mini'); });
+        return o;
+      };
+      return svg(860, 382, faixa(6, '#fff1c4', '#c77d12', 'No celular', 'Galeria', 'receber(foto)', [['WhatsApp', 'manda na conversa'], ['E-mail', 'anexa na mensagem'], ['Drive', 'salva na nuvem']]) + faixa(198, '#e9eefc', '#2a59c9', 'No sistema da loja', 'Checkout', 'pagar(valor)', [['PagamentoPix', 'gera o QR Code'], ['PagamentoCartao', 'pede autorização ao banco'], ['PagamentoBoleto', 'emite o boleto']]));
     } },
   pooSolidCozinhaReal: { legenda: 'Responsabilidade Única (SRP) no mundo real: em vez de uma pessoa sozinha cozinhar, cobrar no caixa e fazer entrega (Classe Deus), cada estação cuida de uma função clara.',
     svg: () => {
@@ -6323,7 +6277,7 @@ Object.assign(VAR, {
 for (const id of ['cabo', 'switch', 'rack']) peca(id).variacoes = VAR[id];
 
 
-Object.assign(FIG, FIG_UML, FIG_EXTRA, FIG_AULAS);
+Object.assign(FIG, FIG_UML, FIG_EXTRA, FIG_AULAS, FIG_BASE);
 
 // ---------- montagem na página ----------
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));

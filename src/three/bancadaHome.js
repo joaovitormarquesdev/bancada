@@ -627,6 +627,99 @@ function montarMonitor() {
   return g;
 }
 
+// VS Code maximizado com um projeto de verdade: pastas, abas, código, minimapa e barra de estado.
+function desenharVSCode(ctx, x, y, w, h) {
+  const CORES = { k: '#569cd6', c: '#c586c0', t: '#4ec9b0', f: '#dcdcaa', v: '#9cdcfe', n: '#b5cea8', s: '#ce9178', m: '#6a9955', x: '#d4d4d4' };
+  // cada linha: pares "cor:texto" separados por ¦
+  const CODIGO = [
+    "c:import ¦x:{ ¦v:MetodoPagamento¦x: } ¦c:from ¦s:'../dominio/MetodoPagamento'¦x:;",
+    "c:import ¦x:{ ¦v:Pedido¦x: } ¦c:from ¦s:'../dominio/Pedido'¦x:;",
+    '',
+    'm:// não sabe se é Pix, cartão ou boleto',
+    'c:export ¦k:class ¦t:Checkout ¦x:{',
+    'k:  private ¦v:pagos¦x:: ¦t:Pedido¦x:[] = [];',
+    '',
+    'k:  constructor¦x:(¦k:private ¦v:meio¦x:: ¦t:MetodoPagamento¦x:) {}',
+    '',
+    'k:  async ¦f:finalizar¦x:(¦v:pedido¦x:: ¦t:Pedido¦x:): ¦t:Promise¦x:<¦t:string¦x:> {',
+    'c:    if ¦x:(¦v:pedido¦x:.¦v:itens¦x:.¦v:length ¦x:=== ¦n:0¦x:) {',
+    "c:      throw ¦k:new ¦t:Error¦x:(¦s:'Pedido vazio'¦x:);",
+    'x:    }',
+    'k:    const ¦v:total ¦x:= ¦v:pedido¦x:.¦f:total¦x:();',
+    'k:    const ¦v:recibo ¦x:= ¦c:await ¦k:this¦x:.¦v:meio¦x:.¦f:pagar¦x:(¦v:total¦x:);',
+    'k:    this¦x:.¦v:pagos¦x:.¦f:push¦x:(¦v:pedido¦x:);',
+    'c:    return ¦v:recibo¦x:;',
+    'x:  }',
+    '',
+    'k:  get ¦f:faturamento¦x:(): ¦t:number ¦x:{',
+    'c:    return ¦k:this¦x:.¦v:pagos¦x:.¦f:reduce¦x:((¦v:s¦x:, ¦v:p¦x:) => ¦v:s ¦x:+ ¦v:p¦x:.¦f:total¦x:(), ¦n:0¦x:);',
+    'x:  }',
+    'x:}',
+  ].map(l => (l ? l.split('¦').map(p => [p.slice(2), CORES[p[0]]]) : []));
+  // [nível, nome, tipo]: 'a' pasta aberta, 'p' pasta fechada
+  const ARVORE = [[0, 'src', 'a'], [1, 'dominio', 'a'], [2, 'MetodoPagamento.ts', 'ts'], [2, 'Pedido.ts', 'ts'], [2, 'Produto.ts', 'ts'], [1, 'pagamentos', 'a'], [2, 'PagamentoBoleto.ts', 'ts'], [2, 'PagamentoCartao.ts', 'ts'], [2, 'PagamentoPix.ts', 'ts'], [1, 'servicos', 'a'], [2, 'Checkout.ts', 'ts', true], [2, 'Notificador.ts', 'ts'], [1, 'main.ts', 'ts'], [0, 'testes', 'p'], [0, 'node_modules', 'p'], [0, '.gitignore', 'g'], [0, 'package.json', 'j'], [0, 'README.md', 'm'], [0, 'tsconfig.json', 'j']];
+  const cx = (cor, a, b, c, d) => { ctx.fillStyle = cor; ctx.fillRect(a, b, c, d); };
+  const tx = (t, a, b, tam, cor, peso = 500, mono) => { ctx.font = `${peso} ${tam}px ${mono ? '"Geist Mono", monospace' : 'Geist, sans-serif'}`; ctx.fillStyle = cor; ctx.fillText(t, a, b); return ctx.measureText(t).width; };
+  const seta = (a, b, aberta) => { ctx.strokeStyle = '#c5c5c5'; ctx.lineWidth = 1.3; ctx.beginPath(); if (aberta) { ctx.moveTo(a - 3.5, b - 2); ctx.lineTo(a, b + 2); ctx.lineTo(a + 3.5, b - 2); } else { ctx.moveTo(a - 2, b - 3.5); ctx.lineTo(a + 2, b); ctx.lineTo(a - 2, b + 3.5); } ctx.stroke(); };
+  const TIT = 24, PE = 20, ATIV = 38, LADO = 194, ABA = 28, base = y + h - PE;
+  cx('#1e1e1e', x, y, w, h);
+  // título e menus
+  cx('#323233', x, y, w, TIT); let mx = x + 12; for (const m of ['Arquivo', 'Editar', 'Seleção', 'Ver', 'Acessar', 'Executar', 'Terminal', 'Ajuda']) mx += tx(m, mx, y + 16, 11, '#cccccc') + 12;
+  ctx.textAlign = 'center'; tx('Checkout.ts - bancada-poo - Visual Studio Code', x + w * 0.66, y + 16, 11, '#cccccc'); ctx.textAlign = 'left';
+  // barra de atividades: arquivos, busca, git, depurar, extensões
+  cx('#333333', x, y + TIT, ATIV, h - TIT - PE); cx('#ffffff', x, y + TIT + 4, 2, 32); ctx.lineWidth = 1.7;
+  const ic = i => [x + ATIV / 2, y + TIT + 20 + i * 38];
+  { const [a, b] = ic(0); ctx.strokeStyle = '#fff'; ctx.strokeRect(a - 4, b - 9, 11, 14); ctx.strokeRect(a - 8, b - 5, 11, 14); }
+  { const [a, b] = ic(1); ctx.strokeStyle = '#8a8a8a'; ctx.beginPath(); ctx.arc(a + 2, b - 2, 6, 0, 7); ctx.moveTo(a - 2, b + 3); ctx.lineTo(a - 8, b + 9); ctx.stroke(); }
+  { const [a, b] = ic(2); ctx.beginPath(); ctx.arc(a - 5, b - 7, 2.5, 0, 7); ctx.moveTo(a - 2.5, b + 7); ctx.arc(a - 5, b + 7, 2.5, 0, 7); ctx.moveTo(a + 8, b - 4); ctx.arc(a + 5.5, b - 4, 2.5, 0, 7); ctx.moveTo(a - 5, b - 4); ctx.lineTo(a - 5, b + 4); ctx.moveTo(a + 5, b - 1); ctx.quadraticCurveTo(a + 4, b + 3, a - 4, b + 4); ctx.stroke(); ctx.fillStyle = '#007acc'; ctx.beginPath(); ctx.arc(a + 9, b + 8, 6, 0, 7); ctx.fill(); ctx.textAlign = 'center'; tx('3', a + 9, b + 11.5, 9, '#fff', 700); ctx.textAlign = 'left'; }
+  { const [a, b] = ic(3); ctx.beginPath(); ctx.moveTo(a - 5, b - 8); ctx.lineTo(a + 8, b); ctx.lineTo(a - 5, b + 8); ctx.closePath(); ctx.stroke(); }
+  { const [a, b] = ic(4); for (const [p, q] of [[-8, -7], [-8, 1], [0, 1], [3, -10]]) ctx.strokeRect(a + p, b + q, 7, 7); }
+  // explorador
+  const lx = x + ATIV; cx('#252526', lx, y + TIT, LADO, h - TIT - PE);
+  tx('Explorador', lx + 14, y + TIT + 18, 11, '#bbbbbb'); cx('#2f2f30', lx, y + TIT + 27, LADO, 19); seta(lx + 10, y + TIT + 37, true); tx('bancada-poo', lx + 19, y + TIT + 41, 11.5, '#e0e0e0', 700);
+  const linhaA = 19.2;
+  ARVORE.forEach(([n, nome, tipo, sel], i) => {
+    const yy = y + TIT + 47 + i * linhaA, a = lx + 14 + n * 13, pasta = tipo === 'a' || tipo === 'p';
+    if (sel) cx('#37373d', lx, yy, LADO, linhaA);
+    for (let k = 1; k <= n; k++) cx('#404040', lx + 14 + (k - 1) * 13, yy, 1, linhaA);
+    if (pasta) { seta(a, yy + 10, tipo === 'a'); ctx.fillStyle = tipo === 'a' ? '#dcb67a' : '#a98d5d'; ctx.beginPath(); ctx.roundRect(a + 8, yy + 4, 6, 4, 1); ctx.roundRect(a + 8, yy + 6, 13, 9, 1.5); ctx.fill(); }
+    else tx({ ts: 'TS', j: '{ }', m: 'M', g: 'git' }[tipo], a + 7, yy + 13.5, 9.5, { ts: '#3f9be8', j: '#e8c04c', m: '#519aba', g: '#e06b3c' }[tipo], 800);
+    tx(nome, a + 26, yy + 14, 12, sel ? '#fff' : nome === 'node_modules' ? '#8c8c8c' : nome === 'PagamentoPix.ts' ? '#e2c08d' : '#cccccc');
+    if (nome === 'PagamentoPix.ts') tx('M', lx + LADO - 16, yy + 14, 11, '#e2c08d', 600);
+  });
+  // abas e caminho do arquivo
+  const ex = lx + LADO, ew = w - ATIV - LADO; cx('#252526', ex, y + TIT, ew, ABA); let ax = ex;
+  [['Checkout.ts', true], ['MetodoPagamento.ts'], ['PagamentoPix.ts'], ['Pedido.ts']].forEach(([nome, on]) => { ctx.font = '500 12px Geist, sans-serif'; const lw = ctx.measureText(nome).width + 54; cx(on ? '#1e1e1e' : '#2d2d2d', ax, y + TIT, lw - 1, ABA); if (on) cx('#007acc', ax, y + TIT, lw - 1, 2); tx('TS', ax + 10, y + TIT + 18, 9.5, '#3f9be8', 800); tx(nome, ax + 27, y + TIT + 18.5, 12, on ? '#fff' : '#969696'); tx('×', ax + lw - 18, y + TIT + 19, 14, on ? '#ccc' : '#6a6a6a'); ax += lw; });
+  tx('src  ›  servicos  ›  Checkout.ts  ›  Checkout  ›  finalizar', ex + 16, y + TIT + ABA + 14, 11, '#a0a0a0');
+  // código, linha atual e minimapa
+  const topo = y + TIT + ABA + 21, passo = (base - topo - 4) / CODIGO.length, mapa = x + w - 72;
+  CODIGO.forEach((partes, i) => {
+    const yy = topo + passo * (i + 0.74), atual = i === 14;
+    if (atual) { cx('#2a2d2e', ex, yy - passo * 0.74, mapa - ex, passo); }
+    ctx.textAlign = 'right'; tx(String(i + 1), ex + 34, yy, 11.5, atual ? '#c6c6c6' : '#858585', 500, true); ctx.textAlign = 'left';
+    let px = ex + 48, pm = mapa + 6; for (const [t, cor] of partes) { px += tx(t, px, yy, 13, cor, 500, true); const vazio = t.length - t.trimStart().length; ctx.globalAlpha = 0.6; cx(cor, pm + vazio * 1.1, topo + i * 4.4, t.trim().length * 1.1, 2); ctx.globalAlpha = 1; pm += t.length * 1.1; }
+    if (atual) cx('#aeafad', px + 1, yy - 11, 1.6, 14);
+  });
+  cx('rgba(121,121,121,.16)', mapa, topo - 2, 72, CODIGO.length * 4.4 + 6);
+  // barra de estado
+  cx('#007acc', x, base, w, PE); tx('main*    0 erros    0 avisos', x + 12, base + 14, 11, '#fff', 600); ctx.textAlign = 'right'; tx('Ln 15, Col 52    Espaços: 2    UTF-8    LF    TypeScript    Prettier', x + w - 12, base + 14, 11, '#fff', 600); ctx.textAlign = 'left';
+}
+
+// Terminal do Linux Mint com o neofetch, na frente do editor
+function desenharNeofetch(ctx, x, y, w, h) {
+  const mono = (t, a, b, tam, cor, peso = 600) => { ctx.font = `${peso} ${tam}px "Geist Mono", monospace`; ctx.fillStyle = cor; ctx.fillText(t, a, b); return ctx.measureText(t).width; };
+  ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.roundRect(x + 5, y + 8, w, h, 8); ctx.fill();
+  ctx.fillStyle = '#14181d'; ctx.strokeStyle = '#4a525e'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#2a3038'; ctx.beginPath(); ctx.roundRect(x, y, w, 24, [8, 8, 0, 0]); ctx.fill();
+  ctx.textAlign = 'center'; ctx.font = '600 12px Geist, sans-serif'; ctx.fillStyle = '#dce3ec'; ctx.fillText('aluno@thinkpad-t490: ~', x + w / 2, y + 16.5); ctx.textAlign = 'left';
+  ['#f0b840', '#69b578', '#e05a4e'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + w - 48 + i * 16, y + 12, 4.6, 0, 7); ctx.fill(); });
+  let px = x + 14; for (const [t, c] of [['aluno@thinkpad-t490', '#69b578'], [':', '#aeb7c2'], ['~', '#6ea8e5'], ['$ ', '#aeb7c2'], ['neofetch', '#eef2f6']]) px += mono(t, px, y + 44, 12.5, c);
+  ['  MMMMMMMMMMMMM  ', ' MM:::::::::::MM ', ' MM::MM:::::::MM ', ' MM::MM::M:M::MM ', ' MM::MM::M:M::MM ', ' MM::MM:::::::MM ', ' MM::MMMMMMMM:MM ', '  MMMMMMMMMMMMM  '].forEach((l, i) => mono(l, x + 8, y + 70 + i * 16, 11.5, '#69b578', 700));
+  [['aluno@thinkpad-t490', ''], ['OS: ', 'Linux Mint 22'], ['Host: ', 'ThinkPad T490'], ['Kernel: ', '6.8.0-generic'], ['DE: ', 'Cinnamon 6.2'], ['Shell: ', 'bash 5.2'], ['CPU: ', 'Intel i5-8265U'], ['Memória: ', '5.1 / 16 GB']].forEach(([k, v], i) => { const a = x + 146, b = y + 70 + i * 16; mono(v, a + mono(k, a, b, 12, '#69b578', 700), b, 12, '#eef2f6', 500); });
+  ['#2b313a', '#d9655b', '#69b578', '#e5c06b', '#5d9cec', '#a682e8', '#56c2c2', '#dfe5ec'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x + 146 + i * 17, y + 194, 17, 11); });
+  const p = mono('aluno@thinkpad-t490', x + 14, y + 226, 12.5, '#69b578'); mono(':~$', x + 14 + p, y + 226, 12.5, '#aeb7c2'); ctx.fillStyle = '#dce3ec'; ctx.fillRect(x + 14 + p + 32, y + 215, 7, 14);
+}
+
 // ---------- ThinkPad T490 aberto com Linux Mint (Cinnamon) ----------
 function montarThinkPadT490() {
   const g = new THREE.Group();
@@ -852,7 +945,9 @@ function montarThinkPadT490() {
   pivo.add(ledTampa);
 
   // Moldura interna da tela (bezel preto + webcam ThinkShutter + legenda T490)
-  const texMint = textura((ctx, w, h) => {
+  const texMint = textura(ctx => {
+    // desenhada em 1024 x 576 e gravada no dobro, para a letra pequena ficar nítida de perto
+    const w = 1024, h = 576; ctx.scale(2, 2);
     // Bezel fino externo
     ctx.fillStyle = '#14161b';
     ctx.fillRect(0, 0, w, h);
@@ -969,101 +1064,8 @@ function montarThinkPadT490() {
     ctx.fillText('Pasta pessoal', ix, sy + 144);
     ctx.textAlign = 'left';
 
-    // Janela do GNOME Terminal do Linux Mint com neofetch
-    const wx = sx + 178, wy = sy + 42, ww = 684, wh = 382;
-    ctx.fillStyle = 'rgba(8, 10, 14, 0.52)';
-    ctx.beginPath(); ctx.roundRect(wx + 6, wy + 9, ww, wh, 8); ctx.fill();
-
-    ctx.fillStyle = '#171b20';
-    ctx.strokeStyle = '#343b45';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 8); ctx.fill(); ctx.stroke();
-
-    // Barra superior cinza-escuro do GNOME Terminal
-    ctx.fillStyle = '#252a31';
-    ctx.beginPath(); ctx.roundRect(wx, wy, ww, 34, [8, 8, 0, 0]); ctx.fill();
-    ctx.fillStyle = '#323943';
-    ctx.fillRect(wx, wy + 33, ww, 1);
-
-    ctx.fillStyle = '#dce3ec';
-    ctx.font = '600 15px Geist, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('aluno@thinkpad-t490: ~', wx + ww / 2, wy + 22);
-    ctx.textAlign = 'left';
-
-    // Botões minimizar, maximizar e fechar à direita
-    ctx.strokeStyle = '#9aa4b2';
-    ctx.lineWidth = 1.8;
-    // minimizar
-    ctx.beginPath(); ctx.moveTo(wx + ww - 82, wy + 19); ctx.lineTo(wx + ww - 72, wy + 19); ctx.stroke();
-    // maximizar
-    ctx.strokeRect(wx + ww - 56, wy + 12, 10, 10);
-    // fechar (círculo cinza-ardósia discreto com X)
-    ctx.fillStyle = '#3b434e';
-    ctx.beginPath(); ctx.arc(wx + ww - 22, wy + 17, 8.5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#dde4ec';
-    ctx.beginPath();
-    ctx.moveTo(wx + ww - 25.5, wy + 13.5); ctx.lineTo(wx + ww - 18.5, wy + 20.5);
-    ctx.moveTo(wx + ww - 18.5, wy + 13.5); ctx.lineTo(wx + ww - 25.5, wy + 20.5);
-    ctx.stroke();
-
-    // Prompt + neofetch
-    ctx.font = '600 18px "Geist Mono", monospace';
-    let px = wx + 22;
-    const py = wy + 66;
-    const escrever = (txt, cor) => {
-      ctx.fillStyle = cor;
-      ctx.fillText(txt, px, py);
-      px += ctx.measureText(txt).width;
-    };
-    escrever('aluno@thinkpad-t490', '#69b578');
-    escrever(':', '#aeb7c2');
-    escrever('~', '#6ea8e5');
-    escrever('$ ', '#aeb7c2');
-    escrever('neofetch', '#eef2f6');
-
-    // Logo ASCII verde-menta suave do Linux Mint à esquerda
-    const ascii = [
-      '  MMMMMMMMMMMMM  ',
-      ' MM:::::::::::MM ',
-      ' MM::MM:::::::MM ',
-      ' MM::MM::M:M::MM ',
-      ' MM::MM::M:M::MM ',
-      ' MM::MM:::::::MM ',
-      ' MM::MMMMMMMM:MM ',
-      '  MMMMMMMMMMMMM  ',
-    ];
-    ctx.fillStyle = '#69b578';
-    ctx.font = '700 17px "Geist Mono", monospace';
-    ascii.forEach((l, i) => ctx.fillText(l, wx + 22, wy + 112 + i * 25));
-
-    // Dados reais do sistema à direita
-    const info = [
-      ['aluno@thinkpad-t490', '', '#69b578'],
-      ['-------------------', '', '#525b66'],
-      ['OS: ', 'Linux Mint 22', '#69b578'],
-      ['Host: ', 'ThinkPad T490', '#69b578'],
-      ['Kernel: ', '6.8.0-generic', '#69b578'],
-      ['DE: ', 'Cinnamon 6.2', '#69b578'],
-      ['Shell: ', 'bash 5.2', '#69b578'],
-    ];
-    info.forEach(([k, v, cor], i) => {
-      const iy = wy + 112 + i * 28;
-      ctx.font = '700 19px "Geist Mono", monospace';
-      ctx.fillStyle = cor;
-      ctx.fillText(k, wx + 236, iy);
-      if (v) {
-        ctx.font = '500 19px "Geist Mono", monospace';
-        ctx.fillStyle = '#eef2f6';
-        ctx.fillText(v, wx + 236 + ctx.measureText(k).width, iy);
-      }
-    });
-
-    // Barrinha de paleta de cores do neofetch embaixo
-    ['#2b313a', '#d9655b', '#69b578', '#e5c06b', '#5d9cec', '#a682e8', '#56c2c2', '#dfe5ec'].forEach((cor, i) => {
-      ctx.fillStyle = cor;
-      ctx.fillRect(wx + 236 + i * 32, wy + 324, 28, 18);
-    });
+    desenharVSCode(ctx, sx, sy, sw, dh);
+    desenharNeofetch(ctx, sx + sw - 372, sy + dh - 274, 330, 240);
 
     // Barra inferior Cinnamon escura (#1f2328) bem fina e limpa
     ctx.fillStyle = '#1f2328';
@@ -1085,14 +1087,18 @@ function montarThinkPadT490() {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
 
-    // Ícone do terminal aberto (com indicador discreto verde-menta embaixo)
-    ctx.fillStyle = '#2a3038';
+    // Ícone do VS Code aberto, com o indicador embaixo
+    ctx.fillStyle = '#2489ca';
     ctx.beginPath(); ctx.roundRect(sx + 48, barY + 5, 28, 22, 4); ctx.fill();
-    ctx.fillStyle = '#dce3ec';
-    ctx.font = '700 11px "Geist Mono", monospace';
-    ctx.fillText('>_', sx + 54, barY + 20);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(sx + 59, barY + 11); ctx.lineTo(sx + 54, barY + 16); ctx.lineTo(sx + 59, barY + 21); ctx.moveTo(sx + 66, barY + 11); ctx.lineTo(sx + 71, barY + 16); ctx.lineTo(sx + 66, barY + 21); ctx.stroke();
     ctx.fillStyle = '#69b578';
     ctx.fillRect(sx + 52, barY + barH - 2, 20, 2);
+
+    // terminal aberto
+    ctx.fillStyle = '#2a3038'; ctx.beginPath(); ctx.roundRect(sx + 84, barY + 5, 28, 22, 4); ctx.fill();
+    ctx.fillStyle = '#dce3ec'; ctx.font = '700 11px "Geist Mono", monospace'; ctx.fillText('>_', sx + 90, barY + 20);
+    ctx.fillStyle = '#69b578'; ctx.fillRect(sx + 88, barY + barH - 2, 20, 2);
 
     // Canto direito: ícones discretos de rede, som e relógio
     // Rede (3 barrinhas)
@@ -1121,7 +1127,7 @@ function montarThinkPadT490() {
     ctx.textAlign = 'right';
     ctx.fillText('14:32', sx + sw - 16, barY + 22);
     ctx.restore();
-  }, 1024, 576);
+  }, 2048, 1152);
 
   const tela = new THREE.Mesh(
     new THREE.PlaneGeometry(W - 8, D - 10),
@@ -1232,25 +1238,15 @@ function montarPotinhoParafusos() {
   fundo.position.y = 4.15;
   g.add(fundo);
 
-  // Parafusinhos de notebook soltos dentro (InstancedMesh)
-  const geoParaf = new THREE.CylinderGeometry(2.1, 1.3, 4.5, 8);
-  const matPrata = new THREE.MeshLambertMaterial({ color: 0x353945 });
-  const coords = [
-    [-12, -8, 0.6], [-4, 10, 1.2], [9, -11, 2.1], [14, 5, 0.3],
-    [2, -2, 1.8], [-15, 7, 2.5], [7, 13, 0.9], [-6, -15, 1.5],
-  ];
-  const inst = new THREE.InstancedMesh(geoParaf, matPrata, coords.length);
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const e = new THREE.Euler();
-  const s = new THREE.Vector3(1, 1, 1);
-  coords.forEach(([x, z, r], i) => {
-    e.set(Math.PI / 2, r, 0.25);
-    q.setFromEuler(e);
-    m.compose(V(x, 5.5, z), q, s);
-    inst.setMatrixAt(i, m);
+  // Parafusos deitados: rosca com sulcos, cabeça larga e a fenda Phillips
+  const prata = new THREE.MeshLambertMaterial({ color: 0xe3e6ec }), rosca = new THREE.MeshLambertMaterial({ color: 0x8b93a1 }), preto = new THREE.MeshLambertMaterial({ color: 0x2b2f38 });
+  const gCabo = new THREE.CylinderGeometry(1.5, 1.2, 9, 10), gSulco = new THREE.TorusGeometry(1.6, 0.35, 5, 10), gCabeca = new THREE.CylinderGeometry(3.7, 3.1, 2.4, 16), gFenda = new THREE.BoxGeometry(4.4, 0.5, 1);
+  [[-13, -9, 0.6, 0], [-3, 11, 2.2, 1], [11, -12, 3.9, 0], [15, 6, 5.2, 0], [0, -3, 1.4, 1], [-16, 6, 4.6, 0], [5, 17, 0.1, 0]].forEach(([x, z, giro, esc]) => {
+    const p = new THREE.Group(), corpo = new THREE.Mesh(gCabo, esc ? preto : rosca), cabeca = new THREE.Mesh(gCabeca, esc ? preto : prata); corpo.position.y = -5.4; p.add(corpo, cabeca);
+    for (let i = 0; i < 4; i++) { const a = new THREE.Mesh(gSulco, esc ? preto : prata); a.rotation.x = Math.PI / 2; a.position.y = -3 - i * 1.9; p.add(a); }
+    for (const a of [0, Math.PI / 2]) { const f = new THREE.Mesh(gFenda, esc ? prata : preto); f.rotation.y = a; f.position.y = 1.1; p.add(f); }
+    p.rotation.set(0.95, giro, 0, 'YXZ'); p.position.set(x, 8, z); p.scale.setScalar(1.15); g.add(p);
   });
-  g.add(inst);
   return g;
 }
 
@@ -1606,11 +1602,11 @@ export function montarBancadaHome(cena) {
     obj.traverse(o => { o.userData.hotspot = hotspot; });
   };
   marcarHotspot(rack.objeto, 'trilha-infra', 'Mini rack 10" · Abrir Infraestrutura de Empresa');
-  marcarHotspot(thinkpad, 'linux-1', 'ThinkPad T490 · Abrir Primeiros passos no Linux');
+  marcarHotspot(thinkpad, 'trilha-poo', 'ThinkPad com VS Code · Abrir Orientação a Objetos');
   marcarHotspot(monitor, 'lab-terminal', 'Monitor SSH · Abrir Laboratório de terminal');
   marcarHotspot(alicateWrap, 'infra-6', 'Alicate de passagem · Abrir aula de Crimpagem');
   marcarHotspot(kitCabo, 'infra-6', 'Alicate de passagem · Abrir aula de Crimpagem');
-  marcarHotspot(mm.objeto, 'aula-5', 'Multímetro · Abrir aula do Multímetro');
+  marcarHotspot(mm.objeto, 'fonteatx', 'Multímetro · Testar uma fonte de PC');
   marcarHotspot(tux, 'trilha-comandos', 'Tux (Linux) · Abrir Terminal e Linux');
   marcarHotspot(octocat, 'trilha-git', 'Octocat (GitHub) · Abrir Git e GitHub');
   marcarHotspot(miniDb, 'trilha-dados', 'Banco de Dados · Abrir SQL e Modelagem');

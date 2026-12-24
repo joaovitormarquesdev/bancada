@@ -18,13 +18,16 @@ import { CASOS } from './praticaData.js';
 import { TERMOS } from './glossario.js';
 import { montarBusca } from './busca.js';
 import './cola.css';
+import { colorirCodigos } from './codigo.js';
+import './codigo.css';
+import './home.css';
 import { montarMiniQuizzes } from './miniQuiz.js';
 import { montarPerguntas } from './perguntas.js';
 import { montarVariacoes } from './variacoes.js';
 import { montarPopupCelular, notificarAulaConcluida } from './popups.js';
 import { montarPerfilAluno } from './perfilAluno.js';
 import { paginaVista, evento } from './analytics.js';
-import { TRILHAS, MODULOS, SECAO_MOD } from './catalogo.js';
+import { TRILHAS, MODULOS, SECAO_MOD, GUARDADAS } from './catalogo.js';
 import { SITE, caminhoDe, rotaDoCaminho } from './caminhos.js';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -77,6 +80,8 @@ const META_AULAS = {
   'note-3': { tempo: '~5 min' },
   'note-4': { tempo: '~5 min' },
   'note-5': { tempo: '~5 min' },
+  'infra-inicio': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-portas': { tempo: '~15 min', tipo: 'Laboratório', classe: 'sim' },
   'infra-osi-tcp': { tempo: '~5 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-tcp-udp': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-enderecos': { tempo: '~5 min', tipo: 'Quiz', classe: 'quiz' },
@@ -145,6 +150,7 @@ const META_AULAS = {
   'db-agregacao': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
   'db-joins': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'db-escrita-segura': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'db-hash': { tempo: '~14 min', tipo: 'Laboratório', classe: 'sim' },
   'db-indices-backup': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'db-junta': { tempo: '~15 min', tipo: 'SQL Sandbox', classe: 'sim' },
   'uml-requisitos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
@@ -160,6 +166,7 @@ const META_AULAS = {
   'uml-junta': { tempo: '~25 min', tipo: 'Modelador', classe: 'sim' },
   'poo-classes-objetos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'poo-encapsulamento': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'poo-abstracao': { tempo: '~12 min', tipo: 'Desafio', classe: 'quiz' },
   'poo-heranca-polimorfismo': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'poo-polimorfismo-interfaces': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'poo-solid-boas-praticas': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
@@ -369,7 +376,7 @@ function desenharLista() {
     web: [['http', 'HTTP & REST'], ['json', 'JSON'], ['jwt', 'Cookies & JWT'], ['devtools', 'DevTools (F12)']],
     dados: [['postgres', 'PostgreSQL'], ['json', 'SQL, JOINs & CTEs'], ['uml', 'Modelagem PK/FK']],
     uml: [['uml', 'UML 2.5'], ['postgres', 'Modelo -> SQL']],
-    poo: [['pooCubos', 'Classes & Herança'], ['uml', 'Interfaces & SOLID'], ['json', 'Testes & Mocks']],
+    poo: [['ts', 'TypeScript'], ['pooCubos', 'Classes & Herança'], ['uml', 'Interfaces & SOLID'], ['json', 'Testes & Mocks']],
     cloud: [['docker', 'Docker'], ['nuvem', 'Cloud IaaS/PaaS'], ['postgres', 'Docker Compose'], ['bash', 'Volumes & .env']],
     ad: [['windows', 'Windows Server'], ['cadeado', 'ADUC & OUs'], ['firewall', 'GPOs']],
     servidores: [['proxmox', 'Proxmox & VMs'], ['bash', 'SSH & scp'], ['zabbix', 'Zabbix & Logs']],
@@ -382,6 +389,7 @@ function desenharLista() {
     web: ['json', 'jwt', 'devtools'],
     dados: ['json', 'uml'],
     cloud: ['nuvem', 'bash'],
+    poo: ['ts'],
     servidores: ['zabbix', 'bash'],
     infra: ['firewall', 'wifi', 'ups'],
     rede: ['switchNet', 'fibra'],
@@ -411,7 +419,6 @@ function desenharLista() {
     </a>`;
   };
   const trilhasPrincipais = TRILHAS.filter(t => t.grupo !== 'extra');
-  const trilhasExtras = TRILHAS.filter(t => t.grupo === 'extra');
   const filtroHome = $('#inicio-trilhas-filtros [aria-pressed="true"]')?.dataset.trilhaFiltroHome || 'todas';
   const FAIXAS_HOME = [
     { grupo: 'hardware', titulo: 'Hardware, PCs e Sistemas', desc: 'Montagem, BIOS, formatação e diagnóstico de PCs e notebooks.' },
@@ -437,19 +444,12 @@ function desenharLista() {
       el.innerHTML = `<div class="trilhas-grade">${filtradas.map(renderCardTrilha).join('')}</div>`;
     }
   });
-  const inicioExtrasSec = $('#inicio-extras-sec');
-  if (inicioExtrasSec) inicioExtrasSec.hidden = filtroHome !== 'todas';
   $$('[data-trilhas]').forEach(el => {
     const lista = el.id === 'grade-trilhas' && filtroAtivo !== 'todas'
       ? trilhasPrincipais.filter(t => t.grupo === filtroAtivo)
       : trilhasPrincipais;
     el.innerHTML = lista.map(renderCardTrilha).join('');
   });
-  $$('[data-trilhas-extras]').forEach(el => {
-    el.innerHTML = trilhasExtras.map(renderCardTrilha).join('');
-  });
-  const extrasSec = $('#trilhas-extras-sec');
-  if (extrasSec) extrasSec.hidden = filtroAtivo !== 'todas';
   for (const t of TRILHAS) {
     const prog = $(`[data-prog="${t.id}"]`); if (!prog) continue;
     const r = resumoTrilha(t);
@@ -642,8 +642,9 @@ async function ligar(id) {
   host.replaceChildren();
   b.cenas = m; b.cena = new m.Cena(host);
   ativas.set(id, b);
-  if (typeof b.montar === 'function') { await b.montar(b.cena); return; }
+  if (typeof b.montar === 'function') { await b.montar(b.cena); b.aoLigar?.(); return; }
   if (b.estado) b.cena.definir(m[b.montar](b.estado));
+  b.aoLigar?.();
 }
 function desligarTudo() { for (const [, b] of ativas) { b.cena.destruir(); b.cena = null; b.aoDesligar?.(); } ativas.clear(); }
 $$('[data-vista]').forEach(btn => btn.addEventListener('click', () => bancadas[btn.dataset.vista]?.cena?.resetar()));
@@ -654,6 +655,25 @@ $$('[data-pausa]').forEach(btn => btn.addEventListener('click', () => {
   btn.innerHTML = c.pausado ? '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"/></svg>' : '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg>';
 }));
 const alternar = (btn, sim, nao) => { const on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', on); btn.textContent = on ? sim : nao; return on; };
+
+// Laboratório de cena única: o que aconteceu aparece num balão dentro da cena e os comandos ficam na barra de baixo.
+// alvos(caixa): partes da cena que o balão não pode tapar, além do meio
+function guiaNaCena(b, alvos = () => []) {
+  const tela = $(`[data-cena="${b.id}"]`).parentElement, lab = tela.closest('.lab'), palco = document.createElement('div'), ctl = $('.lab-ctl', lab);
+  lab.classList.add('animada'); palco.className = 'palco'; tela.before(palco); ctl.classList.add('an-barra'); palco.append(tela, ctl); tela.classList.remove('alta');
+  let balao = null, html = '';
+  b.aoLigar = async () => {
+    const [{ criarBalao }] = await Promise.all([import('./three/balao.js'), import('./rackBuilder.css'), import('./animada.css')]);
+    if (!b.cena || balao) return;
+    balao = criarBalao(tela, { classe: 'an-balao', alvos: () => { const t = tela.getBoundingClientRect(); return [{ left: t.left + t.width * 0.32, top: t.top + t.height * 0.2, width: t.width * 0.36, height: t.height * 0.6 }, $('.status', tela), ...alvos(tela)]; } });
+    balao.escrever(html, true);
+  };
+  const antes = b.aoDesligar; b.aoDesligar = () => { antes?.(); balao?.destruir(); balao = null; };
+  return (titulo, texto, dados = []) => {
+    html = `<h3>${esc(titulo)}</h3><p class="passo-x">${esc(texto)}</p>${dados.length ? `<dl class="an-dados">${dados.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}`;
+    balao?.escrever(html, true);
+  };
+}
 
 // ---------- destaque da página inicial ----------
 {
@@ -890,7 +910,7 @@ if ($('#dg-pergunta') && $('#fluxo')) {
 
 // ---------- Notebook 02: carregador ----------
 {
-  const b = registrar('cn2', 'cenaCarregador');
+  const b = registrar('cn2', 'cenaCarregador'), dizer = guiaNaCena(b, t => [$('.nb-mm', t)]);
   let pos = 'off', jack = 'v', invertido = false; const feitos = new Set();
   const PASSOS = [['v20', 'Chave em V⎓ 20'], ['mediu', 'Ler perto de 19 V'], ['inv', 'Ver o sinal de menos'], ['ruim', 'Testar um carregador ruim']];
   const mm = criarMultimetro($('#mm2-host'), p => { pos = p; atualizar(); });
@@ -904,12 +924,8 @@ if ($('#dg-pergunta') && $('#fluxo')) {
     mm.mostrar({ pos, visor: L.visor, un: L.un, bip: L.bip, jack, fusivel: true });
     let nota = (pos === 'off' ? 'Gire a chave para começar. ' : 'Chave em ' + nomePosicao(pos) + '. ') + L.nota;
     if (alvo === 'p4ruim' && pos.startsWith('v') && L.nivel === 'ok') nota = 'Chave em ' + nomePosicao(pos) + '. Zero volt na saída: o carregador está com defeito, ou o cabo dele partiu. Teste outro carregador antes de abrir o notebook.';
-    const al = $('#n2-nota'); al.textContent = nota; al.className = 'alerta ' + (L.nivel === 'perigo' ? '' : L.nivel);
-    $('[data-bays="n2"]').innerHTML =
-      bay(1, 'Visor', L.nivel === 'ok' ? 'ok' : L.nivel === 'aviso' ? 'confira' : 'curto', grande(L.visor || '–', L.un) + '<div class="sub">etiqueta: 19 V ⎓ 3,42 A</div>', L.nivel === 'ok' ? '' : L.nivel) +
-      bay(2, 'Carregador', alvo === 'p4' ? 'LED aceso' : 'LED apagado', dl([['Saída', alvo === 'p4' ? '19,6 V sem carga' : '0 V'], ['Centro', 'positivo (+)'], ['Fora', 'negativo (−)']]), alvo === 'p4' ? '' : 'perigo') +
-      bay(3, 'Pontas', invertido ? 'invertidas' : 'normal', dl([['Vermelha', (jack === 'a10' ? '10A' : 'VΩmA') + (invertido ? ', fora' : ', centro')], ['Preta', 'COM' + (invertido ? ', centro' : ', fora')]]), jack === 'a10' ? 'perigo' : '') +
-      passos(PASSOS, feitos);
+    const falta = PASSOS.find(([k]) => !feitos.has(k));
+    dizer(pos === 'off' ? 'Meça a saída do carregador' : L.nivel === 'perigo' ? 'Curto na saída' : alvo === 'p4ruim' && L.nivel === 'ok' ? 'Este carregador está morto' : L.nivel === 'ok' ? 'Leitura certa' : 'Confira a ligação', nota, [['Visor', L.visor ? `${L.visor} ${L.un || ''}` : 'desligado'], ['Etiqueta', '19 V, 3,42 A'], ...(falta ? [['Experimente', falta[1]]] : [])]);
     status($('[data-cena="cn2"]'), L.nivel === 'perigo' ? 'Curto-circuito' : alvo === 'p4ruim' ? 'Carregador sem saída' : L.nivel === 'ok' && L.visor ? 'Leitura ok' : 'Confira a ligação', L.nivel === 'ok' && alvo === 'p4' ? 'ok' : L.nivel === 'perigo' ? 'perigo' : 'aviso');
     b.atualizar({ alvo, jack, visor: L.visor, invertido });
   }
@@ -921,14 +937,13 @@ if ($('#dg-pergunta') && $('#fluxo')) {
 
 // ---------- Notebook 03 a 05: estados do notebook ----------
 {
-  const b3 = registrar('cn3', 'cenaNotebook');
+  const b3 = registrar('cn3', 'cenaNotebook'), dizer3 = guiaNaCena(b3);
   let bat = false, aberto = false;
   const at3 = () => {
     const est = aberto ? { base: 'aberta', destaque: 'bateria' } : { tampa: 'aberta', tela: bat ? 'windows' : 'off', led: bat, carregador: true, bateriaFora: bat };
-    $('[data-bays="n3"]').innerHTML =
-      bay(1, 'Bateria', bat ? 'fora' : 'no lugar', dl([['Teste', 'ligar só no carregador'], ['Resultado', bat ? 'ligou: a bateria era o problema' : 'sem sinal']]), bat ? '' : 'aviso') +
-      bay(2, 'Conector de carga', 'DC jack', dl([['Sinal', 'folga, mau contato'], ['Troca', 'conector ou cabinho']])) +
-      bay(3, 'Botão power', 'placa à parte', dl([['Teste', 'diodo: perto de zero'], ['Cuidado', 'cabo flat solto']]));
+    if (aberto) dizer3('Bateria e conector por baixo', bat ? 'A bateria saiu e o notebook ligou. Confira se ela está inchada antes de pedir outra.' : 'A bateria é a peça em destaque. Solte o cabo dela antes de mexer em qualquer coisa na placa.', [['Conector de carga', 'folga ou mau contato'], ['Botão power', 'testado na plaquinha dele']]);
+    else if (bat) dizer3('Ligou sem a bateria', 'O defeito era a bateria. Com ela em curto, a placa se protege e não liga nem com o carregador.', [['Próximo passo', 'trocar a bateria']]);
+    else dizer3('Sem sinal de vida', 'O carregador está bom, mas nada acende. Tire a bateria e tente ligar só com o carregador.', [['Se não ligar', 'conector de carga ou botão power']]);
     status($('[data-cena="cn3"]'), bat ? 'Ligou sem a bateria' : 'Sem sinal de vida', bat ? 'ok' : 'aviso');
     b3.atualizar(est);
   };
@@ -936,15 +951,15 @@ if ($('#dg-pergunta') && $('#fluxo')) {
   $('#n3-abrir').addEventListener('click', e => { aberto = alternar(e.currentTarget, 'Fechar', 'Abrir por baixo'); at3(); });
   at3();
 
-  const b4 = registrar('cn4', 'cenaNotebook');
+  const b4 = registrar('cn4', 'cenaNotebook'), dizer4 = guiaNaCena(b4);
   let mon = false, img = false, ram = false;
   const at4 = () => {
     const est = ram ? { base: 'aberta', destaque: 'ram' } : { tampa: 'aberta', tela: mon && img ? 'fraca' : 'off', led: true, carregador: true, monitor: mon, monitorImagem: img };
     const conclusao = !mon ? 'Ligue o monitor externo' : img ? 'Defeito na tela, cabo flat ou luz de fundo' : 'Vá para a memória e a BIOS';
-    $('[data-bays="n4"]').innerHTML =
-      bay(1, 'Tela do notebook', 'preta', dl([['LED', 'aceso'], ['Lanterna', mon && img ? 'imagem fraca: luz de fundo' : 'nada']]), 'aviso') +
-      bay(2, 'Monitor externo', mon ? (img ? 'com imagem' : 'sem imagem') : 'desligado', dl([['Cabo', 'HDMI'], ['Mostra', mon ? (img ? 'área de trabalho' : 'nada') : '-']]), mon && !img ? 'perigo' : mon ? '' : 'off') +
-      bay(3, 'Conclusão', '', `<div class="sub" style="font-size:13px;color:var(--tinta)">${conclusao}</div>`);
+    if (ram) dizer4('Memória', 'Sem imagem em nenhuma tela, a suspeita é a memória. Tire os pentes, limpe os contatos com álcool isopropílico e teste um por vez.', [['Teste', 'um pente em cada slot'], ['Depois', 'resetar a BIOS']]);
+    else if (!mon) dizer4('O LED acende e a tela fica preta', 'O notebook pode estar funcionando sem mostrar nada. Ligue um monitor externo no HDMI para descobrir.', [['Tela do notebook', 'preta']]);
+    else if (img) dizer4('O defeito é na tela', 'O monitor mostra a área de trabalho, então placa, memória e sistema estão bons. Com uma lanterna dá para ver a imagem fraca: a luz de fundo não acende.', [['Suspeitos', 'tela, cabo flat ou luz de fundo']]);
+    else dizer4('Nem o monitor mostra', 'Sem imagem nos dois, o problema não é a tela. Abra e teste a memória.', [['Próximo passo', 'memória e BIOS']]);
     status($('[data-cena="cn4"]'), conclusao, mon && img ? 'ok' : 'aviso');
     b4.atualizar(est);
   };
@@ -953,15 +968,13 @@ if ($('#dg-pergunta') && $('#fluxo')) {
   $('#n4-ram').addEventListener('click', e => { ram = alternar(e.currentTarget, 'Fechar', 'Abrir e ver a memória'); at4(); });
   at4();
 
-  const b5 = registrar('cn5', 'cenaNotebook');
+  const b5 = registrar('cn5', 'cenaNotebook'), dizer5 = guiaNaCena(b5);
   const TEXTO5 = { logo: 'Para no logo: confira se o disco aparece na BIOS.', bios: 'Na BIOS: disco listado, boot em UEFI, SATA em AHCI, Windows Boot Manager primeiro.', azul: 'Tela azul: teste o disco (SMART) e a memória antes de reinstalar.', ssd: 'SSD: encaixe firme e parafuso no lugar. Teste em outro PC com case USB.', fan: 'Ventoinha: poeira e pasta térmica seca derrubam o notebook quando ele esquenta.' };
   const at5 = k => {
     const est = k === 'ssd' || k === 'fan' ? { base: 'aberta', destaque: k } : { tampa: 'aberta', tela: k, led: true, carregador: true };
     $$('[data-tela]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tela === k));
-    $('[data-bays="n5"]').innerHTML =
-      bay(1, 'Sintoma', { logo: 'logo', bios: 'BIOS', azul: 'tela azul', ssd: 'disco', fan: 'calor' }[k], `<div class="sub" style="font-size:13px;color:var(--tinta)">${TEXTO5[k]}</div>`) +
-      bay(2, 'BIOS', 'F2 · Del · F10', dl([['Modo', 'UEFI'], ['SATA', 'AHCI'], ['1º boot', 'Windows Boot Manager']])) +
-      bay(3, 'Antes de formatar', 'backup', dl([['Pergunte', 'arquivos do cliente'], ['Teste', 'SMART e memória']]), 'aviso');
+    const [tit, dados] = { logo: ['Para no logo', [['Primeiro teste', 'o disco aparece na BIOS?']]], bios: ['Dentro da BIOS', [['Entrar', 'F2, Del ou F10'], ['Modo', 'UEFI'], ['SATA', 'AHCI']]], azul: ['Tela azul', [['Anote', 'o código do erro'], ['Teste', 'SMART e memória']]], ssd: ['O SSD', [['Antes de formatar', 'copie os arquivos do cliente']]], fan: ['A ventoinha', [['Sinal', 'desliga sozinho quando esquenta']]] }[k];
+    dizer5(tit, TEXTO5[k].replace(/^[^:]+: (.)/, (_, a) => a.toUpperCase()), dados);
     status($('[data-cena="cn5"]'), { logo: 'Para no logo', bios: 'BIOS', azul: 'Tela azul', ssd: 'Conferir o SSD', fan: 'Temperatura' }[k], k === 'azul' ? 'perigo' : 'aviso');
     b5.atualizar(est);
   };
@@ -976,7 +989,6 @@ const ANIMADAS = {
   power: () => import('./aulas/power.js'),
   fonteatx: () => import('./aulas/fonteatx.js'),
   rede: () => import('./aulas/rede.js'),
-  'rack-mesa': () => import('./aulas/redeRack.js'),
   crimpar: () => import('./aulas/crimpar.js'),
 };
 const H = { bay, grande, dl };
@@ -984,35 +996,33 @@ const usosAnimada = {};
 for (const host of $$('[data-animada]')) {
   // a mesma cena pode aparecer na aula e no final da trilha: cada cópia ganha um id próprio
   const id = host.dataset.animada, n = usosAnimada[id] = (usosAnimada[id] || 0) + 1, cid = 'ca-' + id + (n > 1 ? '-' + n : '');
-  host.className = 'lab';
+  host.className = 'lab animada';
   host.innerHTML = `<div class="lab-topo"><span class="n"></span><span class="t"></span>
       <div class="ctl"><button type="button" class="bt claro peq" data-vista="${cid}">Vista inicial</button></div></div>
     <div class="palco">
       <div class="lab-cena"><div class="cena-host" data-cena="${cid}" tabindex="0" role="img"></div><span class="status"></span><span class="girar">Arraste para girar</span></div>
-      <aside class="painel-passo">
+      <div class="an-barra">
         <nav class="trilho" aria-label="Passos da aula"></nav>
-        <div class="pp-corpo">
-          <div class="passo-txt" aria-live="polite"><p class="passo-n"></p><h2></h2><p class="passo-x"></p><p class="atencao" hidden></p></div>
-          <figure class="passo-fig" hidden></figure>
-          <details class="estado" open><summary>Como está agora</summary><div class="bays"></div></details>
-        </div>
-        <div class="passo-ctl">
-          <button type="button" class="bt claro" data-a="ant" aria-label="Passo anterior">Anterior</button>
-          <button type="button" class="bt claro" data-a="rep" aria-label="Repetir a animação do passo">Repetir</button>
-          <button type="button" class="bt" data-a="prox">Próximo</button>
-        </div>
-      </aside>
-    </div>
-    <fieldset class="defeitos">
-      <legend>Simular um defeito</legend>
-      <p class="def-ajuda">Escolha um caso e refaça as medidas. As peças se movem igual, só a leitura do multímetro muda.</p>
-      <div class="opcoes" role="radiogroup"></div>
-      <p class="def-ir" hidden><span></span><button type="button" class="bt claro peq">Ir para a medida</button></p>
-    </fieldset>`;
+        <details class="an-pop estado"><summary>Detalhes</summary><div class="an-caixa"><figure class="passo-fig" hidden></figure><div class="bays"></div></div></details>
+        <details class="an-pop an-defeitos"><summary>Simular defeito</summary><fieldset class="an-caixa defeitos"><legend>Simular um defeito</legend>
+          <p class="def-ajuda">Escolha um caso e refaça as medidas. As peças se movem igual, só a leitura do multímetro muda.</p>
+          <div class="opcoes" role="radiogroup"></div></fieldset></details>
+      </div>
+    </div>`;
   const q = sel => $(sel, host);
-  let ctrl = null, mod = null, i = 0, cenario = 'normal', vistos = new Set([0]); const ligados = {};
+  let giro = 0, ctrl = null, mod = null, i = 0, cenario = 'normal', vistos = new Set([0]); const ligados = {};
+  let balao = null, movendo = false, aviso = -1;
   const b = registrar(cid, async cena => {
-    mod = await ANIMADAS[id]();
+    const [m, { criarBalao }] = await Promise.all([ANIMADAS[id](), import('./three/balao.js'), import('./rackBuilder.css'), import('./animada.css')]);
+    if (!b.cena) return;
+    mod = m;
+    balao?.destruir();
+    balao = criarBalao(q('.lab-cena'), { classe: 'an-balao', sumir: () => movendo, alvos: () => {
+      // com a câmera perto, a peça está no meio da cena: o balão fica nos lados
+      const t = q('.lab-cena').getBoundingClientRect(), livre = mod.livre?.(mod.PASSOS[i]), perto = !livre && b.cena?.camera.zoom > 1.6;
+      return [...(livre || []).map(([x, y, w, h]) => ({ left: t.left + t.width * x, top: t.top + t.height * y, width: t.width * w, height: t.height * h })), ...$$('.rotulos .etq:not(.pacote)', host).filter(e => e.style.display !== 'none'), q('.status'), perto && { left: t.left + t.width * 0.3, top: t.top + t.height * 0.24, width: t.width * 0.4, height: t.height * 0.52 }];
+    } });
+    balao.el.addEventListener('click', clicarBalao);
     if (!mod.CENARIOS[cenario]) cenario = Object.keys(mod.CENARIOS)[0];
     if (mod.META.defeitoAjuda) q('.def-ajuda').textContent = mod.META.defeitoAjuda;
     q('.lab-topo .n').textContent = mod.META.rotulo; q('.lab-topo .t').textContent = mod.META.titulo;
@@ -1032,49 +1042,56 @@ for (const host of $$('[data-animada]')) {
     }
     ir(i, false);
   });
-  b.aoDesligar = () => { ctrl = null; };
+  b.aoDesligar = () => { ctrl = null; balao?.destruir(); balao = null; };
   const total = () => mod.PASSOS.length;
   async function ir(n, animar = true) {
     if (!mod || !ctrl) return;
     i = Math.max(0, Math.min(total() - 1, n)); vistos.add(i);
     const p = mod.PASSOS[i];
-    q('.passo-n').textContent = `Passo ${i + 1} de ${total()}`;
-    q('.passo-txt h2').textContent = p.titulo;
     // exemplo visual do passo: um desenho do guia (fig) ou uma janela do prompt de comando (cmd)
     const fig = q('.passo-fig');
     fig.hidden = !(p.fig || p.cmd);
     const cmdId = p.cmd && typeof p.cmd === 'object' ? p.cmd[cenario] : p.cmd;
     fig.hidden = !(p.fig || cmdId);
     fig.innerHTML = p.fig ? `<figure class="il">${(FIG[p.fig] || PECAS.find(x => x.id === p.fig) || { svg: () => '' }).svg()}</figure>` : cmdId ? `<figure class="cmd">${cmdHTML(cmdId)}</figure>` : '';
-    q('.passo-x').textContent = mod.textoDe(p, cenario);
-    anotarElemento(q('.passo-x'), new Set());
-    const at = q('.atencao'); at.hidden = !p.atencao; at.textContent = p.atencao || '';
-    q('.pp-corpo').scrollTop = 0;
-    q('[data-a="ant"]').disabled = i === 0;
-    q('[data-a="prox"]').textContent = i === total() - 1 ? 'Recomeçar' : 'Próximo';
-    // trilho de passos no topo do painel: um botão por passo, com o título no rótulo
+    const c = mod.CENARIOS[cenario], ultimo = i === total() - 1;
+    balao.escrever(`<p class="an-n">Passo ${i + 1} de ${total()}${cenario === Object.keys(mod.CENARIOS)[0] ? '' : `<span>${esc(c.nome)}</span>`}</p><h3>${esc(p.titulo)}</h3><p class="passo-x">${esc(mod.textoDe(p, cenario))}</p>
+      ${p.atencao ? `<p class="rk-aviso">${esc(p.atencao)}</p>` : ''}${aviso >= 0 ? `<p class="rk-aviso">A diferença aparece no passo ${aviso + 1}: ${esc(mod.PASSOS[aviso].titulo)}.</p>` : ''}
+      <div class="rk-botoes">${i ? '<button type="button" data-a="ant">Anterior</button>' : ''}<button type="button" data-a="rep" aria-label="Repetir a animação do passo">Repetir</button>${aviso >= 0 ? '<button type="button" class="forte" data-a="medida">Ir para lá</button>' : p.conclusao && c.conserto ? `<button type="button" class="forte" data-a="consertar">${esc(c.conserto)}</button>` : `<button type="button" class="forte" data-a="prox">${ultimo ? 'Recomeçar' : 'Próximo'}</button>`}</div>`, animar);
+    anotarElemento($('.passo-x', balao.el), new Set());
+    // trilho de passos embaixo da cena: um botão por passo, com o título no rótulo
     q('.trilho').innerHTML = mod.PASSOS.map((x, k) => `<button type="button" data-ir="${k}" title="${esc(x.titulo)}" aria-label="Passo ${k + 1}: ${esc(x.titulo)}" ${k === i ? 'aria-current="step"' : ''} class="${vistos.has(k) ? 'feito' : ''}">${k + 1}</button>`).join('');
+    const vez = ++giro; movendo = animar;
     const info = await ctrl.irPara(p, cenario, animar);
+    if (vez !== giro || !ctrl) return;
+    movendo = false;
     q('.bays').innerHTML = mod.paineis(p, info, cenario, H);
     const st = mod.statusDe(p, info, cenario) || [`Passo ${i + 1}`, 'aviso'];
     status(q('.cena-host'), st[0], st[1]);
   }
   q('[data-vista]').addEventListener('click', () => b.cena?.resetar());
-  q('[data-a="prox"]').addEventListener('click', () => ir(i === total() - 1 ? 0 : i + 1));
-  q('[data-a="ant"]').addEventListener('click', () => ir(i - 1));
-  q('[data-a="rep"]').addEventListener('click', async () => { if (!ctrl) return; const k = i; await ir(Math.max(0, k - 1), false); ir(k); });
+  async function clicarBalao(e) {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a || !ctrl) return;
+    const alvo = aviso; aviso = -1;
+    if (a === 'prox') await ir(i === total() - 1 ? 0 : i + 1); else if (a === 'ant') await ir(i - 1); else if (a === 'medida') await ir(alvo);
+    else if (a === 'rep') { const k = i; await ir(Math.max(0, k - 1), false); await ir(k); }
+    else { const n = $('.opcoes input', host); n.checked = true; n.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (balao && (!document.activeElement || document.activeElement === document.body)) (balao.el.querySelector(`[data-a="${a}"]`) || balao.el.querySelector('.forte'))?.focus({ preventScroll: true });
+  }
   q('.opcoes').addEventListener('change', e => {
-    cenario = e.target.value; ir(i, false);
-    const p = mod.PASSOS[i], alvo = mod.PASSOS.findIndex(x => x.medida);
-    const aviso = q('.def-ir');
-    aviso.hidden = !!(p.medida || p.conclusao) || alvo < 0;
-    if (!aviso.hidden) { aviso.dataset.alvo = alvo; $('span', aviso).textContent = `A diferença aparece a partir do passo ${alvo + 1}, ${mod.PASSOS[alvo].titulo.toLowerCase()}.`; }
+    cenario = e.target.value; q('.an-defeitos').open = false;
+    // medida: true vale para todos os defeitos; em lista, só para os citados
+    const mede = x => (Array.isArray(x.medida) ? x.medida.includes(cenario) : x.medida), p = mod.PASSOS[i], alvo = mod.PASSOS.findIndex(mede);
+    aviso = mede(p) || p.conclusao || cenario === Object.keys(mod.CENARIOS)[0] ? -1 : alvo;
+    ir(i, false);
   });
-  q('.def-ir button').addEventListener('click', () => { const a = +q('.def-ir').dataset.alvo; q('.def-ir').hidden = true; ir(a); });
-  q('.trilho').addEventListener('click', e => { const bt = e.target.closest('[data-ir]'); if (bt) ir(+bt.dataset.ir); });
-  // setas do teclado com o foco no painel mudam de passo
-  q('.painel-passo').addEventListener('keydown', e => {
-    if (e.target.closest('input, summary')) return;
+  // só um painel aberto por vez; clicar na cena fecha
+  $$('.an-pop', host).forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('.an-pop', host).forEach(o => { if (o !== d) o.open = false; }); }));
+  host.addEventListener('pointerdown', e => { if (!e.target.closest('.an-pop')) $$('.an-pop[open]', host).forEach(d => { d.open = false; }); });
+  q('.trilho').addEventListener('click', e => { const bt = e.target.closest('[data-ir]'); if (bt) { aviso = -1; ir(+bt.dataset.ir); } });
+  // setas do teclado com o foco nos passos ou no balão mudam de passo
+  q('.palco').addEventListener('keydown', e => {
+    if (!e.target.closest('.trilho, .balao')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); ir(i + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(i - 1); }
   });
 }
@@ -1099,10 +1116,18 @@ for (const host of $$('[data-animada]')) {
     andar.destacarVlan(vlanAtual);
   });
   b.aoDesligar = () => { andar = null; };
+  const dizer = guiaNaCena(b), VLANS = {
+    todas: ['Um rack, três redes', 'Um único switch atende todos os setores. As VLANs separam as redes sem precisar de um switch por sala.', [['ADM', 'VLAN 10, azul'], ['Operação', 'VLAN 20, verde'], ['Visitantes', 'VLAN 30, laranja']]],
+    10: ['VLAN 10, ADM', 'Só os computadores do administrativo. Quem está em outra VLAN não chega aqui sem passar pelo firewall.', [['Portas', 'access, VLAN 10']]],
+    20: ['VLAN 20, Operação', 'Os computadores da operação e a impressora do setor. O ADM só imprime aqui se o firewall tiver uma regra.', [['Portas', 'access, VLAN 20']]],
+    30: ['VLAN 30, Visitantes', 'O Wi-Fi da recepção sai para a internet e não vê os computadores da empresa.', [['Firewall', 'bloqueia VLAN 30 para 10 e 20']]],
+    trunk: ['Cabos trunk e PoE', 'O trunk leva várias VLANs no mesmo cabo, cada quadro com a etiqueta 802.1Q. O PoE manda energia aos APs por esse cabo.', [['Liga', 'switch ao firewall e aos APs']]],
+  };
+  dizer(...VLANS[vlanAtual]);
   $$('[data-andar-vlan]').forEach(bt => bt.addEventListener('click', () => {
     vlanAtual = bt.dataset.andarVlan;
     $$('[data-andar-vlan]').forEach(x => x.setAttribute('aria-pressed', String(x === bt)));
-    andar?.destacarVlan(vlanAtual);
+    andar?.destacarVlan(vlanAtual); dizer(...VLANS[vlanAtual]);
   }));
 }
 
@@ -1354,7 +1379,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-note', 'lista-desk-sis', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-arq', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real', 'lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-note', 'lista-desk-sis', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-arq', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real', 'lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'].filter(id => MODULOS[id]);
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;
@@ -1503,6 +1528,7 @@ let rotaAberta = null;
 function rota() {
   const doHash = rotaDoHash();
   let h = doHash || rotaDoCaminho(location.pathname) || 'inicio';
+  if (GUARDADAS.has(h)) h = 'trilhas';
   // âncora dentro da própria página: não recarrega nem volta ao topo
   if (!doHash && h === rotaAberta) return;
   const ehPeca = h.startsWith('peca-') && montarDetalhe($('[data-rota="peca"]'), h.slice(5), DETALHE);
@@ -1513,6 +1539,7 @@ function rota() {
   history.replaceState(history.state, '', caminhoDe(h) + location.search + ancora);
   rotaAberta = h;
   const mudou = alvo.hidden || ehPeca;
+  colorirCodigos(alvo);
   $$('[data-rota]').forEach(s => { s.hidden = s !== alvo; });
   const atual = h === 'pratica' ? '3d' : (h === 'pecas' || ehPeca || h === 'trilhas' || h.startsWith('trilha-') || ROTAS_MOD[h]) ? 'trilhas' : h;
   $$('[data-nav]').forEach(a => (a.dataset.nav === atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -1550,6 +1577,8 @@ function rota() {
   if ($('[data-provas]', alvo)) lazy('provas', () => import('./provas.js')).then(m => m.montarProvas(alvo));
   if ($('[data-circuito]', alvo)) lazy('circuito', () => import('./circuito.js')).then(m => m.montarCircuitos(alvo));
   if ($('[data-sim-firewall]', alvo)) lazy('firewall', () => import('./firewallSim.js')).then(m => m.montarFirewall(alvo));
+  if ($('[data-sim-portas]', alvo)) lazy('portas', () => import('./portasSim.js')).then(m => m.montarPortas(alvo));
+  if ($('[data-sim-hash]', alvo)) lazy('hash', () => import('./hashSim.js')).then(m => m.montarHash(alvo));
   if ($('[data-sim-vpn]', alvo)) lazy('vpn', () => import('./vpnSim.js')).then(m => m.montarVpn(alvo));
   if ($('[data-desafio]', alvo)) lazy('desafio', () => Promise.all([import('./desafio.js'), import('./desafio.css')]).then(([m]) => m)).then(m => m.montarDesafios(alvo));
   desenharLista();

@@ -26,8 +26,9 @@ for (const [t, c, d, r, fig] of TERMOS) {
   assert.ok(CATEGORIAS[c], `categoria ${c} de ${t}`);
   assert.ok(d.length >= 45 && !/[—–]/.test(d), `definição de ${t} (${d.length} chars)`);
   assert.ok(!nomes.has(t), `termo repetido: ${t}`); nomes.add(t);
-  assert.ok(r, `termo ${t} precisa apontar para uma aula/página válida`);
-  assert.ok(html.includes(`data-rota="${r}"`), `rota ${r} de ${t} não existe`);
+  // sem rota só os termos de trilhas guardadas
+  assert.ok(r || c === 'eletronica' || r === null, `termo ${t} precisa apontar para uma aula/página válida`);
+  if (r) assert.ok(html.includes(`data-rota="${r}"`), `rota ${r} de ${t} não existe`);
   assert.ok(fig, `termo ${t} precisa de uma ilustração`);
   assert.ok(FIG[fig] || pecasIds.has(fig), `ilustração ${fig} de ${t} não existe`);
 }

@@ -1,16 +1,16 @@
 // Trilhas, módulos e aulas do site. Sem DOM: o build também lê este arquivo para gerar as páginas de cada aula.
 
 // Trilhas independentes por assunto
-export const TRILHAS = [
+const TODAS = [
   { id: 'sistema', rota: 'trilha-sistema', grupo: 'hardware', nivel: 'Base', tag: 'Comece aqui', titulo: 'Hardware, Manutenção e Diagnóstico', resumo: 'Montagem de PC peça por peça, BIOS, backup e formatação, defeitos no PC de mesa e no notebook com multímetro, tela azul, disco com SMART e quatro laboratórios em 3D.', listas: ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-note', 'lista-desk-sis'] },
-  { id: 'rede', rota: 'trilha-rede', grupo: 'redes', nivel: 'Base', tag: 'Redes', titulo: 'Redes: Fundamentos, Protocolos e Cabeamento', resumo: 'Modelo OSI, TCP/UDP, IP/CIDR, DHCP, DNS, NAT/CGNAT, switch, roteador, firewall, proxy, VPN, VLAN (802.1Q), localizador de cabos, crimpagem T568A/B, fibra e comandos.', listas: ['lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta'] },
+  { id: 'rede', rota: 'trilha-rede', grupo: 'redes', nivel: 'Base', tag: 'Redes', titulo: 'Redes: Fundamentos, Protocolos e Cabeamento', resumo: 'MAC, IP e portas, modelo OSI, TCP/UDP, IP/CIDR, DHCP, DNS, NAT/CGNAT, switch, roteador, firewall, proxy, VPN, VLAN (802.1Q), localizador de cabos, crimpagem T568A/B, fibra e comandos.', listas: ['lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', grupo: 'dev', nivel: 'Base', tag: 'Linux', titulo: 'Terminal e Linux', resumo: 'Arquitetura e pastas do Linux (/), escolha de distro, bash, pipes, permissões (chmod/chown), --help, serviços (systemctl) e laboratório.', listas: ['lista-linux-base', 'lista-linux', 'lista-term-junta'] },
   { id: 'seguranca', rota: 'trilha-seguranca', grupo: 'dev', nivel: 'Intermediário', tag: 'Segurança', titulo: 'Segurança: Ataque, Defesa e Investigação', resumo: 'Leia cabeçalhos de e-mail, logs de login e eventos do Windows. SPF e DMARC, hash, MFA, permissões NTFS, CVE, ransomware e BitLocker.', listas: ['lista-seg-base', 'lista-seguranca', 'lista-seg-junta'] },
   { id: 'git', rota: 'trilha-git', grupo: 'dev', nivel: 'Intermediário', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, histórico e .gitignore, branches, conflitos de merge, stash, reset vs revert, Pull Request e Git Sandbox.', listas: ['lista-git-base', 'lista-git', 'lista-git-junta'] },
   { id: 'web', rota: 'trilha-web', grupo: 'dados', nivel: 'Intermediário', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, métodos e códigos HTTP, APIs REST, JSON, Headers, Autenticação (Cookies, Session e JWT), DevTools e API Inspector.', listas: ['lista-web-base', 'lista-web', 'lista-web-junta'] },
   { id: 'dados', rota: 'trilha-dados', grupo: 'dados', nivel: 'Intermediário', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, DER, Relacional vs NoSQL, SELECT/WHERE, GROUP BY, JOIN sem erro, transações ACID, índices e SQL Sandbox ao vivo.', listas: ['lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta'] },
   { id: 'uml', rota: 'trilha-uml', grupo: 'dados', nivel: 'Intermediário', tag: 'UML e Projetos', titulo: 'Análise de Sistemas, UML e Projetos', resumo: 'Requisitos (RF/RNF/RN), Casos de Uso, Sequência, Diagrama de Classes (OO) ligado ao Banco de Dados, Estados, Atividades, Arquitetura e Mermaid, com um modelador para desenhar.', listas: ['lista-uml-req', 'lista-uml', 'lista-uml-arq', 'lista-uml-junta'] },
-  { id: 'poo', rota: 'trilha-poo', grupo: 'dados', nivel: 'Intermediário', tag: 'POO', titulo: 'Programação Orientada a Objetos (POO)', resumo: 'Classes e objetos, encapsulamento, herança vs composição, polimorfismo, interfaces, SOLID sem decoreba e POO Workbench.', listas: ['lista-poo-base', 'lista-poo', 'lista-poo-junta'] },
+  { id: 'poo', rota: 'trilha-poo', grupo: 'dados', nivel: 'Intermediário', tag: 'POO', titulo: 'Programação Orientada a Objetos (POO)', resumo: 'Classes e objetos, encapsulamento, herança vs composição, polimorfismo, interfaces, abstração, SOLID sem decoreba e POO Workbench.', listas: ['lista-poo-base', 'lista-poo', 'lista-poo-junta'] },
   { id: 'cloud', rota: 'trilha-cloud', grupo: 'dados', nivel: 'Intermediário', tag: 'Docker', titulo: 'Docker na Prática', resumo: 'O que é Docker, Namespaces e Cgroups, Imagem vs Contêiner vs VM, comandos, portas (-p), volumes (-v), Dockerfile, Multi-stage Build, Compose, redes, produção e Docker Sandbox.', listas: ['lista-cloud-base', 'lista-cloud', 'lista-cloud-junta'] },
   { id: 'infra', rota: 'trilha-infra', grupo: 'redes', nivel: 'Avançado', tag: 'Empresa', titulo: 'Infraestrutura de Empresa', resumo: 'Rack 19" em 3D, nobreak, switch com VLANs e Wi-Fi, acesso a servidores por SSH, contas com PowerShell, monitoramento, incidentes, SLA e mudanças sem derrubar o sistema.', listas: ['lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real'] },
   { id: 'ad', rota: 'trilha-ad', grupo: 'redes', nivel: 'Avançado', tag: 'Windows & AD', titulo: 'Active Directory e Windows Server', resumo: 'Prompt (CMD) e PowerShell no Windows, Domínio, OUs, grupos de segurança, GPOs, permissões SMB × NTFS e simulador ADUC ao vivo.', listas: ['lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta'] },
@@ -46,8 +46,10 @@ export const MODULOS = {
     ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
   ],
   'lista-infra-proto': [
+    ['infra-inicio', 'Como a rede funciona: MAC, IP, porta, gateway e DNS', 'Os três endereços de um pacote e tudo que acontece quando você abre um site.'],
     ['infra-osi-tcp', 'Modelo OSI: as 7 camadas da rede sem decoreba', 'Por que a rede é dividida em 7 camadas, inspetor interativo e diagnóstico de baixo para cima.'],
     ['infra-tcp-udp', 'TCP vs UDP e as portas mais usadas na rede', 'Entrega garantida (3-way handshake) vs tempo real (UDP), simulador e testador de portas (22, 53, 80, 443, 445, 3389, 5432).'],
+    ['infra-portas', 'Portas de rede: escutar, conectar e descobrir o que bloqueou', 'Porta de origem e destino, 127.0.0.1 ou 0.0.0.0, recusada ou sem resposta, e um servidor para consertar.', true],
     ['infra-enderecos', 'Endereço IP e Calculadora CIDR', 'IPv4, máscara, octetos em bits, comparador de sub-rede, faixas privadas, IPv6 e 169.254.'],
     ['infra-dhcp', 'DHCP e gateway', 'Quem entrega o endereço a cada aparelho, IP fixo e reservas sem conflito e a porta de saída da rede.'],
     ['infra-dns', 'DNS e registros essenciais', 'A agenda que traduz nomes em IPs, registros A/AAAA/CNAME/MX/TXT e simulador de consulta e cache (TTL).'],
@@ -94,7 +96,7 @@ export const MODULOS = {
   ],
   'lista-infra-real': [
     ['infra-empresa-mapa', 'Por dentro de uma empresa: conectando todas as peças', 'Como Redes, VLANs, Firewall, AD, Servidores, Backup 3-2-1, Zabbix e GLPI trabalham juntos no dia a dia de um escritório real.'],
-    ['infra-andar', 'Laboratório prático: um andar de empresa', 'O andar em 3D por VLAN, o caminho do rack até a mesa com nobreak e eletrocalha, e o desafio final com 8 problemas de empresa.', true],
+    ['infra-andar', 'Laboratório prático: um andar de empresa', 'O andar em 3D por VLAN e o desafio final com 8 problemas de empresa.', true],
     ['rotina-junta', 'Laboratório prático: central de chamados', 'Investigue pistas, acesse máquinas remotamente e resolva casos reais no GLPI.'],
   ],
   'lista-note': [
@@ -165,6 +167,7 @@ export const MODULOS = {
   'lista-dados-ops': [
     ['db-escrita-segura', 'Alteração segura (INSERT, UPDATE, DELETE) e Transações ACID', 'Roteiro seguro em 5 passos com BEGIN, SELECT antes, COMMIT e ROLLBACK.'],
     ['db-indices-backup', 'Índices, Performance e Backup com teste de restore', 'Full Table Scan vs Index Scan, EXPLAIN ANALYZE, pg_dump e regra 3-2-1.'],
+    ['db-hash', 'Hash no banco: senhas, índices e integridade', 'Como guardar senha com bcrypt e sal, índice de hash, conferência de arquivo e um vazamento para simular.', true],
   ],
   'lista-dados-junta': [
     ['db-junta', 'Laboratório prático: SQL Sandbox', 'Escreva consultas reais no SQL Sandbox usando 3 tabelas relacionais ao vivo.'],
@@ -195,6 +198,7 @@ export const MODULOS = {
   ],
   'lista-poo': [
     ['poo-polimorfismo-interfaces', 'Polimorfismo e Interfaces (fim do if/else gigante)', 'Contratos limpos com exemplos de Checkout, Frete e Clínica Médica.'],
+    ['poo-abstracao', 'Abstração, classe abstrata, super e static', 'Os quatro pilares lado a lado, classe abstrata ou interface, e a mesma ideia em Java, C#, TypeScript e Python.'],
     ['poo-solid-boas-praticas', 'SOLID Parte 1: S, O e L no código real', 'Responsabilidade Única, Aberto/Fechado e Substituição de Liskov com erro vs correção.'],
     ['poo-solid-contratos', 'SOLID Parte 2: I e D (Contratos e Testes sem Banco)', 'Segregação de Interfaces, Inversão de Dependência e testes com Mocks/Stubs.'],
   ],
@@ -316,3 +320,12 @@ export const SECAO_MOD = {
   'lista-servidores-infra': ['trilha-servidores', 'Servidores Linux e Homelab na Prática', 'Montando seu servidor e virtualização'],
   'lista-servidores-ops': ['trilha-servidores', 'Servidores Linux e Homelab na Prática', 'Configuração segura, discos e serviços'],
 };
+
+// Trilhas guardadas: ficam fora do site por enquanto, com o conteúdo inteiro nos arquivos. Para trazer de volta, tire o id daqui e os endereços de vercel.json.
+const FORA = ['eletronica'];
+export const TRILHAS = TODAS.filter(t => !FORA.includes(t.id));
+export const GUARDADAS = new Set();
+for (const t of TODAS) if (FORA.includes(t.id)) {
+  GUARDADAS.add(t.rota);
+  for (const l of t.listas) { MODULOS[l].forEach(([r]) => GUARDADAS.add(r)); delete MODULOS[l]; delete SECAO_MOD[l]; }
+}

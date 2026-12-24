@@ -16,6 +16,23 @@
     </div>
   </div>
 
+  <div class="wrap bloco home-labs">
+    <h2>Pratique em ferramentas de verdade</h2>
+    <a class="hl-chamados" href="#pratica">
+      <span class="hl-txt"><b>Central de chamados</b><span>Você é a pessoa de plantão. Leia o chamado no GLPI, acesse a máquina, descubra a causa e registre a solução.</span><span class="hl-fila"><i>10 chamados na fila</i><i>7 com acesso remoto</i><i>3 presenciais</i></span><span class="bt">Atender um chamado</span></span>
+      <img src="/vitrine/pratica.webp" alt="" loading="lazy" width="1200" height="675">
+    </a>
+    <div class="hl-grade">
+      <a href="#infra-rack-lab"><img src="/vitrine/infra-rack-lab.webp" alt="" loading="lazy" width="1200" height="675"><b>Monte um rack em 3D</b><span>Arraste os equipamentos e aperte os parafusos.</span></a>
+      <a href="#sys-montar-3d"><img src="/vitrine/sys-montar-3d.webp" alt="" loading="lazy" width="1200" height="675"><b>Monte um PC em 3D</b><span>Do processador aos cabos do gabinete.</span></a>
+      <a href="#infra-1"><img src="/vitrine/infra-1.webp" alt="" loading="lazy" width="1200" height="675"><b>Do cabo ao site</b><span>Siga um pedido da mesa até o servidor.</span></a>
+      <a href="#db-junta"><img src="/vitrine/db-junta.webp" alt="" loading="lazy" width="1200" height="675"><b>Banco de dados SQL</b><span>Consulte e corrija dados num cliente real.</span></a>
+      <a href="#git-junta"><img src="/vitrine/git-junta.webp" alt="" loading="lazy" width="1200" height="675"><b>Git e GitHub</b><span>Branches, conflitos e pull request.</span></a>
+      <a href="#uml-junta"><img src="/vitrine/uml-junta.webp" alt="" loading="lazy" width="1200" height="675"><b>Modelador de UML</b><span>Desenhe o sistema e o código sai pronto.</span></a>
+    </div>
+    <a class="bt claro" href="#3d">Ver todos os laboratórios</a>
+  </div>
+
   <div class="wrap bloco" id="inicio-trilhas">
     <div class="continuar-host" data-continuar hidden></div>
     <div class="inicio-trilhas-cab">
@@ -26,20 +43,13 @@
       <a class="bt claro peq" href="#trilhas">Ver progresso e filtros →</a>
     </div>
     <div class="trilhas-filtros" id="inicio-trilhas-filtros" role="group" aria-label="Filtrar trilhas na página inicial">
-      <button type="button" class="bt claro peq" data-trilha-filtro-home="todas" aria-pressed="true">Todas (14)</button>
+      <button type="button" class="bt claro peq" data-trilha-filtro-home="todas" aria-pressed="true">Todas (13)</button>
       <button type="button" class="bt claro peq" data-trilha-filtro-home="hardware" aria-pressed="false">Hardware</button>
       <button type="button" class="bt claro peq" data-trilha-filtro-home="redes" aria-pressed="false">Redes e Servidores</button>
       <button type="button" class="bt claro peq" data-trilha-filtro-home="dev" aria-pressed="false">Terminal, Git e Segurança</button>
       <button type="button" class="bt claro peq" data-trilha-filtro-home="dados" aria-pressed="false">Web, Dados, POO e Docker</button>
     </div>
     <div class="inicio-faixas-host" id="grade-trilhas-home" data-trilhas-home></div>
-    <div class="trilhas-extras-sec" id="inicio-extras-sec">
-      <div class="trilhas-extras-cab">
-        <h3>Extras e aprofundamento</h3>
-        <p>Conteúdo opcional para quem quer ir além em medições elétricas ou consultar o <a href="#pecas">Guia visual de peças</a>.</p>
-      </div>
-      <div class="trilhas-grade" data-trilhas-extras></div>
-    </div>
     <div class="inicio-trilhas-rod">
       <a class="bt" href="#3d">Abrir Laboratórios e 3D →</a>
       <a class="bt claro" href="#pecas">Guia visual de peças</a>
@@ -55,7 +65,7 @@
   <div id="progresso-global"></div>
   <div id="caminho-sugerido-host" hidden></div>
   <div class="trilhas-filtros" id="trilhas-filtros" role="group" aria-label="Filtrar trilhas por assunto">
-    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (14)</button>
+    <button type="button" class="bt claro peq" data-trilha-filtro="todas" aria-pressed="true">Todas (13)</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="hardware" aria-pressed="false">Hardware</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="redes" aria-pressed="false">Redes e Servidores</button>
     <button type="button" class="bt claro peq" data-trilha-filtro="dev" aria-pressed="false">Terminal, Git e Segurança</button>
@@ -63,11 +73,4 @@
   </div>
   <div class="trilhas-grade grande" id="grade-trilhas" data-trilhas></div>
   <div id="perfil-aluno-host"></div>
-  <div class="trilhas-extras-sec" id="trilhas-extras-sec">
-    <div class="trilhas-extras-cab">
-      <h2>Extras e aprofundamento</h2>
-      <p>Opcional para quem quer ir mais fundo em medições elétricas e bancada de hardware, além do <a href="#pecas">Guia de peças</a>.</p>
-    </div>
-    <div class="trilhas-grade grande" id="grade-trilhas-extras" data-trilhas-extras></div>
-  </div>
 </section>

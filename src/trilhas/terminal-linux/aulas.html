@@ -84,7 +84,7 @@
     <section data-aba="Padrão Verbo-Substantivo"><div class="txt">
       <h2>Por que o PowerShell é mais fácil de adivinhar do que parece</h2>
       <p>No PowerShell, quase todo comando (chamado de <strong>cmdlet</strong>) segue o padrão <code>Verbo-Substantivo</code>: <code>Get-</code> (consultar), <code>Set-</code> (alterar), <code>Restart-</code> (reiniciar), <code>Stop-</code> (parar) e <code>Test-</code> (testar). Se você sabe que <code>Get-Service</code> lista serviços, já adivinha que <code>Restart-Service Spooler</code> reinicia a fila de impressão.</p>
-      <pre><code># 1. Testar se um servidor responde numa porta TCP específica (muito melhor que ping!)
+      <pre data-lg="ps"><code># 1. Testar se um servidor responde numa porta TCP específica (muito melhor que ping!)
 Test-NetConnection -ComputerName 192.168.1.10 -Port 3389
 Test-NetConnection -ComputerName google.com -Port 443
 
@@ -228,7 +228,7 @@ Resolve-DnsName bancadati.vercel.app</code></pre>
       <figure data-il="linuxArvorePastasMapa"></figure>
 
       <h2>Caminho absoluto vs relativo e arquivos ocultos</h2>
-      <pre><code># CAMINHO ABSOLUTO: começa sempre com / (funciona de qualquer lugar)
+      <pre data-lg="sh"><code># CAMINHO ABSOLUTO: começa sempre com / (funciona de qualquer lugar)
 cd /var/log
 cat /etc/hostname
 
@@ -244,7 +244,7 @@ cd ~                # Volta direto para sua pasta pessoal de qualquer lugar
 ls -la              # O "-a" revela os arquivos ocultos da pasta</code></pre>
 
       <h2>Como ver seus discos reais e onde estão montados</h2>
-      <pre><code># Lista discos em /dev, partições e em qual pasta cada uma está montada
+      <pre data-lg="sh"><code># Lista discos em /dev, partições e em qual pasta cada uma está montada
 lsblk -f
 
 # Mostra quanto espaço livre existe em cada partição montada
@@ -305,7 +305,7 @@ df -h</code></pre>
 
       <h2>Editando arquivos no terminal com <code>nano</code></h2>
       <p>Uma das primeiras travas de quem entra num servidor Linux é abrir um arquivo de configuração e não saber salvar nem sair. O editor mais amigável para começar é o <strong><code>nano</code></strong>:</p>
-      <pre><code># Abrir (ou criar) um arquivo de texto no editor nano
+      <pre data-lg="sh"><code># Abrir (ou criar) um arquivo de texto no editor nano
 nano anotacoes.txt
 
 # Editar um arquivo de configuração do sistema (exige sudo)
@@ -344,7 +344,7 @@ sudo nano /etc/hosts</code></pre>
     <section data-aba="Ferramentas úteis via apt"><div class="txt">
       <h2>10 programas que ajudam no dia a dia</h2>
       <p>Além dos comandos nativos, existe um kit de ferramentas leves que quase todo técnico e dev instala logo no primeiro dia no Ubuntu, Debian ou Linux Mint. Você pode instalar só as que quiser ou várias de uma vez:</p>
-      <pre><code>sudo apt update
+      <pre data-lg="sh"><code>sudo apt update
 sudo apt install btop ncdu tldr tree bat ripgrep tmux mtr jq
 sudo apt install fastfetch</code></pre>
       <p>Se o <code>apt</code> disser que não encontrou um pacote, ele não instala nenhum da lista. Tire esse nome e rode de novo. Isso é comum com o <code>fastfetch</code>, que não existe nas versões mais antigas.</p>
@@ -637,7 +637,7 @@ sudo apt install fastfetch</code></pre>
 
       <figure data-il="linuxPipeline"></figure>
 
-      <pre><code># 1. Filtrar tentativas de login falhas e mostrar apenas as 5 últimas
+      <pre data-lg="sh"><code># 1. Filtrar tentativas de login falhas e mostrar apenas as 5 últimas
 cat /var/log/auth.log | grep "Failed password" | tail -n 5
 
 # 2. Contar quantas vezes apareceu "ERROR" ignorando maiúsculas (-i)
@@ -652,7 +652,7 @@ ls -la /etc | head -n 10</code></pre>
         <li><strong><code>&gt;</code> (um sinal):</strong> cria o arquivo ou <strong>apaga tudo</strong> o que já estava lá e grava do zero.</li>
         <li><strong><code>&gt;&gt;</code> (dois sinais):</strong> <strong>adiciona no final</strong> do arquivo sem apagar o histórico anterior.</li>
       </ul>
-      <pre><code># Salvar lista de processos do nginx num arquivo novo
+      <pre data-lg="sh"><code># Salvar lista de processos do nginx num arquivo novo
 ps aux | grep nginx &gt; processos_nginx.txt
 
 # Anotar data e hora no final de um arquivo de acompanhamento
@@ -666,7 +666,7 @@ date &gt;&gt; historico_verificacoes.log</code></pre>
         <li><strong><code>grep</code></strong> procura <strong>texto dentro</strong> de arquivos (ou na saída de outro comando).</li>
         <li><strong><code>find</code></strong> procura <strong>arquivos e pastas</strong> pelo nome, tamanho ou data de modificação.</li>
       </ul>
-      <pre><code># Procurar a palavra "timeout" dentro de todos os arquivos da pasta /var/log (-r recursivo, -i ignora maiúsculas)
+      <pre data-lg="sh"><code># Procurar a palavra "timeout" dentro de todos os arquivos da pasta /var/log (-r recursivo, -i ignora maiúsculas)
 grep -ri "timeout" /var/log/
 
 # Procurar todos os arquivos que terminam com .conf dentro de /etc
@@ -735,7 +735,7 @@ find /etc -name "*.conf" -mtime -2</code></pre>
           <tr><td><code>chmod 777</code></td><td><code>rwxrwxrwx</code></td><td>Qualquer usuário edita e executa tudo</td><td><strong>Evite em produção!</strong> Abre brecha séria de segurança</td></tr>
         </tbody>
       </table>
-      <pre><code># Tornar um script executável sem mexer nos outros bits
+      <pre data-lg="sh"><code># Tornar um script executável sem mexer nos outros bits
 chmod +x backup.sh
 
 # Proteger chave privada SSH (se não for 600, o próprio SSH recusa conectar!)
@@ -806,7 +806,7 @@ sudo chown -R www-data:www-data /var/www/meu-site</code></pre>
       <h2>Por que a ordem importa no <code>tar -czvf</code></h2>
       <p>Quando você gruda várias flags curtas e <strong>uma delas exige valor</strong>, essa flag precisa ficar por último no bloco, encostada no valor dela:</p>
       <figure data-il="tarOrdem"></figure>
-      <pre># CERTO: o f fica por último, encostado em backup.tar.gz
+      <pre data-lg="sh"># CERTO: o f fica por último, encostado em backup.tar.gz
 tar -czvf backup.tar.gz pasta/
 
 # ERRADO: o tar acha que "vz" é o nome do arquivo!
@@ -817,7 +817,7 @@ tar -cfvz backup.tar.gz pasta/</pre>
     <section data-aba="Os 6 símbolos do --help"><div class="txt">
       <h2>O código secreto que não é secreto</h2>
       <p>Todo mundo que começa no Linux já passou por isso: você esquece como usar um comando, digita <code>grep --help</code> para pedir ajuda e recebe na cara uma linha cheia de colchetes, reticências e letras maiúsculas:</p>
-      <pre>Usage: grep [OPTION]... PATTERNS [FILE]...</pre>
+      <pre data-lg="txt">Usage: grep [OPTION]... PATTERNS [FILE]...</pre>
       <p>A primeira reação de muita gente é tentar digitar os colchetes no terminal e receber um erro. Calma: aquela linha não é para copiar ao pé da letra. Ela é uma <strong>notação padrão</strong> usada em praticamente todo programa de terminal do mundo. Bastam seis símbolos para ler qualquer <code>--help</code> ou <code>man</code> sem tropeçar:</p>
       <table class="tabela">
         <thead>
@@ -866,7 +866,7 @@ tar -cfvz backup.tar.gz pasta/</pre>
       <div class="hd-comp">
         <div class="hd-comp-card">
           <p class="hd-comp-tit">O que o manual escreve</p>
-          <pre>Usage: grep [OPTION]... PATTERNS [FILE]...</pre>
+          <pre data-lg="txt">Usage: grep [OPTION]... PATTERNS [FILE]...</pre>
           <p class="hd-comp-nota">Os colchetes avisam que <code>OPTION</code> e <code>FILE</code> são opcionais. <code>PATTERNS</code> sem colchetes é obrigatório.</p>
         </div>
         <div class="hd-comp-card">
@@ -880,7 +880,7 @@ tar -cfvz backup.tar.gz pasta/</pre>
       <div class="hd-comp">
         <div class="hd-comp-card">
           <p class="hd-comp-tit">O que o manual escreve</p>
-          <pre>Usage: ping [options] &lt;destination&gt;</pre>
+          <pre data-lg="txt">Usage: ping [options] &lt;destination&gt;</pre>
           <p class="hd-comp-nota"><code>[options]</code> pode ficar vazio ou receber flags como <code>-c 4</code>. <code>&lt;destination&gt;</code> é obrigatório.</p>
         </div>
         <div class="hd-comp-card">
@@ -960,7 +960,7 @@ tar -cfvz backup.tar.gz pasta/</pre>
 
       <h2>O macete de 2 segundos: <code>--help | grep -i</code></h2>
       <p>Ninguém quer ler 300 linhas de manual só para lembrar qual letra ordena por tamanho ou mostra números de linha. O truque que técnicos experientes usam o dia inteiro é juntar o <code>--help</code> com o <code>grep -i</code> usando o pipe (<code>|</code>), que pega a saída do primeiro comando e entrega filtrada para o segundo:</p>
-      <pre>ls --help | grep -i size
+      <pre data-lg="sh">ls --help | grep -i size
 grep --help | grep -i line
 tar --help | grep -i extract</pre>
       <p>Em menos de dois segundos, em vez de três telas de texto, aparecem só as 2 ou 3 linhas que mencionam exatamente o que você está procurando.</p>
@@ -1016,7 +1016,7 @@ tar --help | grep -i extract</pre>
       <figure data-il="linuxProcessos"></figure>
       <h2>Encerrar um processo travado</h2>
       <p>Achou o PID do programa travado? Peça para ele encerrar com educação primeiro:</p>
-      <pre>kill 4821</pre>
+      <pre data-lg="sh">kill 4821</pre>
       <p>O <code>kill</code> sozinho envia um pedido para o programa fechar salvando o que precisa. Só se ele ignorar, use o <code>kill -9 4821</code>, que mata na hora, sem dar chance de salvar nada. É o equivalente ao "Finalizar tarefa" forçado.</p>
       <div class="destaque"><strong>Ordem de quem tem experiência</strong>Primeiro <code>kill</code>, espera alguns segundos, confere com <code>ps</code>, e só então <code>kill -9</code>. Usar o -9 direto num banco de dados pode corromper arquivos.</div>
     </div></section>

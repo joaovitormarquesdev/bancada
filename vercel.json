@@ -1,5 +1,12 @@
 {
   "redirects": [
-    { "source": "/trilha/rotina-de-ti", "destination": "/trilha/infraestrutura", "permanent": true }
+    {"source": "/trilha/rotina-de-ti", "destination": "/trilha/infraestrutura", "permanent": true},
+    {"source": "/aula/tensao-corrente-e-resistencia", "destination": "/trilhas", "permanent": false},
+    {"source": "/aula/lei-de-ohm", "destination": "/trilhas", "permanent": false},
+    {"source": "/aula/led-e-resistor", "destination": "/trilhas", "permanent": false},
+    {"source": "/aula/serie-e-paralelo", "destination": "/trilhas", "permanent": false},
+    {"source": "/aula/multimetro", "destination": "/trilhas", "permanent": false},
+    {"source": "/aula/laboratorio-multimetro", "destination": "/trilhas", "permanent": false},
+    {"source": "/trilha/eletronica", "destination": "/trilhas", "permanent": false}
   ]
 }

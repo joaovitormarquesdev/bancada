@@ -11,7 +11,9 @@ export const CATEGORIAS = {
   git: 'Git',
 };
 
-export const TERMOS = [
+import { GUARDADAS } from './catalogo.js';
+
+const TODOS = [
   ['Access point (AP)', 'rede', 'Aparelho que leva a rede cabeada para o Wi-Fi. Em escritório costuma ficar no teto, ligado por um único cabo de rede que também leva energia via PoE.', 'infra-ap', 'apPartes', ['access point', 'access points', 'AP', 'APs']],
   ['Active Directory (AD)', 'sistema', 'Serviço do Windows Server que centraliza contas de usuários, senhas, permissões e computadores da empresa num domínio único, funcionando como um crachá central.', 'sys-ad-pastas', 'adDominio', ['Active Directory']],
   ['Agregação e Composição', 'sistema', 'Dois tipos de relação todo-parte na UML: na Agregação (losango branco) a parte existe sozinha se o todo acabar; na Composição (losango preto) a parte morre junto com o todo.', 'uml-classes-oo', 'umlClassesRelacoes', ['agregação', 'composição', 'Agregação', 'Composição']],
@@ -168,7 +170,10 @@ export const TERMOS = [
   ['WSD', 'rede', 'Porta dinâmica criada automaticamente pelo Windows ao descobrir impressoras na rede. Costuma marcar a impressora como Offline quando o IP muda; em empresa, troque por porta TCP/IP fixa.', 'sys-impressoras', 'spoolerFila', ['WSD']],
   ['CGNAT', 'rede', 'NAT feito pela operadora: vários clientes dividem o mesmo IP público. Por isso, atrás de CGNAT, abrir porta no roteador não adianta e as câmeras não aparecem de fora.', 'infra-nat', 'cgnat', ['CGNAT']],
   ['Redirecionamento de portas', 'rede', 'Regra no roteador que manda o que chega de fora numa porta para um aparelho de dentro, como liberar o DVR das câmeras para o celular. Também chamado de port forwarding.', 'infra-nat', 'portaRedirecionada', ['redirecionamento de portas', 'port forwarding']],
-  ['Porta (TCP/UDP)', 'rede', 'Número que separa os serviços de um mesmo aparelho: se o IP é o prédio, a porta é o apartamento. Exemplos: 80 e 443 para sites, 3389 para acesso remoto, 445 para pastas da rede.', 'infra-firewall', 'portaRedirecionada', ['porta TCP', 'porta UDP', 'portas TCP']],
+  ['ARP', 'rede', 'Pergunta feita na rede local para descobrir o MAC de quem tem um IP. As respostas ficam guardadas e aparecem no arp -a.', 'infra-inicio', 'redeMacMuda', ['ARP']],
+  ['Hash', 'sistema', 'Código de tamanho fixo calculado a partir de um texto ou arquivo, sem caminho de volta. Guarda senhas (com bcrypt ou Argon2id) e confere se um arquivo mudou.', 'db-hash', 'dbSenhaHash', ['hash']],
+  ['Classe abstrata', 'sistema', 'Classe que traz parte do código pronta e obriga as filhas a escreverem o resto. Não pode ser criada diretamente com new.', 'poo-abstracao', 'pooAbstrata', ['classe abstrata']],
+  ['Porta (TCP/UDP)', 'rede', 'Número que separa os serviços de um mesmo aparelho: se o IP é o prédio, a porta é o apartamento. Exemplos: 80 e 443 para sites, 3389 para acesso remoto, 445 para pastas da rede.', 'infra-portas', 'portaDuasPortas', ['porta TCP', 'porta UDP', 'portas TCP']],
   ['Máscara de sub-rede', 'rede', 'Número que acompanha o IP e diz qual parte é a rede e qual é o aparelho. A mais comum, 255.255.255.0 (ou /24), deixa 254 endereços para aparelhos.', 'infra-enderecos', 'ipPartes', ['máscara de sub-rede']],
   ['Broadcast', 'rede', 'Último endereço da rede, como 192.168.0.255, usado para falar com todos os aparelhos ao mesmo tempo. Nenhum aparelho pode ficar com ele.', 'infra-enderecos', 'curralIp', ['broadcast']],
   ['Lease (concessão)', 'rede', 'Prazo do empréstimo de IP que o DHCP entrega. Enquanto o aparelho continua na rede, ele renova sozinho. O ipconfig /all mostra quando o empréstimo começou e quando expira.', 'infra-dhcp', 'dhcpDora', ['lease', 'tempo de concessão']],
@@ -191,3 +196,6 @@ export const TERMOS = [
   ['Pull Request', 'git', 'Pedido no GitHub para juntar uma branch na principal. Outras pessoas revisam as mudanças e comentam antes do merge.', 'git-branches', 'gitBranches', ['Pull Request', 'pull request']],
   ['Merge', 'git', 'Juntar o trabalho de uma branch em outra no Git. Quando duas pessoas mexem na mesma linha, aparece um conflito para resolver na mão.', 'git-branches', 'gitConflito', ['merge']],
 ];
+
+// termo de trilha guardada continua no glossário, mas sem link para a aula
+export const TERMOS = TODOS.map(t => (GUARDADAS.has(t[3]) ? t.with(3, null) : t));

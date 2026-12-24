@@ -186,7 +186,7 @@
     <section data-aba="Comandos ssh e scp na prática"><div class="txt">
       <h2>Entendendo o comando SSH peça por peça</h2>
       <p>No Windows 10 e Windows 11, o <strong>OpenSSH</strong> já vem instalado de fábrica: basta abrir o <strong>Windows Terminal</strong>, o CMD ou o PowerShell. A estrutura básica do comando é sempre <code>ssh usuario@ip-do-servidor</code>:</p>
-<pre># Conexão padrão na porta 22
+<pre data-lg="sh"># Conexão padrão na porta 22
 ssh suporte@192.168.10.20
 
 # Quando o servidor usa uma porta personalizada (ex.: 2222)
@@ -206,7 +206,7 @@ ssh -p 2222 suporte@192.168.10.20</pre>
 
       <h2>Copiando arquivos e pastas pela rede com SCP</h2>
       <p>Precisou mandar um script, um arquivo de backup ou uma pasta inteira do seu PC para o servidor Linux (ou puxar um log de lá para o seu PC)? O comando <strong>scp</strong> (<em>Secure Copy</em>) usa o mesmo túnel criptografado da porta 22 e o mesmo login do SSH:</p>
-<pre># Enviar um arquivo do seu PC para a pasta /tmp do servidor
+<pre data-lg="sh"># Enviar um arquivo do seu PC para a pasta /tmp do servidor
 scp backup.conf suporte@192.168.10.20:/tmp/
 
 # Baixar um arquivo de log do servidor para a pasta atual do seu PC (o ponto = aqui)
@@ -224,7 +224,7 @@ scp -r ./meus-scripts suporte@192.168.10.20:/home/suporte/</pre>
         <li><strong>Chave pública (<code>id_ed25519.pub</code>):</strong> é o <strong>cadeado</strong>. Você coloca ela lá no servidor (dentro do arquivo <code>~/.ssh/authorized_keys</code>). Pode entregar sem medo.</li>
         <li><strong>Chave privada (<code>id_ed25519</code>):</strong> é a <strong>única chave física</strong> que abre aquele cadeado. Ela nunca sai do seu computador e nunca deve ser enviada para ninguém.</li>
       </ul>
-<pre># 1. Gerar o par de chaves moderno (Ed25519) no seu PC
+<pre data-lg="sh"># 1. Gerar o par de chaves moderno (Ed25519) no seu PC
 ssh-keygen -t ed25519
 
 # 2. Copiar sua chave pública (o cadeado) para o servidor (Linux/Mac/Git Bash)
@@ -233,7 +233,7 @@ ssh-copy-id suporte@192.168.10.20</pre>
 
       <h2>Atalho de produtividade: o arquivo <code>~/.ssh/config</code></h2>
       <p>Ninguém merece decorar IP, porta e caminho da chave de 15 servidores diferentes. Criando o arquivo <code>~/.ssh/config</code> (no Linux, Mac ou Windows em <code>C:\Users\SeuUsuario\.ssh\config</code>), você dá apelidos curtos para cada servidor:</p>
-<pre>Host srv-prod
+<pre data-lg="conf">Host srv-prod
   HostName 192.168.10.20
   User suporte
   Port 2222
@@ -299,7 +299,7 @@ ssh-copy-id suporte@192.168.10.20</pre>
         <li><strong>Direto no Linux (Netplan no Ubuntu Server):</strong> edite o arquivo YAML em <code>/etc/netplan/</code> definindo IP fora da faixa automática do DHCP e aplique com <code>sudo netplan apply</code>.</li>
       </ul>
       <p>Logo depois, atualize o sistema e ative atualizações automáticas de segurança:</p>
-      <pre><code>sudo apt update &amp;&amp; sudo apt upgrade -y
+      <pre data-lg="sh"><code>sudo apt update &amp;&amp; sudo apt upgrade -y
 sudo apt install -y unattended-upgrades curl htop
 sudo dpkg-reconfigure -plow unattended-upgrades</code></pre>
     </div></section>
@@ -308,7 +308,7 @@ sudo dpkg-reconfigure -plow unattended-upgrades</code></pre>
       <h2>Feche tudo e abra só o necessário com UFW</h2>
       <p>O <strong>UFW</strong> (<em>Uncomplicated Firewall</em>) é o jeito mais simples e legível de configurar o firewall do Linux. A regra de ouro é <strong>sempre liberar a porta do SSH ANTES de ligar o firewall</strong> para não se trancar para fora:</p>
       <figure data-il="homelabCamadas"></figure>
-      <pre><code># 1. Bloqueia tudo que chega por padrão e libera a saída
+      <pre data-lg="sh"><code># 1. Bloqueia tudo que chega por padrão e libera a saída
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
 
@@ -323,7 +323,7 @@ sudo ufw status verbose</code></pre>
 
       <h2>Blindando o SSH + Fail2ban</h2>
       <p>Depois de copiar sua chave pública SSH (<code>ssh-copy-id usuario@192.168.0.50</code>) e testar o login sem senha, endureça o arquivo <code>/etc/ssh/sshd_config</code>:</p>
-      <pre><code>PermitRootLogin no
+      <pre data-lg="conf"><code>PermitRootLogin no
 PasswordAuthentication no</code></pre>
       <p>Aplique com <code>sudo systemctl reload ssh</code>. E instale o <strong>Fail2ban</strong> (<code>sudo apt install -y fail2ban</code>), que vigia os logs de autenticação e bane automaticamente qualquer IP que erre a senha várias vezes seguidas.</p>
       <div class="seguranca"><strong>Nunca feche seu terminal SSH atual ao testar mudanças</strong>Ao editar <code>sshd_config</code> ou ligar o <code>ufw</code>, mantenha a sessão atual aberta e teste abrir uma <strong>segunda janela</strong> de terminal. Se der erro, você ainda tem a primeira sessão logada para desfazer.</div>
@@ -333,7 +333,7 @@ PasswordAuthentication no</code></pre>
       <h2>Adicionando um HD externo ou 2º SSD sem quebrar o boot</h2>
       <p>No homelab é muito comum plugar um HD de 2 TB para filmes, fotos e backups. No Linux, para o disco aparecer sempre na mesma pasta (ex.: <code>/mnt/dados</code>) toda vez que o servidor ligar, você configura o <code>/etc/fstab</code> usando o <strong>UUID</strong> do disco (nunca <code>/dev/sdb1</code>, que pode mudar de letra ao reiniciar):</p>
       <figure data-il="homelabFstab"></figure>
-      <pre><code># 1. Veja os discos e copie o UUID da partição desejada
+      <pre data-lg="sh"><code># 1. Veja os discos e copie o UUID da partição desejada
 lsblk -f
 sudo blkid
 

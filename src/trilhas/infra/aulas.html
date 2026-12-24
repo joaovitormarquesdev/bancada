@@ -178,11 +178,11 @@
       <p>Quando a luz volta, a ordem se inverte: rede, storage, host e por último as máquinas virtuais. Espere a bateria carregar um pouco antes de ligar, porque a segunda queda costuma vir logo.</p>
       <h2>Na prática: ler o nobreak pelo Linux</h2>
       <p>O <strong>NUT</strong> (Network UPS Tools) é gratuito e conversa com a maioria das marcas. Com o cabo USB ligado no servidor:</p>
-      <pre><code>sudo apt install nut
+      <pre data-lg="sh"><code>sudo apt install nut
 sudo nut-scanner -U        # procura nobreak no USB
 upsc rack@localhost        # lê tudo o que ele informa</code></pre>
       <p>Antes do <code>upsc</code>, o nobreak precisa ganhar um nome em <code>/etc/nut/ups.conf</code>. Aqui ele se chama <code>rack</code>:</p>
-      <pre><code>[rack]
+      <pre data-lg="conf"><code>[rack]
   driver = usbhid-ups
   port = auto</code></pre>
       <p>Falta dizer que tudo roda nesta máquina: troque para <code>MODE=standalone</code> em <code>/etc/nut/nut.conf</code> e reinicie o servidor.</p>
@@ -431,7 +431,7 @@ upsc rack@localhost        # lê tudo o que ele informa</code></pre>
 
     <section data-aba="Os comandos, bloco a bloco"><div class="txt">
       <h2>Criar as VLANs</h2>
-<pre>enable
+<pre data-lg="ios">enable
 configure terminal
 vlan 10
  name ADM
@@ -441,12 +441,12 @@ vlan 30
  name VISITANTES</pre>
       <p>O nome não muda nada no funcionamento. Ele existe para quem abrir este switch daqui a um ano.</p>
       <h2>Portas dos PCs</h2>
-<pre>interface range gi0/1-2
+<pre data-lg="ios">interface range gi0/1-2
  switchport mode access
  switchport access vlan 10</pre>
       <p>São dois comandos porque são duas decisões: que tipo de porta é, e de qual VLAN. Se a VLAN não existir, o switch cria uma sem nome.</p>
       <h2>Trunk do AP e do firewall</h2>
-<pre>interface gi0/23
+<pre data-lg="ios">interface gi0/23
  switchport mode trunk
  switchport trunk allowed vlan 10,30
 
@@ -456,7 +456,7 @@ interface gi0/24
       <p>Sem a linha <code>allowed</code>, o trunk leva todas as VLANs. Libere só o que o aparelho do outro lado precisa: o AP não tem rede do financeiro, então a 20 fica de fora.</p>
       <div class="seguranca"><strong>O comando que derruba setor</strong><code>switchport trunk allowed vlan 40</code> não acrescenta a 40: ele <strong>troca a lista inteira</strong> por ela. Para acrescentar, use <code>switchport trunk allowed vlan add 40</code>.</div>
       <h2>Conferir e salvar</h2>
-<pre>end
+<pre data-lg="ios">end
 show vlan brief
 show interfaces trunk
 write memory</pre>
@@ -724,7 +724,7 @@ write memory</pre>
 
       <h2>Como conferir o DNS de e-mail em 10 segundos</h2>
       <p>Você não precisa adivinhar o que está configurado no domínio. Pelo próprio CMD do Windows, dá para consultar o registro MX, o SPF e o DMARC na hora usando <code>nslookup</code>:</p>
-<pre>nslookup -type=mx suaempresa.com.br
+<pre data-lg="cmd">nslookup -type=mx suaempresa.com.br
 nslookup -type=txt suaempresa.com.br
 nslookup -type=txt _dmarc.suaempresa.com.br</pre>
       <p>No resultado do <code>txt</code>, procure a linha que começa com <code>v=spf1</code>. Se a empresa contratou um sistema novo de envio de boletos ou newsletter e esqueceu de incluir o servidor dele dentro do <code>v=spf1</code>, você acabou de achar o culpado do spam em menos de um minuto.</p>
@@ -827,13 +827,13 @@ nslookup -type=txt _dmarc.suaempresa.com.br</pre>
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Laboratório prático: um andar de empresa</h1>
-    <p class="lead">Veja tudo o que você aprendeu na trilha funcionando junto: explore a planta 3D por VLAN, acompanhe o cabo do rack até a mesa e resolva oito falhas reais de infraestrutura corporativa.</p>
+    <p class="lead">Veja tudo o que você aprendeu na trilha funcionando junto: explore a planta 3D por VLAN e resolva oito falhas reais de infraestrutura corporativa.</p>
   </div>
 
   <div class="abas-host" data-abas>
     <section data-aba="Planta 3D por VLAN"><div class="txt">
       <h2>Um único rack separando todos os setores</h2>
-      <p>Clique nos filtros abaixo da maquete para acender cada VLAN (ADM na 10, Operação na 20, Visitantes na 30 e links trunk/PoE em roxo) sem precisar de um switch físico por sala.</p>
+      <p>Use os botões da maquete para acender cada VLAN (ADM na 10, Operação na 20, Visitantes na 30 e links trunk/PoE em roxo) sem precisar de um switch físico por sala.</p>
     </div>
     <div class="lab" id="lab-andar">
       <div class="lab-topo">
@@ -860,13 +860,7 @@ nslookup -type=txt _dmarc.suaempresa.com.br</pre>
       </div>
     </div>
     <p class="legenda"><b>Maquete do andar.</b> Azul: VLAN 10 (ADM). Verde: VLAN 20 (Operação e impressora). Laranja: VLAN 30 (Recepção e visitantes). Roxo tracejado: links trunk e PoE ligando o switch ao firewall e aos dois APs.</p>
-    </section>
-
-    <section data-aba="Do rack até a mesa 3D"><div class="txt">
-      <h2>O caminho completo do ponto de rede</h2>
-      <p>Rack com patch panel, switch, roteador e nobreak embaixo, cabo subindo pela eletrocalha e descendo até a tomada da mesa. Simule os defeitos e observe as luzes.</p>
-    </div>
-    <div data-animada="rack-mesa"></div>
+    <div class="txt"><p>O caminho do cabo, do rack até a mesa, está no laboratório <a href="#infra-1">Do cabo ao site</a>, da trilha de Redes.</p></div>
     </section>
 
     <section data-aba="Desafio prático (8 casos)"><div class="txt">

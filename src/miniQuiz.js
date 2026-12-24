@@ -307,6 +307,66 @@ const QUIZZES = {
       explicacao: 'São 90 metros de cabo fixo, mais os patch cords das duas pontas, até 100 metros no total. Acima disso, use fibra ou outro switch.',
     },
   ],
+  'infra-inicio': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O PC 192.168.0.27/24 abre um site. Qual linha do pacote que sai do PC está errada?',
+      tela: 'painel',
+      tituloTela: 'Pacote no cabo do PC',
+      linhas: [
+        { rotulo: 'IP de origem', texto: '192.168.0.27' },
+        { rotulo: 'IP de destino', texto: '203.0.113.80, o servidor do site' },
+        { rotulo: 'MAC de destino', texto: 'O da placa do servidor do site', correto: true },
+        { rotulo: 'Porta de destino', texto: '443' },
+      ],
+      explicacao: 'O MAC só vale até o próximo aparelho. Como o site está em outra rede, o MAC de destino é o do gateway.',
+    },
+  ],
+  'infra-portas': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O app em outra máquina recebe "Connection refused" no banco. Qual linha explica?',
+      tela: 'painel',
+      tituloTela: 'Servidor 10.0.20.10',
+      linhas: [
+        { rotulo: 'ping 10.0.20.10', texto: 'Responde em 1 ms' },
+        { rotulo: 'systemctl status postgresql', texto: 'active (running)' },
+        { rotulo: 'ss -tlnp', texto: 'LISTEN 127.0.0.1:5432 postgres', correto: true },
+        { rotulo: 'Regra no firewall', texto: 'Permitir 10.0.20.15 na 5432 TCP' },
+      ],
+      explicacao: 'Rodando, liberado no firewall, mas escutando só em 127.0.0.1. Quem vem de fora é recusado. Ajuste listen_addresses e reinicie o serviço.',
+    },
+  ],
+  'poo-abstracao': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Quatro frases na revisão de código. Qual está errada?',
+      tela: 'painel',
+      tituloTela: 'Comentários do pull request',
+      linhas: [
+        { rotulo: 'Relatorio', texto: 'Abstrata: tem gerar() pronto e obriga a filha a escrever formatar()' },
+        { rotulo: 'ContaComTarifa', texto: 'super.sacar() aproveita a regra de saldo da mãe' },
+        { rotulo: 'Chamado.total', texto: 'É static, então cada chamado guarda o próprio total', correto: true },
+        { rotulo: 'Imprimivel', texto: 'Interface: a mesma classe pode implementar outras junto' },
+      ],
+      explicacao: 'static é da classe, e todos os objetos enxergam o mesmo valor. O que cada objeto guarda sozinho é atributo comum.',
+    },
+  ],
+  'db-hash': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Revise a tabela de usuários. Qual decisão deixa todas as senhas em risco?',
+      tela: 'painel',
+      tituloTela: 'Decisões do time',
+      linhas: [
+        { rotulo: 'Coluna', texto: 'senha_hash VARCHAR(255) NOT NULL' },
+        { rotulo: 'Algoritmo', texto: 'SHA-256 sem sal, porque é mais rápido', correto: true },
+        { rotulo: 'Login', texto: 'Busca pelo e-mail e compara na aplicação' },
+        { rotulo: 'Erro', texto: '"E-mail ou senha incorretos" nos dois casos' },
+      ],
+      explicacao: 'Para senha, rápido é defeito: o invasor também calcula rápido. Sem sal, uma lista pronta quebra a tabela inteira de uma vez. Use Argon2id ou bcrypt.',
+    },
+  ],
   'infra-osi-tcp': [
     {
       tipo: 'ache-erro',

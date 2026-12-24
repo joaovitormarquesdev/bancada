@@ -283,7 +283,7 @@
       <h2>O temido painel frontal desmistificado</h2>
       <p>Na parte de baixo da placa-mãe existe um bloquinho de pinos fininhos chamado <code>F_PANEL</code> (ou <code>JFP1</code>). É ali que você liga os cabinhos que vêm dos botões e luzes da frente do gabinete: <code>POWER SW</code>, <code>RESET SW</code>, <code>POWER LED</code> e <code>HDD LED</code>. Muita gente trava nessa hora, mas basta lembrar de uma única regra:</p>
       <p><strong>Botões não têm polaridade; só os LEDs têm lado certo (+ e -).</strong></p>
-      <p>Um botão (<code>POWER SW</code> ou <code>RESET SW</code>) funciona igual a um interruptor de luz na parede: quando você aperta, ele apenas encosta um fio no outro por um instante para avisar a placa-mãe. Tanto faz o lado que você pluga. Já os LEDs são diodos (como você vê na aula de <a href="#aula-3">LED e resistor</a>) e só acendem se a corrente passar do <code>+</code> para o <code>-</code>.</p>
+      <p>Um botão (<code>POWER SW</code> ou <code>RESET SW</code>) funciona igual a um interruptor de luz na parede: quando você aperta, ele apenas encosta um fio no outro por um instante para avisar a placa-mãe. Tanto faz o lado que você pluga. Já os LEDs são diodos (deixam a corrente passar em um sentido só) e só acendem se a corrente passar do <code>+</code> para o <code>-</code>.</p>
       <table class="tabela">
         <thead>
           <tr>
@@ -730,18 +730,18 @@
       <ol class="rotina">
         <li>Abra o <strong>Prompt de Comando (CMD) como Administrador</strong> (botão direito no menu Iniciar ou busca por <code>cmd</code> e "Executar como administrador").</li>
         <li>Pare o serviço do Spooler para o Windows soltar os arquivos travados:
-<pre>net stop spooler</pre>
+<pre data-lg="cmd">net stop spooler</pre>
         </li>
         <li>Abra o Explorador de Arquivos e cole o caminho abaixo na barra de endereço:
-<pre>C:\Windows\System32\spool\PRINTERS</pre>
+<pre data-lg="txt">C:\Windows\System32\spool\PRINTERS</pre>
         </li>
         <li>Selecione <strong>todos os arquivos de dentro</strong> dessa pasta (geralmente arquivos com extensão <code>.SPL</code> e <code>.SHD</code>) e apague todos eles.</li>
         <li>Volte no Prompt de Comando e ligue o serviço de volta:
-<pre>net start spooler</pre>
+<pre data-lg="cmd">net start spooler</pre>
         </li>
       </ol>
       <p>Se preferir fazer tudo pelo próprio CMD sem nem abrir janela de pasta, você pode rodar a limpeza direto em três linhas (ou reiniciar o serviço rápido no PowerShell com <code>Restart-Service Spooler</code>):</p>
-<pre>net stop spooler
+<pre data-lg="cmd">net stop spooler
 del /Q /F %systemroot%\System32\spool\PRINTERS\*.*
 net start spooler</pre>
       <p>Em segundos a fila zera e o setor volta a imprimir normalmente.</p>

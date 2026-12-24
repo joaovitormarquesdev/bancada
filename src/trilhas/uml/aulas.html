@@ -213,7 +213,7 @@
     <section data-aba="Histórias de Usuário e MVP"><div class="txt">
       <h2>Escrevendo pedidos que todo mundo entende igual</h2>
       <p>Em vez de escrever um documento gigante que ninguém lê, times modernos quebram os requisitos em <strong>Histórias de Usuário</strong> curtas, sempre conectando quem usa, o que precisa e o motivo:</p>
-      <pre><code>Como [perfil de usuário],
+      <pre data-lg="txt"><code>Como [perfil de usuário],
 quero [ação no sistema],
 para [benefício de negócio].
 
@@ -224,7 +224,7 @@ para responder rápido quando o cliente liga cobrando a entrega.</code></pre>
       <figure data-il="umlHistoria"></figure>
       <p>Uma história sozinha ainda deixa margem para dúvida. O que fecha a conta são os <strong>Critérios de Aceitação</strong>, escritos no formato testável <em>Dado / Quando / Então</em>. Veja duas histórias completas da <strong>Pizzaria Forno Quente</strong> que evitam retrabalho logo na largada:</p>
 
-      <pre><code>HISTÓRIA 1 (Pizza meio a meio com preço correto)
+      <pre data-lg="txt"><code>HISTÓRIA 1 (Pizza meio a meio com preço correto)
 Como cliente da pizzaria,
 quero escolher dois sabores na mesma pizza grande,
 para dividir o pedido com a família sem precisar comprar duas pizzas.
@@ -445,7 +445,7 @@ Critérios de Aceitação:
 
       <h2>Como a Idempotência protege a cobrança no código</h2>
       <p>Em integrações de pagamento, a rede sempre pode cair no meio da resposta. A <strong>chave de idempotência</strong> garante que repetir o mesmo pedido não duplique cobranças:</p>
-      <pre><code>// Frontend gera 1 UUID por tentativa de checkout e manda no cabeçalho:
+      <pre data-lg="js"><code>// Frontend gera 1 UUID por tentativa de checkout e manda no cabeçalho:
 // POST /pedidos
 // Header: Idempotency-Key: 9f8a2c10-4b7d-4e21-8c33-1a2b3c4d5e6f
 
@@ -606,7 +606,7 @@ async function criarPedidoPix(req) {
       <h2>3 exemplos reais: do Diagrama de Classes direto para o SQL</h2>
       <p>Veja na prática como as três multiplicidades mais comuns do mundo real (<code>1:1</code>, <code>1:N</code> e <code>N:N</code>) viram tabelas prontas no banco de dados:</p>
 
-      <pre><code>-- EXEMPLO 1 (1:1): Usuario (1) &lt;---&gt; (1) Perfil
+      <pre data-lg="sql"><code>-- EXEMPLO 1 (1:1): Usuario (1) &lt;---&gt; (1) Perfil
 -- Cada usuário tem no máximo 1 perfil. A FK com UNIQUE garante o 1:1 no banco!
 CREATE TABLE usuarios (
   id SERIAL PRIMARY KEY,
@@ -621,7 +621,7 @@ CREATE TABLE perfis (
   foto_url VARCHAR(255)
 );</code></pre>
 
-      <pre><code>-- EXEMPLO 2 (1:N): Cliente (1) &lt;---&gt; (0..*) Pedido
+      <pre data-lg="sql"><code>-- EXEMPLO 2 (1:N): Cliente (1) &lt;---&gt; (0..*) Pedido
 -- Um cliente faz vários pedidos. A Chave Estrangeira (FK) SEMPRE vai no lado N (pedidos)!
 CREATE TABLE clientes (
   id SERIAL PRIMARY KEY,
@@ -636,7 +636,7 @@ CREATE TABLE pedidos (
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );</code></pre>
 
-      <pre><code>-- EXEMPLO 3 (N:N): Aluno (0..*) &lt;---&gt; (0..*) Curso
+      <pre data-lg="sql"><code>-- EXEMPLO 3 (N:N): Aluno (0..*) &lt;---&gt; (0..*) Curso
 -- Um aluno faz vários cursos e um curso tem vários alunos.
 -- No banco relacional, N:N SEMPRE cria uma tabela intermediária (matriculas)!
 CREATE TABLE alunos (
@@ -736,7 +736,7 @@ CREATE TABLE matriculas (
       </ul>
       <figure data-il="umlEstadosChamado"></figure>
 
-      <pre><code>// Como o Diagrama de Estados vira tabela de transições no backend:
+      <pre data-lg="js"><code>// Como o Diagrama de Estados vira tabela de transições no backend:
 const TRANSICOES_TICKET = {
   ABERTO: ["EM_ANALISE"],
   EM_ANALISE: ["AGUARDANDO_USUARIO", "RESOLVIDO"],
@@ -802,7 +802,7 @@ function mudarStatusTicket(statusAtual, novoStatus) {
       <h2>Paralelo economiza tempo</h2>
       <figure data-il="umlParalelo"></figure>
       <p>No código é a mesma ideia: em vez de esperar uma chamada para começar a outra, comece as duas.</p>
-      <pre><code>// em fila: 300 ms + 200 ms
+      <pre data-lg="js"><code>// em fila: 300 ms + 200 ms
 const cliente = await buscarCliente(id);
 const cardapio = await buscarCardapio();
 
@@ -885,7 +885,7 @@ const [cliente, cardapio] = await Promise.all([
       <h2>Onde cada parte roda</h2>
       <figure data-il="umlImplantacao"></figure>
       <p>Este desenho vira configuração quase direto. O que está dentro do servidor vira serviço no Docker Compose, e só quem recebe seta de fora ganha porta publicada:</p>
-      <pre><code>services:
+      <pre data-lg="yaml"><code>services:
   nginx:
     image: nginx:1.27
     ports: ["443:443"]     # única seta que vem de fora
@@ -973,11 +973,11 @@ volumes:
 
     <section data-aba="Outros diagramas"><div class="txt">
       <h2>O mesmo jeito para classes e estados</h2>
-      <pre><code>classDiagram
+      <pre data-lg="mermaid"><code>classDiagram
   Cliente "1" --&gt; "0..*" Pedido
   Pedido "1" *-- "1..*" ItemPedido
   Pagamento &lt;|-- PagamentoPix</code></pre>
-      <pre><code>stateDiagram-v2
+      <pre data-lg="mermaid"><code>stateDiagram-v2
   [*] --&gt; Recebido
   Recebido --&gt; EmPreparo: aceitar
   Recebido --&gt; Cancelado: cancelar

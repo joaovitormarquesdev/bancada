@@ -1,0 +1,6 @@
+/* código com as cores do VS Code */
+.aula pre[data-lg] { background: #1f1f1f; color: #d4d4d4; font: 500 14.5px/1.6 var(--mono); tab-size: 2; padding: 14px 18px; }
+.aula pre[data-lg] code { padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: pre; }
+.aula pre[data-nome]:not([data-nome=""])::before { content: attr(data-nome); position: sticky; left: 0; display: block; width: fit-content; margin: -4px 0 10px; color: #a8a8a8; font: 600 13px/1.4 var(--texto); }
+.c-com { color: #7fb56a; } .c-str { color: #ce9178; } .c-num { color: #b5cea8; } .c-pal { color: #6cb0e6; } .c-flu { color: #d190cc; } .c-tip { color: #4ec9b0; } .c-fun { color: #dcdcaa; } .c-var, .c-par { color: #9cdcfe; }
+@media (max-width: 640px) { .aula pre[data-lg] { font-size: 13px; padding: 12px 14px; } }

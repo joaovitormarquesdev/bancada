@@ -1530,6 +1530,7 @@ function rota() {
   if ($('[data-poo-sim]', alvo)) lazy('poo', () => import('./pooSim.js')).then(m => m.montarPooSim(alvo));
   if ($('[data-terminal]', alvo)) lazy('terminal', () => import('./terminal.js')).then(m => m.montarTerminais(alvo));
   if ($('#sim-ad, [data-sim-ad]', alvo)) lazy('ad', () => import('./adSim.js')).then(m => m.montarAdSim(alvo));
+  if ($('.fim-aula', alvo)) lazy('aulaChamados', () => import('./aulaChamados.js')).then(m => m.montarAulaChamados(alvo));
   if ($('#pratica-app, [data-sim-pratica]', alvo)) lazy('pratica', () => import('./praticaUI.js')).then(m => m.montarPratica(alvo));
   if ($('#sim-bios, [data-sim-bios], #checklist-pos', alvo)) lazy('bios', () => import('./biosSim.js')).then(m => { m.montarBiosSim(alvo); m.montarChecklistPos(alvo); });
   if ($('#decifrador-help', alvo)) lazy('help', () => import('./helpDecoder.js')).then(m => m.montarHelpDecoder(alvo));

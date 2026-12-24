@@ -261,6 +261,8 @@ export function montarPratica(raiz = document) {
   const hosts = raiz.querySelectorAll('#pratica-app, [data-sim-pratica]');
   for (const host of hosts) {
     if (host.dataset.montado !== '1') montarInstanciaPratica(host);
+    const pedido = sessionStorage.getItem('bancada-abrir-chamado');
+    if (pedido) host.dispatchEvent(new CustomEvent('abrir-chamado', { detail: pedido }));
   }
 }
 
@@ -1157,6 +1159,20 @@ function montarInstanciaPratica(host) {
       st.timeline.push({ origem: 'solucao', op: escolhida });
       renderCaso();
     }
+  });
+
+  // veio do fim de uma aula, com o chamado já escolhido
+  host.addEventListener('abrir-chamado', (ev) => {
+    sessionStorage.removeItem('bancada-abrir-chamado');
+    if (!CASOS.some((c) => c.id === ev.detail)) return;
+    abaAtual = 'chamados';
+    casoAtualId = ev.detail;
+    painel = 'testes';
+    modalRemotoAberto = false;
+    consertoAberto = false;
+    acaoRemotaAtualId = null;
+    renderCaso();
+    host.scrollIntoView({ block: 'start' });
   });
 
   host.addEventListener('submit', (ev) => {

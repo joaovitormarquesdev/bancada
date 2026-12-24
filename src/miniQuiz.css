@@ -623,3 +623,13 @@
   .mq-placar { gap: 14px; }
   .mq-anel { width: 76px; height: 76px; }
 }
+
+/* chamados ligados à aula */
+.fa-chamados { margin-top: 26px; }
+.fa-chamados h3 { margin: 0 0 10px; font-size: 20px; }
+.fa-chamados ul { margin: 0; padding: 0; list-style: none; border: 1.5px solid #1a7ab2; border-radius: 9px; overflow: hidden; background: #fff; }
+.fa-chamados li { margin: 0; padding: 0; } .fa-chamados li + li { border-top: 1px solid #d5e3ec; }
+.fa-chamados a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; min-height: 52px; padding: 10px 16px; color: #1e293b; font-size: 16.5px; line-height: 1.35; text-decoration: none; }
+.fa-chamados a:hover { background: #e9f6fe; } .fa-chamados a:hover span { text-decoration: underline; } .fa-chamados b { color: #2c73a7; }
+.fa-chamados i { font-size: 14.5px; font-style: normal; } .fa-chamados i::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border: 2px solid #41a84a; border-radius: 50%; background: #41a84a; } .fa-chamados i.ok::before { border-color: #1e293b; background: none; }
+@media (max-width: 560px) { .fa-chamados a { grid-template-columns: auto 1fr; } .fa-chamados span { grid-column: 1 / -1; grid-row: 2; } .fa-chamados i { justify-self: end; } }

@@ -32,12 +32,24 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Montagem de PC do zero</h1>
-    <p class="lead">Montar um computador pela primeira vez dá frio na barriga porque parece um quebra-cabeça caro. A boa notícia é que quase toda peça só encaixa de um jeito. Quando você segue a ordem certa na bancada, evita curtos, economiza suor e aperta o botão ligar sem medo.</p>
+    <h1>Montagem, parte 1: bancada, estática e placa-mãe</h1>
+    <p class="lead">Montar um computador parece um quebra-cabeça caro, mas quase toda peça só encaixa de um jeito. Aqui você prepara a bancada, confere se a placa cabe no gabinete e evita o curto mais comum de quem monta pela primeira vez.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Preparação e placa-mãe"><div class="txt">
+    <section data-aba="A ordem da montagem"><div class="txt">
+      <h2>A montagem inteira em cinco aulas</h2>
+      <p>A ordem não é gosto pessoal. Cada etapa deixa a próxima com espaço para a mão e evita desmontar o que já estava pronto.</p>
+      <dl class="variacoes etapas">
+        <dt>Placa-mãe na bancada</dt><dd>Esta aula: estática, caixa da placa como mesa, espelho e espaçadores.</dd>
+        <dt>Processador e cooler</dt><dd><a href="#mont-cpu">Soquete, pasta térmica e ordem dos parafusos</a>, ainda fora do gabinete.</dd>
+        <dt>Memória e SSD</dt><dd><a href="#mont-memoria">Slots certos e o parafuso do M.2</a>, antes de a placa de vídeo tampar tudo.</dd>
+        <dt>Fonte e cabos</dt><dd><a href="#mont-cabos">24 pinos, EPS, PCIe e painel frontal</a>, já dentro do gabinete.</dd>
+        <dt>Ar e primeiro boot</dt><dd><a href="#mont-boot">Ventoinhas, conferência e o que esperar da tela</a>.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Estática e bancada"><div class="txt">
       <h2>A regra de ouro da energia estática</h2>
       <p>Sabe aquele choquinho seco quando você encosta numa maçaneta ou sai do carro em dia seco? Aquilo é <strong>eletricidade estática</strong>. Para você não passa de um susto, mas para um chip minúsculo de placa-mãe ou memória RAM pode ser uma pancada forte o suficiente para danificar o componente.</p>
       <p>Você não precisa de um laboratório de filme para se proteger, só de três hábitos simples:</p>
@@ -54,6 +66,17 @@
       <div class="seguranca"><strong>Não apoie a placa em cima do saco antiestático</strong>O saquinho cinza metalizado que envolve a placa-mãe protege o que está dentro, mas a face externa dele pode ser levemente condutiva para dissipar estática. Sempre apoie a placa direto na caixa de papelão limpa, nunca em cima do saco.</div>
 
       <figure data-il="deskMontagemPlaca"></figure>
+    </div></section>
+
+    <section data-aba="Placa-mãe no gabinete"><div class="txt">
+      <h2>A placa cabe no gabinete?</h2>
+      <p>Confira antes de comprar. O gabinete diz os formatos que aceita, e cada formato usa um conjunto de furos diferente.</p>
+      <table class="tabela comp"><thead><tr><th scope="col"></th><th scope="col">ATX</th><th scope="col">Micro-ATX</th><th scope="col">Mini-ITX</th></tr></thead><tbody>
+        <tr><th scope="row">Tamanho</th><td>305 x 244 mm</td><td>244 x 244 mm</td><td>170 x 170 mm</td></tr>
+        <tr><th scope="row">Slots de memória</th><td>Quase sempre 4</td><td>2 ou 4</td><td>2</td></tr>
+        <tr><th scope="row">Parafusos na placa</th><td>9</td><td>Até 8</td><td>4</td></tr>
+        <tr><th scope="row">Placas de expansão</th><td>Até 7</td><td>Até 4</td><td>1</td></tr>
+      </tbody></table>
 
       <h2>Espaçadores de latão (standoffs): o detalhe que evita curto</h2>
       <p>Antes de levar a placa-mãe para dentro do gabinete, encaixe primeiro o <strong>espelho traseiro (I/O shield)</strong> na janela de trás do gabinete (se a placa não vier com espelho integrado) até ouvir os quatro cantos clicarem. Esquecer o espelho obriga a desmontar tudo depois.</p>
@@ -65,7 +88,40 @@
       </ul>
     </div></section>
 
-    <section data-aba="CPU, pasta térmica e memória RAM"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Posso testar o PC ligado fora do gabinete, ainda em cima da caixa da placa-mãe?</summary>
+        <p>Sim, muita gente de bancada faz exatamente esse teste rápido (chamado de teste de bancada) antes de parafusar tudo no gabinete. Basta deixar CPU, cooler, RAM e fonte ligados na placa em cima da caixa de papelão e encostar brevemente a ponta de uma chave de fenda nos dois pinos de <code>POWER SW</code> para dar partida. Só lembre de nunca encostar a placa no metal nem no saco antiestático.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="desk-montagem"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="mont-cpu" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Montagem, parte 2: processador, pasta térmica e cooler</h1>
+    <p class="lead">A peça mais cara e a que mais assusta. Você vai ver como conferir o soquete, encaixar sem força, dosar a pasta e apertar o cooler do jeito que deixa a temperatura baixa.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Soquete e compatibilidade"><div class="txt">
+      <h2>O soquete decide o processador</h2>
+      <p>Processador e placa-mãe precisam ter o mesmo soquete, e a BIOS da placa precisa conhecer aquele modelo. O segundo ponto pega muita gente: a peça encaixa, as ventoinhas giram e não há imagem.</p>
+      <table class="tabela comp"><thead><tr><th scope="col"></th><th scope="col">AMD AM4</th><th scope="col">AMD AM5</th><th scope="col">Intel LGA 1700</th></tr></thead><tbody>
+        <tr><th scope="row">Onde ficam os pinos</th><td>No processador</td><td>Na placa</td><td>Na placa</td></tr>
+        <tr><th scope="row">Contatos</th><td>1.331</td><td>1.718</td><td>1.700</td></tr>
+        <tr><th scope="row">Memória</th><td>DDR4</td><td>DDR5</td><td>DDR4 ou DDR5, conforme a placa</td></tr>
+        <tr><th scope="row">Cuidado ao tirar o cooler</th><td>Gire antes de puxar: a pasta cola e arranca a CPU do soquete travado</td><td>A CPU fica presa pela tampa</td><td>A CPU fica presa pela tampa</td></tr>
+      </tbody></table>
+      <p>Na página de suporte da placa existe a lista de processadores, com a versão mínima da BIOS ao lado de cada um. Se a placa tiver o botão <strong>BIOS Flashback</strong>, dá para atualizar com um pendrive e a fonte ligada, sem processador.</p>
+    </div></section>
+
+    <section data-aba="Encaixar o processador"><div class="txt">
       <h2>Processador (CPU): o triângulo dourado e zero força</h2>
       <p>O processador é a peça mais delicada da montagem, mas encaixá-lo é surpreendentemente simples se você respeitar uma regra: <strong>nunca faça força</strong>. Encaixar uma CPU é como encaixar uma peça de Lego sem usar martelo. Se você sentiu resistência, pare imediatamente.</p>
       <ol class="rotina">
@@ -75,7 +131,9 @@
         <li>Abaixe a alavanca de trava. Aqui sim é normal sentir uma leve pressão firme na alavanca ao travar o processador no soquete.</li>
       </ol>
       <p>Se tentar forçar na posição errada, os pinos finíssimos (no soquete Intel/AM5 ou na barriga do processador AM4) entortam com facilidade e podem inutilizar a peça.</p>
+    </div></section>
 
+    <section data-aba="Pasta térmica"><div class="txt">
       <h2>Pasta térmica: a medida de uma ervilha</h2>
       <p>Mesmo parecendo espelhos a olho nu, a tampa metálica do processador e a base do cooler têm micro ranhuras invisíveis onde o ar fica preso. Como o ar conduz mal o calor, a <strong>pasta térmica</strong> entra para preencher esses micro espaços e ajudar o calor a passar do processador para o dissipador.</p>
       <p>Ela não é cola e não funciona melhor em excesso. A quantidade certa para a grande maioria dos processadores é <strong>uma gota do tamanho de uma ervilha bem no centro</strong>. Quando você parafusar o cooler por cima, a própria pressão espalha a pasta de maneira uniforme por toda a superfície.</p>
@@ -84,6 +142,46 @@
         <li><strong>Confira se o cooler já vem com pasta pré-aplicada:</strong> coolers que vêm na caixa do processador costumam trazer uma camada cinza na base. Se já tiver, não coloque outra gota por cima.</li>
         <li><strong>Tire o plástico protetor transparente:</strong> coolers comprados separados quase sempre vêm com um adesivo transparente na base de cobre escrito "Remove before installation". Se esquecer esse plástico lá, o processador ferve em poucos minutos.</li>
       </ul>
+
+      <ol data-passos="pasta"></ol>
+    </div></section>
+
+    <section data-aba="Cooler e temperatura"><div class="txt">
+      <h2>Apertar o cooler em X</h2>
+      <p>O cooler precisa encostar reto. Se você aperta um parafuso até o fim e só depois passa para o outro, um lado levanta e a pasta fica grossa ali. Um núcleo esquenta mais que os outros.</p>
+      <ol class="rotina">
+        <li>Encoste o cooler reto, sem arrastar de um lado para o outro.</li>
+        <li>Dê duas voltas em cada parafuso, sempre indo para o canto oposto.</li>
+        <li>Repita até o parafuso parar sozinho. Nos modelos bons, uma mola define o fim do aperto.</li>
+        <li>Ligue o cabo da ventoinha em <code>CPU_FAN</code>. A placa lê a rotação nesse pino e pode não dar boot sem ela.</li>
+      </ol>
+      <h3>Como saber se ficou bom</h3>
+      <table class="tabela"><thead><tr><th>Temperatura da CPU</th><th>O que indica</th><th>O que fazer</th></tr></thead><tbody>
+        <tr><td>35 a 50 °C parado</td><td>Montagem normal</td><td>Nada</td></tr>
+        <tr><td>70 a 85 °C em jogo ou render</td><td>Normal na maioria dos modelos</td><td>Conferir o limite no site do fabricante</td></tr>
+        <tr><td>Sobe a 90 °C em segundos</td><td>Cooler sem contato ou plástico na base</td><td>Desligar e remontar</td></tr>
+        <tr><td>Quente já na BIOS</td><td>Ventoinha parada ou bomba do water cooler desligada</td><td>Conferir <code>CPU_FAN</code> e <code>AIO_PUMP</code></td></tr>
+      </tbody></table>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="mont-cpu"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="mont-memoria" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Montagem, parte 3: memória RAM e SSD</h1>
+    <p class="lead">Dois encaixes simples que explicam boa parte dos PCs novos sem imagem ou sem disco. Você vai escolher os slots certos, ligar o perfil de velocidade e prender um M.2 sem erro.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Memória no slot certo"><div class="txt">
+      <h2>DDR3, DDR4 e DDR5 não se misturam</h2>
+      <figure data-il="ram"></figure>
+      <p>O chanfro muda de lugar em cada geração, e por isso o pente errado não entra. Se não encaixa, não force: confira a etiqueta.</p>
 
       <h2>Memória RAM e o segredo do Dual-Channel</h2>
       <p>Imagine o trânsito entre o processador e a memória RAM como uma avenida. Com um único pente de RAM (ou com dois pentes ligados no mesmo canal), os carros andam em fila única numa pista só. Quando você ativa o <strong>Dual-Channel</strong> com dois pentes nos canais corretos, a avenida ganha duas pistas trabalhando em paralelo, dobrando a largura de banda e dando um ganho real de desempenho no sistema e principalmente em gráficos integrados.</p>
@@ -106,7 +204,65 @@
       <p>Na hora de encaixar o pente, abra as travas laterais do slot, alinhe o pequeno corte (chanfro) na parte dourada da memória com o dente do slot e pressione de forma firme e reta com os dois polegares até ouvir um <strong>clique seco</strong> e ver a trava fechar sozinha. Memória mal encaixada é a campeã absoluta de "PC liga mas não dá vídeo".</p>
     </div></section>
 
-    <section data-aba="Cabos da fonte e painel frontal"><div class="txt">
+    <section data-aba="XMP e EXPO"><div class="txt">
+      <h2>A memória rápida que roda devagar</h2>
+      <p>Um kit DDR4 de 3200 MT/s costuma ligar em 2133 ou 2400, que é o padrão seguro. A velocidade da caixa está em um perfil gravado no pente: <strong>XMP</strong> na Intel, <strong>EXPO</strong> ou DOCP na AMD. Ligue na <a href="#sys-2">BIOS</a> e confira no Gerenciador de Tarefas, em Desempenho, Memória.</p>
+      <p>Se o PC não ligar depois disso, a memória ou o processador não aguentou o perfil. Limpe a CMOS e use uma velocidade abaixo.</p>
+    </div></section>
+
+    <section data-aba="SSD M.2 e SATA"><div class="txt">
+      <h2>SSD M.2: o encaixe parece igual, a velocidade não</h2>
+      <figure data-il="m2"></figure>
+      <table class="tabela comp"><thead><tr><th scope="col"></th><th scope="col">SATA 2,5"</th><th scope="col">M.2 SATA</th><th scope="col">M.2 NVMe</th></tr></thead><tbody>
+        <tr><th scope="row">Leitura comum</th><td>550 MB/s</td><td>550 MB/s</td><td>3.500 a 7.000 MB/s</td></tr>
+        <tr><th scope="row">Cabos</th><td>Dados e energia</td><td>Nenhum</td><td>Nenhum</td></tr>
+        <tr><th scope="row">Chave do conector</th><td>Não tem</td><td>B e M</td><td>M</td></tr>
+        <tr><th scope="row">Pegadinha</th><td>Cabo SATA folgado</td><td>Muitos slots novos só aceitam NVMe</td><td>Pode desligar uma porta SATA da placa</td></tr>
+      </tbody></table>
+      <ol class="rotina">
+        <li>Escolha o slot mais perto do processador. Ele costuma ter a ligação direta com a CPU.</li>
+        <li>Ponha o espaçador no furo do comprimento certo, quase sempre 2280.</li>
+        <li>Encaixe inclinado, a uns 30 graus, até os contatos sumirem.</li>
+        <li>Abaixe e prenda com o parafuso. Se ele levanta sozinho, é normal: é o parafuso que segura.</li>
+        <li>Tire o plástico do adesivo térmico antes de fechar o dissipador.</li>
+      </ol>
+      <div class="destaque"><strong>O SSD não aparece no instalador do Windows?</strong>Veja primeiro se ele aparece na BIOS. Aparece lá e não no instalador: falta o driver de armazenamento (Intel VMD). Não aparece em nenhum: encaixe ou slot incompatível. A <a href="#sys-particoes">aula de partições</a> mostra os dois casos.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Minha placa-mãe só tem 2 slots de memória RAM. O Dual-Channel funciona mesmo assim?</summary>
+        <p>Sim! Em placas com 2 slots, cada slot já pertence a um canal diferente (um no canal A e outro no canal B). Basta instalar os dois pentes nos dois slots disponíveis que o Dual-Channel ativa automaticamente.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="mont-memoria"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="mont-cabos" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Montagem, parte 4: fonte, cabos e painel frontal</h1>
+    <p class="lead">Os cabos que saem da fonte assustam, mas cada um só serve em um lugar. Aqui você escolhe a potência, liga os três conectores principais e resolve de vez os fiozinhos do painel frontal.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Escolher a fonte"><div class="txt">
+      <h2>Quantos watts a fonte precisa ter</h2>
+      <p>Some o consumo do processador e da placa de vídeo, junte 100 W para o resto e escolha uma fonte em que isso dê perto de 60 a 70% do total.</p>
+      <table class="tabela"><thead><tr><th>PC</th><th>CPU</th><th>Vídeo</th><th>Total</th><th>Fonte</th></tr></thead><tbody>
+        <tr><td>Escritório</td><td>65 W</td><td>Integrado</td><td>165 W</td><td>400 W</td></tr>
+        <tr><td>Jogos em 1080p</td><td>90 W</td><td>170 W</td><td>360 W</td><td>550 a 600 W</td></tr>
+        <tr><td>Edição e jogos em 4K</td><td>170 W</td><td>320 W</td><td>590 W</td><td>850 W</td></tr>
+      </tbody></table>
+      <p>O selo 80 Plus mede eficiência, ou seja, quanto vira calor. Ele não garante qualidade nem proteção. Procure no site do fabricante as siglas OVP (tensão alta), OCP (corrente alta) e SCP (curto).</p>
+      <div class="seguranca"><strong>Fonte modular: nunca misture cabos</strong>O lado da placa é padronizado, o lado da fonte não. Um cabo de outra marca encaixa e pode jogar 12 V onde deveria ter 5 V. Queima os discos na hora.</div>
+    </div></section>
+
+    <section data-aba="Os cabos da fonte"><div class="txt">
       <h2>Os cabos principais da fonte de alimentação</h2>
       <p>Uma fonte nova sai cheia de cabos que assustam no começo, mas para o computador ligar de verdade você só precisa dominar três conectores principais (e o de discos, se usar HD ou SSD SATA):</p>
       <figure data-il="montagemPcMapa"></figure>
@@ -118,7 +274,9 @@
       </dl>
 
       <div class="seguranca"><strong>Nunca confunda EPS 4+4 (CPU) com PCIe 6+2 (placa de vídeo)</strong>Os dois somam 8 pinos, mas têm divisões diferentes e a ordem de positivo (12 V) e terra (GND) é invertida entre eles. Se alguém forçar o cabo <code>PCIe 6+2</code> no conector da CPU (ou vice-versa), pode fechar curto imediato e queimar a placa-mãe ou a fonte. Leia sempre a etiqueta no plugue e confira se a divisão é <code>4+4</code> para CPU e <code>6+2</code> para vídeo.</div>
+    </div></section>
 
+    <section data-aba="Painel frontal"><div class="txt">
       <h2>O temido painel frontal desmistificado</h2>
       <p>Na parte de baixo da placa-mãe existe um bloquinho de pinos fininhos chamado <code>F_PANEL</code> (ou <code>JFP1</code>). É ali que você liga os cabinhos que vêm dos botões e luzes da frente do gabinete: <code>POWER SW</code>, <code>RESET SW</code>, <code>POWER LED</code> e <code>HDD LED</code>. Muita gente trava nessa hora, mas basta lembrar de uma única regra:</p>
       <p><strong>Botões não têm polaridade; só os LEDs têm lado certo (+ e -).</strong></p>
@@ -141,10 +299,36 @@
       </table>
       <p>Sempre olhe o desenho do bloco <code>F_PANEL</code> no manual da placa-mãe ou a pequena legenda impressa direto na placa. Na dúvida sobre o positivo do LED, procure uma <strong>pequena seta (triângulo) gravada atrás do plugue plástico</strong>: ela sempre marca o pino positivo (<code>+</code>), enquanto o fio branco ou preto é o negativo (<code>-</code>).</p>
 
+      <figure data-il="painelFrontal"></figure>
       <div class="destaque"><strong>Os dois erros que mais fazem PC recém-montado não ligar</strong>Esquecer o cabo de 8 pinos da CPU (EPS) lá no topo da placa-mãe ou deixar a chavinha traseira da fonte (O / I) desligada.</div>
     </div></section>
 
-    <section data-aba="Fluxo de ar e primeiro boot"><div class="txt">
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Coloquei os fios do POWER LED invertidos sem querer. Posso ter queimado a placa-mãe?</summary>
+        <p>Não. O LED simplesmente não deixa a corrente passar no sentido inverso, então ele fica apagado sem causar dano nenhum. Basta desligar o PC, virar o conector de lado e ligar de novo que a luz acende normalmente.</p>
+      </details>
+      <details>
+        <summary>O conector EPS da placa-mãe tem 8+4 pinos, mas minha fonte só tem um cabo 4+4 (8 pinos). Vai funcionar?</summary>
+        <p>Na imensa maioria dos casos, sim. O conector principal de 8 pinos (<code>4+4</code>) já fornece energia de sobra para praticamente qualquer processador em uso normal e em jogos. O conector extra de 4 pinos existe principalmente para overclock pesado em processadores topo de linha. Basta ligar o cabo <code>4+4</code> no soquete principal de 8 pinos.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="mont-cabos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="mont-boot" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Montagem, parte 5: fluxo de ar e primeiro boot</h1>
+    <p class="lead">Falta pouco. Antes de apertar o botão, acerte as ventoinhas e passe por uma conferência de um minuto. Depois, saiba ler o que a placa está dizendo nos primeiros segundos.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Fluxo de ar"><div class="txt">
       <h2>Fluxo de ar: frio entra na frente, quente sai atrás e em cima</h2>
       <figure data-il="fluxoArGabinete"></figure>
       <p>Um gabinete bem ventilado funciona como um corredor com janelas abertas nos dois lados: o vento entra fresco por uma ponta, passa pelas peças levando o calor embora e sai pela outra. A regra clássica que funciona em quase todo gabinete é:</p>
@@ -153,7 +337,9 @@
         <li><strong>Saída de ar quente (exhaust):</strong> ventoinhas na <strong>traseira</strong> e no <strong>topo</strong> jogando o ar quente para fora (o ar quente naturalmente sobe).</li>
       </ul>
       <p>Como saber para qual lado a ventoinha sopra sem precisar ligar o PC primeiro? Olhe na <strong>lateral da moldura plástica da ventoinha</strong>: quase todas têm <strong>duas setinhas gravadas em relevo</strong>. Uma mostra o sentido de giro das pás, e a outra aponta exatamente para onde o vento sai. Se a ventoinha não tiver setinhas, use a regra visual: o lado "bonito" com as pás livres puxa o ar; o lado com a grade de plástico que segura o motor é por onde o vento sai.</p>
+    </div></section>
 
+    <section data-aba="Conferência e primeiro boot"><div class="txt">
       <h2>Checklist antes de apertar o botão power pela primeira vez</h2>
       <p>Antes de fechar a tampa lateral e ligar na tomada, passe o olho nesses seis pontos. Essa revisão de 60 segundos evita 90% dos sustos de primeiro boot:</p>
       <ol class="rotina">
@@ -168,27 +354,19 @@
       <div class="destaque"><strong>Monte um PC inteiro em 3D passo a passo</strong>Agora pratique abrindo o gabinete, encaixando o espelho, parafusando a placa-mãe, instalando CPU, RAM, SSD, fonte, GPU e cabos no <a href="#sys-montar-3d">Laboratório 3D de montagem de PC</a>.</div>
     </div></section>
 
-    <section data-aba="Perguntas rápidas"><div class="txt">
-      <details>
-        <summary>Coloquei os fios do POWER LED invertidos sem querer. Posso ter queimado a placa-mãe?</summary>
-        <p>Não. O LED simplesmente não deixa a corrente passar no sentido inverso, então ele fica apagado sem causar dano nenhum. Basta desligar o PC, virar o conector de lado e ligar de novo que a luz acende normalmente.</p>
-      </details>
-      <details>
-        <summary>Minha placa-mãe só tem 2 slots de memória RAM. O Dual-Channel funciona mesmo assim?</summary>
-        <p>Sim! Em placas com 2 slots, cada slot já pertence a um canal diferente (um no canal A e outro no canal B). Basta instalar os dois pentes nos dois slots disponíveis que o Dual-Channel ativa automaticamente.</p>
-      </details>
-      <details>
-        <summary>Posso testar o PC ligado fora do gabinete, ainda em cima da caixa da placa-mãe?</summary>
-        <p>Sim, muita gente de bancada faz exatamente esse teste rápido (chamado de teste de bancada) antes de parafusar tudo no gabinete. Basta deixar CPU, cooler, RAM e fonte ligados na placa em cima da caixa de papelão e encostar brevemente a ponta de uma chave de fenda nos dois pinos de <code>POWER SW</code> para dar partida. Só lembre de nunca encostar a placa no metal nem no saco antiestático.</p>
-      </details>
-      <details>
-        <summary>O conector EPS da placa-mãe tem 8+4 pinos, mas minha fonte só tem um cabo 4+4 (8 pinos). Vai funcionar?</summary>
-        <p>Na imensa maioria dos casos, sim. O conector principal de 8 pinos (<code>4+4</code>) já fornece energia de sobra para praticamente qualquer processador em uso normal e em jogos. O conector extra de 4 pinos existe principalmente para overclock pesado em processadores topo de linha. Basta ligar o cabo <code>4+4</code> no soquete principal de 8 pinos.</p>
-      </details>
+    <section data-aba="Ler as luzes do POST"><div class="txt">
+      <h2>O que a placa testa antes da imagem</h2>
+      <p>Muitas placas têm quatro luzinhas perto do conector de 24 pinos. Elas acendem em sequência durante o POST, o autoteste. A que fica acesa mostra onde ele parou.</p>
+      <dl class="variacoes etapas">
+        <dt>CPU</dt><dd>Parou aqui: cabo EPS, pino torto ou BIOS que não conhece o processador.</dd>
+        <dt>DRAM</dt><dd>Parou aqui: pente mal encaixado ou slot errado. Teste com um só, em A2.</dd>
+        <dt>VGA</dt><dd>Parou aqui: placa de vídeo sem o cabo PCIe ou mal encaixada.</dd>
+        <dt>BOOT</dt><dd>Parou aqui: o hardware passou. Falta o disco ou o sistema. Num PC novo, isso é o esperado.</dd>
+      </dl>
     </div></section>
   </div>
 
-  <div class="txt"><div data-quiz="desk-montagem"></div></div>
+  <div class="txt"><div data-quiz="mont-boot"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -377,11 +555,115 @@
   </div>
   <div class="rk" id="lab-montar-pc">
     <div class="lab-cena">
-      <div class="cena-host" data-cena="c-montar-pc" tabindex="0" role="img" aria-label="Bancada em 3D com o gabinete, a placa-mãe e as peças do PC. O painel diz o próximo passo."></div>
+      <div class="cena-host" data-cena="c-montar-pc" tabindex="0" role="img" aria-label="Bancada em 3D com o gabinete, a placa-mãe e as peças do PC. O balão na cena diz o próximo passo."></div>
       <div class="rk-cams" role="group" aria-label="Câmera"><button type="button" data-pc-cam="passo">Ver o passo</button><button type="button" data-pc-cam="sala">Ver tudo</button></div>
     </div>
     <div id="pc-builder" class="rk-painel"></div>
   </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="erro-sistema" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Windows corrompido: eventos, SFC e DISM</h1>
+    <p class="lead">Programa que fecha sozinho, atualização que não instala, menu Iniciar que não abre. Antes de formatar, descubra o que o Windows registrou e use as ferramentas de reparo na ordem que funciona.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Ler o Visualizador de Eventos"><div class="txt">
+      <h2>Comece pelo horário, não pelo erro</h2>
+      <p>Todo Windows tem dezenas de erros vermelhos sem importância. O que serve é o que aconteceu <strong>no minuto do problema</strong>. Pergunte a hora, abra <code>eventvwr</code>, entre em Logs do Windows e filtre por Crítico e Erro.</p>
+      <table class="tabela"><thead><tr><th>Origem e ID</th><th>O que diz</th><th>Próximo passo</th></tr></thead><tbody>
+        <tr><td>Kernel-Power <code>41</code></td><td>O PC caiu sem desligar. Não diz o motivo</td><td>Procurar o que veio logo antes</td></tr>
+        <tr><td>BugCheck <code>1001</code></td><td>Houve tela azul, com o código</td><td>Ver a <a href="#desk-7">aula de tela azul</a></td></tr>
+        <tr><td>Application Error <code>1000</code></td><td>Um programa fechou, com o nome do módulo</td><td>Reinstalar o programa ou o componente citado</td></tr>
+        <tr><td>Disk <code>7</code> ou <code>153</code></td><td>Bloco ruim ou disco que demorou a responder</td><td>Copiar os dados e ver a <a href="#erro-disco">aula de disco</a></td></tr>
+        <tr><td>Service Control Manager <code>7000</code></td><td>Um serviço não iniciou</td><td>Conferir dependências e a conta do serviço</td></tr>
+      </tbody></table>
+      <p>O <strong>Monitor de Confiabilidade</strong> (<code>perfmon /rel</code>) mostra o mesmo em um calendário. É o jeito mais rápido de ver se tudo começou depois de uma instalação.</p>
+    </div></section>
+
+    <section data-aba="Ache a prova no log"><div class="txt">
+      <h2>Caso: a tela azul que muda de código</h2>
+      <p>Leia o registro como na bancada. Clique na linha que responde a cada pergunta.</p></div>
+      <div data-provas="dump"></div>
+    </section>
+
+    <section data-aba="Reparar sem formatar"><div class="txt">
+      <h2>A ordem certa dos comandos</h2>
+      <p>O SFC conserta os arquivos do Windows usando um estoque guardado no próprio disco. Se o estoque estiver estragado, ele não resolve. O DISM conserta o estoque. Por isso ele vem antes.</p>
+      <dl class="variacoes etapas">
+        <dt>Conferir o disco</dt><dd><code>chkdsk C: /scan</code> roda com o Windows aberto. Se achar erro, agende com <code>chkdsk C: /f</code> e reinicie. Se o SMART estiver ruim, pare aqui e copie os dados.</dd>
+        <dt>Consertar o estoque</dt><dd><code>DISM /Online /Cleanup-Image /RestoreHealth</code> baixa as peças do Windows Update. Parece travar em 62%: espere.</dd>
+        <dt>Consertar os arquivos</dt><dd><code>sfc /scannow</code>. Se disser que reparou, reinicie e rode de novo até não achar mais nada.</dd>
+        <dt>Instalar por cima</dt><dd>Abra o <code>setup.exe</code> da ISO dentro do Windows e escolha manter arquivos e aplicativos. Troca o sistema sem apagar nada.</dd>
+        <dt>Formatar</dt><dd>Só quando os quatro falharem, e com <a href="#sys-3">backup testado</a>.</dd>
+      </dl>
+      <div class="destaque"><strong>Sem internet, ou DISM com erro 0x800f081f?</strong>Ele não achou os arquivos. Monte a ISO da mesma versão e aponte: <code>DISM /Online /Cleanup-Image /RestoreHealth /Source:WIM:D:\sources\install.wim:1 /LimitAccess</code>.</div>
+    </div></section>
+
+    <section data-aba="Quando ele nem abre"><div class="txt">
+      <h2>O ambiente de recuperação</h2>
+      <p>Depois de três inicializações que falham, o Windows abre a recuperação sozinho. Também dá para chegar pelo pendrive de instalação, em Reparar o computador. Vá em Solução de Problemas, Opções Avançadas.</p>
+      <table class="tabela"><thead><tr><th>Opção</th><th>Quando usar</th></tr></thead><tbody>
+        <tr><td>Desinstalar atualizações</td><td>Parou de abrir logo depois do Windows Update</td></tr>
+        <tr><td>Restauração do Sistema</td><td>Começou depois de um programa ou driver. Não apaga documentos</td></tr>
+        <tr><td>Modo de Segurança, em Configurações de Inicialização</td><td>Tela azul por driver: ele abre só com o básico</td></tr>
+        <tr><td>Prompt de Comando</td><td>Copiar arquivos ou refazer o boot com <code>bcdboot C:\Windows</code></td></tr>
+      </tbody></table>
+      <p>Neste ambiente as letras mudam: o Windows pode estar em <code>D:</code>. Confira com <code>diskpart</code> e <code>list volume</code> antes de digitar qualquer comando.</p>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="erro-sistema"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="erro-disco" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Disco com defeito: SMART, setor ruim e resgate</h1>
+    <p class="lead">PC que trava por segundos, arquivo que não abre, barulho no HD. Disco é a única peça que leva os dados do cliente junto. Aqui você aprende a ler o relatório dele e a decidir entre cabo, clonagem e troca.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Sintomas de disco"><div class="txt">
+      <h2>Disco ruim quase nunca avisa claramente</h2>
+      <table class="tabela"><thead><tr><th>Sintoma</th><th>HD</th><th>SSD</th></tr></thead><tbody>
+        <tr><td>Trava por segundos e volta</td><td>Tentando reler um setor ruim</td><td>Cabo SATA, firmware ou SSD cheio</td></tr>
+        <tr><td>Uso de 100% no Gerenciador de Tarefas</td><td>Comum em HD com Windows 10 e 11. Troque por SSD</td><td>Suspeito: olhe o SMART</td></tr>
+        <tr><td>Estalos repetidos</td><td>Cabeça de leitura falhando. Desligue já</td><td>SSD não faz barulho</td></tr>
+        <tr><td>Some da BIOS de vez em quando</td><td>Cabo ou placa do disco</td><td>Encaixe, calor ou controlador morrendo</td></tr>
+        <tr><td>Só deixa ler, não grava</td><td>Raro</td><td>Fim de vida: ele se trava para proteger os dados</td></tr>
+      </tbody></table>
+    </div></section>
+
+    <section data-aba="Ler o SMART"><div class="txt">
+      <h2>Os números que decidem</h2>
+      <p>O disco anota os próprios problemas. No Windows, o CrystalDiskInfo mostra isso. No Linux, <code>sudo smartctl -a /dev/sda</code>. Se os valores aparecem em hexadecimal, troque para decimal em Função, Recursos Avançados, Valores brutos.</p></div>
+      <div data-provas="smart"></div>
+    </section>
+
+    <section data-aba="Copiar antes de consertar"><div class="txt">
+      <h2>A ordem do resgate</h2>
+      <p>Cada leitura pode ser a última. <code>chkdsk /r</code> em um disco morrendo força a leitura do disco inteiro e pode acabar com ele. Primeiro copie, depois conserte.</p>
+      <ol class="rotina">
+        <li><strong>Pare de usar.</strong> Não deixe o Windows iniciar por ele. Ligue o disco em outro PC ou use um pendrive com Linux.</li>
+        <li><strong>Copie o que importa primeiro:</strong> documentos, área de trabalho, fotos e o arquivo do e-mail.</li>
+        <li><strong>Clone tentando pouco:</strong> no Linux, <code>ddrescue -n /dev/sdX /dev/sdY mapa.log</code> pula os trechos ruins e guarda onde parou.</li>
+        <li><strong>Volte aos trechos ruins:</strong> <code>ddrescue -d -r3 /dev/sdX /dev/sdY mapa.log</code> tenta só o que faltou.</li>
+        <li><strong>Conserte a cópia, nunca o original:</strong> agora sim, <code>chkdsk</code> no disco novo.</li>
+      </ol>
+      <div class="seguranca"><strong>Confira origem e destino três vezes</strong>No ddrescue, o primeiro disco é lido e o segundo é apagado. Trocar os dois destrói os dados. Rode <code>lsblk -o NAME,SIZE,MODEL,SERIAL</code> antes.</div>
+      <h2>Quando mandar para um laboratório</h2>
+      <p>HD com estalos, queda, contato com água, ou disco que nenhum PC reconhece. Diga ao cliente que cada tentativa caseira diminui a chance. Não abra o HD: um grão de poeira risca o prato.</p>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="erro-disco"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 

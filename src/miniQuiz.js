@@ -482,6 +482,7 @@ const QUIZZES = {
     },
   ],
   'infra-proxy': [
+    {"pergunta": "No log do proxy aparece 407. O que falta?", "opcoes": ["Liberar o site.", "Usuário e senha do proxy.", "Abrir a porta 443."], "correta": 1, "explicacao": "407 pede autenticação no proxy. Bloqueio por política é 403."},
     {
       tipo: 'escolha',
       pergunta: 'No escritório, o navegador abre sites normalmente, mas o comando apt no Linux e um atualizador dizem que estão sem internet. Qual a causa mais provável?',
@@ -495,6 +496,7 @@ const QUIZZES = {
     },
   ],
   'infra-vpn': [
+    {"pergunta": "A VPN conecta e o ERP não abre. Em casa a rede é 10.0.10.0/24, igual à da empresa. O que está errado?", "opcoes": ["A senha da VPN.", "O notebook acha que o servidor está na rede de casa.", "O ERP está fora do ar."], "correta": 1, "explicacao": "Com faixas iguais, a rota local ganha e o pacote nem entra no túnel."},
     {
       tipo: 'escolha',
       pergunta: 'Uma empresa com 40 pessoas em home office quer que o tráfego para o ERP passe pela VPN, mas que YouTube e Google Meet saiam direto pela internet da casa de cada funcionário. Qual modo configurar?',
@@ -762,6 +764,7 @@ const QUIZZES = {
     },
   ],
   'seg-dia-a-dia': [
+    {"pergunta": "SPF e DKIM passaram e o DMARC falhou. O que isso quer dizer?", "opcoes": ["O domínio autenticado não é o que aparece no From.", "O e-mail foi alterado no caminho.", "O servidor de destino está com defeito."], "correta": 0, "explicacao": "O golpista autentica o próprio domínio. O DMARC compara com o que a pessoa vê."},
     {
       tipo: 'ache-erro',
       pergunta: 'Chegou um aviso urgente na caixa de entrada. Clique na linha do cabeçalho que entrega o golpe:',
@@ -789,36 +792,8 @@ const QUIZZES = {
     },
   ],
   'seg-senhas': [
-    {
-      pergunta: 'Por que usar a mesma senha forte em vários sites (e-mail, banco e lojas) é um risco grave?',
-      opcoes: [
-        'Porque o navegador bloqueia senhas repetidas depois de 30 dias.',
-        'Porque, se um site menor vazar, robôs testam seu e-mail e essa senha automaticamente em centenas de outros serviços (credential stuffing).',
-        'Porque senhas repetidas deixam o login mais lento.',
-      ],
-      correta: 1,
-      explicacao: 'Um único vazamento numa loja antiga entrega a chave de todas as outras contas onde a mesma senha foi reutilizada.',
-    },
-    {
-      pergunta: 'Qual é a grande vantagem de usar um gerenciador de senhas (como Bitwarden ou KeePass) no dia a dia?',
-      opcoes: [
-        'Você memoriza apenas uma senha-mestra forte e o cofre guarda uma senha longa e única para cada serviço, além de não preencher em sites falsos.',
-        'Ele dispensa completamente o uso de verificação em duas etapas (2FA).',
-        'Ele envia suas senhas por e-mail toda semana para você não esquecer.',
-      ],
-      correta: 0,
-      explicacao: 'O cofre resolve o impossível (decorar dezenas de senhas aleatórias) e ainda ajuda contra phishing, pois só preenche no domínio verdadeiro.',
-    },
-    {
-      pergunta: 'Entre as opções de autenticação em dois fatores (2FA) abaixo, qual é mais segura para o dia a dia?',
-      opcoes: [
-        'Código por aplicativo autenticador (Google/Microsoft Authenticator, Ente Auth) ou chave física, em vez de SMS.',
-        'Apenas código por SMS, porque não depende de nenhum aplicativo.',
-        'Pergunta secreta com o nome do primeiro animal de estimação.',
-      ],
-      correta: 0,
-      explicacao: 'O SMS pode ser alvo de golpes de troca de chip na operadora (SIM swap). Aplicativos autenticadores geram códigos temporários de 6 dígitos direto no aparelho.',
-    },
+    {"pergunta": "Um IP errou a senha uma vez em 40 contas diferentes. Qual é o ataque?", "opcoes": ["Força bruta.", "Password spraying.", "Credential stuffing."], "correta": 1, "explicacao": "Uma senha comum em muitas contas. O bloqueio por tentativas não percebe."},
+    {"pergunta": "Qual segundo fator resiste a uma página falsa que repassa tudo na hora?", "opcoes": ["Código do aplicativo.", "Push com aprovação.", "Passkey ou chave FIDO2."], "correta": 2, "explicacao": "A assinatura da passkey depende do endereço verdadeiro do site."},
   ],
   'rotina-ti': [
     {
@@ -1061,16 +1036,7 @@ const QUIZZES = {
     },
   ],
   'seg-updates': [
-    {
-      pergunta: 'Por que adiar atualizações de segurança é perigoso?',
-      opcoes: [
-        'Porque o Windows deixa de abrir programas depois de 30 dias sem atualizar.',
-        'Porque, depois que a correção sai, a falha (CVE) fica pública e os atacantes sabem exatamente o que explorar em quem não atualizou.',
-        'Porque atualizações deixam o PC mais rápido.',
-      ],
-      correta: 1,
-      explicacao: 'Toda correção publicada revela qual fechadura estava quebrada. Quem não atualiza vira alvo fácil de ataques automatizados.',
-    },
+    {"pergunta": "Uma falha tem CVSS 9.8 em um servidor isolado. Outra tem 7.5, está na internet e na lista KEV. Qual vem primeiro?", "opcoes": ["A de 9.8, porque a nota manda.", "A de 7.5, porque já é explorada e está exposta.", "Tanto faz."], "correta": 1, "explicacao": "CVSS mede gravidade. O risco junta exposição e exploração."},
     {
       pergunta: 'Qual é a principal diferença entre um antivírus tradicional e um EDR corporativo?',
       opcoes: [
@@ -1427,7 +1393,11 @@ const QUIZZES = {
       explicacao: 'A preta fica sempre no COM. A vermelha fica no VΩmA para quase tudo e só vai para o 10A ao medir corrente alta.',
     },
   ],
-  'desk-montagem': [
+  'mont-cpu': [
+    {"pergunta": "A CPU sobe a 90 °C poucos segundos depois de ligar. O que olhar primeiro?", "opcoes": ["Trocar a fonte.", "O contato do cooler: plástico na base, aperto torto ou falta de pasta.", "Pôr mais ventoinhas no gabinete."], "correta": 1, "explicacao": "Subida em segundos é falta de contato. Ar quente no gabinete aquece aos poucos."},
+    {"pergunta": "Processador novo, mesma marca e mesmo soquete, mas sem imagem. Qual causa é comum?", "opcoes": ["A BIOS da placa ainda não conhece esse modelo.", "O processador precisa de driver.", "A memória é grande demais."], "correta": 0, "explicacao": "A lista de processadores no site da placa mostra a versão mínima da BIOS."},
+  ],
+  'mont-memoria': [
     {
       pergunta: 'A placa-mãe tem 4 slots de memória e você vai instalar 2 pentes. Onde eles vão, segundo quase todo fabricante?',
       opcoes: [
@@ -1438,6 +1408,30 @@ const QUIZZES = {
       correta: 1,
       explicacao: 'A2 e B2 ativam o Dual-Channel. Pentes colados lado a lado podem ficar no mesmo canal e perder desempenho.',
     },
+    {"pergunta": "Comprou memória de 3200 e o Windows mostra 2400. O que falta?", "opcoes": ["Instalar o driver da memória.", "Ligar o perfil XMP ou EXPO na BIOS.", "Trocar os pentes de slot todo mês."], "correta": 1, "explicacao": "Sem o perfil, a memória liga na velocidade padrão, mais baixa e segura."},
+  ],
+  'mont-cabos': [
+    {"pergunta": "Qual cabo de 8 pinos vai perto do processador?", "opcoes": ["O PCIe, que se divide em 6+2.", "O EPS, que se divide em 4+4.", "Qualquer um dos dois."], "correta": 1, "explicacao": "Os pinos de 12 V e terra são invertidos entre eles. Trocar pode causar curto."},
+    {"pergunta": "A fonte modular queimou e a nova é de outra marca. Dá para aproveitar os cabos?", "opcoes": ["Sim, o conector é igual.", "Sim, se for a mesma potência.", "Não, a ligação do lado da fonte muda."], "correta": 2, "explicacao": "O lado da fonte não tem padrão. Um cabo errado leva 12 V para onde deveria ter 5 V."},
+  ],
+  'mont-boot': [
+    {"pergunta": "A luz DRAM ficou acesa e não há imagem. Qual é o primeiro teste?", "opcoes": ["Deixar um pente só, no slot A2.", "Trocar o SSD.", "Reinstalar o Windows."], "correta": 0, "explicacao": "A luz mostra onde o autoteste parou. DRAM é a memória."},
+    {"pergunta": "PC novo, recém-montado, com a luz BOOT acesa. O que isso quer dizer?", "opcoes": ["A placa-mãe queimou.", "O hardware passou e falta o sistema.", "A CPU está sem energia."], "correta": 1, "explicacao": "BOOT é a última etapa. Sem Windows instalado, é o esperado."},
+  ],
+  'note-abrir': [
+    {"pergunta": "Abriu a tampa de baixo. O que fazer antes de mexer em qualquer peça?", "opcoes": ["Tirar a memória.", "Limpar a ventoinha.", "Desconectar a bateria da placa."], "correta": 2, "explicacao": "Com a bateria ligada a placa tem energia, mesmo com o notebook desligado."},
+    {"pergunta": "Depois de fechar, o teclado não funciona. Qual é o suspeito?", "opcoes": ["O flat, com a trava ZIF aberta ou o cabo torto.", "O Windows corrompido.", "A bateria descarregada."], "correta": 0, "explicacao": "Trava aberta é o erro mais comum. Por isso se testa antes de pôr todos os parafusos."},
+  ],
+  'erro-sistema': [
+    {"pergunta": "O sfc diz que achou erros e não conseguiu reparar. Qual é o próximo passo?", "opcoes": ["Formatar.", "Rodar o DISM com RestoreHealth e depois o sfc de novo.", "Rodar o sfc dez vezes."], "correta": 1, "explicacao": "O DISM conserta o estoque de arquivos que o sfc usa."},
+    {"pergunta": "O evento Kernel-Power 41 diz qual foi o defeito?", "opcoes": ["Sim, é sempre a fonte.", "Sim, é sempre a memória.", "Não, só diz que o PC caiu sem desligar."], "correta": 2, "explicacao": "Procure o que foi registrado logo antes da queda."},
+  ],
+  'erro-disco': [
+    {"pergunta": "O HD tem setores pendentes e os dados importam. O que vem primeiro?", "opcoes": ["chkdsk /r no disco original.", "Copiar os dados ou clonar com ddrescue.", "Desfragmentar."], "correta": 1, "explicacao": "O chkdsk /r força a leitura inteira e pode acabar de matar o disco."},
+    {"pergunta": "O UDMA_CRC_Error_Count não para de subir. O que trocar?", "opcoes": ["O cabo SATA.", "O disco.", "O Windows."], "correta": 0, "explicacao": "CRC conta erro na viagem dos dados pelo cabo, não dentro do disco."},
+  ],
+  'desk-montagem': [
+    {"pergunta": "Seu gabinete só aceita Micro-ATX e Mini-ITX. Qual placa não cabe?", "opcoes": ["A ATX.", "A Micro-ATX.", "A Mini-ITX."], "correta": 0, "explicacao": "A ATX tem 305 mm de altura, uns 6 cm a mais que a Micro-ATX."},
     {
       pergunta: 'Sobrou um espaçador (standoff) do gabinete bem embaixo de uma área da placa sem furo. O que fazer?',
       opcoes: [

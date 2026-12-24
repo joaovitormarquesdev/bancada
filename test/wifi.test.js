@@ -28,7 +28,9 @@ const pts = []; for (let x = 0.5; x < w; x += 1) for (let y = 0.5; y < h; y += 1
 for (const a of pts) um = Math.max(um, cobertura([a], 5));
 for (let i = 0; i < pts.length; i += 3) for (let j = i + 1; j < pts.length; j += 3) dois = Math.max(dois, cobertura([pts[i], pts[j]], 5, 1));
 console.log('cobertura: um AP', um.toFixed(2), 'dois', dois.toFixed(2), 'início', cobertura(SALA.ap, 5).toFixed(2));
-assert.ok(um < 0.9); assert.ok(dois >= 0.96);
-assert.ok(sinalEm(SALA.ap, SALA.lugares.reuniao, 5).dbm < -67); assert.ok(sinalEm(SALA.ap, SALA.lugares.mesas, 5).dbm > -60);
-assert.ok(sinalEm(SALA.ap, SALA.lugares.reuniao, 24).dbm > -67);
+assert.ok(um < 0.94); assert.ok(dois >= 0.95);
+const [ini] = SALA.ap, L = SALA.lugares;
+assert.ok(sinalEm([ini], L.recepcao, 5).dbm > -60); assert.ok(sinalEm([ini], L.suporte, 5).dbm < -67, 'o suporte começa sem sinal bom');
+assert.ok(sinalEm([{ x: 5, y: 8.5, potencia: 'media' }], L.suporte, 5).dbm >= -67, 'dá para salvar o suporte mudando o AP');
+assert.ok(cobertura([ini, ...SALA.novos.map(a => ({ ...a, potencia: 'media' }))], 5) < 0.99);
 console.log('ok wifi');

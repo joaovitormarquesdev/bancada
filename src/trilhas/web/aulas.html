@@ -78,6 +78,12 @@
       <p>Uma regra de ouro de segurança: <strong>nunca confie apenas no frontend</strong>. Como o código do frontend roda no computador do usuário, qualquer pessoa pode abrir o F12 e alterar um campo bloqueado na tela. Toda verificação séria de permissão e preço precisa acontecer no backend.</p>
     </div></section>
 
+    <section data-aba="Ache a prova no terminal"><div class="txt">
+      <h2>A mesma viagem, vista pelo curl</h2>
+      <p>O <code>curl -v</code> mostra cada etapa que o navegador esconde. Clique na linha que responde a cada pergunta.</p></div>
+      <div data-provas="curl"></div>
+    </section>
+
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
         <summary>Se o site tem cadeado HTTPS, significa que ele é 100% confiável e não pode ser golpe?</summary>
@@ -161,6 +167,19 @@
         </tbody>
       </table>
       <p>Macete rápido para nunca confundir: <strong>4xx</strong> costuma ser problema no pedido, na URL ou na permissão de quem chamou; <strong>5xx</strong> é problema do lado do servidor ou da infraestrutura.</p>
+    </div></section>
+
+    <section data-aba="Quem respondeu?"><div class="txt">
+      <h2>O código também diz onde parou</h2>
+      <table class="tabela"><thead><tr><th>Código</th><th>Quem costuma responder</th><th>Quem conserta</th></tr></thead><tbody>
+        <tr><td><code>400</code>, <code>415</code>, <code>422</code></td><td>A API</td><td>Quem montou o pedido</td></tr>
+        <tr><td><code>401</code>, <code>403</code></td><td>A API</td><td>401: a credencial. 403: quem dá permissão</td></tr>
+        <tr><td><code>404</code></td><td>A API ou o proxy</td><td>Confira o caminho antes de culpar o servidor</td></tr>
+        <tr><td><code>429</code></td><td>O proxy</td><td>Espere o tempo do <code>Retry-After</code></td></tr>
+        <tr><td><code>500</code></td><td>A aplicação</td><td>Quem programou: olhe o log dela</td></tr>
+        <tr><td><code>502</code>, <code>503</code>, <code>504</code></td><td>O proxy</td><td>Quem cuida do servidor atrás dele</td></tr>
+      </tbody></table>
+      <p>Provoque cada um deles no <a href="#web-junta">laboratório de requisições</a>.</p>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -456,8 +475,9 @@ Accept: application/json
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Laboratório prático: API & HTTP Inspector</h1>
-    <p class="lead">Envie requisições GET e POST, ajuste headers e JSON e diagnostique erros 401, 403, 404, 502 e CORS ao vivo sem cola.</p>
+    <h1>Laboratório prático: requisições HTTP</h1>
+    <p class="lead">Monte o pedido, envie e veja no desenho até onde ele chegou e quem respondeu. São dez missões, do primeiro GET ao 502 e ao CORS.</p>
+    <p>Leia a resposta nesta ordem: o <strong>código</strong> diz de quem é o problema, o <strong>cabeçalho marcado</strong> dá a pista e o <strong>corpo</strong> traz o detalhe. Se travar, volte em <a href="#web-http-apis">métodos e códigos</a> ou em <a href="#web-auth-headers">cabeçalhos e autenticação</a>.</p>
   </div>
   <div data-http-sim></div>
   <div class="txt">

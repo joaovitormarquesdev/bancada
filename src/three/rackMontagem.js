@@ -384,7 +384,7 @@ export function montarRackPassoAPasso(cena, avisar) {
   const olhar = new ResizeObserver(() => { if (!ocupado) enquadrar(0); }); olhar.observe(cena.host);
   irPara(0);
   return {
-    irPara, fazerPorMim, enquadrar, verTudo, setSom(v) { som.setAtivo(v); contar(); },
+    irPara, fazerPorMim, enquadrar, verTudo, gesto: () => ({ ocupado, arrasto: Boolean(arrasto || puxando?.andou), alvo: fases[n]?.tipo === 'peca' ? naTela(V(0, fases[n].item.y, Z)) : puxando ? naTela(fases[n].cabo[puxando.lado === 'a' ? 'b' : 'a']) : null }), setSom(v) { som.setAtivo(v); contar(); },
     destruir() { vivo = false; bipar(false); texs.forEach(t => t.dispose()); olhar.disconnect(); limparMarcas(); dom.removeEventListener('pointerdown', descer, true); window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', subir); window.removeEventListener('pointercancel', subir); geosCabo.forEach(g => g.dispose()); rk.destruir(); },
   };
 }

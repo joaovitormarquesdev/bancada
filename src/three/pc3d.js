@@ -19,10 +19,10 @@ export function criarPc() {
   const luz = c => M(new THREE.MeshBasicMaterial({ color: c }));
   const linha = M(new THREE.LineBasicMaterial({ color: 0x23263a, transparent: true, opacity: 0.45 }));
   const m = {
-    gab: cor(0xe9ebef), gabIn: cor(0xc3c8d2), aco: cor(0x9ba3b2, { metalness: 0.6, roughness: 0.4 }), prata: cor(0xd5dae3, { metalness: 0.75, roughness: 0.3 }), latao: cor(0xd9a53a, { metalness: 0.7, roughness: 0.35 }),
+    gab: cor(0xdfe2e8, { roughness: 0.42 }), gabIn: cor(0xb4bac6), aco: cor(0x9ba3b2, { metalness: 0.6, roughness: 0.4 }), prata: cor(0xd5dae3, { metalness: 0.75, roughness: 0.3 }), latao: cor(0xd9a53a, { metalness: 0.7, roughness: 0.35 }),
     cobre: cor(0xcf7a3e, { metalness: 0.7, roughness: 0.35 }), ouro: cor(0xe8b93c, { metalness: 0.6, roughness: 0.35 }), preto: cor(0x23262f), grafite: cor(0x3d4350), slot: cor(0x2b303c), claro: cor(0xe6e9ef), borracha: cor(0x2b2e36, { roughness: 0.95 }),
     pcb: cor(0x26346b), azul: cor(0x2f6bd0), verm: cor(0xcf3f35), verde: cor(0x2f9e55), amar: cor(0xe9b72c), laranja: cor(0xe8792a), roxo: cor(0x6a55c9), pasta: cor(0xaeb3bb, { roughness: 0.35, metalness: 0.3 }), branco: cor(0xffffff),
-    madeira: cor(0xc79a63, { roughness: 0.85 }), manta: cor(0x2c5d7c, { roughness: 0.95 }), papelao: cor(0xb98f5e, { roughness: 0.95 }), vidro: M(new THREE.MeshPhysicalMaterial({ color: 0x9fb3c8, transparent: true, opacity: 0.28, roughness: 0.08 })),
+    madeira: cor(0xb98c58, { roughness: 0.85 }), manta: cor(0x2c5d7c, { roughness: 0.95 }), papelao: cor(0xb98f5e, { roughness: 0.95 }), vidro: M(new THREE.MeshPhysicalMaterial({ color: 0x9fb3c8, transparent: true, opacity: 0.28, roughness: 0.08 })),
     pelicula: M(new THREE.MeshStandardMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.6, side: THREE.DoubleSide })), ledOff: cor(0x596173), led: luz(0x44d27a), rgb: luz(0x58b6ff), rgb2: luz(0xb58cff),
   };
   const box = (pai, w, h, d, mat, x = 0, y = 0, z = 0, { r = 0, borda = false } = {}) => {
@@ -38,15 +38,27 @@ export function criarPc() {
   // parafuso com fenda Phillips, cabeça virada para +z
   const parafuso = (pai, x, y, z, r = 3.6, mat = m.prata) => { const g = new THREE.Group(); cil(g, r, 2.6, mat, 0, 0, 1.3); box(g, r * 1.3, r * 0.32, 0.5, m.preto, 0, 0, 2.6); box(g, r * 0.32, r * 1.3, 0.5, m.preto, 0, 0, 2.6); g.position.set(x, y, z); pai.add(g); return g; };
   const fans = [], rgbs = [];
+  // moldura com furo redondo, sete pás curvas, etiqueta no miolo e quatro parafusos
   function ventoinha(pai, tam, esp, x, y, z, ry = 0, rx = 0, cores = m.rgb) {
-    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, 0); pai.add(g); const q = tam / 2, a = q * 0.93;
-    for (const [w, h, px, py] of [[tam, tam * 0.045, 0, q * 0.955], [tam, tam * 0.045, 0, -q * 0.955], [tam * 0.045, tam, q * 0.955, 0], [tam * 0.045, tam, -q * 0.955, 0]]) box(g, w, h, esp, m.grafite, px, py, 0);
-    const aro = new THREE.Mesh(G(new THREE.TorusGeometry(a, tam * 0.02, 8, 40)), m.ledOff); aro.position.z = esp / 2; g.add(aro); rgbs.push([aro, cores]);
-    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(g, tam * 0.12, tam * 0.12, esp, m.grafite, sx * q * 0.86, sy * q * 0.86, 0);
-    const rot = new THREE.Group(); cil(rot, q * 0.27, esp * 0.8, m.preto); cil(rot, q * 0.16, 0.6, m.prata, 0, 0, esp * 0.42);
-    for (let i = 0; i < 9; i++) { const p = box(rot, q * 0.62, q * 0.36, 1.6, m.claro), t = i / 9 * Math.PI * 2; p.position.set(Math.cos(t) * q * 0.56, Math.sin(t) * q * 0.56, 0); p.rotation.set(0.45, 0, t, 'ZXY'); }
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, 0); pai.add(g); const q = tam / 2, a = q * 0.93, c = q * 0.14;
+    const quadro = new THREE.Shape(); quadro.moveTo(-q + c, -q); quadro.lineTo(q - c, -q); quadro.quadraticCurveTo(q, -q, q, -q + c); quadro.lineTo(q, q - c); quadro.quadraticCurveTo(q, q, q - c, q); quadro.lineTo(-q + c, q); quadro.quadraticCurveTo(-q, q, -q, q - c); quadro.lineTo(-q, -q + c); quadro.quadraticCurveTo(-q, -q, -q + c, -q);
+    const furo = new THREE.Path(); furo.absarc(0, 0, a, 0, Math.PI * 2, true); quadro.holes.push(furo);
+    const geoQ = G(new THREE.ExtrudeGeometry(quadro, { depth: esp, bevelEnabled: false, curveSegments: 36 })), corpo = new THREE.Mesh(geoQ, m.grafite); corpo.position.z = -esp / 2; corpo.castShadow = corpo.receiveShadow = true; g.add(corpo);
+    const aro = new THREE.Mesh(G(new THREE.TorusGeometry(a * 0.985, tam * 0.017, 8, 48)), m.ledOff); aro.position.z = esp / 2; g.add(aro); rgbs.push([aro, cores]);
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (const l of [1, -1]) { box(g, tam * 0.13, tam * 0.13, 1.4, m.borracha, sx * q * 0.86, sy * q * 0.86, l * esp / 2, { r: 0.6 }); cil(g, tam * 0.022, 1, m.prata, sx * q * 0.86, sy * q * 0.86, l * (esp / 2 + 0.9)); }
+    for (let i = 0; i < 4; i++) { const b = box(g, a * 0.76, tam * 0.028, 2, m.grafite, 0, 0, -esp / 2 + 1), t = i * Math.PI / 2 + 0.5; b.position.set(Math.cos(t) * a * 0.62, Math.sin(t) * a * 0.62, -esp / 2 + 1); b.rotation.z = t; }
+    cil(g, q * 0.27, 2, m.grafite, 0, 0, -esp / 2 + 1.2);
+    const rot = new THREE.Group(); cil(rot, q * 0.28, esp * 0.72, m.preto, 0, 0, 0, 'z', 28); cil(rot, q * 0.2, 0.6, m.prata, 0, 0, esp * 0.37, 'z', 28); cil(rot, q * 0.13, 0.7, m.azul, 0, 0, esp * 0.38, 'z', 28);
+    const pa = new THREE.Shape(), r0 = q * 0.25, r1 = q * 0.88; pa.moveTo(r0, -q * 0.1); pa.quadraticCurveTo(q * 0.55, -q * 0.3, r1 * 0.97, -q * 0.12); pa.quadraticCurveTo(r1 * 1.03, q * 0.14, r1 * 0.86, q * 0.42); pa.quadraticCurveTo(q * 0.55, q * 0.2, r0, q * 0.14);
+    const geoP = G(new THREE.ExtrudeGeometry(pa, { depth: 1.2, bevelEnabled: false, curveSegments: 8 }));
+    for (let i = 0; i < 7; i++) { const eixo = new THREE.Group(), p = new THREE.Mesh(geoP, m.claro); p.rotation.x = 0.42; p.castShadow = true; eixo.rotation.z = i / 7 * Math.PI * 2; eixo.add(p); rot.add(eixo); }
     g.add(rot); fans.push(rot); return g;
   }
+  // chapa perfurada: textura com furos transparentes, repetida na medida
+  const furada = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.globalCompositeOperation = 'destination-out'; for (const [a, b] of [[16, 16], [48, 48], [-16, 48], [80, 16], [16, 80], [48, -16]]) { x.beginPath(); x.arc(a, b, 15, 0, 7); x.fill(); }
+    return (pai, w, h, corM, px, py, pz, ry = 0, rx = 0, passo = 8) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / passo, h / passo); t.anisotropy = 8; texs.push(t); const o = new THREE.Mesh(G(new THREE.PlaneGeometry(w, h)), M(new THREE.MeshStandardMaterial({ color: corM, map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.35 }))); o.position.set(px, py, pz); o.rotation.set(rx, ry, 0); pai.add(o); return o; };
+  })();
 
   /* ---------- bancada ---------- */
   box(raiz, 1900, 30, 760, m.madeira, 60, -29, 20, { borda: true });
@@ -69,29 +81,37 @@ export function criarPc() {
 
   /* ---------- gabinete: traseira à esquerda, frente à direita ---------- */
   const gab = new THREE.Group(); raiz.add(gab);
-  box(gab, 440, 8, 214, m.gab, 0, 4, 2, { borda: true });
+  box(gab, 440, 8, 214, m.gab, 0, 4, 2, { r: 2.5, borda: true }); furada(gab, 150, 150, 0x3d4350, -140, -0.4, 0, 0, Math.PI / 2);
   // teto: moldura fixa e uma tampa com filtro que sai
-  box(gab, 82, 8, 214, m.gab, 179, 456, 2, { borda: true }); box(gab, 14, 8, 214, m.gab, -213, 456, 2); for (const z of [-98, 104]) box(gab, 350, 8, 10, m.gab, -33, 456, z);
-  const teto = new THREE.Group(); raiz.add(teto); box(teto, 342, 5, 190, m.gab, -34, 460, 3, { r: 2, borda: true }); for (let i = 0; i < 26; i++) box(teto, 5, 1, 150, m.gabIn, -184 + i * 12, 462.8, 3); box(teto, 26, 4, 8, m.azul, -34, 462, 102, { r: 1 });
+  box(gab, 82, 8, 214, m.gab, 179, 456, 2, { r: 2.5 }); box(gab, 14, 8, 214, m.gab, -213, 456, 2); for (const z of [-98, 104]) box(gab, 350, 8, 10, m.gab, -33, 456, z);
+  const teto = new THREE.Group(); raiz.add(teto); for (const [w, d, x, z] of [[342, 14, -34, -85], [342, 14, -34, 91], [14, 162, -198, 3], [14, 162, 130, 3], [6, 162, -34, 3]]) box(teto, w, 5, d, m.gab, x, 460, z, { r: 1.5 }); furada(teto, 316, 162, 0xaeb6c4, -34, 460.5, 3, 0, -Math.PI / 2, 6); for (const [x, z] of [[-190, -80], [122, -80], [-190, 86], [122, 86]]) cil(teto, 5, 3, m.preto, x, 456.5, z, 'y'); box(teto, 26, 4, 8, m.azul, -34, 462, 102, { r: 1 });
   box(gab, 428, 446, 5, m.gab, 0, 230, -102, { borda: true });
   // bandeja com recortes de borracha e a tampa da fonte
   box(gab, 428, 440, 3, m.gabIn, 0, 230, -82);
-  for (const y of [370, 262]) { box(gab, 26, 64, 5, m.borracha, 62, y, -80, { r: 2 }); box(gab, 2, 58, 6, m.gabIn, 62, y, -80); }
-  box(gab, 40, 14, 5, m.borracha, -165, 446, -80, { r: 2 });
-  box(gab, 428, 4, 196, m.gab, 0, 112, 0, { borda: true }); for (let i = 0; i < 12; i++) box(gab, 4, 1, 110, m.gabIn, 20 + i * 13, 114.4, 10);
+  // passa-fios de borracha com as abas cortadas, vincos da chapa e alças para abraçadeira
+  const passaFio = (w, h, x, y) => { box(gab, w + 7, h + 7, 4, m.gab, x, y, -80.6, { r: 2 }); box(gab, w, h, 5, m.borracha, x, y, -79.8, { r: 2 }); const deitado = w > h, n = Math.round((deitado ? w : h) / 9); box(gab, deitado ? w - 6 : 1.2, deitado ? 1.2 : h - 6, 5.6, m.preto, x, y, -79.6); for (let i = 1; i < n; i++) { const d = -((deitado ? w : h) / 2) + i * (deitado ? w : h) / n; box(gab, deitado ? 0.8 : w - 5, deitado ? h - 5 : 0.8, 5.4, m.preto, x + (deitado ? d : 0), y + (deitado ? 0 : d), -79.6); } };
+  passaFio(26, 64, 62, 370); passaFio(26, 64, 62, 262); passaFio(40, 12, -165, 444); passaFio(64, 10, -10, 121);
+  for (const [w, h, x, y] of [[3, 250, 92, 316], [3, 250, 34, 316], [86, 3, 150, 200], [86, 3, 150, 430]]) box(gab, w, h, 2, m.gabIn, x, y, -80, { r: 0.9 });
+  for (const [x, y] of [[84, 402], [84, 340], [84, 294], [84, 232], [-120, 446], [40, 446]]) { box(gab, 9, 2.4, 6, m.gab, x, y, -78, { r: 1 }); box(gab, 5, 3, 3, m.preto, x, y, -79.6); }
+  // suporte de SSD de 2,5 polegadas, com um disco preso
+  { const s = new THREE.Group(); s.position.set(134, 316, -78); gab.add(s); box(s, 78, 108, 3, m.gab, 0, 0, 0, { r: 1.4, borda: true }); box(s, 70, 100, 7, m.grafite, 0, 0, 5, { r: 1.6, borda: true }); placaTxt(s, 54, 40, (x, w, h) => { x.fillStyle = '#23262f'; x.fillRect(0, 0, w, h); x.fillStyle = '#58b6ff'; x.fillRect(0, 0, 16, h); x.fillStyle = '#fff'; x.font = '800 62px sans-serif'; x.fillText('SSD', 40, 90); x.font = '600 40px sans-serif'; x.fillText('SATA 2,5"', 40, 160); }, 0, 14, 8.7); for (const [x, y] of [[-34, 50], [34, 50], [-34, -50], [34, -50]]) parafuso(s, x, y, 1.6, 2.6); }
+  box(gab, 428, 4, 196, m.gab, 0, 112, 0, { r: 1.5, borda: true }); box(gab, 428, 10, 4, m.gab, 0, 106, 98, { r: 1.5 }); for (let i = 0; i < 13; i++) for (let k = 0; k < 8; k++) if ((i + k) % 2) box(gab, 9, 0.6, 4, m.grafite, 20 + i * 13, 114.1, -34 + k * 15);
+  box(gab, 150, 26, 0.8, m.preto, -120, 98, 96); for (const [x, z] of [[-200, 84], [200, 84], [200, -70]]) { const p = parafuso(gab, x, 113.8, z, 3); p.rotation.x = -Math.PI / 2; }
   box(gab, 5, 104, 190, m.gabIn, 0, 58, 0);
-  for (const [x, z] of [[-185, -80], [185, -80], [-185, 84], [185, 84]]) cil(gab, 15, 14, m.borracha, x, -7, z, 'y');
+  for (const [x, z] of [[-185, -80], [185, -80], [-185, 84], [185, 84]]) { cil(gab, 17, 10, m.grafite, x, -5, z, 'y', 28); cil(gab, 14, 4, m.borracha, x, -12, z, 'y', 28); }
   // traseira com vãos: painel de conectores, 7 espelhos PCI, exaustor e fonte
   const T = X_TRAS, fundo = (h, d, y, z) => box(gab, 4, h, d, m.gab, T, y, z);
   fundo(22, 208, 441, 1); fundo(166, 6, 345, -98); fundo(166, 5, 345, -21); fundo(24, 208, 250, 1); fundo(140, 24, 180, -90); fundo(140, 62, 180, 73); fundo(14, 208, 106, 1); fundo(90, 24, 55, -90); fundo(90, 24, 55, 92);
-  const espelhosPci = []; for (let i = 0; i < 6; i++) { const e = new THREE.Group(); box(e, 2.4, 17, 112, m.aco, 0, 0, 0); for (let k = 0; k < 7; k++) box(e, 3, 5, 8, m.grafite, 0, 0, -42 + k * 14); e.position.set(T, 230 - i * 20.3, -20); gab.add(e); espelhosPci.push(e); }
+  const espelhosPci = []; for (let i = 0; i < 6; i++) { const e = new THREE.Group(); box(e, 2.4, 17, 112, m.aco, 0, 0, 0); for (let k = 0; k < 7; k++) box(e, 3, 5, 8, m.grafite, 0, 0, -42 + k * 14); { const f = parafuso(e, -1.5, 4, 58, 3.2); f.rotation.y = -Math.PI / 2; } e.position.set(T, 230 - i * 20.3, -20); gab.add(e); espelhosPci.push(e); }
+  furada(gab, 122, 126, 0x9ba3b2, T - 2.4, 346, 42, -Math.PI / 2, 0, 7); for (const y of [294, 398]) for (const z of [-10, 94]) { const f = parafuso(gab, T - 2, y, z, 3.4); f.rotation.y = -Math.PI / 2; }
   ventoinha(gab, 118, 24, T + 15, 346, 42, -Math.PI / 2);
   // frente: duas ventoinhas e botões em cima
-  box(gab, 6, 446, 208, m.gab, 217, 230, 1, { borda: true }); for (const y of [186, 318]) ventoinha(gab, 126, 24, 199, y, 8, -Math.PI / 2, 0, m.rgb2);
+  // frente vazada: moldura e tela, com as ventoinhas aparecendo
+  for (const [h, d, y, z] of [[20, 208, 14, 1], [20, 208, 446, 1], [420, 14, 230, -96], [420, 14, 230, 98], [8, 186, 252, 1], [70, 186, 80, 1]]) box(gab, 6, h, d, m.gab, 217, y, z, { r: 1.5 }); furada(gab, 184, 332, 0xe2e5ea, 221, 278, 1, Math.PI / 2, 0, 6); for (const y of [186, 318]) ventoinha(gab, 126, 24, 199, y, 8, -Math.PI / 2, 0, m.rgb2);
   const botao = cil(gab, 9, 5, m.aco, 180, 462, 60, 'y'); const aroBotao = new THREE.Mesh(G(new THREE.TorusGeometry(10, 1.4, 8, 28)), m.ledOff); aroBotao.rotation.x = Math.PI / 2; aroBotao.position.set(180, 461, 60); gab.add(aroBotao);
   box(gab, 16, 2, 7, m.azul, 180, 461, 26); cil(gab, 3.5, 2, m.preto, 180, 461, 0, 'y');
-  const tampa = new THREE.Group(); raiz.add(tampa); box(tampa, 436, 450, 5, m.vidro, 0, 230, 108, { borda: true }).castShadow = false; for (const y of [14, 446]) box(tampa, 436, 14, 6, m.gab, 0, y, 108);
-  const dedos = [440, 20].map(y => { const p = cil(tampa, 7, 13, m.prata, T - 8, y, 101, 'x', 14); return p; });
+  const geoRanhura = G(new THREE.BoxGeometry(0.9, 10, 0.9)); const tampa = new THREE.Group(); raiz.add(tampa); box(tampa, 436, 450, 5, m.vidro, 0, 230, 108, { borda: true }).castShadow = false; for (const [w, h, x, y] of [[436, 12, 0, 11], [436, 12, 0, 449], [12, 426, -212, 230], [12, 426, 212, 230]]) box(tampa, w, h, 0.8, m.preto, x, y, 105.2);
+  const dedos = [440, 20].map(y => { const p = cil(tampa, 7, 13, m.prata, T - 8, y, 101, 'x', 14); for (let i = 0; i < 14; i++) { const t = i / 14 * Math.PI * 2; const r = new THREE.Mesh(geoRanhura, m.aco); r.position.set(Math.cos(t) * 7, 1, Math.sin(t) * 7); p.add(r); } return p; });
   const espacadores = FUROS.map(([bx, by]) => { const p = W(bx, by), g = new THREE.Group(); cil(g, 3.4, 10, m.latao, 0, 0, 0, 'z', 6); cil(g, 1.5, 10.4, m.preto); g.position.set(p.x, p.y, -76); raiz.add(g); return g; });
   const espelho = new THREE.Group(); { const furos = [[62, 'usb'], [40, 'usb'], [16, 'hdmi'], [-8, 'usb'], [-34, 'rj'], [-60, 'som']]; box(espelho, 2, 158, 46, m.prata, 0, 0, 0, { borda: true }); for (const [y, t] of furos) box(espelho, 3, t === 'rj' ? 15 : 13, t === 'som' ? 26 : 17, m.preto, 0, y, t === 'usb' ? -8 : 0); }
 
@@ -167,13 +187,47 @@ export function criarPc() {
 
   /* ---------- cabos ---------- */
   const tubo = (pai, pts, r, mat, seg = 44) => { const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), seg, r, 6), mat); o.castShadow = true; pai.add(o); return o; };
-  const feixe = (pts, { n, passo, r, eixo, cores }) => { const g = new THREE.Group(); for (let i = 0; i < n; i++) { const d = (i - (n - 1) / 2) * passo; tubo(g, pts.map(p => p.clone().add(V(eixo === 'x' ? d : 0, eixo === 'y' ? d : 0, 0))), r, cores[i % cores.length]); } return g; };
-  // plugue com furos visíveis por trás; pinos em cols x lins
-  const plugue = (w, h, d, mat, cols, lins, dica) => { const g = new THREE.Group(); box(g, w, h, d, mat, 0, 0, d / 2, { r: 0.8, borda: true }); for (let i = 0; i < cols; i++) for (let k = 0; k < lins; k++) box(g, 2, 2, 0.6, m.preto, (i - (cols - 1) / 2) * 4.2, (k - (lins - 1) / 2) * 4.2, d + 0.1); if (dica) placaTxt(g, Math.max(w, 18), 6, (x, a, b) => { x.fillStyle = '#fff'; x.fillRect(0, 0, a, b); x.fillStyle = '#23263a'; x.font = '800 26px sans-serif'; x.textAlign = 'center'; x.fillText(dica, a / 2, 28); }, 0, h / 2 + 5, d); return g; };
+  // malha trançada que cobre cada fio
+  const trama = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#e4e4e4'; x.fillRect(0, 0, 32, 32); x.lineWidth = 5; for (const [cr, l] of [['#ffffff', 1], ['#8d8d8d', -1]]) { x.strokeStyle = cr; for (let i = -32; i < 64; i += 16) { x.beginPath(); x.moveTo(i, l > 0 ? 0 : 32); x.lineTo(i + 32, l > 0 ? 32 : 0); x.stroke(); } } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; texs.push(t); return t; })();
+  const mFio = cor(0xffffff, { vertexColors: true, map: trama, roughness: 0.78, metalness: 0 }), LADOS = 7;
+  // chicote fio a fio em uma malha só: cols x lins fios que acompanham a curva sem torcer e chegam retos no plugue
+  function feixe(pts, { cols, lins, passo, r, cores, solto = 0.5, pentes = [] }, seg = 54) {
+    const curva = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), n = cols * lins, P = [], U = [], W2 = [], T0 = V(0, 0, 0), qr = new THREE.Quaternion();
+    // o quadro (u, w) nasce alinhado ao plugue, no fim da curva, e é levado de volta até o começo
+    let t0 = curva.getTangentAt(1), u = V(1, 0, 0), w = V(0, 1, 0);
+    for (let k = seg; k >= 0; k--) { const t = curva.getTangentAt(k / seg, V(0, 0, 0)); qr.setFromUnitVectors(t0, t); u = u.clone().applyQuaternion(qr); w = w.clone().applyQuaternion(qr); t0 = t; P[k] = curva.getPointAt(k / seg); U[k] = u; W2[k] = w; }
+    const pos = [], nor = [], uv = [], cr = [], idx = [], comp = curva.getLength(), c3 = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      const cx = ((i % cols) - (cols - 1) / 2) * passo, cy = (Math.floor(i / cols) - (lins - 1) / 2) * passo, f1 = Math.sin(i * 12.9) * 6, f2 = Math.cos(i * 7.7) * 6; c3.copy(m[cores[i % cores.length]].color); const base = pos.length / 3;
+      for (let k = 0; k <= seg; k++) {
+        const t = k / seg, folga = Math.sin(Math.PI * t) ** 0.8 * solto * r, a = cx + Math.sin(t * 5 + f1) * folga, b = cy + Math.cos(t * 6 + f2) * folga; T0.copy(P[k]).addScaledVector(U[k], a).addScaledVector(W2[k], b);
+        for (let q = 0; q <= LADOS; q++) { const g = q / LADOS * Math.PI * 2, x = Math.cos(g), y = Math.sin(g), nx = U[k].x * x + W2[k].x * y, ny = U[k].y * x + W2[k].y * y, nz = U[k].z * x + W2[k].z * y; pos.push(T0.x + nx * r, T0.y + ny * r, T0.z + nz * r); nor.push(nx, ny, nz); uv.push(t * comp / (r * 3.4), q / LADOS * 2); cr.push(c3.r, c3.g, c3.b); if (k < seg && q < LADOS) { const o = base + k * (LADOS + 1) + q, d = o + LADOS + 1; idx.push(o, o + 1, d, o + 1, d + 1, d); } }
+      }
+    }
+    const geo = new THREE.BufferGeometry(); geo.setIndex(idx); for (const [k, v, q] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', cr, 3]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(v, q));
+    const fio = new THREE.Mesh(geo, mFio); fio.castShadow = true; fio.receiveShadow = true; fio.userData.cabo = true; const g = new THREE.Group(); g.add(fio);
+    // pentes: a barrinha que mantém os fios lado a lado
+    for (const t of pentes) { const k = Math.round(t * seg), b = new THREE.Mesh(new THREE.BoxGeometry(cols * passo + 2.4, lins * passo + 2.4, 3), m.preto); b.userData.cabo = true; b.castShadow = true; b.position.copy(P[k]); b.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(U[k], W2[k], U[k].clone().cross(W2[k]).normalize())); g.add(b); }
+    return g;
+  }
+  // plugue com um alojamento por pino, trava lateral e o nome impresso
+  const plugue = (w, h, d, mat, cols, lins, dica, trava = '') => {
+    const g = new THREE.Group(); box(g, w, h, d, mat, 0, 0, d / 2, { r: 0.8, borda: true });
+    for (let i = 0; i < cols; i++) for (let k = 0; k < lins; k++) { const x = (i - (cols - 1) / 2) * 4.2, y = (k - (lins - 1) / 2) * 4.2; if (w > 12 || h > 12) box(g, 3.5, 3.5, 2, mat, x, y, d + 0.6, { r: 0.5 }); box(g, 2, 2, 0.6, m.preto, x, y, d + 1.5); }
+    for (let i = 1; i < 4; i++) if (d > 11) box(g, w + 0.5, h + 0.5, 0.5, m.preto, 0, 0, d * 0.35 + i * 1.7);
+    if (trava) { const vert = trava === 'x', s = new THREE.Group(); s.position.set(vert ? w / 2 + 2 : 0, vert ? 0 : h / 2 + 2, 0); g.add(s); box(s, vert ? 1.6 : 7, vert ? 7 : 1.6, d + 1, mat, 0, 0, d / 2 - 1, { r: 0.6 }); box(s, vert ? 3 : 7, vert ? 7 : 3, 2, mat, 0, 0, -1, { r: 0.6 }); box(s, vert ? 3 : 4, vert ? 4 : 3, 3, mat, vert ? -1 : 0, vert ? 0 : -1, d * 0.55); }
+    if (dica) placaTxt(g, Math.max(w, 18), 6, (x, a, b) => { x.fillStyle = '#fff'; x.fillRect(0, 0, a, b); x.fillStyle = '#23263a'; x.font = '800 26px sans-serif'; x.textAlign = 'center'; x.fillText(dica, a / 2, 28); }, trava === 'x' ? -w / 2 - 11 : 0, trava === 'x' ? 0 : h / 2 + (trava ? 9 : 5), d);
+    return g;
+  };
+  // fios de fábrica das ventoinhas do gabinete, somem no passa-fios
+  for (const y of [186, 318]) gab.add(feixe([V(186, y + 52, -4), V(176, y + 40, -40), V(120, y + 24, -70), V(66, y < 200 ? 262 : 370, -72), V(62, y < 200 ? 262 : 370, -90)], { cols: 4, lins: 1, passo: 1.7, r: 0.8, cores: ['preto', 'amar', 'verde', 'azul'] }, 34));
+  gab.add(feixe([V(X_TRAS + 26, 398, -6), V(X_TRAS + 34, 424, -40), V(-168, 440, -66), V(-165, 444, -90)], { cols: 4, lins: 1, passo: 1.7, r: 0.8, cores: ['preto', 'amar', 'verde', 'azul'] }, 26));
+  // cabo de força da tomada
+  const forca = new THREE.Group(); raiz.add(forca); box(forca, 22, 24, 30, m.preto, X_TRAS - 13, 73, 50, { r: 2.5 }); box(forca, 14, 16, 18, m.preto, X_TRAS - 30, 73, 50, { r: 4 }); tubo(forca, [V(X_TRAS - 36, 73, 50), V(X_TRAS - 74, 62, 46), V(X_TRAS - 110, 4, 20), V(X_TRAS - 150, -9, -60), V(X_TRAS - 170, -9, -320)], 4.4, m.preto, 40); forca.visible = false;
 
   let timer = 0; const giro = { on: false, parado: new Set() };
   const energia = liga => { giro.on = liga; for (const [o, c] of rgbs) o.material = liga ? c : m.ledOff; aroBotao.material = liga ? m.led : m.ledOff; };
-  return { raiz, m, box, cil, tubo, feixe, plugue, telas, visor, tampa, teto, dedos, espacadores, espelho, espelhosPci, placa, caixaPlaca, aro, capa, alavanca, triSoq, travas, travaPci, parafPlaca, cpu, ram1, ram2, ssd, parafSsd, cooler, pelicula, aba, parafCooler, pasta, seringa, embolo, fonte, chaveFonte, parafFonte, gpu, parafGpu, chave, botao, energia, giro, fanCooler,
+  return { raiz, m, forca, box, cil, tubo, feixe, plugue, telas, visor, tampa, teto, dedos, espacadores, espelho, espelhosPci, placa, caixaPlaca, aro, capa, alavanca, triSoq, travas, travaPci, parafPlaca, cpu, ram1, ram2, ssd, parafSsd, cooler, pelicula, aba, parafCooler, pasta, seringa, embolo, fonte, chaveFonte, parafFonte, gpu, parafGpu, chave, botao, energia, giro, fanCooler,
     iniciar(cena) { timer = setInterval(() => { if (!giro.on || !cena.visivel || cena.pausado || document.hidden) return; fans.forEach((f, i) => { if (!giro.parado.has(i)) f.rotation.z -= 0.5; }); cena.pedir(); }, 50); },
     destruir() { clearInterval(timer); geos.forEach(g => g.dispose()); mats.forEach(x => x.dispose()); texs.forEach(t => t.dispose()); } };
 }

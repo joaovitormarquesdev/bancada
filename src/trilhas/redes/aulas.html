@@ -707,41 +707,82 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Firewall: zonas, regras e Stateful/NGFW</h1>
-    <p class="lead">Na entrada da rede da empresa, o <strong>firewall</strong> decide o que pode entrar, sair ou cruzar entre setores. Entender zonas, ordem das regras e inspeção de estado resolve a maioria dos bloqueios do dia a dia.</p>
+    <h1>Firewall: zonas, ordem das regras e NAT</h1>
+    <p class="lead">O <strong>firewall</strong> decide o que entra, sai e cruza entre setores. Quase todo erro vem de uma coisa: a ordem das regras. Aqui você entende como ele lê a tabela e depois conserta quatro redes.</p>
+    <p><button type="button" class="ir-sim">Ir direto para o simulador</button></p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Zonas e regras"><div class="txt">
+    <section data-aba="Zonas"><div class="txt">
       <figure data-il="firewallZonas"></figure>
-      <h2>As 4 zonas e os 4 campos de toda regra</h2>
-      <p>O firewall divide a rede em <strong>zonas</strong> — <strong>WAN</strong> (internet), <strong>LAN</strong> (interna), <strong>DMZ</strong> (servidores públicos isolados) e <strong>Guest</strong> (visitantes) — e testa cada pacote em 4 campos: <strong>Origem</strong>, <strong>Destino</strong>, <strong>Porta/Protocolo</strong> (<a href="#infra-tcp-udp">TCP/UDP</a>) e <strong>Ação</strong> (<em>Allow</em>, <em>Reject</em> ou <em>Drop</em>).</p>
-
-      <figure data-il="firewallStateful"></figure>
-      <p>As regras são lidas <strong>de cima para baixo</strong> e <strong>a primeira que bater ganha</strong> (no final invisível existe sempre um <strong>Default Deny</strong>). Na zona Guest, por exemplo, você libera DNS (<code>UDP/53</code>), bloqueia redes privadas internas (<code>10.0.0.0/8</code>, <code>192.168.0.0/16</code>) e só então libera internet — inverter a ordem derruba a navegação dos visitantes.</p>
-      <dl class="variacoes">
-        <dt>Stateful Inspection</dt><dd>Grava as sessões iniciadas de dentro na tabela de estados e deixa a resposta voltar automaticamente, sem abrir brecha para conexões iniciadas de fora.</dd>
-        <dt>NGFW (Camada 7)</dt><dd>Inspeciona a aplicação (além de IP/porta) e roda IPS/IDS para barrar ataques em tempo real.</dd>
-        <dt>Windows vs Firewall no rack</dt><dd>O <strong>Windows Defender / UFW</strong> protege cada máquina isolada; o <strong>firewall dedicado</strong> (pfSense, OPNsense, FortiGate, MikroTik) fica na borda controlando <a href="#infra-vlan">VLANs</a>, failover de 2 links e <a href="#infra-vpn">VPN</a>.</dd>
+      <h2>Separar antes de filtrar</h2>
+      <p>O firewall divide a rede em zonas, e cada zona tem um nível de confiança. Regra é sempre sobre o que cruza de uma para outra. Dois PCs na mesma zona conversam direto pelo switch: o firewall nem vê.</p>
+      <dl class="variacoes lista">
+        <dt>WAN</dt><dd>A internet. Ninguém é confiável, e nada entra sem uma regra.</dd>
+        <dt>LAN</dt><dd>A rede interna. Pode ser dividida por <a href="#infra-vlan">VLAN</a>, e cada uma vira uma zona.</dd>
+        <dt>DMZ</dt><dd>Os servidores que a internet precisa ver. Se um for invadido, ele não alcança a LAN.</dd>
+        <dt>Visitantes</dt><dd>Só internet. Nunca a rede interna nem a impressora.</dd>
       </dl>
-
-      <div class="seguranca"><strong>Nunca exponha a porta RDP (3389) na internet</strong>Robôs varrem a porta <code>3389</code> o dia inteiro para aplicar ransomware. Mantenha fechada para fora, conecte primeiro na <a href="#infra-vpn">VPN</a> e só então abra a Área de Trabalho Remota por dentro do túnel.</div>
     </div></section>
 
-    <section data-aba="Perguntas rápidas"><div class="txt">
+    <section data-aba="Como ele lê uma regra"><div class="txt">
+      <h2>Quatro campos e uma ordem</h2>
+      <p>Cada pacote é comparado com origem, destino, porta e ação. O firewall lê de cima para baixo e <strong>para na primeira linha que combina</strong>. O que está embaixo nem é lido. Se nada combinar, vale a regra final, que não aparece na tela: bloquear tudo.</p>
+      <table class="tabela"><thead><tr><th scope="col">Nº</th><th scope="col">Origem</th><th scope="col">Destino</th><th scope="col">Porta</th><th scope="col">Ação</th><th scope="col">O que acontece</th></tr></thead><tbody>
+        <tr><td>1</td><td>Visitantes</td><td>Qualquer</td><td>Todas</td><td>Permitir</td><td>Combina com tudo do visitante</td></tr>
+        <tr><td>2</td><td>Visitantes</td><td>LAN</td><td>Todas</td><td>Bloquear</td><td>Nunca é lida: a 1 já decidiu</td></tr>
+        </tbody></table>
+      <h3>Bloquear ou rejeitar?</h3>
+      <table class="tabela comp"><thead><tr><th scope="col"></th><th scope="col">Drop</th><th scope="col">Reject</th></tr></thead><tbody>
+        <tr><th scope="row">O que faz</th><td>Descarta em silêncio</td><td>Responde que não pode</td></tr>
+        <tr><th scope="row">O que o usuário vê</th><td>Espera até dar tempo esgotado</td><td>Erro na hora</td></tr>
+        <tr><th scope="row">Use em</th><td>Regras vindas da internet</td><td>Regras internas, para facilitar o diagnóstico</td></tr>
+        </tbody></table>
+    </div></section>
+
+    <section data-aba="Estado, NAT e camada 7"><div class="txt">
+      <figure data-il="firewallStateful"></figure>
+      <h2>Por que a resposta volta sem regra</h2>
+      <p>Quando alguém de dentro abre um site, o firewall anota a conversa em uma tabela de estados: origem, destino e portas. A resposta bate com a anotação e passa. Por isso você só escreve a regra de ida.</p>
+      <h2>Publicar um servidor</h2>
+      <p>Para o site da DMZ aparecer na internet são duas peças: o <strong>DNAT</strong>, que troca o IP público pelo do servidor, e a <strong>regra</strong> que permite. Esquecer uma das duas é o motivo de "abri a porta e não funciona".</p>
+      <pre class="codigo"><code># nftables, no Linux
+nft add rule ip nat prerouting iifname "wan" tcp dport 443 dnat to 10.0.50.10
+nft add rule inet filter forward iifname "wan" ip daddr 10.0.50.10 tcp dport 443 accept</code></pre>
+      <h2>NGFW: olhar dentro</h2>
+      <p>Um firewall comum vê "TCP 443". Um de camada 7 reconhece o aplicativo e procura ataques conhecidos com o <abbr title="Sistema de prevenção de intrusão">IPS</abbr>. Isso custa processamento: a ficha técnica traz uma velocidade para firewall e outra, bem menor, com proteção ligada. Compre pela segunda.</p>
+    </div></section>
+
+    <section data-aba="No simulador"><div class="txt">
+      <h2>Quatro redes para consertar</h2>
+      <p>Mude a ordem, edite os campos e envie os pacotes. Cada um desce a tabela até parar em uma regra.</p>
+    </div>
+      <div data-sim-firewall></div>
+    </section>
+
+    <section data-aba="Quando não funciona"><div class="txt">
+      <h2>A porta está aberta e não conecta</h2>
+      <ol class="rotina">
+        <li><strong>O pacote chegou?</strong> No firewall, <code>tcpdump -ni wan port 443</code>. Se nada aparece, o problema é antes dele: provedor, CGNAT ou IP errado.</li>
+        <li><strong>Qual regra pegou?</strong> Ligue o log na regra e teste de novo. O contador da linha certa precisa subir.</li>
+        <li><strong>O NAT está certo?</strong> Confira o IP interno do servidor. Ele muda se não tiver reserva no DHCP.</li>
+        <li><strong>O servidor escuta?</strong> No Linux, <code>ss -tlnp</code>. No Windows, <code>Test-NetConnection servidor -Port 443</code>.</li>
+        <li><strong>A volta sai pelo mesmo lugar?</strong> Se o gateway do servidor for outro roteador, a resposta se perde.</li>
+      </ol>
       <details>
         <summary>Se já existe firewall no rack, posso desligar o Firewall do Windows?</summary>
         <p>Não. O firewall do rack protege a borda e o cruzamento entre VLANs, mas o do Windows barra movimentação lateral dentro da mesma rede e protege notebooks em Wi-Fi externo.</p>
       </details>
-      <details>
+<details>
         <summary>Qual a diferença entre firewall e antivírus (EDR)?</summary>
-        <p>O firewall filtra conexões de rede (IP, porta, protocolo). O antivírus/EDR analisa arquivos e processos rodando dentro do PC — se alguém baixar um anexo infectado via HTTPS normal (porta <code>443</code>), quem barra é o antivírus.</p>
+        <p>O firewall filtra conexões de rede (IP, porta, protocolo). O antivírus/EDR analisa arquivos e processos rodando dentro do PC: se alguém baixar um anexo infectado via HTTPS normal (porta <code>443</code>), quem barra é o antivírus.</p>
       </details>
-      <details>
+<details>
         <summary>Liberei uma porta no firewall, mas continua bloqueada. O que checar?</summary>
         <p>Primeiro a <strong>ordem das regras</strong> (pode haver um bloqueio mais acima). Depois interface (WAN/LAN/VLAN), protocolo (TCP/UDP) e os logs em tempo real do firewall.</p>
       </details>
     </div></section>
+
   </div>
 
   <div class="txt"><div data-quiz="infra-firewall"></div></div>
@@ -752,30 +793,67 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Proxy: filtro de navegação, logs e cache</h1>
-    <p class="lead">Enquanto o <a href="#infra-firewall">firewall</a> olha IPs e portas, o <strong>proxy</strong> atua como um despachante para o tráfego web: filtra sites por política, registra quem acessou o quê e pode fazer cache local.</p>
+    <h1>Proxy: filtro, autenticação e leitura de log</h1>
+    <p class="lead">O <a href="#infra-firewall">firewall</a> olha IP e porta. O <strong>proxy</strong> busca a página no lugar do computador, então sabe quem pediu e qual site. Para o suporte, ele é um log de tudo que não abre.</p>
   </div>
 
-  <div class="txt">
-    <figure data-il="fluxoProxyFirewall"></figure>
-    <h2>Como o proxy funciona na prática</h2>
-    <p>Em vez de cada computador ir direto à internet buscar uma página, ele entrega o pedido ao <strong>servidor proxy</strong>. O proxy confere se o endereço é permitido, grava o registro em log (usuário, URL e horário) e devolve o conteúdo ao computador — ou exibe uma tela de bloqueio.</p>
+  <div class="abas-host" data-abas>
+    <section data-aba="O que ele faz"><div class="txt">
+      <figure data-il="fluxoProxyFirewall"></figure>
+      <dl class="variacoes etapas">
+        <dt>O navegador pede ao proxy</dt><dd>Em vez de ir à internet, ele manda <code>CONNECT site.com:443</code> para o proxy.</dd>
+        <dt>O proxy pergunta quem é</dt><dd>No domínio isso é automático, por Kerberos. Sem credencial, responde 407.</dd>
+        <dt>Ele confere a política</dt><dd>Categoria do site, grupo da pessoa e horário. Negado, responde 403.</dd>
+        <dt>Ele abre a conexão</dt><dd>E escreve no log: hora, usuário, site, tamanho e resultado.</dd>
+      </dl>
+      <h2>Direto e reverso</h2>
+      <table class="tabela comp"><thead><tr><th scope="col"></th><th scope="col">Proxy direto</th><th scope="col">Proxy reverso</th></tr></thead><tbody>
+        <tr><th scope="row">Fica na frente de</th><td>Usuários</td><td>Servidores</td></tr>
+        <tr><th scope="row">Serve para</th><td>Filtrar e registrar a navegação</td><td>HTTPS, balanceamento e esconder a aplicação</td></tr>
+        <tr><th scope="row">Exemplos</th><td>Squid</td><td>Nginx, Traefik, HAProxy</td></tr>
+        </tbody></table>
+    </div></section>
 
-    <h2>Proxy transparente vs proxy configurado</h2>
-    <table class="tabela">
-      <thead>
-        <tr><th>Tipo</th><th>Configuração no PC</th><th>Pegadinha no dia a dia</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>Transparente</strong></td><td>Nenhuma: o firewall desvia o tráfego web automaticamente para o proxy.</td><td>Inspecionar HTTPS exige instalar certificado corporativo nas máquinas.</td></tr>
-        <tr><td><strong>Configurado (explícito)</strong></td><td>IP e porta (ex.: <code>192.168.0.5:3128</code>) no Windows, navegador ou via GPO/WPAD.</td><td>Navegador abre sites normal, mas <code>apt</code>, terminais e atualizadores falham até configurar o proxy neles.</td></tr>
-      </tbody>
-    </table>
+    <section data-aba="HTTPS e certificado"><div class="txt">
+      <h2>Ele vê o site, não a página</h2>
+      <p>Com HTTPS o proxy só enxerga o domínio. Para ver a página ele precisa da inspeção TLS: abre a conexão, lê e fecha de novo com um certificado próprio. O navegador só aceita se a autoridade da empresa estiver instalada, o que se faz por <a href="#ad-gpos">GPO</a>.</p>
+      <table class="tabela comp"><thead><tr><th scope="col"></th><th scope="col">Transparente</th><th scope="col">Configurado</th></tr></thead><tbody>
+        <tr><th scope="row">No computador</th><td>Nada: o firewall desvia o tráfego</td><td>IP e porta, por GPO ou arquivo PAC</td></tr>
+        <tr><th scope="row">Sabe o usuário?</th><td>Só o IP</td><td>Sim, com login</td></tr>
+        <tr><th scope="row">O que quebra</th><td>Aplicativos que recusam o certificado da empresa</td><td>Programas de terminal que não leem a configuração</td></tr>
+        </tbody></table>
+      <div class="seguranca"><strong>O que não se inspeciona</strong>Bancos, saúde e aplicativos com certificado fixo entram em uma lista de exceção. A empresa também precisa avisar os funcionários que a navegação é monitorada.</div>
+    </div></section>
 
-    <aside class="vida-real"><strong>Toda empresa precisa de proxy?</strong>
-      <p>Não. Empresas menores costumam filtrar navegação direto no <a href="#infra-firewall">firewall</a>. O proxy dedicado (como Squid) aparece mais em ambientes médios e grandes que exigem controle fino por usuário, auditoria detalhada de URLs ou cache local.</p>
-    </aside>
+    <section data-aba="Ache a prova no log"><div class="txt">
+      <h2>Oito linhas, cinco chamados</h2>
+      <p>É assim que o log do Squid aparece: resultado, código HTTP, bytes, pedido e usuário. Clique na linha que responde.</p>
+    </div>
+      <div data-provas="squid"></div>
+    </section>
+
+    <section data-aba="Configurar no terminal"><div class="txt">
+      <h2>O navegador abre e o apt não</h2>
+      <p>Cada programa lê o proxy em um lugar diferente. É a causa mais comum de "só funciona no navegador".</p>
+      <pre class="codigo"><code># apt: /etc/apt/apt.conf.d/95proxy
+Acquire::http::Proxy "http://10.0.0.5:3128";
+Acquire::https::Proxy "http://10.0.0.5:3128";
+
+# curl, pip e a maioria dos programas
+export http_proxy=http://10.0.0.5:3128
+export https_proxy=$http_proxy
+export no_proxy=localhost,10.0.0.0/8,.interno
+
+# git
+git config --global http.proxy http://10.0.0.5:3128
+
+# serviços do Windows (Windows Update e outros)
+netsh winhttp show proxy</code></pre>
+      <p>O <code>no_proxy</code> é o esquecido. Sem ele, até o acesso ao servidor interno tenta passar pelo proxy e falha.</p>
+    </div></section>
+
   </div>
+
   <div class="txt"><div data-quiz="infra-proxy"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
@@ -784,29 +862,39 @@
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>VPN na prática: túneis, protocolos e Split Tunnel</h1>
-    <p class="lead">Em vez de abrir servidores internos para a internet, a <strong>VPN</strong> fecha um túnel criptografado até o <a href="#infra-firewall">firewall</a> da empresa para quem está em home office ou entre matriz e filial.</p>
+    <h1>VPN na prática: túnel, rotas e diagnóstico</h1>
+    <p class="lead">Em vez de abrir servidores para a internet, a <strong>VPN</strong> cria um caminho cifrado até a rede da empresa. Você vai ver o pacote viajar, comparar os modos e resolver o erro que mais confunde: conectou, mas nada abre.</p>
+    <p><button type="button" class="ir-sim">Ir direto para o simulador</button></p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Como funciona e modelos"><div class="txt">
+    <section data-aba="O que o túnel faz"><div class="txt">
+      <h2>Um pacote dentro do outro</h2>
+      <p>O notebook ganha uma placa de rede virtual com outro IP, como <code>10.8.0.12</code>. Tudo que vai para a empresa sai por ela. O programa da VPN pega esse pacote, cifra e põe dentro de outro, endereçado ao <a href="#infra-firewall">firewall</a>. No caminho só se vê o de fora.</p>
       <figure data-il="vpnTunel"></figure>
-      <h2>Encapsulamento + criptografia</h2>
-      <p>A VPN cria uma <strong>placa de rede virtual</strong> no notebook (ex.: <code>10.8.0.12</code>) e trafega os pacotes internos encapsulados e cifrados (<code>AES-256</code> / <code>ChaCha20</code>) pela internet. Dentro do túnel, você acessa pastas SMB, ERP e servidores sem nunca expor portas como RDP (<code>3389</code>) ou SMB (<code>445</code>).</p>
-      <table class="tabela comp">
-        <thead><tr><th scope="col"></th><th scope="col">Client-to-site</th><th scope="col">Site-to-site</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Liga</th><td>O notebook de uma pessoa à empresa</td><td>Duas redes inteiras: matriz e filial, ou empresa e nuvem</td></tr>
-          <tr><th scope="row">Quem abre o túnel</th><td>A pessoa, no aplicativo, com senha e <strong>MFA</strong></td><td>Os dois firewalls, sozinhos</td></tr>
-          <tr><th scope="row">Fica ligado</th><td>Enquanto a pessoa trabalha</td><td>24 horas por dia</td></tr>
-          <tr><th scope="row">Quem usa percebe?</th><td>Sim, precisa conectar</td><td>Não</td></tr>
-        </tbody>
-      </table>
-      <p>No client-to-site ainda se escolhe o que passa pelo túnel. No <strong>split tunnel</strong>, só o que é da empresa: a chamada de vídeo sai direto pela internet da casa. No <strong>full tunnel</strong>, passa tudo, o que protege em Wi-Fi público mas ocupa o link da empresa.</p>
-      <div class="destaque"><strong>VPN também atravessa CGNAT</strong>Soluções como <strong>Tailscale</strong> ou WireGuard em VPS iniciam a conexão de dentro para fora, resolvendo <a href="#infra-nat">CGNAT</a> sem abrir porta no roteador.</div>
+      <dl class="variacoes etapas">
+        <dt>Autenticar</dt><dd>Os dois lados provam quem são, com certificado ou chaves. A pessoa ainda passa pelo MFA.</dd>
+        <dt>Combinar a chave</dt><dd>Uma troca Diffie-Hellman cria uma chave que nunca viaja pela rede e muda de tempos em tempos.</dd>
+        <dt>Receber as rotas</dt><dd>O firewall diz quais redes ficam do outro lado. Sem a rota, conecta e nada abre.</dd>
+        <dt>Trafegar</dt><dd>Cada pacote é cifrado, viaja e é aberto no firewall, que ainda aplica as regras.</dd>
+      </dl>
     </div></section>
 
-    <section data-aba="Protocolos"><div class="txt">
+    <section data-aba="No simulador"><div class="txt">
+      <h2>Acompanhe o pacote</h2>
+      <p>Comece com o ERP sem VPN. Depois ligue o túnel, compare os dois modos e marque a caixa da faixa de IP repetida.</p>
+    </div>
+      <div data-sim-vpn></div>
+    </section>
+
+    <section data-aba="Modos e protocolos"><div class="txt">
+      <h2>Duas formas de ligar</h2>
+      <table class="tabela comp"><thead><tr><th scope="col"></th><th scope="col">Client-to-site</th><th scope="col">Site-to-site</th></tr></thead><tbody>
+        <tr><th scope="row">Liga</th><td>O notebook de uma pessoa à empresa</td><td>Duas redes inteiras: matriz e filial, ou empresa e nuvem</td></tr>
+        <tr><th scope="row">Quem abre o túnel</th><td>A pessoa, com senha e <strong>MFA</strong></td><td>Os dois firewalls, sozinhos</td></tr>
+        <tr><th scope="row">Fica ligado</th><td>Enquanto ela trabalha</td><td>24 horas por dia</td></tr>
+        <tr><th scope="row">Cuidado principal</th><td>Notebook perdido: revogar a chave</td><td>As duas redes não podem usar a mesma faixa</td></tr>
+        </tbody></table>
       <h2>Protocolos de VPN que você encontra na prática</h2>
       <table class="tabela">
         <thead>
@@ -819,7 +907,32 @@
           <tr><td><strong>SSL-VPN</strong></td><td><code>TCP/443</code></td><td>Integração direta com AD + MFA (FortiClient, Sophos, GlobalProtect); exige manter firmware atualizado.</td></tr>
         </tbody>
       </table>
+      <h2>Uma VPN WireGuard inteira</h2>
+      <pre class="codigo"><code>[Interface]
+PrivateKey = (chave privada deste notebook)
+Address    = 10.8.0.12/32
+DNS        = 10.0.10.5
+
+[Peer]
+PublicKey  = (chave pública do firewall)
+Endpoint   = vpn.empresa.example:51820
+AllowedIPs = 10.0.10.0/24
+PersistentKeepalive = 25</code></pre>
+      <p><code>AllowedIPs</code> decide o modo. Com <code>10.0.10.0/24</code> é split tunnel. Com <code>0.0.0.0/0</code> tudo entra no túnel. O keepalive mantém aberta a porta no NAT de casa.</p>
+      <div class="destaque"><strong>Atrás de CGNAT</strong>Sem IP público ninguém chega até você. Tailscale, ou um WireGuard em um servidor na nuvem, resolve porque os dois lados ligam de dentro para fora. Veja a <a href="#infra-nat">aula de CGNAT</a>.</div>
     </div></section>
+
+    <section data-aba="Conectou e nada abre"><div class="txt">
+      <h2>Do túnel ao serviço</h2>
+      <table class="tabela"><thead><tr><th scope="col">Teste</th><th scope="col">Se falhar</th><th scope="col">Causa provável</th></tr></thead><tbody>
+        <tr><td><code>ping 10.8.0.1</code></td><td>O túnel não está de pé</td><td>Porta UDP bloqueada, chave errada ou relógio atrasado</td></tr>
+        <tr><td><code>route print</code> ou <code>ip route</code></td><td>Falta a rede 10.0.10.0</td><td>AllowedIPs ou rota não enviada pelo firewall</td></tr>
+        <tr><td><code>ping 10.0.10.20</code></td><td>Túnel bom, rede não</td><td>Regra da zona VPN para LAN, ou servidor sem rota de volta</td></tr>
+        <tr><td><code>nslookup erp.interno</code></td><td>Abre por IP e não por nome</td><td>O DNS da empresa não foi entregue ao cliente</td></tr>
+        <tr><td><code>ping -f -l 1372 10.0.10.20</code></td><td>Pequeno passa, grande não</td><td>MTU: o túnel ocupa espaço. Baixe para 1420 ou 1380</td></tr>
+        </tbody></table>
+    </div></section>
+
   </div>
 
   <div class="txt"><div data-quiz="infra-vpn"></div></div>
@@ -832,12 +945,12 @@
     <p class="onde"></p>
     <h1>VLANs: segmentação, 802.1Q e roteamento</h1>
     <p class="lead">Uma empresa tem financeiro, câmeras, telefones e visitantes ligados no mesmo switch. A VLAN corta esse switch em vários, sem comprar outro. Siga um quadro pelos cabos e veja como ele sabe para onde pode ir.</p>
+    <p><button type="button" class="ir-sim">Ir direto para o simulador</button></p>
   </div>
 
   <div class="abas-host" data-abas>
     <section data-aba="Como a VLAN separa a rede"><div class="txt">
       <p>Cada cor é uma VLAN. Resolva os sete casos: você manda um quadro, vê onde ele ganha a etiqueta e descobre por que às vezes ele não chega.</p>
-      <div data-sim-vlan></div>
       <h2>O que muda com ela</h2>
       <p>Num switch sem VLAN, todas as portas formam um só <strong>domínio de broadcast</strong>. Quando um PC pergunta "quem tem este IP?" (ARP) ou "alguém me dá um endereço?" (DHCP), a pergunta sai por todas as portas. Com 20 aparelhos ninguém nota. Com 300, é ruído o dia todo, e um notebook infectado alcança qualquer máquina.</p>
       <p>Cada VLAN tem um número de <strong>1 a 4094</strong>. Quem está na mesma VLAN conversa direto. Quem está em VLANs diferentes não se enxerga, mesmo com os cabos lado a lado no mesmo <a href="#infra-3">switch gerenciável</a>.</p>
@@ -898,6 +1011,11 @@
       </table>
     </div></section>
 
+    <section data-aba="No simulador"><div class="txt">
+      <h2>Siga o quadro</h2>
+      <p>São sete casos, do switch de fábrica ao roteamento pelo firewall. Mande um quadro, veja a etiqueta entrar e sair e descubra onde ele para.</p>
+      <div data-sim-vlan></div>
+    </div></section>
     <section data-aba="Quando não funciona"><div class="txt">
       <p>Olhe primeiro <strong>quem</strong> parou. O tamanho do estrago aponta para a porta certa.</p>
       <table class="tabela">

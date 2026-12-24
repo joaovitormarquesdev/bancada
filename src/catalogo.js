@@ -2,10 +2,10 @@
 
 // Trilhas independentes por assunto
 export const TRILHAS = [
-  { id: 'sistema', rota: 'trilha-sistema', grupo: 'hardware', nivel: 'Base', tag: 'Comece aqui', titulo: 'Hardware, Manutenção e Diagnóstico', resumo: 'Montagem de PC do zero, BIOS/UEFI, formatação, diagnóstico completo de PCs de mesa (fonte ATX, tela preta, boot, tela azul), manutenção de notebooks (carregador, DC jack, tela) e 3 laboratórios 3D.', listas: ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-desk-sis', 'lista-note', 'lista-note-sintomas', 'lista-sys-junta', 'lista-desk-junta', 'lista-note-junta'] },
+  { id: 'sistema', rota: 'trilha-sistema', grupo: 'hardware', nivel: 'Base', tag: 'Comece aqui', titulo: 'Hardware, Manutenção e Diagnóstico', resumo: 'Montagem de PC peça por peça, BIOS, backup e formatação, defeitos no PC de mesa e no notebook com multímetro, tela azul, disco com SMART e quatro laboratórios em 3D.', listas: ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-note', 'lista-desk-sis'] },
   { id: 'rede', rota: 'trilha-rede', grupo: 'redes', nivel: 'Base', tag: 'Redes', titulo: 'Redes: Fundamentos, Protocolos e Cabeamento', resumo: 'Modelo OSI, TCP/UDP, IP/CIDR, DHCP, DNS, NAT/CGNAT, switch, roteador, firewall, proxy, VPN, VLAN (802.1Q), localizador de cabos, crimpagem T568A/B, fibra e comandos.', listas: ['lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta'] },
   { id: 'comandos', rota: 'trilha-comandos', grupo: 'dev', nivel: 'Base', tag: 'Linux', titulo: 'Terminal e Linux', resumo: 'Arquitetura e pastas do Linux (/), escolha de distro, bash, pipes, permissões (chmod/chown), --help, serviços (systemctl) e laboratório.', listas: ['lista-linux-base', 'lista-linux', 'lista-term-junta'] },
-  { id: 'seguranca', rota: 'trilha-seguranca', grupo: 'dev', nivel: 'Intermediário', tag: 'Segurança', titulo: 'Segurança no Dia a Dia', resumo: 'Phishing, senhas fortes, 2FA, reação a ransomware, privilégio mínimo, VPN, atualizações, EDR e BitLocker.', listas: ['lista-seg-base', 'lista-seguranca', 'lista-seg-junta'] },
+  { id: 'seguranca', rota: 'trilha-seguranca', grupo: 'dev', nivel: 'Intermediário', tag: 'Segurança', titulo: 'Segurança: Ataque, Defesa e Investigação', resumo: 'Leia cabeçalhos de e-mail, logs de login e eventos do Windows. SPF e DMARC, hash, MFA, permissões NTFS, CVE, ransomware e BitLocker.', listas: ['lista-seg-base', 'lista-seguranca', 'lista-seg-junta'] },
   { id: 'git', rota: 'trilha-git', grupo: 'dev', nivel: 'Intermediário', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, histórico e .gitignore, branches, conflitos de merge, stash, reset vs revert, Pull Request e Git Sandbox.', listas: ['lista-git-base', 'lista-git', 'lista-git-junta'] },
   { id: 'web', rota: 'trilha-web', grupo: 'dados', nivel: 'Intermediário', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, métodos e códigos HTTP, APIs REST, JSON, Headers, Autenticação (Cookies, Session e JWT), DevTools e API Inspector.', listas: ['lista-web-base', 'lista-web', 'lista-web-junta'] },
   { id: 'dados', rota: 'trilha-dados', grupo: 'dados', nivel: 'Intermediário', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, DER, Relacional vs NoSQL, SELECT/WHERE, GROUP BY, JOIN sem erro, transações ACID, índices e SQL Sandbox ao vivo.', listas: ['lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta'] },
@@ -32,16 +32,18 @@ export const MODULOS = {
   ],
   'lista-desk': [
     ['desk-1', 'Por onde começar: tomada, cabos e inspeção visual', 'O mapa dos defeitos e os testes sem ferramenta que resolvem boa parte dos casos.'],
-    ['fonteatx', 'Sem sinal de vida: a fonte', 'Medir os pinos do conector de 24 pinos e fazer o jumper.', true],
+    ['fonteatx', 'Fonte ATX: medir e condenar com certeza', 'Como a fonte liga, tolerâncias, medida passo a passo em 3D e seis PCs para achar o defeito com o multímetro.', true],
     ['desk-3', 'Sem sinal de vida: o resto', 'Botão do gabinete, montagem mínima, curto na placa e processador.'],
     ['desk-4', 'Liga, mas não dá tela (e o que os bipes dizem)', 'Saída de vídeo certa, memória, CMOS, placa de vídeo e speaker.'],
+    ['desk-junta', 'Laboratório prático: o PC na bancada', 'Bancada 3D e desafio final com dez PCs com defeito para diagnosticar.', true],
   ],
   'lista-desk-sis': [
     ['desk-6', 'O Windows não inicia (BIOS, UEFI/Legacy e MBR/GPT)', 'Disco na BIOS, ordem de boot, tabela MBR vs GPT e conversão com mbr2gpt.'],
     ['desk-7', 'Tela azul, desligamento e perda de vídeo', 'Código de parada, temperatura, pasta térmica, fonte sob carga e caminho de vídeo.'],
-  ],
-  'lista-desk-junta': [
-    ['desk-junta', 'Laboratório prático: o PC na bancada', 'Bancada 3D e desafio final com dez PCs com defeito para diagnosticar.', true],
+    ['erro-sistema', 'Windows corrompido: eventos, SFC e DISM', 'Ler o Visualizador de Eventos, achar a causa de uma tela azul no log e reparar sem formatar.'],
+    ['erro-disco', 'Disco com defeito: SMART e resgate', 'Setor pendente, desgaste de SSD, erro de cabo e como copiar os dados antes que o disco pare.'],
+    ['note-5', 'O Windows não carrega', 'Disco na BIOS, modo de boot, tela azul e temperatura.'],
+    ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
   ],
   'lista-infra-proto': [
     ['infra-osi-tcp', 'Modelo OSI: as 7 camadas da rede sem decoreba', 'Por que a rede é dividida em 7 camadas, inspetor interativo e diagnóstico de baixo para cima.'],
@@ -54,9 +56,9 @@ export const MODULOS = {
   'lista-infra-eq': [
     ['infra-3', 'Switch', 'Tabela de MAC, luzes, loop, gerenciável e PoE, e como fica numa empresa.'],
     ['infra-roteador', 'Roteador', 'WAN, LAN, DHCP, NAT e gateway, a ONU em bridge e o firewall da empresa.'],
-    ['infra-firewall', 'Firewall: zonas, regras e Stateful/NGFW', 'Zonas (WAN/LAN/DMZ/Guest), ordem das regras, Default Deny, Stateful/NGFW e Windows vs firewall no rack.'],
-    ['infra-proxy', 'Proxy: filtro de navegação, logs e cache', 'Como o proxy controla e registra a navegação web, transparente vs configurado e a pegadinha dos programas de terminal.'],
-    ['infra-vpn', 'VPN na prática: túneis, protocolos e Split Tunnel', 'Client-to-Site vs Site-to-Site, WireGuard, IPsec, OpenVPN, SSL-VPN, Split vs Full Tunnel e CGNAT.'],
+    ['infra-firewall', 'Firewall: zonas, ordem das regras e NAT', 'Como o firewall lê a tabela, estado, DNAT, NGFW e quatro redes para consertar em um simulador.'],
+    ['infra-proxy', 'Proxy: filtro, autenticação e leitura de log', 'Direto e reverso, inspeção TLS, um log do Squid para investigar e a configuração no apt, git e curl.'],
+    ['infra-vpn', 'VPN na prática: túnel, rotas e diagnóstico', 'Acompanhe o pacote pelo túnel, compare full e split, leia uma configuração WireGuard e resolva o "conectou e nada abre".'],
     ['infra-vlan', 'VLANs: segmentação, 802.1Q e roteamento', 'Siga o quadro por sete casos: access, trunk, etiqueta 802.1Q, VLAN nativa e roteamento pelo firewall.'],
   ],
   'lista-infra-cabo': [
@@ -96,16 +98,12 @@ export const MODULOS = {
     ['rotina-junta', 'Laboratório prático: central de chamados', 'Investigue pistas, acesse máquinas remotamente e resolva casos reais no GLPI.'],
   ],
   'lista-note': [
+    ['note-abrir', 'Abrir um notebook sem quebrar nada', 'Manual de serviço, mapa de parafusos, bateria, cabos flat e as trocas mais pedidas.'],
     ['note-2', 'Testar o carregador', 'Multímetro no plugue: centro positivo, perto de 19 V.'],
-    ['dcjack', 'Entrada de energia', 'Abrir por baixo e medir no DC jack e depois da proteção.', true],
+    ['dcjack', 'Entrada de energia: do carregador ao processador', 'Os seis pontos por onde a energia passa, como achar um curto e seis notebooks para medir.', true],
     ['power', 'Botão power', 'Tirar a plaquinha e testar o botão em continuidade.', true],
-  ],
-  'lista-note-sintomas': [
     ['note-3', 'Sem sinal de vida', 'Bateria, conector de carga e botão, nessa ordem.'],
     ['note-4', 'Liga, mas não dá imagem', 'Monitor externo, luz de fundo e memória.'],
-    ['note-5', 'O Windows não carrega', 'Disco na BIOS, modo de boot, tela azul e temperatura.'],
-  ],
-  'lista-note-junta': [
     ['note-1', 'Laboratório prático: diagnóstico guiado', 'Bancada 3D e desafio final com nove notebooks com defeito para diagnosticar.', true],
   ],
   'lista-cmd': [
@@ -151,7 +149,7 @@ export const MODULOS = {
     ['web-devtools', 'Investigando problemas no navegador (DevTools)', 'Aba Network, Console, CORS, cache e cookies para isolar falhas em segundos.'],
   ],
   'lista-web-junta': [
-    ['web-junta', 'Laboratório prático: API & HTTP Inspector', 'Envie requisições GET/POST, ajuste headers, leia JSON e resolva 7 missões progressivas (401, 403, 404, 502 e CORS).'],
+    ['web-junta', 'Laboratório prático: requisições HTTP', 'Dez missões para montar pedidos, ler cabeçalhos e resolver 401, 403, 415, 422, 304, 429, 502 e CORS.'],
   ],
   'lista-dados-mod': [
     ['db-fundamentos', 'Tabelas, colunas, tipos e Chaves (PK e FK)', 'Planilha bagunçada vs banco organizado, tipos de dados e o papel de PK e FK.'],
@@ -211,28 +209,29 @@ export const MODULOS = {
   ],
   'lista-sys-hw': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
-    ['desk-montagem', 'Montagem de PC do zero', 'Estática, espaçadores da placa-mãe, CPU, pasta térmica, Dual-Channel, cabos da fonte, painel frontal e fluxo de ar.'],
+    ['desk-montagem', 'Montagem 1: bancada, estática e placa-mãe', 'A ordem da montagem, formatos ATX, Micro-ATX e Mini-ITX, espelho e espaçadores.'],
+    ['mont-cpu', 'Montagem 2: processador, pasta térmica e cooler', 'Soquetes AM4, AM5 e LGA 1700, encaixe sem força, dose da pasta, aperto em X e temperaturas.'],
+    ['mont-memoria', 'Montagem 3: memória RAM e SSD', 'Slots A2 e B2, Dual-Channel, XMP e EXPO, M.2 NVMe e SATA.'],
+    ['mont-cabos', 'Montagem 4: fonte, cabos e painel frontal', 'Quantos watts, 24 pinos, EPS, PCIe, cabos modulares e os fios do F_PANEL.'],
+    ['mont-boot', 'Montagem 5: fluxo de ar e primeiro boot', 'Sentido das ventoinhas, conferência final e as luzes de CPU, DRAM, VGA e BOOT.'],
     ['sys-montar-3d', 'Laboratório 3D: montando um PC do zero', 'Parafuso, trava, pasta térmica e cabo, gesto por gesto, até o primeiro boot. Depois, três PCs com defeito para consertar.', true],
-    ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS clássica com tela de POST e missões.'],
   ],
   'lista-sys': [
+    ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS clássica com tela de POST e missões.'],
     ['sys-3', 'Backup e clonagem', 'Onde as pessoas escondem arquivos, o backup que funciona e quando clonar o disco em vez de formatar.'],
     ['sys-1', 'Pendrive bootável', 'O que é a ISO, Rufus ou Ventoy e a combinação GPT com UEFI.'],
     ['sys-particoes', 'Partições e o SSD invisível', 'Ler a tela de partições sem apagar o disco errado e resolver o SSD que não aparece (Intel VMD).'],
-    ['sys-impressoras', 'Impressoras de rede e Spooler', 'Por que a impressora fica offline (WSD vs IP fixo), como destravar o Spooler e escolher o driver certo.'],
-  ],
-  'lista-sys-junta': [
     ['sys-junta', 'Laboratório prático: configurando a BIOS sem cola', 'Complete as missões práticas de inicialização e segurança direto no simulador de BIOS.'],
   ],
   'lista-seg-base': [
-    ['seg-dia-a-dia', 'Phishing: bater o olho e desconfiar', 'Os sinais que entregam o golpe em segundos e o que fazer quando alguém já clicou.'],
-    ['seg-senhas', 'Senhas fortes e verificação em duas etapas', 'Senhas que ninguém adivinha, gerenciador de senhas e 2FA.'],
-    ['seg-acessos', 'Privilégio mínimo, VPN e boas práticas', 'Por que usuário comum não deve ser Admin, Wi-Fi público com VPN, pendrives desconhecidos e engenharia social.'],
+    ['seg-dia-a-dia', 'Phishing: ler o cabeçalho e bloquear a campanha', 'SPF, DKIM e DMARC em um e-mail real, IP de origem, sessões roubadas e regras de caixa de entrada.'],
+    ['seg-senhas', 'Senhas e MFA: hash, ataques e o que cada fator segura', 'bcrypt e NTLM, spraying, credential stuffing, fadiga de MFA e um log de invasão para investigar.'],
+    ['seg-acessos', 'Privilégio mínimo: auditar administradores e pastas', 'Ler o icacls, achar quem tem poder demais, LAPS e como tirar o acesso sem parar o trabalho.'],
   ],
   'lista-seguranca': [
-    ['seg-ransomware', 'Ransomware, malware e resposta a incidentes', 'Como o ransomware se espalha pela rede, os primeiros 5 minutos de reação e proteção com backup 3-2-1.'],
-    ['seg-updates', 'Atualizações e antivírus/EDR', 'Por que atualizar não é opcional e a diferença entre antivírus e EDR.'],
-    ['seg-bitlocker', 'BitLocker no notebook', 'Criptografia do disco, onde guardar a chave e o cuidado antes de trocar peça.'],
+    ['seg-ransomware', 'Ransomware: montar a linha do tempo e restaurar', 'Eventos 4624, 4720 e 7045, as fases do ataque, contenção e escolha do backup certo.'],
+    ['seg-updates', 'Vulnerabilidades: CVE, CVSS e o que atualizar primeiro', 'Ler o vetor CVSS, usar KEV e EPSS, priorizar um relatório e atualizar em ondas.'],
+    ['seg-bitlocker', 'BitLocker: TPM, chave de recuperação e troca de placa', 'FVEK e VMK, por que o PC pede a chave e os comandos manage-bde da bancada.'],
     ['seg-owasp', 'Segurança em Sistemas: OWASP básico', 'SQL Injection, XSS e segredos vazados no Git: como acontecem e como blindar o código.'],
   ],
   'lista-seg-junta': [
@@ -262,15 +261,11 @@ export const MODULOS = {
 
 // Módulo: [rota da trilha, nome da trilha, nome do módulo]
 export const SECAO_MOD = {
-  'lista-sys-hw': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Hardware, montagem e BIOS'],
-  'lista-sys': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Backup, formatação e pós-instalação'],
-  'lista-desk': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'PCs de mesa: energia e hardware'],
-  'lista-desk-sis': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'PCs de mesa: boot, tela azul e calor'],
-  'lista-note': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Notebooks: energia e entradas'],
-  'lista-note-sintomas': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Notebooks: sintomas e sistema'],
-  'lista-sys-junta': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Laboratório 3D: BIOS'],
-  'lista-desk-junta': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Laboratório 3D: PC na bancada'],
-  'lista-note-junta': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Laboratório 3D: Notebook na bancada'],
+  'lista-sys-hw': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Montar um PC'],
+  'lista-sys': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'BIOS, backup e formatação'],
+  'lista-desk': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Defeitos no PC de mesa'],
+  'lista-desk-sis': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Erros do Windows, disco e impressora'],
+  'lista-note': ['trilha-sistema', 'Hardware, Manutenção e Diagnóstico', 'Notebook'],
   'lista-aulas': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Uma coisa de cada vez'],
   'lista-aulas-junta': ['trilha-eletronica', 'Eletrônica para o Diagnóstico', 'Laboratório prático'],
   'lista-infra-proto': ['trilha-rede', 'Redes: Fundamentos, Protocolos e Cabeamento', 'Protocolos, endereçamento e NAT/CGNAT'],
@@ -286,9 +281,9 @@ export const SECAO_MOD = {
   'lista-linux-base': ['trilha-comandos', 'Terminal e Linux', 'Linux: escolha e primeiros passos'],
   'lista-linux': ['trilha-comandos', 'Terminal e Linux', 'Linux produtivo'],
   'lista-term-junta': ['trilha-comandos', 'Terminal e Linux', 'Laboratório prático'],
-  'lista-seg-base': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Ameaças, senhas e acessos'],
-  'lista-seguranca': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Defesa e resposta a incidentes'],
-  'lista-seg-junta': ['trilha-seguranca', 'Segurança no Dia a Dia', 'Laboratório prático'],
+  'lista-seg-base': ['trilha-seguranca', 'Segurança: Ataque, Defesa e Investigação', 'Identidade: e-mail, senhas e permissões'],
+  'lista-seguranca': ['trilha-seguranca', 'Segurança: Ataque, Defesa e Investigação', 'Ataque, correção e recuperação'],
+  'lista-seg-junta': ['trilha-seguranca', 'Segurança: Ataque, Defesa e Investigação', 'Laboratório prático'],
   'lista-git-base': ['trilha-git', 'Git e GitHub na Prática', 'Fundamentos do dia a dia'],
   'lista-git': ['trilha-git', 'Git e GitHub na Prática', 'Branches, conflitos e equipe'],
   'lista-git-junta': ['trilha-git', 'Git e GitHub na Prática', 'Laboratório prático'],

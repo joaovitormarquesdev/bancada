@@ -32,22 +32,49 @@
 <article data-rota="fonteatx" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 3, aula 3 de 10, animada</p>
-    <h1>Sem sinal de vida: testar a fonte</h1>
-    <p class="lead">Tomada e cabos estão certos e o PC continua sem reação. Agora você mede a fonte pelo conector de 24 pinos, com a fonte ligada sozinha, sem a placa-mãe no caminho.</p>
+    <p class="onde"></p>
+    <h1>Fonte ATX: medir, entender e condenar com certeza</h1>
+    <p class="lead">A fonte é a peça mais trocada sem necessidade. Com o multímetro e seis medidas você sabe se ela morreu, se está fraca ou se a culpa é do botão, do cabo ou da placa.</p>
+    <p><button type="button" class="ir-sim">Ir direto para o simulador</button></p>
+    <div class="seguranca"><strong>Segurança</strong>Meça só pelo conector, com as pontas entrando por trás ao lado dos fios. Nunca abra a fonte: os capacitores de entrada guardam mais de 300 V por minutos depois de desligar.</div>
   </div>
-  <div data-animada="fonteatx"></div>
-  <div class="txt">
-    <div class="seguranca"><strong>Segurança</strong>Meça só pelo conector, com as pontas entrando por trás ao lado dos fios. Nunca abra a fonte: os capacitores de entrada guardam tensão da rede por minutos depois de desligar.</div>
-    <figure data-il="pinagem"></figure>
-    <h2>Por que o jumper</h2>
+  <div class="abas-host" data-abas>
+    <section data-aba="Como a fonte liga"><div class="txt">
+      <h2>Duas fontes dentro da mesma caixa</h2>
+      <p>Uma parte pequena funciona o tempo todo e entrega o <strong>5VSB</strong>. É ela que mantém a placa esperando o botão. A parte grande, dos 12 V, só acorda quando a placa pede. Saber em qual etapa parou já diz a peça.</p>
+      <dl class="variacoes etapas">
+        <dt>Chave em I</dt><dd>Aparece o 5VSB no fio roxo. A luz da placa acende.</dd>
+        <dt>Você aperta o botão</dt><dd>O pino PWR_SW cai de 3,3 V para 0 V por um instante.</dd>
+        <dt>A placa pede</dt><dd>Ela puxa o PS_ON, o fio verde, de 5 V para 0 V e segura ali.</dd>
+        <dt>A fonte parte</dt><dd>Surgem 12 V, 5 V e 3,3 V. A ventoinha gira.</dd>
+        <dt>A fonte confirma</dt><dd>De 100 a 500 ms depois, o PWR_OK, fio cinza, sobe para 5 V. Só agora a placa libera o processador.</dd>
+      </dl>
+    </div></section>
+    <section data-aba="Pinos e tolerâncias"><div class="txt">
+      <figure data-il="pinagem"></figure>
+      <h2>Quanto pode variar</h2>
+      <table class="tabela ap-tab"><thead><tr><th>Saída</th><th>Fio</th><th>Mínimo</th><th>Máximo</th><th>Alimenta</th></tr></thead><tbody>
+        <tr><td>12 V</td><td>Amarelo</td><td>11,40 V</td><td>12,60 V</td><td>Processador, placa de vídeo e ventoinhas</td></tr>
+        <tr><td>5 V</td><td>Vermelho</td><td>4,75 V</td><td>5,25 V</td><td>SSD SATA e USB</td></tr>
+        <tr><td>3,3 V</td><td>Laranja</td><td>3,14 V</td><td>3,47 V</td><td>M.2 e chips da placa</td></tr>
+        <tr><td>5VSB</td><td>Roxo</td><td>4,75 V</td><td>5,25 V</td><td>A espera: botão, rede e USB com o PC desligado</td></tr>
+      </tbody></table>
+      <p>A regra é 5% para cima ou para baixo. Em fonte nova todos os fios podem ser pretos: conte os pinos em vez de confiar na cor.</p>
+      <h2>Medir com carga ou sem</h2>
+      <p>Sem a placa ligada, a fonte quase não fornece corrente. Uma fonte fraca passa nesse teste e cai quando a placa de vídeo pede energia. Se o defeito só aparece em jogo, meça os 12 V com o jogo aberto. O testador de fonte com visor tem o mesmo limite.</p>
+    </div></section>
+    <section data-aba="Medir passo a passo"><div class="txt">
+      <h2>Por que o jumper</h2>
     <p>A fonte ATX fica em espera enquanto o fio verde estiver solto. Quando você aperta o botão do gabinete, a placa-mãe liga o verde ao terra e a fonte parte. O clipe faz o papel da placa e deixa você testar a fonte sozinha.</p>
-    <h2>Testador de fonte</h2>
-    <p>Um testador de fonte com visor faz as mesmas medidas de uma vez e é barato. Mesmo assim vale saber medir com o multímetro, porque o testador não diz nada quando o problema é um fio ou um pino específico.</p>
-    <h2>Teste sem carga</h2>
-    <p>Medindo sem a placa ligada, a fonte quase não fornece corrente. Uma fonte fraca pode passar neste teste e falhar quando a placa de vídeo pede mais energia. Se a dúvida continuar, teste o PC com outra fonte boa.</p>
-    <div class="rodape-aula"><a href="#desk-2">Antes: tomada, cabos e olho</a><a class="bt" href="#desk-3">Próxima: sem sinal de vida, o resto</a></div>
+    </div>
+  <div data-animada="fonteatx"></div></section>
+    <section data-aba="No simulador"><div class="txt">
+      <h2>Seis PCs, um multímetro</h2>
+      <p>Meça com o PC desligado e com o botão apertado. O defeito está entre o último ponto bom e o primeiro ruim.</p></div>
+      <div data-circuito="atx"></div>
+    </section>
   </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
 <article data-rota="desk-3" class="aula" hidden>

@@ -1266,3 +1266,7 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
   height: auto;
   display: block;
 }
+
+/* atalho da explicação para o simulador */
+.ir-sim { min-height: 42px; padding: 8px 15px; border: 1.5px solid var(--tinta); border-radius: 9px; background: var(--branco); color: var(--tinta); font: 650 15px var(--texto); cursor: pointer; } .ir-sim:hover { background: #fff1c4; }
+.sim-intro { scroll-margin-top: 90px; margin-top: 34px; } [data-aba="No simulador"] { scroll-margin-top: 90px; } .aula .sim-intro > h2:first-child { margin-top: 0; }

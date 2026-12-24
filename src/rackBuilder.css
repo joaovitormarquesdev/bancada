@@ -1,27 +1,35 @@
-/* Montagem do rack em 3D: cena de um lado, o que fazer agora do outro */
-.rk { display: grid; grid-template-columns: minmax(0, 1fr) 330px; height: calc(100vh - 175px); min-height: 520px; max-height: 860px; border: 2px solid var(--tinta); border-radius: 14px; overflow: hidden; background: var(--branco); margin: 10px 0 24px; }
-.rk .lab-cena { aspect-ratio: auto; min-height: 0; height: 100%; border: 0; border-radius: 0; background-image: none; background-color: #eef0f2; }
+/* Montagens em 3D: a cena ocupa tudo, o balão orienta dentro dela e a barra de baixo guarda as etapas */
+.rk { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: calc(100vh - 165px); min-height: 520px; max-height: 900px; border: 2px solid var(--tinta); border-radius: 14px; background: var(--branco); margin: 10px 0 24px; }
+.rk .lab-cena { aspect-ratio: auto; min-height: 0; height: 100%; border: 0; border-radius: 12px 12px 0 0; overflow: hidden; background-image: none; background: linear-gradient(#e9ecf0, #d9dee5); }
 .rk-cams { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; z-index: 2; }
 .rk-cams button, .rk-botoes button { min-height: 40px; padding: 7px 13px; border: 1.5px solid var(--tinta); border-radius: 9px; background: var(--branco); color: var(--tinta); font: 650 14px var(--texto); cursor: pointer; }
 .rk-cams button:hover, .rk-botoes button:hover { background: #fff1c4; }
-.rk-botoes .rk-som { width: 42px; padding: 0; display: grid; place-items: center; }
-.rk-botoes .forte { background: var(--amarelo); }
-.rk-painel { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-left: 2px solid var(--tinta); min-height: 0; }
-.rk-agora { min-height: 188px; }
-.rk-agora.novo { animation: rkEntra .35s ease-out; }
-@keyframes rkEntra { from { opacity: 0; transform: translateX(12px); } }
-.aula .rk-agora p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.5; max-width: none; }
-.aula .rk-agora .rk-conta { margin: 0; font-size: 14px; color: var(--tinta-2); }
-.aula .rk-agora h3 { margin: 4px 0 0; font: 700 21px/1.25 var(--texto); letter-spacing: -.02em; }
-.aula .rk-agora .rk-aviso { padding: 9px 12px; border-radius: 9px; background: #fff1c4; font-weight: 600; font-size: 14.5px; }
-.aula .rk-fala { margin: 0 0 10px; padding: 10px 13px; border: 1.5px solid var(--tinta); border-radius: 4px 12px 12px 12px; background: #eaf2fd; font-size: 15px; line-height: 1.45; } .rk-fala b { display: block; font-size: 13.5px; }
-.aula .rk-agora .rk-ok { margin: 0 0 10px; padding: 8px 12px; border-radius: 9px; background: #e3f4e8; font-size: 14.5px; line-height: 1.4; }
+.rk-botoes { display: flex; flex-wrap: wrap; gap: 7px; } .rk-botoes .rk-som { width: 42px; padding: 0; display: grid; place-items: center; } .rk-botoes .forte { background: var(--amarelo); }
+
+/* o balão */
+.balao { position: absolute; z-index: 6; width: min(330px, calc(100% - 24px)); padding: 14px 16px 15px; border: 2px solid var(--tinta); border-radius: 13px; background: #fffdf8; box-shadow: 0 5px 0 rgba(35, 38, 58, .16); color: var(--tinta); transition: opacity .16s; }
+.balao.fora { opacity: 0; pointer-events: none; visibility: hidden; } .balao.entra { animation: balaoEntra .32s cubic-bezier(.2, 1.35, .5, 1); }
+.balao-linha { position: absolute; z-index: 5; height: 3px; border-radius: 2px; background: var(--tinta); transform-origin: 0 50%; pointer-events: none; } .balao-linha.fora { opacity: 0; } .balao-linha[hidden] { display: none; }
+@keyframes balaoEntra { from { opacity: 0; transform: scale(.88); } }
+.aula .balao h3 { margin: 0; font: 720 19px/1.25 var(--texto); letter-spacing: -.02em; }
+.aula .balao p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; max-width: none; }
+.aula .balao .rk-aviso { margin-top: 10px; padding: 8px 11px; border-radius: 9px; background: #fff1c4; font-weight: 600; font-size: 14.5px; animation: balaoEntra .25s ease-out; }
+.aula .rk-fala { margin: 0 0 10px; padding: 9px 12px; border: 0; border-radius: 9px; background: #eaf2fd; font-size: 14.5px; line-height: 1.4; } .rk-fala b { display: block; font-size: 13.5px; }
+.aula .balao .rk-ok { margin: 0 0 9px; padding: 7px 11px; border-radius: 9px; background: #e3f4e8; font-size: 14px; line-height: 1.4; }
+.balao .rk-botoes { margin-top: 11px; }
 .rk-opcoes { display: grid; gap: 6px; margin-top: 10px; } .rk-opcoes button { min-height: 42px; padding: 7px 12px; border: 1.5px solid var(--tinta); border-radius: 9px; background: var(--branco); color: var(--tinta); font: 600 15px/1.3 var(--texto); text-align: left; cursor: pointer; } .rk-opcoes button:hover { background: #fff1c4; }
-.rk-botoes { display: flex; flex-wrap: wrap; gap: 7px; }
-.aula .rk-etapas { list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; counter-reset: e; }
+.rk-solte { position: absolute; z-index: 7; transform: translate(-50%, -50%); padding: 7px 14px; border-radius: 9px; background: #2d7a47; color: #fff; font: 700 15px var(--texto); white-space: nowrap; pointer-events: none; }
+
+/* a barra de baixo */
+.rk-painel { display: flex; align-items: center; gap: 14px; padding: 9px 12px; border-top: 2px solid var(--tinta); min-height: 60px; }
+.aula .rk-lista { position: relative; flex: none; margin: 0; padding: 0; border: 0; background: none; } .rk-lista summary { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 13px; border: 1.5px solid var(--borda); border-radius: 9px; font: 650 15px var(--texto); cursor: pointer; white-space: nowrap; list-style: none; } .rk-lista summary::-webkit-details-marker { display: none; } .rk-lista summary::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 2px 2px 0 0; transform: translateY(2px) rotate(-45deg); } .rk-lista summary:hover, .rk-lista[open] summary { border-color: var(--tinta); background: #fff1c4; } .rk-lista summary span { color: var(--tinta-2); font-weight: 550; }
+.rk-prog { flex: 1; display: flex; gap: 4px; min-width: 60px; } .rk-prog i { flex: 1; height: 8px; border-radius: 4px; background: #dfe2e8; transition: background .3s; } .rk-prog .feita { background: #2d7a47; } .rk-prog .agora { background: var(--amarelo); box-shadow: 0 0 0 1.5px var(--tinta); }
+.aula .rk-etapas { list-style: none; margin: 0; padding: 0; overflow: auto; scrollbar-width: thin; counter-reset: e; }
+.aula .rk-lista .rk-etapas { position: absolute; z-index: 9; left: 0; bottom: calc(100% + 10px); width: 270px; max-height: min(440px, 60vh); padding: 7px; border: 2px solid var(--tinta); border-radius: 12px; background: var(--branco); }
 .rk-etapas li { margin: 0; }
 .rk-etapas button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 5px 8px; border: 0; border-radius: 8px; background: none; color: var(--tinta-2); font: 550 14.5px/1.3 var(--texto); text-align: left; cursor: pointer; counter-increment: e; white-space: nowrap; }
 .rk-etapas button::before { content: counter(e); flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--borda); font-size: 12.5px; font-weight: 700; }
+.rk-etapas .rk-zerar { margin-top: 5px; color: #a52a22; } .rk-etapas .rk-zerar::before { content: none; }
 .rk-etapas button:hover { background: var(--papel); }
 .rk-etapas .feita { color: var(--tinta); } .rk-etapas .feita::before { content: '✓'; background: #2d7a47; border-color: #2d7a47; color: #fff; }
 .rk-etapas [aria-current] { background: #fff1c4; color: var(--tinta); font-weight: 700; } .rk-etapas [aria-current]::before { background: var(--tinta); border-color: var(--tinta); color: #fff; }
@@ -39,9 +47,9 @@
 @keyframes rkSobe { 50% { translate: 0 -6px; } }
 
 @media (max-width: 820px) {
-  .rk { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; height: calc(100svh - 124px); min-height: 480px; scroll-margin-top: 112px; }
-  .rk-painel { border-left: 0; border-top: 2px solid var(--tinta); padding: 12px 14px; gap: 9px; }
-  .rk-agora { min-height: 118px; } .aula .rk-agora p { font-size: 14.5px; line-height: 1.4; margin-top: 3px; } .aula .rk-agora h3 { font-size: 18px; margin: 0; }
-  .aula .rk-etapas { display: flex; gap: 4px; flex: none; overflow-x: auto; } .rk-etapas li { flex: none; } .rk-etapas button { width: auto; } .rk-botoes button { min-height: 38px; padding: 5px 10px; font-size: 13.5px; }
-  .rk-cams { top: 10px; bottom: auto; } .rk-cams button { min-height: 36px; padding: 5px 10px; }
+  .rk { height: calc(100svh - 124px); min-height: 480px; scroll-margin-top: 112px; }
+  .rk-cams { left: 8px; bottom: 8px; } .rk-cams button { min-height: 36px; padding: 5px 9px; font-size: 13px; }
+  .balao { width: min(290px, calc(100% - 20px)); padding: 10px 12px 11px; } .aula .balao h3 { font-size: 16.5px; } .aula .balao p { font-size: 14px; line-height: 1.38; margin-top: 3px; } .aula .rk-fala, .aula .balao .rk-ok { font-size: 13.5px; padding: 6px 10px; margin-bottom: 7px; } .rk-opcoes button { font-size: 14px; min-height: 40px; padding: 5px 10px; }
+  .rk-painel { flex-wrap: wrap; gap: 8px; padding: 8px 10px; } .rk-prog { order: -1; flex: 1 0 100%; gap: 3px; } .rk-prog i { height: 6px; } .rk-lista summary { font-size: 14px; padding: 5px 10px; } .rk-painel .rk-botoes { flex: 1; justify-content: flex-end; flex-wrap: nowrap; } .rk-painel .rk-botoes button { white-space: nowrap; flex: none; } .rk-botoes button { min-height: 40px; padding: 5px 10px; font-size: 13.5px; }
 }
+@media (prefers-reduced-motion: reduce) { .balao, .balao.entra { transition: opacity .16s; animation: none; } }

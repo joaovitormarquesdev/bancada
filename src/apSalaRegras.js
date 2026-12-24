@@ -1,21 +1,24 @@
 // Andar do laboratório de access point: medidas em metros, paredes e contas de cobertura. Sem tela, testável no Node.
 import { sinalDe, melhorAp, cruza, PERDA_PAREDE, BOM } from './sinalWifi.js';
 
+// a planta é a de three/escritorioBase.js (24 x 15 m). Muretas baixas ficam de fora: o sinal passa por cima
 export const SALA = {
-  w: 18, h: 11, pe: 2.8,
+  w: 24, h: 15, pe: 2.52,
   // [x1, y1, x2, y2, material]; os vãos são portas
   paredes: [
-    [12.5, 0, 12.5, 4.8, 'concreto'], [12.5, 4.8, 15.6, 4.8, 'concreto'], [16.8, 4.8, 18, 4.8, 'concreto'],
-    [0, 7.2, 3.2, 7.2, 'concreto'], [4.4, 7.2, 5, 7.2, 'concreto'], [5, 7.2, 5, 11, 'concreto'],
-    [12.5, 7, 15, 7, 'vidro'], [16.2, 7, 18, 7, 'vidro'], [12.5, 7, 12.5, 11, 'vidro'],
+    [0, 4.8, 3.8, 4.8, 'concreto'], [3.8, 0, 3.8, 3.3, 'concreto'], [3.8, 4.2, 3.8, 8.15, 'drywall'], [3.8, 9.05, 3.8, 10.2, 'drywall'], [0, 10.2, 4.2, 10.2, 'concreto'],
+    [4.2, 10.2, 4.2, 10.92, 'concreto'], [4.2, 11.68, 4.2, 13.22, 'concreto'], [4.2, 13.98, 4.2, 15, 'concreto'], [0, 12.6, 2.9, 12.6, 'drywall'],
+    [16.8, 0, 16.8, 6, 'vidro'], [16.8, 6, 18.02, 6, 'vidro'], [18.98, 6, 24, 6, 'vidro'],
+    [5.6, 9.4, 5.6, 15, 'drywall'], [10.4, 9.4, 10.4, 15, 'drywall'], [10.4, 9.4, 11.38, 9.4, 'vidro'], [12.32, 9.4, 16.2, 9.4, 'vidro'], [16.2, 9.4, 16.2, 15, 'vidro'],
   ],
-  ap: [{ x: 7.5, y: 4, potencia: 'media' }],
-  lugares: { mesas: { x: 5.2, y: 3.6 }, reuniao: { x: 15.2, y: 2 }, estoque: { x: 2, y: 9.4 }, diretoria: { x: 15.4, y: 9.2 } },
+  // como o instalador da operadora deixou: um AP só, na recepção
+  ap: [{ x: 20, y: 10, potencia: 'media' }],
+  novos: [{ x: 9, y: 8.5 }, { x: 13, y: 3 }],
+  lugares: { recepcao: { x: 18.6, y: 11.6 }, mesas: { x: 8.1, y: 3 }, reuniao: { x: 17.6, y: 4.9 }, copa: { x: 7.2, y: 10.4 }, suporte: { x: 2.6, y: 8.6 }, rack: { x: 2.7, y: 2.9 } },
 };
-export const NOMES = { mesas: 'Mesas', reuniao: 'Sala de reunião', estoque: 'Estoque', diretoria: 'Diretoria' };
-export const MATERIAL = { concreto: 'concreto', vidro: 'vidro', drywall: 'drywall' };
+export const NOMES = { recepcao: 'Recepção', mesas: 'Financeiro', reuniao: 'Reunião', copa: 'Copa', suporte: 'Suporte', rack: 'Sala do rack' };
 
-const naReuniao = p => p.x > 12.5 && p.y < 4.8;
+const noSuporte = p => p.x < 3.8 && p.y > 4.8 && p.y < 10.2;
 export function sinalEm(aps, p, banda) {
   const m = melhorAp(aps, p, SALA.paredes, banda);
   const paredes = SALA.paredes.filter(([x1, y1, x2, y2]) => cruza([m.ap.x, m.ap.y], [p.x, p.y], [x1, y1], [x2, y2])).map(q => {
@@ -33,10 +36,10 @@ export function cobertura(aps, banda, passo = 0.5) {
 export const velocidade = (dbm, banda) => (banda === 5 ? [800, 400, 100, 5] : [150, 80, 30, 3])[dbm >= -55 ? 0 : dbm >= BOM ? 1 : dbm >= -75 ? 2 : 3];
 
 export const MISSOES = [
-  { titulo: 'Ache onde a chamada trava', texto: 'Arraste a pessoa pelo andar, em 5 GHz, até a chamada de vídeo começar a falhar.',
-    ok: s => s.banda === 5 && s.dbm < BOM, fim: 'Concreto tira uns 20 dB do 5 GHz de uma vez. Distância sozinha cansa bem menos o sinal.' },
-  { titulo: 'Salve a sala de reunião', texto: 'Agora a pessoa precisa ficar na reunião com a chamada boa. Dá para arrastar o AP pelo teto ou trocar de faixa.',
-    ok: s => naReuniao(s.pessoa) && s.dbm >= BOM, fim: s => (s.banda === 24 ? 'O 2,4 GHz atravessou a parede, mas com bem menos velocidade.' : 'Com o AP mais perto, ou enxergando pela porta, o 5 GHz chegou inteiro.') },
-  { titulo: 'Cubra o andar inteiro', texto: 'Deixe pelo menos 95% do piso bom em 5 GHz. Tente com um AP. Se não der, ligue o segundo.',
-    ok: s => s.banda === 5 && s.cobre >= 0.95, fim: 'Duas salas de concreto pediram dois APs. Aumentar a potência não substitui o segundo aparelho.' },
+  { titulo: 'Ache onde a chamada trava', texto: 'O instalador deixou um AP só, na recepção. Arraste a pessoa pelo escritório, em 5 GHz, até a chamada de vídeo falhar.',
+    ok: s => s.banda === 5 && s.dbm < BOM, fim: 'Longe do AP e atrás das paredes, o sinal some. Cada parede no caminho cobra a parte dela.' },
+  { titulo: 'Salve a sala de suporte', texto: 'Leve a pessoa ao suporte e deixe a chamada boa ali. Arraste o AP pelo teto e olhe quantas paredes sobram no caminho.',
+    ok: s => noSuporte(s.pessoa) && s.dbm >= BOM, fim: s => (s.banda === 24 ? 'O 2,4 GHz atravessou, mas com bem menos velocidade.' : 'Com o AP perto do corredor, o sinal cruza uma parede leve em vez de várias.') },
+  { titulo: 'Cubra o escritório inteiro', texto: 'Deixe pelo menos 95% do piso bom em 5 GHz. Comece com um AP e ligue mais se precisar.',
+    ok: s => s.banda === 5 && s.cobre >= 0.95, fim: s => `Resolvido com ${s.aps.length} APs. Subir a potência de um só não substitui outro aparelho bem colocado.` },
 ];

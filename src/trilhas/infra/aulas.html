@@ -104,11 +104,12 @@
     <p class="onde"></p>
     <h1>Nobreak</h1>
     <p class="lead">Parece uma caixa preta com tomadas, mas o essencial por dentro são três partes: bateria, carregador e inversor. Entender cada uma, e saber ler VA e W na etiqueta, é o que separa comprar o modelo certo de comprar um que desarma na primeira queda de luz.</p>
+    <p><button type="button" class="ir-sim">Ir direto para o simulador</button></p>
   </div>
   <div class="abas-host" data-abas>
     <section data-aba="Como funciona"><div class="txt">
-      <div data-sim-nobreak></div>
       <h2>As três partes</h2>
+      <figure data-il="nobreakDentro"></figure>
       <p>A bateria guarda a energia. Nos nobreaks de escritório ela é selada, de chumbo-ácido, quase sempre de 12 V e 7 Ah, a mesma de alarme e cerca elétrica. Modelos maiores usam duas ou mais em série.</p>
       <p>O carregador mantém a bateria cheia enquanto há energia na tomada. O inversor faz o caminho contrário: pega os 12 V contínuos da bateria e transforma em 127 V ou 220 V alternados. É ele que entra em ação quando a luz cai.</p>
       <h2>Trocar a bateria</h2>
@@ -125,7 +126,7 @@
       <h2>Os milissegundos que importam</h2>
       <figure data-il="quedaLuz"></figure>
       <p>A fonte do computador guarda energia nos capacitores e costuma aguentar pelo menos 10 ms, às vezes 16 ou mais. Por isso o corte do nobreak comum passa despercebido no PC. Servidor cheio, storage e equipamento médico não contam com essa sorte e usam o online.</p>
-      <p>Para ver acontecendo, volte ao nobreak do começo da aula, clique em <strong>Sem luz</strong> e compare a tela da saída em cada tipo.</p>
+      <p>No simulador mais abaixo, clique em <strong>Sem luz</strong> e compare a tela da saída em cada tipo.</p>
     </div></section>
     <section data-aba="Tipos e diferenças"><div class="txt">
       <h2>Offline, interativo e online</h2>
@@ -141,6 +142,11 @@
           <tr><th scope="row">Onde usar</th><td>PC de casa</td><td>Escritório, rack pequeno</td><td>Servidor, storage, rack principal</td></tr>
         </tbody>
       </table>
+    </div></section>
+    <section data-aba="No simulador"><div class="txt">
+      <h2>Derrube a luz e siga a energia</h2>
+      <p>Troque o tipo, corte a energia e envelheça a bateria. A tela da saída mostra a onda que chega no computador.</p>
+      <div data-sim-nobreak></div>
     </div></section>
     <section data-aba="Nobreak de rack"><div class="txt">
       <h2>O que muda no rack</h2>
@@ -305,20 +311,46 @@ upsc rack@localhost        # lê tudo o que ele informa</code></pre>
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Planejar a rede de um escritório</h1>
-    <p class="lead">Dois clientes esperam por você. Escolha onde fica o rack, cubra o lugar com Wi-Fi, compre os equipamentos e veja o que acontece no dia da inauguração.</p>
+    <p class="lead">Da contagem dos pontos à lista de compras: como sair de uma planta vazia e chegar em um rack do tamanho certo. No fim, você atende dois clientes.</p>
+    <p><button type="button" class="ir-sim">Ir direto para o simulador</button></p>
+  </div>
+  <div class="txt">
+    <figure data-il="planejarRede"></figure>
+    <h2>Tudo começa na contagem</h2>
+    <p>Ande pela planta e conte o que vai ter cabo. Cada aparelho fixo é um ponto. Celular e notebook usam o Wi-Fi, mas o AP deles também precisa de cabo.</p>
+    <h2>Um exemplo resolvido: 20 pessoas</h2>
+    <table class="tabela comp">
+      <thead><tr><th scope="col">Conta</th><th scope="col">Como se faz</th><th scope="col">Resultado</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Pontos</th><td>20 PCs + 2 impressoras + 4 câmeras + 3 APs</td><td>29</td></tr>
+        <tr><th scope="row">Com reserva</th><td>29 + 20%, arredondando para cima</td><td>35</td></tr>
+        <tr><th scope="row">Patch panel</th><td>35 pontos em painéis de 24</td><td>2 painéis</td></tr>
+        <tr><th scope="row">Switch</th><td>35 pontos + 1 porta do firewall</td><td>1 de 48 portas, PoE</td></tr>
+        <tr><th scope="row">Energia pelo cabo</th><td>4 câmeras de 6 W + 3 APs de 15 W</td><td>69 W de PoE</td></tr>
+        <tr><th scope="row">Rack</th><td>2 painéis, 2 organizadores, switch, bandeja do roteador (2U), nobreak (2U) e sobra</td><td>12U</td></tr>
+        <tr><th scope="row">Nobreak</th><td>(40 W do switch + 69 W de PoE + 20 W do roteador) + 30%, dividido por 0,7</td><td>240 VA no mínimo</td></tr>
+      </tbody>
+    </table>
+    <p>Um nobreak de 600 VA já passa com sobra na potência. O que decide o tamanho dele costuma ser outro número: quantos minutos o cliente quer ficar no ar.</p>
+    <h2>Onde vai o rack</h2>
+    <ul>
+      <li><b>No meio, se der.</b> O cabo entre o painel e a tomada vai até 90 metros, contando subida e descida pela parede.</li>
+      <li><b>Seco, ventilado e trancado.</b> Copa tem água, vidro tem sol e atrás da recepção qualquer um puxa um cabo.</li>
+      <li><b>Com circuito elétrico próprio.</b> Cafeteira e micro-ondas no mesmo disjuntor derrubam a rede.</li>
+    </ul>
+    <h2>O que se esquece</h2>
+    <ul>
+      <li><b>VLAN de cada setor</b>, decidida antes de etiquetar as portas.</li>
+      <li><b>Segundo link de internet</b>, se parar uma hora custar caro.</li>
+      <li><b>Planilha de portas:</b> sala, tomada, porta do painel e porta do switch. Sem ela, o próximo técnico começa do zero.</li>
+    </ul>
+  </div>
+  <div class="txt sim-intro">
+    <h2>No simulador: dois clientes esperando</h2>
+    <p>Escolha a sala técnica, posicione os APs, faça as compras e veja o que acontece no dia da inauguração.</p>
   </div>
   <div class="es-host" data-sim-escritorio></div>
   <div class="txt">
-    <figure data-il="planejarRede"></figure>
-    <h2>De onde vem cada número</h2>
-    <ul>
-      <li><b>Pontos:</b> um por aparelho com cabo, mais 20% de reserva. Passar cabo depois custa muito mais que passar a mais agora.</li>
-      <li><b>Switch:</b> uma porta por ponto e mais uma para o roteador. Com câmeras, APs ou telefones, ele precisa ser PoE.</li>
-      <li><b>Patch panel:</b> um de 24 portas para cada 24 pontos.</li>
-      <li><b>Rack:</b> patch panels, um organizador para cada um, switches, bandeja do roteador, nobreak e sobra.</li>
-      <li><b>Nobreak do rack:</b> o consumo dos switches, do PoE e do roteador, com fator de potência 0,7 e 30% de folga.</li>
-    </ul>
-    <p>É um ponto de partida. Uma instalação real ainda considera a distância de cada sala até o rack (o cabo vai até 90 metros), as VLANs de cada setor e a planta do prédio.</p>
     <aside class="vida-real"><strong>Na prática</strong>
       <p>Mudança de escritório ou sala nova? Antes de comprar qualquer coisa, alguém conta as mesas, as impressoras e as câmeras. Dessa conta sai a lista de compras.</p>
       <ul class="ferramentas">
@@ -340,7 +372,7 @@ upsc rack@localhost        # lê tudo o que ele informa</code></pre>
   </div>
   <div class="rk" id="lab-rack">
     <div class="lab-cena">
-      <div class="cena-host" data-cena="c-rack" tabindex="0" role="img" aria-label="Rack de piso de 19 polegadas em 3D, com os equipamentos sobre uma mesa ao lado. O painel diz o próximo passo."></div>
+      <div class="cena-host" data-cena="c-rack" tabindex="0" role="img" aria-label="Rack de piso de 19 polegadas em 3D, com os equipamentos sobre uma mesa ao lado. O balão na cena diz o próximo passo."></div>
       <div class="rk-cams" role="group" aria-label="Câmera"><button type="button" data-rack-cam="passo">Ver o passo</button><button type="button" data-rack-cam="sala">Ver tudo</button></div>
     </div>
     <div id="rack-builder" class="rk-painel"></div>
@@ -362,9 +394,8 @@ upsc rack@localhost        # lê tudo o que ele informa</code></pre>
     <p class="onde"></p>
     <h1>Configurando VLANs de uma empresa pequena no terminal</h1>
     <p class="lead">Um switch novo, seis cabos e três setores para separar. Você digita os comandos de verdade e vê a rede mudar ao lado. Depois, quatro chamados em que alguém mexeu onde não devia. Se ainda não viu, passe antes na aula de <a href="#infra-vlan">VLAN</a>.</p>
+    <p><button type="button" class="ir-sim">Ir direto para o simulador</button></p>
   </div>
-
-  <div class="vc-host" data-sim-vlan-cli></div>
 
   <div class="abas-host" data-abas>
     <section data-aba="O terminal do switch"><div class="txt">
@@ -432,6 +463,11 @@ write memory</pre>
     </div></section>
   </div>
 
+  <div class="txt sim-intro">
+    <h2>No terminal: configure o switch</h2>
+    <p>Cinco missões para montar a rede e quatro chamados para consertar. Digite <code>?</code> quando travar.</p>
+  </div>
+  <div class="vc-host" data-sim-vlan-cli></div>
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
       <p>Em campo, quase todo erro de VLAN em empresa pequena acontece por um de dois motivos: esquecer de liberar a VLAN nova no comando <code>switchport trunk allowed vlan</code> da porta do firewall/AP, ou configurar tudo certo e esquecer o <code>write memory</code> antes da próxima queda de energia.</p>
@@ -450,14 +486,8 @@ write memory</pre>
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Access point</h1>
-    <p class="lead">O access point, ou AP, é o aparelho que leva a rede cabeada para o Wi-Fi. Abra um por dentro, depois ande com ele por um escritório e veja o que cada parede faz com o sinal.</p>
-  </div>
-  <div class="rk ap-lab" id="lab-ap">
-    <div class="lab-cena">
-      <div class="cena-host" data-cena="c-ap" tabindex="0" role="img" aria-label="Access point em 3D, aberto em camadas ou instalado no teto de um escritório com mapa de sinal. O painel tem botões para todas as ações."></div>
-      <div class="rk-cams" id="ap-modos" role="group" aria-label="O que ver"><button type="button" data-ap-modo="dentro" aria-pressed="true">Por dentro</button><button type="button" data-ap-modo="andar" aria-pressed="false">No escritório</button><button type="button" data-vista="c-ap">Ver tudo</button></div>
-    </div>
-    <div id="ap-painel" class="rk-painel"></div>
+    <p class="lead">O access point, ou AP, é o aparelho que leva a rede cabeada para o Wi-Fi. Aqui você aprende a ler o sinal, escolher o modelo e decidir onde ele vai. No fim, cobre um escritório inteiro em 3D.</p>
+    <p><button type="button" class="ir-sim">Ir direto para o simulador</button></p>
   </div>
   <div class="abas-host" data-abas>
     <section data-aba="Do cabo ao celular"><div class="txt">
@@ -533,6 +563,17 @@ write memory</pre>
       <details><summary>Posso usar o mesmo nome de rede em todos os APs?</summary><p>Deve. Com o mesmo SSID e a mesma senha, o aparelho passa de um AP para outro enquanto a pessoa anda, o roaming. Com nomes diferentes, ele fica preso no primeiro até o sinal acabar.</p></details>
     </div></section>
   </div>
+  <div class="txt sim-intro">
+    <h2>No simulador: abra um AP e cubra um escritório</h2>
+    <p>Primeiro veja as peças por dentro. Depois vá para o escritório, arraste a pessoa e os APs e acompanhe o sinal parede por parede. São três missões.</p>
+  </div>
+  <div class="rk ap-lab" id="lab-ap">
+    <div class="lab-cena">
+      <div class="cena-host" data-cena="c-ap" tabindex="0" role="img" aria-label="Access point em 3D, aberto em camadas ou instalado no teto de um escritório com mapa de sinal. A barra de baixo tem botões para todas as ações."></div>
+      <div class="rk-cams" id="ap-modos" role="group" aria-label="O que ver"><button type="button" data-ap-modo="dentro" aria-pressed="true">Por dentro</button><button type="button" data-ap-modo="andar" aria-pressed="false">No escritório</button><button type="button" data-vista="c-ap">Ver tudo</button></div>
+    </div>
+    <div id="ap-painel" class="rk-painel"></div>
+  </div>
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
       <p>"O Wi-Fi é fraco na sala de reunião" é uma das reclamações mais comuns do escritório. Antes de comprar outro aparelho, meça onde o sinal cai.</p>
@@ -551,10 +592,9 @@ write memory</pre>
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Controladora de access points</h1>
-    <p class="lead">Com um AP, você entra no endereço dele e configura. Com vinte, usa uma controladora: uma tela só que manda em todos. Abaixo, um andar com cinco problemas para resolver nela.</p>
+    <p class="lead">Com um AP, você entra no endereço dele e configura. Com vinte, usa uma controladora: uma tela só que manda em todos. Veja o que ela faz e depois resolva cinco problemas em um andar.</p>
+    <p><button type="button" class="ir-sim">Ir direto para o simulador</button></p>
   </div>
-  <div id="sim-controladora"></div>
-
   <div class="abas-host" data-abas>
     <section data-aba="O que ela faz"><div class="txt">
       <h2>Configurar um por um ou todos juntos</h2>
@@ -626,6 +666,11 @@ write memory</pre>
     </div></section>
   </div>
 
+  <div class="txt sim-intro">
+    <h2>No simulador: um andar com cinco problemas</h2>
+    <p>AP sem dono, canais brigando, chamada que trava andando, visitante na rede da empresa e câmera que não conecta. Resolva na ordem.</p>
+  </div>
+  <div id="sim-controladora"></div>
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
       <p>As telas mudam de marca para marca, mas os nomes são quase os mesmos: dispositivos, redes Wi-Fi e clientes.</p>

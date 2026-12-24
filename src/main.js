@@ -47,7 +47,14 @@ const META_AULAS = {
   'note-1': { tempo: '~12 min', tipo: '3D e desafio', classe: 'sim' },
   'desk-junta': { tempo: '~12 min', tipo: '3D e desafio', classe: 'sim' },
   comecando: { tempo: '~5 min' },
-  'desk-montagem': { tempo: '~10 min' },
+  'desk-montagem': { tempo: '~7 min', classe: 'quiz' },
+  'mont-cpu': { tempo: '~8 min', classe: 'quiz' },
+  'mont-memoria': { tempo: '~8 min', classe: 'quiz' },
+  'mont-cabos': { tempo: '~9 min', classe: 'quiz' },
+  'mont-boot': { tempo: '~6 min', classe: 'quiz' },
+  'note-abrir': { tempo: '~8 min', classe: 'quiz' },
+  'erro-sistema': { tempo: '~12 min', tipo: 'Investigação', classe: 'sim' },
+  'erro-disco': { tempo: '~12 min', tipo: 'Investigação', classe: 'sim' },
   'sys-1': { tempo: '~4 min', classe: 'quiz' },
   'sys-particoes': { tempo: '~5 min', classe: 'quiz' },
   'sys-2': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
@@ -55,7 +62,7 @@ const META_AULAS = {
   'sys-montar-3d': { tempo: '~20 min', tipo: '3D Interativo', classe: 'sim' },
   'desk-1': { tempo: '~5 min' },
   'desk-2': { tempo: '~5 min' },
-  fonteatx: { tempo: '~6 min', tipo: '3D', classe: 'sim' },
+  fonteatx: { tempo: '~15 min', tipo: '3D e multímetro', classe: 'sim' },
   'desk-3': { tempo: '~5 min' },
   'desk-4': { tempo: '~6 min' },
   'desk-5': { tempo: '~5 min' },
@@ -65,7 +72,7 @@ const META_AULAS = {
   'desk-8': { tempo: '~5 min' },
   'desk-9': { tempo: '~5 min' },
   'note-2': { tempo: '~5 min', tipo: '3D', classe: 'sim' },
-  dcjack: { tempo: '~6 min', tipo: '3D', classe: 'sim' },
+  dcjack: { tempo: '~15 min', tipo: '3D e multímetro', classe: 'sim' },
   power: { tempo: '~6 min', tipo: '3D', classe: 'sim' },
   'note-3': { tempo: '~5 min' },
   'note-4': { tempo: '~5 min' },
@@ -77,9 +84,9 @@ const META_AULAS = {
   'infra-dns': { tempo: '~4 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-3': { tempo: '~6 min' },
   'infra-roteador': { tempo: '~6 min' },
-  'infra-firewall': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
-  'infra-proxy': { tempo: '~4 min', tipo: 'Quiz', classe: 'quiz' },
-  'infra-vpn': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'infra-firewall': { tempo: '~18 min', tipo: 'Simulador', classe: 'sim' },
+  'infra-proxy': { tempo: '~12 min', tipo: 'Investigação', classe: 'sim' },
+  'infra-vpn': { tempo: '~15 min', tipo: 'Simulador', classe: 'sim' },
   'infra-empresa-mapa': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-ap': { tempo: '~12 min', tipo: '3D Interativo', classe: 'sim' },
   'infra-patch': { tempo: '~6 min' },
@@ -112,12 +119,12 @@ const META_AULAS = {
   'rotina-conecta': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
   'rotina-inventario': { tempo: '~9 min', tipo: 'Simulador', classe: 'sim' },
   'rotina-junta': { tempo: '~12 min', tipo: 'GLPI e desafio', classe: 'sim' },
-  'seg-dia-a-dia': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
-  'seg-senhas': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
-  'seg-ransomware': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
-  'seg-acessos': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
-  'seg-updates': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
-  'seg-bitlocker': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'seg-dia-a-dia': { tempo: '~12 min', tipo: 'Investigação', classe: 'sim' },
+  'seg-senhas': { tempo: '~12 min', tipo: 'Investigação', classe: 'sim' },
+  'seg-ransomware': { tempo: '~15 min', tipo: 'Investigação', classe: 'sim' },
+  'seg-acessos': { tempo: '~12 min', tipo: 'Investigação', classe: 'sim' },
+  'seg-updates': { tempo: '~12 min', tipo: 'Investigação', classe: 'sim' },
+  'seg-bitlocker': { tempo: '~12 min', tipo: 'Investigação', classe: 'sim' },
   'seg-junta': { tempo: '~10 min', tipo: 'Desafio final', classe: 'sim' },
   'git-basico': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'git-readme': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
@@ -126,7 +133,7 @@ const META_AULAS = {
   'git-pr': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
   'git-rotina': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'git-junta': { tempo: '~12 min', tipo: 'Simulador e desafio', classe: 'sim' },
-  'web-como-funciona': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
+  'web-como-funciona': { tempo: '~10 min', tipo: 'Investigação', classe: 'sim' },
   'web-http-apis': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
   'web-rest-json': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
   'web-devtools': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
@@ -207,6 +214,8 @@ function tocar(id, titulo, canal) {
   player.classList.remove('min');
   player.hidden = false;
 }
+// aula com explicação antes: atalho para quem já leu e quer só o simulador
+document.addEventListener('click', e => { const b = e.target.closest('.ir-sim'); if (!b) return; const a = b.closest('article'), alvo = a.querySelector('.sim-intro') ?? a.querySelector('[data-aba="No simulador"]') ?? a.querySelector('.rk, .cena-host'); alvo?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
 $('#player-fechar').addEventListener('click', () => { player.hidden = true; $('#player-video').replaceChildren(); });
 $('#player-min').addEventListener('click', () => player.classList.toggle('min'));
 
@@ -1341,7 +1350,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-sys-junta', 'lista-desk', 'lista-desk-junta', 'lista-note', 'lista-note-junta', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real', 'lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-note', 'lista-desk-sis', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real', 'lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;
@@ -1533,6 +1542,10 @@ function rota() {
     $('#sim-nat', alvo).dataset.montado = '1';
     lazy('nat', () => import('./natSim.js')).then(m => m.montarNatSim());
   }
+  if ($('[data-provas]', alvo)) lazy('provas', () => import('./provas.js')).then(m => m.montarProvas(alvo));
+  if ($('[data-circuito]', alvo)) lazy('circuito', () => import('./circuito.js')).then(m => m.montarCircuitos(alvo));
+  if ($('[data-sim-firewall]', alvo)) lazy('firewall', () => import('./firewallSim.js')).then(m => m.montarFirewall(alvo));
+  if ($('[data-sim-vpn]', alvo)) lazy('vpn', () => import('./vpnSim.js')).then(m => m.montarVpn(alvo));
   if ($('[data-desafio]', alvo)) lazy('desafio', () => Promise.all([import('./desafio.js'), import('./desafio.css')]).then(([m]) => m)).then(m => m.montarDesafios(alvo));
   desenharLista();
   if (mudou || !ativas.size) { desligarTudo(); $$('[data-cena]', alvo).forEach(el => ligar(el.dataset.cena)); }

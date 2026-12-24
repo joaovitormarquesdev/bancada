@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { malha } from './pecas.js';
 import { etiqueta } from './cena.js';
+import { montarEscritorioBase } from './escritorioBase.js';
 import { SALA } from '../apSalaRegras.js';
 import { sinalDe, corSinal } from '../sinalWifi.js';
 
@@ -81,20 +82,15 @@ export function montarAparelho(cena, { aoEscolher }) {
 }
 
 // ---------- o andar ----------
-const COR = { concreto: 0x9aa0a8, vidro: 0x9fd0e6, drywall: 0xf1ead9 }, ALTO = 125, TETO = SALA.pe * 100;
+const TETO = SALA.pe * 100;
 
-function mesa(g, x, z, giro = 0) {
-  const m = new THREE.Group(); m.position.set(x, 0, z); m.rotation.y = giro;
-  m.add(caixa(140, 4, 66, 0xd9c19a, 0, 74, 0), caixa(4, 72, 60, 0x6a7080, -64, 37, 0, LISO), caixa(4, 72, 60, 0x6a7080, 64, 37, 0, LISO), caixa(52, 31, 3, 0x23262d, 0, 100, -20), caixa(48, 27, 0.6, 0x5b8fd6, 0, 100, -18.2, LISO), caixa(5, 12, 5, 0x23262d, 0, 81, -20, LISO), caixa(40, 2, 14, 0xe8eaee, 0, 77, 6, LISO));
-  m.add(caixa(44, 7, 42, 0x3f5f8f, 0, 46, 58), caixa(44, 46, 6, 0x3f5f8f, 0, 74, 80), cil(4, 4, 42, 0x3a3f4a, 0, 22, 58, LISO, 10)); g.add(m);
-}
 function pessoa() {
   const g = new THREE.Group();
   g.add(cil(38, 38, 2, 0xf5c84b, 0, 2, 0, LISO), cil(9, 8, 74, 0x33405e, -11, 40, 0, LISO, 14), cil(9, 8, 74, 0x33405e, 11, 40, 0, LISO, 14), cil(23, 19, 58, 0xe8792a, 0, 105, 0, {}, 20));
   g.add(por(malha(new THREE.SphereGeometry(17, 24, 18), 0xd9a27a, LISO), 0, 152, 0), por(malha(new THREE.SphereGeometry(18, 24, 12, 0, 7, 0, 1.45), 0x3b2a20, LISO), 0, 154, -1));
   const br = cil(6, 6, 44, 0xe8792a, 20, 116, 18, LISO, 12); br.rotation.x = 1.1; g.add(br);
   const cel = caixa(15, 28, 2.4, 0x15171c, 14, 128, 40); cel.rotation.x = -0.35; const tela = caixa(12.5, 24, 0.5, 0x8fc3ff, 14, 128.4, 38.6, LISO); tela.rotation.x = -0.35; g.add(cel, tela);
-  g.scale.setScalar(1.12); return g;
+  g.scale.setScalar(1.25); return g;
 }
 function apDeTeto() {
   const g = new THREE.Group(); g.add(cil(38, 42, 10, 0xffffff, 0, 0, 0)); const l = new THREE.Mesh(new THREE.TorusGeometry(15, 2.6, 8, 40), new THREE.MeshBasicMaterial({ color: 0x3f9bff })); l.rotation.x = Math.PI / 2; l.position.y = 6; g.add(l);
@@ -104,49 +100,41 @@ function apDeTeto() {
 }
 
 export function montarAndar(cena, { aoMover }) {
-  const g = new THREE.Group(), W = SALA.w * 100, D = SALA.h * 100;
-  g.add(caixa(W + 16, 8, D + 16, 0xd8d2c4, W / 2, -5, D / 2));
+  // o mesmo escritório das outras cenas, mobiliado e com gente
+  const { objeto: g } = montarEscritorioBase({ mostrarCabos: false, mostrarWifi: false }), W = SALA.w * 100, D = SALA.h * 100;
   const tela = document.createElement('canvas'); tela.width = SALA.w * 5; tela.height = SALA.h * 5;
   const tex = new THREE.CanvasTexture(tela); tex.colorSpace = THREE.SRGBColorSpace;
-  const piso = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshLambertMaterial({ map: tex })); piso.rotation.x = -Math.PI / 2; piso.position.set(W / 2, 0.5, D / 2); piso.receiveShadow = true; g.add(piso);
-  const parede = ([x1, y1, x2, y2, mat], esp = mat === 'concreto' ? 18 : 7) => {
-    const w = Math.abs(x2 - x1) * 100, d = Math.abs(y2 - y1) * 100, m = caixa(w || esp, ALTO, d || esp, COR[mat], (x1 + x2) * 50, ALTO / 2, (y1 + y2) * 50);
-    if (mat === 'vidro') { m.children[0].material.transparent = true; m.children[0].material.opacity = 0.42; } g.add(m);
-  };
-  SALA.paredes.forEach(p => parede(p)); parede([0, 0, SALA.w, 0, 'drywall']); parede([0, 0, 0, SALA.h, 'drywall']);
-  for (const [x, z] of [[230, 170], [430, 170], [900, 170], [1090, 170], [700, 860], [900, 860], [1090, 860]]) mesa(g, x, z);
-  // reunião: mesa grande e TV; estoque: prateleiras; diretoria: mesa
-  g.add(caixa(250, 5, 100, 0xb98d5c, 1530, 74, 300), caixa(30, 72, 60, 0x6a7080, 1530, 37, 300, LISO), caixa(130, 72, 5, 0x23262d, 1530, 105, 14)); for (const x of [1440, 1530, 1620]) for (const z of [225, 375]) g.add(caixa(40, 45, 40, 0x3f5f8f, x, 24, z, LISO));
-  for (const x of [70, 250, 420]) for (const y of [20, 62, 104]) g.add(caixa(110, 4, 46, 0x8b93a1, x, y, 1062, LISO), caixa(40, 26, 34, 0xc9a066, x - 24, y + 15, 1062), caixa(32, 20, 34, 0xb58a50, x + 26, y + 12, 1062));
-  mesa(g, 1560, 1000, Math.PI);
-  const nomes = [['Reunião', 1530, 300], ['Estoque', 240, 900], ['Diretoria', 1560, 850]].map(([t, x, z]) => { const e = etiqueta(t, V(x, ALTO + 20, z)); e.element.classList.add('ap-etq'); return e; }); nomes.forEach(e => g.add(e));
-  const onde = [p => p.x > 12.5 && p.y < 4.8, p => p.x < 5 && p.y > 7.2, p => p.x > 12.5 && p.y > 7];
+  const mapa = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.62, depthWrite: false })); mapa.rotation.x = -Math.PI / 2; mapa.position.set(W / 2, 4, D / 2); g.add(mapa);
+  const nomes = [['Sala do rack', 190, 60], ['Suporte', 190, 880], ['Banheiros', 210, 1400], ['Financeiro', 800, 60], ['Operação', 1400, 60], ['Reunião', 2040, 60], ['Copa', 800, 1330], ['Infra e dev', 1330, 1440], ['Recepção', 2010, 1330]].map(([t, x, z]) => { const e = etiqueta(t, V(x, 210, z)); e.element.classList.add('ap-etq'); g.add(e); return { e, x, z }; });
 
-  const gente = pessoa(), aps = [apDeTeto(), apDeTeto()]; g.add(gente, ...aps);
+  const gente = pessoa(), aps = [apDeTeto(), apDeTeto(), apDeTeto()]; g.add(gente, ...aps);
+  for (const o of [gente, ...aps]) o.userData.movel = true;
   const balao = etiqueta('', V(0, 205, 0)); balao.element.className = 'ap-balao'; balao.center.set(0.5, 1); gente.add(balao);
-  const raioM = new THREE.MeshBasicMaterial({ color: 0x1f9d55 }), feixe = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 1, 10), raioM); g.add(feixe);
-  const furos = [0, 1, 2].map(() => { const e = etiqueta('', V(0, 0, 0)); e.element.className = 'ap-perda'; if (cena.aspecto < 1) e.center.set(1.55, 0.5); e.visible = false; g.add(e); return e; });
+  const raioM = new THREE.MeshBasicMaterial({ color: 0x1f9d55 }), feixe = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 1, 10), raioM); feixe.userData.movel = true; g.add(feixe);
+  const furos = [0, 1, 2, 3, 4].map(() => { const e = etiqueta('', V(0, 0, 0)); e.element.className = 'ap-perda'; if (cena.aspecto < 1) e.center.set(1.55, 0.5); e.visible = false; g.add(e); return e; });
   cena.ajustado = false; const emPe = cena.aspecto < 1; if (emPe) cena.dir.set(1.1, 1.75, 0.12).normalize(); else cena.dir.set(0.34, 1.3, 1.2).normalize();
-  cena.definir({ objeto: g, sombra: 1300 }); cena.resetar(); cena.focar(V(W / 2, 40, D / 2), emPe ? 1.12 : 1.3, 0);
+  cena.definir({ objeto: g, sombra: 1700, congelar: true }); cena.resetar(); cena.focar(V(W / 2, 40, D / 2), emPe ? 1.16 : 1.5, 0);
+  // abre espaço para a missão: à direita na tela larga, em cima no celular
+  { const c = cena.camera; c.updateMatrixWorld(); const lado = V(1, 0, 0).transformDirection(c.matrixWorld), cima = V(0, 1, 0).transformDirection(c.matrixWorld); cena.focar(V(W / 2, 40, D / 2).addScaledVector(lado, emPe ? 0 : (c.right - c.left) / c.zoom * 0.13).addScaledVector(cima, emPe ? (c.top - c.bottom) / c.zoom * 0.17 : 0), c.zoom, 0); }
 
   function piso2(lista, banda) {
     const c = tela.getContext('2d'), n = 5;
     for (let i = 0; i < tela.width; i++) for (let j = 0; j < tela.height; j++) { let m = -120; for (const a of lista) m = Math.max(m, sinalDe(a, { x: (i + 0.5) / n, y: (j + 0.5) / n }, SALA.paredes, banda)); c.fillStyle = corSinal(m); c.fillRect(i, j, 1, 1); }
-    c.fillStyle = 'rgba(255,253,248,.42)'; c.fillRect(0, 0, tela.width, tela.height); tex.needsUpdate = true;
+    tex.needsUpdate = true;
   }
   let ap = [], pega = null, soltura = V(0, 0, 0);
   const plano = new THREE.Plane(V(0, 1, 0), 0), lim = (v, m) => Math.min(m - 0.4, Math.max(0.4, v));
   const dentro = (raio, o) => raio.intersectObject(o, true).some(x => x.object.isMesh);
   return {
-    desenhar({ aps: lista, pessoa: p, banda, sinal, qualidade, mapa }) {
-      ap = lista; if (mapa) piso2(lista, banda);
+    desenhar({ aps: lista, pessoa: p, banda, sinal, qualidade, mapa: refazer }) {
+      ap = lista; if (refazer) piso2(lista, banda);
       aps.forEach((m, i) => { m.visible = !!lista[i]; if (lista[i]) m.position.set(lista[i].x * 100, TETO, lista[i].y * 100); });
-      nomes.forEach((e, i) => { e.visible = !onde[i](p); });
+      nomes.forEach(n => { n.e.visible = cena.aspecto > 1 && Math.hypot(n.x - p.x * 100, n.z - 60 - p.y * 100) > 260; });
       gente.position.set(p.x * 100, 0, p.y * 100);
       const a = V(sinal.ap.x * 100, TETO - 8, sinal.ap.y * 100), b = V(p.x * 100 + 14, 150, p.y * 100 + 40), d = b.clone().sub(a);
       feixe.position.copy(a).addScaledVector(d, 0.5); feixe.scale.set(1, d.length(), 1); feixe.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); raioM.color.set(corSinal(sinal.dbm));
       balao.element.innerHTML = `<b>${Math.round(sinal.dbm)} dBm</b>${qualidade}`; balao.element.style.setProperty('--c', corSinal(sinal.dbm));
-      furos.forEach((e, i) => { const f = sinal.paredes[i]; e.visible = !!f; if (f) { e.position.set(f.x * 100, 30, f.y * 100); e.element.textContent = `${f.mat} −${f.perda} dB`; } });
+      furos.forEach((e, i) => { const f = sinal.paredes[i]; e.visible = !!f; if (f) { e.position.set(f.x * 100, 60, f.y * 100); e.element.textContent = `${f.mat === 'drywall' ? 'parede leve' : f.mat} −${f.perda} dB`; } });
       cena.renderer.shadowMap.needsUpdate = true; cena.pedir();
     },
     toque(raio) {

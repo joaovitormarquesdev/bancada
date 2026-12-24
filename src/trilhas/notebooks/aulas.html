@@ -13,6 +13,67 @@
   </div>
 </article>
 
+<article data-rota="note-abrir" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Abrir um notebook sem quebrar nada</h1>
+    <p class="lead">Parafusos de tamanhos diferentes, travas de plástico e cabos finos como papel. Quem abre com método fecha sem sobrar parafuso. Depois disso, trocar SSD, memória ou pasta térmica é a parte fácil.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Antes da chave"><div class="txt">
+      <h2>Dois minutos que evitam uma placa queimada</h2>
+      <ol class="rotina">
+        <li><strong>Baixe o manual de serviço.</strong> Procure o modelo da etiqueta de baixo com "service manual" ou "hardware maintenance manual". Dell, Lenovo e HP publicam de graça.</li>
+        <li><strong>Desligue de verdade.</strong> Segure Shift ao clicar em Desligar, ou rode <code>shutdown /s /f /t 0</code>. A inicialização rápida deixa a placa dormindo.</li>
+        <li><strong>Tire o carregador</strong> e segure o power por 15 segundos.</li>
+        <li><strong>Suspenda o BitLocker</strong> se for mexer na placa ou na BIOS. A <a href="#seg-bitlocker">aula de BitLocker</a> mostra como.</li>
+      </ol>
+      <h2>O mapa dos parafusos</h2>
+      <p>Desenhe o contorno do notebook em um papelão e espete cada parafuso no lugar de onde saiu. Um parafuso 2 mm mais longo no furo errado atravessa a carcaça e racha a placa. Isso tem até nome: longscrew damage.</p>
+    </div></section>
+
+    <section data-aba="Abrir a carcaça"><div class="txt">
+      <h2>Onde a tampa resiste, tem parafuso</h2>
+      <ol class="rotina">
+        <li>Procure parafusos embaixo dos pés de borracha e das etiquetas. A borracha sai com calor leve e volta com cola fina.</li>
+        <li>Comece pelo canto perto da dobradiça, com palheta de plástico. Metal marca a carcaça.</li>
+        <li>Corra a palheta e ouça os cliques. Se um ponto não solta, pare e procure o parafuso que faltou.</li>
+        <li>Levante devagar. Em alguns modelos o teclado ou o leitor de digital ainda está preso por um flat.</li>
+        <li><strong>Desconecte a bateria antes de tocar em qualquer outra coisa.</strong> É o conector largo de fios coloridos. Puxe pelo plástico, nunca pelos fios.</li>
+      </ol>
+      <div class="seguranca"><strong>Bateria estufada</strong>Se a tampa já veio curvada ou o touchpad afundou, a bateria inchou. Não fure, não aperte e não carregue. Tire com calma e leve a um ponto de coleta.</div>
+    </div></section>
+
+    <section data-aba="Cabos flat e conectores"><div class="txt">
+      <figure data-il="flat"></figure>
+      <h2>Cada conector solta de um jeito</h2>
+      <table class="tabela comp"><thead><tr><th scope="col"></th><th scope="col">ZIF com trava</th><th scope="col">LIF, sem trava</th><th scope="col">De pressão</th></tr></thead><tbody>
+        <tr><th scope="row">Onde aparece</th><td>Teclado, touchpad, botão</td><td>Placas auxiliares antigas</td><td>Tela, bateria fina, câmera</td></tr>
+        <tr><th scope="row">Como soltar</th><td>Levante a trava com a unha, depois puxe o cabo</td><td>Puxe o cabo reto pela fita azul</td><td>Levante reto com a palheta</td></tr>
+        <tr><th scope="row">Erro que quebra</th><td>Puxar com a trava fechada</td><td>Puxar inclinado</td><td>Puxar de lado</td></tr>
+        <tr><th scope="row">Sinal de mal encaixado</th><td>Teclado morto, power morto</td><td>USB lateral some</td><td>Tela preta com o PC ligado</td></tr>
+      </tbody></table>
+    </div></section>
+
+    <section data-aba="Trocas mais pedidas"><div class="txt">
+      <h2>O que dá para trocar e o que é soldado</h2>
+      <table class="tabela"><thead><tr><th>Peça</th><th>Confira antes de comprar</th><th>Depois de trocar</th></tr></thead><tbody>
+        <tr><td>SSD</td><td>Tamanho (2280 ou 2242) e se o slot é NVMe ou SATA</td><td>Ver na BIOS e clonar ou instalar</td></tr>
+        <tr><td>Memória</td><td>SO-DIMM ou soldada, geração e máximo aceito. O <code>CPU-Z</code> mostra na aba SPD</td><td>Primeiro boot demora: é o treinamento</td></tr>
+        <tr><td>Bateria</td><td>Código da peça e tensão iguais aos da original</td><td>Uma carga completa e <code>powercfg /batteryreport</code></td></tr>
+        <tr><td>Pasta térmica</td><td>Se há thermal pads, meça a espessura</td><td>Soltar e apertar na ordem dos números gravados no dissipador</td></tr>
+        <tr><td>Tela</td><td>Código atrás do painel, 30 ou 40 pinos e taxa de atualização</td><td>Testar antes de colar a moldura</td></tr>
+      </tbody></table>
+      <p>Na hora de fechar, ligue antes de pôr todos os parafusos. Teste teclado, touchpad, Wi-Fi, som, câmera e carga. É chato abrir de novo por causa de um flat.</p>
+    </div></section>
+  </div>
+
+  <div class="txt"><div data-quiz="note-abrir"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
 <article data-rota="note-2" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -60,19 +121,55 @@
 <article data-rota="dcjack" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
-    <p class="onde">Módulo 4, aula 3 de 7, animada</p>
-    <h1>Testar a entrada de energia do notebook</h1>
-    <p class="lead">O carregador está bom e o notebook não dá sinal de vida. Antes de culpar a placa, confira se a energia chega pelo DC jack e se passa da proteção de entrada. São dez passos e cada um tem a sua animação.</p>
-  </div>
-  <div data-animada="dcjack"></div>
-  <div class="txt">
+    <p class="onde"></p>
+    <h1>Entrada de energia: do carregador ao processador</h1>
+    <p class="lead">O carregador está bom e o notebook não dá sinal de vida. A energia passa por seis pontos até o processador. Medindo na ordem, você acha onde ela para e sabe se é conector, botão ou placa.</p>
+    <p><button type="button" class="ir-sim">Ir direto para o simulador</button></p>
     <div class="seguranca"><strong>Segurança</strong>Com o carregador ligado, a placa está energizada. Encoste uma ponta de cada vez e não deixe a vermelha escorregar para os componentes vizinhos: um curto ali queima a placa.</div>
-    <h2>Por que medir em dois pontos</h2>
-    <p>A primeira medida, no conector do cabinho, mostra se a energia passou pelo DC jack. A segunda, depois da proteção, mostra se a placa deixa a energia seguir. Com as duas você separa três suspeitos: carregador, DC jack com cabinho, e placa.</p>
-    <p>O DC jack de plugue redondo é o mais comum em notebooks de entrada. Em alguns modelos ele vem soldado direto na placa, sem cabinho. Aí a primeira medida é feita nos pinos de solda do próprio conector, pelo lado de baixo.</p>
-    <p>Notebooks que carregam pela USB-C passam por uma etapa a mais: o carregador começa em 5 V e só sobe a tensão depois de conversar com o notebook. Se você medir 5 V ali, a conversa falhou.</p>
-    <div class="rodape-aula"><a href="#note-2">Antes: testar o carregador</a><a class="bt" href="#power">Próxima: testar o botão power</a></div>
   </div>
+  <div class="abas-host" data-abas>
+    <section data-aba="O caminho da energia"><div class="txt">
+      <dl class="variacoes etapas">
+        <dt>Carregador</dt><dd>Entrega a tensão da etiqueta, quase sempre 19 a 20 V.</dd>
+        <dt>DC jack</dt><dd>O conector. Sofre com cabo puxado: a solda trinca e o contato some.</dd>
+        <dt>Proteção de entrada</dt><dd>Dois transistores MOSFET e um chip. Só deixam passar se a tensão estiver certa e se não houver curto adiante.</dd>
+        <dt>3,3 V e 5 V permanentes</dt><dd>Existem mesmo com o notebook desligado. Alimentam o EC, o chip que cuida do botão e da bateria.</dd>
+        <dt>Botão power</dt><dd>Leva um sinal de 3,3 V para 0 V. O EC percebe e liga o resto em ordem.</dd>
+        <dt>Tensão do processador</dt><dd>Perto de 1 V, com muita corrente. É a última. Se ela aparece, o problema já não é energia.</dd>
+      </dl>
+      <h2>O que a leitura quer dizer</h2>
+      <table class="tabela ap-tab"><thead><tr><th>No plugue</th><th>No DC jack</th><th>Depois da proteção</th><th>Suspeito</th></tr></thead><tbody>
+        <tr><td>0 V</td><td>0 V</td><td>0 V</td><td>Carregador</td></tr>
+        <tr><td>19,5 V</td><td>0 V</td><td>0 V</td><td>DC jack ou o cabinho dele</td></tr>
+        <tr><td>19,5 V</td><td>19,5 V</td><td>0 V</td><td>Proteção queimada ou curto na placa</td></tr>
+        <tr><td>19,5 V</td><td>19,5 V</td><td>19,4 V</td><td>Entrada boa: siga para os 3,3 V</td></tr>
+        <tr><td>19,5 V e cai ao encaixar</td><td>Oscila</td><td>Oscila</td><td>Curto: o carregador desarma e tenta de novo</td></tr>
+      </tbody></table>
+    </div></section>
+    <section data-aba="Medir passo a passo"><div class="txt">
+      <h2>Por que medir em dois pontos</h2>
+      <p>A primeira medida mostra se a energia passou pelo DC jack. A segunda, se a placa a deixa seguir. Em alguns modelos o conector vem soldado na placa, sem cabinho: aí meça nos pinos de solda, pelo lado de baixo.</p></div>
+      <div data-animada="dcjack"></div>
+    </section>
+    <section data-aba="Achar um curto"><div class="txt">
+      <h2>Com tudo desligado</h2>
+      <p>Tire o carregador e a bateria. Ponha o multímetro em resistência, preta no terra, que é qualquer furo de parafuso, e vermelha no ponto.</p>
+      <table class="tabela ap-tab"><thead><tr><th>Linha</th><th>Boa</th><th>Em curto</th></tr></thead><tbody>
+        <tr><td>19 V, depois da proteção</td><td>Dezenas de kΩ ou mais</td><td>Abaixo de 10 Ω</td></tr>
+        <tr><td>3,3 V e 5 V</td><td>Centenas de Ω a kΩ</td><td>Abaixo de 10 Ω</td></tr>
+        <tr><td>Processador</td><td>De 1 a 20 Ω é normal</td><td>Perto de 0 Ω</td></tr>
+      </tbody></table>
+      <p>A linha do processador confunde: ela tem resistência baixa mesmo boa. Compare com uma placa igual ou com o esquema elétrico. Capacitor cerâmico em curto é a causa mais comum, e ele esquenta: técnicos usam álcool isopropílico ou câmera térmica para ver qual.</p>
+      <h2>Notebook que carrega por USB-C</h2>
+      <p>O carregador começa em 5 V e só sobe para 9, 15 ou 20 V depois de conversar com o notebook. Um testador USB-C mostra isso. Parado em 5 V, a conversa falhou: cabo sem suporte, porta suja ou o chip de USB-PD da placa.</p>
+    </div></section>
+    <section data-aba="No simulador"><div class="txt">
+      <h2>Seis notebooks na bancada</h2>
+      <p>Meça parado e com o botão apertado. Comece pelo carregador e siga a energia.</p></div>
+      <div data-circuito="notebook"></div>
+    </section>
+  </div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
 <article data-rota="power" class="aula" hidden>

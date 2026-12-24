@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { criarPc, V, Z, L, W, CASA, SOQ, RAM, M2, PCIE, X_TRAS } from './pc3d.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { criarAudioPcbs } from './somMontagem.js';
 
 export const CHAMADOS = [
@@ -58,21 +59,23 @@ export function montar(cena, avisar) {
 
   /* ---------- cabos ---------- */
   const cabosG = new THREE.Group(); raiz.add(cabosG); const caixaCabo = new Map();
-  const limpar = g => { g?.traverse(o => { if (o.isMesh && o.geometry.type === 'TubeGeometry') o.geometry.dispose(); }); g?.removeFromParent(); };
-  const { preto, amar, verm, laranja, verde, azul, claro, branco, grafite } = m;
-  const FITA = { n: 6, passo: 8.4, r: 3.2, eixo: 'y', cores: [grafite, amar, verm, laranja, grafite, azul] };
+  const limpar = g => { g?.traverse(o => { if (o.isMesh && (o.userData.cabo || o.geometry.type === 'TubeGeometry')) o.geometry.dispose(); }); g?.removeFromParent(); };
+  const { preto, laranja, verde, azul } = m;
+  // cores dos fios na ordem dos pinos do padrão ATX
+  const F24 = { cols: 2, lins: 12, passo: 4.2, r: 1.75, solto: 0.55, pentes: [0.45, 0.72], cores: ['preto', 'laranja', 'verm', 'amar', 'verm', 'amar', 'verm', 'roxo', 'branco', 'grafite', 'preto', 'preto', 'preto', 'verm', 'preto', 'preto', 'verde', 'verm', 'preto', 'preto', 'azul', 'laranja', 'laranja', 'laranja'] };
+  const F8 = { cols: 4, lins: 2, passo: 4.2, r: 1.8, pentes: [0.55], cores: ['amar', 'amar', 'amar', 'amar', 'preto', 'preto', 'preto', 'preto'] };
   const b8 = W(236, 195, 12), eps = W(48, 297, 12), g8 = V(X_TRAS + 126 + 66, 128 + PCIE + 6, Z + 13 + 105), fanC = W(144, 296, 7), fp = (x, y) => W(206 + x * 5, 5 + y * 5, 5);
   const C = {
-    fan: { nome: 'o fio da ventoinha em CPU_FAN', a: V(20, 440, 60), b: fanC, sai: V(-22, 412, 30), via: [V(0, 436, 6)], plug: () => pc.plugue(13, 6, 9, preto, 4, 1, 'CPU_FAN'), rot: ['Ventoinha', 'CPU_FAN'], f: { n: 4, passo: 1.6, r: 0.8, eixo: 'x', cores: [preto, amar, verde, azul] } },
-    atx: { nome: 'o cabo de 24 pinos', a: V(150, 262, 60), b: b8, sai: V(62, 262, -84), via: [V(66, 262, -52), V(58, 292, -14)], plug: () => pc.plugue(11, 52, 14, preto, 2, 12, '24 pinos'), rot: ['24 pinos', 'ATX_PWR'], f: FITA },
-    eps: { nome: 'o cabo do processador', a: V(-40, 444, 70), b: eps, sai: V(-165, 446, -84), via: [V(-166, 446, -44)], plug: () => pc.plugue(19, 10, 14, preto, 4, 2, 'CPU'), rot: ['CPU 4+4', 'CPU_PWR'], f: { n: 4, passo: 4.4, r: 2, eixo: 'x', cores: [amar, grafite, amar, grafite] } },
-    pcie: { nome: 'o cabo da placa de vídeo', a: V(120, 160, 90), b: g8, sai: V(62, 262, -84), via: [V(68, 256, -20), V(50, 262, 74)], plug: () => pc.plugue(21, 9, 14, preto, 4, 2, 'PCIe'), rot: ['PCIe 6+2', 'Placa de vídeo'], f: { n: 4, passo: 4.4, r: 2, eixo: 'x', cores: [grafite, amar, grafite, amar] } },
-    pwr: { nome: 'o POWER SW', a: V(70, 168, 40), b: fp(2.5, 1), sai: V(130, 118, 20), via: [V(100, 122, 10), V(30, 124, -20)], plug: () => pc.plugue(9.6, 4.6, 12, laranja, 2, 1, 'POWER'), rot: ['POWER SW', 'Pinos 6 e 8'], f: { n: 2, passo: 1.8, r: 0.8, eixo: 'x', cores: [laranja, branco] } },
-    led: { nome: 'o POWER LED', a: V(70, 168, 40), b: fp(0.5, 1), sai: V(130, 117, 34), via: [V(96, 120, 24), V(20, 126, -10)], plug: () => pc.plugue(9.6, 4.6, 12, verde, 2, 1, '+   LED   -'), rot: ['POWER LED', 'Pinos 2 e 4'], f: { n: 2, passo: 1.8, r: 0.8, eixo: 'x', cores: [verde, branco] } },
-    usb: { nome: 'o cabo USB 3', a: V(130, 262, 50), b: W(236, 128, 9), sai: V(160, 118, 40), via: [V(150, 150, 30), V(80, 226, 0)], plug: () => pc.plugue(12, 27, 12, azul, 2, 5, 'USB 3'), rot: ['USB 3', 'USB3'], f: { n: 2, passo: 4, r: 3.2, eixo: 'y', cores: [azul, azul] } },
+    fan: { nome: 'o fio da ventoinha em CPU_FAN', a: V(20, 440, 60), b: fanC, sai: V(-22, 412, 30), via: [V(0, 436, 6)], plug: () => pc.plugue(13, 6, 9, preto, 4, 1, 'CPU_FAN'), rot: ['Ventoinha', 'CPU_FAN'], f: { cols: 4, lins: 1, passo: 2.4, r: 0.95, cores: ['preto', 'amar', 'verde', 'azul'] } },
+    atx: { nome: 'o cabo de 24 pinos', a: V(150, 262, 60), b: b8, sai: V(62, 262, -84), via: [V(66, 262, -52), V(58, 292, -14)], plug: () => pc.plugue(11, 52, 14, preto, 2, 12, '24 pinos', 'x'), rot: ['24 pinos', 'ATX_PWR'], f: F24 },
+    eps: { nome: 'o cabo do processador', a: V(-40, 444, 70), b: eps, sai: V(-165, 446, -84), via: [V(-166, 446, -44)], plug: () => pc.plugue(19, 10, 14, preto, 4, 2, 'CPU', 'y'), rot: ['CPU 4+4', 'CPU_PWR'], f: F8 },
+    pcie: { nome: 'o cabo da placa de vídeo', a: V(120, 160, 90), b: g8, sai: V(62, 262, -84), via: [V(68, 256, -20), V(50, 262, 74)], plug: () => pc.plugue(21, 9, 14, preto, 4, 2, 'PCIe', 'y'), rot: ['PCIe 6+2', 'Placa de vídeo'], f: { ...F8, cores: ['amar', 'amar', 'amar', 'preto', 'preto', 'preto', 'preto', 'preto'] } },
+    pwr: { nome: 'o POWER SW', a: V(70, 168, 40), b: fp(2.5, 1), sai: V(130, 118, 20), via: [V(100, 122, 10), V(30, 124, -20)], plug: () => pc.plugue(9.6, 4.6, 12, laranja, 2, 1, 'POWER'), rot: ['POWER SW', 'Pinos 6 e 8'], f: { cols: 2, lins: 1, passo: 2.6, r: 1, solto: 1, cores: ['laranja', 'branco'] } },
+    led: { nome: 'o POWER LED', a: V(70, 168, 40), b: fp(0.5, 1), sai: V(130, 117, 34), via: [V(96, 120, 24), V(20, 126, -10)], plug: () => pc.plugue(9.6, 4.6, 12, verde, 2, 1, '+   LED   -'), rot: ['POWER LED', 'Pinos 2 e 4'], f: { cols: 2, lins: 1, passo: 2.6, r: 1, solto: 1, cores: ['verde', 'branco'] } },
+    usb: { nome: 'o cabo USB 3', a: V(130, 262, 50), b: W(236, 128, 9), sai: V(160, 118, 40), via: [V(150, 150, 30), V(80, 226, 0)], plug: () => pc.plugue(12, 27, 12, azul, 2, 5, 'USB 3'), rot: ['USB 3', 'USB3'], f: { cols: 1, lins: 2, passo: 5.6, r: 3, solto: 0.2, cores: ['azul'] } },
   };
   const caminho = (c, p) => [c.sai, ...c.via, p.clone().add(V(0, 0, 34)), p.clone().add(V(0, 0, 12))];
-  function porCabo(c, p = c.b) { limpar(caixaCabo.get(c)); const g = new THREE.Group(), pl = c.plug(); pl.position.copy(p); g.add(pl, pc.feixe(caminho(c, p), c.f)); cabosG.add(g); caixaCabo.set(c, g); return g; }
+  function porCabo(c, p = c.b, leve = false) { limpar(caixaCabo.get(c)); const g = new THREE.Group(), pl = c.plug(); pl.position.copy(p); g.add(pl, pc.feixe(caminho(c, p), c.f, leve ? 26 : 54)); cabosG.add(g); caixaCabo.set(c, g); return g; }
   const semCabo = c => { limpar(caixaCabo.get(c)); caixaCabo.delete(c); };
   async function encaixarCabo(c) {
     const f = fases[n]; ocupado = true; limparMarcas(); await ver(c.b, f.perto ?? 150, (f.perto ?? 150) * 0.7, f.dir ?? CIMA_G, 0.45);
@@ -179,7 +182,7 @@ export function montar(cena, avisar) {
   // 10. ligar
   const tela = t => { pc.visor.material = pc.telas[t]; };
   const ligado = t => { pc.energia(true); pc.giro.parado.clear(); tela(t); };
-  P(10, 'Ligue a chave da fonte', 'O traço liga, o círculo desliga. É a causa número um de "montei e não liga".', v(V(X_TRAS, 58, 40), 200, 140, TRAS), [pt(V(X_TRAS - 4, 39, 50), 'Chave', async () => { som.clique(); await girar(pc.chaveFonte, 'z', 0, 0.22, 0.2); }, () => { pc.chaveFonte.rotation.z = 0.22; })]);
+  P(10, 'Encaixe a força e ligue a chave', 'O traço liga, o círculo desliga. Chave esquecida é a causa número um de "montei e não liga".', v(V(X_TRAS, 58, 40), 200, 140, TRAS), [pt(V(X_TRAS - 4, 73, 50), 'Tomada', async () => { pc.forca.visible = true; som.cabo(); await cena.tween(0.55, k => { pc.forca.position.x = -70 * (1 - k); }); som.clique(); }, vis(pc.forca)), pt(V(X_TRAS - 4, 39, 50), 'Chave', async () => { som.clique(); await girar(pc.chaveFonte, 'z', 0, 0.22, 0.2); }, () => { pc.chaveFonte.rotation.z = 0.22; })]);
   P(10, 'Aperte o botão de ligar', 'Um bipe curto quer dizer que a placa testou tudo e gostou.', v(V(150, 440, 60), 260, 170, V(0.4, 0.9, 1)), [pt(V(180, 466, 60), 'Ligar', async () => { const y = pc.botao.position.y; som.clique(); await cena.tween(0.15, k => { pc.botao.position.y = y - 3 * k; }); await cena.tween(0.15, k => { pc.botao.position.y = y - 3 * (1 - k); }); pc.energia(true); await ver(V(-20, 250, 40), 520, 480, FRENTE, 0.8); await espera(0.9); som.post(); porHdmi(1); tela('post'); await ver(V(-540, 250, -40), 640, 380, V(0.32, 0.1, 1.2), 0.9); await espera(1.6); }, () => { porHdmi(1); ligado('post'); })]);
   fases.push({ etapa: 10, tipo: 'pausa', acao: 'Seu PC ligou', texto: 'Placa, memória, SSD e vídeo apareceram na tela. Agora vem a parte de quem trabalha com isso: três PCs com defeito.', botao: 'Atender os chamados', vista: v(V(-170, 230, 20), 1150, 620) });
 
@@ -277,7 +280,7 @@ export function montar(cena, avisar) {
   function pegarCabo(e) { if (ocupado || e.button) return; puxando = { x: e.clientX, y: e.clientY, andou: false }; e.currentTarget.releasePointerCapture?.(e.pointerId); }
   function moverCabo(e) {
     if (Math.hypot(e.clientX - puxando.x, e.clientY - puxando.y) > 8) puxando.andou = true; if (!puxando.andou) return;
-    const c = fases[n].cabo; mirar(e); planoEm(c.b.clone().add(V(0, 0, 30))); const p = ray.ray.intersectPlane(plano, V(0, 0, 0)); if (!p) return; marcas[0].element.style.opacity = 0; porCabo(c, p); cena.pedir();
+    const c = fases[n].cabo; mirar(e); planoEm(c.b.clone().add(V(0, 0, 30))); const p = ray.ray.intersectPlane(plano, V(0, 0, 0)); if (!p) return; marcas[0].element.style.opacity = 0; porCabo(c, p, true); cena.pedir();
   }
   function soltarCabo(e) {
     const { andou } = puxando; setTimeout(() => { puxando = null; }, 0); if (!andou) return; const c = fases[n].cabo, [x, y] = naTela(c.b);
@@ -291,7 +294,7 @@ export function montar(cena, avisar) {
     cena.pararTweens(); ocupado = false; ponta = false; arrasto = null; puxando = null; feitos = new Set(); resolvido = ''; aviso = ''; cena.controles.enabled = true;
     [...caixaCabo.keys()].forEach(semCabo); porHdmi(null); pc.energia(false); pc.giro.parado.clear(); tela('off');
     pc.tampa.visible = pc.teto.visible = true; pc.tampa.position.set(0, 0, 0); pc.teto.position.y = 0; pc.dedos.forEach(d => { d.visible = true; d.position.x = X_TRAS - 8; }); pc.aro.rotation.x = pc.alavanca.rotation.x = 0; pc.capa.visible = true; [0, 1, 2, 3].forEach(i => abre(i, 0));
-    [pc.parafSsd, ...pc.parafPlaca, ...pc.parafCooler, ...pc.parafFonte, ...pc.parafGpu, ...pc.espacadores, pc.pasta, pc.seringa, pc.chave].forEach(o => { o.visible = false; }); pc.pelicula.visible = true; pc.espelhosPci.forEach(e => { e.visible = true; }); pc.travaPci.rotation.y = 0; pc.chaveFonte.rotation.z = 0; pastaEm(gota, 3);
+    [pc.parafSsd, ...pc.parafPlaca, ...pc.parafCooler, ...pc.parafFonte, ...pc.parafGpu, ...pc.espacadores, pc.pasta, pc.seringa, pc.chave].forEach(o => { o.visible = false; }); pc.pelicula.visible = true; pc.espelhosPci.forEach(e => { e.visible = true; }); pc.travaPci.rotation.y = 0; pc.forca.visible = false; pc.forca.position.x = 0; pc.chaveFonte.rotation.z = 0; pastaEm(gota, 3);
     itens.forEach(i => { i.pronto = false; naMesa(i); i.obj.visible = i === it.placa; });
   }
   function irPara(etapa) {
@@ -305,9 +308,15 @@ export function montar(cena, avisar) {
     else if (f.tipo === 'pontos') ponto(f.pontos.findIndex((_, i) => !feitos.has(i))); else if (f.tipo === 'peca') encaixar(f.item); else encaixarCabo(f.cabo);
   }
 
+  // reflexos: sem um ambiente em volta, metal e vidro ficam chapados
+  const pmrem = new THREE.PMREMGenerator(cena.renderer), sala = new RoomEnvironment(), reflexo = pmrem.fromScene(sala, 0.04); sala.dispose?.(); pmrem.dispose(); cena.scene.environment = reflexo.texture; cena.scene.environmentIntensity = 0.42;
+  const ceu = cena.scene.children.find(o => o.isHemisphereLight); if (ceu) ceu.intensity = 0.95; cena.sol.intensity = 1.35;
   cena.definir({ objeto: raiz, sombra: 900 }); if (cena.host.clientWidth) cena.medir();
   const olhar = new ResizeObserver(() => { if (!ocupado) enquadrar(0); }); olhar.observe(cena.host);
   pc.iniciar(cena); irPara(0);
-  return { irPara, fazerPorMim, escolher, enquadrar, verTudo, setSom(x) { som.setAtivo(x); contar(); },
-    destruir() { vivo = false; olhar.disconnect(); limparMarcas(); dom.removeEventListener('pointerdown', descer, true); window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', subir); window.removeEventListener('pointercancel', subir); [...caixaCabo.keys()].forEach(semCabo); itens.forEach(i => { i.alvo.geometry.dispose(); i.alvo.material.dispose(); }); vaga.geometry.dispose(); matVaga.dispose(); pc.destruir(); } };
+  // para o balão: o que está em andamento e onde a peça ou o cabo vai parar, em pontos da tela
+  const alvoDe = f => { if (f?.tipo !== 'peca') return null; const q = pose(f.item); return naTela(f.item.centro.clone().applyQuaternion(q.q).add(q.p)); };
+  const gesto = () => ({ ocupado, arrasto: Boolean(arrasto || puxando?.andou), alvo: arrasto ? [arrasto.ax, arrasto.ay] : puxando ? naTela(fases[n].cabo.b) : alvoDe(fases[n]) });
+  return { irPara, fazerPorMim, escolher, enquadrar, verTudo, gesto, setSom(x) { som.setAtivo(x); contar(); },
+    destruir() { vivo = false; olhar.disconnect(); limparMarcas(); dom.removeEventListener('pointerdown', descer, true); window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', subir); window.removeEventListener('pointercancel', subir); [...caixaCabo.keys()].forEach(semCabo); itens.forEach(i => { i.alvo.geometry.dispose(); i.alvo.material.dispose(); }); vaga.geometry.dispose(); matVaga.dispose(); reflexo.dispose(); cena.scene.environment = null; pc.destruir(); } };
 }

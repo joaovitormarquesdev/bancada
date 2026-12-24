@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node test/logic.test.js && node test/ilustra.test.js && node test/rede.test.js && node test/vlan.test.js && node test/wifi.test.js && node test/glossario.test.js && node test/terminal.test.js && node test/bios.test.js && node test/pratica.test.js && node test/ad.test.js && node test/paginas.test.js"
+    "test": "node test/logic.test.js && node test/ilustra.test.js && node test/rede.test.js && node test/vlan.test.js && node test/wifi.test.js && node test/glossario.test.js && node test/terminal.test.js && node test/bios.test.js && node test/pratica.test.js && node test/ad.test.js && node test/paginas.test.js && node test/simuladores.test.js"
   },
   "keywords": [],
   "author": "",

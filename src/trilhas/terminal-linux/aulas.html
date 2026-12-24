@@ -18,6 +18,7 @@
       <figure data-il="promptPartes"></figure>
       <h2>Navegar pelas pastas</h2>
       <p>O Prompt sempre está dentro de uma pasta, mostrada antes do sinal <code>&gt;</code>, como <code>C:\Users\Aluno&gt;</code>. No Windows, os comandos não diferenciam maiúsculas de minúsculas: <code>DIR</code> e <code>dir</code> fazem a mesma coisa.</p>
+      <figure data-il="cdPastas"></figure>
       <dl class="variacoes lista">
         <dt><code>dir</code></dt><dd>Lista os arquivos e subpastas do lugar onde você está.</dd>
         <dt><code>cd Documentos</code></dt><dd>Entra na pasta <code>Documentos</code>. Use <code>cd ..</code> para subir um nível, <code>cd \</code> para ir direto à raiz <code>C:\</code> e <code>cd</code> sozinho para ver o caminho atual.</dd>
@@ -804,6 +805,7 @@ sudo chown -R www-data:www-data /var/www/meu-site</code></pre>
 
       <h2>Por que a ordem importa no <code>tar -czvf</code></h2>
       <p>Quando você gruda várias flags curtas e <strong>uma delas exige valor</strong>, essa flag precisa ficar por último no bloco, encostada no valor dela:</p>
+      <figure data-il="tarOrdem"></figure>
       <pre># CERTO: o f fica por último, encostado em backup.tar.gz
 tar -czvf backup.tar.gz pasta/
 

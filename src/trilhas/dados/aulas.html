@@ -73,6 +73,7 @@
 
     <section data-aba="Tipos de dados e Chaves (PK/FK)"><div class="txt">
       <h2>Estrutura de uma tabela e tipos de coluna</h2>
+      <figure data-il="dbTabela"></figure>
       <dl class="variacoes lista">
         <dt>Tabela</dt>
         <dd>Guarda um assunto específico, como uma aba super organizada: uma tabela <code>clientes</code>, outra <code>pedidos</code>, outra <code>produtos</code>.</dd>
@@ -708,6 +709,7 @@ ORDER BY t.total_gasto DESC;</code></pre>
     <section data-aba="CASE WHEN na prática"><div class="txt">
       <h2>Criando rótulos e faixas direto no banco</h2>
       <p>O <code>CASE WHEN</code> funciona como um <code>if / else if / else</code> dentro do <code>SELECT</code>. Ele permite classificar pedidos, clientes ou chamados por faixa sem precisar exportar para o Excel:</p>
+      <figure data-il="sqlCaseSoma"></figure>
       <pre><code>SELECT id,
        valor,
        CASE
@@ -753,6 +755,7 @@ ORDER BY valor DESC;</code></pre>
     <section data-aba="INSERT, UPDATE e DELETE"><div class="txt">
       <h2>Alterando dados sem susto</h2>
       <p>Além do <code>SELECT</code>, três comandos gravam ou removem informações no banco:</p>
+      <figure data-il="sqlTesteWhere"></figure>
       <pre><code>-- 1. Inserir um registro novo
 INSERT INTO clientes (nome, email, ativo)
 VALUES ('Oficina Central', 'contato@oficina.com', 1);

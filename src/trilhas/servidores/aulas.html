@@ -122,6 +122,7 @@
       <div class="seguranca"><strong>Snapshot não é backup</strong>Em produção, nunca deixe um snapshot aberto por meses achando que ele substitui o backup. O snapshot guarda apenas as diferenças no disco e vai crescendo sem parar até lotar o armazenamento do servidor. Use snapshot para testes curtos e faça backup de verdade em outro disco ou nuvem.</div>
 
       <h2>Rede da VM: NAT vs Bridge (qual escolher?)</h2>
+      <figure data-il="vmRede"></figure>
       <table class="tabela comp">
         <thead><tr><th scope="col"></th><th scope="col">NAT</th><th scope="col">Bridge (modo ponte)</th></tr></thead>
         <tbody>
@@ -390,6 +391,7 @@ df -h /mnt/dados</code></pre>
     <section data-aba="Melhores serviços para subir"><div class="txt">
       <h2>Serviços reais que fazem o Homelab valer a pena</h2>
       <p>Quase todos os projetos abaixo sobem em menos de 2 minutos usando um arquivo <code>docker-compose.yml</code> (como você aprendeu na trilha de <a href="#trilha-cloud">Docker na Prática</a>):</p>
+      <figure data-il="piholeDns"></figure>
       <table class="tabela">
         <thead>
           <tr><th>Serviço</th><th>O que faz na prática</th><th>Por que vale subir</th></tr>

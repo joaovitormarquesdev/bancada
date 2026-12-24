@@ -249,6 +249,7 @@ upsc rack@localhost        # lê tudo o que ele informa</code></pre>
       <p>Todo rack padrão tem a mesma largura útil, 19 polegadas, cerca de 48 cm, e por isso qualquer equipamento de rack serve em qualquer rack. A altura é contada em U, de 4,45 cm cada. As colunas têm furos em grupos de três por U, e as porcas-gaiola encaixam neles para receber os parafusos.</p>
       <h2>Uma ordem que funciona</h2>
       <p>De cima para baixo: ventilação, <a href="#infra-patch">patch panel</a>, organizador, <a href="#infra-3">switch</a>, e de novo patch panel, organizador e switch se houver mais pontos. O <a href="#infra-firewall">firewall</a> ou <a href="#infra-roteador">roteador</a> vai logo abaixo, o servidor no meio, e o <a href="#infra-2">nobreak</a> sempre embaixo, na base, por ser o mais pesado. Com cada patch panel logo acima do seu switch, os patch cords azuis descem curtos e organizados pelas calhas laterais.</p>
+      <figure data-il="rackOrdem"></figure>
       <h2>Etiquetadora e planilha</h2>
       <p>A melhor amiga de quem monta ou mantém um rack é a <strong>etiquetadora portátil</strong> (tipo Brother P-Touch ou Dymo, com fita laminada resistente). Antes de fechar o rack, etiquete as <strong>duas pontas de cada cabo</strong> (no estilo bandeirinha ou envolto no cabo), cada porta do patch panel, o espelho da tomada na sala e a frente dos equipamentos (SW-01, FW-01, NOBREAK-01). No dia em que um ponto parar, você resolve em dois minutos em vez de sair puxando fio para descobrir onde ele vai.</p>
       <table class="tabela">
@@ -719,6 +720,7 @@ write memory</pre>
     <section data-aba="DMARC e diagnóstico com nslookup"><div class="txt">
       <h2>O quarto pilar: DMARC</h2>
       <p>Depois que o <strong>SPF</strong> e o <strong>DKIM</strong> estão certinhos, entra o <strong>DMARC</strong> (também um registro TXT no DNS). Ele é o bilhete de instruções para o destinatário dizendo o que fazer se alguém tentar se passar pela sua empresa sem passar no SPF e no DKIM: apenas monitorar (<code>p=none</code>), mandar para a quarentena/spam (<code>p=quarantine</code>) ou rejeitar na porta (<code>p=reject</code>).</p>
+      <figure data-il="dmarcPoliticas"></figure>
 
       <h2>Como conferir o DNS de e-mail em 10 segundos</h2>
       <p>Você não precisa adivinhar o que está configurado no domínio. Pelo próprio CMD do Windows, dá para consultar o registro MX, o SPF e o DMARC na hora usando <code>nslookup</code>:</p>

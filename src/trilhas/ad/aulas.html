@@ -47,6 +47,7 @@
     <section data-aba="Por dentro: Kerberos, DNS (SRV) e DCs"><div class="txt">
       <h2>Como o Active Directory autentica sem mandar sua senha pela rede</h2>
       <p>Quando você digita seu login e senha na estação de trabalho, o Windows usa o protocolo <strong>Kerberos</strong> (em vez do antigo NTLM). Funciona como uma pulseira de parque de diversões:</p>
+      <figure data-il="kerberosTgt"></figure>
       <ol>
         <li>Você prova sua identidade uma única vez na portaria (o <strong>KDC</strong>, dentro do Controlador de Domínio) e recebe um tíquete criptografado chamado <strong>TGT</strong> (<em>Ticket Granting Ticket</em>).</li>
         <li>Quando você abre a pasta <code>\\SRV-ARQ01\Financeiro</code> ou acessa uma impressora, o Windows apresenta esse tíquete nos bastidores e recebe um tíquete de serviço, sem nunca trafegar sua senha em texto aberto pela rede.</li>

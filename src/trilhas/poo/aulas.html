@@ -865,6 +865,7 @@ class ConsultaPresencial extends Consulta {
   <div class="abas-host" data-abas>
     <section data-aba="I e D: Erro vs Correção"><div class="txt">
       <h2>Contratos enxutos e código desacoplado</h2>
+      <figure data-il="pooIsp"></figure>
       <dl class="variacoes">
         <dt>I: Segregação de Interfaces (ISP)</dt>
         <dd>Prefira <strong>várias interfaces pequenas e específicas</strong> em vez de uma interface gorda que obriga classes a implementar métodos inúteis. Uma impressora térmica simples de cupom não deveria ser forçada a implementar <code>escanearDocumento()</code> e <code>enviarFax()</code> só porque herdou uma interface gigante <code>Multifuncional</code>. Quebre em <code>Imprimivel</code> e <code>Escaneavel</code>.</dd>

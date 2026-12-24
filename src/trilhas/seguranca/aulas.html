@@ -414,9 +414,11 @@ el.textContent = comentarioDoUsuario;</code></pre>
     <section data-aba="IDOR, Hash de senhas e Segredos"><div class="txt">
       <h2>Controle de acesso (IDOR): o erro do número na URL</h2>
       <p>Imagine que você faz login num sistema e abre a sua fatura em <code>/api/faturas/1042</code>. Se você trocar o endereço para <code>/api/faturas/1043</code> e o servidor devolver a fatura de outro cliente sem checar se ela pertence ao usuário logado, isso é uma falha de <strong>Broken Access Control (IDOR)</strong>, hoje a nº 1 do OWASP Top 10. Toda rota protegida precisa validar no servidor: <em>"este recurso pertence mesmo a quem está autenticado?"</em>.</p>
+      <figure data-il="segIdor"></figure>
 
       <h2>Por que senhas no banco usam Hash (bcrypt / Argon2)</h2>
       <p>Nenhum sistema profissional guarda a senha do usuário em texto puro na tabela do banco de dados. Em vez disso, o backend aplica uma função de <strong>hash unidirecional com salt</strong> (como <code>bcrypt</code> ou <code>Argon2</code>): ela transforma <code>minhaSenha123</code> num código embaralhado impossível de "desfazer". Na hora do login, o servidor aplica o mesmo cálculo na senha digitada e compara os dois hashes. Assim, mesmo que o banco vaze, as senhas reais não ficam expostas.</p>
+      <figure data-il="segHash"></figure>
 
       <div class="seguranca"><strong>Vazou chave ou senha no Git? Apagar no próximo commit NÃO resolve!</strong>Robôs varrem o GitHub público em segundos atrás de chaves da AWS, OpenAI e senhas de banco. Além disso, o commit antigo continua no histórico do Git. Se uma credencial vazou, <strong>revogue e gere uma chave nova imediatamente</strong>.</div>
     </div></section>

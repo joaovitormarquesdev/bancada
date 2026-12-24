@@ -279,6 +279,7 @@ git push -u origin main</pre>
   <div class="abas-host" data-abas>
     <section data-aba="README de projeto (os 6 blocos)"><div class="txt">
       <h2>O cartão de visitas de todo repositório</h2>
+      <figure data-il="readmeMarkdown"></figure>
       <figure data-il="githubReadmeEstrutura"></figure>
       <p>O arquivo <code>README.md</code> é escrito em <strong>Markdown</strong> (um formato de texto simples onde <code>#</code> vira título, <code>**texto**</code> vira negrito e três crases criam blocos de código). O GitHub lê esse arquivo automaticamente e exibe formatado na página inicial do seu repositório.</p>
       <p>Você não precisa escrever um livro. Um README claro e direto responde seis perguntas em menos de 1 minuto de leitura:</p>
@@ -424,6 +425,7 @@ Técnico de Infraestrutura e Suporte de TI. Trabalho no dia a dia com redes, Lin
     <section data-aba="Olhando o histórico (git log e git diff)"><div class="txt">
       <h2>Conferindo o que mudou antes do commit com git diff</h2>
       <p>Sabe quando você mexeu em três arquivos diferentes, recebeu uma ligação no meio e depois não lembra mais exatamente qual linha alterou? Antes de rodar <code>git add .</code>, use o <strong><code>git diff</code></strong>.</p>
+      <figure data-il="gitDiffLer"></figure>
       <p>Ele mostra linha por linha tudo o que você modificou e ainda não gravou no commit: linhas em vermelho com sinal de menos (<code>-</code>) foram removidas, e linhas em verde com sinal de mais (<code>+</code>) foram adicionadas.</p>
 <pre># Ver todas as mudancas feitas na pasta antes do commit
 git diff
@@ -480,6 +482,7 @@ node_modules/
 
       <h2>Como contribuir em projetos abertos (como o Bancada)</h2>
       <p>Encontrou um erro de digitação, uma ideia de melhoria ou um bug em um projeto aberto no GitHub? Você não precisa ser dono do repositório para ajudar. O fluxo da comunidade open source segue quatro passos simples:</p>
+      <figure data-il="gitFork"></figure>
       <ul>
         <li><strong>Issue:</strong> abra uma "Issue" no repositório descrevendo o bug ou sugerindo a melhoria.</li>
         <li><strong>Fork:</strong> clique em <em>Fork</em> no GitHub para criar uma cópia daquele projeto na sua própria conta.</li>
@@ -549,6 +552,7 @@ node_modules/
 
       <h2>Exemplo real do começo ao fim</h2>
       <p>Veja como fica uma rotina completa criando uma branch para melhorar um script de diagnóstico, salvando o commit e juntando de volta na <code>main</code>:</p>
+      <figure data-il="gitTresPassos"></figure>
 <pre># 1. Conferir em qual branch estou agora
 git branch
 
@@ -640,6 +644,7 @@ git commit -m "Adiciona busca por nome na lista de usuarios"</pre>
       </ul>
 
       <h2>Os 3 botões de Merge no GitHub (qual escolher?)</h2>
+      <figure data-il="gitTresMerges"></figure>
       <table class="tabela">
         <thead>
           <tr><th>Opção no botão verde</th><th>O que faz no histórico da <code>main</code></th><th>Quando usar</th></tr>

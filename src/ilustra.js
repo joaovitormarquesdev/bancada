@@ -4,6 +4,7 @@
 import { ajustarTexto } from './ilTexto.js';
 import { FIG_UML } from './ilUml.js';
 import { FIG_EXTRA } from './ilExtra.js';
+import { FIG_AULAS } from './ilAulas.js';
 const INK = '#23263a', ROXO = '#5753c9', B = '#fffdf8', CIN = '#d9d4c7', ESC = '#3a3f4a', PRETO = '#1c1d22';
 const PCB = '#2f6b4a', OURO = '#d9b45a', AM = '#f0c419', VERM = '#c8423a', LAR = '#e8862a', ROX = '#7a4bb0', AZ = '#2a59c9', VERDE = '#3f9b5a';
 
@@ -3385,7 +3386,7 @@ export const FIG = {
       o += `<rect x="22" y="218" width="816" height="80" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
       o += `<rect x="34" y="232" width="468" height="52" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.3"/>`;
       o += ok(54, 258);
-      o += t(76, 252, 'Ciclo diário limpo: Editar -> git diff -> git add -> git commit -> git log', 'b2');
+      o += t(76, 252, 'Todo dia: git diff -> add -> commit -> log', 'b2');
       o += t(76, 270, 'Sempre revise o diff antes de subir e nunca envie .env para o GitHub.', 'mini');
 
       o += `<rect x="514" y="232" width="312" height="52" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.3"/>`;
@@ -4124,7 +4125,7 @@ export const FIG = {
       o += t(578, 206, '... WHERE id = 42;', 'b2');
       o += t(556, 226, '[id=1] intacto   [id=2] intacto', 'mini');
       o += t(556, 242, '[id=3] intacto   [id=42] ATUALIZADO', 'b2');
-      o += t(556, 266, 'Sempre rode SELECT com o mesmo WHERE antes!', 'mini');
+      o += t(556, 266, 'Rode antes um SELECT com esse WHERE', 'mini');
       return svg(860, 320, o);
     } },
   dbBackupRegra321: { legenda: 'A regra 3-2-1 protege o banco contra falha de disco e ransomware, mas o backup só é confiável depois de passar por um teste real de restore em homologação.',
@@ -4933,7 +4934,7 @@ export const FIG = {
       o += `<rect x="476" y="196" width="346" height="74" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.4"/>`;
       o += t(488, 218, 'Arquivo .env (injetado pelo Compose)', 'b2');
       o += t(488, 238, 'DB_PASS=segredo123  |  JWT_SECRET=...', 'mini');
-      o += t(488, 256, 'Listamos .env no .gitignore para nunca vazar senha no GitHub!', 'mini');
+      o += t(488, 256, 'O .env fica no .gitignore, fora do GitHub', 'mini');
       return svg(860, 320, o);
     } },
   pooDipMockTeste: { legenda: 'Com Inversão de Dependência (DIP), PedidoService depende só do contrato salvar(). Em produção recebe PostgreSQL; no teste recebe um Fake em memória e roda em 1 ms.',
@@ -6322,7 +6323,7 @@ Object.assign(VAR, {
 for (const id of ['cabo', 'switch', 'rack']) peca(id).variacoes = VAR[id];
 
 
-Object.assign(FIG, FIG_UML, FIG_EXTRA);
+Object.assign(FIG, FIG_UML, FIG_EXTRA, FIG_AULAS);
 
 // ---------- montagem na página ----------
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));

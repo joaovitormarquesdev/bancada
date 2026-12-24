@@ -309,6 +309,7 @@ Critérios de Aceitação:
     <section data-aba="include vs extend na prática"><div class="txt">
       <h2>Como separar etapas obrigatórias de extras opcionais</h2>
       <p>Quando um caso de uso grande compartilha passos com outros ou ganha comportamentos condicionais, a UML usa duas setas tracejadas que vivem caindo em entrevistas e provas:</p>
+      <figure data-il="umlIncluiEstende"></figure>
       <table class="tabela comp">
         <thead><tr><th scope="col"></th><th scope="col"><code>&lt;&lt;include&gt;&gt;</code></th><th scope="col"><code>&lt;&lt;extend&gt;&gt;</code></th></tr></thead>
         <tbody>
@@ -1074,6 +1075,7 @@ volumes:
 
       <h2>Na prática: como o limite de WIP destrava uma equipe travada</h2>
       <p>Imagine um time pequeno de 3 pessoas (Ana, Bruno e Carla) mantendo um sistema de vendas:</p>
+      <figure data-il="wipQuadro"></figure>
       <ul>
         <li><strong>Semana 1 (sem limite de WIP):</strong> cada pessoa puxa 3 tarefas ao mesmo tempo. Na quarta-feira existem <strong>9 cartões em "Fazendo"</strong> e <strong>4 parados em "Revisão"</strong> esperando alguém testar. Todo mundo está super ocupado trocando de assunto a cada hora, mas chega sexta-feira e <strong>zero tarefas foram para "Feito"</strong>.</li>
         <li><strong>Semana 2 (com WIP máximo = 3 em "Fazendo" e WIP = 2 em "Revisão"):</strong> na terça-feira, "Revisão" bate o limite de 2 cartões. Quando Ana termina sua tarefa, o quadro <strong>não deixa ela puxar cartão novo</strong> de "A Fazer". Em vez de começar mais uma coisa, Ana revisa os 2 cartões do Bruno e da Carla em 30 minutos. Os dois vão para "Feito" na hora, o gargalo some e o time fecha a semana com <strong>5 entregas prontas em produção</strong> trabalhando mais calmo.</li>

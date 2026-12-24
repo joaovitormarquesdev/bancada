@@ -14,6 +14,7 @@
       <p>Cada comando leva 2 minutos. Uma correção no chute custa 15. O prazo para voltar é de 30 minutos.</p>
       <div data-rotina-sim="plantao"></div>
       <h2>O roteiro de quem investiga</h2>
+      <figure data-il="investigaGrafico"></figure>
       <ol class="rotina">
         <li><strong>Quando começou?</strong> Ache no gráfico o minuto em que a linha mudou. Uma subida lenta sugere algo enchendo, como memória ou disco. Uma queda reta sugere algo que parou ou venceu.</li>
         <li><strong>O que mudou perto dessa hora?</strong> Um deploy, uma regra de firewall, uma atualização. É a pergunta que mais economiza tempo.</li>
@@ -36,6 +37,7 @@
 
       <h2>SLA: o prazo combinado</h2>
       <p><strong>SLA</strong> (<em>Service Level Agreement</em>) é o prazo que a TI combina com a empresa, ou que um fornecedor combina com vocês. São dois relógios: até quando alguém <strong>começa</strong> a atender e até quando o problema fica <strong>resolvido</strong>. Cada empresa define os seus. Um exemplo comum:</p>
+      <figure data-il="slaRelogios"></figure>
       <table class="tabela">
         <thead><tr><th>Prioridade</th><th>Exemplo</th><th>Começar em</th><th>Resolver em</th></tr></thead>
         <tbody>
@@ -144,6 +146,7 @@ Ações:       logrotate em /var/log/erp
       <p>Tente primeiro do jeito apressado. Depois mude o plano e compare o resultado.</p>
       <div data-rotina-sim="mudanca"></div>
       <h2>Os quatro passos de uma mudança segura</h2>
+      <figure data-il="mudancaJanela"></figure>
       <ol class="rotina">
         <li><strong>Teste em Homologação.</strong> É mais barato descobrir o erro onde ninguém trabalha.</li>
         <li><strong>Garanta a volta.</strong> Tire um backup ou um snapshot da VM (veja <a href="#srv-virtualizacao">Virtualização</a>) e exporte a configuração do firewall ou do switch.</li>
@@ -209,6 +212,7 @@ Como voltar:     restaurar o snapshot das 20h, leva 10 minutos</code></pre>
       <figure data-il="inventarioPadrao"></figure>
       <h2>Inventário automático com o GLPI</h2>
       <p>Anotar tudo à mão numa planilha envelhece rápido. O <strong>GLPI</strong> tem um agente (GLPI Agent) que você instala em cada máquina. Ele envia sozinho para o servidor o processador, a memória, o disco, o número de série e os programas instalados. Quando um chamado chega, o técnico já vê no próprio chamado qual máquina é e o histórico dela.</p>
+      <figure data-il="invHistorico"></figure>
       <div class="destaque"><strong>Ligue o chamado ao equipamento</strong>Um notebook que aparece em 6 chamados de "desligando sozinho" em 3 meses está pedindo troca de bateria ou de ventoinha. Sem o vínculo no GLPI, cada técnico atende como se fosse a primeira vez.</div>
     </div></section>
 
@@ -317,6 +321,7 @@ Import-Csv .\novos.csv -Encoding UTF8 | ForEach-Object {
     <section data-aba="SSH com salto e túnel"><div class="txt">
       <h2>Uma porta aberta em vez de vinte</h2>
       <p>Se cada servidor aceitasse conexão de fora, haveria vinte lugares para atacar. O <strong>servidor de salto</strong> (ou <em>bastion</em>) é o único que a internet alcança. Os outros só respondem a ele.</p>
+      <figure data-il="bastionCaminho"></figure>
       <div data-rotina-sim="tunel"></div>
       <h2>Escreva uma vez só</h2>
       <p>Ninguém digita esses comandos inteiros todo dia. O arquivo <code>~/.ssh/config</code> guarda tudo:</p>

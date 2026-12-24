@@ -247,6 +247,7 @@ docker run -d --name banco-pg \
     <section data-aba="Cache de camadas e .dockerignore"><div class="txt">
       <h2>Como o cache de camadas economiza minutos em todo build</h2>
       <p>O Docker guarda em cache o resultado de cada linha do <code>Dockerfile</code>. Se uma linha muda (por exemplo, um arquivo copiado foi alterado), <strong>essa linha e todas as abaixo dela</strong> são reexecutadas do zero. Por isso a ordem importa muito:</p>
+      <figure data-il="dockerCache"></figure>
       <pre><code>FROM node:20-alpine
 WORKDIR /app
 
@@ -276,6 +277,7 @@ dist</code></pre>
     <section data-aba="Multi-stage Build (imagens enxutas)"><div class="txt">
       <h2>De 900 MB para 45 MB separando build e execução</h2>
       <p>Para compilar um projeto TypeScript, React, Go ou Java, você precisa de compilador, SDK e ferramentas pesadas: mas na hora de <strong>rodar em produção</strong>, você só precisa do resultado compilado. O <strong>Multi-stage Build</strong> usa dois <code>FROM</code> no mesmo <code>Dockerfile</code> e joga fora tudo que não precisa:</p>
+      <figure data-il="dockerEstagios"></figure>
       <pre><code># ESTÁGIO 1 (builder): compila o front-end com Node completo
 FROM node:20-alpine AS builder
 WORKDIR /app
@@ -403,6 +405,7 @@ networks:
 
       <h2>Por que <code>DB_HOST=localhost</code> quebra e <code>DB_HOST=banco</code> funciona?</h2>
       <p>Pense em cada contêiner como um apartamento separado dentro do mesmo prédio. Dentro do apartamento <code>api</code>, <code>localhost</code> (<code>127.0.0.1</code>) significa "aqui dentro do meu próprio apartamento":</p>
+      <figure data-il="dockerLocalhost"></figure>
       <ul>
         <li><strong>Com <code>DB_HOST=localhost</code> (QUEBRA):</strong> a API tenta conectar na porta <code>5432</code> dentro do próprio contêiner da API, onde não existe PostgreSQL nenhum. Erro imediato: <code>ECONNREFUSED 127.0.0.1:5432</code>.</li>
         <li><strong>Com <code>DB_HOST=banco</code> (FUNCIONA):</strong> a API pergunta ao DNS interno do Docker quem é <code>banco</code>. O Docker traduz <code>banco</code> para o IP privado do contêiner PostgreSQL (ex.: <code>172.18.0.2</code>) e entrega na porta <code>5432</code> sem precisar nem publicar a porta do banco para fora!</li>
@@ -465,6 +468,7 @@ JWT_SECRET=chave_aleatoria_longa_aqui</code></pre>
     <section data-aba="Proxy Reverso em contêiner (HTTPS)"><div class="txt">
       <h2>Um porteiro na porta 443 distribuindo para vários contêineres</h2>
       <p>Num servidor de produção com 4 aplicações em contêineres diferentes, você não pede para o usuário digitar <code>:3000</code> ou <code>:4000</code> no navegador. Na frente dos contêineres fica um <strong>Proxy Reverso</strong> (como <strong>Nginx</strong>, <strong>Traefik</strong> ou <strong>Caddy</strong>) escutando nas portas <code>80</code> e <code>443</code>:</p>
+      <figure data-il="proxyReverso"></figure>
       <ul>
         <li><strong>HTTPS automático:</strong> gerencia e renova o certificado TLS (Let's Encrypt) na porta <code>443</code> e redireciona HTTP para HTTPS.</li>
         <li><strong>Roteamento por domínio:</strong> <code>site.empresa.com</code> vai para <code>http://frontend:80</code> e <code>api.empresa.com</code> vai para <code>http://api:3000</code> pela rede interna do Docker, sem precisar expor as portas 3000/4000 para fora.</li>

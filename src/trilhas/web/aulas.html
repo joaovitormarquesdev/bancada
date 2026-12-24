@@ -171,6 +171,7 @@
 
     <section data-aba="Quem respondeu?"><div class="txt">
       <h2>O código também diz onde parou</h2>
+      <figure data-il="httpQuemResponde"></figure>
       <table class="tabela"><thead><tr><th>Código</th><th>Quem costuma responder</th><th>Quem conserta</th></tr></thead><tbody>
         <tr><td><code>400</code>, <code>415</code>, <code>422</code></td><td>A API</td><td>Quem montou o pedido</td></tr>
         <tr><td><code>401</code>, <code>403</code></td><td>A API</td><td>401: a credencial. 403: quem dá permissão</td></tr>
@@ -225,6 +226,7 @@
     <section data-aba="Lendo JSON sem medo"><div class="txt">
       <h2>JSON é só uma ficha organizada em texto</h2>
       <p>Quando você abre a aba Network do navegador ou testa uma API, a resposta quase sempre vem em <strong>JSON</strong> (JavaScript Object Notation). Apesar do nome técnico, ler JSON é simples porque ele usa só duas estruturas:</p>
+      <figure data-il="jsonLeitura"></figure>
       <ul>
         <li><strong>Chaves <code>{ }</code></strong> guardam um objeto com pares de <code>"campo": valor</code>.</li>
         <li><strong>Colchetes <code>[ ]</code></strong> guardam uma lista de vários itens separados por vírgula.</li>
@@ -423,6 +425,7 @@ Accept: application/json
     <section data-aba="Application, Cache e Cookies"><div class="txt">
       <h2>Quando o problema é só num computador</h2>
       <p>Você já viu um sistema abrir perfeitamente para todo o escritório, menos para uma pessoa? Antes de reinstalar navegador ou formatar o PC, teste abrir o sistema numa <strong>Janela Anônima (Ctrl + Shift + N)</strong>. A janela anônima ignora cache antigo, cookies velhos e extensões.</p>
+      <figure data-il="janelaAnonima"></figure>
       <p>Se funcionou na aba anônima, o defeito está nos dados guardados dentro do navegador daquela máquina. Na aba <strong>Application (Aplicativo)</strong> do DevTools você encontra exatamente o que limpar sem apagar o histórico inteiro do usuário:</p>
       <ul>
         <li><strong>Cookies:</strong> guardam a sessão de login. Um cookie corrompido ou de uma versão antiga pode deixar o sistema preso em loop de login.</li>

@@ -22,26 +22,8 @@
 
       <figure data-il="webFluxo"></figure>
 
-      <h3>Linha do tempo real: digitando <code>https://loja.com.br/produtos</code></h3>
-      <p>Veja quanto tempo cada etapa leva de verdade, em milissegundos (1 segundo = 1.000 ms), desde o momento em que você aperta Enter até os produtos aparecerem na tela:</p>
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Relógio</th>
-            <th>Duração</th>
-            <th>Etapa</th>
-            <th>O que acontece por baixo dos panos</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>0 ms -&gt; 15 ms</td><td><strong>15 ms</strong></td><td>1. DNS</td><td>Navegador pergunta ao DNS qual o IP de <code>loja.com.br</code> e recebe <code>203.0.113.45</code>.</td></tr>
-          <tr><td>15 ms -&gt; 55 ms</td><td><strong>40 ms</strong></td><td>2. TCP + TLS</td><td>Abre a conexão TCP na porta <code>443</code>, valida o certificado HTTPS e cria o túnel criptografado.</td></tr>
-          <tr><td>55 ms -&gt; 65 ms</td><td><strong>10 ms</strong></td><td>3. HTTP GET</td><td>Navegador envia <code>GET /produtos HTTP/1.1</code> com seus cabeçalhos pelo túnel seguro.</td></tr>
-          <tr><td>65 ms -&gt; 145 ms</td><td><strong>80 ms</strong></td><td>4. Resposta</td><td>Servidor consulta os produtos no banco e devolve <code>200 OK</code> com o HTML/JSON.</td></tr>
-          <tr><td>145 ms -&gt; 230 ms</td><td><strong>85 ms</strong></td><td>5. Renderização</td><td>Navegador aplica CSS, executa JS, carrega as fotos e desenha a loja pronta na tela.</td></tr>
-        </tbody>
-      </table>
-      <p><strong>Tempo total: 230 ms</strong> (menos de um quarto de segundo). Se a página demorar 12 segundos para abrir, olhar qual dessas 5 linhas travou entrega o culpado na hora: se foi na etapa 1, é DNS; na etapa 2, é rede ou firewall; na etapa 4, é o servidor ou o banco de dados lento.</p>
+      <h3>Quanto tempo leva cada etapa</h3>
+      <figure data-il="wbTempo"></figure>
 
       <h2>Por que o cadeado (HTTPS) importa tanto?</h2>
       <p>No <strong>HTTP</strong> puro (porta <code>80</code>), tudo viaja em texto aberto pela rede, como um cartão-postal: qualquer roteador, proxy ou pessoa no mesmo Wi-Fi público consegue ler senhas, cookies e dados enviados. No <strong>HTTPS</strong> (porta <code>443</code>), a mesma conversa viaja dentro de um envelope lacrado pelo protocolo <strong>TLS</strong>.</p>
@@ -390,60 +372,45 @@ Accept: application/json
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Investigando problemas no navegador (DevTools)</h1>
-    <p class="lead">O botão F12 do navegador não é exclusivo de programadores. Para quem trabalha com suporte, redes ou sistemas, o DevTools é o raio-X que mostra em segundos se um sistema quebrou no PC do usuário, na permissão ou no servidor.</p>
+    <p class="lead">O F12 mostra o que a página pediu, o que o servidor respondeu e o que ficou guardado. Com ele você descobre em minutos se o problema está no PC, na permissão ou no servidor.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Aba Network (Rede)"><div class="txt">
-      <h2>Enxergando cada pedido que o site faz</h2>
-      <p>Quando um usuário diz "eu clico em Salvar e não acontece nada", aperte <strong>F12</strong> (ou clique com o botão direito e escolha <em>Inspecionar</em>), vá na aba <strong>Network (Rede)</strong> e clique no botão de novo. Tudo o que o navegador pede ao servidor aparece listado em tempo real.</p>
-      <p>Dica prática: marque o filtro <strong>Fetch/XHR</strong> para esconder imagens e fontes e ver apenas as chamadas para a API do sistema. Olhe para quatro colunas principais:</p>
-      <ul>
-        <li><strong>Name:</strong> qual rota foi chamada (ex.: <code>/api/pedidos</code>).</li>
-        <li><strong>Status:</strong> o código HTTP devolvido. Linhas vermelhas com <code>401</code>, <code>403</code>, <code>404</code>, <code>500</code> ou <code>502</code> entregam na hora o que aconteceu.</li>
-        <li><strong>Time:</strong> quanto tempo o servidor demorou para responder. Se uma chamada levou <code>12.4 s</code>, o gargalo está naquela rota ou no banco de dados.</li>
-        <li><strong>Payload e Response:</strong> clicando na linha vermelha, a aba <em>Payload</em> mostra o que o navegador enviou e a aba <em>Response</em> mostra a mensagem exata de erro devolvida pelo servidor.</li>
-      </ul>
+    <section data-aba="Por qual aba começar"><div class="txt">
+      <h2>A queixa escolhe a aba</h2>
+      <figure data-il="wbF12"></figure>
+    </div></section>
 
+    <section data-aba="Rede: o que foi pedido"><div class="txt">
+      <h2>Uma linha para cada pedido</h2>
+      <p>Abra o F12 <strong>antes</strong> de repetir o erro, porque ele só grava a partir daí. O filtro <strong>Fetch/XHR</strong> esconde imagens e fontes e deixa só as chamadas para a API.</p>
       <figure data-il="devtoolsNetwork"></figure>
-
-      <p>Se você precisar enviar evidência para a equipe de desenvolvimento ou para o suporte do fornecedor, um print da aba Network mostrando a URL, o código de status e o texto da aba <em>Response</em> vale mais do que dez parágrafos descrevendo o problema.</p>
+      <p>Para pedir ajuda a quem fez o sistema, mande o endereço, o código e o texto da aba Resposta. Antes, cubra tokens e senhas: o cabeçalho <code>Authorization</code> dá acesso à conta da pessoa.</p>
     </div></section>
 
-    <section data-aba="Console e CORS"><div class="txt">
-      <h2>Lendo erros na aba Console</h2>
-      <p>A aba <strong>Console</strong> é o diário de bordo do navegador. Quando um botão trava ou a tela fica branca, quase sempre aparece uma linha vermelha ali explicando o motivo. Dois erros são figurinhas carimbadas:</p>
-      <dl class="variacoes">
-        <dt>Erros de JavaScript (ex.: <code>TypeError: Cannot read properties of undefined</code>)</dt>
-        <dd>Significa que o código do frontend tentou usar um dado que não veio como esperado (ou quebrou após uma atualização). Copie a mensagem vermelha e encaminhe para o time do sistema.</dd>
-        <dt>Erro de CORS (<code>blocked by CORS policy</code>)</dt>
-        <dd><strong>CORS</strong> (Cross-Origin Resource Sharing) é uma trava de segurança do navegador. Ele impede que um site num endereço (ex.: <code>https://app.empresa.com</code>) leia respostas de uma API em outro endereço (ex.: <code>https://api.empresa.com</code>) sem que a API autorize explicitamente isso no cabeçalho <code>Access-Control-Allow-Origin</code>.</dd>
-      </dl>
-      <p>A pegadinha do CORS: muita gente vê o erro no navegador e acha que a internet ou o PC está bloqueando, mas quem precisa liberar a origem permitida é o <strong>servidor da API (backend)</strong>, não o navegador do usuário.</p>
+    <section data-aba="Console: o que quebrou"><div class="txt">
+      <h2>Leia a primeira linha vermelha</h2>
+      <p>As de baixo costumam ser consequência dela.</p>
+      <table class="tabela"><thead><tr><th>Mensagem</th><th>Significa</th></tr></thead><tbody>
+        <tr><td><code>Cannot read properties of undefined</code></td><td>O código esperava um dado que não veio. Veja na Rede se a API respondeu</td></tr>
+        <tr><td><code>blocked by CORS policy</code></td><td>A API não liberou esta página. Veja a <a href="#web-cors">aula de CORS</a></td></tr>
+        <tr><td><code>net::ERR_ABORTED 404</code></td><td>Um arquivo do site não existe no servidor</td></tr>
+        <tr><td><code>ERR_BLOCKED_BY_CLIENT</code></td><td>Uma extensão bloqueou, quase sempre a de anúncios</td></tr>
+        <tr><td><code>Mixed Content</code></td><td>Página HTTPS tentando usar algo em HTTP</td></tr>
+      </tbody></table>
     </div></section>
 
-    <section data-aba="Application, Cache e Cookies"><div class="txt">
-      <h2>Quando o problema é só num computador</h2>
-      <p>Você já viu um sistema abrir perfeitamente para todo o escritório, menos para uma pessoa? Antes de reinstalar navegador ou formatar o PC, teste abrir o sistema numa <strong>Janela Anônima (Ctrl + Shift + N)</strong>. A janela anônima ignora cache antigo, cookies velhos e extensões.</p>
+    <section data-aba="Aplicativo: o que está guardado"><div class="txt">
+      <h2>Quando é só em um computador</h2>
       <figure data-il="janelaAnonima"></figure>
-      <p>Se funcionou na aba anônima, o defeito está nos dados guardados dentro do navegador daquela máquina. Na aba <strong>Application (Aplicativo)</strong> do DevTools você encontra exatamente o que limpar sem apagar o histórico inteiro do usuário:</p>
-      <ul>
-        <li><strong>Cookies:</strong> guardam a sessão de login. Um cookie corrompido ou de uma versão antiga pode deixar o sistema preso em loop de login.</li>
-        <li><strong>LocalStorage / SessionStorage:</strong> guardam preferências, tokens e rascunhos do sistema web.</li>
-        <li><strong>Clear site data (Limpar dados do site):</strong> dentro da opção <em>Storage</em>, apaga cache, cookies e storage <strong>apenas daquele site</strong>, preservando todas as outras senhas e abas do usuário.</li>
-      </ul>
-      <p>E na aba Network existe também a caixinha <strong>Disable cache</strong>: enquanto o F12 estiver aberto, ela força o navegador a baixar tudo novo do servidor, ótimo para conferir se uma correção já entrou no ar (ou use <strong>Ctrl + Shift + R</strong> para recarregar ignorando o cache).</p>
-
-      <h3>Roteiro prático: 3 bugs reais resolvidos no F12 em menos de 2 minutos</h3>
-      <dl class="variacoes">
-        <dt>Bug 1: "Eu clico no botão Salvar e não acontece nada!"</dt>
-        <dd><strong>Diagnóstico no F12:</strong> abra a aba <strong>Network</strong>, marque <em>Fetch/XHR</em> e clique em Salvar novamente. Aparece uma linha vermelha <code>POST /api/clientes</code> com status <strong><code>403 Forbidden</code></strong>. Clicando na linha e abrindo a aba <em>Response</em>, está escrito <code>{"erro": "Perfil somente leitura não pode salvar"}</code>. Conclusão: o botão não está quebrado, falta permissão de escrita para aquele usuário.</dd>
-        <dt>Bug 2: "O painel novo abriu totalmente em tela branca!"</dt>
-        <dd><strong>Diagnóstico no F12:</strong> abra a aba <strong>Console</strong>. Logo no topo surge o texto vermelho: <code>Access to fetch at 'https://api.loja.com.br/produtos' from origin 'https://loja.com.br' has been blocked by CORS policy</code>. Conclusão: não é internet nem vírus no PC; a equipe do backend precisa liberar <code>https://loja.com.br</code> no cabeçalho <code>Access-Control-Allow-Origin</code> da API.</dd>
-        <dt>Bug 3: "O financeiro atualizou o preço, mas na minha tela só aparece o valor antigo!"</dt>
-        <dd><strong>Diagnóstico no F12:</strong> abra o sistema em uma <strong>Janela Anônima (Ctrl + Shift + N)</strong> e o preço novo aparece na hora. De volta à janela normal, pressione <strong>Ctrl + Shift + R</strong> (Hard Reload) ou abra F12 -&gt; aba <strong>Application</strong> -&gt; <em>Storage</em> -&gt; <strong>Clear site data</strong> para limpar o cache e o LocalStorage antigos apenas daquele site. O preço atualizado carrega imediatamente.</dd>
-      </dl>
+      <p>Funcionou na janela anônima? Em <strong>Aplicativo</strong>, <strong>Armazenamento</strong>, use <strong>Limpar dados do site</strong>. Isso apaga só o que é daquele endereço. O porquê está em <a href="#web-cache-cookies">cache e cookies</a>.</p>
     </div></section>
+
+    <section data-aba="Pratique: seis chamados no F12"><div class="txt">
+      <p>Ache a linha que prova o problema e só depois escolha o conserto.</p>
+    </div>
+    <div data-sim-f12></div>
+    </section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
@@ -472,6 +439,243 @@ Accept: application/json
     </aside>
   </div>
   <div class="txt"><div data-quiz="web-devtools"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="web-cors" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>CORS: por que o navegador bloqueia</h1>
+    <p class="lead">A API responde no Postman e falha na página. Não é internet, nem firewall. É uma regra do navegador, e quem libera é o servidor. Aqui você entende a regra e escreve a liberação certa.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que é uma origem"><div class="txt">
+<h2>Três partes que precisam bater</h2>
+      <figure data-il="wbOrigem"></figure>
+      <p>Por padrão, uma página só lê respostas da própria origem. Sem isso, qualquer site aberto em outra aba poderia ler o seu banco usando o login que já está no navegador.</p>
+    </div></section>
+
+    <section data-aba="Quem bloqueia"><div class="txt">
+<h2>A resposta chega e fica na porta</h2>
+      <figure data-il="wbCors"></figure>
+      <p>Por isso o Postman e o <code>curl</code> funcionam: eles não são navegadores e não aplicam a regra.</p>
+    </div></section>
+
+    <section data-aba="A pergunta antes do pedido"><div class="txt">
+<h2>O OPTIONS que aparece do nada</h2>
+      <figure data-il="wbPreflight"></figure>
+      <p>Esse primeiro pedido se chama <strong>preflight</strong>, e vai sem o token. Se a API exige login até no <code>OPTIONS</code>, ela responde 401, e o navegador mostra erro de CORS.</p>
+    </div></section>
+
+    <section data-aba="Liberar do jeito certo"><div class="txt">
+<h2>Quatro cabeçalhos na resposta da API</h2>
+      <table class="tabela"><thead><tr><th>Cabeçalho</th><th>O que libera</th></tr></thead><tbody>
+        <tr><td><code>Access-Control-Allow-Origin</code></td><td>Uma origem exata, ou <code>*</code> para API pública</td></tr>
+        <tr><td><code>Access-Control-Allow-Methods</code></td><td>PUT, PATCH, DELETE</td></tr>
+        <tr><td><code>Access-Control-Allow-Headers</code></td><td><code>Content-Type</code> com JSON, <code>Authorization</code></td></tr>
+        <tr><td><code>Access-Control-Allow-Credentials</code></td><td>Enviar cookies. Não funciona junto com <code>*</code></td></tr>
+      </tbody></table>
+      <pre data-lg="ts"><code>import cors from 'cors';
+
+app.use(cors({
+  origin: ['https://loja.com.br', 'http://localhost:5173'],
+  credentials: true,
+  maxAge: 600,
+}));</code></pre>
+      <p>Confira sem abrir o navegador:</p>
+      <pre data-lg="sh"><code>curl -i -X OPTIONS https://api.loja.com.br/clientes \
+  -H "Origin: https://loja.com.br" \
+  -H "Access-Control-Request-Method: DELETE"</code></pre>
+      <div class="seguranca"><strong>CORS não protege a API</strong>Ele só controla navegadores. Quem chama por fora não é barrado, então login e permissão continuam sendo conferidos no servidor.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Posso usar <code>mode: "no-cors"</code> para o erro sumir?</summary><p>O erro some e os dados também. A página recebe uma resposta vazia, que ela não pode ler. O conserto é na API.</p></details>
+      <details><summary>Não tenho acesso à API de terceiros. O que faço?</summary><p>Chame essa API pelo seu servidor, e a página chama o seu servidor. Entre servidores não existe CORS. Assim a chave da API também não fica exposta.</p></details>
+      <details><summary>O erro é de CORS, mas a API estava com erro 500.</summary><p>Acontece muito. Em caso de erro, vários servidores respondem sem os cabeçalhos de CORS, e o navegador só mostra a falta deles. Olhe o log da API.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="web-cache-cookies" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Cache e cookies: o que o navegador guarda</h1>
+    <p class="lead">"Aqui funciona, no computador dela não." Quase sempre a diferença está no que cada navegador guardou. Aqui você entende quando ele reaproveita um arquivo, como evitar versão antiga e o que faz um login durar.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Três respostas para o mesmo pedido"><div class="txt">
+<h2>Nem todo pedido vai até o servidor</h2>
+      <figure data-il="wbCache"></figure>
+      <p>Na aba Rede, a coluna Tamanho mostra qual das três aconteceu.</p>
+    </div></section>
+
+    <section data-aba="Quem manda é o Cache-Control"><div class="txt">
+<h2>O servidor diz por quanto tempo vale</h2>
+      <table class="tabela"><thead><tr><th>Valor</th><th>O que o navegador faz</th><th>Use em</th></tr></thead><tbody>
+        <tr><td><code>max-age=31536000, immutable</code></td><td>Usa por um ano sem perguntar</td><td>Arquivos com código no nome</td></tr>
+        <tr><td><code>no-cache</code></td><td>Guarda, mas pergunta antes de usar</td><td><code>index.html</code></td></tr>
+        <tr><td><code>no-store</code></td><td>Não guarda nada</td><td>Extrato, prontuário, dados pessoais</td></tr>
+        <tr><td><code>private</code></td><td>Só o navegador guarda, e a CDN não</td><td>Página de quem está logado</td></tr>
+      </tbody></table>
+      <p>O nome engana: <code>no-cache</code> não proíbe guardar. Quem proíbe é o <code>no-store</code>.</p>
+      <h2>Publicar sem pedir Ctrl + F5 para ninguém</h2>
+      <figure data-il="wbHash"></figure>
+      <pre data-lg="nginx"><code>location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+location = /index.html { add_header Cache-Control "no-cache"; }</code></pre>
+    </div></section>
+
+    <section data-aba="Cookies e suas marcas"><div class="txt">
+<h2>Anatomia de um cookie de login</h2>
+      <figure data-il="wbCookie"></figure>
+      <table class="tabela"><thead><tr><th>Sintoma</th><th>O que conferir no cookie</th></tr></thead><tbody>
+        <tr><td>Login volta para o login</td><td><code>Secure</code> em página HTTP</td></tr>
+        <tr><td>Funciona no site e não dentro de um iframe</td><td>Falta <code>SameSite=None; Secure</code></td></tr>
+        <tr><td>Vale em <code>app.</code> e não em <code>www.</code></td><td>Falta <code>Domain=loja.com.br</code></td></tr>
+        <tr><td>Sai sozinho ao fechar o navegador</td><td>Falta <code>Max-Age</code></td></tr>
+      </tbody></table>
+    </div></section>
+
+    <section data-aba="Cookie ou localStorage"><div class="txt">
+<h2>Onde guardar cada coisa</h2>
+      <table class="tabela"><thead><tr><th></th><th>Cookie</th><th>localStorage</th><th>sessionStorage</th></tr></thead><tbody>
+        <tr><td>Vai junto com o pedido</td><td>Sim, sozinho</td><td>Não</td><td>Não</td></tr>
+        <tr><td>JavaScript lê</td><td>Não, se tiver <code>HttpOnly</code></td><td>Sim</td><td>Sim</td></tr>
+        <tr><td>Tamanho</td><td>4 KB</td><td>uns 5 MB</td><td>uns 5 MB</td></tr>
+        <tr><td>Some quando</td><td>vence</td><td>alguém limpa</td><td>a aba fecha</td></tr>
+        <tr><td>Bom para</td><td>sessão de login</td><td>tema, filtros</td><td>rascunho de formulário</td></tr>
+      </tbody></table>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Limpar o cache apaga as senhas salvas?</summary><p>Não, se você marcar só "imagens e arquivos em cache". Marcando cookies, a pessoa sai de todos os sites. Prefira limpar só o site com problema, pelo F12 ou pelo ícone ao lado do endereço.</p></details>
+      <details><summary>Atualizei o site e alguns clientes ainda veem o antigo, mesmo em janela anônima.</summary><p>Então não é o navegador. Há uma CDN no meio, como a Cloudflare, com a cópia velha. Limpe o cache nela.</p></details>
+      <details><summary>Todo site precisa daquele aviso de cookies?</summary><p>A LGPD pede clareza e, para rastreio e anúncios, consentimento. Cookie necessário para o site funcionar, como o de login, não depende dessa escolha.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="web-dominio-https" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Domínio e HTTPS: do nome ao cadeado</h1>
+    <p class="lead">Comprar o nome, apontar para o servidor e ligar o cadeado são três etapas separadas. Quando o site cai "sem ninguém mexer em nada", quase sempre foi uma delas que venceu.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Três contas diferentes"><div class="txt">
+<h2>Quem cuida de quê</h2>
+      <figure data-il="wbDominio"></figure>
+    </div></section>
+
+    <section data-aba="Os registros de DNS"><div class="txt">
+<h2>Uma zona por dentro</h2>
+      <figure data-il="wbRegistros"></figure>
+      <p>Ao trocar de hospedagem, mude só o A e o CNAME do site. Apagar o MX derruba o e-mail da empresa inteira. Antes de mexer, tire um print de tudo.</p>
+      <h2>Quanto tempo demora</h2>
+      <figure data-il="wbTtl"></figure>
+      <pre data-lg="sh"><code>dig loja.com.br A +noall +answer     # valor e TTL que restam
+dig @1.1.1.1 www.loja.com.br +short  # pergunta a outro servidor
+whois loja.com.br                    # quando o domínio vence</code></pre>
+    </div></section>
+
+    <section data-aba="Ligar o HTTPS"><div class="txt">
+<h2>De onde vem a confiança</h2>
+      <figure data-il="wbCadeia"></figure>
+      <p>Na Vercel, na Netlify e na Cloudflare o certificado sai sozinho. Em servidor próprio com nginx, o certbot cuida disso com o Let's Encrypt, que é gratuito:</p>
+      <pre data-lg="sh"><code>sudo apt install certbot python3-certbot-nginx
+sudo certbot --nginx -d loja.com.br -d www.loja.com.br
+sudo certbot renew --dry-run     # a renovação vai funcionar?</code></pre>
+      <p>O domínio já precisa apontar para o servidor, e a porta 80 tem de estar aberta: é por ela que o Let's Encrypt confere que o nome é seu. O certificado dura no máximo 90 dias, por isso a renovação precisa ser automática.</p>
+    </div></section>
+
+    <section data-aba="Quando o cadeado quebra"><div class="txt">
+<h2>O código do erro diz o motivo</h2>
+      <table class="tabela"><thead><tr><th>Erro no navegador</th><th>Causa</th><th>Conserto</th></tr></thead><tbody>
+        <tr><td><code>ERR_CERT_DATE_INVALID</code></td><td>Venceu, ou o relógio do PC está errado</td><td>Renovar. Se for só em um PC, acertar a hora</td></tr>
+        <tr><td><code>ERR_CERT_COMMON_NAME_INVALID</code></td><td>O certificado é de outro nome</td><td>Incluir o <code>www</code> ou o subdomínio</td></tr>
+        <tr><td><code>ERR_CERT_AUTHORITY_INVALID</code></td><td>Certificado feito em casa, ou falta o intermediário</td><td>Usar o <code>fullchain</code></td></tr>
+        <tr><td><code>ERR_TOO_MANY_REDIRECTS</code></td><td>A CDN fala HTTP com o servidor, e ele manda voltar para HTTPS</td><td>Na Cloudflare, SSL em Full (strict)</td></tr>
+        <tr><td>Cadeado com aviso, imagens faltando</td><td>A página chama algo por <code>http://</code></td><td>Trocar os endereços para <code>https://</code></td></tr>
+      </tbody></table>
+      <pre data-lg="sh"><code>echo | openssl s_client -connect loja.com.br:443 -servername loja.com.br 2>/dev/null | openssl x509 -noout -subject -dates</code></pre>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Certificado pago é mais seguro que o gratuito?</summary><p>A criptografia é a mesma. O pago pode incluir suporte e a conferência da empresa, mas o navegador mostra o mesmo cadeado.</p></details>
+      <details><summary>Posso usar CNAME no domínio principal, sem www?</summary><p>A regra do DNS não permite, porque ali já há outros registros. Alguns provedores oferecem ALIAS ou CNAME flattening, que resolve isso. Sem eles, use um registro A.</p></details>
+      <details><summary>O domínio venceu ontem. Perdi?</summary><p>Normalmente não. Há um período em que só o dono pode renovar, e o site volta algumas horas depois do pagamento. Deixe a renovação automática ligada e o e-mail de contato atualizado.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="web-publicar" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Como um site vai para o ar</h1>
+    <p class="lead">No seu computador funciona com <code>npm run dev</code>. Para o mundo ver, falta escolher onde rodar, construir a versão final e saber voltar atrás. Aqui você faz esse caminho e evita os tropeços da primeira vez.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Onde colocar"><div class="txt">
+<h2>Quatro lugares possíveis</h2>
+      <figure data-il="wbOnde"></figure>
+      <p>Pergunte primeiro se há algo rodando no servidor. Se o site é só HTML, CSS e JavaScript no navegador, ele é estático, mesmo que tenha sido feito em React.</p>
+    </div></section>
+
+    <section data-aba="O caminho automático"><div class="txt">
+<h2>Do push até o ar</h2>
+      <figure data-il="wbPublica"></figure>
+      <p>Na Vercel ou na Netlify isso já vem pronto: conecte o repositório, informe o comando de build e a pasta de saída. Cada branch ganha um endereço de teste antes de ir para o principal.</p>
+    </div></section>
+
+    <section data-aba="Em um servidor próprio"><div class="txt">
+<h2>Site estático com nginx</h2>
+      <pre data-lg="sh"><code>npm ci && npm run build
+rsync -av --delete dist/ usuario@servidor:/var/www/loja/</code></pre>
+      <pre data-lg="nginx"><code>server {
+  listen 80;
+  server_name loja.com.br www.loja.com.br;
+  root /var/www/loja;
+  location / { try_files $uri /index.html; }
+  location /api/ { proxy_pass http://127.0.0.1:3000; }
+}</code></pre>
+      <p>Antes de recarregar, teste a configuração: <code>sudo nginx -t && sudo systemctl reload nginx</code>. Depois ligue o <a href="#web-dominio-https">HTTPS</a>. Se a API roda em contêiner, veja <a href="#cloud-cicd-deploy">Docker em produção</a>.</p>
+      <h2>Abre no início e dá 404 no F5</h2>
+      <figure data-il="wbSpa"></figure>
+    </div></section>
+
+    <section data-aba="Funcionava no meu PC"><div class="txt">
+<h2>O que muda entre o seu PC e o servidor</h2>
+      <table class="tabela"><thead><tr><th>Sintoma</th><th>Causa</th></tr></thead><tbody>
+        <tr><td>A página chama <code>localhost:3000</code></td><td>O endereço da API ficou escrito no código. Leve para uma variável de ambiente</td></tr>
+        <tr><td>Variável aparece como <code>undefined</code></td><td>No Vite ela precisa começar com <code>VITE_</code> e existir na hora do build</td></tr>
+        <tr><td>Imagem dá 404 só no servidor</td><td>O Linux diferencia <code>Logo.png</code> de <code>logo.png</code></td></tr>
+        <tr><td>Build falha com <code>Cannot find module</code></td><td>O pacote está no seu PC e não no <code>package.json</code></td></tr>
+        <tr><td><code>502 Bad Gateway</code></td><td>O nginx está de pé e a aplicação atrás dele, não</td></tr>
+      </tbody></table>
+      <div class="seguranca"><strong>Variável do front-end não é segredo</strong>Tudo que começa com <code>VITE_</code> vai dentro do JavaScript, e qualquer pessoa lê no F12. Chave secreta fica só no servidor.</div>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Subi uma versão com erro. Como volto?</summary><p>Nas plataformas, abra a publicação anterior e promova de novo. Em servidor próprio, guarde cada versão em uma pasta e deixe o nginx apontar para um link: voltar é trocar o link.</p></details>
+      <details><summary>Plano gratuito serve para um cliente?</summary><p>Leia os termos: alguns não permitem uso comercial, e outros desligam o app sem visitas, que demora para acordar. Para quem está pagando, contrate um plano.</p></details>
+      <details><summary>Como sei que o site caiu antes do cliente ligar?</summary><p>Use um monitor que abre a página a cada minuto e avisa, como o Uptime Kuma ou o UptimeRobot. Monitore também a data do certificado.</p></details>
+    </div></section>
+  </div>
+
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 

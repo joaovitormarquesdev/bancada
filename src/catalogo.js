@@ -161,7 +161,11 @@ export const MODULOS = {
   ],
   'lista-web': [
     ['web-auth-headers', 'Headers HTTP e Autenticação (Cookies, Session e JWT)', 'Content-Type, Authorization Bearer, diferença prática entre Cookie/Session e token JWT e como evitar vazamento.'],
-    ['web-devtools', 'Investigando problemas no navegador (DevTools)', 'Aba Network, Console, CORS, cache e cookies para isolar falhas em segundos.'],
+    ['web-devtools', 'Investigando problemas no navegador (DevTools)', 'Rede, Console e Aplicativo, com seis chamados para resolver em um navegador com F12.', true],
+    ['web-cors', 'CORS: por que o navegador bloqueia', 'O que é uma origem, o OPTIONS que aparece do nada e como liberar do jeito certo na API.'],
+    ['web-cache-cookies', 'Cache e cookies: o que o navegador guarda', 'Cache-Control, 304, versão antiga na tela, cookie de login e localStorage.'],
+    ['web-dominio-https', 'Domínio e HTTPS: do nome ao cadeado', 'Registro, zona de DNS, TTL, certificado gratuito e o que cada erro de cadeado quer dizer.'],
+    ['web-publicar', 'Como um site vai para o ar', 'Onde hospedar, publicação automática, nginx, 404 no F5 e o que muda entre o seu PC e o servidor.'],
   ],
   'lista-web-junta': [
     ['web-junta', 'Laboratório prático: requisições HTTP', 'Dez missões para montar pedidos, ler cabeçalhos e resolver 401, 403, 415, 422, 304, 429, 502 e CORS.'],
@@ -320,7 +324,7 @@ export const SECAO_MOD = {
   'lista-git': ['trilha-git', 'Git e GitHub na Prática', 'Branches, conflitos e equipe'],
   'lista-git-junta': ['trilha-git', 'Git e GitHub na Prática', 'Laboratório prático'],
   'lista-web-base': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Web, HTTP e autenticação'],
-  'lista-web': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Diagnóstico em produção'],
+  'lista-web': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Navegador, domínio e publicação'],
   'lista-web-junta': ['trilha-web', 'Web, HTTP e APIs na Prática', 'Laboratório prático'],
   'lista-dados-mod': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Modelagem e NoSQL'],
   'lista-dados': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Consultas SQL, JOINs e CTEs'],

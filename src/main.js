@@ -151,7 +151,11 @@ const META_AULAS = {
   'web-como-funciona': { tempo: '~10 min', tipo: 'Investigação', classe: 'sim' },
   'web-http-apis': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
   'web-rest-json': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
-  'web-devtools': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'web-devtools': { tempo: '~20 min', tipo: 'Simulador', classe: 'sim' },
+  'web-cors': { tempo: '~9 min' },
+  'web-cache-cookies': { tempo: '~10 min' },
+  'web-dominio-https': { tempo: '~10 min' },
+  'web-publicar': { tempo: '~10 min' },
   'web-junta': { tempo: '~10 min', tipo: 'Desafio final', classe: 'sim' },
   'db-fundamentos': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
   'db-relacionamentos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
@@ -1537,6 +1541,7 @@ function rota() {
   if ($('[data-sim-gpo]', alvo)) lazy('gpo', () => import('./gpoSim.js')).then(m => m.montarGpo(alvo));
   if ($('[data-sim-build]', alvo)) lazy('build', () => import('./buildSim.js')).then(m => m.montarBuild(alvo));
   if ($('[data-sim-compose]', alvo)) lazy('compose', () => import('./composeSim.js')).then(m => m.montarCompose(alvo));
+  if ($('[data-sim-f12]', alvo)) lazy('f12', () => import('./f12Sim.js')).then(m => m.montarF12(alvo));
   if ($('[data-sim-cron]', alvo)) lazy('cron', () => import('./cronSim.js')).then(m => m.montarCron(alvo));
   if ($('[data-sim-chmod]', alvo)) lazy('chmod', () => import('./chmodSim.js')).then(m => m.montarChmod(alvo));
   if ($('[data-sim-pipe]', alvo)) lazy('pipe', () => import('./pipeSim.js')).then(m => m.montarPipe(alvo));

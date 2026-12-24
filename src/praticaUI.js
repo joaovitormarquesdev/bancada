@@ -303,7 +303,7 @@ function montarInstanciaPratica(host) {
     }
     const st = sessao.get(casoId);
     if (st && st.timeline.length > 0) {
-      return { rotulo: 'Em atendimento', classe: 'st-atend' };
+      return { rotulo: 'Em atendimento (atribuído)', classe: 'st-atend' };
     }
     return { rotulo: 'Novo', classe: 'st-novo' };
   }
@@ -311,99 +311,37 @@ function montarInstanciaPratica(host) {
   function sidebarHTML() {
     const total = CASOS.length;
     const feitos = resolvidos.size;
-    const pct = total ? Math.round((feitos / total) * 100) : 0;
-    const abertos = total - feitos;
-    const limparBtn =
-      feitos > 0
-        ? '<button type="button" class="glpi-sb-reset" data-acao="limpar-progresso">Zerar</button>'
-        : '';
-
+    const secao = (ico, nome) => `<span class="gm-sec">${iconeSVG(ico, 'glpi-nav-ico')}${nome}</span>`;
     return `
-      <aside class="glpi-sidebar" aria-label="Menu principal do GLPI">
-        <div class="glpi-brand">
-          <span class="glpi-brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
-              <path d="M8.5 12.2l2.3 2.3 4.8-5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="glpi-brand-txt">
-            <strong>GLPI</strong>
-            <small>Central de TI</small>
-          </span>
-        </div>
-
-        <nav class="glpi-nav" aria-label="Seções do GLPI">
-          <button
-            type="button"
-            class="glpi-nav-item${abaAtual === 'chamados' ? ' ativo' : ''}"
-            data-nav="chamados"
-            aria-current="${abaAtual === 'chamados' ? 'page' : 'false'}"
-          >
-            ${iconeSVG('ticket', 'glpi-nav-ico')}
-            <span>Chamados</span>
-            <span class="glpi-nav-badge">${abertos}</span>
-          </button>
-
-          <button
-            type="button"
-            class="glpi-nav-item${abaAtual === 'ativos' ? ' ativo' : ''}"
-            data-nav="ativos"
-            aria-current="${abaAtual === 'ativos' ? 'page' : 'false'}"
-          >
-            ${iconeSVG('ativos', 'glpi-nav-ico')}
-            <span>Ativos</span>
-            <span class="glpi-nav-badge muted">${total}</span>
-          </button>
+      <aside class="glpi-sidebar">
+        <strong class="gm-logo">GLPI</strong>
+        <nav class="gm-nav" aria-label="Menu do GLPI">
+          <button type="button" class="gm-sec gm-ativos${abaAtual === 'ativos' ? ' ativo' : ''}" data-nav="ativos">${iconeSVG('ativos', 'glpi-nav-ico')}Ativos</button>
+          <div class="gm-grupo">
+            ${secao('ticket', 'Assistência')}
+            <button type="button" class="gm-item${abaAtual === 'chamados' ? ' ativo' : ''}" data-nav="chamados">Chamados <i>${total - feitos}</i></button>
+            <span class="gm-item gm-off">Problemas</span><span class="gm-item gm-off">Mudanças</span><span class="gm-item gm-off">Planejamento</span><span class="gm-item gm-off">Estatísticas</span>
+          </div>
+          <div class="gm-resto gm-off">${secao('painel', 'Gerência')}${secao('cmd', 'Ferramentas')}${secao('user', 'Administração')}${secao('rede', 'Configurar')}</div>
         </nav>
-
         <div class="glpi-sb-prog" aria-live="polite">
-          <div class="glpi-sb-prog-top">
-            <span>Progresso</span>
-            <strong>${feitos}/${total}</strong>
-          </div>
-          <div class="glpi-sb-bar" aria-hidden="true">
-            <i style="width:${pct}%"></i>
-          </div>
-          <div class="glpi-sb-prog-foot">
-            <span>${feitos === total ? 'Fila zerada!' : `${feitos} solucionado${feitos === 1 ? '' : 's'}`}</span>
-            ${limparBtn}
-          </div>
+          <div class="glpi-sb-prog-top"><span>${feitos === total ? 'Fila zerada!' : 'Solucionados'}</span><strong>${feitos}/${total}</strong></div>
+          <div class="glpi-sb-bar" aria-hidden="true"><i style="width:${Math.round((feitos / total) * 100)}%"></i></div>
+          ${feitos ? '<button type="button" class="glpi-sb-reset" data-acao="limpar-progresso">Zerar</button>' : ''}
         </div>
-      </aside>
-    `;
+      </aside>`;
   }
 
   function topbarHTML(casoAtual) {
-    let migalha = `
-      <nav class="glpi-crumb" aria-label="Caminho da central">
-        <span class="glpi-crumb-home">${iconeSVG('home', 'glpi-crumb-ico')} Início</span>
-        <span class="glpi-sep" aria-hidden="true">&gt;</span>
-        <strong>${abaAtual === 'ativos' ? 'Ativos' : 'Chamados'}</strong>
-      </nav>
-    `;
-
-    if (casoAtual) {
-      migalha = `
-        <nav class="glpi-crumb" aria-label="Caminho do chamado">
-          <span class="glpi-crumb-home">${iconeSVG('home', 'glpi-crumb-ico')} Início</span>
-          <span class="glpi-sep" aria-hidden="true">&gt;</span>
-          <button type="button" class="glpi-crumb-link" data-acao="voltar">Chamados</button>
-          <span class="glpi-sep" aria-hidden="true">&gt;</span>
-          <strong>${esc(casoAtual.numero)}</strong>
-        </nav>
-      `;
-    }
-
+    const sep = '<span class="glpi-sep" aria-hidden="true">/</span>';
+    const caminho = abaAtual === 'ativos'
+      ? '<strong>Ativos</strong>'
+      : `<span>Assistência</span>${sep}${casoAtual ? `<button type="button" class="glpi-crumb-link" data-acao="voltar">Chamados</button>${sep}<strong>${esc(casoAtual.numero.slice(1))}</strong>` : '<strong>Chamados</strong>'}`;
     return `
       <header class="glpi-topbar">
-        ${migalha}
-        <div class="glpi-topbar-user">
-          <span class="glpi-topbar-nome">Você · Suporte TI</span>
-          <span class="glpi-user-sq" aria-hidden="true">TI</span>
-        </div>
-      </header>
-    `;
+        <nav class="glpi-crumb" aria-label="Caminho">${iconeSVG('home', 'glpi-crumb-ico')}<span>Home</span>${sep}${caminho}</nav>
+        <div class="glpi-topbar-user"><span class="glpi-topbar-nome">Técnico<small>Entidade raiz</small></span><span class="glpi-user-sq" aria-hidden="true">TI</span></div>
+      </header>`;
   }
 
   function montarShellHTML(casoAtual, corpoHTML, extraHTML = '') {
@@ -437,22 +375,28 @@ function montarInstanciaPratica(host) {
     }
     return lista.map((caso) => {
       const st = statusDoChamado(caso.id);
-      const remotoOk = caso.remoto.disponivel;
       return `
-        <button type="button" class="gl-linha${resolvidos.has(caso.id) ? ' solucionado' : ''}" data-abrir="${esc(caso.id)}">
+        <button type="button" class="gl-linha" data-abrir="${esc(caso.id)}">
           <span class="gl-id">${esc(caso.numero.slice(1))}</span>
           <span class="gl-tit"><strong>${esc(caso.titulo)}</strong><small>${esc(caso.requerente)} · ${esc(caso.categoria)}</small></span>
-          <span class="gl-st"><span class="glpi-pill ${st.classe}">${esc(st.rotulo)}</span></span>
-          <span class="gl-urg ${classeUrgencia(caso.urgencia)}">${esc(caso.urgencia)}</span>
+          <span class="gl-st ${st.classe}">${esc(st.rotulo)}</span>
+          <span class="gl-abre">${esc(caso.abertura)}</span>
+          <span class="gl-prio ${classeUrgencia(caso.urgencia)}">${esc(caso.urgencia)}</span>
+          <span class="gl-req">${esc(caso.requerente)}</span>
+          <span class="gl-cat">${esc(caso.categoria)}</span>
           <span class="gl-prazo">${esc(prazoDoCaso(caso))}</span>
-          <span class="gl-acesso">${iconeSVG(remotoOk ? 'monitor' : 'user', 'gl-ic')}${remotoOk ? 'Remoto' : 'No local'}</span>
         </button>`;
     }).join('');
   }
 
+  function rodapeLista() {
+    const n = casosFiltrados().length;
+    return n ? `Exibindo 1 a ${n} de ${n} ${n === 1 ? 'linha' : 'linhas'}` : 'Nenhuma linha';
+  }
+
   function renderLista() {
     const conta = (classe) => CASOS.filter((c) => statusDoChamado(c.id).classe === classe).length;
-    const numeros = [['', 'Todos', CASOS.length], ['st-novo', 'Novos', conta('st-novo')], ['st-atend', 'Em atendimento', conta('st-atend')], ['st-ok', 'Solucionados', conta('st-ok')]]
+    const numeros = [['', 'Chamados', CASOS.length], ['st-novo', 'Novos', conta('st-novo')], ['st-atend', 'Em atendimento', conta('st-atend')], ['st-ok', 'Solucionados', conta('st-ok')]]
       .map(([v, nome, n]) => `<button type="button" class="gl-num ${v || 'st-todos'}" data-status="${v}" aria-pressed="${filtroStatus === v}"><strong>${n}</strong><span>${nome}</span></button>`)
       .join('');
     const areas = ['Todos', ...AREAS]
@@ -463,11 +407,12 @@ function montarInstanciaPratica(host) {
       <div class="gl-nums" role="group" aria-label="Filtrar por status">${numeros}</div>
       <div class="gl-tabela">
         <div class="gl-busca">
-          <input type="search" data-busca value="${esc(busca)}" placeholder="Buscar por título, pessoa ou patrimônio" aria-label="Buscar chamado">
+          <input type="search" data-busca value="${esc(busca)}" placeholder="Pesquisar título, requerente ou patrimônio" aria-label="Buscar chamado">
           <select data-area aria-label="Área">${areas}</select>
         </div>
-        <div class="gl-cab" aria-hidden="true"><span>ID</span><span>Título</span><span>Status</span><span>Urgência</span><span>Prazo</span><span>Acesso</span></div>
+        <div class="gl-cab" aria-hidden="true"><span>ID</span><span>Título</span><span>Status</span><span class="gl-abre">Data de abertura</span><span>Prioridade</span><span class="gl-req">Requerente</span><span class="gl-cat">Categoria</span><span class="gl-prazo">Tempo para solução</span></div>
         <div class="gl-linhas" tabindex="-1">${linhasHTML()}</div>
+        <p class="gl-pe" role="status">${rodapeLista()}</p>
       </div>
     `);
     host.querySelector('.gl-linhas').scrollTop = rolagemLista;
@@ -496,7 +441,7 @@ function montarInstanciaPratica(host) {
           </span>
           <span class="glpi-ativo-acao">
             <button type="button" class="glpi-ativo-btn" data-abrir="${esc(caso.id)}">
-              ${esc(caso.numero)} · ${esc(st.rotulo)}
+              ${esc(caso.numero)} · ${esc(st.rotulo.replace(' (atribuído)', ''))}
             </button>
           </span>
         </div>
@@ -743,17 +688,17 @@ function montarInstanciaPratica(host) {
       if (item.origem === 'solucao') {
         const ok = item.op.correta;
         return `
-          <article class="glpi-tl-row${novo}">
+          <article class="glpi-tl-row tec${novo}">
             <span class="glpi-tl-avatar av-ti" aria-hidden="true">TI</span>
             <div class="glpi-bubble gl-solucao ${ok ? 'aceita' : 'recusada'}">
-              <p class="gl-quem"><b>Você</b> propôs uma solução</p>
+              <p class="gl-quem"><span>${iconeSVG('clock', 'gl-ic')}Agora</span><span>${iconeSVG('user', 'gl-ic')}<b>Você</b></span><em>${ok ? 'Solução aceita' : 'Solução recusada'}</em></p>
               <p class="glpi-bubble-txt">${esc(item.op.texto)}</p>
             </div>
           </article>
           <article class="glpi-tl-row${novo}">
             <span class="glpi-tl-avatar av-req" aria-hidden="true">${esc(iniciais(caso.requerente))}</span>
             <div class="glpi-bubble glpi-bubble-req">
-              <p class="gl-quem"><b>${esc(caso.requerente.split('(')[0].trim())}</b> ${ok ? 'aprovou a solução' : 'recusou a solução'}</p>
+              <p class="gl-quem"><span>${iconeSVG('clock', 'gl-ic')}Agora</span><span>${iconeSVG('user', 'gl-ic')}<b>${esc(caso.requerente.split('(')[0].trim())}</b></span></p>
               <p class="glpi-bubble-txt">${ok ? 'Testei aqui e voltou a funcionar. Obrigado!' : 'O problema continua do mesmo jeito.'}</p>
             </div>
           </article>`;
@@ -765,10 +710,10 @@ function montarInstanciaPratica(host) {
         : `<p class="glpi-bubble-txt">${esc(item.conteudo)}</p>`;
       const ehRemoto = item.origem === 'remoto';
       return `
-        <article class="glpi-tl-row${novo}">
+        <article class="glpi-tl-row tec${novo}">
           <span class="glpi-tl-avatar ${ehRemoto ? 'av-remoto' : 'av-ti'}" aria-hidden="true">TI</span>
           <div class="glpi-bubble glpi-bubble-tech">
-            <p class="gl-quem"><b>Você</b> ${ehRemoto ? 'pelo acesso remoto' : 'no local'}</p>
+            <p class="gl-quem"><span>${iconeSVG('clock', 'gl-ic')}Agora</span><span>${iconeSVG('user', 'gl-ic')}<b>Você</b></span><em>${ehRemoto ? 'Acesso remoto' : 'No local'}</em></p>
             <h4 class="glpi-bubble-title">${esc(item.titulo)}</h4>
             ${corpo}
           </div>
@@ -806,15 +751,15 @@ function montarInstanciaPratica(host) {
       <div class="gl-abas" role="group" aria-label="Ações do chamado">
         <button type="button" data-painel="testes" aria-pressed="${painel === 'testes'}">Testar no local <i>${st.reveladas.length}/${caso.pistas.length}</i></button>
         ${remoto.disponivel ? `<button type="button" data-acao="abrir-remoto">${iconeSVG('monitor', 'gl-ic')}Acessar remotamente <i>${st.remotas.length}/${remoto.acoes.length}</i></button>` : ''}
-        <button type="button" class="gl-solucionar" data-painel="solucao" aria-pressed="${painel === 'solucao'}">Propor solução</button>
+        <button type="button" class="gl-solucionar" data-painel="solucao" aria-pressed="${painel === 'solucao'}">Adicionar uma solução</button>
       </div>`;
 
     const eq = parseEquipamento(caso.equipamento);
     const corpoHTML = `
       <div class="gl-topo">
         <button type="button" class="gl-voltar" data-acao="voltar" aria-label="Voltar para a fila">←</button>
-        <h2>${esc(caso.titulo)}</h2>
-        <span class="glpi-pill ${status.classe}">${esc(status.rotulo)}</span>
+        <h2>${esc(caso.titulo)} <small>(${esc(caso.numero.slice(1))})</small></h2>
+        <span class="gl-st ${status.classe}">${esc(status.rotulo)}</span>
       </div>
       <div class="gl-caso">
         <div class="gl-main">
@@ -822,7 +767,7 @@ function montarInstanciaPratica(host) {
             <article class="glpi-tl-row">
               <span class="glpi-tl-avatar av-req" aria-hidden="true">${esc(iniciais(caso.requerente))}</span>
               <div class="glpi-bubble glpi-bubble-req">
-                <p class="gl-quem"><b>${esc(caso.requerente)}</b> ${esc(caso.abertura)}</p>
+                <p class="gl-quem"><span>${iconeSVG('clock', 'gl-ic')}${esc(caso.abertura)}</span><span>${iconeSVG('user', 'gl-ic')}<b>${esc(caso.requerente)}</b></span></p>
                 <p class="glpi-bubble-txt">${esc(caso.cenario)}</p>
               </div>
             </article>
@@ -832,21 +777,26 @@ function montarInstanciaPratica(host) {
           <div class="gl-acoes">${abasHTML}${painelHTML}</div>
         </div>
         <aside class="gl-lado" aria-label="Dados do chamado">
-          <h3>Chamado</h3>
-          <dl>
+          <details open><summary>${iconeSVG('ticket', 'gl-ic')}Chamado</summary><dl>
+            <dt>Data de abertura</dt><dd>${esc(caso.abertura)}</dd>
+            <dt>Tipo</dt><dd>Incidente</dd>
             <dt>Categoria</dt><dd>${esc(caso.categoria)}</dd>
-            <dt>Urgência</dt><dd class="gl-urg ${classeUrgencia(caso.urgencia)}">${esc(caso.urgencia)}</dd>
-            <dt>Resolver até</dt><dd>${esc(prazoDoCaso(caso))}</dd>
-            <dt>Atribuído a</dt><dd>Você (Suporte TI)</dd>
-            <dt>Nível</dt><dd>${esc(caso.dificuldade)}</dd>
-          </dl>
-          <h3>Equipamento</h3>
-          <dl>
-            <dt>Patrimônio</dt><dd>${esc(eq.patrimonio)}</dd>
+            <dt>Status</dt><dd class="gl-st ${status.classe}">${esc(status.rotulo)}</dd>
+            <dt>Prioridade</dt><dd class="gl-prio ${classeUrgencia(caso.urgencia)}">${esc(caso.urgencia)}</dd>
+            <dt>Local</dt><dd>${esc(extrairSetor(caso.requerente, ''))}</dd>
+          </dl></details>
+          <details open><summary>${iconeSVG('user', 'gl-ic')}Atores</summary><dl>
+            <dt>Requerente</dt><dd>${esc(caso.requerente.split('(')[0].trim())}</dd>
+            <dt>Atribuído</dt><dd>Você (Técnico)</dd>
+          </dl></details>
+          <details open><summary>${iconeSVG('ativos', 'gl-ic')}Itens</summary><dl>
             <dt>Nome</dt><dd>${esc(eq.hostname)}</dd>
+            <dt>Patrimônio</dt><dd>${esc(eq.patrimonio)}</dd>
             <dt>Endereço</dt><dd>${esc(eq.endereco)}</dd>
-            <dt>Conexão remota</dt><dd>${remoto.disponivel ? esc(remoto.alvo) : 'Indisponível'}</dd>
-          </dl>
+          </dl></details>
+          <details open><summary>${iconeSVG('clock', 'gl-ic')}Nível de serviço</summary><dl>
+            <dt>Tempo para solução</dt><dd>${esc(prazoDoCaso(caso))}</dd>
+          </dl></details>
         </aside>
       </div>
     `;
@@ -1046,6 +996,7 @@ function montarInstanciaPratica(host) {
     else return;
     const linhas = host.querySelector('.gl-linhas');
     linhas.innerHTML = linhasHTML();
+    host.querySelector('.gl-pe').textContent = rodapeLista();
     linhas.scrollTop = 0;
   });
 

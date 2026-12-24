@@ -23,6 +23,7 @@ import './codigo.css';
 import './home.css';
 import { montarMiniQuizzes } from './miniQuiz.js';
 import { montarPerguntas } from './perguntas.js';
+import { juntarFim } from './fimAula.js';
 import { montarVariacoes } from './variacoes.js';
 import { montarPopupCelular, notificarAulaConcluida } from './popups.js';
 import { montarPerfilAluno } from './perfilAluno.js';
@@ -110,11 +111,18 @@ const META_AULAS = {
   'infra-controladora': { tempo: '~15 min', tipo: 'Simulador', classe: 'sim' },
   'cmd-1': { tempo: '~7 min' },
   'linux-escolher': { tempo: '~7 min', tipo: 'Assistente', classe: 'sim' },
+  'linux-porque': { tempo: '~8 min' },
+  'linux-programas': { tempo: '~12 min', tipo: 'Simulador', classe: 'sim' },
+  'linux-usuarios': { tempo: '~15 min', tipo: 'Terminal', classe: 'sim' },
+  'linux-disco': { tempo: '~15 min', tipo: 'Terminal', classe: 'sim' },
   'linux-funciona': { tempo: '~4 min', classe: 'quiz' },
   'linux-pastas': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
-  'linux-1': { tempo: '~8 min' },
-  'linux-pipes-permissoes': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
-  'linux-permissoes': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
+  'linux-1': { tempo: '~10 min', tipo: 'Terminal', classe: 'sim' },
+  'linux-arquivos': { tempo: '~12 min', tipo: 'Terminal', classe: 'sim' },
+  'linux-apt': { tempo: '~12 min', tipo: 'Terminal', classe: 'sim' },
+  'linux-rede': { tempo: '~12 min', tipo: 'Terminal', classe: 'sim' },
+  'linux-pipes-permissoes': { tempo: '~15 min', tipo: 'Simulador', classe: 'sim' },
+  'linux-permissoes': { tempo: '~15 min', tipo: 'Simulador', classe: 'sim' },
   'linux-help': { tempo: '~6 min', tipo: 'Interativo', classe: 'sim' },
   'linux-servicos': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'rotina-ti': { tempo: '~15 min', tipo: 'Investigação', classe: 'sim' },
@@ -1329,7 +1337,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-note', 'lista-desk-sis', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-arq', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real', 'lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'].filter(id => MODULOS[id]);
+  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-note', 'lista-desk-sis', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-linux-base', 'lista-linux-dia', 'lista-linux', 'lista-linux-adm', 'lista-term-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-arq', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real', 'lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'].filter(id => MODULOS[id]);
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;
@@ -1350,7 +1358,7 @@ for (const art of $$('article.aula')) {
   const aulaN = ($('.onde', art)?.textContent.match(/aula (\d+ de \d+)/) || [])[1];
   fim.innerHTML = `<h2>${quiz ? 'Teste o que ficou' : 'Fim da aula'}</h2><div class="fa-grade${quiz ? ' com-quiz' : ''}"><div class="fa-lado">${aulaN ? `<p class="fa-onde">Aula ${aulaN}</p>` : ''}${quiz ? '<p class="fa-dica">Responda o teste e depois marque a aula como concluída.</p>' : ''}</div></div>`;
   const grade = $('.fa-grade', fim), lado = $('.fa-lado', fim);
-  if (quiz) grade.prepend(quiz);
+  juntarFim(art, fim, quiz);
   lado.append(concluir);
   if (rodape) {
     lado.append(rodape);
@@ -1515,6 +1523,9 @@ function rota() {
   if ($('[data-circuito]', alvo)) lazy('circuito', () => import('./circuito.js')).then(m => m.montarCircuitos(alvo));
   if ($('[data-sim-firewall]', alvo)) lazy('firewall', () => import('./firewallSim.js')).then(m => m.montarFirewall(alvo));
   if ($('[data-sim-portas]', alvo)) lazy('portas', () => import('./portasSim.js')).then(m => m.montarPortas(alvo));
+  if ($('[data-sim-programas]', alvo)) lazy('programas', () => import('./programasSim.js')).then(m => m.montarProgramas(alvo));
+  if ($('[data-sim-chmod]', alvo)) lazy('chmod', () => import('./chmodSim.js')).then(m => m.montarChmod(alvo));
+  if ($('[data-sim-pipe]', alvo)) lazy('pipe', () => import('./pipeSim.js')).then(m => m.montarPipe(alvo));
   if ($('[data-sim-hash]', alvo)) lazy('hash', () => import('./hashSim.js')).then(m => m.montarHash(alvo));
   if ($('[data-sim-vpn]', alvo)) lazy('vpn', () => import('./vpnSim.js')).then(m => m.montarVpn(alvo));
   if ($('[data-desafio]', alvo)) lazy('desafio', () => Promise.all([import('./desafio.js'), import('./desafio.css')]).then(([m]) => m)).then(m => m.montarDesafios(alvo));

@@ -1,5 +1,5 @@
 import './terminal.css';
-import { novoEstado, executar, sugestoes, promptDe, ROTEIROS } from './terminalCore.js';
+import { novoEstado, executar, sugestoes, promptDe, ROTEIROS, salvarNano, listarNcdu } from './terminalCore.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -46,8 +46,9 @@ function tituloBarra(tipo, estado) {
   return `${estado.usuario}@bancada: ${c}`;
 }
 
-function criarJanelaTerminal(tipo, aoExecutar, atalhosAula = null) {
-  let estado = novoEstado(tipo);
+function criarJanelaTerminal(tipo, aoExecutar, atalhosAula = null, preparar = null) {
+  const comecar = () => { const e = novoEstado(tipo); preparar?.(e); return e; };
+  let estado = comecar();
   let histIdx = -1;
   let rascunho = '';
 
@@ -110,7 +111,8 @@ function criarJanelaTerminal(tipo, aoExecutar, atalhosAula = null) {
   }
 
   function reiniciarTerminal() {
-    estado = novoEstado(tipo);
+    fecharNano?.();
+    estado = comecar();
     histIdx = -1;
     rascunho = '';
     saida.replaceChildren();
@@ -119,6 +121,88 @@ function criarJanelaTerminal(tipo, aoExecutar, atalhosAula = null) {
     input.value = '';
     aoExecutar?.({ reset: true, estado });
     rolarAoFim();
+  }
+
+  let fecharNano = null;
+  /* O nano ocupa o lugar da tela, como no terminal de verdade: ^O grava, ^X sai */
+  function abrirNano({ caminho, texto, novo, sudo, trava }, args) {
+    let nome = caminho, salvo = texto, etapa = '';
+    const tela = document.createElement('div');
+    tela.className = 'term-nano';
+    tela.innerHTML = `<div class="nano-topo"><span>GNU nano 7.2</span><b></b><span class="nano-mod"></span></div>
+      <textarea spellcheck="false" autocapitalize="off" aria-label="Texto do arquivo no nano"></textarea>
+      <form class="nano-msg"><label></label><input type="text" aria-label="Nome do arquivo para gravar" autocomplete="off" hidden></form>
+      <div class="nano-pe"><button type="button" data-nano="o"><kbd>^O</kbd> Gravar</button><button type="button" data-nano="x"><kbd>^X</kbd> Sair</button><button type="button" data-nano="s" hidden><kbd>S</kbd> Sim</button><button type="button" data-nano="n" hidden><kbd>N</kbd> Não</button><button type="button" data-nano="c" hidden><kbd>^C</kbd> Cancelar</button></div>`;
+    const q = s => tela.querySelector(s), area = q('textarea'), campo = q('input'), rotulo = q('label');
+    const mudou = () => area.value !== salvo;
+    const titulo = () => { q('b').textContent = nome || 'Novo buffer'; q('.nano-mod').textContent = mudou() ? 'Modificado' : ''; };
+    const passo = (qual, msg = '') => {
+      etapa = qual; rotulo.textContent = msg; campo.hidden = qual !== 'nome';
+      for (const [b, ver] of [['o', !qual], ['x', !qual], ['s', qual === 'sair'], ['n', qual === 'sair'], ['c', Boolean(qual)]]) q(`[data-nano="${b}"]`).hidden = !ver;
+      if (qual === 'nome') { campo.value = nome; campo.focus(); campo.select(); } else if (qual === 'sair') q('[data-nano="s"]').focus(); else area.focus();
+    };
+    let sairDepois = false;
+    const fim = () => { tela.remove(); corpo.hidden = false; jan.classList.remove('no-nano'); fecharNano = null; atualizarPrompt(); };
+    const gravar = () => {
+      const alvo = campo.value.trim(); if (!alvo) return;
+      const r = salvarNano(estado, alvo, area.value, sudo);
+      if (!r.ok) { sairDepois = false; passo('', `[ ${r.saida} ]`); return; }
+      nome = alvo; salvo = area.value; titulo(); passo('', `[ ${r.saida} ]`);
+      aoExecutar?.({ comando: 'nano', args, estado, res: { ok: true, saida: '', gravou: true }, reset: false });
+      if (sairDepois) { fim(); input.focus(); }
+    };
+    const faz = {
+      o: () => passo('nome', 'Nome do arquivo para gravar (Enter confirma):'),
+      x: () => { if (mudou()) { sairDepois = true; passo('sair', 'Salvar o que mudou?'); } else { fim(); input.focus(); } },
+      s: () => faz.o(), n: () => { fim(); input.focus(); }, c: () => { sairDepois = false; passo('', '[ Cancelado ]'); },
+    };
+    tela.addEventListener('click', e => { const b = e.target.closest('[data-nano]'); if (b) faz[b.dataset.nano](); });
+    tela.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+      if (ctrl && k === 'o' && !etapa) { e.preventDefault(); faz.o(); }
+      else if (ctrl && k === 'x' && !etapa) { e.preventDefault(); faz.x(); }
+      else if (ctrl && k === 'c' && etapa) { e.preventDefault(); faz.c(); }
+      else if (etapa === 'sair' && (k === 's' || k === 'n')) { e.preventDefault(); faz[k](); }
+    });
+    q('form').addEventListener('submit', e => { e.preventDefault(); gravar(); });
+    area.value = texto; area.addEventListener('input', titulo);
+    corpo.hidden = true; jan.classList.add('no-nano'); corpo.after(tela);
+    titulo(); passo('', trava ? '[ Você não tem permissão para gravar aqui. Abra com sudo nano. ]' : novo ? '[ Arquivo novo ]' : texto ? `[ ${texto.split('\n').length} linhas lidas ]` : '');
+    fecharNano = fim;
+  }
+
+  /* ncdu: setas andam, Enter entra, d apaga e q sai */
+  function abrirNcdu({ partes, sudo }) {
+    let pos = 0, pergunta = false; partes = [...partes]; const raiz = partes.length;
+    const tela = document.createElement('div');
+    tela.className = 'term-nano term-ncdu'; tela.tabIndex = 0; tela.setAttribute('aria-label', 'ncdu, uso do disco');
+    const fim = () => { tela.remove(); corpo.hidden = false; jan.classList.remove('no-nano'); fecharNano = null; atualizarPrompt(); };
+    let itens = [];
+    const desenha = () => {
+      const l = listarNcdu(estado, partes, sudo), cima = partes.length > raiz; itens = [...(cima ? [{ nome: '..', sobe: true }] : []), ...(l || [])];
+      pos = Math.max(0, Math.min(pos, itens.length - 1)); const max = Math.max(1, ...itens.map(i => i.tam || 0)), total = (l || []).reduce((n, i) => n + i.tam, 0);
+      tela.innerHTML = `<div class="nano-topo"><span>ncdu</span><b>/${esc(partes.join('/'))}</b><span class="nano-mod"></span></div><div class="ncdu-lista" role="listbox">${l ? itens.map((i, k) => `<button type="button" role="option" data-i="${k}" aria-selected="${k === pos}"><span>${i.txt || ''}</span><i><u style="width:${i.sobe ? 0 : Math.max(2, (i.tam / max) * 100)}%"></u></i><span>${i.dir || i.sobe ? '/' : ' '}${esc(i.nome)}</span></button>`).join('') || '<p>Pasta vazia</p>' : '<p>Permissão negada. Saia e abra com sudo.</p>'}</div>
+        <div class="nano-msg">${pergunta ? `Apagar ${esc(itens[pos]?.nome)}? Não tem lixeira.` : `${(l || []).length} itens, ${total > 1024 ** 3 ? (total / 1024 ** 3).toFixed(1).replace('.', ',') + ' GB' : Math.ceil(total / 1024) + ' KB'} no total`}</div>
+        <div class="nano-pe">${pergunta ? '<button type="button" data-k="s"><kbd>S</kbd> Sim</button><button type="button" data-k="n"><kbd>N</kbd> Não</button>' : '<button type="button" data-k="Enter"><kbd>Enter</kbd> Entrar</button><button type="button" data-k="ArrowLeft"><kbd>←</kbd> Voltar</button><button type="button" data-k="d"><kbd>D</kbd> Apagar</button><button type="button" data-k="q"><kbd>Q</kbd> Sair</button>'}</div>`;
+      tela.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }); tela.focus({ preventScroll: true });
+    };
+    const tecla = k => {
+      const it = itens[pos];
+      if (pergunta) {
+        if (k === 's') { const alvo = '/' + [...partes, it.nome].join('/'), linha = `${sudo ? 'sudo ' : ''}rm -r "${alvo}"`, r = executar('bash', estado, linha); pergunta = false; desenha(); if (!r.ok) tela.querySelector('.nano-msg').textContent = r.saida; aoExecutar?.({ comando: r.comando, args: r.args, estado, res: r, reset: false }); } else if (k === 'n' || k === 'Escape') { pergunta = false; desenha(); }
+        return true;
+      }
+      if (k === 'q') { fim(); input.focus(); }
+      else if (k === 'ArrowDown') { pos++; desenha(); } else if (k === 'ArrowUp') { pos--; desenha(); }
+      else if ((k === 'ArrowLeft' || it?.sobe) && (k === 'ArrowLeft' || k === 'Enter' || k === 'ArrowRight')) { if (partes.length > raiz) { const de = partes.pop(); pos = 0; desenha(); pos = Math.max(0, itens.findIndex(i => i.nome === de)); desenha(); } }
+      else if ((k === 'Enter' || k === 'ArrowRight') && it?.dir) { partes.push(it.nome); pos = 1; desenha(); }
+      else if (k === 'd' && it && !it.sobe) { pergunta = true; desenha(); }
+      else return false;
+      return true;
+    };
+    tela.addEventListener('keydown', e => { if (!e.ctrlKey && !e.metaKey && !(e.key === 'Enter' && e.target.dataset?.k) && tecla(e.key.length === 1 ? e.key.toLowerCase() : e.key)) e.preventDefault(); });
+    tela.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) tecla(b.dataset.k); else if (+b.dataset.i === pos) tecla('Enter'); else { pos = +b.dataset.i; desenha(); } });
+    corpo.hidden = true; jan.classList.add('no-nano'); corpo.after(tela); fecharNano = fim; desenha();
   }
 
   function dividirEncadeados(texto) {
@@ -176,6 +260,8 @@ function criarJanelaTerminal(tipo, aoExecutar, atalhosAula = null) {
 
       atualizarPrompt();
       aoExecutar?.({ comando: res.comando, args: res.args, estado, res, reset: false });
+      if (res.ncdu) { abrirNcdu(res.ncdu); break; }
+      if (res.nano) { abrirNano(res.nano, res.args); break; }
       if (exigirOk && !res.ok) break;
     }
 
@@ -262,6 +348,7 @@ function criarJanelaTerminal(tipo, aoExecutar, atalhosAula = null) {
   jan.addEventListener('click', e => {
     const btnAcao = e.target.closest('[data-term-acao]');
     if (btnAcao) {
+      if (btnAcao.dataset.termAcao === 'limpar' && fecharNano) return;
       if (btnAcao.dataset.termAcao === 'limpar') limparTela();
       else if (btnAcao.dataset.termAcao === 'reiniciar') reiniciarTerminal();
       input.focus();
@@ -269,6 +356,7 @@ function criarJanelaTerminal(tipo, aoExecutar, atalhosAula = null) {
     }
     const chip = e.target.closest('[data-chip]');
     if (chip) {
+      if (fecharNano) return;
       rodarLinha(chip.dataset.chip);
       input.focus();
     }
@@ -322,6 +410,8 @@ function criarPainelMissoes(roteiro) {
       const li = painel.querySelector(`[data-missao="${m.id}"]`);
       if (li) li.classList.toggle('feita', feitas.has(m.id));
     }
+    const vez = roteiro.missoes.find(m => !feitas.has(m.id));
+    for (const li of painel.querySelectorAll('.term-m-item')) li.classList.toggle('atual', li.dataset.missao === vez?.id);
   }
 
   function avaliar(ev) {
@@ -404,8 +494,8 @@ export function montarTerminais(raiz = document) {
 
     const painel = roteiro ? criarPainelMissoes(roteiro) : null;
     // com roteiro, os atalhos são os comandos daquela aula (só as dicas que são um comando único)
-    const atalhosAula = roteiro ? roteiro.missoes.map(m => m.dica).filter(d => !/\s{2}|e depois/.test(d)) : null;
-    const jan = criarJanelaTerminal(tipo, ev => painel?.avaliar(ev), atalhosAula);
+    const atalhosAula = roteiro?.atalhos ? roteiro.atalhos : roteiro ? roteiro.missoes.map(m => m.dica).filter(d => !/\s{2}|e depois/.test(d)) : null;
+    const jan = criarJanelaTerminal(tipo, ev => painel?.avaliar(ev), atalhosAula, roteiro?.preparar);
 
     wrap.appendChild(jan.el);
     if (painel) wrap.appendChild(painel.el);

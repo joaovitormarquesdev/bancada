@@ -714,7 +714,7 @@ const PRIMEIROS = [
     aulas: [
       ['cmd-1', 'Comandos essenciais do Windows'],
       ['infra-4', 'Testes de rede no prompt'],
-      ['linux-1', 'Primeiros passos no Linux']
+      ['linux-rede', 'Rede no Linux']
     ]
   },
   {

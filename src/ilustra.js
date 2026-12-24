@@ -6,6 +6,7 @@ import { FIG_UML } from './ilUml.js';
 import { FIG_EXTRA } from './ilExtra.js';
 import { FIG_BASE } from './ilBase.js';
 import { FIG_AULAS } from './ilAulas.js';
+import { FIG_LINUX } from './ilLinux.js';
 const INK = '#23263a', ROXO = '#5753c9', B = '#fffdf8', CIN = '#d9d4c7', ESC = '#3a3f4a', PRETO = '#1c1d22';
 const PCB = '#2f6b4a', OURO = '#d9b45a', AM = '#f0c419', VERM = '#c8423a', LAR = '#e8862a', ROX = '#7a4bb0', AZ = '#2a59c9', VERDE = '#3f9b5a';
 
@@ -5350,210 +5351,6 @@ export const FIG = {
       o += t(430, 314, 'Caminho absoluto começa com / (ex: /etc/hosts). Caminho relativo parte de onde você está (. atual, .. acima, ~ sua home).', 'nota', 'middle');
       return svg(860, 340, o);
     } },
-  linuxAptBtopNcdu: { legenda: 'btop mostra CPU, RAM, disco, rede e processos em tempo real no terminal; ncdu navega pelas pastas com as setas para descobrir na hora o que está enchendo o disco.',
-    svg: () => {
-      const term = (x, w, tit) => {
-        let s = sombra(x, 16, w, 244, 9);
-        s += `<rect x="${x}" y="16" width="${w}" height="244" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
-        s += `<rect x="${x}" y="16" width="${w}" height="26" rx="9" fill="#1e293b"/>`;
-        s += `<rect x="${x + 1}" y="30" width="${w - 2}" height="12" fill="#1e293b"/>`;
-        s += `<circle cx="${x + 16}" cy="29" r="4" fill="#ef4444"/><circle cx="${x + 30}" cy="29" r="4" fill="#f59e0b"/><circle cx="${x + 44}" cy="29" r="4" fill="#22c55e"/>`;
-        s += t(x + w / 2, 33, tit, 'nota claro', 'middle');
-        return s;
-      };
-      let o = r(4, 4, 852, 268, '#fcfaf5', 10, 1.4);
-      // Esquerda: btop
-      o += term(16, 408, 'btop  (monitor de sistema)');
-      o += `<rect x="28" y="52" width="384" height="72" rx="5" fill="#111827" stroke="#38bdf8" stroke-width="1.2"/>`;
-      o += `<text x="38" y="68" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11" font-weight="700">CPU 28%  [|||||||||.............]  Temp: 46 C</text>`;
-      o += `<rect x="38" y="76" width="170" height="12" rx="3" fill="#1e293b"/><rect x="38" y="76" width="68" height="12" rx="3" fill="#22c55e"/>`;
-      o += `<rect x="224" y="76" width="176" height="12" rx="3" fill="#1e293b"/><rect x="224" y="76" width="96" height="12" rx="3" fill="#38bdf8"/>`;
-      o += `<text x="38" y="108" fill="#cbd5e1" style="white-space:pre" font-family="monospace" font-size="10.5">C0: 32%   C1: 18%   C2: 41%   C3: 21%</text>`;
-      o += `<rect x="28" y="132" width="186" height="116" rx="5" fill="#111827" stroke="#22c55e" stroke-width="1.2"/>`;
-      o += `<text x="38" y="150" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11" font-weight="700">MEM: 4.2 / 16 GiB</text>`;
-      o += `<rect x="38" y="158" width="164" height="10" rx="3" fill="#1e293b"/><rect x="38" y="158" width="52" height="10" rx="3" fill="#4ade80"/>`;
-      o += `<text x="38" y="188" fill="#facc15" style="white-space:pre" font-family="monospace" font-size="11" font-weight="700">DISK / : 42% usado</text>`;
-      o += `<text x="38" y="210" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="10.5">NET down: 14.2 MB/s</text>`;
-      o += `<text x="38" y="228" fill="#f472b6" style="white-space:pre" font-family="monospace" font-size="10.5">NET up  :  1.8 MB/s</text>`;
-      o += `<rect x="222" y="132" width="190" height="116" rx="5" fill="#111827" stroke="#f59e0b" stroke-width="1.2"/>`;
-      o += `<text x="232" y="150" fill="#fbbf24" style="white-space:pre" font-family="monospace" font-size="11" font-weight="700">PROCESSOS (PID / CPU)</text>`;
-      o += `<text x="232" y="172" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5">1042  dockerd    8.4%</text>`;
-      o += `<text x="232" y="192" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5">2188  node       5.1%</text>`;
-      o += `<text x="232" y="212" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5"> 891  nginx      1.2%</text>`;
-      o += `<text x="232" y="232" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="10.5"> 412  sshd       0.3%</text>`;
-
-      // Direita: ncdu
-      o += term(436, 408, 'ncdu /  (uso de disco interativo)');
-      o += `<text x="450" y="64" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="11">--- / -------------------------------------</text>`;
-      o += `<rect x="448" y="74" width="384" height="24" rx="4" fill="#1d4ed8"/>`;
-      o += `<text x="454" y="90" fill="#ffffff" style="white-space:pre" font-family="monospace" font-size="11" font-weight="700"> 18.4 GiB [##########] /var/lib/docker</text>`;
-      o += `<text x="454" y="118" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">  6.2 GiB [###       ] /home</text>`;
-      o += `<text x="454" y="144" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">  3.1 GiB [##        ] /usr</text>`;
-      o += `<text x="454" y="170" fill="#fbbf24" style="white-space:pre" font-family="monospace" font-size="11">  2.4 GiB [#         ] /var/log</text>`;
-      o += `<text x="454" y="196" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="11"> 420 MiB  [          ] /etc</text>`;
-      o += `<rect x="448" y="222" width="384" height="24" rx="4" fill="#1e293b"/>`;
-      o += `<text x="456" y="238" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="10.5">Enter: abrir pasta  |  d: apagar  |  q: sair</text>`;
-      return svg(860, 276, o);
-    } },
-  linuxAptTldrTree: { legenda: 'tldr entrega exemplos práticos direto ao ponto para qualquer comando; tree desenha a árvore de pastas e arquivos no terminal.',
-    svg: () => {
-      const term = (x, w, tit) => {
-        let s = sombra(x, 16, w, 232, 9);
-        s += `<rect x="${x}" y="16" width="${w}" height="232" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
-        s += `<rect x="${x}" y="16" width="${w}" height="26" rx="9" fill="#1e293b"/>`;
-        s += `<rect x="${x + 1}" y="30" width="${w - 2}" height="12" fill="#1e293b"/>`;
-        s += `<circle cx="${x + 16}" cy="29" r="4" fill="#ef4444"/><circle cx="${x + 30}" cy="29" r="4" fill="#f59e0b"/><circle cx="${x + 44}" cy="29" r="4" fill="#22c55e"/>`;
-        s += t(x + w / 2, 33, tit, 'nota claro', 'middle');
-        return s;
-      };
-      let o = r(4, 4, 852, 256, '#fcfaf5', 10, 1.4);
-      // Esquerda: tldr
-      o += term(16, 408, 'tldr tar  (cola rápida no terminal)');
-      o += `<text x="30" y="66" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="12" font-weight="700">$ tldr tar</text>`;
-      o += `<text x="30" y="88" fill="#cbd5e1" style="white-space:pre" font-family="monospace" font-size="10.5">Utilitário para empacotar e compactar arquivos.</text>`;
-      o += `<text x="30" y="114" fill="#fbbf24" style="white-space:pre" font-family="monospace" font-size="10.5">- Criar arquivo .tar.gz de uma pasta:</text>`;
-      o += `<text x="38" y="132" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11">tar -czf backup.tar.gz pasta/</text>`;
-      o += `<text x="30" y="160" fill="#fbbf24" style="white-space:pre" font-family="monospace" font-size="10.5">- Extrair um arquivo .tar.gz:</text>`;
-      o += `<text x="38" y="178" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11">tar -xzf backup.tar.gz</text>`;
-      o += `<text x="30" y="206" fill="#fbbf24" style="white-space:pre" font-family="monospace" font-size="10.5">- Listar conteúdo sem extrair:</text>`;
-      o += `<text x="38" y="224" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11">tar -tzf backup.tar.gz</text>`;
-
-      // Direita: tree
-      o += term(436, 408, 'tree -L 2 /etc/nginx  (árvore de pastas)');
-      o += `<text x="450" y="66" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="12" font-weight="700">$ tree -L 2 /etc/nginx</text>`;
-      o += `<text x="450" y="90" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11" font-weight="700">/etc/nginx</text>`;
-      o += `<text x="450" y="110" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">|-- nginx.conf</text>`;
-      o += `<text x="450" y="130" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11">|-- sites-available/</text>`;
-      o += `<text x="450" y="150" fill="#cbd5e1" style="white-space:pre" font-family="monospace" font-size="11">|   |-- default</text>`;
-      o += `<text x="450" y="170" fill="#cbd5e1" style="white-space:pre" font-family="monospace" font-size="11">|   +-- intranet.conf</text>`;
-      o += `<text x="450" y="190" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11">+-- sites-enabled/</text>`;
-      o += `<text x="450" y="210" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11">    +-- intranet.conf -> ../sites-available</text>`;
-      o += `<text x="450" y="234" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="10.5">2 directories, 4 files</text>`;
-      return svg(860, 264, o);
-    } },
-  linuxAptBatRg: { legenda: 'bat (batcat) exibe arquivos com cores e números de linha; ripgrep (rg) encontra palavras dentro de pastas inteiras em milissegundos.',
-    svg: () => {
-      const term = (x, w, tit) => {
-        let s = sombra(x, 16, w, 232, 9);
-        s += `<rect x="${x}" y="16" width="${w}" height="232" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
-        s += `<rect x="${x}" y="16" width="${w}" height="26" rx="9" fill="#1e293b"/>`;
-        s += `<rect x="${x + 1}" y="30" width="${w - 2}" height="12" fill="#1e293b"/>`;
-        s += `<circle cx="${x + 16}" cy="29" r="4" fill="#ef4444"/><circle cx="${x + 30}" cy="29" r="4" fill="#f59e0b"/><circle cx="${x + 44}" cy="29" r="4" fill="#22c55e"/>`;
-        s += t(x + w / 2, 33, tit, 'nota claro', 'middle');
-        return s;
-      };
-      let o = r(4, 4, 852, 256, '#fcfaf5', 10, 1.4);
-      // Esquerda: bat
-      o += term(16, 408, 'batcat /etc/hosts  (cat com cores)');
-      o += `<text x="30" y="64" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="10.5">----+--------------------------------------</text>`;
-      o += `<text x="30" y="82" fill="#cbd5e1" style="white-space:pre" font-family="monospace" font-size="10.5">    | File: /etc/hosts</text>`;
-      o += `<text x="30" y="98" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="10.5">----+--------------------------------------</text>`;
-      o += `<text x="30" y="122" fill="#64748b" style="white-space:pre" font-family="monospace" font-size="11">  1 |</text><text x="72" y="122" fill="#facc15" style="white-space:pre" font-family="monospace" font-size="11">127.0.0.1</text><text x="150" y="122" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11">localhost</text>`;
-      o += `<text x="30" y="146" fill="#64748b" style="white-space:pre" font-family="monospace" font-size="11">  2 |</text><text x="72" y="146" fill="#facc15" style="white-space:pre" font-family="monospace" font-size="11">192.168.0.10</text><text x="172" y="146" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11">erp.empresa.local</text>`;
-      o += `<text x="30" y="170" fill="#64748b" style="white-space:pre" font-family="monospace" font-size="11">  3 |</text><text x="72" y="170" fill="#facc15" style="white-space:pre" font-family="monospace" font-size="11">192.168.0.50</text><text x="172" y="170" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11">impressora-fin</text>`;
-      o += `<text x="30" y="194" fill="#64748b" style="white-space:pre" font-family="monospace" font-size="11">  4 |</text><text x="72" y="194" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="11"># Comentários ficam em cinza suave</text>`;
-      o += `<text x="30" y="224" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="10.5">----+--------------------------------------</text>`;
-
-      // Direita: ripgrep
-      o += term(436, 408, 'rg "Failed" /var/log  (busca super rápida)');
-      o += `<text x="450" y="66" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="12" font-weight="700">$ rg "Failed" /var/log</text>`;
-      o += `<text x="450" y="94" fill="#c084fc" style="white-space:pre" font-family="monospace" font-size="11" font-weight="700">/var/log/auth.log</text>`;
-      o += `<text x="450" y="116" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11">42:</text><text x="478" y="116" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5">sshd: </text><text x="520" y="116" fill="#f87171" style="white-space:pre" font-family="monospace" font-size="10.5" font-weight="700">Failed</text><text x="566" y="116" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5"> password for root</text>`;
-      o += `<text x="450" y="138" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11">45:</text><text x="478" y="138" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5">sshd: </text><text x="520" y="138" fill="#f87171" style="white-space:pre" font-family="monospace" font-size="10.5" font-weight="700">Failed</text><text x="566" y="138" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5"> password for admin</text>`;
-      o += `<text x="450" y="168" fill="#c084fc" style="white-space:pre" font-family="monospace" font-size="11" font-weight="700">/var/log/syslog</text>`;
-      o += `<text x="450" y="190" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11">118:</text><text x="484" y="190" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5">systemd: </text><text x="546" y="190" fill="#f87171" style="white-space:pre" font-family="monospace" font-size="10.5" font-weight="700">Failed</text><text x="592" y="190" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5"> to start nginx</text>`;
-      o += `<text x="450" y="226" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="10.5">Ignora .git e arquivos binários sozinho.</text>`;
-      return svg(860, 264, o);
-    } },
-  linuxAptTmuxFastfetch: { legenda: 'tmux divide o terminal em painéis e mantém processos vivos se o SSH cair; fastfetch exibe um resumo rápido de hardware e sistema.',
-    svg: () => {
-      const term = (x, w, tit) => {
-        let s = sombra(x, 16, w, 232, 9);
-        s += `<rect x="${x}" y="16" width="${w}" height="232" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
-        s += `<rect x="${x}" y="16" width="${w}" height="26" rx="9" fill="#1e293b"/>`;
-        s += `<rect x="${x + 1}" y="30" width="${w - 2}" height="12" fill="#1e293b"/>`;
-        s += `<circle cx="${x + 16}" cy="29" r="4" fill="#ef4444"/><circle cx="${x + 30}" cy="29" r="4" fill="#f59e0b"/><circle cx="${x + 44}" cy="29" r="4" fill="#22c55e"/>`;
-        s += t(x + w / 2, 33, tit, 'nota claro', 'middle');
-        return s;
-      };
-      let o = r(4, 4, 852, 256, '#fcfaf5', 10, 1.4);
-      // Esquerda: tmux
-      o += term(16, 408, 'tmux  (painéis + sessão que não cai)');
-      // Divisoria vertical de paineis
-      o += l(220, 44, 220, 222, '#22c55e', 1.6);
-      o += `<text x="28" y="66" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="10.5">$ tail -f /var/log/syslog</text>`;
-      o += `<text x="28" y="90" fill="#cbd5e1" style="white-space:pre" font-family="monospace" font-size="10">19:02 nginx: reloaded</text>`;
-      o += `<text x="28" y="110" fill="#cbd5e1" style="white-space:pre" font-family="monospace" font-size="10">19:03 cron: backup ok</text>`;
-      o += `<text x="28" y="130" fill="#cbd5e1" style="white-space:pre" font-family="monospace" font-size="10">19:04 sshd: accepted</text>`;
-      o += `<text x="28" y="198" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="9.5">Painel 1: logs ao vivo</text>`;
-
-      o += `<text x="230" y="66" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="10.5">$ sudo apt upgrade</text>`;
-      o += `<text x="230" y="90" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="10">Atualizando pacotes...</text>`;
-      o += `<text x="230" y="112" fill="#facc15" style="white-space:pre" font-family="monospace" font-size="10">[###########....] 72%</text>`;
-      o += `<text x="230" y="148" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="9.5">Se o SSH cair, reconecte:</text>`;
-      o += `<text x="230" y="168" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5">tmux attach</text>`;
-      // Barra verde classica do tmux embaixo
-      o += `<rect x="17" y="222" width="406" height="24" rx="4" fill="#16a34a"/>`;
-      o += `<text x="28" y="238" fill="#052e16" style="white-space:pre" font-family="monospace" font-size="10.5" font-weight="700">[0] 0:bash*  1:docker          srv-lab 19:04</text>`;
-
-      // Direita: fastfetch
-      o += term(436, 408, 'fastfetch  (resumo do sistema)');
-      o += `<text x="450" y="66" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="12" font-weight="700">$ fastfetch</text>`;
-      // Mini logo Linux estilizado em blocos
-      o += `<rect x="456" y="84" width="84" height="114" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>`;
-      o += `<text x="498" y="128" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="22" font-weight="700" text-anchor="middle">LINUX</text>`;
-      o += `<text x="498" y="156" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="11" text-anchor="middle">Mint 22</text>`;
-      o += `<text x="498" y="178" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="10" text-anchor="middle">x86_64</text>`;
-      // Infos
-      const specs = [
-        ['OS:', 'Linux Mint 22.1'],
-        ['Kernel:', '6.8.0-generic'],
-        ['Uptime:', '14 days, 3 hours'],
-        ['CPU:', 'Core i7 (8 threads)'],
-        ['Memory:', '4.1 GiB / 16.0 GiB'],
-        ['Local IP:', '192.168.0.25/24'],
-      ];
-      specs.forEach(([k, v], i) => {
-        const y = 98 + i * 22;
-        o += `<text x="556" y="${y}" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11" font-weight="700">${k}</text>`;
-        o += `<text x="632" y="${y}" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">${v}</text>`;
-      });
-      return svg(860, 264, o);
-    } },
-  linuxAptMtrJq: { legenda: 'mtr junta ping e traceroute ao vivo para achar em qual salto a rede falha; jq formata e filtra respostas JSON de APIs com cores.',
-    svg: () => {
-      const term = (x, w, tit) => {
-        let s = sombra(x, 16, w, 232, 9);
-        s += `<rect x="${x}" y="16" width="${w}" height="232" rx="9" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
-        s += `<rect x="${x}" y="16" width="${w}" height="26" rx="9" fill="#1e293b"/>`;
-        s += `<rect x="${x + 1}" y="30" width="${w - 2}" height="12" fill="#1e293b"/>`;
-        s += `<circle cx="${x + 16}" cy="29" r="4" fill="#ef4444"/><circle cx="${x + 30}" cy="29" r="4" fill="#f59e0b"/><circle cx="${x + 44}" cy="29" r="4" fill="#22c55e"/>`;
-        s += t(x + w / 2, 33, tit, 'nota claro', 'middle');
-        return s;
-      };
-      let o = r(4, 4, 852, 256, '#fcfaf5', 10, 1.4);
-      // Esquerda: mtr
-      o += term(16, 408, 'mtr 8.8.8.8  (ping + traceroute ao vivo)');
-      o += `<text x="28" y="64" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="10.5">Host                 Loss%  Snt   Avg   Wrst</text>`;
-      o += `<text x="28" y="90" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="10.5">1. 192.168.0.1        0.0%   20   0.8    1.4</text>`;
-      o += `<text x="28" y="114" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="10.5">2. 100.64.0.1         0.0%   20   4.2    6.1</text>`;
-      o += `<rect x="24" y="124" width="392" height="22" rx="4" fill="#7f1d1d"/>`;
-      o += `<text x="28" y="139" fill="#fecaca" style="white-space:pre" font-family="monospace" font-size="10.5" font-weight="700">3. isp-borda.net     15.0%   20  52.4  118.0</text>`;
-      o += `<text x="28" y="166" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="10.5">4. dns.google         0.0%   20  14.1   18.3</text>`;
-      o += `<text x="28" y="206" fill="#fbbf24" style="white-space:pre" font-family="monospace" font-size="10">Mostra na hora em qual salto há perda ou atraso.</text>`;
-
-      // Direita: jq
-      o += term(436, 408, 'curl -s api/status | jq  (JSON colorido)');
-      o += `<text x="450" y="66" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11" font-weight="700">$ curl -s http://localhost/status | jq</text>`;
-      o += `<text x="450" y="92" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">{</text>`;
-      o += `<text x="466" y="114" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11">"servidor"</text><text x="546" y="114" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">:</text><text x="560" y="114" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11">"srv-api-01"</text><text x="648" y="114" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">,</text>`;
-      o += `<text x="466" y="136" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11">"online"</text><text x="532" y="136" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">:</text><text x="546" y="136" fill="#facc15" style="white-space:pre" font-family="monospace" font-size="11">true</text><text x="580" y="136" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">,</text>`;
-      o += `<text x="466" y="158" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11">"latencia_ms"</text><text x="568" y="158" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">:</text><text x="582" y="158" fill="#facc15" style="white-space:pre" font-family="monospace" font-size="11">18</text><text x="604" y="158" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">,</text>`;
-      o += `<text x="466" y="180" fill="#38bdf8" style="white-space:pre" font-family="monospace" font-size="11">"versao"</text><text x="532" y="180" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">:</text><text x="546" y="180" fill="#4ade80" style="white-space:pre" font-family="monospace" font-size="11">"2.4.1"</text>`;
-      o += `<text x="450" y="202" fill="#e2e8f0" style="white-space:pre" font-family="monospace" font-size="11">}</text>`;
-      o += `<text x="450" y="230" fill="#94a3b8" style="white-space:pre" font-family="monospace" font-size="10">Filtrar um campo: ... | jq '.servidor'</text>`;
-      return svg(860, 264, o);
-    } },
   firewallZonas: { legenda: 'Arquitetura por zonas de um firewall corporativo: a internet (WAN) entra filtrada, servidores públicos ficam isolados na DMZ, a rede interna (LAN) fica protegida e visitantes saem direto para fora sem enxergar a empresa.',
     svg: () => {
       let o = t(430, 22, 'Zonas de segurança de um firewall corporativo', 'b2', 'middle');
@@ -6277,7 +6074,7 @@ Object.assign(VAR, {
 for (const id of ['cabo', 'switch', 'rack']) peca(id).variacoes = VAR[id];
 
 
-Object.assign(FIG, FIG_UML, FIG_EXTRA, FIG_AULAS, FIG_BASE);
+Object.assign(FIG, FIG_UML, FIG_EXTRA, FIG_AULAS, FIG_LINUX, FIG_BASE);
 
 // ---------- montagem na página ----------
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));

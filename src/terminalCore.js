@@ -1,12 +1,14 @@
 // Motor puro do simulador de terminal (Prompt do Windows e Linux bash).
 // Sem acesso ao DOM, para rodar tanto no navegador quanto nos testes em Node.
+import { CMDS_CONTA, contas, contasIniciais, gruposIniciais, gravarContas, tamanhoDe, humano, discoCheio, usoDoDisco, df, du, encherDisco, soltarOuPrender, journal, TLDR } from './adminBash.js';
+import { FILTROS, filtrar, separar, usoDe } from './filtrosBash.js';
 
 function arq(conteudo, perms = '-rw-r--r--', mtime = 'dez 17 09:30') {
-  return { tipo: 'arq', conteudo, perms, dono: 'aluno', mtime };
+  return { tipo: 'arq', conteudo, perms, dono: 'aluno', grupo: 'aluno', mtime };
 }
 
 function dir(filhos = {}, perms = 'drwxr-xr-x', mtime = 'dez 17 09:30') {
-  return { tipo: 'dir', filhos, perms, dono: 'aluno', mtime };
+  return { tipo: 'dir', filhos, perms, dono: 'aluno', grupo: 'aluno', mtime };
 }
 
 const HOSTS_PADRAO = {
@@ -28,7 +30,40 @@ const HOSTS_PADRAO = {
   'linuxmint.com': { ip: '68.235.39.11', nome: 'linuxmint.com', ms: 112.0, ttl: 51, local: false },
 };
 
+// Log de acessos por SSH, com um ataque de senha no meio. Também abastece o simulador de pipe.
+export const AUTH_LOG = [
+  ['08:02:11', 1190, 'Accepted publickey', 'aluno', '192.168.0.10', 52410],
+  ['08:14:02', 1201, 'Failed password', 'root', '203.0.113.45', 40122],
+  ['08:14:05', 1201, 'Failed password', 'root', '203.0.113.45', 40128],
+  ['08:14:09', 1204, 'Failed password', 'admin', '203.0.113.45', 40140],
+  ['08:20:33', 1220, 'Failed password', 'aluno', '192.168.0.22', 51002],
+  ['08:20:41', 1220, 'Accepted password', 'aluno', '192.168.0.22', 51002],
+  ['08:31:17', 1236, 'Failed password', 'root', '198.51.100.7', 60311],
+  ['08:31:20', 1236, 'Failed password', 'root', '198.51.100.7', 60317],
+  ['08:47:50', 1251, 'Failed password', 'root', '203.0.113.45', 40519],
+  ['08:47:54', 1251, 'Failed password', 'root', '203.0.113.45', 40525],
+  ['09:03:28', 1266, 'Accepted publickey', 'ana', '192.168.0.31', 49870],
+  ['09:29:10', 1244, 'Accepted publickey', 'aluno', '192.168.0.10', 52433],
+].map(([h, pid, o, quem, ip, porta]) => `Dec 17 ${h} bancada-01 sshd[${pid}]: ${o} for ${quem} from ${ip} port ${porta} ssh2`).join('\n') + '\n';
+
+const GRUPOS = { aluno: contasIniciais().aluno.grupos };
+// quem está rodando o comando: o aluno, ou outra conta com sudo -u
+let QUEM = { nome: 'aluno', grupos: GRUPOS.aluno };
+
 function criarFsBash() {
+  const raiz = montarFsBash();
+  // fora da /home, tudo é do root, como num Linux de verdade
+  (function assinar(no, fora) {
+    if (fora) no.dono = no.grupo = 'root';
+    for (const [k, f] of Object.entries(no.filhos || {})) assinar(f, fora && !(k === 'aluno' && f.tipo === 'dir'));
+  })(raiz, true);
+  for (const l of Object.values(raiz.filhos.var.filhos.log.filhos)) { l.grupo = 'adm'; l.perms = '-rw-r-----'; }
+  raiz.filhos.etc.filhos.shadow.grupo = 'shadow';
+  raiz.filhos.tmp.perms = 'drwxrwxrwt'; raiz.filhos.root.perms = 'drwx------';
+  return raiz;
+}
+
+function montarFsBash() {
   return dir({
     home: dir({
       aluno: dir({
@@ -81,10 +116,14 @@ function criarFsBash() {
           '192.168.0.15\timpressora-rh',
         ].join('\n') + '\n',
       ),
+      passwd: arq('root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\naluno:x:1000:1000:Aluno:/home/aluno:/bin/bash\nana:x:1001:1001:Ana:/home/ana:/bin/bash\nbruno:x:1002:1002:Bruno:/home/bruno:/bin/bash\n'),
+      shadow: arq('root:!:20439:0:99999:7:::\naluno:$y$j9T$exemplo$hashDaSenhaFicaAqui:20439:0:99999:7:::\n', '-rw-r-----'),
       'os-release': arq('PRETTY_NAME="Linux Mint 22"\nNAME="Linux Mint"\nVERSION_ID="22"\nVERSION="22 (Wilma)"\n'),
     }),
+    root: dir({}),
     var: dir({
       log: dir({
+        'auth.log': arq(AUTH_LOG),
         syslog: arq(
           [
             'Dec 17 08:01:12 bancada-01 systemd[1]: Started Network Manager.',
@@ -104,6 +143,7 @@ function criarFsBash() {
       }),
     }),
     tmp: dir({}),
+    srv: dir({}),
   });
 }
 
@@ -145,9 +185,11 @@ function criarFsCmd() {
 
 export function novoEstado(tipo = 'cmd') {
   const ehBash = tipo === 'bash';
-  return {
+  const estado = {
     tipo: ehBash ? 'bash' : 'cmd',
     fs: ehBash ? criarFsBash() : criarFsCmd(),
+    contas: contasIniciais(),
+    grupos: gruposIniciais(),
     cwd: ehBash ? '/home/aluno' : 'C:\\Users\\Aluno',
     cwdAnterior: ehBash ? '/home/aluno' : 'C:\\Users\\Aluno',
     home: ehBash ? '/home/aluno' : 'C:\\Users\\Aluno',
@@ -183,6 +225,8 @@ export function novoEstado(tipo = 'cmd') {
     ],
     historico: [],
   };
+  if (ehBash) gravarContas(estado, arq);
+  return estado;
 }
 
 export function promptDe(tipo, estado) {
@@ -284,14 +328,18 @@ function clonarNo(no) {
 
 // ---------- parser de linha de comando ----------
 
-function parsearLinha(linha) {
+function parsearLinha(linha, bash = false) {
   const tokens = [];
+  const citados = new Set();
   let atual = '';
   let aspa = null;
   let teveToken = false;
+  let citado = false;
 
   const empurrar = () => {
     if (teveToken || atual.length > 0) {
+      if (citado) citados.add(tokens.length);
+      citado = false;
       tokens.push(atual);
       atual = '';
       teveToken = false;
@@ -311,6 +359,20 @@ function parsearLinha(linha) {
     if (ch === '"' || ch === "'") {
       aspa = ch;
       teveToken = true;
+      citado = true;
+      continue;
+    }
+    if (bash && ch === '|') {
+      empurrar();
+      citados.add(-1 - tokens.length);
+      tokens.push('|');
+      continue;
+    }
+    if (bash && ch === '>' && atual === '2' && !citado) {
+      atual = '';
+      teveToken = false;
+      if (linha[i + 1] === '>') i++;
+      tokens.push('2>');
       continue;
     }
     if (ch === '>') {
@@ -334,20 +396,118 @@ function parsearLinha(linha) {
 
   // Extrai redirecionamento (> ou >>) no final da linha
   let redir = null;
+  let semErro = false;
+  const partes = [[]];
   const limpos = [];
   for (let i = 0; i < tokens.length; i++) {
-    if ((tokens[i] === '>' || tokens[i] === '>>') && i + 1 < tokens.length) {
+    if (bash && tokens[i] === '|' && citados.has(-1 - i)) {
+      partes.push([]);
+    } else if (bash && tokens[i] === '2>' && i + 1 < tokens.length) {
+      semErro ||= !tokens[i + 1].startsWith('&');
+      i++;
+    } else if ((tokens[i] === '>' || tokens[i] === '>>') && i + 1 < tokens.length) {
       redir = { modo: tokens[i], destino: tokens[i + 1] };
       i++;
     } else {
       limpos.push(tokens[i]);
+      partes.at(-1).push({ txt: tokens[i], citado: citados.has(i) });
     }
   }
-  return { tokens: limpos, redir };
+  return { tokens: limpos, redir, partes, semErro };
+}
+
+// ---------- quem pode mexer em quê (dono, grupo e outros) ----------
+
+function pode(no, bit, sudo) {
+  if (sudo) return true;
+  const base = no.dono === QUEM.nome ? 1 : QUEM.grupos.includes(no.grupo) ? 4 : 7;
+  const letra = no.perms[base + { r: 0, w: 1, x: 2 }[bit]];
+  return bit === 'x' ? 'xst'.includes(letra) : letra === bit;
+}
+
+// uma pasta sem x no caminho tranca tudo o que está dentro dela
+function trancado(estado, caminho, sudo) {
+  const partes = dividirCaminho('bash', estado, caminho);
+  let no = estado.fs;
+  for (const p of partes) {
+    if (no?.tipo !== 'dir') return false;
+    if (!pode(no, 'x', sudo)) return true;
+    no = no.filhos[p];
+  }
+  return false;
+}
+
+// criar, renomear e apagar mudam a PASTA, por isso dependem do w e do x dela
+const podeNaPasta = (estado, caminho, sudo) => {
+  const { pai } = resolverPai('bash', estado, caminho);
+  return !trancado(estado, caminho, sudo) && (!pai || (pode(pai, 'w', sudo) && pode(pai, 'x', sudo)));
+};
+const assinado = (no, sudo) => {
+  no.dono = no.grupo = sudo ? 'root' : QUEM.nome;
+  for (const f of Object.values(no.filhos || {})) assinado(f, sudo);
+  return no;
+};
+
+// arquivo novo: em pasta com setgid (o s no grupo), ele herda o grupo da pasta
+function nasce(pai, no, sudo) {
+  assinado(no, sudo);
+  if ('sS'.includes(pai.perms[6])) { no.grupo = pai.grupo; if (no.tipo === 'dir') no.perms = no.perms.slice(0, 6) + 's' + no.perms.slice(7); else if (!sudo) no.perms = '-rw-rw-r--'; }
+  return no;
+}
+
+function podeGravar(estado, caminho, sudo) {
+  const { no } = resolverNo('bash', estado, caminho);
+  return no ? !trancado(estado, caminho, sudo) && pode(no, 'w', sudo) : podeNaPasta(estado, caminho, sudo);
+}
+
+// devolve o motivo da recusa, ou nada se a pessoa pode
+function recusa(estado, cmd, args, sudo) {
+  const alvos = args.filter(a => !/^-./.test(a));
+  const nega = a => `${cmd}: ${a}: Permissão negada`;
+  if (['touch', 'mkdir', 'rm', 'rmdir'].includes(cmd)) {
+    for (const a of alvos) {
+      const { no } = resolverNo('bash', estado, a);
+      if (cmd === 'mkdir' && args.includes('-p')) {
+        let c = a.replace(/\/+$/, '');
+        while (c.includes('/') && !resolverPai('bash', estado, c).pai) c = c.slice(0, c.lastIndexOf('/')) || '/';
+        if (!no && !podeNaPasta(estado, c, sudo)) return nega(a);
+      } else if (cmd === 'touch' && no ? !podeGravar(estado, a, sudo) : !podeNaPasta(estado, a, sudo)) return nega(a);
+    }
+  }
+  if (cmd === 'cp' || cmd === 'mv') {
+    const destino = alvos.at(-1);
+    for (const a of alvos.slice(0, -1)) {
+      const { no } = resolverNo('bash', estado, a);
+      if (trancado(estado, a, sudo) || (no && cmd === 'cp' && !pode(no, 'r', sudo)) || (no && cmd === 'mv' && !podeNaPasta(estado, a, sudo))) return nega(a);
+    }
+    if (alvos.length > 1) {
+      const d = resolverNo('bash', estado, destino).no;
+      if (d?.tipo === 'dir' ? !pode(d, 'w', sudo) || !pode(d, 'x', sudo) : !podeGravar(estado, destino, sudo)) return nega(destino);
+    }
+  }
+  if (cmd === 'cd' && alvos[0] && alvos[0] !== '-') {
+    const { no } = resolverNo('bash', estado, alvos[0]);
+    if (trancado(estado, alvos[0], sudo) || (no?.tipo === 'dir' && !pode(no, 'x', sudo))) return `bash: cd: ${alvos[0]}: Permissão negada`;
+  }
+  if (cmd === 'ls' && !args.some(a => /^-\w*d/.test(a))) for (const a of alvos.length ? alvos : ['.']) {
+    const { no } = resolverNo('bash', estado, a);
+    if (trancado(estado, a, sudo) || (no?.tipo === 'dir' && !pode(no, 'r', sudo))) return `ls: não foi possível abrir o diretório '${a}': Permissão negada`;
+  }
+  if (cmd === 'chmod' || cmd === 'chown') for (const a of args.filter(x => x !== '-R').slice(1)) {
+    const { no } = resolverNo('bash', estado, a);
+    if (no && !sudo && (cmd === 'chown' || no.dono !== QUEM.nome)) return `${cmd}: alterando ${cmd === 'chmod' ? 'permissões' : 'o dono'} de '${a}': Operação não permitida`;
+  }
+  return '';
 }
 
 function aplicarRedirecionamento(tipo, estado, redir, texto) {
   if (!redir) return { ok: true, saida: texto };
+  if (tipo === 'bash' && redir.destino === '/dev/null') return { ok: true, saida: '' };
+  // quem grava é o shell, e ele roda como aluno: por isso "sudo echo ... > /etc/x" também é negado
+  if (tipo === 'bash' && resolverPai('bash', estado, redir.destino).pai && resolverNo('bash', estado, redir.destino).no?.tipo !== 'dir' && !podeGravar(estado, redir.destino, false)) {
+    return { ok: false, saida: `bash: ${redir.destino}: Permissão negada` };
+  }
+  if (texto && discoCheio(estado)) return { ok: false, saida: `bash: echo: erro de escrita: Não há espaço disponível no dispositivo` };
   const { pai, nome } = resolverPai(tipo, estado, redir.destino);
   if (!pai || !nome) {
     return {
@@ -365,11 +525,13 @@ function aplicarRedirecionamento(tipo, estado, redir, texto) {
       saida: tipo === 'cmd' ? 'Acesso negado.' : `bash: ${redir.destino}: É um diretório`,
     };
   }
-  const conteudoNovo = texto.endsWith('\n') ? texto : texto + '\n';
+  const conteudoNovo = texto.endsWith('\n') || (tipo === 'bash' && !texto) ? texto : texto + '\n';
   if (redir.modo === '>>' && existente) {
     existente.conteudo += conteudoNovo;
+  } else if (existente) {
+    existente.conteudo = conteudoNovo; delete existente.tam;
   } else {
-    pai.filhos[existenteKey || nome] = arq(conteudoNovo);
+    pai.filhos[nome] = tipo === 'bash' ? nasce(pai, arq(conteudoNovo), false) : arq(conteudoNovo);
   }
   return { ok: true, saida: '' };
 }
@@ -384,8 +546,16 @@ function ehIpv4Valido(str) {
   return m.slice(1).every(n => Number(n) >= 0 && Number(n) <= 255);
 }
 
+const DNS_BONS = ['8.8.8.8', '8.8.4.4', '1.1.1.1', '9.9.9.9', '192.168.0.1'];
+const dnsFalha = estado => !estado.rede.dns.some(d => DNS_BONS.includes(d));
+
 function resolverHost(estado, alvo) {
   const chave = alvo.toLowerCase();
+  const ehLocal = ['127.0.0.1', 'localhost', estado.hostname].includes(chave);
+  if (estado.rede.desligada && !ehLocal) return { encontrado: false, semRede: true, alcançavel: false, ip: null, nome: alvo };
+  if (estado.tipo === 'bash' && dnsFalha(estado) && !ehIpv4Valido(chave) && !ehLocal && !estado.rede.hosts[chave]?.local) {
+    return { encontrado: false, semDns: true, alcançavel: false, ip: null, nome: alvo };
+  }
   if (estado.rede.hosts[chave]) {
     return { encontrado: true, alcançavel: true, ...estado.rede.hosts[chave] };
   }
@@ -1024,7 +1194,10 @@ Navegação e arquivos:
   touch         Cria arquivo vazio
   cat           Mostra todo o conteúdo de um arquivo
   head / tail   Mostra as primeiras ou últimas linhas (-n N)
-  grep          Busca um texto dentro de um arquivo (-i ignora maiúsculas)
+  nano          Edita um arquivo (Ctrl+O salva, Ctrl+X sai)
+  grep          Busca um texto (-i ignora maiúsculas, -v inverte, -c conta, -n numera)
+  sort / uniq   Ordena linhas (-n número, -r inverte) e junta repetidas (-c conta)
+  cut / wc      Recorta colunas (cut -d" " -f1) e conta linhas (wc -l)
   echo          Escreve texto na tela (aceita > e >> para arquivos)
   cp / mv       Copia (-r para pastas) ou move/renomeia
   rm            Remove arquivo (-r para pasta, -f sem confirmar)
@@ -1040,7 +1213,9 @@ Sistema e pacotes:
   df -h         Espaço livre nos discos
   free -h       Uso de memória RAM
   ps / top      Processos em execução (ps aux)
-  chmod         Altera permissões de arquivo (chmod +x arq, chmod 644 arq)
+  chmod / chown Altera permissões (chmod 644 arq) e dono (sudo chown ana:equipe arq)
+  id / groups   Mostra seu usuário e seus grupos
+  du -sh        Mostra o tamanho de uma pasta
   sudo          Executa como administrador (sudo apt update/install, sudo systemctl)
   history       Histórico de comandos digitados
   man <cmd>     Resumo rápido em português sobre um comando
@@ -1071,28 +1246,46 @@ const MAN_PAGES = {
   apt: 'apt <ação> [pacote]\nGerenciador de pacotes do Ubuntu, Debian e Linux Mint.\n  sudo apt update             Atualiza a lista de pacotes disponíveis\n  sudo apt upgrade            Atualiza os programas instalados\n  sudo apt install <pacote>   Instala um programa novo\n  sudo apt remove <pacote>    Remove um programa',
   ip: 'ip <subcomando>\nSubstitui o antigo ifconfig no Linux moderno.\n  ip a   (ou ip addr)   Mostra placas de rede, MAC e endereços IP\n  ip r   (ou ip route)  Mostra o gateway padrão e as rotas',
   ping: 'ping [-c N] <destino>\nEnvia pacotes ICMP para testar se um aparelho responde.\nNo Linux real, sem -c ele dispara sem parar até você apertar Ctrl+C.',
+  nano: 'nano <arquivo>\nEditor de texto dentro do terminal.\n  Ctrl+O e Enter   Salva\n  Ctrl+X           Sai\nPara arquivos do sistema: sudo nano /etc/hosts',
+  sort: 'sort [-n] [-r] [-u]\nOrdena as linhas.\n  -n  Por número\n  -r  Do maior para o menor\n  -u  Tira as repetidas',
+  uniq: 'uniq [-c] [-d]\nJunta linhas repetidas que estão uma embaixo da outra. Por isso, use sort antes.\n  -c  Conta quantas vezes cada uma aparece',
+  cut: 'cut -d<separador> -f<campos>\nRecorta colunas.\nExemplo: cut -d":" -f1 /etc/passwd',
+  wc: 'wc [-l] [-w]\nConta linhas (-l) ou palavras (-w).\nExemplo: grep Failed /var/log/auth.log | wc -l',
+  tee: 'tee [-a] <arquivo>\nMostra na tela e grava no arquivo ao mesmo tempo. Com -a, acrescenta no fim.',
+  chown: 'sudo chown <dono>:<grupo> <arquivo>\nTroca o dono e o grupo. Com -R, vale para a pasta inteira.',
+  resolvectl: 'resolvectl status\nMostra qual servidor DNS está em uso.\n  sudo resolvectl dns enp0s31f6 8.8.8.8   Troca o DNS da placa até reiniciar',
+  nmcli: 'nmcli device\nMostra as placas de rede no NetworkManager.\n  nmcli device connect enp0s31f6   Liga a placa',
   ss: 'ss -tuln\nMostra quais portas TCP (-t) e UDP (-u) estão escutando (-l) em formato numérico (-n).',
   systemctl: 'systemctl <ação> <serviço>\nControla serviços em segundo plano no Linux.\n  systemctl status ssh\n  sudo systemctl start nginx\n  sudo systemctl restart NetworkManager',
   curl: 'curl [-I] <url>\nFaz requisições HTTP direto pelo terminal. Com -I mostra só os cabeçalhos de resposta.',
   find: 'find [caminho] [-name padrao]\nProcura arquivos e pastas descendo pelas subpastas.\nExemplo: find . -name "*.txt"',
+  adduser: 'sudo adduser <usuário>\nCria a conta, a pasta em /home e pede a senha.\n  sudo adduser carla vendas   Põe a carla no grupo vendas',
+  usermod: 'sudo usermod [opções] <usuário>\n  -aG grupo   Acrescenta a um grupo. Sem o a, sai de todos os outros\n  -L          Trava a senha\n  -e 1        Faz a conta vencer, e nem a chave SSH entra',
+  passwd: 'passwd\nTroca a sua senha.\n  sudo passwd carla      Troca a senha de outra pessoa\n  sudo passwd -S carla   Mostra se está travada (L) ou com senha (P)',
+  getent: 'getent passwd|group [nome]\nMostra as contas ou os grupos da máquina.',
+  chgrp: 'sudo chgrp <grupo> <arquivo>\nTroca só o grupo.',
+  du: 'du [-s] [-h] [--max-depth=N] [pasta]\nMostra quanto cada pasta ocupa.\n  -h             Em K, M e G\n  -s             Só o total\n  --max-depth=1  Só um nível abaixo\nExemplo: sudo du -xh --max-depth=1 / | sort -h',
+  truncate: 'sudo truncate -s 0 <arquivo>\nEsvazia o arquivo sem apagar. É o jeito certo com log que está em uso.',
+  lsof: 'sudo lsof +L1\nMostra arquivos apagados que um programa ainda segura aberto.',
+  journalctl: 'journalctl -u <serviço>\nLê o registro de um serviço.\n  --disk-usage              Quanto o registro ocupa\n  --vacuum-size=200M        Corta o que passar disso (com sudo)',
+  ncdu: 'ncdu [pasta]\nNavega pelo uso do disco. Setas andam, Enter entra, d apaga e q sai.',
   df: 'df -h\nMostra quanto espaço está usado e livre em cada partição de disco.',
   free: 'free -h\nMostra o total, uso e memória RAM disponível.',
   ps: 'ps aux\nLista os processos rodando na máquina com usuário, PID, CPU e memória.',
 };
 
-function fmtTamanhoHumano(bytes) {
-  if (bytes < 1024) return `${bytes}B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}K`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)}M`;
-}
 
-function aplicarChmod(permsAtual, modo) {
+export function aplicarChmod(permsAtual, modo) {
   const tipoPrefix = permsAtual[0] || '-';
-  if (/^[0-7]{3}$/.test(modo)) {
-    const mapa = ['---', '--x', '-w-', '-wx', 'r--', 'r-x', 'rw-', 'rwx'];
-    return tipoPrefix + mapa[+modo[0]] + mapa[+modo[1]] + mapa[+modo[2]];
+  if (modo.includes(',')) return modo.split(',').reduce((p, m) => p && aplicarChmod(p, m), permsAtual);
+  // o s no grupo é o setgid; em pasta, um chmod de três números não tira ele
+  const comS = (p, liga) => (liga ? p.slice(0, 6) + (p[6] === 'x' ? 's' : p[6] === '-' ? 'S' : p[6]) + p.slice(7) : p);
+  if (/^[02]?[0-7]{3}$/.test(modo)) {
+    const mapa = ['---', '--x', '-w-', '-wx', 'r--', 'r-x', 'rw-', 'rwx'], d = modo.slice(-3);
+    return comS(tipoPrefix + mapa[+d[0]] + mapa[+d[1]] + mapa[+d[2]], modo[0] === '2' && modo.length === 4 || (modo.length === 3 && tipoPrefix === 'd' && 'sS'.includes(permsAtual[6])));
   }
-  const m = /^([ugoa]*)([+-=])([rwx]+)$/.exec(modo);
+  if (/^g[+-]s$/.test(modo)) return modo[1] === '+' ? comS(permsAtual, true) : permsAtual.slice(0, 6) + (permsAtual[6] === 's' ? 'x' : permsAtual[6] === 'S' ? '-' : permsAtual[6]) + permsAtual.slice(7);
+  const m = /^([ugoa]*)([+\-=])([rwx]+)$/.exec(modo);
   if (!m) return null;
   const quem = m[1] || 'a';
   const op = m[2];
@@ -1129,32 +1322,45 @@ function buscarFind(no, basePath, regexNome, out = []) {
   return out;
 }
 
+// nome: [descrição, versão, tamanho]
+const PACOTES = {
+  btop: ['monitor de CPU, memória, disco e rede com gráficos', '1.3.0-1', '1.480 kB'],
+  htop: ['monitor interativo de processos no terminal', '3.3.0-4build1', '171 kB'],
+  ncdu: ['mostra o que ocupa espaço no disco', '1.19-0.1', '45,6 kB'],
+  tldr: ['exemplos curtos de cada comando', '0.9.2-6', '1.120 kB'],
+  tree: ['exibe pastas em formato de árvore', '2.1.1-2ubuntu3', '47,1 kB'],
+  bat: ['cat com cores e números de linha (roda como batcat)', '0.24.0-1build1', '2.114 kB'],
+  ripgrep: ['busca texto em pastas inteiras (roda como rg)', '14.1.0-1', '1.516 kB'],
+  tmux: ['divide o terminal e mantém a sessão viva', '3.4-1build1', '429 kB'],
+  mtr: ['ping e traceroute juntos, ao vivo', '0.95-1.1', '66,3 kB'],
+  jq: ['lê e filtra respostas JSON', '1.7.1-3build1', '65,5 kB'],
+  nmap: ['scanner de rede e portas', '7.94+git20230807-3build2', '1.694 kB'],
+  nginx: ['servidor web e proxy reverso', '1.24.0-2ubuntu7', '521 kB'],
+  curl: ['transferências HTTP pela linha de comando', '8.5.0-2ubuntu10.4', '227 kB'],
+  git: ['sistema de controle de versão', '1:2.43.0-1ubuntu7', '3.680 kB'],
+  vim: ['editor de texto no terminal', '2:9.1.0016-1ubuntu7', '1.881 kB'],
+  'net-tools': ['utilitários antigos de rede (ifconfig, netstat)', '2.10-0.1ubuntu4', '204 kB'],
+  neofetch: ['resumo do sistema com o logo da distro', '7.1.0-4', '78,1 kB'],
+  'openssh-server': ['servidor SSH, para acessar esta máquina de outra', '1:9.6p1-3ubuntu13', '509 kB'],
+};
+// programa que o comando chama: pacote que o traz
+const VEM_DE = { btop: 'btop', htop: 'htop', ncdu: 'ncdu', tldr: 'tldr', tree: 'tree', batcat: 'bat', rg: 'ripgrep', tmux: 'tmux', mtr: 'mtr', jq: 'jq', nmap: 'nmap' };
+
 function executarApt(estado, args, comSudo) {
   const sub = args[0];
   const semFlags = args.slice(1).filter(a => !a.startsWith('-'));
   if (!sub) {
     return { saida: 'Uso: sudo apt update | upgrade | install <pacote> | remove <pacote> | search <termo>', ok: false };
   }
-  if (sub === 'search') {
+  if (sub === 'search' || sub === 'show') {
     const termo = (semFlags[0] || '').toLowerCase();
-    const catalogo = [
-      ['htop', 'monitor interativo de processos no terminal'],
-      ['nmap', 'scanner de rede e portas'],
-      ['tree', 'exibe pastas em formato de arvore'],
-      ['nginx', 'servidor web e proxy reverso'],
-      ['tmux', 'multiplexador de terminais'],
-      ['curl', 'ferramenta de linha de comando para transferencias HTTP'],
-      ['git', 'sistema de controle de versao'],
-      ['vim', 'editor de texto no terminal'],
-      ['net-tools', 'utilitarios classicos de rede (ifconfig, netstat)'],
-    ];
-    const achados = catalogo.filter(([n, d]) => !termo || n.includes(termo) || d.includes(termo));
-    return {
-      saida: achados.length
-        ? achados.map(([n, d]) => `${n}/wilma 2026 amd64\n  ${d}`).join('\n')
-        : 'Nenhum pacote encontrado.',
-      ok: true,
-    };
+    if (sub === 'show') return PACOTES[termo] ? { saida: `Package: ${termo}\nVersion: ${PACOTES[termo][1]}\nDescription: ${PACOTES[termo][0]}`, ok: true } : { saida: `N: Não foi possível localizar o pacote ${termo}`, ok: false };
+    const achados = Object.entries(PACOTES).filter(([n, [d]]) => !termo || n.includes(termo) || d.toLowerCase().includes(termo));
+    return { saida: achados.length ? achados.map(([n, [d, v]]) => `${n}/noble ${v} amd64${estado.pacotes.includes(n) ? ' [instalado]' : ''}\n  ${d}`).join('\n') : 'Nenhum pacote encontrado.', ok: true };
+  }
+  if (sub === 'list') {
+    if (args.includes('--upgradable')) return { saida: ['Listando... Pronto', ...(estado.aptAtualizado && !estado.aptEmDia ? ['curl/noble-updates 8.5.0-2ubuntu10.6 amd64 [atualizável de: 8.5.0-2ubuntu10.4]', 'iproute2/noble-updates 6.1.0-1ubuntu6.2 amd64 [atualizável de: 6.1.0-1ubuntu6]', 'openssl/noble-updates 3.0.13-0ubuntu3.5 amd64 [atualizável de: 3.0.13-0ubuntu3.4]'] : [])].join('\n'), ok: true };
+    return { saida: ['Listando... Pronto', ...[...estado.pacotes].sort().map(n => `${n}/noble,now ${PACOTES[n]?.[1] || '1.0'} amd64 [instalado]`)].join('\n'), ok: true };
   }
   if (!comSudo) {
     return {
@@ -1163,6 +1369,7 @@ function executarApt(estado, args, comSudo) {
     };
   }
   if (sub === 'update') {
+    if (estado.rede.desligada || dnsFalha(estado)) return { saida: "Err:1 http://archive.ubuntu.com/ubuntu noble InRelease\n  Falha temporária ao resolver 'archive.ubuntu.com'\nW: Falhou ao buscar alguns arquivos de índice. Eles foram ignorados ou os antigos foram usados.", ok: false };
     estado.aptAtualizado = true;
     return {
       saida: [
@@ -1177,46 +1384,39 @@ function executarApt(estado, args, comSudo) {
       ok: true,
     };
   }
-  if (sub === 'upgrade') {
+  if (sub === 'upgrade' || sub === 'full-upgrade') {
+    const tem = estado.aptAtualizado && !estado.aptEmDia;
+    estado.aptEmDia = estado.aptEmDia || tem;
     return {
-      saida: [
-        'Lendo listas de pacotes... Pronto',
-        'Calculando atualização... Pronto',
-        'Os seguintes pacotes serão atualizados:',
-        '  curl iproute2 openssl',
-        '3 atualizados, 0 novos instalados, 0 a remover.',
-        'Desempacotando e configurando pacotes... Pronto.',
-      ].join('\n'),
+      saida: tem
+        ? 'Lendo listas de pacotes... Pronto\nCalculando atualização... Pronto\nOs seguintes pacotes serão atualizados:\n  curl iproute2 openssl\n3 atualizados, 0 novos instalados, 0 a remover.\nConfigurando pacotes... Pronto.'
+        : `Lendo listas de pacotes... Pronto\nCalculando atualização... Pronto\n0 atualizados, 0 novos instalados, 0 a remover.${estado.aptAtualizado ? '' : '\n(A lista deste PC está velha. Rode sudo apt update antes.)'}`,
       ok: true,
     };
   }
-  if (sub === 'install') {
-    const pct = semFlags[0];
-    if (!pct) return { saida: 'Informe o nome do pacote. Exemplo: sudo apt install htop', ok: false };
-    if (estado.pacotes.includes(pct)) {
-      return { saida: `${pct} já é a versão mais nova.\n0 atualizados, 0 novos instalados, 0 a remover.`, ok: true };
-    }
-    estado.pacotes.push(pct);
+  if (sub === 'install' || sub === 'reinstall') {
+    if (!semFlags.length) return { saida: 'Informe o nome do pacote. Exemplo: sudo apt install htop', ok: false };
+    const topo = 'Lendo listas de pacotes... Pronto\nConstruindo árvore de dependências... Pronto';
+    const ruins = semFlags.filter(p => !PACOTES[p] && !estado.pacotes.includes(p));
+    if (ruins.length) return { saida: [topo, ...ruins.map(p => `E: Impossível encontrar o pacote ${p}`)].join('\n'), ok: false };
+    if (estado.rede.desligada || dnsFalha(estado)) return { saida: `${topo}\nErr:1 http://archive.ubuntu.com/ubuntu noble/main\n  Falha temporária ao resolver 'archive.ubuntu.com'\nE: Falha ao baixar alguns arquivos`, ok: false };
+    const novos = semFlags.filter(p => !estado.pacotes.includes(p));
+    if (!novos.length) return { saida: `${semFlags.map(p => `${p} já é a versão mais nova.`).join('\n')}\n0 atualizados, 0 novos instalados, 0 a remover.`, ok: true };
+    estado.pacotes.push(...novos);
     return {
-      saida: [
-        'Lendo listas de pacotes... Pronto',
-        'Construindo árvore de dependências... Pronto',
-        `Os NOVOS pacotes a seguir serão instalados:\n  ${pct}`,
-        `Baixando ${pct}... 100%`,
-        `Desempacotando ${pct}...`,
-        `Configurando ${pct}... Pronto!`,
-      ].join('\n'),
+      saida: [topo, `Os NOVOS pacotes a seguir serão instalados:\n  ${novos.join(' ')}`, `0 atualizados, ${novos.length} novos instalados, 0 a remover.`,
+        ...novos.map((p, i) => `Obter:${i + 1} http://archive.ubuntu.com/ubuntu noble ${p} ${PACOTES[p][1]} [${PACOTES[p][2]}]`), ...novos.map(p => `Configurando ${p} (${PACOTES[p][1]}) ...`)].join('\n'),
       ok: true,
     };
   }
-  if (sub === 'remove') {
-    const pct = semFlags[0];
-    if (!pct) return { saida: 'Informe o pacote a remover. Exemplo: sudo apt remove htop', ok: false };
-    const idx = estado.pacotes.indexOf(pct);
-    if (idx < 0) return { saida: `O pacote '${pct}' não está instalado, logo não foi removido.`, ok: false };
-    estado.pacotes.splice(idx, 1);
-    return { saida: `Removendo ${pct}... Pronto.`, ok: true };
+  if (sub === 'remove' || sub === 'purge') {
+    if (!semFlags.length) return { saida: 'Informe o pacote a remover. Exemplo: sudo apt remove htop', ok: false };
+    const fora = semFlags.find(p => !estado.pacotes.includes(p));
+    if (fora) return { saida: `O pacote '${fora}' não está instalado, logo não foi removido.`, ok: false };
+    estado.pacotes = estado.pacotes.filter(p => !semFlags.includes(p));
+    return { saida: semFlags.map(p => `Removendo ${p}... Pronto.`).join('\n'), ok: true };
   }
+  if (sub === 'autoremove') return { saida: '0 atualizados, 0 novos instalados, 0 a remover.', ok: true };
   return { saida: `E: Operação inválida ${sub}`, ok: false };
 }
 
@@ -1246,6 +1446,7 @@ function executarSystemctl(estado, args, comSudo) {
   if (!comSudo) {
     return { saida: `Falha ao executar ${acao} em ${nome}.service: Permissão negada. Tente com sudo.`, ok: false };
   }
+  if (acao !== 'start' && estado.disco?.preso === nome) estado.disco.presos = 0;
   if (acao === 'start' || acao === 'restart') {
     srv.ativo = true;
     srv.pid = srv.pid || 1420;
@@ -1259,7 +1460,235 @@ function executarSystemctl(estado, args, comSudo) {
   return { saida: `Operação desconhecida: ${acao}`, ok: false };
 }
 
-function executarBash(estado, cmd, args, comSudo = false) {
+// Abre o nano: a tela do editor fica no terminal.js, que devolve o texto em salvarNano
+function abrirNano(estado, args, sudo) {
+  const alvo = args.find(a => !a.startsWith('-')) || '';
+  const { no } = alvo ? resolverNo('bash', estado, alvo) : {};
+  if (no?.tipo === 'dir') return { saida: `nano: "${alvo}" é um diretório`, ok: false };
+  if (alvo && !no && !resolverPai('bash', estado, alvo).pai) return { saida: `nano: a pasta de "${alvo}" não existe. Crie com mkdir antes.`, ok: false };
+  if (no && (trancado(estado, alvo, sudo) || !pode(no, 'r', sudo))) return { saida: `nano: erro ao ler ${alvo}: Permissão negada`, ok: false };
+  return { saida: '', ok: true, nano: { caminho: alvo, texto: no ? no.conteudo.replace(/\n$/, '') : '', novo: !no, sudo, trava: Boolean(alvo) && !podeGravar(estado, alvo, sudo) } };
+}
+/** Conteúdo de uma pasta do maior para o menor, para a tela do ncdu. */
+export function listarNcdu(estado, partes, sudo) {
+  let no = estado.fs; for (const p of partes) no = no?.filhos?.[p];
+  if (!no || !pode(no, 'r', sudo)) return null;
+  return Object.entries(no.filhos).map(([nome, f]) => ({ nome, dir: f.tipo === 'dir', tam: tamanhoDe(f), txt: humano(tamanhoDe(f)) })).sort((a, b) => b.tam - a.tam);
+}
+export function salvarNano(estado, caminho, texto, sudo) {
+  const { pai, nome } = resolverPai('bash', estado, caminho);
+  if (!pai || !nome) return { ok: false, saida: `Erro ao gravar ${caminho}: Arquivo ou diretório inexistente` };
+  if (pai.filhos[nome]?.tipo === 'dir') return { ok: false, saida: `Erro ao gravar ${caminho}: É um diretório` };
+  if (!podeGravar(estado, caminho, sudo)) return { ok: false, saida: `Erro ao gravar ${caminho}: Permissão negada` };
+  const conteudo = texto && !texto.endsWith('\n') ? texto + '\n' : texto;
+  if (discoCheio(estado) && conteudo.length > (pai.filhos[nome]?.conteudo.length || 0)) return { ok: false, saida: `Erro ao gravar ${caminho}: Não há espaço disponível no dispositivo` };
+  if (pai.filhos[nome]) { pai.filhos[nome].conteudo = conteudo; delete pai.filhos[nome].tam; }
+  else pai.filhos[nome] = nasce(pai, arq(conteudo), sudo);
+  const n = conteudo ? conteudo.split('\n').length - 1 : 0;
+  return { ok: true, saida: n === 1 ? '1 linha gravada' : `${n} linhas gravadas` };
+}
+
+// Roda um arquivo de comandos, linha por linha
+function rodarScript(estado, no, sudo) {
+  if ((estado.fundo = (estado.fundo || 0) + 1) > 5) { estado.fundo = 0; return { saida: 'bash: script chamando a si mesmo sem parar. Interrompido.', ok: false }; }
+  const saidas = []; let ok = true;
+  for (const l of no.conteudo.split('\n')) if (l.trim() && !l.trim().startsWith('#')) { const r = rodarBash(estado, l.trim(), sudo); if (r.saida) saidas.push(r.saida); ok = r.ok; }
+  estado.fundo = Math.max(0, estado.fundo - 1);
+  return { saida: saidas.join('\n'), ok };
+}
+
+function executarBash(estado, cmd, args, comSudo = false, entrada = undefined) {
+  const volta = (saida, ok = true) => ({ saida, comando: cmd, args, ok });
+  const negado = recusa(estado, cmd, args, comSudo);
+  if (negado) return volta(negado, false);
+
+  if (/^(\.{0,2}|~)\//.test(cmd) || cmd === 'bash' || cmd === 'sh') {
+    const alvo = cmd === 'bash' || cmd === 'sh' ? args[0] : cmd;
+    if (!alvo) return volta('');
+    const { no } = resolverNo('bash', estado, alvo);
+    if (!no) return volta(`bash: ${alvo}: Arquivo ou diretório inexistente`, false);
+    if (no.tipo === 'dir') return volta(`bash: ${alvo}: É um diretório`, false);
+    // ./script precisa do x; bash script só precisa poder ler. Nem o root roda um arquivo sem nenhum x
+    const semX = alvo === cmd && !(comSudo ? /[xs]/.test(no.perms) : pode(no, 'x'));
+    if (trancado(estado, alvo, comSudo) || !pode(no, 'r', comSudo) || semX) return volta(`bash: ${alvo}: Permissão negada`, false);
+    const r = rodarScript(estado, no, comSudo);
+    return volta(r.saida, r.ok);
+  }
+
+  if (cmd === 'nano') return { ...abrirNano(estado, args, comSudo), comando: cmd, args };
+
+  if (FILTROS.has(cmd)) {
+    const { op, soltos, arquivos } = separar(cmd, args);
+    if (cmd === 'grep' && (op.r || op.R) && !arquivos.length) arquivos.push('.');
+    if (!arquivos.length) {
+      if (entrada === undefined) return volta(usoDe(cmd), false);
+      const r = filtrar(cmd, args, entrada);
+      return volta(r.saida, r.ok);
+    }
+    const lidos = [], avisos = [];
+    const ler = (no, nome) => {
+      if (no.tipo === 'dir') { for (const [k, f] of Object.entries(no.filhos)) ler(f, `${nome.replace(/\/$/, '')}/${k}`); return; }
+      if (pode(no, 'r', comSudo)) lidos.push([nome, no.conteudo]); else avisos.push(`${cmd}: ${nome}: Permissão negada`);
+    };
+    for (const a of arquivos) {
+      const { no } = resolverNo('bash', estado, a);
+      if (trancado(estado, a, comSudo)) avisos.push(`${cmd}: ${a}: Permissão negada`);
+      else if (!no) avisos.push(`${cmd}: ${a}: Arquivo ou diretório inexistente`);
+      else if (no.tipo === 'dir' && !(cmd === 'grep' && (op.r || op.R))) avisos.push(`${cmd}: ${a}: É um diretório`);
+      else ler(no, a);
+    }
+    if (!lidos.length) return volta(avisos.join('\n'), false);
+    const flags = args.filter(a => !arquivos.includes(a) || soltos.includes(a));
+    let saida;
+    if (cmd === 'grep' && (lidos.length > 1 || op.r || op.R)) {
+      saida = lidos.flatMap(([n, t]) => { const r = filtrar(cmd, flags, t).saida; return r ? r.split('\n').map(l => `${n}:${l}`) : []; }).join('\n');
+    } else if (cmd === 'wc') {
+      saida = lidos.map(([n, t]) => `${filtrar(cmd, flags, t).saida} ${n}`).join('\n');
+    } else if ((cmd === 'head' || cmd === 'tail') && lidos.length > 1) {
+      saida = lidos.map(([n, t]) => `==> ${n} <==\n${filtrar(cmd, flags, t).saida}`).join('\n\n');
+    } else {
+      const r = filtrar(cmd, flags, lidos.map(([, t]) => t.replace(/\n$/, '')).join('\n'));
+      if (!r.ok) return volta(r.saida, false);
+      saida = r.saida;
+    }
+    return { ...volta([...avisos, ...(saida ? [saida] : [])].join('\n'), !avisos.length), limpa: saida };
+  }
+
+  if (cmd === 'tee') {
+    const alvos = args.filter(a => !a.startsWith('-'));
+    for (const a of alvos) {
+      if (!podeGravar(estado, a, comSudo)) return volta(`tee: ${a}: Permissão negada`, false);
+      const antes = args.includes('-a') ? resolverNo('bash', estado, a).no?.conteudo || '' : '';
+      const g = salvarNano(estado, a, antes + (entrada || ''), comSudo);
+      if (!g.ok) return volta(`tee: ${a}: Arquivo ou diretório inexistente`, false);
+    }
+    return volta(entrada || '');
+  }
+
+  if (cmd === 'chown') {
+    const rec = args.some(a => /^-\w*R/.test(a)), [quem, ...alvos] = args.filter(a => !a.startsWith('-'));
+    if (!quem || !alvos.length) return volta('Uso: sudo chown <dono>:<grupo> <arquivo>\nExemplo: sudo chown ana:equipe relatorio.txt', false);
+    const [dono, grupo] = quem.split(':');
+    if (dono && !estado.contas[dono]) return volta(`chown: usuário inválido: '${dono}'`, false);
+    if (grupo && !(grupo in estado.grupos)) return volta(`chown: grupo inválido: '${quem}'`, false);
+    for (const a of alvos) {
+      const { no } = resolverNo('bash', estado, a);
+      if (!no) return volta(`chown: não foi possível acessar '${a}': Arquivo ou diretório inexistente`, false);
+      (function troca(n) { if (dono) n.dono = dono; if (grupo) n.grupo = grupo; if (rec) Object.values(n.filhos || {}).forEach(troca); })(no);
+    }
+    return volta('');
+  }
+
+  if (cmd === 'id' || cmd === 'groups') {
+    const u = args.find(x => !x.startsWith('-')) || (comSudo ? 'root' : QUEM.nome), c = estado.contas[u];
+    if (!c) return volta(`${cmd}: '${u}': usuário inexistente`, false);
+    // a sessão aberta só enxerga grupo novo depois de sair e entrar de novo
+    const g = args.length || comSudo ? c.grupos : QUEM.grupos;
+    if (cmd === 'groups' || args.includes('-nG')) return volta(args.length && cmd === 'groups' ? `${u} : ${g.join(' ')}` : g.join(' '));
+    return volta(`uid=${c.uid}(${u}) gid=${estado.grupos[g[0]]}(${g[0]}) grupos=${g.map(x => `${estado.grupos[x]}(${x})`).join(',')}`);
+  }
+  if (CMDS_CONTA.has(cmd)) { const r = contas(estado, cmd, args, comSudo, { arq, dir }); return volta(r.saida, r.ok); }
+  if (cmd === 'chgrp') return { ...executarBash(estado, 'chown', args.map((a, i) => (i === args.findIndex(x => !x.startsWith('-')) ? `:${a}` : a)), comSudo), comando: cmd, args };
+  if (cmd === 'journalctl') { const r = journal(estado, args, comSudo); return volta(r.saida, r.ok); }
+  if (cmd === 'truncate') {
+    const i = args.indexOf('-s'), alvos = args.filter((a, k) => !a.startsWith('-') && k !== i + 1);
+    if (i < 0 || args[i + 1] !== '0' || !alvos.length) return volta('Uso neste laboratório: truncate -s 0 <arquivo>  (esvazia sem apagar)', false);
+    for (const a of alvos) {
+      const { no } = resolverNo('bash', estado, a);
+      if (no?.tipo === 'dir') return volta(`truncate: não foi possível abrir '${a}': É um diretório`, false);
+      if (!podeGravar(estado, a, comSudo)) return volta(`truncate: não foi possível abrir '${a}' para escrita: Permissão negada`, false);
+      if (no) { no.conteudo = ''; no.tam = 0; }
+    }
+    return volta('');
+  }
+  if (cmd === 'lsof') {
+    const p = estado.disco?.presos ? `COMMAND  PID USER     FD   TYPE  SIZE/OFF    NLINK NAME\n${estado.disco.preso.padEnd(7)} ${estado.servicos[estado.disco.preso].pid} www-data 3w   REG   ${estado.disco.presos} 0     /var/log/loja/debug.log (deleted)` : '';
+    return args.includes('+L1') ? volta(p) : volta('Uso neste laboratório: sudo lsof +L1  (arquivos apagados que um programa ainda segura)', false);
+  }
+  if (cmd === 'date') return volta('qui 17 dez 2026 09:35:12 -03');
+
+  if (cmd === 'rmdir') {
+    for (const a of args) {
+      const { pai, nome } = resolverPai('bash', estado, a), no = pai?.filhos[nome];
+      if (!no) return volta(`rmdir: falha ao remover '${a}': Arquivo ou diretório inexistente`, false);
+      if (no.tipo !== 'dir') return volta(`rmdir: falha ao remover '${a}': Não é um diretório`, false);
+      if (Object.keys(no.filhos).length) return volta(`rmdir: falha ao remover '${a}': Diretório não vazio`, false);
+      delete pai.filhos[nome];
+    }
+    return volta('');
+  }
+
+  if (cmd === 'du') {
+    const alvos = [], linhas = []; let max = Infinity;
+    args.forEach((a, i) => { const m = /^--max-depth=(\d+)$/.exec(a) || /^-d(\d+)$/.exec(a); if (m) max = +m[1]; else if (a === '-d') max = +args[i + 1] || 0; else if (!a.startsWith('-') && args[i - 1] !== '-d') alvos.push(a); });
+    const tem = l => args.some(x => new RegExp(`^-[a-z]*${l}`).test(x));
+    for (const a of alvos.length ? alvos : ['.']) {
+      const { no } = resolverNo('bash', estado, a);
+      if (!no) return volta(`du: não foi possível acessar '${a}': Arquivo ou diretório inexistente`, false);
+      linhas.push(...du(no, a.length > 1 ? a.replace(/\/$/, '') : a, { resumo: tem('s'), max, tudo: tem('a'), h: tem('h'), pode: n => pode(n, 'r', comSudo) }));
+    }
+    // o aviso de pasta fechada vai para a tela, e não para o pipe
+    const limpas = linhas.filter(l => !l.startsWith('du: '));
+    return { ...volta(linhas.join('\n')), limpa: limpas.join('\n') };
+  }
+  if (cmd === 'ncdu' && estado.pacotes.includes('ncdu')) {
+    const alvo = args.find(a => !a.startsWith('-')) || '.', { no } = resolverNo('bash', estado, alvo);
+    if (no?.tipo !== 'dir') return volta(`ncdu: não foi possível abrir ${alvo}`, false);
+    return { ...volta(''), ncdu: { partes: dividirCaminho('bash', estado, alvo), sudo: comSudo } };
+  }
+  if (cmd === 'tldr' && estado.pacotes.includes('tldr')) return TLDR[args[0]] ? volta(TLDR[args[0]]) : volta(`Neste laboratório o tldr conhece: ${Object.keys(TLDR).join(', ')}`, false);
+
+  if (cmd === 'file') {
+    const { no } = resolverNo('bash', estado, args[0] || '');
+    if (!args[0] || !no) return volta(`${args[0] || 'file'}: não foi possível abrir (Arquivo ou diretório inexistente)`, false);
+    return volta(`${args[0]}: ${no.tipo === 'dir' ? 'directory' : !no.conteudo ? 'empty' : no.conteudo.startsWith('#!') ? 'Bourne-Again shell script, ASCII text executable' : 'ASCII text'}`);
+  }
+
+  if (cmd === 'which') {
+    const n = args[0];
+    const tem = VEM_DE[n] ? estado.pacotes.includes(VEM_DE[n]) : COMANDOS_BASH.includes(n) && n !== 'cd';
+    return volta(tem ? `/usr/bin/${n}` : '', tem);
+  }
+  if (cmd === 'dpkg') {
+    if (!args.includes('-l')) return volta('Uso neste laboratório: dpkg -l (lista os pacotes instalados)', false);
+    return volta(['Nome             Versão', ...[...estado.pacotes].sort().map(n => `ii  ${n.padEnd(18)} ${PACOTES[n]?.[1] || '1.0'}`)].join('\n'));
+  }
+
+  if (cmd === 'nmcli') {
+    const r = estado.rede, liga = r.desligada;
+    if (/^d/.test(args[0] || '') && args[1] === 'connect') { r.desligada = false; return volta(`O dispositivo "${r.interfaceLinux}" foi ativado com sucesso.`); }
+    if (/^d/.test(args[0] || '') && args[1] === 'disconnect') { r.desligada = true; return volta(`O dispositivo "${r.interfaceLinux}" foi desconectado.`); }
+    return volta(`DEVICE     TYPE      STATE         CONNECTION\n${r.interfaceLinux}  ethernet  ${liga ? 'desconectado  --' : 'conectado     Rede cabeada'}\nlo         loopback  conectado     lo`);
+  }
+
+  if (cmd === 'resolvectl') {
+    const r = estado.rede;
+    if (args[0] === 'dns' && args.length > 2) {
+      if (!comSudo) return volta('Failed to set DNS configuration: Acesso negado. Tente com sudo.', false);
+      if (args[1] !== r.interfaceLinux) return volta(`Failed to resolve interface "${args[1]}": Dispositivo inexistente`, false);
+      r.dns = args.slice(2);
+      return volta('');
+    }
+    if (args[0] === 'flush-caches') return volta('');
+    if (args[0] === 'query') return executarBash(estado, 'nslookup', args.slice(1));
+    return volta(`Global\n  resolv.conf mode: stub\n\nLink 2 (${r.interfaceLinux})\n  Current Scopes: ${r.desligada ? 'none' : 'DNS'}\n${r.desligada ? '' : `  Current DNS Server: ${r.dns[0]}\n  DNS Servers: ${r.dns.join(' ')}`}`);
+  }
+
+  if (VEM_DE[cmd]) {
+    if (!estado.pacotes.includes(VEM_DE[cmd])) return volta(`Comando '${cmd}' não encontrado, mas pode ser instalado com:\n\nsudo apt install ${VEM_DE[cmd]}`, false);
+    if (cmd === 'tree') {
+      const alvo = args.find((a, i) => !a.startsWith('-') && args[i - 1] !== '-L') || '.', { no } = resolverNo('bash', estado, alvo);
+      if (no?.tipo !== 'dir') return volta(`${alvo}  [erro ao abrir a pasta]`, false);
+      const max = +args[args.indexOf('-L') + 1] || 9, L = [alvo];
+      (function anda(n, antes, nivel) { const k = Object.keys(n.filhos).filter(x => !x.startsWith('.') || args.includes('-a')).sort((a, b) => a.localeCompare(b)); k.forEach((x, i) => { const u = i === k.length - 1; L.push(`${antes}${u ? '└── ' : '├── '}${x}`); if (n.filhos[x].tipo === 'dir' && nivel < max) anda(n.filhos[x], antes + (u ? '    ' : '│   '), nivel + 1); }); })(no, '', 1);
+      return volta(L.join('\n'));
+    }
+    if (cmd === 'htop' || cmd === 'btop') { const r = executarBash(estado, 'top', []); return volta(r.saida.replace('do top', `do ${cmd}`)); }
+    if (cmd === 'batcat') return { ...executarBash(estado, 'cat', ['-n', ...args], comSudo, entrada), comando: cmd, args };
+    if (cmd === 'rg') { const r = executarBash(estado, 'grep', ['-rn', ...args], comSudo, entrada); return { ...r, saida: r.saida.replace(/^grep:/gm, 'rg:'), comando: cmd, args }; }
+    return volta(`${cmd} está instalado. A tela dele não funciona neste laboratório, mas o comando já está pronto para usar no seu Linux.`);
+  }
+
   if (cmd === 'clear') {
     return { saida: '', limpar: true, comando: cmd, args, ok: true };
   }
@@ -1276,6 +1705,7 @@ function executarBash(estado, cmd, args, comSudo = false) {
     return { saida: texto, comando: cmd, args, ok: true };
   }
 
+  if (cmd === 'whoami' && !comSudo && QUEM.nome !== 'aluno') return volta(QUEM.nome);
   if (cmd === 'pwd') {
     return { saida: estado.cwd, comando: cmd, args, ok: true };
   }
@@ -1312,52 +1742,30 @@ function executarBash(estado, cmd, args, comSudo = false) {
   }
 
   if (cmd === 'ls') {
-    let flagL = false;
-    let flagA = false;
-    let flagH = false;
-    const caminhos = [];
-    for (const a of args) {
-      if (a === '--all') flagA = true;
-      else if (a.startsWith('-') && a.length > 1) {
-        if (a.includes('l')) flagL = true;
-        if (a.includes('a')) flagA = true;
-        if (a.includes('h')) flagH = true;
-      } else {
-        caminhos.push(a);
-      }
+    const tem = f => args.some(a => /^-[^-]/.test(a) && a.includes(f));
+    const flagL = tem('l'), flagA = tem('a') || args.includes('--all'), flagH = tem('h');
+    const caminhos = args.filter(a => !/^-./.test(a));
+    const linhaDe = (nome, no) => {
+      const bytes = no.tipo === 'dir' ? 4096 : no.tam ?? no.conteudo.length;
+      return `${no.perms} ${no.tipo === 'dir' ? 2 : 1} ${no.dono.padEnd(5)} ${no.grupo.padEnd(5)} ${(flagH ? humano(bytes) : String(bytes)).padStart(5)} ${no.mtime} ${nome}`;
+    };
+    const soltos = [], pastas = [], erros = [];
+    for (const alvo of caminhos.length ? caminhos : ['.']) {
+      const { no } = resolverNo('bash', estado, alvo);
+      if (!no) erros.push(`ls: não foi possível acessar '${alvo}': Arquivo ou diretório inexistente`);
+      else (no.tipo === 'arq' || tem('d') ? soltos : pastas).push([alvo, no]);
     }
-    const alvo = caminhos[0] || '.';
-    const { no, partesReais } = resolverNo('bash', estado, alvo);
-    if (!no) return { saida: `ls: não foi possível acessar '${alvo}': Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
-    if (no.tipo === 'arq') {
-      const nome = partesReais[partesReais.length - 1];
-      if (!flagL) return { saida: nome, comando: cmd, args, ok: true };
-      const tam = flagH ? fmtTamanhoHumano(no.conteudo.length) : String(no.conteudo.length);
-      return { saida: `${no.perms} 1 ${no.dono} ${no.dono} ${tam.padStart(5)} ${no.mtime} ${nome}`, comando: cmd, args, ok: true };
+    const blocos = [];
+    if (soltos.length) blocos.push(flagL ? soltos.map(([n, no]) => linhaDe(n, no)).join('\n') : soltos.map(([n]) => n).join('  '));
+    for (const [alvo, no] of pastas) {
+      let entradas = Object.entries(no.filhos).filter(([n]) => flagA || !n.startsWith('.')).sort(([a], [b]) => a.localeCompare(b));
+      if (flagA) entradas = [['.', no], ['..', resolverNo('bash', estado, `${alvo}/..`).no || no], ...entradas];
+      const corpo = flagL
+        ? [`total ${entradas.length * 4}`, ...entradas.map(([n, item]) => linhaDe(n, item))].join('\n')
+        : entradas.map(([n, item]) => (item.tipo === 'dir' && n !== '.' && n !== '..' ? `${n}/` : n)).join('  ');
+      blocos.push(pastas.length + soltos.length > 1 ? `${alvo}:\n${corpo}` : corpo);
     }
-    let entradas = Object.entries(no.filhos);
-    if (!flagA) entradas = entradas.filter(([n]) => !n.startsWith('.'));
-    entradas.sort(([a], [b]) => a.localeCompare(b));
-    if (flagA) {
-      entradas = [
-        ['.', { tipo: 'dir', perms: no.perms, dono: no.dono, mtime: no.mtime, conteudo: '' }],
-        ['..', { tipo: 'dir', perms: 'drwxr-xr-x', dono: no.dono, mtime: no.mtime, conteudo: '' }],
-        ...entradas,
-      ];
-    }
-    if (!flagL) {
-      return {
-        saida: entradas.map(([n, item]) => (item.tipo === 'dir' && n !== '.' && n !== '..' ? `${n}/` : n)).join('  '),
-        comando: cmd, args, ok: true,
-      };
-    }
-    const linhas = [`total ${entradas.length * 4}`];
-    for (const [n, item] of entradas) {
-      const bytes = item.tipo === 'dir' ? 4096 : item.conteudo.length;
-      const tam = flagH ? fmtTamanhoHumano(bytes) : String(bytes);
-      linhas.push(`${item.perms} 1 ${item.dono} ${item.dono} ${tam.padStart(5)} ${item.mtime} ${n}`);
-    }
-    return { saida: linhas.join('\n'), comando: cmd, args, ok: true };
+    return volta([...erros, ...blocos].join('\n'), !erros.length);
   }
 
   if (cmd === 'mkdir') {
@@ -1369,7 +1777,7 @@ function executarBash(estado, cmd, args, comSudo = false) {
         const partes = dividirCaminho('bash', estado, alvo);
         let atual = estado.fs;
         for (const p of partes) {
-          if (!atual.filhos[p]) atual.filhos[p] = dir({});
+          if (!atual.filhos[p]) atual.filhos[p] = nasce(atual, dir({}), comSudo);
           else if (atual.filhos[p].tipo !== 'dir') {
             return { saida: `mkdir: não foi possível criar o diretório '${alvo}': Arquivo existe`, comando: cmd, args, ok: false };
           }
@@ -1379,7 +1787,7 @@ function executarBash(estado, cmd, args, comSudo = false) {
         const { pai, nome } = resolverPai('bash', estado, alvo);
         if (!pai || !nome) return { saida: `mkdir: não foi possível criar o diretório '${alvo}': Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
         if (pai.filhos[nome]) return { saida: `mkdir: não foi possível criar o diretório '${alvo}': Arquivo existe`, comando: cmd, args, ok: false };
-        pai.filhos[nome] = dir({});
+        pai.filhos[nome] = nasce(pai, dir({}), comSudo);
       }
     }
     return { saida: '', comando: cmd, args, ok: true };
@@ -1391,104 +1799,34 @@ function executarBash(estado, cmd, args, comSudo = false) {
     for (const alvo of alvos) {
       const { pai, nome } = resolverPai('bash', estado, alvo);
       if (!pai || !nome) return { saida: `touch: não foi possível tocar '${alvo}': Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
-      if (!pai.filhos[nome]) pai.filhos[nome] = arq('');
+      if (!pai.filhos[nome]) pai.filhos[nome] = nasce(pai, arq(''), comSudo);
       else pai.filhos[nome].mtime = 'dez 17 09:35';
     }
     return { saida: '', comando: cmd, args, ok: true };
   }
 
-  if (cmd === 'cat') {
-    if (!args.length) return { saida: 'cat: informe o nome de um arquivo. Exemplo: cat Documentos/relatorio.txt', comando: cmd, args, ok: false };
-    const partes = [];
-    for (const alvo of args) {
-      const { no } = resolverNo('bash', estado, alvo);
-      if (!no) return { saida: `cat: ${alvo}: Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
-      if (no.tipo === 'dir') return { saida: `cat: ${alvo}: É um diretório`, comando: cmd, args, ok: false };
-      partes.push(no.conteudo.replace(/\n$/, ''));
-    }
-    return { saida: partes.join('\n'), comando: cmd, args, ok: true };
-  }
-
-  if (cmd === 'head' || cmd === 'tail') {
-    let n = 10;
-    const alvos = [];
-    for (let i = 0; i < args.length; i++) {
-      if (args[i] === '-n' && args[i + 1]) { n = Math.max(1, parseInt(args[i + 1], 10) || 10); i++; }
-      else if (/^-\d+$/.test(args[i])) { n = Math.max(1, parseInt(args[i].slice(1), 10)); }
-      else alvos.push(args[i]);
-    }
-    if (!alvos.length) return { saida: `${cmd}: informe um arquivo. Exemplo: ${cmd} -n 5 /var/log/syslog`, comando: cmd, args, ok: false };
-    const { no } = resolverNo('bash', estado, alvos[0]);
-    if (!no || no.tipo !== 'arq') return { saida: `${cmd}: não foi possível abrir '${alvos[0]}' para leitura`, comando: cmd, args, ok: false };
-    const linhas = no.conteudo.replace(/\n$/, '').split('\n');
-    const recorte = cmd === 'head' ? linhas.slice(0, n) : linhas.slice(-n);
-    return { saida: recorte.join('\n'), comando: cmd, args, ok: true };
-  }
-
-  if (cmd === 'grep') {
-    let ignorarCase = false;
-    let numerar = false;
-    const pos = [];
-    for (const a of args) {
-      if (a.startsWith('-') && a.length > 1) {
-        if (a.includes('i')) ignorarCase = true;
-        if (a.includes('n')) numerar = true;
-      } else {
-        pos.push(a);
+  if (cmd === 'cp' || cmd === 'mv') {
+    const rec = args.some(a => /^-\w*[rRa]/.test(a)), pos = args.filter(a => !a.startsWith('-'));
+    if (pos.length < 2) return volta(`${cmd}: falta o destino`, false);
+    const destino = pos.pop(), pasta = resolverNo('bash', estado, destino).no;
+    if (pos.length > 1 && pasta?.tipo !== 'dir') return volta(`${cmd}: o alvo '${destino}' não é um diretório`, false);
+    for (const de of pos) {
+      const orig = resolverNo('bash', estado, de), nomeOrig = orig.partesReais.at(-1);
+      if (!orig.no) return volta(`${cmd}: não foi possível obter estado de '${de}': Arquivo ou diretório inexistente`, false);
+      if (cmd === 'cp' && orig.no.tipo === 'dir' && !rec) return volta(`cp: -r não especificado; omitindo diretório '${de}'`, false);
+      const alvo = pasta?.tipo === 'dir' ? { pai: pasta, nome: nomeOrig, partesReais: resolverNo('bash', estado, destino).partesReais } : resolverPai('bash', estado, destino);
+      if (!alvo.pai || !alvo.nome) return volta(`${cmd}: não foi possível ${cmd === 'cp' ? 'criar' : 'mover para'} '${destino}': Arquivo ou diretório inexistente`, false);
+      if (alvo.pai.filhos[alvo.nome] === orig.no) return volta(`${cmd}: '${de}' e '${destino}' são o mesmo arquivo`, false);
+      const caminhoOrig = orig.partesReais.join('/') + '/', caminhoDest = [...alvo.partesReais, alvo.nome].join('/') + '/';
+      if (orig.no.tipo === 'dir' && caminhoDest.startsWith(caminhoOrig)) return volta(`${cmd}: não é possível ${cmd === 'cp' ? 'copiar' : 'mover'} a pasta '${de}' para dentro dela mesma`, false);
+      if (cmd === 'cp') alvo.pai.filhos[alvo.nome] = nasce(alvo.pai, clonarNo(orig.no), comSudo);
+      else {
+        const { pai } = resolverPai('bash', estado, de);
+        delete pai.filhos[nomeOrig];
+        alvo.pai.filhos[alvo.nome] = orig.no;
       }
     }
-    if (pos.length < 2) {
-      return { saida: 'Uso: grep [-i] [-n] <padrao> <arquivo>\nExemplo: grep -i erro Documentos/relatorio.txt', comando: cmd, args, ok: false };
-    }
-    const [padrao, arquivo] = pos;
-    const { no } = resolverNo('bash', estado, arquivo);
-    if (!no || no.tipo !== 'arq') return { saida: `grep: ${arquivo}: Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
-    const busca = ignorarCase ? padrao.toLowerCase() : padrao;
-    const achadas = [];
-    no.conteudo.replace(/\n$/, '').split('\n').forEach((linha, idx) => {
-      const comp = ignorarCase ? linha.toLowerCase() : linha;
-      if (comp.includes(busca)) achadas.push(numerar ? `${idx + 1}:${linha}` : linha);
-    });
-    return { saida: achadas.join('\n'), comando: cmd, args, ok: true };
-  }
-
-  if (cmd === 'cp') {
-    const rec = args.some(a => a === '-r' || a === '-R' || a === '-rf');
-    const pos = args.filter(a => !a.startsWith('-'));
-    if (pos.length < 2) return { saida: 'cp: falta o destino', comando: cmd, args, ok: false };
-    const orig = resolverNo('bash', estado, pos[0]);
-    if (!orig.no) return { saida: `cp: não foi possível obter estado de '${pos[0]}': Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
-    if (orig.no.tipo === 'dir' && !rec) return { saida: `cp: -r não especificado; omitindo diretório '${pos[0]}'`, comando: cmd, args, ok: false };
-    const destExist = resolverNo('bash', estado, pos[1]);
-    if (destExist.no && destExist.no.tipo === 'dir') {
-      const nomeOrig = orig.partesReais[orig.partesReais.length - 1];
-      destExist.no.filhos[nomeOrig] = clonarNo(orig.no);
-    } else {
-      const { pai, nome } = resolverPai('bash', estado, pos[1]);
-      if (!pai || !nome) return { saida: `cp: não foi possível criar '${pos[1]}': Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
-      pai.filhos[nome] = clonarNo(orig.no);
-    }
-    return { saida: '', comando: cmd, args, ok: true };
-  }
-
-  if (cmd === 'mv') {
-    const pos = args.filter(a => !a.startsWith('-'));
-    if (pos.length < 2) return { saida: 'mv: falta o destino', comando: cmd, args, ok: false };
-    const { pai: paiOrig, nome: nomeOrig } = resolverPai('bash', estado, pos[0]);
-    if (!paiOrig || !paiOrig.filhos[nomeOrig]) {
-      return { saida: `mv: não foi possível obter estado de '${pos[0]}': Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
-    }
-    const item = paiOrig.filhos[nomeOrig];
-    const destExist = resolverNo('bash', estado, pos[1]);
-    if (destExist.no && destExist.no.tipo === 'dir') {
-      destExist.no.filhos[nomeOrig] = item;
-    } else {
-      const { pai: paiDest, nome: nomeDest } = resolverPai('bash', estado, pos[1]);
-      if (!paiDest || !nomeDest) return { saida: `mv: não foi possível mover para '${pos[1]}': Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
-      paiDest.filhos[nomeDest] = item;
-    }
-    delete paiOrig.filhos[nomeOrig];
-    return { saida: '', comando: cmd, args, ok: true };
+    return volta('');
   }
 
   if (cmd === 'rm') {
@@ -1523,6 +1861,7 @@ function executarBash(estado, cmd, args, comSudo = false) {
       if (pai.filhos[nome].tipo === 'dir' && !rec) {
         return { saida: `rm: não foi possível remover '${alvo}': É um diretório`, comando: cmd, args, ok: false };
       }
+      soltarOuPrender(estado, pai.filhos[nome]);
       delete pai.filhos[nome];
     }
     return { saida: '', comando: cmd, args, ok: true };
@@ -1531,27 +1870,35 @@ function executarBash(estado, cmd, args, comSudo = false) {
   if (cmd === 'find') {
     let inicio = '.';
     let padrao = null;
+    let soTipo = '';
+    let semCaixa = false;
+    let tamMin = '';
     for (let i = 0; i < args.length; i++) {
-      if (args[i] === '-name' && args[i + 1]) { padrao = args[i + 1]; i++; }
-      else if (!args[i].startsWith('-')) { inicio = args[i]; }
+      if (/^-i?name$/.test(args[i]) && args[i + 1]) { padrao = args[i + 1]; semCaixa = args[i] === '-iname'; i++; }
+      else if (args[i] === '-type') { soTipo = args[++i]; }
+      else if (args[i] === '-size') { tamMin = args[++i]; }
+      else if (args[i].startsWith('-')) { i++; }
+      else { inicio = args[i]; }
     }
     const { no } = resolverNo('bash', estado, inicio);
     if (!no) return { saida: `find: '${inicio}': Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
-    const rx = padrao ? globParaRegex(padrao) : null;
+    const rx = padrao ? new RegExp(globParaRegex(padrao).source, semCaixa ? 'i' : '') : null;
     const base = inicio.endsWith('/') && inicio.length > 1 ? inicio.slice(0, -1) : inicio;
-    const achados = buscarFind(no, base, rx, []);
+    const achados = buscarFind(no, base, rx, []).filter(c => !soTipo || (resolverNo('bash', estado, c).no?.tipo === 'dir') === (soTipo === 'd')).filter(c => { const m = /^([+-]?)(\d+)([kMG])$/.exec(tamMin); if (!m) return true; const n = resolverNo('bash', estado, c).no, q = m[2] * 1024 ** ('kMG'.indexOf(m[3]) + 1), t = n?.tipo === 'arq' ? n.tam ?? n.conteudo.length : 4096; return m[1] === '-' ? t < q : t > q; });
     return { saida: achados.join('\n'), comando: cmd, args, ok: true };
   }
 
   if (cmd === 'chmod') {
-    if (args.length < 2) return { saida: 'Uso: chmod <modo> <arquivo>\nExemplos: chmod +x script.sh  |  chmod 644 notas.txt', comando: cmd, args, ok: false };
-    const [modo, alvo] = args;
-    const { no } = resolverNo('bash', estado, alvo);
-    if (!no) return { saida: `chmod: não foi possível acessar '${alvo}': Arquivo ou diretório inexistente`, comando: cmd, args, ok: false };
-    const nova = aplicarChmod(no.perms, modo);
-    if (!nova) return { saida: `chmod: modo inválido: '${modo}'`, comando: cmd, args, ok: false };
-    no.perms = nova;
-    return { saida: '', comando: cmd, args, ok: true };
+    // -x e -w sozinhos são modos ("tire o x"), e não opções
+    const rec = args.includes('-R'), [modo, ...alvos] = args.filter(a => a !== '-R');
+    if (!modo || !alvos.length) return volta('Uso: chmod <modo> <arquivo>\nExemplos: chmod +x script.sh  |  chmod 644 notas.txt', false);
+    for (const alvo of alvos) {
+      const { no } = resolverNo('bash', estado, alvo);
+      if (!no) return volta(`chmod: não foi possível acessar '${alvo}': Arquivo ou diretório inexistente`, false);
+      if (!aplicarChmod(no.perms, modo)) return volta(`chmod: modo inválido: '${modo}'`, false);
+      (function troca(n) { n.perms = aplicarChmod(n.perms, modo); if (rec) Object.values(n.filhos || {}).forEach(troca); })(no);
+    }
+    return volta('');
   }
 
   if (cmd === 'uname') {
@@ -1601,17 +1948,7 @@ function executarBash(estado, cmd, args, comSudo = false) {
     };
   }
 
-  if (cmd === 'df') {
-    return {
-      saida: [
-        'Sist. Arq.      Tam. Usado Disp. Uso% Montado em',
-        '/dev/nvme0n1p2  238G   42G  184G  19% /',
-        'tmpfs           7,8G  1,6M  7,8G   1% /run',
-        '/dev/nvme0n1p1  511M   12M  500M   3% /boot/efi',
-      ].join('\n'),
-      comando: cmd, args, ok: true,
-    };
-  }
+  if (cmd === 'df') return volta(df(estado, args));
 
   if (cmd === 'free') {
     return {
@@ -1668,6 +2005,12 @@ function executarBash(estado, cmd, args, comSudo = false) {
   }
 
   if (cmd === 'apt' || cmd === 'apt-get') {
+    if (args[0] === 'clean' || args[0] === 'autoclean') {
+      if (!comSudo) return volta('E: Não foi possível abrir o arquivo de trava /var/cache/apt/archives/lock: Permissão negada', false);
+      const c = resolverNo('bash', estado, '/var/cache/apt/archives').no; if (c) c.filhos = {};
+      return { ...volta(''), comando: 'apt' };
+    }
+    if (args[0] === 'install' && comSudo && discoCheio(estado)) return { ...volta('E: Você não tem espaço suficiente em /var/cache/apt/archives/.', false), comando: 'apt' };
     const r = executarApt(estado, args, comSudo);
     return { saida: r.saida, comando: 'apt', args, ok: r.ok };
   }
@@ -1692,7 +2035,7 @@ function executarBash(estado, cmd, args, comSudo = false) {
   }
 
   if (cmd === 'less' || cmd === 'more') {
-    return executarBash(estado, 'cat', args, comSudo);
+    return executarBash(estado, 'cat', args, comSudo, entrada);
   }
 
   if (cmd === 'systemctl') {
@@ -1704,16 +2047,33 @@ function executarBash(estado, cmd, args, comSudo = false) {
     if (!args.length) {
       return { saida: 'Uso: sudo <comando>\nExemplos: sudo apt update | sudo apt install htop | sudo systemctl status ssh', comando: cmd, args, ok: false };
     }
+    if (args[0] === '-u') {
+      const c = estado.contas[args[1]];
+      if (!c || !args[2]) return volta(c ? 'Uso: sudo -u <usuário> <comando>' : `sudo: usuário desconhecido: ${args[1] || ''}`, false);
+      const antes = QUEM;
+      try { if (args[1] !== 'root') QUEM = { nome: args[1], grupos: c.grupos }; return { ...executarBash(estado, args[2], args.slice(3), args[1] === 'root', entrada), comando: 'sudo', args }; } finally { QUEM = antes; }
+    }
     const subCmd = args[0];
     const subArgs = args.slice(1);
-    const res = executarBash(estado, subCmd, subArgs, true);
+    const res = executarBash(estado, subCmd, subArgs, true, entrada);
     return { ...res, comando: 'sudo', args };
   }
 
   if (cmd === 'ip') {
-    const sub = args[0];
-    const r = estado.rede;
-    if (sub === 'a' || sub === 'addr' || sub === 'address') {
+    const breve = args.some(a => /^-br/.test(a)), sub = args.find(a => !a.startsWith('-')), r = estado.rede;
+    const pos = args.filter(a => !a.startsWith('-'));
+    if (sub === 'link' && pos[1] === 'set') {
+      const nome = pos[2] === 'dev' ? pos[3] : pos[2], acao = pos.at(-1);
+      if (!comSudo) return volta('RTNETLINK answers: Operação não permitida', false);
+      if (nome !== r.interfaceLinux) return volta(`Cannot find device "${nome}"`, false);
+      if (!['up', 'down'].includes(acao)) return volta(`Uso: sudo ip link set ${r.interfaceLinux} up`, false);
+      r.desligada = acao === 'down';
+      return volta('');
+    }
+    if (breve && /^(a|addr|address|link|l)$/.test(sub || '')) return volta(`lo               UNKNOWN        127.0.0.1/8\n${r.interfaceLinux}        ${r.desligada ? 'DOWN' : `UP             ${r.ip}/${r.prefixo}`}`);
+    if (r.desligada && /^(a|addr|address|link|l)$/.test(sub || '')) return volta(`1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n2: ${r.interfaceLinux}: <BROADCAST,MULTICAST> mtu 1500 qdisc fq_codel state DOWN\n    link/ether ${r.macLinux} brd ff:ff:ff:ff:ff:ff`);
+    if (r.desligada && /^(r|route)$/.test(sub || '')) return volta('');
+    if (sub === 'a' || sub === 'addr' || sub === 'address' || sub === 'link') {
       return {
         saida: [
           '1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN',
@@ -1754,6 +2114,8 @@ function executarBash(estado, cmd, args, comSudo = false) {
     }
     if (!alvo) return { saida: 'Uso: ping [-c contagem] destino\nExemplo: ping -c 4 192.168.0.1', comando: cmd, args, ok: false };
     const h = resolverHost(estado, alvo);
+    if (h.semRede && ehIpv4Valido(alvo)) return volta('ping: connect: A rede está fora de alcance', false);
+    if (h.semRede || h.semDns) return volta(`ping: ${alvo}: Falha temporária na resolução de nome`, false);
     if (!h.encontrado) return { saida: `ping: ${alvo}: Nome ou serviço desconhecido`, comando: cmd, args, ok: false };
     const linhas = [`PING ${alvo} (${h.ip}) 56(84) bytes of data.`];
     if (!h.alcançavel) {
@@ -1796,6 +2158,7 @@ function executarBash(estado, cmd, args, comSudo = false) {
     const alvo = args.find(a => !a.startsWith('-') && !a.startsWith('@'));
     if (!alvo) return { saida: `Uso: ${cmd} <dominio>\nExemplo: ${cmd} google.com`, comando: cmd, args, ok: false };
     const h = resolverHost(estado, alvo);
+    if (h.semRede || h.semDns) return volta(`;; communications error to ${estado.rede.dns[0]}#53: ${h.semRede ? 'rede fora de alcance' : 'timed out'}\n;; no servers could be reached`, false);
     if (!h.encontrado) return { saida: `** server can't find ${alvo}: NXDOMAIN`, comando: cmd, args, ok: false };
     if (cmd === 'dig') {
       return {
@@ -1845,6 +2208,10 @@ function executarBash(estado, cmd, args, comSudo = false) {
     const hostLimpo = url.replace(/^https?:\/\//i, '').split('/')[0];
     const h = resolverHost(estado, hostLimpo);
     if (!h.encontrado) return { saida: `curl: (6) Could not resolve host: ${hostLimpo}`, comando: cmd, args, ok: false };
+    if (h.ip === '127.0.0.1') {
+      if (!estado.servicos.nginx.ativo) return volta('curl: (7) Failed to connect to localhost port 80: Conexão recusada', false);
+      return volta(soCabecalho ? 'HTTP/1.1 200 OK\nServer: nginx/1.24.0\nContent-Type: text/html' : '<!DOCTYPE html>\n<html><head><title>Welcome to nginx!</title></head></html>');
+    }
     if (soCabecalho) {
       return {
         saida: [
@@ -1963,28 +2330,43 @@ function executarPowerShell(estado, linha) {
   return executarCmd(estado, tokens[0], args);
 }
 
-function aplicarPipeBash(saidaAnterior, segmento) {
-  const { tokens } = parsearLinha(segmento);
-  if (!tokens.length) return saidaAnterior;
-  const cmd = tokens[0];
-  const args = tokens.slice(1);
-  let linhas = String(saidaAnterior || '').split('\n');
-  if (cmd === 'grep') {
-    const icase = args.includes('-i');
-    const termo = args.find(a => !a.startsWith('-')) || '';
-    linhas = linhas.filter(l => (icase ? l.toLowerCase().includes(termo.toLowerCase()) : l.includes(termo)));
-    return linhas.join('\n');
+// troca *.txt pelos nomes que existem e $HOME pelo valor, antes de o comando rodar
+function expandir(estado, parte) {
+  return parte.flatMap(({ txt, citado }) => {
+    const t = txt.replace(/\$(HOME|USER|PWD|HOSTNAME)\b/g, (_, v) => ({ HOME: estado.home, USER: estado.usuario, PWD: estado.cwd, HOSTNAME: estado.hostname })[v]);
+    if (citado || !/[*?]/.test(t)) return [t];
+    const corte = t.lastIndexOf('/') + 1, pasta = t.slice(0, corte), rx = globParaRegex(t.slice(corte));
+    const { no } = resolverNo('bash', estado, pasta || '.');
+    const achados = no?.tipo === 'dir' ? Object.keys(no.filhos).filter(n => !n.startsWith('.') && rx.test(n)).sort((x, y) => x.localeCompare(y)) : [];
+    return achados.length ? achados.map(n => pasta + n) : [t];
+  });
+}
+
+/** Roda uma linha inteira do bash, com pipes e redirecionamento. */
+function rodarBash(estado, linha, comSudo = false) {
+  const { partes, redir, semErro } = parsearLinha(linha, true);
+  const etapas = partes.map(p => expandir(estado, p));
+  if (etapas.length === 1 && !etapas[0].length) return { saida: '', comando: '', args: [], ok: true, linha };
+  if (etapas.some(e => !e.length)) return { saida: "bash: erro de sintaxe próximo ao token '|'", comando: etapas[0][0] || '', args: [], ok: false, linha };
+  let r = null, entrada, primeiro;
+  const passos = [];
+  for (const [i, [cmd, ...args]] of etapas.entries()) {
+    r = executarBash(estado, cmd, args, comSudo, entrada);
+    primeiro ??= r;
+    if (r.limpar || r.nano) return { ...r, linha };
+    if (!r.ok && r.limpa === undefined) { passos.push({ ok: false, saida: r.saida }); break; }
+    entrada = r.limpa ?? r.saida;
+    // dentro do pipe ou do arquivo, o ls escreve um nome por linha
+    if (cmd === 'ls' && !args.some(a => /^-\w*l/.test(a)) && (i < etapas.length - 1 || redir)) entrada = entrada.split(/\s{2,}/).map(n => n.replace(/\/$/, '')).join('\n');
+    passos.push({ ok: true, saida: entrada });
   }
-  if (cmd === 'tail' || cmd === 'head') {
-    const nIdx = args.indexOf('-n');
-    const n = nIdx >= 0 ? Math.max(1, Number(args[nIdx + 1]) || 5) : 5;
-    return (cmd === 'head' ? linhas.slice(0, n) : linhas.slice(-n)).join('\n');
+  const fim = { ...primeiro, saida: r.saida, ok: r.ok, linha, etapas: etapas.map(e => e[0]), passos };
+  if (redir && (r.ok || r.limpa !== undefined)) {
+    const g = aplicarRedirecionamento('bash', estado, redir, entrada);
+    return { ...fim, saida: g.saida || (r.ok || semErro ? '' : r.saida.slice(0, r.saida.length - (r.limpa?.length || 0)).trimEnd()), ok: g.ok && r.ok };
   }
-  if (cmd === 'wc') {
-    const count = linhas.filter(l => l.length > 0).length;
-    return `${count}`;
-  }
-  return saidaAnterior;
+  if (!r.ok && semErro) fim.saida = r.limpa ?? '';
+  return fim;
 }
 
 export function executar(tipo, estado, linha) {
@@ -1995,27 +2377,14 @@ export function executar(tipo, estado, linha) {
   if (tipo === 'ps') {
     return executarPowerShell(estado, texto);
   }
-  if (tipo === 'bash' && texto.includes('|')) {
-    const segmentos = texto.split('|').map(s => s.trim()).filter(Boolean);
-    const { tokens } = parsearLinha(segmentos[0]);
-    if (!tokens.length) return { saida: '', comando: '', args: [], ok: true };
-    const primeiro = executarBash(estado, tokens[0], tokens.slice(1));
-    if (!primeiro.ok) return primeiro;
-    let saida = primeiro.saida;
-    for (let i = 1; i < segmentos.length; i++) {
-      saida = aplicarPipeBash(saida, segmentos[i]);
-    }
-    return { ...primeiro, saida };
-  }
+  if (tipo === 'bash') return rodarBash(estado, texto);
 
   const { tokens, redir } = parsearLinha(texto);
   if (!tokens.length) return { saida: '', comando: '', args: [], ok: true };
 
   const cmdOriginal = tokens[0];
   const args = tokens.slice(1);
-  const res = tipo === 'bash'
-    ? executarBash(estado, cmdOriginal, args)
-    : executarCmd(estado, cmdOriginal, args);
+  const res = executarCmd(estado, cmdOriginal, args);
 
   if (redir && res.ok && !res.limpar) {
     const r = aplicarRedirecionamento(tipo, estado, redir, res.saida);
@@ -2031,10 +2400,13 @@ const COMANDOS_CMD = [
 ];
 
 const COMANDOS_BASH = [
+  ...CMDS_CONTA, 'chgrp', 'journalctl', 'truncate', 'lsof', 'ncdu', 'tldr',
   'ls', 'cd', 'pwd', 'mkdir', 'touch', 'cat', 'head', 'tail', 'grep', 'echo', 'cp', 'mv', 'rm', 'clear', 'find',
   'whoami', 'hostname', 'uname', 'lsb_release', 'neofetch', 'df', 'free', 'ps', 'top', 'chmod', 'sudo', 'apt',
   'systemctl', 'history', 'help', 'man',
-  'ip', 'ping', 'traceroute', 'nslookup', 'dig', 'ss', 'curl',
+  'ip', 'ping', 'traceroute', 'nslookup', 'dig', 'ss', 'curl', 'nmcli', 'resolvectl',
+  'nano', 'less', 'chown', 'id', 'groups', 'rmdir', 'du', 'file', 'which', 'date', 'dpkg', 'bash',
+  'wc', 'sort', 'uniq', 'cut', 'tr', 'tee', 'awk', 'sed', 'tac',
 ];
 
 export function sugestoes(tipo, prefixo = '', estado = null) {
@@ -2065,7 +2437,7 @@ export function sugestoes(tipo, prefixo = '', estado = null) {
       .map(c => base + c);
   }
   if (tipo === 'bash' && ((cmd === 'sudo' && partes[1] === 'apt' && partes.length === 3) || (cmd === 'apt' && partes.length === 2))) {
-    return ['update', 'upgrade', 'install', 'remove', 'search']
+    return ['update', 'upgrade', 'install', 'remove', 'search', 'list', 'show']
       .filter(s => s.startsWith(ultimo))
       .map(s => base + s);
   }
@@ -2105,16 +2477,7 @@ function existePasta(no, alvo) {
   return false;
 }
 
-function existePastaLabComArquivo(no) {
-  if (!no || no.tipo !== 'dir') return false;
-  for (const [nome, filho] of Object.entries(no.filhos)) {
-    if (filho.tipo === 'dir') {
-      if (nome.toLowerCase() === 'lab' && Object.values(filho.filhos).some(x => x.tipo === 'arq')) return true;
-      if (existePastaLabComArquivo(filho)) return true;
-    }
-  }
-  return false;
-}
+const acha = (estado, caminho) => resolverNo('bash', estado, caminho).no;
 
 // missão que se completa quando o comando (e o argumento, se houver) roda sem erro
 const comandoCom = (cmd, arg) => (comando, args, estado, res) => res.ok && comando.toLowerCase() === cmd && (!arg || args.some(x => x.toLowerCase() === arg));
@@ -2246,59 +2609,120 @@ export const ROTEIROS = {
       },
     ],
   },
-  'linux-basico': {
-    titulo: 'Missões no terminal do Linux',
+  'linux-navegar': {
+    titulo: 'Missões: ande pelas pastas',
     tipo: 'bash',
+    atalhos: ['pwd', 'ls', 'ls -la', 'cd ~', 'history', 'clear'],
     missoes: [
-      {
-        id: 'lnx-pwd',
-        titulo: 'Veja em qual pasta você está',
-        dica: 'pwd',
-        explicacao: 'Imprime o caminho completo desde a raiz /.',
-        verificar: (comando, args, estado, res) => comando === 'pwd' && res.ok,
-      },
-      {
-        id: 'lnx-ls-a',
-        titulo: 'Liste todos os arquivos, inclusive os ocultos',
-        dica: 'ls -la',
-        explicacao: 'A opção -a revela arquivos que começam com ponto, como .bashrc e .oculto.',
-        verificar: (comando, args, estado, res) => res.ok && (comando === 'll' || (comando === 'ls' && args.some(a => /^-[a-zA-Z]*a[a-zA-Z]*$/.test(a) || a === '--all'))),
-      },
-      {
-        id: 'lnx-cat',
-        titulo: 'Entre em Documentos e leia o arquivo relatorio.txt',
-        dica: 'cd Documentos  e depois  cat relatorio.txt',
-        explicacao: 'Navegue até Documentos com cd e exiba o texto com cat.',
-        verificar: (comando, args, estado, res) => res.ok && ['cat', 'head', 'tail', 'less', 'more'].includes(comando) && args.some(a => a.toLowerCase().endsWith('relatorio.txt')),
-      },
-      {
-        id: 'lnx-lab',
-        titulo: 'Crie a pasta lab e um arquivo dentro dela',
-        dica: 'mkdir lab  e depois  touch lab/teste.txt',
-        explicacao: 'Use mkdir lab e depois crie qualquer arquivo dentro com touch.',
-        verificar: (comando, args, estado, res) => res.ok && existePastaLabComArquivo(estado.fs),
-      },
-      {
-        id: 'lnx-ip',
-        titulo: 'Veja o IP da placa de rede',
-        dica: 'ip a',
-        explicacao: 'Mostra as interfaces, o endereço MAC e o IPv4 da máquina.',
-        verificar: (comando, args, estado, res) => res.ok && (comando === 'ifconfig' || (comando === 'ip' && args.some(a => ['a', 'addr', 'address'].includes(a))) || (comando === 'hostname' && args.includes('-I'))),
-      },
-      {
-        id: 'lnx-ping',
-        titulo: 'Teste a conexão de rede com ping',
-        dica: 'ping -c 4 192.168.0.1',
-        explicacao: 'Use -c para limitar quantos pacotes enviar.',
-        verificar: (comando, args, estado, res) => comando === 'ping' && res.ok,
-      },
-      {
-        id: 'lnx-apt',
-        titulo: 'Atualize a lista de pacotes com apt',
-        dica: 'sudo apt update',
-        explicacao: 'Atualizar os repositórios exige permissão de administrador com sudo.',
-        verificar: (comando, args, estado, res) => res.ok && estado.aptAtualizado === true,
-      },
+      { id: 'nv-pwd', titulo: 'Descubra em qual pasta você está', dica: 'pwd', explicacao: 'Mostra o caminho completo, desde a raiz /.', verificar: comandoCom('pwd') },
+      { id: 'nv-ocultos', titulo: 'Liste tudo, até os arquivos escondidos', dica: 'ls -la', explicacao: 'O -a revela nomes que começam com ponto, e o -l mostra os detalhes.', verificar: (c, a, e, r) => r.ok && (c === 'll' || (c === 'ls' && a.some(x => /^-\w*a|^--all$/.test(x)))) },
+      { id: 'nv-entrar', titulo: 'Entre em Documentos usando um caminho relativo', dica: 'cd Documentos', explicacao: 'Digite cd Doc e aperte Tab: o terminal completa o resto.', verificar: (c, a, e, r) => r.ok && c === 'cd' && e.cwd === '/home/aluno/Documentos' && !a[0].startsWith('/') },
+      { id: 'nv-voltar', titulo: 'Suba uma pasta', dica: 'cd ..', explicacao: 'Os dois pontos são a pasta de cima.', verificar: (c, a, e, r) => r.ok && c === 'cd' && /^\.\.\/?$/.test(a[0] || '') },
+      { id: 'nv-absoluto', titulo: 'Vá direto para a pasta de logs do sistema', dica: 'cd /var/log', explicacao: 'Começou com barra, é caminho absoluto: funciona de qualquer lugar.', verificar: (c, a, e, r) => r.ok && c === 'cd' && e.cwd === '/var/log' },
+      { id: 'nv-casa', titulo: 'Volte para a sua pasta pessoal em um comando', dica: 'cd ~', explicacao: 'O til é um apelido para /home/aluno. Só cd, sem nada, também volta.', verificar: (c, a, e, r) => r.ok && c === 'cd' && e.cwd === e.home && !/^\.\./.test(a[0] || '') },
+      { id: 'nv-achar', titulo: 'Ache onde está o arquivo notas.txt', dica: 'find . -name "notas.txt"', explicacao: 'O ponto manda procurar daqui para dentro.', verificar: (c, a, e, r) => r.ok && c === 'find' && /notas\.txt/.test(r.saida) && a.some(x => /^-i?name$/.test(x)) },
+    ],
+  },
+  'linux-arquivos': {
+    titulo: 'Missões: organize um projeto',
+    tipo: 'bash',
+    atalhos: ['ls', 'ls projeto', 'cat projeto/tarefas.txt', 'pwd', 'clear'],
+    missoes: [
+      { id: 'aq-pastas', titulo: 'Crie a pasta projeto e, dentro dela, a pasta backup', dica: 'mkdir -p projeto/backup', explicacao: 'O -p cria as pastas do caminho que ainda não existem.', verificar: (c, a, e, r) => r.ok && acha(e, '~/projeto/backup')?.tipo === 'dir' },
+      { id: 'aq-touch', titulo: 'Crie o arquivo vazio projeto/lista.txt', dica: 'touch projeto/lista.txt', explicacao: 'O touch cria o arquivo se ele não existir.', verificar: (c, a, e, r) => r.ok && acha(e, '~/projeto/lista.txt')?.tipo === 'arq' },
+      { id: 'aq-nano', titulo: 'Abra a lista no nano, escreva uma linha e salve', dica: 'nano projeto/lista.txt', explicacao: 'Escreva, aperte Ctrl+O e Enter para salvar, e Ctrl+X para sair.', verificar: (c, a, e, r) => Boolean(r.gravou) && acha(e, '~/projeto/lista.txt')?.conteudo.trim().length > 0 },
+      { id: 'aq-cp', titulo: 'Copie a lista para dentro de backup', dica: 'cp projeto/lista.txt projeto/backup/', explicacao: 'Destino que é pasta recebe o arquivo com o mesmo nome.', verificar: (c, a, e, r) => r.ok && c === 'cp' && acha(e, '~/projeto/backup/lista.txt')?.tipo === 'arq' },
+      { id: 'aq-mv', titulo: 'Mude o nome de projeto/lista.txt para tarefas.txt', dica: 'mv projeto/lista.txt projeto/tarefas.txt', explicacao: 'Não existe comando de renomear: mover para outro nome é renomear.', verificar: (c, a, e, r) => r.ok && c === 'mv' && Boolean(acha(e, '~/projeto/tarefas.txt')) && !acha(e, '~/projeto/lista.txt') },
+      { id: 'aq-rm', titulo: 'Apague a pasta backup inteira', dica: 'rm -r projeto/backup', explicacao: 'Pasta com conteúdo só sai com -r. Confira o caminho antes do Enter.', verificar: (c, a, e, r) => r.ok && c === 'rm' && a.some(x => /backup\/?$/.test(x)) && !acha(e, '~/projeto/backup') },
+    ],
+  },
+  'linux-apt': {
+    titulo: 'Missões: instale e remova um programa',
+    tipo: 'bash',
+    atalhos: ['tree', 'which tree', 'apt list --installed', 'clear'],
+    missoes: [
+      { id: 'ap-sem', titulo: 'Tente usar o tree antes de instalar', dica: 'tree', explicacao: 'O próprio terminal diz qual pacote traz o comando.', verificar: (c, a, e, r) => c === 'tree' && !r.ok },
+      { id: 'ap-update', titulo: 'Atualize a lista de pacotes', dica: 'sudo apt update', explicacao: 'Só baixa a lista. Nenhum programa muda ainda.', verificar: (c, a, e) => e.aptAtualizado === true },
+      { id: 'ap-lista', titulo: 'Veja quais programas têm versão nova', dica: 'apt list --upgradable', explicacao: 'Consultar não precisa de sudo.', verificar: (c, a, e, r) => r.ok && c === 'apt' && a.includes('--upgradable') && r.saida.includes('atualizável') },
+      { id: 'ap-upgrade', titulo: 'Instale essas atualizações', dica: 'sudo apt upgrade', explicacao: 'Agora sim os programas mudam de versão.', verificar: (c, a, e) => e.aptEmDia === true },
+      { id: 'ap-install', titulo: 'Instale o tree', dica: 'sudo apt install tree', explicacao: 'Leia o resumo antes de confirmar: ele diz o que entra e o que sai.', verificar: (c, a, e) => e.pacotes.includes('tree') },
+      { id: 'ap-usar', titulo: 'Desenhe a árvore da sua pasta pessoal', dica: 'tree', explicacao: 'Sem caminho, o tree desenha a pasta onde você está.', verificar: (c, a, e, r) => r.ok && c === 'tree' },
+      { id: 'ap-remove', titulo: 'Remova o tree', dica: 'sudo apt remove tree', explicacao: 'O remove deixa as configurações. O purge apaga tudo.', verificar: (c, a, e, r) => r.ok && c === 'sudo' && /^(remove|purge)$/.test(a[1] || '') && a.includes('tree') },
+    ],
+  },
+  'linux-rede': {
+    titulo: 'Missão: esta máquina está sem internet',
+    tipo: 'bash',
+    atalhos: ['help', 'man ip', 'man resolvectl', 'clear'],
+    preparar: e => { e.rede.desligada = true; e.rede.dns = ['192.168.0.99']; },
+    missoes: [
+      { id: 'rd-ver', titulo: 'Olhe a placa de rede: ela tem endereço?', dica: 'ip a', explicacao: 'Procure o estado (UP ou DOWN) e a linha inet da enp0s31f6.', verificar: (c, a, e, r) => r.ok && c === 'ip' && a.some(x => /^a(ddr(ess)?)?$|^l(ink)?$/.test(x)) && !a.includes('set') },
+      { id: 'rd-ligar', titulo: 'Ligue a placa', dica: 'sudo ip link set enp0s31f6 up', explicacao: 'O NetworkManager também faz isso: nmcli device connect enp0s31f6.', verificar: (c, a, e) => !e.rede.desligada },
+      { id: 'rd-gw', titulo: 'Teste se o roteador responde', dica: 'ping -c 4 192.168.0.1', explicacao: 'O endereço dele aparece no ip r, depois de default via.', verificar: (c, a, e, r) => r.ok && c === 'ping' && a.includes('192.168.0.1') },
+      { id: 'rd-ip', titulo: 'Teste a internet sem usar nome', dica: 'ping -c 4 8.8.8.8', explicacao: 'Se o número responde, a internet chega até aqui.', verificar: (c, a, e, r) => r.ok && c === 'ping' && a.some(x => /^(8\.8\.|1\.1\.|9\.9\.)/.test(x)) },
+      { id: 'rd-dnsver', titulo: 'O nome google.com falha. Descubra qual DNS está em uso', dica: 'resolvectl status', explicacao: 'O 192.168.0.99 não existe nesta rede, então ninguém traduz os nomes.', verificar: (c, a, e, r) => r.ok && c === 'resolvectl' && (!a.length || a[0] === 'status' || (a[0] === 'dns' && a.length < 3)) },
+      { id: 'rd-dns', titulo: 'Troque por um DNS que funciona', dica: 'sudo resolvectl dns enp0s31f6 8.8.8.8', explicacao: 'Vale até reiniciar. Para ficar, configure na conexão do NetworkManager.', verificar: (c, a, e) => !dnsFalha(e) },
+      { id: 'rd-fim', titulo: 'Confirme com um nome', dica: 'ping -c 4 google.com', explicacao: 'Respondeu pelo nome: placa, roteador, internet e DNS estão bons.', verificar: (c, a, e, r) => r.ok && c === 'ping' && a.some(x => /[a-z]\.[a-z]/.test(x)) },
+    ],
+  },
+  'linux-programas': {
+    titulo: 'Missões: monte a sua caixa de ferramentas',
+    tipo: 'bash',
+    atalhos: ['ls', 'apt list --installed', 'clear'],
+    missoes: [
+      { id: 'pr-kit', titulo: 'Instale bat, ripgrep, ncdu e tldr de uma vez', dica: 'sudo apt install bat ripgrep ncdu tldr', explicacao: 'Vários nomes no mesmo comando, separados por espaço.', verificar: (c, a, e) => ['bat', 'ripgrep', 'ncdu', 'tldr'].every(p => e.pacotes.includes(p)) },
+      { id: 'pr-bat', titulo: 'Leia o /etc/passwd com linhas numeradas', dica: 'batcat /etc/passwd', explicacao: 'No Ubuntu, no Debian e no Mint o comando do bat se chama batcat.', verificar: (c, a, e, r) => r.ok && c === 'batcat' && a.some(x => x.endsWith('passwd')) },
+      { id: 'pr-rg', titulo: 'Descubra em qual arquivo de /etc aparece o IP 192.168.0.10', dica: 'rg "192.168.0.10" /etc', explicacao: 'O pacote se chama ripgrep, e o comando é rg. Ele já entra nas subpastas.', verificar: (c, a, e, r) => c === 'rg' && r.saida.includes('hosts') },
+      { id: 'pr-tldr', titulo: 'Peça exemplos prontos do comando tar', dica: 'tldr tar', explicacao: 'Quando você sabe qual comando quer e só esqueceu as opções.', verificar: (c, a, e, r) => r.ok && c === 'tldr' && a[0] === 'tar' },
+      { id: 'pr-ncdu', titulo: 'Abra o ncdu na sua pasta pessoal e passeie por ela', dica: 'ncdu ~', explicacao: 'Setas andam, Enter entra na pasta e q sai.', verificar: (c, a, e, r) => Boolean(r.ncdu) },
+    ],
+  },
+  'linux-usuarios': {
+    titulo: 'Missões: chegou gente nova na empresa',
+    tipo: 'bash',
+    atalhos: ['getent passwd', 'getent group', 'ls -l /srv', 'clear'],
+    missoes: [
+      { id: 'us-criar', titulo: 'Crie uma conta para a Carla, com pasta pessoal', dica: 'sudo adduser carla', explicacao: 'O adduser já cria a pasta e pede a senha. Com o useradd, você teria de pôr -m.', verificar: (c, a, e) => Boolean(e.contas.carla) && Boolean(e.fs.filhos.home.filhos.carla) },
+      { id: 'us-grupo', titulo: 'Crie o grupo vendas', dica: 'sudo groupadd vendas', explicacao: 'O addgroup faz o mesmo e avisa o que fez.', verificar: (c, a, e) => 'vendas' in e.grupos },
+      { id: 'us-carla', titulo: 'Ponha a Carla no grupo vendas', dica: 'sudo usermod -aG vendas carla', explicacao: 'Confira depois com: groups carla.', verificar: (c, a, e) => Boolean(e.contas.carla?.grupos.includes('vendas')) },
+      { id: 'us-ana', titulo: 'A Ana também entra em vendas, sem sair do grupo equipe', dica: 'sudo usermod -aG vendas ana', explicacao: 'Se ela perdeu o equipe, faltou o a do -aG. Conserte com: sudo usermod -aG equipe,vendas ana.', verificar: (c, a, e) => ['vendas', 'equipe'].every(g => e.contas.ana?.grupos.includes(g)) },
+      { id: 'us-pasta', titulo: 'Crie a pasta /srv/vendas e entregue ao grupo vendas', dica: 'sudo mkdir /srv/vendas', explicacao: 'Depois troque o grupo: sudo chgrp vendas /srv/vendas.', verificar: (c, a, e) => acha(e, '/srv/vendas')?.grupo === 'vendas' },
+      { id: 'us-setgid', titulo: 'Só o grupo entra nela, e arquivo novo herda o grupo', dica: 'sudo chmod 2770 /srv/vendas', explicacao: 'O 2 da frente é o setgid. No ls -ld ele aparece como um s.', verificar: (c, a, e) => acha(e, '/srv/vendas')?.perms === 'drwxrws---' },
+      { id: 'us-teste', titulo: 'Teste como se fosse a Carla: crie um arquivo lá dentro', dica: 'sudo -u carla touch /srv/vendas/metas.txt', explicacao: 'O sudo -u roda o comando com a conta de outra pessoa.', verificar: (c, a, e) => Object.values(acha(e, '/srv/vendas')?.filhos || {}).some(f => f.dono === 'carla' && f.grupo === 'vendas') },
+      { id: 'us-sair', titulo: 'O Bruno saiu da empresa. Bloqueie a conta, sem apagar nada', dica: 'sudo usermod -L -e 1 bruno', explicacao: 'O -L trava a senha, e o -e 1 faz a conta vencer. Só travar a senha ainda deixa entrar por chave SSH.', verificar: (c, a, e) => e.contas.bruno?.vence !== undefined && e.contas.bruno.vence !== '' },
+    ],
+  },
+  'linux-disco': {
+    titulo: 'Missão: a loja parou de gravar pedidos',
+    tipo: 'bash',
+    atalhos: ['tail /var/log/loja/erro.log', 'df -h', 'ls -lh', 'clear'],
+    preparar: e => { encherDisco(e, { arq, dir }); e.pacotes.push('ncdu'); },
+    missoes: [
+      { id: 'dc-df', titulo: 'Veja qual disco encheu', dica: 'df -h', explicacao: 'Olhe a coluna Uso% e, no fim da linha, onde ele está montado.', verificar: (c, a, e, r) => r.ok && c === 'df' && !a.some(x => /i/.test(x)) },
+      { id: 'dc-du', titulo: 'Descubra qual pasta da raiz é a maior', dica: 'sudo du -xh --max-depth=1 / | sort -h', explicacao: 'A maior fica por último, logo acima do total. O ncdu mostra o mesmo com setas.', verificar: (c, a, e, r) => (Boolean(r.ncdu) || /\/var$/m.test(r.saida)) && /du/.test([c, ...a].join(' ') + (r.linha || '')) },
+      { id: 'dc-achar', titulo: 'Ache os arquivos com mais de 1 GB dentro de /var', dica: 'sudo find /var -type f -size +1G', explicacao: 'Também dá para descer pasta por pasta com o du.', verificar: (c, a, e, r) => /debug\.log/.test(r.saida) && /find|du/.test([c, ...a].join(' ')) },
+      { id: 'dc-log', titulo: 'Libere o espaço do debug.log. O programa da loja ainda está usando ele', dica: 'sudo truncate -s 0 /var/log/loja/debug.log', explicacao: 'Apagou com rm e o df não mudou? Veja com sudo lsof +L1 e reinicie: sudo systemctl restart loja.', verificar: (c, a, e) => !e.disco.presos && tamanhoDe(acha(e, '/var/log/loja/debug.log') || arq('')) < 1e6 },
+      { id: 'dc-apt', titulo: 'Limpe os instaladores que o apt guardou', dica: 'sudo apt clean', explicacao: 'Os programas continuam instalados. Só saem os arquivos .deb já usados.', verificar: (c, a, e) => !Object.keys(acha(e, '/var/cache/apt/archives')?.filhos || {}).length },
+      { id: 'dc-journal', titulo: 'Reduza o registro do sistema para 200 MB', dica: 'sudo journalctl --vacuum-size=200M', explicacao: 'Não apague a pasta journal na mão: o próprio journalctl corta os registros mais antigos.', verificar: (c, a, e) => tamanhoDe(acha(e, '/var/log/journal') || arq('')) < 0.3 * 1024 ** 3 },
+      { id: 'dc-fim', titulo: 'Confirme que o disco voltou para menos de 50%', dica: 'df -h', explicacao: 'O backup antigo em Downloads fica: antes de apagar arquivo de alguém, pergunte.', verificar: (c, a, e, r) => r.ok && c === 'df' && usoDoDisco(e) < 50 },
+    ],
+  },
+  'linux-permissoes': {
+    titulo: 'Missões: conserte as permissões do servidor',
+    tipo: 'bash',
+    atalhos: ['ls -l', 'ls -l site', 'id', './backup.sh', 'clear'],
+    preparar: e => {
+      const casa = resolverNo('bash', e, '~').no.filhos;
+      casa['backup.sh'] = arq('#!/bin/bash\necho "Copiando arquivos..."\necho "Backup pronto"\n');
+      casa['servidor.pem'] = arq('-----BEGIN PRIVATE KEY-----\n(exemplo, nao e uma chave real)\n-----END PRIVATE KEY-----\n');
+      casa.site = dir({ 'index.html': arq('<h1>Site da loja</h1>\n', '-rw-------') });
+    },
+    missoes: [
+      { id: 'pm-ver', titulo: 'Veja as permissões dos arquivos', dica: 'ls -l', explicacao: 'O backup.sh não tem nenhum x, e a chave pode ser lida por todos.', verificar: (c, a, e, r) => r.ok && (c === 'll' || (c === 'ls' && a.some(x => /^-\w*l/.test(x)))) },
+      { id: 'pm-x', titulo: 'Faça o backup.sh rodar com ./backup.sh', dica: 'chmod +x backup.sh', explicacao: 'Depois rode ./backup.sh. O ./ avisa que o programa está nesta pasta.', verificar: (c, a, e, r) => r.ok && c.endsWith('/backup.sh') },
+      { id: 'pm-chave', titulo: 'Deixe a chave servidor.pem só para você', dica: 'chmod 600 servidor.pem', explicacao: 'Se o grupo ou outros puderem ler, o ssh recusa a chave.', verificar: (c, a, e) => acha(e, '~/servidor.pem')?.perms === '-rw-------' },
+      { id: 'pm-dono', titulo: 'Entregue a pasta site e tudo dentro dela ao www-data', dica: 'sudo chown -R www-data:www-data site', explicacao: 'O nginx roda como www-data. O -R vale para a pasta inteira.', verificar: (c, a, e) => { const s = acha(e, '~/site'); return s?.dono === 'www-data' && s.filhos['index.html']?.dono === 'www-data'; } },
+      { id: 'pm-644', titulo: 'Deixe todos lerem o index.html, e só o dono editar', dica: 'sudo chmod 644 site/index.html', explicacao: 'O arquivo já não é seu, por isso precisa do sudo.', verificar: (c, a, e) => acha(e, '~/site/index.html')?.perms === '-rw-r--r--' },
     ],
   },
 };

@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://bancadati.vercel.app"><img alt="Abrir o site" src="https://img.shields.io/badge/abrir%20o%20bancada-5753c9?style=for-the-badge"></a>
   <a href="https://bancadati.vercel.app/trilhas"><img alt="13 trilhas" src="https://img.shields.io/badge/13%20trilhas-23263a?style=for-the-badge"></a>
-  <a href="https://bancadati.vercel.app/trilhas"><img alt="145 aulas" src="https://img.shields.io/badge/145%20aulas-23263a?style=for-the-badge"></a>
+  <a href="https://bancadati.vercel.app/trilhas"><img alt="152 aulas" src="https://img.shields.io/badge/152%20aulas-23263a?style=for-the-badge"></a>
 </p>
 
 <p align="center">

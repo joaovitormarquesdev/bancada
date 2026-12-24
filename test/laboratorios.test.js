@@ -71,3 +71,15 @@ const { executarDocker, estadoDocker, MISSOES_DOCKER } = await import('../src/do
   for (const m of MISSOES_DOCKER) { assert.ok(!m.ok(e), `Docker ${m.id} começa pendente`); roda(e, ...m.cmds); assert.ok(m.ok(e), `Docker ${m.id}`); }
 }
 console.log('ok laboratórios');
+
+// ---------- Linux: montador de permissões e linha de montagem
+{
+  const { MISSOES_CHMOD, octal, falta, efeito } = await import('../src/chmodSim.js'), { MISSOES_PIPE, rodarPipe, separarEtapas } = await import('../src/pipeSim.js');
+  assert.deepEqual(MISSOES_CHMOD.map((m) => octal(m.quer)), ['644', '755', '600', '640', '770', '751']);
+  for (const m of MISSOES_CHMOD) { assert.ok(falta(m.inicio, m) && !falta(m.quer, m), m.nome); assert.ok(m.porque.includes(octal(m.quer)), m.nome); }
+  assert.deepEqual(efeito('rw-', { nome: 'p', dir: true }).map((x) => x[1]), [false, false, false], 'pasta sem x tranca tudo');
+  for (const [i, m] of MISSOES_PIPE.entries()) { assert.ok(rodarPipe(m.linha, m).certo, m.pedido); assert.ok(!rodarPipe('cat auth.log', m).certo, m.pedido); assert.equal(rodarPipe(m.linha, m).passos.length, separarEtapas(m.linha).length, String(i)); }
+  assert.ok(rodarPipe('grep -c Failed auth.log', MISSOES_PIPE[1]).certo, 'outro caminho com o mesmo resultado também vale');
+  assert.deepEqual(separarEtapas('grep "a|b" x | wc -l'), ['grep "a|b" x', 'wc -l']);
+}
+console.log('ok linux');

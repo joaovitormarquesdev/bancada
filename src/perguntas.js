@@ -14,6 +14,7 @@ export function perguntasParaRever(art) {
 
 export function abrirPergunta(el) {
   el.open = true;
+  if (el.closest('[data-painel][hidden]')) el.closest('.fim-aula').querySelector('[data-fx="perguntas"]').click();
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' });
   el.querySelector('summary').focus({ preventScroll: true });

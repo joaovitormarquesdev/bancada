@@ -2321,12 +2321,12 @@ const QUIZZES = {
   'linux-pipes-permissoes': [
     {
       tipo: 'montar-cmd',
-      pergunta: 'O SSH recusou sua chave privada por permissão aberta demais. Monte o comando para deixá-la legível apenas pelo dono:',
+      pergunta: 'O site está lento. Monte a linha que mostra os IPs que mais acessam, do maior para o menor. O IP é a primeira coluna do log:',
       prompt: '$',
-      sequencia: ['chmod', '600', '~/.ssh/id_ed25519'],
-      extras: ['777', 'chown', 'grep'],
-      saida: '-rw------- 1 usuario usuario 411 id_ed25519',
-      explicacao: 'chmod 600 (rw-------) garante leitura e escrita apenas para o dono do arquivo, requisito obrigatório do cliente SSH.',
+      sequencia: ['cut -d" " -f1 access.log', '|', 'sort', '|', 'uniq -c', '|', 'sort -rn'],
+      extras: ['wc -l', '>', 'find'],
+      saida: '    412 203.0.113.45\n     37 192.168.0.31\n     12 192.168.0.10',
+      explicacao: 'O cut separa a coluna do IP, o primeiro sort deixa os iguais juntos, o uniq -c conta cada um e o sort -rn põe o maior em cima.',
     },
   ],
   'db-ctes-case': [
@@ -2452,7 +2452,7 @@ const QUIZZES = {
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];
-const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, [data-sim-vlan], [data-sim-vlan-cli], [data-sim-escritorio], [data-sim-nobreak], #pc-builder, #sim-controladora, [data-sim-github], #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
+const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, [data-sim-vlan], [data-sim-vlan-cli], [data-sim-escritorio], [data-sim-nobreak], [data-sim-chmod], [data-sim-programas], [data-sim-pipe], #pc-builder, #sim-controladora, [data-sim-github], #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function embaralhar(lista) {

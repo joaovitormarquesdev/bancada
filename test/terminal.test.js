@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { novoEstado, executar, sugestoes, promptDe, ROTEIROS } from '../src/terminalCore.js';
+import { novoEstado, executar, sugestoes, promptDe, salvarNano, listarNcdu, ROTEIROS } from '../src/terminalCore.js';
 
 // ---------- 1. Estado inicial e prompts ----------
 const win = novoEstado('cmd');
@@ -253,9 +253,11 @@ function testarRoteiro(id, comandos) {
   const rot = ROTEIROS[id];
   assert.ok(rot, `roteiro ${id} existe`);
   const st = novoEstado(rot.tipo);
+  rot.preparar?.(st);
   const feitas = new Set();
   for (const linha of comandos) {
-    const res = executar(rot.tipo, st, linha);
+    let res = executar(rot.tipo, st, linha);
+    if (res.nano) { assert.ok(salvarNano(st, res.nano.caminho, 'comprar cabo', false).ok); res = { ...res, gravou: true }; }
     for (const m of rot.missoes) {
       if (m.verificar(res.comando, res.args, st, res)) feitas.add(m.id);
     }
@@ -276,16 +278,47 @@ testarRoteiro('cmd-essencial', [
   'tasklist',
 ]);
 
-testarRoteiro('linux-basico', [
-  'pwd',
-  'ls -la',
-  'cd Documentos',
-  'cat relatorio.txt',
-  'mkdir lab',
-  'touch lab/teste.txt',
-  'ip a',
-  'ping -c 2 192.168.0.1',
-  'sudo apt update',
-]);
+testarRoteiro('linux-navegar', ['pwd', 'ls -la', 'cd Documentos', 'cd ..', 'cd /var/log', 'cd ~', 'find . -name "notas.txt"']);
+testarRoteiro('linux-arquivos', ['mkdir -p projeto/backup', 'touch projeto/lista.txt', 'nano projeto/lista.txt', 'cp projeto/lista.txt projeto/backup/', 'mv projeto/lista.txt projeto/tarefas.txt', 'rm -r projeto/backup']);
+testarRoteiro('linux-apt', ['tree', 'sudo apt update', 'apt list --upgradable', 'sudo apt upgrade', 'sudo apt install tree', 'tree', 'sudo apt remove tree']);
+testarRoteiro('linux-rede', ['ip a', 'sudo ip link set enp0s31f6 up', 'ping -c 4 192.168.0.1', 'ping -c 4 8.8.8.8', 'resolvectl status', 'sudo resolvectl dns enp0s31f6 8.8.8.8', 'ping -c 4 google.com']);
+testarRoteiro('linux-permissoes', ['ls -l', 'chmod +x backup.sh', './backup.sh', 'chmod 600 servidor.pem', 'sudo chown -R www-data:www-data site', 'sudo chmod 644 site/index.html']);
+
+// pipes, permissões e pacotes respondem como no bash de verdade
+{
+  const e = novoEstado('bash'), sai = c => executar('bash', e, c).saida, nega = c => { const x = executar('bash', e, c); assert.ok(!x.ok && /Permissão negada|não permitida/.test(x.saida), `${c}: ${x.saida}`); };
+  assert.strictEqual(sai('grep Failed /var/log/auth.log | cut -d" " -f11 | sort | uniq -c | sort -rn | head -n 1').trim(), '5 203.0.113.45');
+  assert.strictEqual(sai("cat /etc/passwd | cut -d: -f1 | sort | tr '\\n' ' '").trim(), 'aluno ana bruno root www-data');
+  assert.strictEqual(sai('echo "a | b"'), 'a | b'); assert.ok(!executar('bash', e, 'ls | naoexiste').ok);
+  assert.strictEqual(sai("cat /etc/passwd | awk -F: '{print $1}' | grep -v root | wc -l"), '4');
+  ['cat /etc/shadow', 'touch /etc/x', 'mkdir /var/x', 'rm /etc/hosts', 'mv /etc/hosts .', 'cp /etc/hosts /etc/h2', 'cd /root', 'echo x > /etc/x', 'sudo echo x > /etc/x', 'chmod -x /etc/hosts', 'chown ana /etc/hosts'].forEach(nega);
+  sai('echo "10.0.0.9 nas" | sudo tee -a /etc/hosts'); assert.match(sai('cat /etc/hosts'), /localhost[\s\S]*10\.0\.0\.9 nas/);
+  sai('sudo touch meu.txt'); nega('echo oi > meu.txt'); assert.ok(executar('bash', e, 'rm meu.txt').ok, 'apagar depende da pasta');
+  sai('mkdir a'); sai('touch a/1.txt a/2.txt'); sai('cp a/*.txt Downloads'); assert.match(sai('ls Downloads'), /1\.txt {2}2\.txt/); sai('chmod 600 a'); nega('cat a/1.txt'); nega('cd a');
+  assert.ok(!executar('bash', e, 'cp -r Documentos Documentos/x').ok && !executar('bash', e, 'sudo apt install tree naotem').ok && !executar('bash', e, 'tree').ok);
+  assert.ok(!salvarNano(e, '/etc/hosts', 'x', false).ok && salvarNano(e, '/etc/hosts', 'x', true).ok);
+  sai('echo "./loop.sh" > loop.sh'); sai('chmod +x loop.sh'); assert.match(sai('./loop.sh'), /sem parar/);
+}
+
+
+testarRoteiro('linux-programas', ['sudo apt install bat ripgrep ncdu tldr', 'batcat /etc/passwd', 'rg "192.168.0.10" /etc', 'tldr tar', 'ncdu ~']);
+testarRoteiro('linux-usuarios', ['sudo adduser carla', 'sudo groupadd vendas', 'sudo usermod -aG vendas carla', 'sudo usermod -aG vendas ana', 'sudo mkdir /srv/vendas', 'sudo chgrp vendas /srv/vendas', 'sudo chmod 2770 /srv/vendas', 'sudo -u carla touch /srv/vendas/metas.txt', 'sudo usermod -L -e 1 bruno']);
+testarRoteiro('linux-disco', ['df -h', 'sudo du -xh --max-depth=1 / | sort -h', 'sudo find /var -type f -size +1G', 'sudo truncate -s 0 /var/log/loja/debug.log', 'sudo apt clean', 'sudo journalctl --vacuum-size=200M', 'df -h']);
+
+// contas e disco se comportam como em um servidor de verdade
+{
+  const e = novoEstado('bash'), roda = c => executar('bash', e, c);
+  assert.ok(!roda('adduser zeca').ok, 'sem sudo não cria conta');
+  roda('sudo groupadd vendas'); roda('sudo usermod -G vendas ana'); assert.strictEqual(roda('groups ana').saida, 'ana : ana vendas', 'sem o -a, sai dos outros grupos');
+  assert.match(roda('getent group vendas').saida, /:ana$/); assert.match(roda('cat /etc/group').saida, /vendas:x:1011:ana/);
+  roda('sudo mkdir /srv/v'); roda('sudo chgrp vendas /srv/v'); roda('sudo chmod 2770 /srv/v');
+  assert.ok(!roda('sudo -u bruno ls /srv/v').ok && roda('sudo -u ana touch /srv/v/a').ok); assert.match(roda('sudo ls -l /srv/v').saida, /ana +vendas/);
+  assert.strictEqual(roda('whoami').saida, 'aluno', 'o sudo -u não vaza para o próximo comando');
+  const d = novoEstado('bash'), uso = () => +/(\d+)% \/$/m.exec(executar('bash', d, 'df -h').saida)[1]; ROTEIROS['linux-disco'].preparar(d);
+  assert.strictEqual(uso(), 100); assert.match(executar('bash', d, 'echo oi > a.txt').saida, /espaço disponível/);
+  executar('bash', d, 'sudo rm /var/log/loja/debug.log'); assert.strictEqual(uso(), 100, 'arquivo apagado e aberto ainda ocupa'); assert.match(executar('bash', d, 'sudo lsof +L1').saida, /deleted/);
+  executar('bash', d, 'sudo systemctl restart loja'); assert.ok(uso() < 60);
+  assert.ok(listarNcdu(d, ['var'], true)[0].nome === 'log' || listarNcdu(d, ['var'], true).length > 1);
+}
 
 console.log('OK terminal');

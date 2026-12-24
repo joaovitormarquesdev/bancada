@@ -262,11 +262,15 @@ export const MODULOS = {
   ],
   'lista-ad-dominio': [
     ['sys-ad-pastas', 'Domínio Windows (Active Directory)', 'Conta local ou de domínio e os problemas mais comuns de login.'],
+    ['ad-instalar', 'Montar o primeiro controlador de domínio', 'O que decidir antes, instalar e promover o servidor, conferir com dcdiag e por que ter dois.'],
+    ['ad-dns-dhcp', 'DNS e DHCP no Windows Server', 'Zona interna, encaminhador, registro SRV, faixas do DHCP e o que olhar quando o PC pega o endereço errado.'],
+    ['ad-entrar', 'Colocar um PC no domínio', 'As cinco conferências do Windows, o erro de cada uma e cinco PCs para consertar no simulador.', true],
     ['ad-gpo', 'Usuários, grupos e OUs', 'A árvore de OUs, a regra de ouro dos grupos e o simulador de AD.'],
   ],
   'lista-ad-perm': [
     ['ad-smb', 'Pastas de rede (SMB) e permissões', 'Pastas no servidor, permissão pelo grupo certo e o Acesso negado.'],
-    ['ad-gpos', 'GPOs na prática', 'As GPOs do dia a dia e os comandos gpupdate e gpresult.'],
+    ['ad-gpos', 'GPOs na prática', 'Computador ou usuário, quem vence, gpupdate e gpresult, com cinco GPOs para consertar no simulador.', true],
+    ['ad-login', 'Problemas de login no domínio', 'Conta, computador ou rede: eventos 4740 e 4625, conta que bloqueia sozinha e perfil temporário.'],
   ],
   'lista-servidores-infra': [
     ['srv-homelab-inicio', 'Como montar um Homelab do zero: hardware, energia e sistema', 'Notebook antigo, Mini PC usado ou Raspberry Pi, conta de luz real, BIOS Power On e Ubuntu Server vs Debian vs Proxmox.'],
@@ -330,7 +334,7 @@ export const SECAO_MOD = {
   'lista-cloud': ['trilha-cloud', 'Docker na Prática', 'Dockerfile, Compose, redes e produção'],
   'lista-cloud-junta': ['trilha-cloud', 'Docker na Prática', 'Laboratório prático'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Windows Server', 'Domínio, usuários, grupos e OUs'],
-  'lista-ad-perm': ['trilha-ad', 'Active Directory e Windows Server', 'Pastas SMB e GPOs'],
+  'lista-ad-perm': ['trilha-ad', 'Active Directory e Windows Server', 'Pastas, GPOs e login'],
   'lista-ad-junta': ['trilha-ad', 'Active Directory e Windows Server', 'Laboratório prático'],
   'lista-servidores-infra': ['trilha-servidores', 'Servidores Linux e Homelab na Prática', 'Montando seu servidor e virtualização'],
   'lista-servidores-ops': ['trilha-servidores', 'Servidores Linux e Homelab na Prática', 'Configuração segura, discos e serviços'],

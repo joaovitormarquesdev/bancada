@@ -2452,7 +2452,7 @@ const QUIZZES = {
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];
-const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, [data-sim-vlan], [data-sim-vlan-cli], [data-sim-escritorio], [data-sim-nobreak], [data-sim-chmod], [data-sim-cron], [data-sim-programas], [data-sim-pipe], #pc-builder, #sim-controladora, [data-sim-github], #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
+const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, [data-sim-vlan], [data-sim-vlan-cli], [data-sim-escritorio], [data-sim-nobreak], [data-sim-chmod], [data-sim-cron], [data-sim-dominio], [data-sim-gpo], [data-sim-programas], [data-sim-pipe], #pc-builder, #sim-controladora, [data-sim-github], #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function embaralhar(lista) {

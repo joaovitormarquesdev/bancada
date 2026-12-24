@@ -30,7 +30,7 @@ const NOMES_AULA = {
   'cloud-fundamentos': 'o-que-e-docker', 'cloud-containers': 'docker-portas-e-volumes', 'cloud-finops': 'dockerfile', 'cloud-compose-env': 'docker-compose', 'cloud-cicd-deploy': 'docker-em-producao', 'cloud-junta': 'laboratorio-docker',
   'rotina-ti': 'chamados-e-sla', 'rotina-ambientes': 'dev-homologacao-e-producao', 'rotina-inventario': 'inventario-de-ti', 'rotina-remoto': 'acesso-remoto', 'rotina-conecta': 'dia-a-dia-da-equipe-de-ti', 'rotina-junta': 'laboratorio-rotina-de-ti',
   'seg-dia-a-dia': 'phishing', 'seg-senhas': 'senhas-e-2fa', 'seg-acessos': 'privilegio-minimo-e-vpn', 'seg-ransomware': 'ransomware', 'seg-updates': 'atualizacoes-e-edr', 'seg-bitlocker': 'bitlocker', 'seg-owasp': 'owasp-basico', 'seg-junta': 'laboratorio-seguranca',
-  'sys-ad-pastas': 'dominio-windows', 'ad-gpo': 'usuarios-grupos-e-ous', 'ad-smb': 'pastas-de-rede-smb-e-ntfs', 'ad-gpos': 'gpo', 'ad-junta': 'laboratorio-active-directory',
+  'sys-ad-pastas': 'dominio-windows', 'ad-instalar': 'instalar-active-directory', 'ad-dns-dhcp': 'dns-e-dhcp-windows-server', 'ad-entrar': 'colocar-pc-no-dominio', 'ad-login': 'problemas-de-login-no-dominio', 'ad-gpo': 'usuarios-grupos-e-ous', 'ad-smb': 'pastas-de-rede-smb-e-ntfs', 'ad-gpos': 'gpo', 'ad-junta': 'laboratorio-active-directory',
   'srv-homelab-inicio': 'como-montar-homelab', 'srv-virtualizacao': 'virtualizacao-e-proxmox', 'srv-ssh': 'ssh-e-scp', 'srv-homelab-config': 'configurar-servidor-linux', 'srv-homelab-servicos': 'servicos-para-homelab',
 };
 

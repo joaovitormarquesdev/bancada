@@ -10,9 +10,8 @@
   <div class="abas-host" data-abas>
     <section data-aba="Conta local vs Domínio"><div class="txt">
       <h2>O caderno separado vs o crachá único da empresa</h2>
-      <p>Quando você liga um computador pessoal em casa, cria um usuário e uma senha que ficam salvos dentro daquele único PC. Isso é uma <strong>conta local</strong> (o Windows chama esse modo sem servidor de <strong>Grupo de Trabalho</strong> ou <em>Workgroup</em>). Imagine um prédio onde cada sala tem um caderninho próprio na porta: se você entra para trabalhar lá, alguém precisa escrever seu nome em 40 cadernos diferentes. Se você mudar de senha ou sair da empresa, o TI precisa ir de mesa em mesa riscando seu nome.</p>
-      <p>Agora imagine outro cenário: a empresa instala uma portaria central que emite um <strong>crachá único</strong> para cada funcionário. Você encosta o crachá em qualquer computador do escritório e ele pergunta para a portaria: "Essa pessoa trabalha aqui e a senha está certa?". A portaria confirma e libera o acesso na hora. No mundo Windows, essa portaria central é o <strong>Active Directory (AD)</strong>, rodando em um servidor chamado <strong>Controlador de Domínio (DC)</strong>.</p>
-      <p>Quando um funcionário é desligado da empresa, o técnico não precisa correr atrás de 50 máquinas nem trocar senha de pasta compartilhada: basta desativar aquela única conta no Active Directory e, em instantes, o crachá dele deixa de funcionar em toda a empresa.</p>
+      <p>Em casa, seu usuário fica guardado dentro do PC. É a <strong>conta local</strong>. Em uma empresa com 50 máquinas, isso vira 50 cadastros, e quem sai da empresa precisa ser apagado em todos.</p>
+      <p>No <strong>domínio</strong>, a conta fica em um servidor, o <strong>controlador de domínio</strong>. Qualquer PC pergunta a ele se a senha está certa. Desativou a conta ali, ela para de valer na empresa inteira.</p>
 
       <figure data-il="adDominio"></figure>
 
@@ -31,18 +30,6 @@
           <tr><td>Gerenciamento de regras</td><td>Configuração manual em cada máquina</td><td>Automático e centralizado via GPOs</td></tr>
         </tbody>
       </table>
-    </div></section>
-    <section data-aba="Ingressando um PC no domínio"><div class="txt">
-      <h2>Passo a passo real para colocar um PC no domínio</h2>
-      <p>Chegou um notebook novo na empresa e você precisa colocá-lo no Active Directory. O erro número 1 de iniciantes é ir direto digitar o nome do domínio sem conferir o DNS antes (aí o Windows diz que o domínio não foi encontrado).</p>
-      <ol class="rotina">
-        <li><strong>Confirme a edição do Windows:</strong> precisa ser <strong>Windows Pro, Enterprise ou Education</strong>. O Windows Home não ingressa em domínio AD.</li>
-        <li><strong>Aponte o DNS para o Controlador de Domínio:</strong> nas configurações da placa de rede (ou pelo DHCP da empresa), o <strong>DNS primário precisa ser o IP do servidor AD</strong> (ex.: <code>192.168.0.10</code>). Se estiver só com <code>8.8.8.8</code>, o PC nunca encontra <code>empresa.local</code>.</li>
-        <li><strong>Defina o padrão de nome e informe o domínio:</strong> aperte <code>Win + R</code>, digite <code>sysdm.cpl</code>, clique em <strong>Alterar</strong>, ajuste o nome da máquina (ex.: <code>FIN-PC08</code>), marque <strong>Domínio</strong> e digite <code>empresa.local</code>.</li>
-        <li><strong>Autentique e reinicie:</strong> digite um usuário com permissão de ingressar máquinas no domínio, aguarde a mensagem <em>"Bem-vindo ao domínio"</em> e reinicie o PC.</li>
-        <li><strong>Mova para a OU certa:</strong> no ADUC do servidor, tire o PC do contêiner padrão <code>Computers</code> e arraste para a OU do setor (para ele receber as GPOs).</li>
-      </ol>
-      <div class="seguranca"><strong>Nunca coloque DNS público junto do DNS do AD</strong>Deixar <code>192.168.0.10</code> como primário e <code>8.8.8.8</code> como secundário na placa de rede gera falhas intermitentes de login e GPO, porque o Windows alterna para o <code>8.8.8.8</code>, que não conhece o domínio interno.</div>
     </div></section>
     <section data-aba="Por dentro: Kerberos, DNS (SRV) e DCs"><div class="txt">
       <h2>Como o Active Directory autentica sem mandar sua senha pela rede</h2>
@@ -86,6 +73,195 @@
   </div>
 </article>
 
+<article data-rota="ad-instalar" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Montar o primeiro controlador de domínio</h1>
+    <p class="lead">Um servidor vira o centro da rede em menos de uma hora. O que dá trabalho é consertar depois o que foi feito com pressa: nome errado, IP que muda, um controlador só. Aqui você faz na ordem certa.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Antes de instalar"><div class="txt">
+<h2>Quatro decisões que custam caro para mudar</h2>
+      <table class="tabela"><thead><tr><th>Decisão</th><th>Recomendado</th><th>Por quê</th></tr></thead><tbody>
+        <tr><td>Nome do servidor</td><td><code>DC-01</code></td><td>Renomear um controlador depois é possível, mas arriscado</td></tr>
+        <tr><td>IP</td><td>Fixo, <code>192.168.0.10</code></td><td>Todos os PCs vão apontar o DNS para ele</td></tr>
+        <tr><td>Nome do domínio</td><td><code>ad.empresa.com.br</code></td><td>Um pedaço de um domínio que é seu. O <code>.local</code> funciona, mas confunde aparelhos da Apple e não aceita certificado público</td></tr>
+        <tr><td>Senha do modo de restauração (DSRM)</td><td>Forte e guardada no cofre</td><td>É a única que entra quando o AD está quebrado</td></tr>
+      </tbody></table>
+      <p>Nesta trilha o domínio aparece como <code>empresa.local</code>, porque é o que você vai encontrar na maioria das empresas que já existem.</p>
+    </div></section>
+
+    <section data-aba="Instalar e promover"><div class="txt">
+<h2>São dois passos diferentes</h2>
+      <figure data-il="adPromover"></figure>
+      <p>Pelo Gerenciador do Servidor, o caminho é Adicionar funções, Serviços de Domínio Active Directory, e depois a bandeira amarela com "Promover este servidor". Pelo PowerShell é assim:</p>
+      <pre data-lg="ps"><code># 1. nome e IP fixo
+Rename-Computer DC-01 -Restart
+New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.0.10 -PrefixLength 24 -DefaultGateway 192.168.0.1
+Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 127.0.0.1
+
+# 2. a função
+Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+
+# 3. o domínio (pede a senha DSRM e reinicia)
+Install-ADDSForest -DomainName empresa.local -InstallDns</code></pre>
+    </div></section>
+
+    <section data-aba="Conferir se ficou bom"><div class="txt">
+<h2>Cinco minutos que evitam uma semana ruim</h2>
+      <table class="tabela"><thead><tr><th>Comando</th><th>O que você quer ver</th></tr></thead><tbody>
+        <tr><td><code>dcdiag /q</code></td><td>Nada. Com <code>/q</code> ele só mostra erro</td></tr>
+        <tr><td><code>net share</code></td><td>As pastas <code>SYSVOL</code> e <code>NETLOGON</code></td></tr>
+        <tr><td><code>nslookup -type=srv _ldap._tcp.empresa.local</code></td><td>O nome do seu controlador</td></tr>
+        <tr><td><code>w32tm /query /source</code></td><td>Um servidor de hora de fora, e não "Local CMOS Clock"</td></tr>
+      </tbody></table>
+      <p>Aproveite e ligue a lixeira do AD. Sem ela, um usuário apagado só volta por backup:</p>
+      <pre data-lg="ps"><code>Enable-ADOptionalFeature 'Recycle Bin Feature' -Scope ForestOrConfigurationSet -Target empresa.local</code></pre>
+    </div></section>
+
+    <section data-aba="Nunca um só"><div class="txt">
+<h2>O segundo controlador não é luxo</h2>
+      <figure data-il="adDoisDc"></figure>
+      <p>No segundo servidor, instale a mesma função e rode <code>Install-ADDSDomainController -DomainName empresa.local -InstallDns</code>. Se os dois forem máquinas virtuais, deixe em servidores físicos diferentes.</p>
+      <div class="destaque"><strong>Dois controladores não são backup</strong>Se alguém apagar uma OU, a cópia apaga também, em segundos. O backup é outro: Backup do Windows Server, com a opção Estado do Sistema, em um disco que não fica ligado ao servidor.</div>
+      <h2>Quer treinar em casa?</h2>
+      <p>A Microsoft libera a avaliação do Windows Server por 180 dias. Crie uma <a href="#srv-virtualizacao">máquina virtual</a> com 4 GB de memória para o servidor e outra com Windows 11 Pro para ser o PC.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Posso colocar o AD no mesmo servidor do sistema da empresa?</summary><p>Evite. Quem administra o sistema acabaria administrando o domínio, e uma falha em um derruba o outro. O controlador fica só com AD, DNS e, em rede pequena, DHCP.</p></details>
+      <details><summary>Usei o nome <code>empresa.com.br</code>, igual ao do site. Deu problema?</summary><p>Dentro da empresa, o site pode parar de abrir, porque o DNS interno acha que responde por esse nome. Crie nele um registro <code>www</code> com o IP do site. Em domínio novo, use <code>ad.empresa.com.br</code>.</p></details>
+      <details><summary>Empresa pequena precisa de AD?</summary><p>Com até uns dez PCs e tudo no Microsoft 365, o Entra ID com Intune costuma atender sem servidor local. O AD vale quando há servidor de arquivos, sistemas internos e muitos PCs no mesmo lugar.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="ad-dns-dhcp" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>DNS e DHCP no Windows Server</h1>
+    <p class="lead">Quando "o domínio sumiu" ou "a internet caiu só em alguns PCs", quase sempre é um destes dois. Aqui você configura os dois serviços e aprende a olhar para eles primeiro.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O DNS do domínio"><div class="txt">
+<h2>Uma pergunta, dois caminhos</h2>
+      <figure data-il="adDnsCaminho"></figure>
+      <h2>Como o PC acha o controlador</h2>
+      <figure data-il="adSrv"></figure>
+      <p>Esses registros o próprio controlador cria. Se sumiram, reinicie o serviço Netlogon nele: <code>Restart-Service Netlogon</code>.</p>
+    </div></section>
+
+    <section data-aba="Registros do dia a dia"><div class="txt">
+<h2>O que você vai criar na mão</h2>
+      <table class="tabela"><thead><tr><th>Tipo</th><th>Exemplo</th><th>Quando</th></tr></thead><tbody>
+        <tr><td>A</td><td><code>impressora-rh</code> para <code>192.168.0.31</code></td><td>Equipamento com IP fixo</td></tr>
+        <tr><td>CNAME</td><td><code>arquivos</code> para <code>srv-arq01</code></td><td>Apelido. Trocou o servidor, muda só aqui</td></tr>
+        <tr><td>PTR</td><td><code>192.168.0.31</code> para o nome</td><td>Zona reversa. Ajuda a ler os logs</td></tr>
+      </tbody></table>
+      <pre data-lg="ps"><code>Add-DnsServerResourceRecordA -ZoneName empresa.local -Name impressora-rh -IPv4Address 192.168.0.31
+Add-DnsServerForwarder -IPAddress 1.1.1.1
+
+# no PC, depois de mudar algo no servidor
+ipconfig /flushdns
+nslookup impressora-rh.empresa.local</code></pre>
+    </div></section>
+
+    <section data-aba="O DHCP por faixas"><div class="txt">
+<h2>Divida a rede antes de ligar</h2>
+      <figure data-il="adDhcpFaixa"></figure>
+      <h2>O que vai junto com o endereço</h2>
+      <figure data-il="adDhcpPacote"></figure>
+      <p>Os números são as opções do escopo, e aparecem assim no console. Se a 006 estiver com <code>8.8.8.8</code>, nenhum PC novo entra no domínio.</p>
+      <pre data-lg="ps"><code>Install-WindowsFeature DHCP -IncludeManagementTools
+Add-DhcpServerInDC -DnsName dc-01.empresa.local     # autorizar no AD
+Add-DhcpServerv4Scope -Name Escritorio -StartRange 192.168.0.50 -EndRange 192.168.0.200 -SubnetMask 255.255.255.0
+Set-DhcpServerv4OptionValue -ScopeId 192.168.0.0 -Router 192.168.0.1 -DnsServer 192.168.0.10,192.168.0.11 -DnsDomain empresa.local</code></pre>
+      <div class="destaque"><strong>Esqueceu de autorizar?</strong>O serviço fica ligado e não entrega nada. É uma proteção: servidor Windows que não está autorizado no AD não distribui endereço.</div>
+    </div></section>
+
+    <section data-aba="Quando dá problema"><div class="txt">
+<h2>Leia o endereço do PC primeiro</h2>
+      <table class="tabela"><thead><tr><th>O que aparece no <code>ipconfig /all</code></th><th>O que olhar</th></tr></thead><tbody>
+        <tr><td>IP <code>169.254.x.x</code></td><td>O pedido não chegou ao DHCP: cabo, VLAN, serviço parado ou faixa esgotada</td></tr>
+        <tr><td>IP de outra faixa, como <code>192.168.1.x</code></td><td>Há outro DHCP na rede, quase sempre um roteador que alguém ligou. Veja a linha "Servidor DHCP"</td></tr>
+        <tr><td>IP certo, DNS <code>8.8.8.8</code></td><td>Alguém fixou o DNS no PC. Volte para automático</td></tr>
+        <tr><td>Tudo certo, um site interno não abre</td><td>Registro antigo no DNS. Compare o <code>nslookup</code> com o IP real</td></tr>
+      </tbody></table>
+      <p>PCs em outra VLAN não alcançam o DHCP sozinhos. O switch ou o firewall precisa repassar o pedido, com o <code>ip helper-address</code>. Está em <a href="#infra-vlan">VLANs</a>.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Dá para deixar o DHCP no roteador e só o DNS no servidor?</summary><p>Dá, desde que o roteador entregue o IP do controlador como DNS. O que não funciona é o PC receber o roteador ou o 8.8.8.8 como DNS.</p></details>
+      <details><summary>A faixa esgotou. O que fazer agora?</summary><p>Diminua a validade do endereço para um dia, apague concessões de aparelhos que já saíram e aumente a faixa. Se são celulares, coloque o Wi-Fi de visitante em outra rede.</p></details>
+      <details><summary>Posso ter DHCP nos dois controladores?</summary><p>Sim, com o failover do DHCP: os dois conhecem a mesma faixa e dividem o serviço. Sem o failover, dois servidores com a mesma faixa entregam endereços repetidos.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="ad-entrar" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Colocar um PC no domínio</h1>
+    <p class="lead">É a tarefa mais comum de quem trabalha com Windows em empresa, e a que mais dá erro bobo. Cada erro tem uma mensagem própria. Aqui você aprende a ler a mensagem e consertar o PC certo.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O que o Windows confere"><div class="txt">
+<h2>Cinco portas, nesta ordem</h2>
+      <figure data-il="adEntrarOrdem"></figure>
+      <p>Confira o DNS antes de abrir a tela de domínio. Leva dez segundos:</p>
+      <pre data-lg="cmd"><code>ipconfig /all
+nslookup empresa.local</code></pre>
+      <p>Se o <code>nslookup</code> não devolver o IP do controlador, nem tente entrar no domínio ainda.</p>
+    </div></section>
+
+    <section data-aba="Pela tela e pelo comando"><div class="txt">
+<h2>Pela tela</h2>
+      <ol class="rotina">
+        <li>Aperte <kbd>Win</kbd> + <kbd>R</kbd>, digite <code>sysdm.cpl</code> e clique em Alterar.</li>
+        <li>Coloque o nome no padrão da empresa, como <code>FIN-PC08</code>.</li>
+        <li>Marque Domínio, escreva <code>empresa.local</code> e informe a conta com permissão.</li>
+        <li>Reinicie.</li>
+      </ol>
+      <h2>Pelo PowerShell, já na OU certa</h2>
+      <pre data-lg="ps"><code>Add-Computer -DomainName empresa.local -NewName FIN-PC08 -OUPath "OU=Computadores,OU=Financeiro,DC=empresa,DC=local" -Restart</code></pre>
+      <p>Sem o <code>-OUPath</code>, o PC cai na pasta <code>Computers</code>, que não aceita GPO. Aí é preciso arrastar para a OU do setor.</p>
+    </div></section>
+
+    <section data-aba="Pratique em cinco PCs"><div class="txt">
+<p>Cada PC tem um motivo diferente para o domínio recusar. Leia o erro, conserte e reinicie.</p>
+    </div>
+    <div data-sim-dominio></div>
+    <div class="txt">
+    </div></section>
+
+    <section data-aba="O computador também tem senha"><div class="txt">
+<h2>Relação de confiança</h2>
+      <figure data-il="adCanal"></figure>
+      <p>Entre com a conta local, <code>.\administrador</code>, e faça o reparo no PowerShell. Não é preciso tirar o PC do domínio:</p>
+      <pre data-lg="ps"><code>Test-ComputerSecureChannel -Repair -Credential empresa\suporte</code></pre>
+      <p>A senha da conta local de cada PC fica guardada pelo <a href="#seg-acessos">Windows LAPS</a>, se a empresa usa.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Qualquer usuário consegue colocar PC no domínio?</summary><p>Por padrão, sim: até dez PCs cada um. Em empresa isso se fecha, mudando o atributo <code>ms-DS-MachineAccountQuota</code> para 0 e dando a permissão só para a equipe de TI.</p></details>
+      <details><summary>Notebook de quem trabalha de casa pode entrar?</summary><p>Pode, com uma VPN que conecta antes do logon. Sem servidor local por perto, muitas empresas preferem o Entra ID, que funciona só com internet.</p></details>
+      <details><summary>Clonei o Windows de um PC para vinte. Posso colocar todos no domínio?</summary><p>Rode o <code>sysprep /generalize</code> antes de clonar. Sem isso as máquinas nascem com a mesma identidade, e serviços como o WSUS confundem uma com a outra.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
 <article data-rota="ad-gpo" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -96,8 +272,7 @@
   <div class="abas-host" data-abas>
     <section data-aba="Árvore do domínio (OUs)"><div class="txt">
       <h2>O prédio da empresa dentro de um painel</h2>
-      <p>Imagine um prédio comercial com 150 funcionários. Se o síndico jogasse todas as chaves, crachás e contratos dentro de uma única gaveta gigante, achar qualquer coisa seria um sofrimento. No <strong>Active Directory (AD)</strong>, a ferramenta clássica chamada <strong>ADUC</strong> (<em>Active Directory Users and Computers</em>) resolve isso usando uma árvore organizada por <strong>Unidades Organizacionais (OUs)</strong>.</p>
-      <p>No topo da árvore fica o nome do domínio (por exemplo, <code>empresa.local</code>). Logo abaixo, você cria OUs que espelham a estrutura real da empresa: <code>Financeiro</code>, <code>RH</code>, <code>Operação</code>, <code>TI</code>, ou até seções separadas para <code>Usuarios</code> e <code>Computadores</code>. Cada OU funciona como uma pasta de arquivo onde você guarda contas de usuários e contas de máquinas daquele setor.</p>
+      <p>O console se chama <strong>Usuários e Computadores do Active Directory</strong>, ou ADUC. Nele, cada <strong>OU</strong> é uma pasta que guarda contas de pessoas e de máquinas. Monte uma por setor e separe <code>Usuários</code> de <code>Computadores</code> dentro dela: você vai agradecer quando criar GPOs.</p>
 
       <figure data-il="adOuGrupos"></figure>
 
@@ -118,23 +293,11 @@
     </div></section>
     <section data-aba="Grupos de segurança (regra de ouro)"><div class="txt">
       <h2>Nunca dê permissão direto para o nome da pessoa</h2>
-      <p>Essa é a lição que separa o técnico organizado de quem passa sufoco toda sexta-feira. Imagine que a Carla entrou no Financeiro e você foi lá em 12 pastas diferentes do servidor adicionando o nome <code>carla.mendes</code> na mão. Dois meses depois, a Carla muda para o RH e entra o Lucas no lugar dela. Você vai ter que caçar cada uma das 12 pastas para tirar a Carla e colocar o Lucas.</p>
-      <p>O jeito profissional funciona como uma <strong>pulseira VIP de evento</strong>: você cria um <strong>Grupo de Segurança</strong> no AD (por exemplo, <code>GRP_Financeiro</code>), dá permissão nas pastas para o grupo <code>GRP_Financeiro</code> uma única vez e depois só coloca ou tira pessoas de dentro desse grupo.</p>
+      <p>Se você colocar <code>carla.mendes</code> em 12 pastas, vai precisar achar as 12 quando ela mudar de setor. Dê a permissão ao <strong>grupo</strong> uma vez e depois só ponha e tire gente dele.</p>
 
       <h2>Estratégia AGDLP (como empresas médias e grandes escalam grupos)</h2>
-      <p>Em redes maiores, misturar "quem é do setor" com "quem pode ler ou gravar numa pasta" vira confusão rápido. A boa prática oficial da Microsoft chama-se <strong>AGDLP</strong>:</p>
-      <table class="tabela">
-        <thead>
-          <tr><th>Letra</th><th>Significado</th><th>Exemplo real</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>A</strong></td><td>Account (Conta do usuário)</td><td><code>carla.mendes</code></td></tr>
-          <tr><td><strong>G</strong></td><td>Global Group (Cargo ou setor)</td><td><code>GG_Financeiro</code> (quem trabalha no Financeiro)</td></tr>
-          <tr><td><strong>DL</strong></td><td>Domain Local Group (Acesso ao recurso)</td><td><code>DL_Pasta_Financeiro_RW</code> (quem pode gravar na pasta) ou <code>_RO</code> (só leitura)</td></tr>
-          <tr><td><strong>P</strong></td><td>Permission (Permissão NTFS na pasta)</td><td>Permissão <code>Modificar</code> dada ao grupo <code>DL_Pasta_Financeiro_RW</code></td></tr>
-        </tbody>
-      </table>
-      <p>Assim, se a Diretoria precisar de <em>somente leitura</em> na pasta do Financeiro, você só coloca <code>GG_Diretoria</code> dentro de <code>DL_Pasta_Financeiro_RO</code> sem nunca mexer nas permissões NTFS do servidor de arquivos.</p>
+      <figure data-il="adAgdlp"></figure>
+      <p>AGDLP é a sigla desse caminho: conta (<strong>A</strong>), grupo global do setor (<strong>G</strong>), grupo local do domínio com o acesso (<strong>DL</strong>) e a permissão na pasta (<strong>P</strong>).</p>
 
       <h2>Identificadores reais de uma conta no AD</h2>
       <dl class="variacoes lista">
@@ -240,7 +403,7 @@
   <div class="abas-host" data-abas>
     <section data-aba="GPOs do dia a dia"><div class="txt">
       <h2>Regras automáticas sem levantar da cadeira</h2>
-      <p>Se as OUs são as salas de cada setor, a <strong>GPO</strong> (<em>Group Policy Object</em>) é o mural de regras pendurado na porta da sala. Você cria a política uma vez no console <strong>Gerenciamento de Política de Grupo (GPMC)</strong> no servidor, vincula à OU desejada e todos os computadores daquele setor obedecem sozinhos.</p>
+      <p>Uma <strong>GPO</strong> é um conjunto de regras. Você cria uma vez no servidor, vincula a uma OU, e todos os PCs ou pessoas dali passam a obedecer.</p>
       <figure data-il="adGpoFluxo"></figure>
       <p>No dia a dia de uma empresa, quase tudo o que padroniza os PCs nasce de uma GPO. Veja as mais comuns:</p>
 
@@ -262,16 +425,10 @@
       </table>
 
       <h2>Configuração do Computador vs Configuração do Usuário</h2>
-      <p>Toda GPO tem duas metades dentro dela. A <strong>Configuração do Computador</strong> aplica regras para a máquina física assim que o Windows liga (independentemente de quem vai sentar nela, ótimo para travar USB ou configurar firewall). Já a <strong>Configuração do Usuário</strong> segue a pessoa: onde quer que ela digite o login e a senha dela, o papel de parede e as unidades de rede mapeadas aparecem atrás dela.</p>
+      <figure data-il="adDuasMetades"></figure>
 
       <h2>Ordem de aplicação (LSDOU), Herança e Filtros</h2>
-      <p>Quando existem várias GPOs no domínio, o Windows aplica todas numa ordem fixa chamada <strong>LSDOU</strong> (e a última que aplica vence em caso de conflito):</p>
-      <ol>
-        <li><strong>L (Local):</strong> política local do próprio Windows da máquina.</li>
-        <li><strong>S (Site):</strong> GPO vinculada ao site físico no AD (ex.: Matriz ou Filial).</li>
-        <li><strong>D (Domínio):</strong> GPO ligada na raiz <code>empresa.local</code> (como a <em>Default Domain Policy</em> de senhas).</li>
-        <li><strong>OU (Unidade Organizacional):</strong> GPO da OU pai e depois da sub-OU mais próxima do objeto.</li>
-      </ol>
+      <figure data-il="adQuemVence"></figure>
       <dl class="variacoes">
         <dt>Bloquear Herança vs Imposto (Enforced)</dt><dd>Você pode bloquear a herança numa OU (ex.: <code>OU TI</code>) para ela não receber bloqueios gerais da empresa. Porém, se a equipe de segurança marcar uma GPO da raiz como <strong>Imposto (Enforced)</strong>, ela atravessa o bloqueio e vence qualquer regra abaixo.</dd>
         <dt>Filtragem de Segurança e Filtro WMI</dt><dd>A Filtragem de Segurança limita uma GPO a um <strong>grupo específico</strong> dentro da OU (ex.: aplicar mapeamento só para <code>GRP_Financeiro</code>). Já o Filtro WMI aplica por característica da máquina (ex.: aplicar BitLocker apenas em notebooks, ignorando desktops).</dd>
@@ -280,7 +437,7 @@
     <section data-aba="Comandos úteis (gpupdate e gpresult)"><div class="txt">
       <h2>Os dois comandos que salvam qualquer chamado de GPO</h2>
       <figure data-il="gpoEscopo"></figure>
-      <p>Você acabou de criar uma GPO no servidor para mapear a pasta do Financeiro, foi na máquina da Carla e nada mudou. Antes de achar que fez errado, lembre que o Windows só checa novidades de GPO a cada 90 minutos em média. Para testar na hora, abra o Prompt de Comando (CMD) na estação e use dois amigos inseparáveis:</p>
+      <p>O Windows procura novidades a cada 90 minutos, mais ou menos. Para testar na hora, use estes comandos no PC:</p>
 
       <h3>1. Forçar a atualização na hora</h3>
 <pre data-lg="cmd">gpupdate /force</pre>
@@ -300,6 +457,13 @@
 
       <div class="seguranca"><strong>Dica rápida de permissão no CMD</strong>Rodar <code>gpresult /r</code> num CMD normal mostra apenas as GPOs do <strong>Usuário</strong>. Para enxergar também as GPOs de <strong>Computador</strong>, abra o Prompt de Comando como <strong>Administrador</strong> antes de rodar o comando.</div>
     </div></section>
+    <section data-aba="Pratique: cinco GPOs para consertar"><div class="txt">
+      <h2>Quando a GPO não chega</h2>
+      <figure data-il="adGpoNaoChega"></figure>
+      <p>À esquerda e no meio está o servidor. À direita, o PC de quem abriu o chamado. Mude de um lado e prove do outro.</p>
+    </div>
+    <div data-sim-gpo></div>
+    </section>
     <section data-aba="Perguntas rápidas"><div class="txt">
     <details>
         <summary>Se eu alterar uma GPO no servidor, todos os PCs da empresa aplicam no mesmo segundo?</summary>
@@ -315,4 +479,67 @@
     <div data-quiz="ad-gpos"></div>
     <div class="rodape-aula"></div>
   </div>
+</article>
+
+<article data-rota="ad-login" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Problemas de login no domínio</h1>
+    <p class="lead">"Não consigo entrar" é o chamado mais frequente de qualquer rede com domínio. São poucas causas, e cada uma deixa um rastro. Aqui você separa conta, computador e rede em duas perguntas.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Duas perguntas primeiro"><div class="txt">
+<h2>Antes de resetar a senha</h2>
+      <figure data-il="adLoginRoteiro"></figure>
+      <p>Resetar a senha por reflexo esconde a causa. Se a conta estava bloqueada por um celular com a senha antiga, ela bloqueia de novo em dez minutos.</p>
+    </div></section>
+
+    <section data-aba="A conta que bloqueia sozinha"><div class="txt">
+<h2>Descubra quem está errando a senha</h2>
+      <figure data-il="adQuemBloqueia"></figure>
+      <pre data-lg="ps"><code># quem está bloqueado agora
+Search-ADAccount -LockedOut
+
+# de onde vieram os bloqueios (no controlador que é PDC)
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740} -MaxEvents 5 | Format-List TimeCreated, Message
+
+# liberar, depois de tratar a origem
+Unlock-ADAccount carla.mendes</code></pre>
+      <p>Achou o computador de origem? Nele, abra o Gerenciador de Credenciais, veja as unidades mapeadas com <code>net use</code> e procure serviços e tarefas que usam a conta da pessoa.</p>
+    </div></section>
+
+    <section data-aba="O código diz o motivo"><div class="txt">
+<h2>O evento 4625 guarda a resposta</h2>
+      <p>Para quem está na tela, a mensagem costuma ser vaga, por segurança. O motivo real fica no log de Segurança, no campo Substatus:</p>
+      <table class="tabela"><thead><tr><th>Substatus</th><th>Significa</th><th>O que fazer</th></tr></thead><tbody>
+        <tr><td><code>0xC000006A</code></td><td>Usuário existe, senha errada</td><td>Caps Lock, teclado em outro idioma, senha recém-trocada</td></tr>
+        <tr><td><code>0xC0000064</code></td><td>Usuário não existe</td><td>Nome digitado errado ou domínio errado antes da barra</td></tr>
+        <tr><td><code>0xC0000234</code></td><td>Conta bloqueada</td><td>Ache a origem pelo 4740</td></tr>
+        <tr><td><code>0xC0000072</code></td><td>Conta desativada</td><td>Confirme com o RH antes de ativar</td></tr>
+        <tr><td><code>0xC0000071</code></td><td>Senha vencida</td><td>A pessoa troca no próximo logon, conectada à rede</td></tr>
+        <tr><td><code>0xC0000133</code></td><td>Relógio fora de hora</td><td><code>w32tm /resync</code> no PC</td></tr>
+      </tbody></table>
+    </div></section>
+
+    <section data-aba="Entrou, mas falta alguma coisa"><div class="txt">
+<h2>O login funcionou e o resto não</h2>
+      <table class="tabela"><thead><tr><th>Sintoma</th><th>Causa mais comum</th></tr></thead><tbody>
+        <tr><td>Área de trabalho vazia e aviso de perfil temporário</td><td>O perfil não carregou. Salve o que a pessoa fez, saia e olhe a chave <code>ProfileList</code>, onde sobra uma entrada com <code>.bak</code></td></tr>
+        <tr><td>Entrou, mas a unidade F: não abre</td><td>Entrou com a senha guardada no PC, sem falar com o controlador. Veja a rede e a VPN</td></tr>
+        <tr><td>Entrou no grupo novo e continua sem acesso</td><td>O crachá é feito no logon. Precisa sair e entrar</td></tr>
+        <tr><td>Demora vários minutos em "Aguarde"</td><td>DNS errado no PC, ou uma GPO procurando um servidor que não existe mais</td></tr>
+      </tbody></table>
+      <p>Para saber se o login passou pelo controlador, rode <code>echo %LOGONSERVER%</code>. Se aparecer o nome do próprio PC, a conta é local.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Posso resetar a senha por telefone?</summary><p>Só depois de confirmar quem está falando, com um retorno para o ramal cadastrado ou com o gestor. É um golpe comum. Marque também "alterar a senha no próximo logon".</p></details>
+      <details><summary>Trocou a senha pelo webmail e o notebook, em casa, não aceita a nova.</summary><p>O notebook ainda conhece a antiga, porque está longe do controlador. Entre com a antiga, conecte a VPN, bloqueie a tela e desbloqueie com a nova.</p></details>
+      <details><summary>Vale a pena bloquear a conta depois de três erros?</summary><p>Com três, um celular esquecido vira chamado todo dia. A Microsoft sugere 10 tentativas, com bloqueio de 10 minutos. Quem segura invasor de verdade é a verificação em duas etapas.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>

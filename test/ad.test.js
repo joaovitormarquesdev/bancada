@@ -210,3 +210,15 @@ assert.ok(
 );
 
 console.log('ad.test.js: todos os testes passaram!');
+
+// colocar um PC no domínio e GPO: cada caso começa quebrado e tem conserto
+{
+  const D = await import('../src/dominioCore.js'), G = await import('../src/gpoCore.js');
+  const pede = { nome: 'FIN-PC08', dominio: 'empresa.local', usuario: 'suporte', senha: 'x' };
+  const conserto = [e => { e.dns = D.DC; }, e => { e.edicao = 'Pro'; }, e => D.comando(e, 'w32tm /resync'), () => {}];
+  conserto.forEach((f, i) => { const e = D.novoPc(i); if (i < 3) assert.ok(!D.ingressar(e, pede).ok, `caso ${i + 1} começa recusando`); else assert.ok(!D.ingressar(e, { ...pede, nome: e.nome }).ok); f(e); if (i === 1) e.dns = D.DC; assert.ok(D.ingressar(e, pede).ok); assert.ok(!D.pronto(e), 'falta reiniciar'); e.reiniciou = true; assert.ok(D.pronto(e)); });
+  const c = D.novoPc(4); assert.strictEqual(D.comando(c, 'Test-ComputerSecureChannel'), 'False'); D.comando(c, 'Test-ComputerSecureChannel -Repair'); assert.strictEqual(D.comando(c, 'Test-ComputerSecureChannel'), 'True');
+  const g = [e => { e.gpos[0].conf.tela = '10 minutos'; e.gpos[0].links.push({ ou: 'fin-pc' }); }, e => { e.gpos[0].links = [{ ou: 'fin-us' }]; }, e => { e.pcs['FIN-PC09'] = 'fin-pc'; }, e => { e.gpos[0].links[0].imposto = true; }, e => { e.gpos[0].filtro = 'Computadores do domínio'; }];
+  g.forEach((f, i) => { const e = G.novoGpo(i); G.atualizar(e, true); assert.ok(!G.venceu(i, e)); f(e); assert.ok(!G.venceu(i, e), 'só vale depois que o PC atualiza'); G.atualizar(e, true); assert.ok(G.venceu(i, e), `GPO ${i + 1}`); });
+  const e = G.novoGpo(1); e.gpos[0].links = [{ ou: 'fin-us' }]; G.atualizar(e, true); e.gpos[0].links = []; assert.ok(G.atualizar(e, false).pedeLogoff, 'regra de usuário espera o logon');
+}

@@ -190,8 +190,12 @@ const META_AULAS = {
   'cloud-junta': { tempo: '~14 min', tipo: 'Simulador e desafio', classe: 'sim' },
   'sys-ad-pastas': { tempo: '~8 min' },
   'ad-smb': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
+  'ad-instalar': { tempo: '~10 min' },
+  'ad-dns-dhcp': { tempo: '~10 min' },
+  'ad-entrar': { tempo: '~15 min', tipo: 'Simulador', classe: 'sim' },
+  'ad-login': { tempo: '~10 min' },
+  'ad-gpos': { tempo: '~20 min', tipo: 'Simulador', classe: 'sim' },
   'ad-gpo': { tempo: '~9 min', tipo: 'Simulador', classe: 'sim' },
-  'ad-gpos': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-homelab-inicio': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-virtualizacao': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'srv-ssh': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
@@ -1526,6 +1530,8 @@ function rota() {
   if ($('[data-sim-firewall]', alvo)) lazy('firewall', () => import('./firewallSim.js')).then(m => m.montarFirewall(alvo));
   if ($('[data-sim-portas]', alvo)) lazy('portas', () => import('./portasSim.js')).then(m => m.montarPortas(alvo));
   if ($('[data-sim-programas]', alvo)) lazy('programas', () => import('./programasSim.js')).then(m => m.montarProgramas(alvo));
+  if ($('[data-sim-dominio]', alvo)) lazy('dominio', () => import('./dominioSim.js')).then(m => m.montarDominio(alvo));
+  if ($('[data-sim-gpo]', alvo)) lazy('gpo', () => import('./gpoSim.js')).then(m => m.montarGpo(alvo));
   if ($('[data-sim-cron]', alvo)) lazy('cron', () => import('./cronSim.js')).then(m => m.montarCron(alvo));
   if ($('[data-sim-chmod]', alvo)) lazy('chmod', () => import('./chmodSim.js')).then(m => m.montarChmod(alvo));
   if ($('[data-sim-pipe]', alvo)) lazy('pipe', () => import('./pipeSim.js')).then(m => m.montarPipe(alvo));

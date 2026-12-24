@@ -7,6 +7,7 @@ import { FIG_EXTRA } from './ilExtra.js';
 import { FIG_BASE } from './ilBase.js';
 import { FIG_AULAS } from './ilAulas.js';
 import { FIG_LINUX } from './ilLinux.js';
+import { FIG_AD } from './ilAd.js';
 const INK = '#23263a', ROXO = '#5753c9', B = '#fffdf8', CIN = '#d9d4c7', ESC = '#3a3f4a', PRETO = '#1c1d22';
 const PCB = '#2f6b4a', OURO = '#d9b45a', AM = '#f0c419', VERM = '#c8423a', LAR = '#e8862a', ROX = '#7a4bb0', AZ = '#2a59c9', VERDE = '#3f9b5a';
 
@@ -6074,7 +6075,7 @@ Object.assign(VAR, {
 for (const id of ['cabo', 'switch', 'rack']) peca(id).variacoes = VAR[id];
 
 
-Object.assign(FIG, FIG_UML, FIG_EXTRA, FIG_AULAS, FIG_LINUX, FIG_BASE);
+Object.assign(FIG, FIG_UML, FIG_EXTRA, FIG_AULAS, FIG_LINUX, FIG_AD, FIG_BASE);
 
 // ---------- montagem na página ----------
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));

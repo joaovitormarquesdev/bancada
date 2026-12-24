@@ -1559,7 +1559,7 @@ document.addEventListener('click', (e) => {
       lb.id = 'svg-lightbox';
       lb.className = 'svg-lightbox';
       lb.hidden = true;
-      lb.innerHTML = '<div class="svg-lightbox-box" role="dialog" aria-modal="true" aria-label="Figura ampliada"><div class="svg-lightbox-topo"><p data-lb-cap></p><button type="button" class="bt claro peq" data-lb-fechar>Fechar (Esc)</button></div><div class="il" data-lb-svg style="margin:0;padding:0;border:0;background:transparent"></div></div>';
+      lb.innerHTML = '<div class="svg-lightbox-box" role="dialog" aria-modal="true" aria-label="Figura ampliada"><div class="svg-lightbox-topo"><p data-lb-cap></p><button type="button" class="bt claro peq" data-lb-fechar>Fechar</button></div><div class="il" data-lb-svg style="margin:0;padding:0;border:0;background:transparent"></div></div>';
       document.body.appendChild(lb);
       lb.addEventListener('click', ev => { if (ev.target === lb || ev.target.closest('[data-lb-fechar]')) lb.hidden = true; });
       window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !lb.hidden) lb.hidden = true; });

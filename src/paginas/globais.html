@@ -14,16 +14,18 @@
 </section>
 
 <section data-rota="glossario" class="aula" hidden>
-  <div class="txt">
-    <h1>Glossário</h1>
-    <p class="lead">Os termos que aparecem nas aulas. Cada um leva para a aula onde ele é explicado com calma.</p>
+  <div class="gx-topo"><h1>Glossário</h1><p>Os termos sublinhados nas aulas, explicados em poucas linhas.</p></div>
+  <div class="gx" id="glo-app">
+    <div class="gx-lado">
+      <div class="gx-ctl">
+        <label>Procurar um termo<input type="search" id="glo-q" placeholder="VLAN, commit, SELECT..." autocomplete="off"></label>
+        <label>Assunto<select id="glo-cat"></select></label>
+        <p id="glo-cont" aria-live="polite"></p>
+      </div>
+      <div class="gx-lista" id="glo-lista"></div>
+    </div>
+    <div class="gx-ficha" id="glo-ficha" aria-live="polite" hidden></div>
   </div>
-  <div class="glo-ctl">
-    <label class="glo-busca">Procurar um termo<input type="search" id="glo-q" placeholder="VLAN, fator de potência, UEFI..." autocomplete="off"></label>
-    <div class="glo-cats" role="group" aria-label="Filtrar por assunto"></div>
-  </div>
-  <p class="glo-cont" id="glo-cont" aria-live="polite"></p>
-  <dl class="glo" id="glo-lista"></dl>
 </section>
 
 <section data-rota="apoie" class="aula" hidden>
@@ -50,7 +52,7 @@
 
     <section class="autor" aria-labelledby="autor-t">
       <img src="/joao.jpg" alt="Foto de João Vitor Marques" width="200" height="200" loading="lazy">
-      <div><h2 id="autor-t">Quem fez o Bancada</h2><p>Prazer, me chamo <b>João Vitor Marques</b>. Criei o Bancada para ajudar quem está iniciando na área e no dia a dia.</p><a href="https://github.com/joaovitormarquesdev" target="_blank" rel="noopener">Ver meu perfil no GitHub</a></div>
+      <div><h2 id="autor-t">Quem fez o Bancada</h2><p>Prazer, me chamo <b>João Vitor Marques</b>. Criei o Bancada para ajudar quem está iniciando na área e no dia a dia.</p><a class="autor-gh" href="https://github.com/joaovitormarquesdev" target="_blank" rel="noopener"><img src="/github-joao.jpg" alt="" width="60" height="60" loading="lazy"><span>Gosto de fazer projetos open source. Aposto que você vai gostar de outro que está lá.<b>Ver meu GitHub</b></span></a></div>
     </section>
 
     <h2>Outras formas de ajudar</h2>

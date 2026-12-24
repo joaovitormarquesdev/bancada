@@ -18,79 +18,68 @@ function svgDe(figKey) {
   return item?.svg ? item.svg() : '';
 }
 
+const semPonto = t => t.replace(/^[^\p{L}\p{N}]+/u, ''); // ".gitignore" fica na letra G
+
 export function montarGlossario() {
-  const lista = $('#glo-lista'); if (!lista) return;
-  const cats = $('.glo-cats'); let cat = '';
-  const campo = $('#glo-q');
-  cats.innerHTML = [['', 'Todos'], ...Object.entries(CATEGORIAS)].map(([k, n]) =>
-    `<button type="button" class="bt claro peq" data-cat="${k}" aria-pressed="${k === ''}">${n}</button>`).join('');
+  const host = $('#glo-app'); if (!host) return;
+  const campo = $('#glo-q'), assunto = $('#glo-cat'), lista = $('#glo-lista'), ficha = $('#glo-ficha');
+  const ordem = TERMOS.map((t, i) => [t, i]).sort((a, b) => semPonto(a[0][0]).localeCompare(semPonto(b[0][0]), 'pt-BR'));
+  const tituloDe = r => document.querySelector(`[data-rota="${r}"] h1`)?.textContent.trim() || '';
+  const estreito = matchMedia('(max-width: 820px)');
+  let atual = -1;
 
-  const ordem = [...TERMOS].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+  const conta = c => TERMOS.filter(t => t[1] === c).length;
+  assunto.innerHTML = `<option value="">Todos os assuntos (${TERMOS.length})</option>` + Object.entries(CATEGORIAS).map(([k, n]) => `<option value="${k}">${n} (${conta(k)})</option>`).join('');
 
-  // barra A–Z para pular direto para uma letra
-  let letrasBar = $('#glo-letras');
-  if (!letrasBar) {
-    letrasBar = document.createElement('nav');
-    letrasBar.id = 'glo-letras';
-    letrasBar.className = 'glo-letras';
-    letrasBar.setAttribute('aria-label', 'Ir para a letra');
-    $('#glo-cont')?.after(letrasBar);
-  }
-
-  const desenhar = () => {
-    const q = normalizar(campo.value.trim());
-    const vis = ordem.filter(([t, c, d, , , aliases]) => {
-      if (cat && c !== cat) return false;
-      if (!q) return true;
-      const texto = t + ' ' + d + ' ' + (aliases ? aliases.join(' ') : '');
-      return normalizar(texto).includes(q);
-    });
-
-    const letrasDisp = [...new Set(vis.map(([t]) => normalizar(t[0]).toUpperCase()))];
-    letrasBar.innerHTML = letrasDisp.map(l => `<button type="button" data-letra="${l}">${l}</button>`).join('');
-    letrasBar.hidden = letrasDisp.length < 2;
-
-    let letra = '';
-    lista.innerHTML = vis.map(([t, c, d, r, fig]) => {
-      const l = normalizar(t[0]).toUpperCase();
-      const cab = l !== letra ? `<div class="glo-letra" id="glo-L-${l}" role="presentation">${(letra = l)}</div>` : '';
-      const svg = svgDe(fig);
-      // o título vem da própria aula, que já está na página
-      const aula = r ? document.querySelector(`[data-rota="${r}"] h1`)?.textContent.trim() : '';
-      return `${cab}<div class="glo-item${svg ? ' com-fig' : ''}">${svg ? `<button type="button" class="glo-fig" aria-expanded="false" aria-label="Ampliar a figura de ${esc(t)}">${svg}</button>` : ''}<dt>${esc(t)} <span class="glo-cat">${esc(CATEGORIAS[c])}</span></dt><dd>${esc(d)}${r ? `<a class="glo-aula" href="#${esc(r)}">${aula ? 'Na aula: ' + esc(aula) : 'Ver na aula'} →</a>` : ''}</dd></div>`;
-    }).join('');
-    $('#glo-cont').textContent = vis.length
-      ? `${vis.length} ${vis.length === 1 ? 'termo' : 'termos'}${q || cat ? (vis.length === 1 ? ' encontrado' : ' encontrados') : ''}`
-      : 'Nenhum termo encontrado. Tente outra palavra ou escolha "Todos".';
+  const abrir = (i, foco) => {
+    const antes = atual;
+    atual = estreito.matches && antes === i ? -1 : i;
+    lista.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-expanded', String(+b.dataset.t === atual)));
+    const bt = lista.querySelector(`[data-t="${atual}"]`);
+    if (atual < 0) { ficha.hidden = true; return; }
+    const [t, c, d, r, fig] = TERMOS[atual], svg = svgDe(fig);
+    const outras = [...new Set([...document.querySelectorAll(`.termo-glo[data-glo-idx="${atual}"]`)].map(e => e.closest('[data-rota]')?.dataset.rota))].filter(x => x && x !== r && tituloDe(x));
+    const perto = ordem.filter(([x, k]) => k !== atual && x[1] === c).sort((a, b) => (b[0][3] === r) - (a[0][3] === r)).slice(0, 6);
+    ficha.hidden = false;
+    ficha.innerHTML = `<p class="gx-cat">${esc(CATEGORIAS[c])}</p><h2>${esc(t)}</h2><p class="gx-def">${esc(d)}</p>
+      ${r ? `<a class="bt peq" href="#${esc(r)}">Abrir a aula: ${esc(tituloDe(r))}</a>` : ''}
+      ${svg ? `<figure class="glo-fig">${svg}</figure>` : ''}
+      ${outras.length ? `<h3>Também aparece em</h3><ul>${outras.slice(0, 5).map(x => `<li><a href="#${esc(x)}">${esc(tituloDe(x))}</a></li>`).join('')}</ul>` : ''}
+      <h3>Do mesmo assunto</h3><div class="gx-perto">${perto.map(([x, k]) => `<button type="button" data-ir="${k}">${esc(x[0])}</button>`).join('')}</div>`;
+    // no celular a explicação abre logo abaixo do termo tocado; no computador, ao lado
+    if (estreito.matches && bt) bt.after(ficha); else host.append(ficha);
+    ficha.scrollTop = 0;
+    if (foco) bt?.scrollIntoView({ block: 'nearest' });
   };
 
-  cats.addEventListener('click', e => {
-    const b = e.target.closest('[data-cat]'); if (!b) return;
-    cat = b.dataset.cat;
-    cats.querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    desenhar();
-  });
-  letrasBar.addEventListener('click', e => {
-    const b = e.target.closest('[data-letra]'); if (!b) return;
-    document.getElementById('glo-L-' + b.dataset.letra)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  });
+  const desenhar = () => {
+    const q = normalizar(campo.value.trim()), cat = assunto.value;
+    const nota = ([t, , d, , , al]) => { const n = normalizar(t); return n.startsWith(q) || (al || []).some(a => normalizar(a) === q) ? 0 : n.includes(q) || (al || []).some(a => normalizar(a).includes(q)) ? 1 : normalizar(d).includes(q) ? 2 : 9; };
+    let vis = ordem.filter(([t]) => (!cat || t[1] === cat) && (!q || nota(t) < 9));
+    if (q) vis = vis.map(x => [x, nota(x[0])]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    host.append(ficha);
+    let letra = '';
+    lista.innerHTML = vis.map(([t, i]) => { const l = normalizar(semPonto(t[0]))[0].toUpperCase(), cab = !q && l !== letra ? `<p class="gx-letra">${(letra = l)}</p>` : ''; return `${cab}<button type="button" data-t="${i}" aria-expanded="false">${esc(t[0])}</button>`; }).join('');
+    lista.scrollTop = 0;
+    $('#glo-cont').textContent = vis.length ? `${vis.length} ${vis.length === 1 ? 'termo' : 'termos'}` : 'Nenhum termo encontrado. Tente outra palavra ou outro assunto.';
+    atual = -1;
+    if (vis.length && !estreito.matches) abrir(vis[0][1]); else ficha.hidden = true;
+  };
+  const irPara = i => { if (!lista.querySelector(`[data-t="${i}"]`)) { campo.value = ''; assunto.value = ''; desenhar(); } atual = -1; abrir(i, true); };
+
   campo.addEventListener('input', desenhar);
-  // clicar na figura abre o cartão na largura toda, com a figura grande e legível
-  lista.addEventListener('click', e => {
-    const b = e.target.closest('.glo-fig'); if (!b) return;
-    const aberto = b.closest('.glo-item').classList.toggle('aberto');
-    b.setAttribute('aria-expanded', String(aberto));
-    b.setAttribute('aria-label', (aberto ? 'Reduzir' : 'Ampliar') + b.getAttribute('aria-label').replace(/^(Ampliar|Reduzir)/, ''));
+  assunto.addEventListener('change', desenhar);
+  estreito.addEventListener('change', desenhar);
+  host.addEventListener('click', e => {
+    const b = e.target.closest('[data-t]'), v = e.target.closest('[data-ir]');
+    if (b) abrir(+b.dataset.t); else if (v) irPara(+v.dataset.ir);
   });
-
-  // permite abrir o glossário já filtrado a partir do cartão flutuante no texto
-  window.addEventListener('bancada:glo-buscar', e => {
-    cat = '';
-    cats.querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cat === '')));
-    campo.value = e.detail || '';
-    desenhar();
+  lista.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const l = [...lista.querySelectorAll('[data-t]')], n = l[l.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (!n) return; e.preventDefault(); n.focus(); if (!estreito.matches) abrir(+n.dataset.t);
   });
-
+  window.addEventListener('bancada:glo-buscar', e => { const i = TERMOS.findIndex(t => t[0] === e.detail); if (i >= 0) irPara(i); });
   desenhar();
 }
 

@@ -3,6 +3,7 @@
 // com ilustração, resumo e link para a aula quando você passa o mouse (ou toca no celular).
 import { TERMOS, CATEGORIAS } from './glossario.js';
 import { FIG, PECAS } from './ilustra.js';
+import { MODULOS, SECAO_MOD } from './catalogo.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -15,33 +16,40 @@ export function svgDoTermo(figKey) {
 }
 
 // Monta a lista de expressões (aliases) ligadas ao índice de cada termo em TERMOS.
-// Siglas curtas com maiúsculas (ex.: AP, IP, PoE, STP, UTP, RAM, SSD) exigem maiúsculas exatas
-// para não disparar em palavras comuns.
-const ALIAS_MAP = new Map(); // lower -> { idx, sensivel, exato }
+// Sigla ou comando todo em maiúsculas (AP, IP, SELECT, COMMIT) só vale escrito assim,
+// para não disparar em palavras comuns: COMMIT é do SQL, commit é do Git.
+const EXATOS = new Map(), LIVRES = new Map(); // texto -> índice
 const listaPadroes = [];
+// palavras que também existem fora do assunto: só são marcadas nas aulas da trilha do termo
+const SO_NA_TRILHA = new Set(['imagem', 'imagens', 'volume', 'volumes', 'latest', 'atributo', 'atributos', 'método', 'métodos', 'instância', 'instâncias', 'construtor', 'visibilidade', 'private', 'public', 'protected', 'static', 'super', 'acoplado', 'acoplada', 'ator', 'atores', 'raia', 'raias', 'include', 'extend', 'implantação', 'conflito', 'conflitos', 'clone', 'push', 'pull', 'fork', 'forks', 'revert', 'diff', 'issue', 'issues', 'normalizar', 'normalização', 'root', 'distribuição', 'distribuições', 'soquete', 'clonar', 'timeout', 'token', 'tokens', 'segundo fator', 'herança', 'interface', 'interfaces', 'classe', 'classes', 'objeto', 'objetos', 'composição', 'agregação', 'transação', 'transações', 'índice', 'índices']);
+const TRILHA_DE = new Map(Object.entries(MODULOS).flatMap(([m, l]) => l.map(([r]) => [r, SECAO_MOD[m]?.[0]])));
 
 TERMOS.forEach((item, idx) => {
-  const aliases = item[5] || [];
-  for (const a of aliases) {
-    if (!a) continue;
-    const key = a.toLowerCase();
-    if (ALIAS_MAP.has(key)) continue;
-    const sensivel = /[A-Z]/.test(a) && a.length <= 5 && !/\s/.test(a);
-    ALIAS_MAP.set(key, { idx, sensivel, exato: a });
+  for (const a of item[5] || []) {
+    const caixa = /[A-Z]/.test(a) && !/\s/.test(a) && (a.length <= 5 || a === a.toUpperCase());
+    const mapa = caixa ? EXATOS : LIVRES, k = caixa ? a : a.toLowerCase();
+    if (mapa.has(k)) continue;
+    mapa.set(k, idx);
     listaPadroes.push(a);
   }
 });
+export function termoDe(achado, rota) {
+  const i = EXATOS.get(achado) ?? LIVRES.get(achado.toLowerCase());
+  if (i === undefined) return -1;
+  return SO_NA_TRILHA.has(achado.toLowerCase()) && TRILHA_DE.get(rota) !== TRILHA_DE.get(TERMOS[i][3]) ? -1 : i;
+}
 
 listaPadroes.sort((a, b) => b.length - a.length);
-const REGEX = listaPadroes.length
+export const REGEX = listaPadroes.length
   ? new RegExp(`(?<![\\p{L}\\p{N}_-])(${listaPadroes.map(escRe).join('|')})(?![\\p{L}\\p{N}_-])`, 'giu')
   : null;
 
-const IGNORAR = 'a,button,h1,h2,h3,h4,h5,h6,code,pre,kbd,summary,label,input,select,textarea,svg,script,style,.cmd,.term-wrap,.glo-item,.glo-pop,.volta,.onde,.rodape-aula,.indice,[data-sem-glo]';
+const IGNORAR = 'a,button,h1,h2,h3,h4,h5,h6,code,pre,kbd,summary,label,input,select,textarea,svg,script,style,.cmd,.term-wrap,.glo-pop,figure.il,.volta,.onde,.rodape-aula,.indice,[data-sem-glo]';
 
 // Anota nós de texto dentro de um elemento, marcando no máximo uma vez cada termo em `vistos`.
 export function anotarElemento(raiz, vistos = new Set()) {
   if (!REGEX || !raiz) return;
+  const rota = raiz.closest('[data-rota]')?.dataset.rota;
   const walker = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       if (!node.nodeValue || node.nodeValue.trim().length < 2) return NodeFilter.FILTER_REJECT;
@@ -64,19 +72,19 @@ export function anotarElemento(raiz, vistos = new Set()) {
 
     while ((m = REGEX.exec(val)) !== null) {
       const achado = m[0];
-      const info = ALIAS_MAP.get(achado.toLowerCase());
-      if (!info) continue;
-      if (info.sensivel && achado !== info.exato) continue;
-      if (vistos.has(info.idx)) continue;
+      const idx = termoDe(achado, rota);
+      if (idx < 0 || vistos.has(idx)) continue;
 
-      vistos.add(info.idx);
+      vistos.add(idx);
       if (!frag) frag = document.createDocumentFragment();
       if (m.index > ultimo) frag.append(val.slice(ultimo, m.index));
 
-      const bt = document.createElement('button');
-      bt.type = 'button';
+      // span, e não button: assim o termo quebra de linha e a pontuação fica grudada nele
+      const bt = document.createElement('span');
+      bt.tabIndex = 0;
+      bt.setAttribute('role', 'button');
       bt.className = 'termo-glo';
-      bt.dataset.gloIdx = String(info.idx);
+      bt.dataset.gloIdx = String(idx);
       bt.textContent = achado;
       bt.setAttribute('aria-haspopup', 'dialog');
       bt.setAttribute('aria-expanded', 'false');
@@ -123,25 +131,16 @@ function garantirPop() {
 }
 
 function posicionar(alvo, card) {
-  const r = alvo.getBoundingClientRect();
-  const cw = card.offsetWidth || 330;
-  const ch = card.offsetHeight || 180;
-  const margem = 12;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-
-  let left = r.left + r.width / 2 - cw / 2;
-  left = Math.max(margem, Math.min(vw - cw - margem, left));
-
-  let top = r.top - ch - 10;
-  let abaixo = false;
-  if (top < 72) {
-    top = r.bottom + 10;
-    abaixo = true;
-  }
-  if (top + ch > vh - margem && !abaixo) {
-    top = Math.max(margem, vh - ch - margem);
-  }
+  const r = alvo.getClientRects()[0] || alvo.getBoundingClientRect();
+  const margem = 12, topo = (document.querySelector('header')?.getBoundingClientRect().bottom || 60) + 8;
+  const acima = r.top - 10 - Math.max(margem, topo), embaixo = innerHeight - r.bottom - 10 - margem;
+  // fica do lado em que cabe; se não cabe em nenhum, a figura sai e o texto continua inteiro
+  card.classList.remove('sem-fig');
+  if (card.offsetHeight > Math.max(acima, embaixo)) card.classList.add('sem-fig');
+  const cw = card.offsetWidth, ch = card.offsetHeight;
+  const abaixo = ch > acima && embaixo > acima;
+  const left = Math.max(margem, Math.min(innerWidth - cw - margem, r.left + r.width / 2 - cw / 2));
+  const top = abaixo ? r.bottom + 10 : r.top - ch - 10;
 
   card.style.left = Math.round(left) + 'px';
   card.style.top = Math.round(top) + 'px';
@@ -171,11 +170,11 @@ function abrir(bt) {
       <p>${esc(def)}</p>
       <div class="glo-pop-acoes">
         ${rota && rota !== rotaAtual
-          ? `<a class="glo-pop-ir" href="#${esc(rota)}">Ver na aula →</a>`
+          ? `<a class="glo-pop-ir" href="#${esc(rota)}">Abrir a aula</a>`
           : rota && rota === rotaAtual
             ? '<span class="glo-pop-aqui">Explicado nesta aula</span>'
             : '<span></span>'}
-        <a class="glo-pop-all" href="#glossario" data-glo-buscar="${esc(termo)}">Glossário</a>
+        <a class="glo-pop-all" href="#glossario" data-glo-buscar="${esc(termo)}">Ver no glossário</a>
       </div>
     </div>`;
 
@@ -202,17 +201,8 @@ function agendarFechar() {
 // Percorre as aulas já no DOM e liga os eventos do cartão flutuante.
 export function anotarAulas(escopo = document) {
   const artigos = escopo.querySelectorAll('article[data-rota]');
-  artigos.forEach(art => {
-    const partes = art.querySelectorAll('.parte-sec');
-    if (partes.length) {
-      // Na página corrida, anota o lead/topo e depois cada seção com seu próprio conjunto de vistos
-      const topo = art.querySelector(':scope > .txt');
-      if (topo) anotarElemento(topo, new Set());
-      partes.forEach(sec => anotarElemento(sec, new Set()));
-    } else {
-      anotarElemento(art, new Set());
-    }
-  });
+  // cada termo é marcado uma vez por aula, na primeira aparição
+  artigos.forEach(art => anotarElemento(art, new Set()));
 }
 
 export function montarGlossarioInline() {
@@ -243,7 +233,8 @@ export function montarGlossarioInline() {
     const bt = e.target.closest('.termo-glo');
     if (bt) {
       e.preventDefault();
-      if (ativo === bt && pop && !pop.hidden) fechar();
+      // com mouse, passar por cima já abriu o cartão: o clique mantém aberto em vez de fechar
+      if (!hoverSuportado() && ativo === bt && pop && !pop.hidden) fechar();
       else abrir(bt);
       return;
     }
@@ -256,6 +247,8 @@ export function montarGlossarioInline() {
   });
 
   document.addEventListener('keydown', e => {
+    const termo = e.target.closest?.('.termo-glo');
+    if (termo && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (ativo === termo && pop && !pop.hidden) fechar(); else abrir(termo); return; }
     if (e.key === 'Escape' && pop && !pop.hidden) {
       const foco = ativo;
       fechar();

@@ -30,17 +30,6 @@
         <dd>Define limites reais de hardware (CPU, memória RAM e I/O de disco). Se uma aplicação dentro de um contêiner tiver vazamento de memória, o cgroup segura o limite e impede que ela trave o servidor inteiro.</dd>
       </dl>
 
-      <table class="tabela">
-        <thead>
-          <tr><th>Critério</th><th>Máquina Virtual (VM)</th><th>Contêiner (Docker)</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Sistema Operacional</td><td>Cada VM carrega seu próprio SO e kernel completo</td><td>Compartilha o kernel Linux do host</td></tr>
-          <tr><td>Consumo de RAM e disco</td><td>Alto (gigabytes por VM)</td><td>Baixo (dezenas ou centenas de megabytes)</td></tr>
-          <tr><td>Tempo para ligar</td><td>30 segundos a alguns minutos</td><td>Menos de 1 a 3 segundos</td></tr>
-          <tr><td>Quando escolher</td><td>Rodar sistemas diferentes (ex.: Windows Server num host Linux) ou isolamento de hardware</td><td>Empacotar APIs, sites, bancos, workers e microsserviços portáteis</td></tr>
-        </tbody>
-      </table>
       <figure data-il="dockerVsVm"></figure>
     </div></section>
 
@@ -51,7 +40,7 @@
         <dt>Docker CLI + Docker Daemon (<code>dockerd</code>)</dt>
         <dd>O <code>docker</code> no terminal é apenas o cliente (CLI) que envia ordens para o motor em segundo plano (<code>dockerd</code>), que é quem realmente cria redes, baixa imagens e gerencia contêineres.</dd>
         <dt>Imagem (Image) e Camadas (Layers)</dt>
-        <dd>A <strong>imagem</strong> é o molde somente leitura (como uma ISO enxuta). Ela é montada em <strong>camadas empilhadas</strong> (sistema base → Node.js → dependências → seu código). Se dois projetos usam <code>node:20-alpine</code>, o Docker baixa a camada base uma única vez e compartilha no disco.</dd>
+        <dd>A <strong>imagem</strong> é o molde somente leitura (como uma ISO enxuta). Ela é montada em <strong>camadas empilhadas</strong> (sistema base → Node.js → dependências → seu código). Se dois projetos usam <code>node:24-alpine</code>, o Docker baixa a camada base uma única vez e compartilha no disco.</dd>
         <dt>Contêiner (Container)</dt>
         <dd>É uma <strong>instância viva</strong> criada a partir de uma imagem, ganhando uma camada fina de escrita no topo. Você pode subir cinco contêineres independentes a partir da mesma imagem.</dd>
         <dt>Registry (ex.: Docker Hub, GHCR)</dt>
@@ -76,7 +65,7 @@
       </details>
       <details>
         <summary>O que significa a tag :alpine no nome de uma imagem?</summary>
-        <p>Alpine é uma distribuição Linux minimalista (~5 MB). Imagens com <code>:alpine</code> (como <code>node:20-alpine</code> ou <code>nginx:1.27-alpine</code>) baixam em segundos, ocupam pouco espaço em disco e trazem menos pacotes instalados, reduzindo riscos de segurança.</p>
+        <p>Alpine é uma distribuição Linux minimalista (~5 MB). Imagens com <code>:alpine</code> (como <code>node:24-alpine</code> ou <code>nginx:1.27-alpine</code>) baixam em segundos, ocupam pouco espaço em disco e trazem menos pacotes instalados, reduzindo riscos de segurança.</p>
       </details>
     </div></section>
   </div>
@@ -149,18 +138,14 @@ docker system prune</code></pre>
       <h2>Esquerda é o Host; Direita é o Contêiner</h2>
       <p>Por padrão, um contêiner nasce isolado na rede interna do Docker: mesmo que o Nginx dentro dele esteja rodando na porta <code>80</code>, ninguém de fora consegue acessar até você publicar a porta com <code>-p</code>:</p>
       <figure data-il="dockerPortas"></figure>
-      <dl class="variacoes lista">
-        <dt><code>-p 8080:80</code></dt>
-        <dd>Liga a porta <strong>8080 do seu computador/servidor (host)</strong> à porta <strong>80 dentro do contêiner</strong>. Você acessa <code>http://localhost:8080</code> no navegador e o Docker encaminha para a porta 80 do Nginx.</dd>
-        <dt><code>-p 127.0.0.1:5432:5432</code></dt>
-        <dd>Publica a porta <strong>apenas localmente</strong> no servidor (<code>localhost</code>), impedindo que a porta do banco de dados fique aberta para a rede externa. Excelente prática de segurança!</dd>
-      </dl>
+      <p>Para abrir a porta só para o próprio servidor, escreva <code>-p 127.0.0.1:5432:5432</code>. É assim que se publica um banco sem deixar a rede inteira chegar nele.</p>
       <p><strong>Pegadinha clássica:</strong> você pode subir dois contêineres Nginx ao mesmo tempo na mesma máquina: ambos usam a porta <code>80</code> <em>por dentro</em>, mas precisam de portas diferentes <em>no host</em> (ex.: <code>-p 8080:80</code> e <code>-p 8081:80</code>). Se tentar usar <code>8080</code> nos dois, o Docker avisa <code>port is already allocated</code>.</p>
     </div></section>
 
     <section data-aba="Volumes (-v): persistência de dados"><div class="txt">
       <h2>Contêiner é descartável; dados não são</h2>
-      <p>Tudo que um programa grava dentro da camada temporária do contêiner <strong>desaparece para sempre</strong> quando o contêiner é removido (<code>docker rm</code>) ou atualizado para uma imagem nova. Para guardar dados de verdade, o Docker oferece <strong>três tipos de montagem</strong>:</p>
+      <p>O que o programa grava fica em uma camada temporária e some quando o contêiner é removido. Para guardar dados há três jeitos:</p>
+      <figure data-il="dkVida"></figure>
       <figure data-il="dockerVolumes"></figure>
       <table class="tabela">
         <thead>
@@ -212,6 +197,59 @@ docker run -d --name banco-pg \
   </div>
 </article>
 
+<article data-rota="docker-imagens" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Imagens: nome, camadas e registry</h1>
+    <p class="lead">Toda vez que você roda um contêiner, uma imagem saiu de algum lugar, com uma versão e um tamanho. Saber ler isso evita baixar a coisa errada, encher o disco e atualizar sem querer.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Lendo o nome de uma imagem"><div class="txt">
+<h2>O nome diz de onde veio</h2>
+      <figure data-il="dkNome"></figure>
+      <div class="destaque"><strong>latest não quer dizer a mais nova</strong>É só uma tag com esse nome. Hoje ela aponta para uma versão, amanhã para outra, e o seu servidor muda sem ninguém pedir. Em produção, escreva a versão.</div>
+    </div></section>
+
+    <section data-aba="Camadas no disco"><div class="txt">
+<h2>Por que dez imagens não ocupam dez vezes mais</h2>
+      <figure data-il="dkCamadas"></figure>
+      <pre data-lg="sh"><code>docker images                    # o que está no disco
+docker history loja-api:1.4      # cada camada e o tamanho dela
+docker system df                 # quanto o Docker ocupa ao todo
+docker image prune               # apaga as que ficaram sem nome</code></pre>
+    </div></section>
+
+    <section data-aba="Do seu PC ao servidor"><div class="txt">
+<h2>O registry fica no meio</h2>
+      <figure data-il="dkCaminho"></figure>
+      <pre data-lg="sh"><code>docker build -t ghcr.io/empresa/loja-api:1.4.2 .
+docker login ghcr.io
+docker push ghcr.io/empresa/loja-api:1.4.2
+
+# servidor sem internet: leve em um arquivo
+docker save loja-api:1.4.2 | gzip > loja-api.tar.gz
+docker load < loja-api.tar.gz</code></pre>
+    </div></section>
+
+    <section data-aba="Escolher a base"><div class="txt">
+<h2>Menor nem sempre é melhor</h2>
+      <figure data-il="dkBases"></figure>
+      <p>No Alpine, a biblioteca básica do sistema é a <strong>musl</strong>, e não a glibc. Pacotes que trazem partes já compiladas podem falhar ou ficar lentos. Se o build quebrar só no Alpine, volte para a <code>slim</code>.</p>
+      <p>Para saber se a imagem tem falhas conhecidas, use <code>docker scout cves loja-api:1.4.2</code> ou o Trivy. Quase sempre a correção é atualizar a base e construir de novo.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Baixei a imagem no Mac e no servidor ela dá <code>exec format error</code>. O que é?</summary><p>A imagem foi feita para outro processador. Macs novos usam ARM e a maioria dos servidores usa x86. Construa com <code>docker build --platform linux/amd64</code>.</p></details>
+      <details><summary>Dá para confiar em qualquer imagem do Docker Hub?</summary><p>Não. Prefira as marcadas como oficiais ou de editor verificado. Uma imagem desconhecida é um programa desconhecido rodando no seu servidor.</p></details>
+      <details><summary>Mudei a tag no servidor e ele continua com a versão velha.</summary><p>Se a tag é a mesma e só o conteúdo mudou, o Docker usa a que já está no disco. Rode <code>docker compose pull</code> antes do <code>up -d</code>, ou use uma tag nova por versão.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
 <article data-rota="cloud-finops" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -229,7 +267,7 @@ docker run -d --name banco-pg \
           <tr><th>Instrução</th><th>O que faz</th><th>Exemplo e boa prática</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>FROM</code></td><td>Define a imagem base de partida (sempre a 1ª instrução)</td><td><code>FROM node:20-alpine</code> (fixe versão, evite <code>:latest</code>)</td></tr>
+          <tr><td><code>FROM</code></td><td>Define a imagem base de partida (sempre a 1ª instrução)</td><td><code>FROM node:24-alpine</code> (fixe versão, evite <code>:latest</code>)</td></tr>
           <tr><td><code>WORKDIR</code></td><td>Cria e entra na pasta de trabalho dentro da imagem (evita <code>cd</code>)</td><td><code>WORKDIR /app</code></td></tr>
           <tr><td><code>COPY</code></td><td>Copia arquivos do seu projeto para dentro da imagem</td><td><code>COPY package*.json ./</code> (prefira <code>COPY</code> a <code>ADD</code>)</td></tr>
           <tr><td><code>RUN</code></td><td>Executa um comando <strong>na hora do build</strong> (instalar pacotes, compilar)</td><td><code>RUN npm ci --omit=dev</code></td></tr>
@@ -248,7 +286,7 @@ docker run -d --name banco-pg \
       <h2>Como o cache de camadas economiza minutos em todo build</h2>
       <p>O Docker guarda em cache o resultado de cada linha do <code>Dockerfile</code>. Se uma linha muda (por exemplo, um arquivo copiado foi alterado), <strong>essa linha e todas as abaixo dela</strong> são reexecutadas do zero. Por isso a ordem importa muito:</p>
       <figure data-il="dockerCache"></figure>
-      <pre data-lg="docker"><code>FROM node:20-alpine
+      <pre data-lg="docker"><code>FROM node:24-alpine
 WORKDIR /app
 
 # 1. Copia SÓ os arquivos de dependência primeiro (muda pouco -> fica em cache!)
@@ -279,7 +317,7 @@ dist</code></pre>
       <p>Para compilar um projeto TypeScript, React, Go ou Java, você precisa de compilador, SDK e ferramentas pesadas: mas na hora de <strong>rodar em produção</strong>, você só precisa do resultado compilado. O <strong>Multi-stage Build</strong> usa dois <code>FROM</code> no mesmo <code>Dockerfile</code> e joga fora tudo que não precisa:</p>
       <figure data-il="dockerEstagios"></figure>
       <pre data-lg="docker"><code># ESTÁGIO 1 (builder): compila o front-end com Node completo
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -292,6 +330,12 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 EXPOSE 80</code></pre>
       <p>O estágio <code>builder</code> é descartado ao final. A imagem final carrega <strong>zero código-fonte, zero Node.js e zero <code>node_modules</code></strong>: baixa em 2 segundos, ocupa ~45 MB e tem muito menos brechas de segurança.</p>
     </div></section>
+
+    <section data-aba="Pratique: quatro builds para arrumar"><div class="txt">
+      <p>Mude a ordem das linhas, construa e compare o tempo. O que está em verde saiu do cache.</p>
+    </div>
+    <div data-sim-build></div>
+    </section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details>
@@ -327,8 +371,8 @@ EXPOSE 80</code></pre>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Docker Compose, redes internas e variáveis de ambiente (.env)</h1>
-    <p class="lead">Na prática, um sistema real nunca é um contêiner só: quase sempre há API, banco de dados e cache trabalhando juntos. Entenda cada bloco do <code>docker-compose.yml</code>, como funcionam as redes do Docker (bridge, host, none e DNS interno) e como proteger segredos com <code>.env</code>.</p>
+    <h1>Docker Compose e variáveis de ambiente (.env)</h1>
+    <p class="lead">API, banco e cache sobem juntos com um arquivo e um comando. Aqui você lê esse arquivo bloco por bloco, faz a API esperar o banco e tira as senhas de dentro dele.</p>
   </div>
 
   <div class="abas-host" data-abas>
@@ -390,27 +434,10 @@ networks:
       <p>Comandos do dia a dia: <code>docker compose up -d</code> (sobe tudo em segundo plano), <code>docker compose up -d --build</code> (reconstrói imagens alteradas), <code>docker compose logs -f api</code> (acompanha logs) e <code>docker compose down</code> (para e remove contêineres mantendo volumes).</p>
     </div></section>
 
-    <section data-aba="Redes no Docker e DNS interno"><div class="txt">
-      <h2>Os modos de rede do Docker (bridge, host e none)</h2>
-      <table class="tabela">
-        <thead>
-          <tr><th>Driver de rede</th><th>Como funciona</th><th>Quando usar</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>bridge</strong> (padrão / custom)</td><td>Cria uma rede virtual privada no host (ex.: <code>172.18.0.0/16</code>) com NAT para saída. Em redes criadas pelo Compose, ganha <strong>DNS interno automático</strong> pelo nome do serviço.</td><td>99% dos projetos: isola os contêineres e permite que <code>api</code> encontre <code>banco</code> pelo nome.</td></tr>
-          <tr><td><strong>host</strong></td><td>Remove o isolamento de rede: o contêiner usa direto a placa de rede e portas do servidor host.</td><td>Casos específicos de performance extrema ou monitoramento de rede local no Linux.</td></tr>
-          <tr><td><strong>none</strong></td><td>Sem nenhuma placa de rede externa (só <code>localhost</code> interno).</td><td>Jobs de processamento offline que não devem ter acesso à rede por segurança.</td></tr>
-        </tbody>
-      </table>
-
-      <h2>Por que <code>DB_HOST=localhost</code> quebra e <code>DB_HOST=banco</code> funciona?</h2>
-      <p>Pense em cada contêiner como um apartamento separado dentro do mesmo prédio. Dentro do apartamento <code>api</code>, <code>localhost</code> (<code>127.0.0.1</code>) significa "aqui dentro do meu próprio apartamento":</p>
-      <figure data-il="dockerLocalhost"></figure>
-      <ul>
-        <li><strong>Com <code>DB_HOST=localhost</code> (QUEBRA):</strong> a API tenta conectar na porta <code>5432</code> dentro do próprio contêiner da API, onde não existe PostgreSQL nenhum. Erro imediato: <code>ECONNREFUSED 127.0.0.1:5432</code>.</li>
-        <li><strong>Com <code>DB_HOST=banco</code> (FUNCIONA):</strong> a API pergunta ao DNS interno do Docker quem é <code>banco</code>. O Docker traduz <code>banco</code> para o IP privado do contêiner PostgreSQL (ex.: <code>172.18.0.2</code>) e entrega na porta <code>5432</code> sem precisar nem publicar a porta do banco para fora!</li>
-      </ul>
-      <figure data-il="dockerComposeRede"></figure>
+    <section data-aba="Esperar o banco ficar pronto"><div class="txt">
+      <h2>Ligado não é pronto</h2>
+      <figure data-il="dkPronto"></figure>
+      <p>O <code>healthcheck</code> roda um teste dentro do contêiner, e o <code>service_healthy</code> só libera a API depois que ele passa. Os dois estão no arquivo lá de cima. Mesmo assim, a aplicação deve tentar de novo quando o banco cai no meio do dia.</p>
     </div></section>
 
     <section data-aba="Variáveis de ambiente (.env)"><div class="txt">
@@ -454,6 +481,128 @@ JWT_SECRET=chave_aleatoria_longa_aqui</code></pre>
     <div data-quiz="cloud-compose-env"></div>
     <div class="rodape-aula" data-auto></div>
   </div>
+</article>
+
+<article data-rota="docker-redes" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Redes no Docker: quem enxerga quem</h1>
+    <p class="lead">"Connection refused" e "host not found" são os dois erros de rede que você mais vai ver com contêineres. Os dois têm lógica: basta saber em que rede cada um está e em que endereço o programa escuta.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Contêineres se acham pelo nome"><div class="txt">
+<h2>O nome do serviço é o endereço</h2>
+      <figure data-il="dkRedeDns"></figure>
+      <p>O banco não tem <code>ports</code> e a API chega nele mesmo assim. A porta só precisa ser publicada para quem está fora da rede.</p>
+      <h2>O erro do localhost</h2>
+      <figure data-il="dockerLocalhost"></figure>
+      <p>Precisa chegar em algo que roda no próprio computador, fora do Docker? Use <code>host.docker.internal</code>. No Linux, acrescente ao serviço <code>extra_hosts: ["host.docker.internal:host-gateway"]</code>.</p>
+    </div></section>
+
+    <section data-aba="Bridge, host e none"><div class="txt">
+<h2>Os modos de rede do Docker (bridge, host e none)</h2>
+      <table class="tabela">
+        <thead>
+          <tr><th>Driver de rede</th><th>Como funciona</th><th>Quando usar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>bridge</strong> (padrão / custom)</td><td>Cria uma rede virtual privada no host (ex.: <code>172.18.0.0/16</code>) com NAT para saída. Em redes criadas pelo Compose, ganha <strong>DNS interno automático</strong> pelo nome do serviço.</td><td>99% dos projetos: isola os contêineres e permite que <code>api</code> encontre <code>banco</code> pelo nome.</td></tr>
+          <tr><td><strong>host</strong></td><td>Remove o isolamento de rede: o contêiner usa direto a placa de rede e portas do servidor host.</td><td>Casos específicos de performance extrema ou monitoramento de rede local no Linux.</td></tr>
+          <tr><td><strong>none</strong></td><td>Sem nenhuma placa de rede externa (só <code>localhost</code> interno).</td><td>Jobs de processamento offline que não devem ter acesso à rede por segurança.</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Publicada e não abre"><div class="txt">
+<h2>Olhe onde o programa escuta</h2>
+      <figure data-il="dkOuve"></figure>
+      <p>É muito comum com Vite, Flask e outros servidores de desenvolvimento. No log aparece <code>http://localhost:5173</code>, e isso já é a resposta: rode com <code>--host</code> ou configure <code>0.0.0.0</code>.</p>
+      <div class="seguranca"><strong>A porta publicada passa pelo firewall</strong>No Linux, o Docker escreve as próprias regras, e o <code>ufw</code> não segura uma porta aberta com <code>ports</code>. Para um banco que só você acessa, use <code>127.0.0.1:5432:5432</code>.</div>
+    </div></section>
+
+    <section data-aba="Dois composes conversando"><div class="txt">
+<h2>Uma rede em comum</h2>
+      <figure data-il="dkDuasPilhas"></figure>
+      <pre data-lg="yaml"><code># antes, uma vez só: docker network create proxy
+services:
+  api:
+    image: loja-api:1.4
+    networks: [default, proxy]
+
+networks:
+  proxy:
+    external: true</code></pre>
+      <h2>Comandos para provar</h2>
+      <pre data-lg="sh"><code>docker network inspect proxy          # quem está nela
+docker compose exec api getent hosts banco
+docker run --rm --network proxy curlimages/curl -s api:3000</code></pre>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>Posso usar o IP do contêiner em vez do nome?</summary><p>Funciona até o contêiner ser recriado, quando o IP pode mudar. Use sempre o nome do serviço.</p></details>
+      <details><summary>A rede do Docker bateu com a rede da empresa. E agora?</summary><p>O Docker usa faixas a partir de <code>172.17.0.0/16</code>. Se a empresa ou a VPN usa a mesma, alguns endereços somem. Mude em <code>/etc/docker/daemon.json</code>, na chave <code>default-address-pools</code>.</p></details>
+      <details><summary>Dois serviços podem usar a porta 3000 ao mesmo tempo?</summary><p>Dentro de contêineres diferentes, sim. O que não pode repetir é a porta do lado do servidor.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="docker-nao-sobe" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>O contêiner não sobe: por onde começar</h1>
+    <p class="lead">Quando algo quebra no Docker, a resposta quase sempre já está escrita. O trabalho é saber em qual comando ela aparece. Aqui você segue um roteiro e conserta seis arquivos de compose.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="O roteiro"><div class="txt">
+<h2>Quatro perguntas, nesta ordem</h2>
+      <figure data-il="dkRoteiro"></figure>
+    </div></section>
+
+    <section data-aba="O código de saída"><div class="txt">
+<h2>O número entre parênteses</h2>
+      <p>Em <code>Exited (137)</code>, o 137 é o código com que o processo terminou.</p>
+      <figure data-il="dkSaida"></figure>
+      <p>Para confirmar falta de memória: <code>docker inspect -f '{{.State.OOMKilled}}' loja-api-1</code>.</p>
+    </div></section>
+
+    <section data-aba="Pratique: seis arquivos quebrados"><div class="txt">
+<p>Edite o arquivo à esquerda, suba de novo e prove com o <code>curl</code>. O arquivo é livre: se você errar a indentação, o Compose reclama como o de verdade.</p>
+    </div>
+    <div data-sim-compose></div>
+    <div class="txt">
+    </div></section>
+
+    <section data-aba="Quando o log não ajuda"><div class="txt">
+<h2>Entrar em um contêiner que não para de pé</h2>
+      <p>Não dá para usar <code>exec</code> em contêiner parado. Suba a mesma imagem com um terminal no lugar do programa:</p>
+      <pre data-lg="sh"><code>docker compose run --rm --entrypoint sh api
+# lá dentro
+env | sort        # as variáveis chegaram?
+ls -la /app       # os arquivos estão aí?
+id                # com qual usuário roda?</code></pre>
+      <table class="tabela"><thead><tr><th>Mensagem</th><th>Causa comum</th></tr></thead><tbody>
+        <tr><td><code>permission denied</code> em um volume</td><td>A pasta é do root, e o programa roda com outro usuário. Ajuste o dono com <code>chown</code></td></tr>
+        <tr><td><code>no space left on device</code></td><td>Disco cheio. Veja <code>docker system df</code> e limpe com <code>docker builder prune</code></td></tr>
+        <tr><td><code>exec format error</code></td><td>Imagem feita para outro processador</td></tr>
+        <tr><td><code>no such file or directory</code> em um .sh que existe</td><td>Arquivo salvo no Windows, com fim de linha CRLF. Salve como LF</td></tr>
+        <tr><td>Mudei a senha no arquivo e o Postgres recusa</td><td>A senha só é gravada quando o volume nasce. Troque com <code>ALTER USER</code></td></tr>
+      </tbody></table>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+<details><summary>O contêiner sai com código 0 logo que sobe. Isso é erro?</summary><p>Para uma tarefa que termina, não. Para um serviço, sim: o comando principal acabou ou foi para segundo plano. O programa precisa rodar em primeiro plano, como <code>nginx -g "daemon off;"</code>.</p></details>
+      <details><summary>Reiniciar o Docker inteiro resolve?</summary><p>Às vezes esconde, e derruba todos os outros contêineres junto. Reinicie só o serviço com problema, depois de guardar o log.</p></details>
+      <details><summary>Mudei o .env e nada aconteceu com <code>restart</code>.</summary><p>O <code>restart</code> religa o mesmo contêiner, com as variáveis antigas. Quem recria com as novas é o <code>docker compose up -d</code>.</p></details>
+    </div></section>
+  </div>
+
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
 <article data-rota="cloud-cicd-deploy" class="aula" hidden>

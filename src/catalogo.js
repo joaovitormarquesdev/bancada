@@ -223,8 +223,11 @@ export const MODULOS = {
     ['cloud-containers', 'Contêineres no dia a dia: comandos, portas (-p) e volumes (-v)', 'Cada flag do docker run, portas seguras, Volume Nomeado vs Bind Mount vs tmpfs, docker logs e docker exec.'],
   ],
   'lista-cloud': [
-    ['cloud-finops', 'Dockerfile na prática: cada instrução, cache e Multi-stage Build', 'FROM, WORKDIR, COPY, RUN, ENV, ARG, EXPOSE, USER, CMD vs ENTRYPOINT, .dockerignore e imagens enxutas.'],
-    ['cloud-compose-env', 'Docker Compose, redes internas e variáveis de ambiente (.env)', 'Cada chave do docker-compose.yml, redes bridge/host/none, DNS interno, depends_on com healthcheck e segredos fora do Git.'],
+    ['docker-imagens', 'Imagens: nome, camadas e registry', 'Ler o nome de uma imagem, entender o que ocupa disco, levar do PC ao servidor e escolher a base.'],
+    ['cloud-finops', 'Dockerfile na prática: cada instrução, cache e Multi-stage Build', 'FROM, WORKDIR, COPY, RUN, ENV, ARG, EXPOSE, USER, CMD vs ENTRYPOINT, .dockerignore, imagens enxutas e um simulador de cache.', true],
+    ['cloud-compose-env', 'Docker Compose e variáveis de ambiente (.env)', 'Cada chave do docker-compose.yml, como esperar o banco ficar pronto e segredos fora do Git.'],
+    ['docker-redes', 'Redes no Docker: quem enxerga quem', 'Nome do serviço como endereço, o erro do localhost, 0.0.0.0, bridge, host e rede entre dois composes.'],
+    ['docker-nao-sobe', 'O contêiner não sobe: por onde começar', 'Roteiro de quatro perguntas, códigos de saída e seis arquivos de compose para consertar no simulador.', true],
     ['cloud-cicd-deploy', 'Docker em Produção: Proxy Reverso, Logs, Segurança e Rollback', 'Nginx/Traefik na porta 443, rotação de logs, limites de CPU/RAM, usuário não-root, tags fixas e rollback em segundos.'],
   ],
   'lista-cloud-junta': [
@@ -331,7 +334,7 @@ export const SECAO_MOD = {
   'lista-poo': ['trilha-poo', 'Programação Orientada a Objetos (POO)', 'Polimorfismo e SOLID'],
   'lista-poo-junta': ['trilha-poo', 'Programação Orientada a Objetos (POO)', 'Laboratório prático'],
   'lista-cloud-base': ['trilha-cloud', 'Docker na Prática', 'Fundamentos e contêineres'],
-  'lista-cloud': ['trilha-cloud', 'Docker na Prática', 'Dockerfile, Compose, redes e produção'],
+  'lista-cloud': ['trilha-cloud', 'Docker na Prática', 'Imagens, Compose, redes e produção'],
   'lista-cloud-junta': ['trilha-cloud', 'Docker na Prática', 'Laboratório prático'],
   'lista-ad-dominio': ['trilha-ad', 'Active Directory e Windows Server', 'Domínio, usuários, grupos e OUs'],
   'lista-ad-perm': ['trilha-ad', 'Active Directory e Windows Server', 'Pastas, GPOs e login'],

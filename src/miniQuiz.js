@@ -1839,7 +1839,7 @@ const QUIZZES = {
     },
     {
       tipo: 'ache-erro',
-      pergunta: 'Você precisa explicar por que duas imagens baseadas em node:20-alpine ocupam pouco espaço no disco. Clique no conceito certo:',
+      pergunta: 'Você precisa explicar por que duas imagens baseadas em node:24-alpine ocupam pouco espaço no disco. Clique no conceito certo:',
       tela: 'painel',
       tituloTela: 'Arquitetura · Imagens e Camadas',
       linhas: [
@@ -1848,7 +1848,7 @@ const QUIZZES = {
         { rotulo: 'Docker CLI', texto: 'Executa o código sem usar memória RAM do servidor' },
         { rotulo: 'VM embutida', texto: 'Compacta o Windows inteiro dentro de cada contêiner' },
       ],
-      explicacao: 'As imagens Docker são empilhadas em camadas somente leitura. Quando vários projetos usam a mesma base (como node:20-alpine), o Docker baixa e armazena essa camada uma única vez.',
+      explicacao: 'As imagens Docker são empilhadas em camadas somente leitura. Quando vários projetos usam a mesma base (como node:24-alpine), o Docker baixa e armazena essa camada uma única vez.',
     },
   ],
   'cloud-containers': [
@@ -2208,7 +2208,7 @@ const QUIZZES = {
       tela: 'terminal',
       tituloTela: 'Dockerfile da API',
       linhas: [
-        { texto: 'FROM node:20-alpine' },
+        { texto: 'FROM node:24-alpine' },
         { texto: 'WORKDIR /app' },
         { texto: 'COPY . .   # copia o código inteiro ANTES do npm ci', correto: true },
         { texto: 'RUN npm ci --omit=dev' },
@@ -2452,7 +2452,7 @@ const QUIZZES = {
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];
-const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, [data-sim-vlan], [data-sim-vlan-cli], [data-sim-escritorio], [data-sim-nobreak], [data-sim-chmod], [data-sim-cron], [data-sim-dominio], [data-sim-gpo], [data-sim-programas], [data-sim-pipe], #pc-builder, #sim-controladora, [data-sim-github], #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
+const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, [data-sim-vlan], [data-sim-vlan-cli], [data-sim-escritorio], [data-sim-nobreak], [data-sim-chmod], [data-sim-cron], [data-sim-build], [data-sim-compose], [data-sim-dominio], [data-sim-gpo], [data-sim-programas], [data-sim-pipe], #pc-builder, #sim-controladora, [data-sim-github], #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function embaralhar(lista) {

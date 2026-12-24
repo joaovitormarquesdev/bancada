@@ -183,7 +183,10 @@ const META_AULAS = {
   'poo-solid-contratos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'poo-junta': { tempo: '~14 min', tipo: 'POO Workbench', classe: 'sim' },
   'cloud-fundamentos': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
-  'cloud-finops': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
+  'docker-imagens': { tempo: '~8 min' },
+  'docker-redes': { tempo: '~9 min' },
+  'docker-nao-sobe': { tempo: '~20 min', tipo: 'Simulador', classe: 'sim' },
+  'cloud-finops': { tempo: '~15 min', tipo: 'Simulador', classe: 'sim' },
   'cloud-containers': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
   'cloud-compose-env': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
   'cloud-cicd-deploy': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
@@ -1532,6 +1535,8 @@ function rota() {
   if ($('[data-sim-programas]', alvo)) lazy('programas', () => import('./programasSim.js')).then(m => m.montarProgramas(alvo));
   if ($('[data-sim-dominio]', alvo)) lazy('dominio', () => import('./dominioSim.js')).then(m => m.montarDominio(alvo));
   if ($('[data-sim-gpo]', alvo)) lazy('gpo', () => import('./gpoSim.js')).then(m => m.montarGpo(alvo));
+  if ($('[data-sim-build]', alvo)) lazy('build', () => import('./buildSim.js')).then(m => m.montarBuild(alvo));
+  if ($('[data-sim-compose]', alvo)) lazy('compose', () => import('./composeSim.js')).then(m => m.montarCompose(alvo));
   if ($('[data-sim-cron]', alvo)) lazy('cron', () => import('./cronSim.js')).then(m => m.montarCron(alvo));
   if ($('[data-sim-chmod]', alvo)) lazy('chmod', () => import('./chmodSim.js')).then(m => m.montarChmod(alvo));
   if ($('[data-sim-pipe]', alvo)) lazy('pipe', () => import('./pipeSim.js')).then(m => m.montarPipe(alvo));

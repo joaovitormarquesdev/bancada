@@ -1,446 +1,158 @@
-// Simulador de controladora de access points, com a cara das controladoras reais (Omada, UniFi): menu lateral, tabelas e gaveta de configuração.
+// Simulador de controladora de access points (jeito de Omada e UniFi): missão em cima, mapa do andar de um lado, painel do outro.
+import './rotinaSim.css';
 import './controladora.css';
+import { evento } from './analytics.js';
+import { sinalDe, corSinal, BOM } from './sinalWifi.js';
+import { PLANTA, PAREDES, SALAS, VLANS, CLIENTES, CAMINHO, MISSOES, novoEstado, ativos, conexao, choca, caminhada } from './wifiRede.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-
-const VLANS = {
-  10: { nome: 'ADM / Empresa', cor: '#5b8fd6' },
-  20: { nome: 'Operação / Equipe', cor: '#3f9b5a' },
-  30: { nome: 'Visitantes', cor: '#e8862a' },
-  40: { nome: 'IoT / Câmeras', cor: '#8a5cc9' },
-};
-
-const APARELHOS = [
-  { id: 'notebook', nome: 'Notebook da equipe', local: 'Escritório (ADM / Operação)', apPerto: 'ap2', apLonge: 'ap1', bandas: ['24', '5'] },
-  { id: 'visitante', nome: 'Celular de visitante', local: 'Recepção / Sofá', apPerto: 'ap1', apLonge: 'ap2', bandas: ['24', '5'] },
-  { id: 'camera', nome: 'Câmera Wi-Fi', local: 'Corredor da entrada', apPerto: 'ap1', apLonge: 'ap2', bandas: ['24'] },
-];
-
-function estadoInicial() {
-  return {
-    aba: 'aps',
-    aps: [
-      { id: 'ap1', nome: 'AP-Recepcao', local: 'Recepção e entrada', porta: 'SW-01 porta 23 · PoE+ trunk', canal: 1, potencia: 'alta' },
-      { id: 'ap2', nome: 'AP-Escritorio', local: 'ADM e Operação', porta: 'SW-01 porta 24 · PoE+ trunk', canal: 1, potencia: 'alta' },
-    ],
-    ssids: [
-      { id: 's1', nome: 'Empresa', ativo: true, vlan: 10, senha: 'Bancada@2026', banda: 'dual', isolar: false, padrao: true },
-      { id: 's2', nome: 'Visitantes', ativo: true, vlan: 30, senha: 'BemVindo2026', banda: 'dual', isolar: true, padrao: true },
-      { id: 's3', nome: 'IoT / Câmeras', ativo: true, vlan: 40, senha: 'CamSegura#40', banda: '24', isolar: true, padrao: true },
-    ],
-    teste: {
-      aparelho: 'visitante',
-      ssidId: 's2',
-    },
-    proxId: 4,
-  };
-}
-
-const POT_LABEL = { baixa: 'Baixa', media: 'Média', alta: 'Alta' };
-const POT_NIVEL = { baixa: 1, media: 2, alta: 3 };
-
-function diagnosticarAPs(aps) {
-  const avisos = [];
-  const [a1, a2] = aps;
-
-  if (a1.canal === 3 || a2.canal === 3) {
-    const quem = [a1, a2].filter(a => a.canal === 3).map(a => a.nome).join(' e ');
-    avisos.push({
-      nivel: 'perigo',
-      titulo: 'Sobreposição de canal no 2,4 GHz:',
-      texto: `${quem} está no canal 3. Na faixa de 2,4 GHz, o canal 3 invade o espaço dos canais 1 e 6 e cria ruído para todo mundo. Use apenas 1, 6 ou 11.`,
-    });
-  }
-
-  if (a1.canal === a2.canal) {
-    avisos.push({
-      nivel: 'aviso',
-      titulo: 'Dois APs vizinhos no mesmo canal:',
-      texto: `${a1.nome} e ${a2.nome} estão ambos no canal ${a1.canal}. Eles acabam dividindo o mesmo espaço no ar e esperando um ao outro para transmitir. Coloque um no canal 1 e o outro no 6 ou 11.`,
-    });
-  }
-
-  if (a1.potencia === 'alta' && a2.potencia === 'alta') {
-    avisos.push({
-      nivel: 'aviso',
-      titulo: 'Potência Alta nos dois APs:',
-      texto: 'Num andar pequeno, dois APs no máximo gritam alto demais. O celular continua ouvindo o AP longe e fica grudado nele em vez de trocar para o mais perto. Baixe para Média ou Baixa.',
-    });
-  }
-
-  if (!avisos.length) {
-    avisos.push({
-      nivel: 'ok',
-      titulo: 'Rádio bem ajustado:',
-      texto: 'Canais sem sobreposição (entre 1, 6 e 11) e potência equilibrada. Quem anda pelo escritório troca de AP sem queda perceptível.',
-    });
-  }
-  return avisos;
-}
-
-function diagnosticarSSIDs(ssids) {
-  const avisos = [];
-  const ativos = ssids.filter(s => s.ativo);
-
-  if (!ativos.length) {
-    avisos.push({
-      nivel: 'perigo',
-      titulo: 'Nenhuma rede Wi-Fi ativa:',
-      texto: 'Os APs estão ligados, mas não estão anunciando nenhum SSID. Ative pelo menos uma rede.',
-    });
-    return avisos;
-  }
-
-  for (const s of ativos) {
-    const nomeBaixo = s.nome.toLowerCase();
-    if ((nomeBaixo.includes('visit') || s.vlan === 30) && !s.isolar) {
-      avisos.push({
-        nivel: 'perigo',
-        titulo: `Rede "${s.nome}" sem isolamento:`,
-        texto: 'Visitantes devem ter a opção "Isolar clientes" ligada para que um celular desconhecido não tente acessar notebooks ou equipamentos internos.',
-      });
-    }
-    if (nomeBaixo.includes('visit') && (s.vlan === 10 || s.vlan === 20)) {
-      avisos.push({
-        nivel: 'perigo',
-        titulo: `Visitantes na VLAN ${s.vlan}:`,
-        texto: 'A rede de visitantes caiu na mesma VLAN da equipe. Mude para a VLAN 30 para separar do servidor interno.',
-      });
-    }
-    if (s.senha.trim().length < 8) {
-      avisos.push({
-        nivel: 'aviso',
-        titulo: `Senha curta em "${s.nome}":`,
-        texto: 'WPA2 e WPA3 exigem pelo menos 8 caracteres. Use uma senha fácil de digitar apenas na rede de visitantes, e uma forte na rede da empresa.',
-      });
-    }
-  }
-
-  if (ativos.length > 4) {
-    avisos.push({
-      nivel: 'aviso',
-      titulo: 'Muitos SSIDs no ar:',
-      texto: 'Cada rede extra consome tempo de rádio só para anunciar o próprio nome. Em escritórios pequenos, tente ficar em 2 ou 3 SSIDs.',
-    });
-  }
-
-  if (!avisos.length) {
-    avisos.push({
-      nivel: 'ok',
-      titulo: 'Redes bem separadas:',
-      texto: 'Cada grupo cai na sua VLAN, visitantes ficam isolados e as senhas estão com tamanho seguro. A controladora envia isso de uma vez para todos os APs.',
-    });
-  }
-  return avisos;
-}
-
-function simularConexao(estado) {
-  const apMap = Object.fromEntries(estado.aps.map(a => [a.id, a]));
-  const aparelho = APARELHOS.find(x => x.id === estado.teste.aparelho) || APARELHOS[0];
-  const ssid = estado.ssids.find(x => x.id === estado.teste.ssidId) || estado.ssids[0];
-
-  if (!ssid || !ssid.ativo) {
-    return {
-      conectado: false,
-      apTexto: 'Nenhum',
-      apSub: 'SSID desativado nos APs',
-      apNivel: 'perigo',
-      vlanTexto: 'Sem IP',
-      vlanSub: 'Não conectou',
-      vlanNivel: 'off',
-      srvTexto: 'Sem acesso',
-      srvSub: '192.168.10.5',
-      srvNivel: 'perigo',
-      netTexto: 'Sem internet',
-      netSub: 'Rede fora do ar',
-      netNivel: 'perigo',
-      explica: `O ${aparelho.nome} procurou pela rede "${ssid ? ssid.nome : ''}", mas ela está desativada na controladora. Ligue a rede na aba de SSIDs ou escolha outra rede ativa.`,
-    };
-  }
-
-  const apPerto = apMap[aparelho.apPerto];
-  const apLonge = apMap[aparelho.apLonge];
-
-  // Se o AP distante está em Alta e o próximo em Baixa, o cliente gruda no AP errado
-  const grudouErrado = POT_NIVEL[apLonge.potencia] === 3 && POT_NIVEL[apPerto.potencia] === 1;
-  const ambosAlta = apPerto.potencia === 'alta' && apLonge.potencia === 'alta';
-  const mesmoCanal = apPerto.canal === apLonge.canal;
-  const canalRuim = apPerto.canal === 3 || apLonge.canal === 3;
-
-  const apEscolhido = grudouErrado ? apLonge : apPerto;
-  const usa5 = ssid.banda === 'dual' && aparelho.bandas.includes('5');
-  const bandaTexto = usa5 ? '5 GHz' : `2,4 GHz (canal ${apEscolhido.canal})`;
-
-  let apNivel = 'ok';
-  let apSub = `${bandaTexto} · potência ${POT_LABEL[apEscolhido.potencia]}`;
-  if (grudouErrado) {
-    apNivel = 'perigo';
-    apSub = `Grudou no AP longe (${bandaTexto})`;
-  } else if (canalRuim || mesmoCanal || ambosAlta) {
-    apNivel = 'aviso';
-    if (canalRuim && !usa5) apSub = `${bandaTexto} · sobreposição`;
-    else if (mesmoCanal && !usa5) apSub = `${bandaTexto} · interferência`;
-    else if (ambosAlta) apSub = `${bandaTexto} · roaming lento`;
-  }
-
-  const vInfo = VLANS[ssid.vlan] || { nome: 'Personalizada', cor: '#5753c9' };
-  const octeto = aparelho.id === 'notebook' ? 24 : aparelho.id === 'visitante' ? 68 : 91;
-  const ip = `192.168.${ssid.vlan}.${octeto}`;
-
-  const alcancaServidor = !ssid.isolar && (ssid.vlan === 10 || ssid.vlan === 20);
-  const srvTexto = alcancaServidor ? 'Alcança' : 'Bloqueado';
-  const srvSub = alcancaServidor
-    ? (ssid.vlan === 10 ? 'Mesma VLAN do servidor (192.168.10.5)' : 'Liberado pelo firewall (192.168.10.5)')
-    : (ssid.isolar ? 'Isolamento de clientes ativo' : `Firewall barra VLAN ${ssid.vlan}`);
-  const srvNivel = alcancaServidor ? 'ok' : (ssid.vlan === 30 || ssid.vlan === 40 || ssid.isolar ? 'ok' : 'aviso');
-
-  // Se visitante conseguiu chegar no servidor interno, isso é alerta de segurança!
-  const riscoVisitante = aparelho.id === 'visitante' && alcancaServidor;
-  const riscoCamera = aparelho.id === 'camera' && alcancaServidor;
-
-  const partes = [];
-  if (grudouErrado) {
-    partes.push(`O ${aparelho.nome} está em ${aparelho.local}, perto do ${apPerto.nome}, mas acabou grudando no ${apLonge.nome} porque o AP mais longe está em potência Alta enquanto o mais perto está em Baixa.`);
-  } else {
-    partes.push(`O ${aparelho.nome} (em ${aparelho.local}) conectou no ${apEscolhido.nome} usando ${bandaTexto}.`);
-  }
-
-  if (!usa5 && aparelho.bandas.length === 1) {
-    partes.push('Esse aparelho só tem rádio de 2,4 GHz, então fica nessa faixa mesmo quando o SSID oferece 5 GHz.');
-  }
-
-  partes.push(`Como entrou no SSID "${ssid.nome}", o AP marcou os pacotes na porta trunk com a etiqueta da VLAN ${ssid.vlan} (${vInfo.nome}) e o DHCP entregou o IP ${ip}.`);
-
-  if (riscoVisitante) {
-    partes.push('Atenção de segurança: um celular de visitante conseguiu alcançar o servidor interno 192.168.10.5. Em empresa, visitantes devem ir para a VLAN 30 com isolamento ligado.');
-  } else if (riscoCamera) {
-    partes.push('Cuidado: a câmera alcançou o servidor interno. O ideal é deixar câmeras e IoT na VLAN 40 com isolamento ligado.');
-  } else if (alcancaServidor) {
-    partes.push('Como está numa VLAN interna sem isolamento, ele chega normalmente no servidor 192.168.10.5 e sai para a internet pelo firewall.');
-  } else if (ssid.isolar) {
-    partes.push('A opção "Isolar clientes" está ligada: o aparelho sai para a internet, mas não enxerga o servidor 192.168.10.5 nem os outros aparelhos do Wi-Fi.');
-  } else {
-    partes.push(`A VLAN ${ssid.vlan} sai para a internet, mas o firewall bloqueia o acesso dela ao servidor interno 192.168.10.5.`);
-  }
-
-  if (ambosAlta && !grudouErrado) {
-    partes.push('Detalhe do rádio: com os dois APs em potência Alta, quem caminha da recepção para o escritório costuma ficar preso no AP antigo.');
-  } else if ((canalRuim || mesmoCanal) && !usa5) {
-    partes.push('No 2,4 GHz, os canais dos APs estão gerando interferência, o que deixa a conexão mais lenta.');
-  }
-
-  return {
-    conectado: true,
-    apTexto: apEscolhido.nome,
-    apSub,
-    apNivel,
-    vlanTexto: `VLAN ${ssid.vlan} · ${vInfo.nome}`,
-    vlanSub: `IP ${ip}`,
-    vlanNivel: '',
-    srvTexto,
-    srvSub,
-    srvNivel: (riscoVisitante || riscoCamera) ? 'perigo' : srvNivel,
-    netTexto: 'Liberada',
-    netSub: ssid.vlan === 40 ? 'Via firewall (saída controlada)' : 'Via firewall (gateway da VLAN)',
-    netNivel: 'ok',
-    explica: partes.join(' '),
-  };
-}
+const U = 32, W = PLANTA.w * U, H = PLANTA.h * U;
+const COR_CANAL = { 1: '#3f7fd6', 3: '#b0568f', 6: '#2f9e6b', 11: '#8a5cc9' }, COR_AP = { ap1: '#3f7fd6', ap2: '#e08a1e', ap3: '#8a5cc9' };
+const POT = { baixa: 'Baixa', media: 'Média', alta: 'Alta' }, FAIXA = { dual: '2,4 e 5 GHz', 24: 'Só 2,4 GHz', 5: 'Só 5 GHz' };
+const IP = { ap1: '192.168.10.21', ap2: '192.168.10.22', ap3: '192.168.10.23' };
+const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function montarControladora(raiz = document) {
   const host = raiz.querySelector('#sim-controladora');
   if (!host || host.dataset.montado === '1') return;
   host.dataset.montado = '1';
+  let e, m, feito, aba, camada, form, enviando, andando = 0;
+  const zerar = () => { e = novoEstado(); m = 0; feito = false; aba = MISSOES[0].aba; camada = MISSOES[0].camada; form = null; enviando = new Set(); andando++; };
+  zerar();
 
-  const MENU = [['painel', 'Painel', '▦'], ['dispositivos', 'Dispositivos', '▣'], ['clientes', 'Clientes', '◉'], ['wifi', 'Redes Wi-Fi', '≋'], ['alertas', 'Alertas', '⚠']];
-  const INFO_AP = { ap1: { ip: '192.168.10.21', mac: '50:91:E3:2A:17:C4' }, ap2: { ip: '192.168.10.22', mac: '50:91:E3:2A:18:0B' } };
-  const REDE_PADRAO = { notebook: 's1', visitante: 's2', camera: 's3' };
+  host.innerHTML = `<div class="ct rtn">
+    <div class="ct-topo"><b class="ct-marca">Controladora</b><span>Escritório Central</span><ol class="ct-prog" aria-label="Missões"></ol><button type="button" data-a="zerar">Recomeçar</button></div>
+    <div class="ct-missao" role="status"></div>
+    <div class="ct-corpo">
+      <div class="ct-mapa"><div class="ct-barra"><div class="ct-seg" role="group" aria-label="O que o mapa mostra"><button type="button" data-camada="sinal">Sinal 5 GHz</button><button type="button" data-camada="canais">Canais 2,4 GHz</button></div><button type="button" class="rtn-bt" data-a="andar">Caminhar</button></div>
+        <svg viewBox="-6 -6 ${W + 12} ${H + 12}" role="group" aria-label="Planta do andar"></svg><div class="ct-tira" aria-hidden="true"></div><p class="ct-leg" aria-live="polite"></p></div>
+      <div class="ct-lado"><div class="ct-abas" role="tablist"><button type="button" role="tab" data-aba="aps">Dispositivos</button><button type="button" role="tab" data-aba="redes">Redes Wi-Fi</button><button type="button" role="tab" data-aba="clientes">Clientes</button></div><div class="ct-painel" role="tabpanel"></div></div>
+    </div></div>`;
+  const $ = s => host.querySelector(s), svg = $('svg');
 
-  let estado, vista, gaveta, provisionando;
-  function reiniciar() {
-    estado = estadoInicial();
-    estado.clientes = { ...REDE_PADRAO };
-    vista = 'painel'; gaveta = null; provisionando = new Set();
-  }
-  reiniciar();
-
-  const rede = id => estado.ssids.find(s => s.id === id);
-  // cada cliente "conecta" na rede escolhida para ele, usando a mesma simulação do testador
-  const conexao = cli => {
-    if (!rede(estado.clientes[cli])) estado.clientes[cli] = estado.ssids[0]?.id;
-    return simularConexao({ ...estado, teste: { aparelho: cli, ssidId: estado.clientes[cli] } });
-  };
-  const alertas = () => [...diagnosticarAPs(estado.aps), ...diagnosticarSSIDs(estado.ssids)].filter(a => a.nivel !== 'ok');
-  const sinal = res => (!res.conectado ? null : res.apNivel === 'perigo' ? -78 : res.apNivel === 'aviso' ? -64 : -52);
-  const barras = dbm => dbm === null ? '<span class="om-fraco">sem sinal</span>'
-    : `<span class="om-sinal n${dbm > -60 ? 4 : dbm > -70 ? 3 : 2}" aria-hidden="true"><i></i><i></i><i></i><i></i></span> ${dbm} dBm`;
-  const pilha = (n, txt) => `<span class="om-st ${n}"><i></i>${txt}</span>`;
-  const faixa = lista => lista.map(a => `<div class="om-faixa ${a.nivel}"><b>${esc(a.titulo)}</b> ${esc(a.texto)}</div>`).join('');
-
-  function vPainel() {
-    const al = alertas();
-    const ativos = estado.ssids.filter(s => s.ativo).length;
-    const canais = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(c => {
-      const aqui = estado.aps.filter(a => a.canal === c);
-      return `<div class="om-canal${[1, 6, 11].includes(c) ? ' limpo' : ''}"><div class="om-canal-aps">${aqui.map(a => `<span class="${estado.aps.filter(b => Math.abs(b.canal - a.canal) < 5).length > 1 ? 'choque' : ''}">${esc(a.nome)}</span>`).join('')}</div><b>${c}</b></div>`;
-    }).join('');
-    return `<div class="om-kpis">
-        <div class="om-kpi"><span>Access points</span><b>${estado.aps.length}</b><small>${pilha('ok', estado.aps.length + ' conectados')}</small></div>
-        <div class="om-kpi"><span>Clientes Wi-Fi</span><b>${APARELHOS.filter(a => conexao(a.id).conectado).length}</b><small>de ${APARELHOS.length} aparelhos</small></div>
-        <div class="om-kpi"><span>Redes Wi-Fi</span><b>${ativos}</b><small>ativas de ${estado.ssids.length}</small></div>
-        <div class="om-kpi"><span>Alertas</span><b class="${al.length ? 'ruim' : ''}">${al.length}</b><small>${al.length ? '<button type="button" class="om-link" data-om-ir="alertas">ver alertas</button>' : 'tudo certo'}</small></div>
-      </div>
-      <div class="om-cartao"><h4>Canais 2,4 GHz em uso</h4><p class="om-ajuda">Só os canais 1, 6 e 11 não se sobrepõem. APs vizinhos a menos de 5 canais de distância se atrapalham.</p><div class="om-canais">${canais}</div></div>
-      <div class="om-cartao"><h4>Alertas recentes</h4>${al.length ? faixa(al.slice(0, 3)) : faixa(diagnosticarAPs(estado.aps))}</div>`;
-  }
-
-  function vDispositivos() {
-    const nCli = id => APARELHOS.filter(a => conexao(a.id).apTexto === estado.aps.find(x => x.id === id).nome).length;
-    const linhas = estado.aps.map(ap => `<tr>
-        <td>${provisionando.has(ap.id) ? pilha('prov', 'Provisionando') : pilha('ok', 'Conectado')}</td>
-        <td><button type="button" class="om-link" data-om-ap="${ap.id}">${esc(ap.nome)}</button><small>${esc(ap.local)}</small></td>
-        <td>${INFO_AP[ap.id].ip}</td><td>AP de teto Wi-Fi 6</td>
-        <td>${ap.canal} / 36 (auto)</td><td>${POT_LABEL[ap.potencia]}</td><td>${nCli(ap.id)}</td>
-        <td><button type="button" class="om-bt sec" data-om-ap="${ap.id}" aria-label="Configurar ${esc(ap.nome)}">⚙ Configurar</button></td></tr>`).join('');
-    const al = diagnosticarAPs(estado.aps).filter(a => a.nivel !== 'ok');
-    return `${faixa(al)}<div class="om-cartao om-tab-wrap"><table class="om-tab"><thead><tr><th>Status</th><th>Nome do dispositivo</th><th>Endereço IP</th><th>Modelo</th><th>Canal 2,4 / 5 GHz</th><th>Potência</th><th>Clientes</th><th>Ações</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
-  }
-
-  function vClientes() {
-    const linhas = APARELHOS.map(a => {
-      const res = conexao(a.id), s = rede(estado.clientes[a.id]);
-      return `<tr>
-        <td><button type="button" class="om-link" data-om-cli="${a.id}">${esc(a.nome)}</button><small>${esc(a.local)}</small></td>
-        <td>${res.conectado ? esc(res.vlanSub.replace('IP ', '')) : '—'}</td>
-        <td>${esc(s ? s.nome : '—')}</td><td>${esc(res.apTexto)}</td>
-        <td>${barras(sinal(res))}</td><td>${res.conectado ? `VLAN ${s.vlan}` : '—'}</td></tr>`;
-    }).join('');
-    return `<p class="om-ajuda">Clique num cliente para ver o caminho dele até o servidor e a internet, ou para simular a conexão em outra rede.</p>
-      <div class="om-cartao om-tab-wrap"><table class="om-tab"><thead><tr><th>Nome</th><th>Endereço IP</th><th>Rede (SSID)</th><th>AP conectado</th><th>Sinal</th><th>VLAN</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
-  }
-
-  function vWifi() {
-    const linhas = estado.ssids.map(s => `<tr class="${s.ativo ? '' : 'off'}">
-        <td><b>${esc(s.nome || 'Sem nome')}</b></td><td>${s.banda === 'dual' ? '2,4 GHz e 5 GHz' : '2,4 GHz'}</td><td>WPA2/WPA3-Personal</td>
-        <td>VLAN ${s.vlan}</td><td>${s.isolar ? 'Sim' : 'Não'}</td>
-        <td><label class="om-chave"><input type="checkbox" data-om-ssid-ativo="${s.id}"${s.ativo ? ' checked' : ''} aria-label="Rede ${esc(s.nome)} ativa"><span></span></label></td>
-        <td class="om-acoes"><button type="button" class="om-bt sec" data-om-ssid="${s.id}" aria-label="Editar ${esc(s.nome)}">✎ Editar</button>${s.padrao ? '' : `<button type="button" class="om-bt sec perigo" data-om-ssid-excluir="${s.id}" aria-label="Excluir ${esc(s.nome)}">Excluir</button>`}</td></tr>`).join('');
-    const al = diagnosticarSSIDs(estado.ssids).filter(a => a.nivel !== 'ok');
-    return `${faixa(al)}<div class="om-barra-acoes"><span class="om-ajuda">O que você salvar aqui vai para todos os APs do site.</span>${estado.ssids.length < 5 ? '<button type="button" class="om-bt" data-om-ssid="novo">+ Criar rede Wi-Fi</button>' : ''}</div>
-      <div class="om-cartao om-tab-wrap"><table class="om-tab"><thead><tr><th>Nome da rede (SSID)</th><th>Banda</th><th>Segurança</th><th>VLAN</th><th>Rede de convidados</th><th>Status</th><th>Ações</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
-  }
-
-  function vAlertas() {
-    const al = alertas();
-    return `<div class="om-cartao">${al.length ? al.map(a => `<div class="om-log ${a.nivel}"><span>${a.nivel === 'perigo' ? 'Crítico' : 'Aviso'}</span><div><b>${esc(a.titulo)}</b> ${esc(a.texto)}</div><small>agora</small></div>`).join('')
-      : '<p class="om-vazio">Nenhum alerta. Rádios ajustados e redes bem separadas.</p>'}</div>`;
-  }
-
-  function gAp(ap) {
-    const op = (v, l, atual) => `<option value="${v}"${String(atual) === String(v) ? ' selected' : ''}>${l}</option>`;
-    return `<h4>${esc(ap.nome)}</h4><p class="om-ajuda">${pilha('ok', 'Conectado')} · ${INFO_AP[ap.id].ip} · ${INFO_AP[ap.id].mac}<br>Uplink: ${esc(ap.porta)}</p>
-      <form data-om-form="ap" data-id="${ap.id}">
-        <fieldset><legend>Rádio 2,4 GHz</legend>
-          <label>Canal<select name="canal">${op(1, '1', ap.canal)}${op(3, '3', ap.canal)}${op(6, '6', ap.canal)}${op(11, '11', ap.canal)}</select></label>
-          <label>Largura do canal<select disabled><option>20 MHz</option></select></label>
-          <label>Potência de transmissão<select name="potencia">${op('baixa', 'Baixa', ap.potencia)}${op('media', 'Média', ap.potencia)}${op('alta', 'Alta', ap.potencia)}</select></label>
-        </fieldset>
-        <fieldset><legend>Rádio 5 GHz</legend><label>Canal<select disabled><option>Automático</option></select></label></fieldset>
-        <div class="om-gaveta-rod"><button type="button" class="om-bt sec" data-om-fechar>Cancelar</button><button type="submit" class="om-bt">Aplicar</button></div>
-      </form>`;
-  }
-
-  function gSsid(s) {
-    const novo = !s;
-    s = s || { nome: '', banda: 'dual', senha: '', isolar: false, vlan: 20 };
-    const vl = Object.entries(VLANS).map(([v, i]) => `<option value="${v}"${+v === s.vlan ? ' selected' : ''}>VLAN ${v} · ${esc(i.nome)}</option>`).join('');
-    return `<h4>${novo ? 'Criar rede Wi-Fi' : 'Editar ' + esc(s.nome)}</h4>
-      <form data-om-form="ssid" data-id="${novo ? 'novo' : s.id}">
-        <label>Nome da rede (SSID)<input name="nome" maxlength="24" value="${esc(s.nome)}" required></label>
-        <fieldset><legend>Banda</legend>
-          <label class="om-check"><input type="checkbox" checked disabled> 2,4 GHz</label>
-          <label class="om-check"><input type="checkbox" name="b5"${s.banda === 'dual' ? ' checked' : ''}> 5 GHz</label>
-        </fieldset>
-        <label>Segurança<select disabled><option>WPA2/WPA3-Personal</option></select></label>
-        <label>Senha<input name="senha" maxlength="28" value="${esc(s.senha)}" autocomplete="off"></label>
-        <label class="om-check"><input type="checkbox" name="isolar"${s.isolar ? ' checked' : ''}> Rede de convidados (isola os clientes da rede interna)</label>
-        <label>VLAN<select name="vlan">${vl}</select></label>
-        <p class="om-erro" role="alert" hidden></p>
-        <div class="om-gaveta-rod"><button type="button" class="om-bt sec" data-om-fechar>Cancelar</button><button type="submit" class="om-bt">${novo ? 'Criar' : 'Aplicar'}</button></div>
-      </form>`;
-  }
-
-  function gCliente(id) {
-    const a = APARELHOS.find(x => x.id === id), res = conexao(id);
-    const op = estado.ssids.map(s => `<option value="${s.id}"${s.id === estado.clientes[id] ? ' selected' : ''}>${esc(s.nome || 'Sem nome')} · VLAN ${s.vlan}${s.ativo ? '' : ' (desativada)'}</option>`).join('');
-    const passo = (n, tit, txt, sub) => `<li class="${n}"><span>${tit}</span><b>${esc(txt)}</b><small>${esc(sub)}</small></li>`;
-    return `<h4>${esc(a.nome)}</h4><p class="om-ajuda">${esc(a.local)} · rádio ${a.bandas.includes('5') ? '2,4 e 5 GHz' : 'só 2,4 GHz'}</p>
-      <label>Simular conexão na rede<select data-om-cli-rede="${id}">${op}</select></label>
-      <ol class="om-caminho">${passo(res.apNivel, 'AP que atendeu', res.apTexto, res.apSub)}${passo(res.vlanNivel, 'VLAN e endereço', res.vlanTexto, res.vlanSub)}${passo(res.srvNivel, 'Servidor interno', res.srvTexto, res.srvSub)}${passo(res.netNivel, 'Internet', res.netTexto, res.netSub)}</ol>
-      <p class="om-explica" aria-live="polite">${esc(res.explica)}</p>
-      <div class="om-gaveta-rod"><button type="button" class="om-bt sec" data-om-fechar>Fechar</button></div>`;
-  }
-
-  const TITULOS = { painel: 'Painel', dispositivos: 'Dispositivos', clientes: 'Clientes', wifi: 'Redes Wi-Fi', alertas: 'Alertas' };
-  const VISTAS = { painel: vPainel, dispositivos: vDispositivos, clientes: vClientes, wifi: vWifi, alertas: vAlertas };
-
-  function desenhar(foco = null) {
-    const nAl = alertas().length;
-    let g = '';
-    if (gaveta?.tipo === 'ap') g = gAp(estado.aps.find(a => a.id === gaveta.id));
-    else if (gaveta?.tipo === 'ssid') g = gSsid(gaveta.id === 'novo' ? null : rede(gaveta.id));
-    else if (gaveta?.tipo === 'cli') g = gCliente(gaveta.id);
-    host.innerHTML = `<div class="om">
-      <header class="om-topo"><span class="om-marca"><i aria-hidden="true"></i>Controladora</span><span class="om-site">Site: Escritório Central</span>
-        <span class="om-topo-dir"><button type="button" class="om-sino" data-om-ir="alertas" aria-label="${nAl} alertas">⚠ ${nAl}</button><button type="button" class="om-bt sec escuro" data-om-reset>Restaurar cenário</button><span class="om-user">admin</span></span></header>
-      <div class="om-corpo">
-        <nav class="om-menu" aria-label="Menu da controladora">${MENU.map(([id, nome, ic]) => `<button type="button" data-om-ir="${id}" aria-current="${vista === id ? 'page' : 'false'}"><span aria-hidden="true">${ic}</span>${nome}${id === 'alertas' && nAl ? `<em>${nAl}</em>` : ''}</button>`).join('')}</nav>
-        <main class="om-main"><div class="om-cab"><h3>${TITULOS[vista]}</h3><span>Escritório Central › ${TITULOS[vista]}</span></div>${VISTAS[vista]()}</main>
-        ${gaveta ? `<aside class="om-gaveta" aria-label="Configuração">${g}</aside>` : ''}
-      </div></div>`;
-    if (foco) host.querySelector(foco)?.focus();
-  }
-
-  host.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    const d = b.dataset;
-    if (d.omIr) { vista = d.omIr; gaveta = null; desenhar(`[data-om-ir="${vista}"]`); }
-    else if (d.omAp) { gaveta = { tipo: 'ap', id: d.omAp }; desenhar('.om-gaveta select'); }
-    else if (d.omCli) { gaveta = { tipo: 'cli', id: d.omCli }; desenhar('.om-gaveta select'); }
-    else if (d.omSsid) { gaveta = { tipo: 'ssid', id: d.omSsid }; desenhar('.om-gaveta input'); }
-    else if (d.omSsidExcluir) { estado.ssids = estado.ssids.filter(s => s.id !== d.omSsidExcluir); gaveta = null; desenhar(); }
-    else if ('omFechar' in d) { gaveta = null; desenhar(); }
-    else if ('omReset' in d) { reiniciar(); desenhar('[data-om-reset]'); }
-  });
-
-  host.addEventListener('change', (e) => {
-    const t = e.target;
-    if (t.dataset.omSsidAtivo) { const s = rede(t.dataset.omSsidAtivo); if (s) s.ativo = t.checked; desenhar(`[data-om-ssid-ativo="${s.id}"]`); }
-    else if (t.dataset.omCliRede) { estado.clientes[t.dataset.omCliRede] = t.value; desenhar('[data-om-cli-rede]'); }
-  });
-
-  host.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = e.target, v = Object.fromEntries(new FormData(f));
-    if (f.dataset.omForm === 'ap') {
-      const ap = estado.aps.find(a => a.id === f.dataset.id);
-      ap.canal = +v.canal; ap.potencia = v.potencia;
-      // como numa controladora de verdade, o AP passa alguns segundos "provisionando" a configuração nova
-      provisionando.add(ap.id); gaveta = null; desenhar();
-      setTimeout(() => { provisionando.delete(ap.id); if (host.isConnected) desenhar(); }, 1500);
-      return;
+  // ---------- mapa ----------
+  function calor() {
+    const c = document.createElement('canvas'), n = 4; c.width = PLANTA.w * n; c.height = PLANTA.h * n; const x = c.getContext('2d'), lista = ativos(e);
+    for (let i = 0; i < c.width; i++) for (let j = 0; j < c.height; j++) {
+      const p = { x: (i + 0.5) / n, y: (j + 0.5) / n }, s = lista.map(a => [a, sinalDe(a, p, PAREDES, camada === 'sinal' ? 5 : 24)]).sort((a, b) => b[1] - a[1]);
+      if (camada === 'sinal') x.fillStyle = corSinal(s[0][1]);
+      else { const briga = s.slice(1).some(([a, d]) => d > -72 && choca(a, s[0][0])); x.fillStyle = briga && (i + j) % 6 < 3 ? '#d23c30' : COR_CANAL[s[0][0].canal]; }
+      x.fillRect(i, j, 1, 1);
     }
-    const nome = String(v.nome || '').trim(), senha = String(v.senha || '');
-    const erro = !nome ? 'Dê um nome para a rede.'
-      : senha.length < 8 ? 'A senha precisa ter pelo menos 8 caracteres (exigência do WPA2/WPA3).'
-      : estado.ssids.some(s => s.nome.toLowerCase() === nome.toLowerCase() && s.id !== f.dataset.id) ? 'Já existe uma rede com esse nome.' : '';
-    // mostra o erro no próprio formulário, sem redesenhar, para não apagar o que a pessoa digitou
-    if (erro) { const p = f.querySelector('.om-erro'); p.textContent = erro; p.hidden = false; f.elements[erro.includes('senha') ? 'senha' : 'nome'].focus(); return; }
-    const dados = { nome, senha, banda: v.b5 ? 'dual' : '24', isolar: !!v.isolar, vlan: +v.vlan };
-    if (f.dataset.id === 'novo') estado.ssids.push({ id: 's' + estado.proxId++, ativo: true, padrao: false, ...dados });
-    else Object.assign(rede(f.dataset.id), dados);
-    gaveta = null; desenhar();
-  });
+    return c.toDataURL();
+  }
+  const COR_P = { concreto: ['#6b707c', 9], drywall: ['#b8a988', 5], vidro: ['#7cb8d4', 5] };
+  function mapa() {
+    const cli = Object.entries(CLIENTES).map(([id, c]) => {
+      const x = conexao(e, id), lig = x.ok ? `<path d="M${c.x * U} ${c.y * U}L${x.ap.x * U} ${x.ap.y * U}" stroke="#23263a" stroke-width="2" stroke-dasharray="3 7"/>` : '';
+      return [lig, `<g class="ct-cli${x.ok ? '' : ' fora'}" data-cli="${id}" role="button" tabindex="0" aria-label="${c.nome}, ${x.ok ? `ligado no ${x.ap.nome}` : 'sem conexão'}" transform="translate(${c.x * U} ${c.y * U})"><rect x="-17" y="-17" width="34" height="34" rx="9"/>${{ note: '<path d="M-8-7H8V4H-8zM-11 8h22"/>', visita: '<path d="M-5-10H5V10H-5zM-1 7h2"/>', tv: '<path d="M-10-8h20V5h-20zM-4 9h8"/>', cam: '<path d="M-10-6H4V6H-10zM4-2l6-4V6L4 2z"/>' }[id]}${x.ok ? '' : '<circle class="x" cx="15" cy="-15" r="8"/><path class="xx" d="m12-18 6 6m0-6-6 6"/>'}</g>`];
+    });
+    const ap = a => `<g class="ct-ap${a.adotado ? '' : ' novo'}${enviando.has(a.id) ? ' envia' : ''}${form?.ap === a.id ? ' sel' : ''}" data-ap="${a.id}" role="button" tabindex="0" aria-label="${a.nome}, ${a.adotado ? `canal ${a.canal}, potência ${POT[a.potencia]}` : 'aguardando adoção'}" transform="translate(${a.x * U} ${a.y * U})"><circle class="onda" r="24"/><circle r="21"/><circle class="luz" r="9"/><text y="42" text-anchor="middle">${a.nome}</text><text class="sub" y="59" text-anchor="middle">${!a.adotado ? 'aguardando adoção' : enviando.has(a.id) ? 'atualizando' : camada === 'canais' ? `canal ${a.canal}` : `potência ${POT[a.potencia].toLowerCase()}`}</text></g>`;
+    svg.innerHTML = `<image href="${calor()}" width="${W}" height="${H}" preserveAspectRatio="none" opacity=".5"/>
+      <rect width="${W}" height="${H}" fill="none" stroke="#23263a" stroke-width="6"/>${PAREDES.map(([a, b, c, d, t]) => `<path d="M${a * U} ${b * U}L${c * U} ${d * U}" stroke="${COR_P[t][0]}" stroke-width="${COR_P[t][1]}"/>`).join('')}
+      ${SALAS.map(([t, x, y]) => `<text class="ct-sala" x="${x * U}" y="${y * U}" text-anchor="middle">${t}</text>`).join('')}
+      <path class="ct-rota" d="M${CAMINHO.map(([x, y]) => `${x * U} ${y * U}`).join('L')}"/>
+      ${cli.map(c => c[0]).join('')}${cli.map(c => c[1]).join('')}${e.aps.map(ap).join('')}
+      <g class="ct-anda" style="display:none"><path class="fio"/><g class="eu"><circle r="17"/><path d="M-5-9H5V9H-5z"/></g><g class="fala"><rect x="-62" y="-54" width="124" height="28" rx="8"/><text y="-35" text-anchor="middle"></text></g></g>`;
+    host.querySelectorAll('[data-camada]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.camada === camada)));
+  }
+  const legenda = t => { $('.ct-leg').innerHTML = t ?? (camada === 'sinal'
+    ? '<i style="--c:#1f9d55"></i>ótimo <i style="--c:#8cc63f"></i>bom <i style="--c:#f0b429"></i>chamada trava <i style="--c:#d64545"></i>quase nada'
+    : `${[...new Set(ativos(e).map(a => a.canal))].sort((a, b) => a - b).map(c => `<i style="--c:${COR_CANAL[c]}"></i>canal ${c} `).join('')}<i class="lista"></i>dois APs se atrapalham`); };
 
-  desenhar();
+  // ---------- caminhada: o celular anda e a tira embaixo guarda qual AP atendeu ----------
+  function caminhar() {
+    const r = caminhada(e), minha = ++andando, dur = quieto() ? 600 : 6500, t0 = performance.now(), tira = $('.ct-tira');
+    camada = 'sinal'; mapa(); const grupo = $('.ct-anda'); grupo.style.display = '';
+    tira.innerHTML = '<div></div>'; tira.classList.add('on'); $('[data-a="andar"]').disabled = true; let feitos = 0, ultimo = null; const linha = tira.firstChild;
+    const passo = t => {
+      if (minha !== andando || !host.isConnected) return;
+      const k = Math.min(1, Math.max(0, (t - t0) / dur)), i = Math.round(k * (r.passos.length - 1)), p = r.passos[i], a = e.aps.find(x => x.id === p.ap);
+      grupo.querySelector('.eu').setAttribute('transform', `translate(${p.x * U} ${p.y * U})`); grupo.querySelector('.fala').setAttribute('transform', `translate(${Math.min(W - 66, Math.max(66, p.x * U))} ${p.y * U})`);
+      const fio = grupo.querySelector('.fio'); fio.setAttribute('d', `M${p.x * U} ${p.y * U}L${a.x * U} ${a.y * U}`); fio.setAttribute('stroke', p.trava ? '#c23b30' : COR_AP[a.id]);
+      grupo.classList.toggle('trava', p.trava); grupo.querySelector('.fala text').textContent = p.trava ? 'chamada travou' : 'chamada ok';
+      for (; feitos <= i; feitos++) { const q = r.passos[feitos], ch = q.trava ? 'x' : q.ap; if (ch !== ultimo) { linha.insertAdjacentHTML('beforeend', `<span style="--c:${q.trava ? '#c23b30' : COR_AP[q.ap]};flex:1">${q.trava ? 'travou' : e.aps.find(z => z.id === q.ap).nome}</span>`); ultimo = ch; } else linha.lastChild.style.flexGrow = +linha.lastChild.style.flexGrow + 1; }
+      linha.style.width = `${k * 100}%`;
+      if (k < 1) { requestAnimationFrame(passo); return; }
+      $('[data-a="andar"]').disabled = false; e.caminhou = true;
+      const ruim = r.passos.find(q => q.trava), seg = ruim && e.aps.find(x => x.id === ruim.ap);
+      const aviso = seg ? `O celular ouvia o ${seg.nome} a ${ruim.desce} dBm e não quis trocar. Mas o ${seg.nome} ouvia o celular a só ${ruim.sobe} dBm, e a voz sumiu.` : '';
+      legenda(seg ? `<b>${esc(aviso)}</b>` : 'O celular trocou de AP na hora certa, sem derrubar a chamada.'); conferir();
+    };
+    legenda('A cor da linha e da faixa embaixo mostra qual AP está atendendo.'); requestAnimationFrame(passo);
+  }
+
+  // ---------- painel ----------
+  const op = (lista, atual) => lista.map(([v, t]) => `<option value="${v}"${String(v) === String(atual) ? ' selected' : ''}>${t}</option>`).join('');
+  const est = (ok, t) => `<span class="ct-est ${ok}">${t}</span>`;
+  function pAps() {
+    const a = e.aps.find(x => x.id === form?.ap);
+    if (a?.adotado) return `<form data-form="ap"><h4 tabindex="-1">${a.nome}</h4><p class="ct-sub">${IP[a.id]}, porta em trunk com PoE+</p>
+      <label>Canal em 2,4 GHz<select name="canal">${op([1, 3, 6, 11].map(c => [c, `Canal ${c}`]), a.canal)}</select></label>
+      <label>Canal em 5 GHz<select disabled><option>Automático</option></select></label>
+      <label>Potência<select name="potencia">${op(Object.entries(POT), a.potencia)}</select></label>
+      <label class="ct-check"><input type="checkbox" name="todos"> Usar esta potência em todos os APs</label>
+      <div class="rtn-linha"><button class="rtn-bt forte">Aplicar</button><button type="button" class="rtn-bt" data-a="voltar">Voltar</button></div></form>`;
+    return `<ul class="ct-lista">${e.aps.map(x => `<li>${x.adotado ? `<button type="button" data-ap="${x.id}"><b>${x.nome}</b>${enviando.has(x.id) ? est('meio', 'Atualizando') : est('bom', 'No ar')}<small>canal ${x.canal}, potência ${POT[x.potencia].toLowerCase()}, ${(n => `${n} aparelho${n === 1 ? '' : 's'}`)(Object.keys(CLIENTES).filter(c => conexao(e, c).ap === x).length)}</small></button>`
+      : `<div><b>${x.nome}</b>${est('meio', 'Pendente')}<small>${IP[x.id]}, encontrado na rede agora</small><button type="button" class="rtn-bt forte" data-adotar="${x.id}">Adotar</button></div>`}</li>`).join('')}</ul>`;
+  }
+  function pRedes() {
+    if (form?.rede) {
+      const r = form.rede === 'nova' ? { nome: '', senha: '', banda: 'dual', vlan: 10, isolar: false } : e.redes.find(x => x.id === form.rede);
+      return `<form data-form="rede"><h4 tabindex="-1">${form.rede === 'nova' ? 'Nova rede Wi-Fi' : esc(r.nome)}</h4>
+        <label>Nome (SSID)<input name="nome" maxlength="24" value="${esc(r.nome)}" autocomplete="off"></label><label>Senha<input name="senha" maxlength="28" value="${esc(r.senha)}" autocomplete="off"></label>
+        <div class="ct-par"><label>Faixa<select name="banda">${op(Object.entries(FAIXA).sort((a, b) => (b[0] === 'dual') - (a[0] === 'dual')), r.banda)}</select></label><label>VLAN<select name="vlan">${op(Object.entries(VLANS).map(([v, n]) => [v, `${v}, ${n}`]), r.vlan)}</select></label></div>
+        <label class="ct-check"><input type="checkbox" name="isolar"${r.isolar ? ' checked' : ''}> Isolar clientes: um aparelho não enxerga o outro</label><p class="ct-erro" role="alert" hidden></p>
+        <div class="rtn-linha"><button class="rtn-bt forte">${form.rede === 'nova' ? 'Criar em todos os APs' : 'Salvar em todos os APs'}</button><button type="button" class="rtn-bt" data-a="voltar">Voltar</button></div></form>`;
+    }
+    return `<ul class="ct-lista">${e.redes.map(r => `<li><button type="button" data-rede="${r.id}"><b>${esc(r.nome)}</b>${est(r.ativo ? 'bom' : 'ruim', `VLAN ${r.vlan}`)}<small>${FAIXA[r.banda]}, ${r.isolar ? 'clientes isolados' : 'clientes se enxergam'}</small></button></li>`).join('')}</ul>${e.redes.length < 4 ? '<button type="button" class="rtn-bt forte" data-rede="nova">Criar rede Wi-Fi</button>' : ''}`;
+  }
+  function pClientes() {
+    return `<ul class="ct-lista ct-clis">${Object.entries(CLIENTES).map(([id, c]) => { const x = conexao(e, id), perigo = x.ok && x.servidor && id === 'visita'; return `<li class="${form?.cli === id ? 'sel' : ''}"><div><b>${c.nome}</b>${est(!x.ok ? 'ruim' : x.dbm >= BOM ? 'bom' : 'meio', x.ok ? `${x.dbm} dBm` : 'Sem conexão')}
+      <small>${x.ok ? `${esc(x.rede.nome)}, ${x.banda === 5 ? '5' : '2,4'} GHz no ${x.ap.nome}<br>${x.ip}, ${x.servidor ? `<span class="${perigo ? 'ct-mal' : ''}">chega no servidor e na internet</span>` : 'só sai para a internet'}` : esc(x.motivo)}</small>${!x.ok && x.rede ? `<button type="button" class="rtn-bt" data-rede="${x.rede.id}">Abrir a rede ${esc(x.rede.nome)}</button>` : ''}</div></li>`; }).join('')}</ul>`;
+  }
+  function painel(foco) {
+    host.querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === aba)));
+    $('.ct-painel').innerHTML = { aps: pAps, redes: pRedes, clientes: pClientes }[aba]();
+    if (foco) $('.ct-painel h4')?.focus({ preventScroll: true });
+  }
+  function missao(novo) {
+    const q = MISSOES[m], el = $('.ct-missao');
+    $('.ct-prog').innerHTML = MISSOES.map((x, i) => `<li class="${i < m || (i === m && feito) ? 'ok' : ''}"${i === m ? ' aria-current="step"' : ''}>${i < m || (i === m && feito) ? '✓' : i + 1}</li>`).join('');
+    el.className = `ct-missao${feito ? ' feita' : ''}${novo ? ' novo' : ''}`; if (novo) { el.classList.remove('novo'); void el.offsetWidth; el.classList.add('novo'); }
+    el.innerHTML = !q ? '<div><b>Rede entregue</b><p>Três APs, canais limpos, roaming, visitantes isolados e câmera no ar. Continue mexendo à vontade.</p></div>'
+      : `<div><b>${feito ? 'Feito: ' : `${m + 1}. `}${q.titulo}</b><p>${feito ? q.fim : q.texto}</p></div>${feito ? `<button type="button" class="rtn-bt forte" data-a="prox">${m + 1 < MISSOES.length ? 'Próxima' : 'Concluir'}</button>` : ''}`;
+  }
+  function conferir() { if (!feito && MISSOES[m]?.ok(e)) { feito = true; missao(true); evento('controladora_missao', { missao: MISSOES[m].id }); } }
+  const tudo = foco => { mapa(); painel(foco); legenda(); };
+  // como na vida real, a configuração leva um instante para chegar nos APs
+  function enviar(ids, mudar) {
+    ids.forEach(i => enviando.add(i)); form = null; andando++; $('[data-a="andar"]').disabled = false; $('.ct-tira').classList.remove('on'); mapa(); painel(); legenda('Enviando a configuração para ' + (ids.length > 1 ? `${ids.length} APs ao mesmo tempo.` : 'o AP.'));
+    const de = e; setTimeout(() => { if (de !== e || !host.isConnected) return; enviando.clear(); mudar(); tudo(); conferir(); }, quieto() ? 100 : 1200);
+  }
+
+  function clicar(b) {
+    const d = b.dataset;
+    if (d.a === 'zerar') { zerar(); $('.ct-tira').classList.remove('on'); $('[data-a="andar"]').disabled = false; missao(true); tudo(); }
+    else if (d.a === 'prox') { m++; feito = false; const q = MISSOES[m]; if (q) { aba = q.aba; camada = q.camada; } form = null; e.caminhou = false; andando++; $('.ct-tira').classList.remove('on'); missao(true); tudo(); conferir(); }
+    else if (d.a === 'andar') caminhar();
+    else if (d.a === 'voltar') { form = null; tudo(); }
+    else if (d.camada) { camada = d.camada; andando++; $('[data-a="andar"]').disabled = false; mapa(); legenda(); }
+    else if (d.aba) { aba = d.aba; form = null; painel(); }
+    else if (d.adotar) enviar([d.adotar], () => { e.aps.find(a => a.id === d.adotar).adotado = true; });
+    else if (d.ap) { aba = 'aps'; form = { ap: d.ap }; tudo(true); }
+    else if (d.rede) { aba = 'redes'; form = { rede: d.rede }; painel(true); }
+    else if (d.cli) { aba = 'clientes'; form = { cli: d.cli }; painel(); $('.ct-clis .sel')?.scrollIntoView({ block: 'nearest' }); }
+  }
+  host.addEventListener('click', ev => { const b = ev.target.closest('button[data-a], button[data-camada], button[data-aba], button[data-adotar], button[data-ap], button[data-rede], g[data-ap], g[data-cli]'); if (b) clicar(b); });
+  host.addEventListener('keydown', ev => { const g = ev.target.closest('g[role="button"]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); clicar(g); } });
+  host.addEventListener('submit', ev => {
+    ev.preventDefault(); const f = ev.target, v = Object.fromEntries(new FormData(f));
+    if (f.dataset.form === 'ap') { const id = form.ap, alvos = v.todos ? ativos(e).map(a => a.id) : [id]; enviar(alvos, () => { e.aps.forEach(a => { if (a.id === id) a.canal = +v.canal; if (alvos.includes(a.id)) a.potencia = v.potencia; }); if (MISSOES[m]?.id === 'andar' && !feito) legenda('Potência aplicada. Aperte Caminhar para testar.'); }); return; }
+    const nome = v.nome.trim(), qual = form.rede, erro = !nome ? 'Dê um nome para a rede.' : v.senha.length < 8 ? 'A senha precisa de 8 caracteres ou mais. É regra do WPA2 e do WPA3.' : e.redes.some(r => r.id !== qual && r.nome.toLowerCase() === nome.toLowerCase()) ? 'Já existe uma rede com esse nome.' : '';
+    if (erro) { const p = f.querySelector('.ct-erro'); p.textContent = erro; p.hidden = false; f.elements[/senha/.test(erro) ? 'senha' : 'nome'].focus(); return; }
+    const dados = { nome, senha: v.senha, banda: v.banda, vlan: +v.vlan, isolar: !!v.isolar };
+    enviar(ativos(e).map(a => a.id), () => { if (qual === 'nova') e.redes.push({ id: `r${Date.now()}`, ativo: true, ...dados }); else Object.assign(e.redes.find(r => r.id === qual), dados); if (dados.vlan === 30) aba = 'clientes'; });
+  });
+  missao(); tudo();
 }

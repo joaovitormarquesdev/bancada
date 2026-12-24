@@ -18,7 +18,7 @@
       <figure data-il="promptPartes"></figure>
       <h2>Navegar pelas pastas</h2>
       <p>O Prompt sempre está dentro de uma pasta, mostrada antes do sinal <code>&gt;</code>, como <code>C:\Users\Aluno&gt;</code>. No Windows, os comandos não diferenciam maiúsculas de minúsculas: <code>DIR</code> e <code>dir</code> fazem a mesma coisa.</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>dir</code></dt><dd>Lista os arquivos e subpastas do lugar onde você está.</dd>
         <dt><code>cd Documentos</code></dt><dd>Entra na pasta <code>Documentos</code>. Use <code>cd ..</code> para subir um nível, <code>cd \</code> para ir direto à raiz <code>C:\</code> e <code>cd</code> sozinho para ver o caminho atual.</dd>
         <dt><code>mkdir backup</code></dt><dd>Cria uma pasta nova chamada <code>backup</code>. O atalho <code>md</code> faz o mesmo.</dd>
@@ -42,7 +42,7 @@
 
     <section data-aba="Sistema e reparo"><div class="txt">
       <h2>Quatro comandos que salvam o Windows</h2>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>tasklist</code> e <code>taskkill</code></dt><dd>Mostram os processos abertos com o PID (número de identificação) e permitem encerrar um programa travado com <code>taskkill /im notepad.exe /f</code>.</dd>
         <dt><code>sfc /scannow</code></dt><dd>Verifica arquivos protegidos do Windows e troca os que estiverem corrompidos. Exige Prompt como Administrador.</dd>
         <dt><code>chkdsk</code></dt><dd>Examina o sistema de arquivos do disco em busca de erros. Com <code>/f /r</code> corrige setores com defeito na próxima reinicialização.</dd>
@@ -150,7 +150,7 @@ Resolve-DnsName bancadati.vercel.app</code></pre>
       <h2>As três camadas de qualquer Linux</h2>
       <figure data-il="linuxCamadas"></figure>
       <p>Quando alguém diz "estou usando Linux", na prática existem três peças trabalhando juntas. Pensar em um carro deixa tudo claro na primeira leitura:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Kernel (o motor)</dt><dd>É o coração do sistema operacional, criado por Linus Torvalds em 1991. O kernel conversa direto com o hardware: controla o processador, divide a memória RAM entre os programas, lê e grava no SSD e envia pacotes pela placa de rede. Você nunca conversa com o kernel diretamente, mas nada funciona sem ele.</dd>
         <dt>Shell / bash (o tradutor)</dt><dd>É o programa que roda dentro da janela do terminal esperando você digitar. Quando você escreve <code>ls -la</code> e aperta Enter, o <strong>bash</strong> (Bourne Again Shell, o shell mais comum no Linux) lê a sua frase, entende o que você pediu e repassa a ordem para o kernel executar.</dd>
         <dt>Distribuição (o carro montado)</dt><dd>Sozinho, o motor não tem banco, volante nem painel. Uma <strong>distribuição</strong> (ou <em>distro</em>, como <strong>Linux Mint</strong>, <strong>Ubuntu</strong>, <strong>Debian</strong> ou <strong>Fedora</strong>) pega o mesmo kernel Linux e monta um sistema completo em volta dele: ambiente gráfico, navegador, loja de programas e gerenciador de pacotes (como o <code>apt</code>). Por isso, os comandos de terminal que você aprende no Linux Mint funcionam praticamente iguais num servidor Ubuntu ou Debian.</dd>
@@ -292,7 +292,7 @@ df -h</code></pre>
     <section data-aba="Navegação, arquivos e nano"><div class="txt">
       <h2>Comandos essenciais no dia a dia</h2>
       <p>Regra importante: no Linux, maiúsculas e minúsculas fazem diferença. <code>Documentos</code> e <code>documentos</code> são nomes diferentes.</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>pwd</code></dt><dd>Mostra em qual pasta você está agora.</dd>
         <dt><code>ls</code></dt><dd>Lista o conteúdo da pasta. Use <code>ls -l</code> para ver permissões e tamanhos, <code>ls -a</code> para ver arquivos ocultos (que começam com ponto, como <code>.bashrc</code>), ou junte tudo em <code>ls -la</code>.</dd>
         <dt><code>cd</code></dt><dd>Muda de pasta: <code>cd Documentos</code>, <code>cd ..</code> para voltar um nível, <code>cd ~</code> para voltar à sua pasta pessoal e <code>cd /etc</code> para ir direto a um caminho absoluto.</dd>
@@ -787,7 +787,7 @@ sudo chown -R www-data:www-data /var/www/meu-site</code></pre>
 
       <h2>Flag curta (<code>-a</code>) vs flag longa (<code>--all</code>)</h2>
       <p>Você vai reparar rápido que quase toda opção no Linux tem dois jeitos de escrever: uma versão curta com <strong>um traço</strong> e uma letra só, e uma versão longa com <strong>dois traços</strong> e uma palavra inteira.</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Traço simples (<code>-l</code>, <code>-a</code>, <code>-h</code>)</dt><dd>Usa apenas uma letra. É feita para digitar rápido no dia a dia. O melhor truque: quando várias flags curtas não pedem valor extra, você pode grudar todas atrás de um único traço. Escrever <code>ls -l -a -h</code> é exatamente a mesma coisa que escrever <code>ls -lah</code> (e a ordem delas não muda o resultado).</dd>
         <dt>Traço duplo (<code>--all</code>, <code>--human-readable</code>)</dt><dd>Usa o nome por extenso em inglês. Não dá para grudar uma na outra, então fica mais comprida para digitar na hora. Em compensação, é excelente dentro de scripts e anotações da empresa: quem abrir seu script seis meses depois bate o olho em <code>grep --ignore-case --line-number</code> e entende na hora sem precisar consultar manual.</dd>
       </dl>
@@ -901,7 +901,7 @@ tar -cfvz backup.tar.gz pasta/</pre>
       <h2>A estrutura real de uma página <code>man</code></h2>
       <p>Enquanto o <code>--help</code> mostra um resumo rápido na própria tela, o comando <code>man</code> (de <em>manual</em>) abre a documentação completa do programa em uma tela separada, como <code>man ls</code> ou <code>man ssh</code>.</p>
       <p>Ninguém lê uma página <code>man</code> do começo ao fim como se fosse um livro. Toda página <code>man</code> segue as mesmas seções padrão, então você pula direto para o que precisa:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>NAME</code></dt><dd>Uma única linha dizendo o nome do comando e o que ele faz (ótimo para confirmar se você abriu a ferramenta certa).</dd>
         <dt><code>SYNOPSIS</code></dt><dd>A linha oficial de uso com colchetes, chaves e argumentos, no mesmo formato que você acabou de decifrar no <code>--help</code>.</dd>
         <dt><code>DESCRIPTION</code></dt><dd>Explica em detalhes o comportamento padrão do comando e casos especiais.</dd>
@@ -912,7 +912,7 @@ tar -cfvz backup.tar.gz pasta/</pre>
 
       <h2>Como navegar no <code>less</code> sem achar que travou</h2>
       <p>Quem abre o <code>man</code> pela primeira vez quase sempre acha que o terminal travou, porque o prompt some e digitar comandos não faz nada. Ele não travou: você só está dentro do leitor de páginas (<code>less</code>). Guarde estas seis teclas e você domina qualquer manual:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>Espaço</code> (ou <code>Page Down</code>)</dt><dd>Avança uma tela inteira para baixo.</dd>
         <dt><code>b</code> (de <em>back</em>)</dt><dd>Volta uma tela inteira para cima.</dd>
         <dt><code>/palavra</code> + Enter</dt><dd>Busca uma palavra dentro do manual inteiro. Por exemplo, digite <code>/EXAMPLES</code> ou <code>/size</code> e aperte Enter para pular direto para lá.</dd>
@@ -1004,7 +1004,7 @@ tar --help | grep -i extract</pre>
     <section data-aba="Processos: o que está rodando"><div class="txt">
       <h2>Todo programa aberto é um processo</h2>
       <p>Cada programa rodando ganha um número chamado <strong>PID</strong> (identificador do processo). É o mesmo conceito do Gerenciador de Tarefas do Windows, só que no terminal.</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>ps aux</code></dt><dd>Lista todos os processos, de todos os usuários, com o uso de CPU e memória. Combine com o filtro: <code>ps aux | grep nginx</code>.</dd>
         <dt><code>top</code> e <code>htop</code></dt><dd>Painel ao vivo, atualizado a cada segundo, com quem está comendo mais CPU e memória no topo. O <code>htop</code> é colorido e aceita o mouse (instale com <code>sudo apt install htop</code>). Sai com <code>q</code>.</dd>
         <dt><code>free -h</code></dt><dd>Memória total, usada e livre, em GB legíveis.</dd>
@@ -1039,7 +1039,7 @@ tar --help | grep -i extract</pre>
     <section data-aba="Logs com journalctl"><div class="txt">
       <h2>Ler o log antes de sair reiniciando</h2>
       <p>Reiniciar resolve o sintoma, mas apaga a pista. Antes, olhe o que o serviço disse ao cair. O systemd guarda os logs de todos os serviços num lugar só, e o <code>journalctl</code> lê esses logs:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>journalctl -u nginx</code></dt><dd>Só os logs do serviço nginx. O <code>-u</code> vem de "unit" (unidade).</dd>
         <dt><code>journalctl -u nginx --since "1 hour ago"</code></dt><dd>Só a última hora. Aceita também <code>--since today</code> ou uma data.</dd>
         <dt><code>journalctl -f</code></dt><dd>Acompanha o log ao vivo, como o <code>tail -f</code>. Sai com <code>Ctrl + C</code>.</dd>

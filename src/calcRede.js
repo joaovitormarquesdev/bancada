@@ -1,4 +1,4 @@
-// Contas das aulas de rede e energia: nobreak, VLAN e planejamento de uma rede pequena.
+// Contas das aulas de rede e energia: nobreak e planejamento de uma rede pequena.
 
 // Consumo típico em watts. Valores médios de uso, não o máximo da etiqueta da fonte.
 export const CONSUMO = {
@@ -30,29 +30,6 @@ export function dimensionarNobreak(itens, fpNobreak = 0.5, folga = 0.3) {
   const va = fpNobreak > 0 ? wAlvo / fpNobreak : null;
   const modelo = va === null ? null : MODELOS_VA.find(m => m >= va) ?? null;
   return { w, wAlvo, va, kva: va === null ? null : va / 1000, modelo, wModelo: modelo ? modelo * fpNobreak : null };
-}
-
-// ---------- VLAN ----------
-// portas: { [n]: { modo: 'access' | 'trunk', vlan } }. Aparelhos ficam numa porta; os do Wi-Fi ficam num SSID do AP.
-export const SSIDS = { Empresa: 10, Visitantes: 30 };
-export function vlanDe(aparelho, portas) {
-  const p = portas[aparelho.porta];
-  if (!p) return null;
-  if (aparelho.ssid) {
-    const v = SSIDS[aparelho.ssid];
-    // o AP só entrega a VLAN do SSID se a porta dele levar essa VLAN
-    return p.modo === 'trunk' || p.vlan === v ? v : null;
-  }
-  return p.modo === 'access' ? p.vlan : null;
-}
-// Dois aparelhos se falam direto quando estão na mesma VLAN. Entre VLANs, só com roteamento.
-export function alcanca(a, b, portas, { roteamento = false, isolarVisitantes = true } = {}) {
-  const va = vlanDe(a, portas), vb = vlanDe(b, portas);
-  if (va === null || vb === null) return { ok: false, motivo: 'sem-vlan' };
-  if (va === vb) return { ok: true, motivo: 'mesma' };
-  if (!roteamento) return { ok: false, motivo: 'vlans-diferentes' };
-  if (isolarVisitantes && (va === 30 || vb === 30)) return { ok: false, motivo: 'bloqueado' };
-  return { ok: true, motivo: 'roteado' };
 }
 
 // ---------- planejar ----------

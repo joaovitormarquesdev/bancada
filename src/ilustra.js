@@ -542,7 +542,65 @@ export const FIG = {
       o += t(310, 204, 'Os números mostram a ordem dos testes: comece pelo cabo, que é o mais barato.', 'mini', 'middle');
       return svg(620, 214, o);
     } },
-  nobreakTipos: { legenda: 'O caminho da energia nos três tipos de nobreak.', svg: () => VAR.nobreak.svg() },
+  nobreakTipos: { legenda: 'Verde é o caminho com a luz normal. Laranja é o caminho quando a luz cai. No online, a energia já passa pelo inversor o tempo todo.',
+    svg: () => {
+      const N = '#2f9e6b', Q = '#e07d2c';
+      const cx = (x, y, w, s, cor = '#fff') => r(x, y - 19, w, 38, cor, 7, 2) + t(x + w / 2, y + 5, s, 'b2', 'middle');
+      const via = (d, cor) => p(d, 'none', cor, 5), fila = (y, nome, sub) => t(14, y - 2, nome, 'b2') + t(14, y + 18, sub, 'm');
+      let o = '';
+      // offline
+      o += fila(58, 'Offline', 'direto da tomada') + via('M250 58 H560', N) + via('M250 116 H352 M446 116 H500 V72', Q) + cx(178, 58, 80, 'Tomada') + cx(178, 116, 80, 'Bateria', '#f5c84b') + cx(352, 116, 94, 'Inversor', '#e8eaf0') + cx(462, 58, 76, 'Relé', '#e8eaf0') + cx(590, 58, 66, 'PC') + via('M540 58 H588', N);
+      o += l(14, 156, 656, 156, '#ddd6c6', 1.5);
+      // interativo
+      o += fila(206, 'Interativo', 'corrige a tensão') + via('M250 206 H588', N) + via('M250 264 H352 M446 264 H500 V220', Q) + cx(178, 206, 80, 'Tomada') + cx(306, 206, 104, 'Regulador', '#d8efe2') + cx(178, 264, 80, 'Bateria', '#f5c84b') + cx(352, 264, 94, 'Inversor', '#e8eaf0') + cx(462, 206, 76, 'Relé', '#e8eaf0') + cx(590, 206, 66, 'PC');
+      o += l(14, 304, 656, 304, '#ddd6c6', 1.5);
+      // online: a bateria pendura entre o retificador e o inversor
+      o += fila(354, 'Online', 'dupla conversão') + via('M250 354 H588', N) + via('M432 412 V354', Q) + cx(178, 354, 80, 'Tomada') + cx(294, 354, 108, 'Retificador', '#d8efe2') + cx(462, 354, 94, 'Inversor', '#d8efe2') + cx(392, 412, 80, 'Bateria', '#f5c84b') + cx(590, 354, 66, 'PC') + c(432, 354, 5, INK, 0);
+      return svg(670, 440, o);
+    } },
+  ondas: { legenda: 'As três formas de onda que saem de um nobreak na bateria. Quanto mais perto da curva da tomada, menos a fonte e os motores reclamam.',
+    svg: () => {
+      const X = 176, L = 250, A = 34;
+      const curva = (y, f) => { let d = ''; for (let i = 0; i <= L; i += 1) d += `${i ? 'L' : 'M'}${X + i} ${(y - A * f((i / (L / 2)) % 1)).toFixed(1)} `; return d; };
+      const F = [
+        ['Senoidal pura', 'Online e interativo melhor', 'Tudo funciona: servidor, fonte', 'com PFC ativo, motor', VERDE, x => Math.sin(x * Math.PI * 2)],
+        ['Aproximada', 'Offline e interativo comum', 'PC simples funciona. Fonte com', 'PFC ativo pode desligar', '#c77a12', x => (x > 0.12 && x < 0.38 ? 1 : x > 0.62 && x < 0.88 ? -1 : 0)],
+        ['Quadrada', 'Modelo muito antigo ou inversor barato', 'Esquenta motor e fonte.', 'Não use em servidor', VERM, x => (x < 0.5 ? 0.86 : -0.86)]];
+      let o = '';
+      F.forEach(([n, , e1, e2, cor, f], i) => {
+        const y = 54 + i * 104; if (i) o += l(16, y - 52, 684, y - 52, '#ddd6c6', 1.5);
+        o += t(16, y + 6, n, 'b2') + l(X, y, X + L, y, '#aeb3c0', 1.4) + p(curva(y, x => Math.sin(x * Math.PI * 2)), 'none', '#c9cdd8', 2.4) + p(curva(y, f), 'none', cor, 4);
+        o += t(452, y - 5, e1, 'm') + t(452, y + 17, e2, 'm');
+      });
+      return svg(700, 316, o);
+    } },
+  quedaLuz: { legenda: 'O que chega no computador no instante em que a luz cai. O offline e o interativo levam alguns milissegundos para trocar; o online já estava no inversor.',
+    svg: () => {
+      const X = 150, Q = 330, FIM = 670, A = 30; let o = '';
+      const onda = (y, de, ate, tipo) => { let d = ''; for (let x = de; x <= ate; x += 1) { const q = ((x - X) / 72) % 1, v = tipo ? (q > 0.12 && q < 0.38 ? 1 : q > 0.62 && q < 0.88 ? -1 : 0) : Math.sin(q * Math.PI * 2); d += `${x === de ? 'M' : 'L'}${x} ${(y - A * v).toFixed(1)} `; } return d; };
+      o += r(Q, 34, FIM - Q, 302, '#fdeceb', 0, 0) + t(Q + 8, 24, 'a luz caiu', 'b2') + t(X, 24, 'tomada normal', 'm');
+      [['Tomada', 82], ['Offline ou', 170], ['Online', 276]].forEach(([n, y], i) => {
+        o += t(16, i === 1 ? y - 4 : y + 6, n, 'b2') + (i === 1 ? t(16, y + 18, 'interativo', 'b2') : '') + l(X, y, FIM, y, '#aeb3c0', 1.4);
+        o += p(onda(y, X, Q, 0), 'none', i ? '#2f6bb8' : '#6b7080', 3.6);
+        if (i === 0) o += l(Q, y, FIM, y, VERM, 3.6);
+        if (i === 1) o += l(Q, y, Q + 34, y, VERM, 4.5) + p(onda(y, Q + 34, FIM, 1), 'none', '#c77a12', 3.6) + t(Q + 6, y + 50, '2 a 10 ms sem energia, depois bateria', 'm');
+        if (i === 2) o += p(onda(y, Q, FIM, 0), 'none', VERDE, 3.6) + t(Q + 6, y + 50, 'nenhum corte: só muda a origem da energia', 'm');
+      });
+      o += l(Q, 32, Q, 336, VERM, 2.5);
+      return svg(690, 344, o);
+    } },
+  quedaRack: { legenda: 'Uma queda longa em um rack com 30 minutos de bateria. O desligamento começa cedo, porque desligar máquina virtual e banco de dados também leva tempo.',
+    svg: () => {
+      const X0 = 40, K = 20.5, x = m => X0 + m * K; let o = '';
+      o += r(x(0), 96, 30 * K, 44, '#fff', 6, 2) + `<path d="M${x(0)} 96 H${x(30)} L${x(30)} 140 H${x(0)} Z" fill="#fff"/>` + p(`M${x(0)} 98 L${x(30)} 136 V139 H${x(0)} Z`, '#9bd3ae', '#9bd3ae', 0) + r(x(20), 97, 10 * K - 1, 42, 'rgba(200,66,58,.22)', 0, 0) + r(x(0), 96, 30 * K, 44, 'none', 6, 2);
+      o += t(x(0.6), 132, 'carga da bateria', 'm') + t(x(25), 124, 'reserva', 'b2', 'middle');
+      [[0, 'Luz cai', 'nada desliga', 1], [2, 'Alerta', 'e-mail e Zabbix', 0], [8, 'Desligar VMs', 'e banco de dados', 1], [14, 'Desligar o host', 'e o storage', 0], [20, 'Só a rede', 'switch e firewall', 1]].forEach(([m, a, b, cima]) => {
+        const y = cima ? 34 : 196; o += l(x(m), cima ? 60 : 140, x(m), cima ? 96 : 178, INK, 2) + c(x(m), 118, 6, '#f5c84b', 2) + t(x(m) - (m ? 6 : 4), y, a, 'b2') + t(x(m) - (m ? 6 : 4), y + 20, b, 'm');
+      });
+      for (const m of [0, 10, 20, 30]) o += t(x(m), 250, `${m} min`, 'm', m === 30 ? 'end' : m ? 'middle' : 'start') + l(x(m), 226, x(m), 234, INK, 1.6);
+      o += l(x(0), 230, x(30), 230, INK, 1.6);
+      return svg(690, 262, o);
+    } },
   rackU: { legenda: 'Um rack de 12U visto de frente. Cada furinho da coluna marca uma posição de parafuso, e cada U tem 4,45 cm de altura. Equipamento de rack comum ocupa 1U ou 2U.',
     svg: () => svg(440, 230, rackFrente(40, 10, 12, [[1, 1, 'vent', 'ventilação'], [2, 1, 'pp', 'patch panel'], [3, 1, 'org', 'organizador'], [4, 1, 'sw', 'switch'], [5, 1, 'pp', 'patch panel 2'], [6, 1, 'org', ''], [7, 1, 'sw', 'switch 2'], [8, 2, 'band', 'roteador'], [10, 1, 'vazio', 'livre'], [11, 2, 'nb', 'nobreak']].map(z => z[0] === 11 ? [11, 2, 'nb', 'nobreak'] : z).filter(z => z[0] + z[1] - 1 <= 12))) },
   nobreakDentro: { legenda: 'Por dentro de um nobreak torre de escritório. A bateria selada de 12 V 7 Ah ocupa quase metade do espaço; o transformador e a placa carregam a bateria e invertem 12 V para 127/220 V nas tomadas NBR 14136 quando a luz cai.',
@@ -561,7 +619,7 @@ export const FIG = {
       o += r(65, 76, 8, 7, '#d8dde6', 1, 0.8) + r(179, 76, 8, 7, '#d8dde6', 1, 0.8);
       o += `<text x="69" y="72" class="mini" style="fill:${VERM}" text-anchor="middle" font-weight="700">+</text>`;
       o += `<text x="183" y="72" class="mini claro" text-anchor="middle" font-weight="700">-</text>`;
-      o += etiquetaTxt(58, 124, 138, 66, ['BATERIA SELADA VRLA', '12V  7Ah', 'chumbo-ácido (troca 2-4 anos)']);
+      o += etiquetaTxt(58, 124, 138, 66, ['BATERIA SELADA VRLA', '12V  7Ah', 'troque a cada 2 a 4 anos']);
 
       // cabos grosso vermelho (+) e preto (-) até a placa
       o += fio('M69 78 C69 52 135 48 242 62', VERM, 3.6);
@@ -607,14 +665,6 @@ export const FIG = {
       o += t(289, 254, '3. Transformador', 'm', 'middle');
       o += t(497, 254, '4. Tomadas 3 pinos', 'm', 'middle');
       return svg(580, 264, o);
-    } },
-  onda: { legenda: 'A tomada entrega uma onda senoidal, lisa. Nobreaks baratos geram uma onda em degraus, a "senoidal aproximada". A maioria dos computadores aceita, mas algumas fontes com PFC ativo desligam com ela.',
-    svg: () => {
-      let a = 'M20 70', b = 'M260 70';
-      for (let i = 0; i <= 200; i += 4) a += ` L${20 + i} ${70 - 40 * Math.sin(i / 200 * Math.PI * 2)}`;
-      const deg = [[0, 0], [25, -1], [75, 0], [100, 0], [125, 1], [175, 0], [200, 0]];
-      b = 'M260 70'; for (let k = 1; k < deg.length; k++) b += ` L${260 + deg[k - 1][0]} ${70 + deg[k - 1][1] * 40} L${260 + deg[k][0]} ${70 + deg[k - 1][1] * 40}`;
-      return svg(480, 140, l(20, 70, 220, 70, '#9aa0aa', 1) + p(a, 'none', ROXO, 3) + t(120, 132, 'senoidal pura: tomada e nobreak online', 'm', 'middle') + l(260, 70, 460, 70, '#9aa0aa', 1) + p(b, 'none', VERM, 3) + t(360, 132, 'senoidal aproximada: nobreak barato', 'm', 'middle'));
     } },
   hubSwitch: { legenda: 'O computador A manda dados para o C. O hub repete para todas as portas, e todo mundo recebe o que não pediu. O switch sabe em qual porta está o C e entrega só lá.',
     svg: () => {
@@ -756,27 +806,27 @@ export const FIG = {
       o += t(66, 210, 'principal', 'm', 'middle') + t(273, 210, 'remoto', 'm', 'middle') + t(336, 120, 'o 7 não acendeu', 'h') + seta(334, 124, 290, 150, 16);
       return svg(440, 218, o);
     } },
-  apPartes: { legenda: 'Access point corporativo de teto (estilo UniFi / Omada / Intelbras) visto por baixo e de lado. Um único cabo de rede leva dados e energia (PoE) até a porta traseira.',
+  apPartes: { legenda: 'O switch no rack manda dados e energia pelo mesmo cabo. No teto, o AP transforma os dados em rádio e o celular responde pelo ar.',
     svg: () => {
-      let o = '';
-      // Vista por baixo: disco branco elegante com anel de LED azul brilhante (estilo UniFi U6)
-      o += c(116, 94, 68, '#eceae4', 2) + c(116, 94, 60, '#f8f7f3', 1);
-      o += c(116, 94, 26, '#e2e5ec', 1.2);
-      o += `<circle cx="116" cy="94" r="24" fill="none" stroke="#2d9cff" stroke-width="4.5"/>`;
-      o += c(116, 94, 18, '#f8f7f3', 0.8);
-      o += t(116, 182, 'por baixo: anel LED de status', 'm', 'middle');
-
-      // Vista lateral em corte: cúpula curva + suporte de teto + porta RJ45 PoE traseira
-      o += `<path d="M222 86 Q312 108 402 86 L396 74 H228 Z" fill="#f8f7f3" stroke="${INK}" stroke-width="2"/>`;
-      o += r(262, 60, 100, 14, '#c7ccd4', 3, 1.5); // suporte preso ao forro/teto
-      o += r(302, 46, 20, 16, '#181c24', 2, 1.3); // cavidade RJ45 PoE
-      o += fio('M312 46 C312 24 376 24 426 26', '#2f6bb8', 4.5);
-      // sinalização sutil das antenas internas
-      o += p('M248 84 Q260 76 272 84', 'none', '#7b879c', 1.5) + p('M352 84 Q364 76 376 84', 'none', '#7b879c', 1.5);
-      o += t(428, 14, '1 cabo só: dados + energia (PoE)', 'h', 'end');
-      o += t(312, 122, 'suporte fixado no teto', 'm', 'middle');
-      o += t(312, 142, 'antenas 2,4 e 5 GHz internas', 'mini', 'middle');
-      return svg(444, 192, o);
+      // forro, parede do rack e piso
+      let o = r(20, 30, 600, 12, '#ded6c4', 2, 1.4) + l(20, 282, 620, 282, INK, 2);
+      // rack com switch
+      o += corpo(40, 120, 132, 158, '#2b2f3a', 6) + r(50, 132, 112, 28, '#14171f', 3, 1);
+      for (let i = 0; i < 6; i++) o += r(56 + i * 17, 140, 13, 11, i === 5 ? '#f5c84b' : '#5b6172', 1.5, 0.8);
+      for (let i = 0; i < 3; i++) o += r(50, 170 + i * 32, 112, 24, '#3a3f4d', 3, 1);
+      o += t(106, 110, 'Switch PoE', 'b2', 'middle');
+      // cabo pelo forro
+      o += fio('M147 140 C147 70 158 24 210 24 H352 C368 24 372 28 372 44', '#2f6bb8', 5);
+      o += `<circle r="5" fill="#f5c84b" stroke="${INK}" stroke-width="1.4"><animateMotion dur="2.6s" repeatCount="indefinite" path="M147 140 C147 70 158 24 210 24 H352 C368 24 372 28 372 44"/></circle>`;
+      o += t(262, 14, 'um cabo: dados e energia', 'm', 'middle');
+      // AP preso no forro
+      o += r(338, 42, 68, 8, '#aab1bd', 2, 1.2) + `<path d="M306 50 H438 Q432 72 372 74 Q312 72 306 50 Z" fill="#f8f7f3" stroke="${INK}" stroke-width="2"/>` + `<ellipse cx="372" cy="69" rx="20" ry="3.4" fill="#2d9cff"/>`;
+      o += t(292, 66, 'Access point', 'b2', 'end');
+      // ondas até o celular
+      for (let i = 0; i < 4; i++) { const k = 34 + i * 30; o += `<path d="M${372 + k * 0.42} ${76 + k * 0.92} A${k} ${k} 0 0 0 ${372 + k * 0.96} ${76 + k * 0.3}" fill="none" stroke="${ROXO}" stroke-width="3" stroke-linecap="round" opacity="${1 - i * 0.18}"/>`; }
+      o += r(520, 176, 44, 78, '#23263a', 8, 1.6) + r(525, 184, 34, 58, '#cfe0f5', 3, 0.8) + t(542, 272, 'Celular', 'b2', 'middle');
+      o += t(420, 238, 'pelo ar, em 2,4 ou 5 GHz', 'm', 'middle');
+      return svg(640, 292, o);
     } },
   vlanSwitch: { legenda: 'Um switch gerenciável dividido em três VLANs. Portas azuis só falam com azuis, verdes com verdes; para cruzar entre VLANs, o tráfego sobe pela porta 8 (trunk) até o firewall.',
     svg: () => {
@@ -815,13 +865,17 @@ export const FIG = {
       o += t(238, 200, 'access: só a VLAN 10, sem etiqueta (PC comum)', 'm', 'middle');
       return svg(444, 212, o);
     } },
-  vaW: { legenda: 'W é a potência que vira trabalho. VA é a que circula no fio. O fator de potência liga as duas: W = VA × FP. Num nobreak de 1200 VA com FP 0,5, o limite real é 600 W.',
+  vaW: { legenda: 'Um nobreak de 1200 VA com fator de potência 0,5 só entrega 600 W. Some os watts dos aparelhos e compare com esse número.',
     svg: () => {
-      let o = p('M40 170 L300 170 L300 40 Z', '#fff6d6', INK, 2);
-      o += t(170, 194, 'W: potência real', 'b2', 'middle') + t(312, 110, 'parte que vai e volta', 'm') + t(150, 92, 'VA: potência aparente', 'b2', 'end');
-      o += p('M80 170 A40 40 0 0 0 76 154', 'none', ROXO, 2) + t(96, 162, 'FP', 'h');
-      o += corpo(350, 30, 120, 60, '#1c1d22', 6) + `<text x="410" y="56" class="mini claro" text-anchor="middle">1200 VA</text><text x="410" y="72" class="mini claro" text-anchor="middle">600 W · FP 0,5</text>`;
-      return svg(490, 204, o);
+      let o = t(20, 26, 'O que a etiqueta anuncia: 1200 VA', 'b2');
+      o += r(20, 38, 560, 52, '#fff', 8, 2) + r(20, 38, 280, 52, '#f5c84b', 8, 2);
+      for (let i = 0; i < 17; i++) o += l(312 + i * 16, 86, 324 + i * 16, 42, '#c9cdd8', 2);
+      o += t(160, 70, '600 W viram trabalho', 'b2', 'middle') + r(338, 52, 204, 25, '#fff', 4, 0) + t(440, 70, 'só circula no fio', 'm', 'middle');
+      o += `<path d="M300 90 V252" stroke="${VERM}" stroke-width="2.5" stroke-dasharray="6 6"/>` + t(308, 112, 'limite real: 600 W', 'm');
+      const pc = (x, y, cor) => r(x, y, 112, 40, cor, 6, 1.6) + t(x + 56, y + 26, 'PC 250 W', 'mini', 'middle');
+      o += pc(20, 126, '#cdeed8') + pc(136, 126, '#cdeed8') + t(312, 152, '500 W: cabe', 'b2');
+      o += pc(20, 188, '#f6cfca') + pc(136, 188, '#f6cfca') + pc(252, 188, '#f6cfca') + t(376, 214, '750 W: desarma', 'b2');
+      return svg(600, 260, o);
     } },
   nobreakServidor: { legenda: 'Nobreak online de rack 19" (3 kVA a 10 kVA) com módulo de baterias externo embaixo e painel traseiro real: tomadas IEC, porta USB/Serial, slot da placa SNMP e disjuntor de entrada.',
     svg: () => {
@@ -6159,42 +6213,6 @@ export const FIG = {
       o += t(738, 271, 'Ideal em Wi-Fi público', 'mini', 'middle');
       return svg(860, 310, o);
     } },
-  vlanInterVlan: { legenda: 'Arquitetura Router-on-a-Stick em uma empresa pequena: um único cabo Trunk (802.1Q) liga o switch gerenciável ao firewall, que cria uma subinterface e um gateway separado para cada VLAN e decide o que pode cruzar.',
-    svg: () => {
-      let o = t(430, 22, 'ROUTER-ON-A-STICK: SWITCH GERENCIÁVEL + CABO TRUNK + FIREWALL', 'b2', 'middle');
-      // Esquerda: Estacoes por VLAN
-      o += corpo(18, 44, 186, 56, '#e8f1fb', 6) + t(111, 66, 'VLAN 10 · ADM', 'b2', 'middle') + t(111, 83, '10.10.10.0/24 · PC-ADM01', 'mini', 'middle');
-      o += corpo(18, 114, 186, 56, '#e6f5ea', 6) + t(111, 136, 'VLAN 20 · FINANCEIRO', 'b2', 'middle') + t(111, 153, '10.10.20.0/24 · PC-FIN01', 'mini', 'middle');
-      o += corpo(18, 184, 186, 56, '#fff1e2', 6) + t(111, 206, 'AP Wi-Fi (V10 + V30)', 'b2', 'middle') + t(111, 223, 'Empresa + Visitantes', 'mini', 'middle');
-      // Cabos Access / Trunk AP
-      o += fio('M204 72 H276', '#2f6bb8', 3.5) + t(240, 64, 'Access V10', 'mini', 'middle');
-      o += fio('M204 142 H276', '#3c9956', 3.5) + t(240, 134, 'Access V20', 'mini', 'middle');
-      o += fio('M204 212 H276', '#e07d2c', 3.5) + t(240, 204, 'Trunk 10,30', 'mini', 'middle');
-      // Switch Gerenciavel
-      o += corpo(278, 44, 174, 196, '#1f232d', 8);
-      o += t(365, 68, 'SWITCH L2 (SW-CORP-01)', 'mini claro', 'middle');
-      o += r(292, 82, 146, 30, '#2f6bb8', 4, 1.2) + t(365, 101, 'gi0/1 -> Access V10', 'mini claro', 'middle');
-      o += r(292, 120, 146, 30, '#3c9956', 4, 1.2) + t(365, 139, 'gi0/5 -> Access V20', 'mini claro', 'middle');
-      o += r(292, 158, 146, 30, '#e07d2c', 4, 1.2) + t(365, 177, 'gi0/23 -> Trunk (AP)', 'mini claro', 'middle');
-      o += r(292, 196, 146, 30, '#f5c84b', 4, 1.2) + t(365, 215, 'gi0/24 -> Trunk Uplink', 'mini', 'middle');
-      // Cabo Trunk 802.1Q ate o Firewall
-      o += l(452, 142, 608, 142, INK, 9) + l(452, 142, 608, 142, '#d5dbe6', 5);
-      o += r(468, 128, 38, 26, '#2f6bb8', 4, 1.4) + t(487, 145, 'V10', 'mini claro', 'middle');
-      o += r(512, 128, 38, 26, '#3c9956', 4, 1.4) + t(531, 145, 'V20', 'mini claro', 'middle');
-      o += r(556, 128, 38, 26, '#e07d2c', 4, 1.4) + t(575, 145, 'V30', 'mini claro', 'middle');
-      o += t(530, 114, '1 cabo Trunk 802.1Q', 'b2', 'middle');
-      o += t(530, 172, 'Tags 10, 20 e 30', 'mini', 'middle');
-      // Firewall com subinterfaces
-      o += corpo(610, 44, 232, 196, '#fff3c9', 8);
-      o += r(622, 54, 208, 24, '#23263a', 4, 1) + t(726, 70, 'FIREWALL / ROTEADOR', 'mini claro', 'middle');
-      o += r(624, 88, 204, 34, '#e8f1fb', 4, 1.2) + t(726, 103, 'eth1.10 -> GW 10.10.10.1', 'mini', 'middle') + t(726, 116, 'ADM: acessa servidores + web', 'mini', 'middle');
-      o += r(624, 130, 204, 34, '#e6f5ea', 4, 1.2) + t(726, 145, 'eth1.20 -> GW 10.10.20.1', 'mini', 'middle') + t(726, 158, 'FIN: isolado de Visitantes', 'mini', 'middle');
-      o += r(624, 172, 204, 34, '#fff1e2', 4, 1.2) + t(726, 187, 'eth1.30 -> GW 10.10.30.1', 'mini', 'middle') + t(726, 200, 'GUEST: só internet (WAN)', 'mini', 'middle');
-      o += t(726, 228, 'Inter-VLAN passa pelas regras', 'mini', 'middle');
-      // Rodape
-      o += r(18, 256, 824, 28, '#f8f4ea', 6, 1.2) + t(430, 274, 'Na mesma VLAN o switch entrega direto em L2. Entre VLANs diferentes, o pacote sobe pelo Trunk até o gateway do firewall.', 'mini', 'middle');
-      return svg(860, 296, o);
-    } },
   githubAnatomia: { legenda: 'Mapa de uma página real de repositório no GitHub: abas no topo, botão verde Code para clonar ou baixar ZIP, lista de arquivos com README.md embaixo e coluna direita com Releases (onde ficam instaladores prontos).',
     svg: () => {
       let o = t(430, 20, 'ANATOMIA DE UM REPOSITÓRIO NO GITHUB', 'b2', 'middle');
@@ -6366,51 +6384,6 @@ export const FIG = {
       o += r(18, 170, 824, 34, '#23263a', 6, 1.2);
       o += t(430, 191, 'Por que não dar push direto na main? O PR protege a versão principal, permite revisão em equipe e roda testes antes de juntar.', 'mini claro', 'middle');
       return svg(860, 218, o);
-    } },
-  switchModosCli: { legenda: 'Os 5 modos do terminal CLI de um switch gerenciável: você entra pelo modo usuário (>), sobe para privilegiado (#), entra em configuração global (config)# e dali escolhe configurar uma VLAN ou uma porta (interface). No final, salve com write memory.',
-    svg: () => {
-      let o = t(430, 20, 'COMO FUNCIONA O TERMINAL DE UM SWITCH GERENCIÁVEL (OS 5 MODOS)', 'b2', 'middle');
-      // 1. User EXEC
-      o += corpo(18, 44, 170, 96, '#eef2ff', 7);
-      o += r(28, 54, 150, 22, '#23263a', 4, 1) + t(103, 69, 'SW-CORP-01>', 'mini claro', 'middle');
-      o += t(103, 94, '1. Modo Usuário', 'b2', 'middle');
-      o += t(103, 111, 'Só leitura básica', 'mini', 'middle');
-      o += t(103, 127, 'Não altera nada', 'mini', 'middle');
-      o += seta(190, 92, 234, 92, 0) + t(212, 83, 'enable', 'mini', 'middle');
-      // 2. Privileged EXEC
-      o += corpo(238, 44, 176, 96, '#fff3c9', 7);
-      o += r(248, 54, 156, 22, '#23263a', 4, 1) + t(326, 69, 'SW-CORP-01#', 'mini claro', 'middle');
-      o += t(326, 94, '2. Privilegiado', 'b2', 'middle');
-      o += t(326, 111, 'Roda show e salva', 'mini', 'middle');
-      o += t(326, 127, 'write memory (wr)', 'mini', 'middle');
-      o += seta(416, 92, 466, 92, 0) + t(441, 83, 'conf t', 'mini', 'middle');
-      // 3. Global Config
-      o += corpo(470, 44, 176, 96, '#e7f5ea', 7);
-      o += r(480, 54, 156, 22, '#23263a', 4, 1) + t(558, 69, 'SW(config)#', 'mini claro', 'middle');
-      o += t(558, 94, '3. Config Global', 'b2', 'middle');
-      o += t(558, 111, 'Escolhe o que vai', 'mini', 'middle');
-      o += t(558, 127, 'configurar agora', 'mini', 'middle');
-      // Bifurcacao para 4a (VLAN) e 4b (Interface)
-      o += seta(648, 74, 686, 62, -6);
-      o += seta(648, 112, 686, 126, 6);
-      o += corpo(690, 32, 152, 62, '#e8f1fb', 6);
-      o += t(766, 51, '4a. (config-vlan)#', 'b2', 'middle');
-      o += t(766, 67, 'vlan 10 -> name ADM', 'mini', 'middle');
-      o += t(766, 82, 'Cria e nomeia VLANs', 'mini', 'middle');
-
-      o += corpo(690, 104, 152, 62, '#f3f0fb', 6);
-      o += t(766, 123, '4b. (config-if)#', 'b2', 'middle');
-      o += t(766, 139, 'int gi0/1 ou gi0/24', 'mini', 'middle');
-      o += t(766, 154, 'Access ou Trunk', 'mini', 'middle');
-
-      // Rodape: RAM vs NVRAM + voltar
-      o += r(18, 182, 404, 44, '#fdf0ee', 6, 1.3);
-      o += t(32, 200, 'RAM (running-config): tudo que você digita vale na hora,', 'mini');
-      o += t(32, 215, 'mas SOME se o switch desligar sem salvar!', 'mini');
-      o += r(438, 182, 404, 44, '#e7f5ea', 6, 1.3);
-      o += t(452, 200, 'NVRAM (startup-config): rode "end" e depois "write memory"', 'mini');
-      o += t(452, 215, 'para gravar definitivo. Para voltar 1 nível use "exit".', 'mini');
-      return svg(860, 238, o);
     } },
 };
 
@@ -6623,13 +6596,7 @@ const VAR = {
     },
     itens: [['Plugue redondo', 'Cada marca usa um tamanho. Os números são o diâmetro de fora e o furo de dentro. Um plugue de 5,5 x 2,1 entra num jack de 5,5 x 2,5, mas fica frouxo.'], ['Com pino central', 'Alguns fabricantes colocam um pino fino no meio, que diz ao notebook qual carregador está ligado. Se esse fio rompe, o notebook liga mas não carrega.'], ['USB-C', 'O carregador começa em 5 V e só sobe a tensão depois de combinar com o notebook. Um carregador de celular fraco pode até ligar o notebook, mas não carrega direito.']] },
   nobreak: { legenda: 'Os três tipos de nobreak pelo caminho que a energia faz. Quanto mais conversão no caminho, mais estável a saída e mais caro o aparelho.',
-    svg: () => {
-      const bx = (x, y, w, txt, cor = B) => corpo(x, y, w, 30, cor, 5) + `<text x="${x + w / 2}" y="${y + 19}" class="m" text-anchor="middle">${txt}</text>`;
-      let o = t(20, 22, 'Offline', 'b2') + bx(20, 30, 70, 'TOMADA') + seta(94, 45, 300, 45, 0) + bx(304, 30, 70, 'SAÍDA') + bx(150, 70, 90, 'BATERIA', '#f5c84b') + t(195, 118, 'entra só quando a luz cai', 'm', 'middle');
-      o += t(400, 22, 'Interativo', 'b2') + bx(400, 30, 70, 'TOMADA') + seta(474, 45, 500, 45, 0) + bx(504, 30, 90, 'REGULADOR', '#d9dbe0') + seta(598, 45, 624, 45, 0) + bx(628, 30, 70, 'SAÍDA') + bx(530, 70, 90, 'BATERIA', '#f5c84b') + t(575, 118, 'corrige tensão baixa ou alta', 'm', 'middle');
-      o += t(20, 152, 'Online (dupla conversão)', 'b2') + bx(20, 160, 70, 'TOMADA') + seta(94, 175, 120, 175, 0) + bx(124, 160, 100, 'RETIFICADOR', '#d9dbe0') + seta(228, 175, 254, 175, 0) + bx(258, 160, 90, 'BATERIA', '#f5c84b') + seta(352, 175, 378, 175, 0) + bx(382, 160, 90, 'INVERSOR', '#d9dbe0') + seta(476, 175, 502, 175, 0) + bx(506, 160, 70, 'SAÍDA') + t(300, 212, 'a saída vem sempre do inversor', 'm', 'middle');
-      return svg(710, 222, o);
-    },
+    svg: () => FIG.nobreakTipos.svg(),
     itens: [['Offline', 'Passa a energia da tomada direto. Quando a luz cai, um relé troca para a bateria em alguns milissegundos. É o mais barato e serve para PC doméstico.'], ['Interativo', 'Tem um regulador que corrige tensão baixa ou alta sem gastar a bateria. É o mais comum em escritório.'], ['Online', 'Converte tudo para contínua e de volta para alternada o tempo todo. A saída nunca pisca. Usado em servidores e equipamentos sensíveis.'], ['Onda', 'Nobreaks baratos geram uma onda "senoidal aproximada", em degraus. Fontes com PFC ativo às vezes não gostam dela e desligam. Para esses casos existe o nobreak senoidal puro.']] },
   ram: { legenda: 'Pentes vistos de frente, na mesma escala. A linha roxa marca o chanfro, que muda de lugar a cada geração.',
     svg: () => svg(330, 250, penteVar(110, 16, 200, 34, .41, 'DDR3') + penteVar(110, 72, 200, 34, .53, 'DDR4') + penteVar(110, 128, 200, 34, .49, 'DDR5') + penteVar(110, 190, 101, 34, .42, 'SO-DIMM') + t(250, 214, 'notebook', 'h') + t(60, 246, 'posição do chanfro aproximada', 'mini')),

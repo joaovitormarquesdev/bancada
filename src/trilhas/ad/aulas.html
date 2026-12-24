@@ -136,7 +136,7 @@
       <p>Assim, se a Diretoria precisar de <em>somente leitura</em> na pasta do Financeiro, você só coloca <code>GG_Diretoria</code> dentro de <code>DL_Pasta_Financeiro_RO</code> sem nunca mexer nas permissões NTFS do servidor de arquivos.</p>
 
       <h2>Identificadores reais de uma conta no AD</h2>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>SAMAccountName (login curto)</dt><dd><code>empresa\carla.mendes</code> (usado em scripts e sistemas legados).</dd>
         <dt>UPN (User Principal Name)</dt><dd><code>carla.mendes@empresa.local</code> (formato de e-mail, padrão moderno e usado na integração com Microsoft 365 / Entra ID).</dd>
         <dt>Distinguished Name (DN)</dt><dd><code>CN=Carla Mendes,OU=Financeiro,DC=empresa,DC=local</code> (endereço exato de onde o objeto mora na árvore do AD).</dd>
@@ -189,10 +189,15 @@
       <h2>A pegadinha clássica do "Acesso negado": Compartilhamento vs NTFS</h2>
       <p>Essa é uma das pegadinhas que mais derruba iniciantes em TI. Você vai nas propriedades da pasta no servidor, olha a aba <strong>Segurança</strong>, vê que o usuário tem permissão de <strong>Controle Total</strong>, mas quando ele tenta salvar um arquivo pela rede, leva um <strong>Acesso negado</strong> na cara. Por quê?</p>
       <p>Porque uma pasta compartilhada no Windows tem <strong>duas trancas diferentes</strong> trabalhando ao mesmo tempo:</p>
-      <dl class="variacoes">
-        <dt>Permissão de Compartilhamento (aba Compartilhamento)</dt><dd>É a <strong>porta de entrada da sala</strong>. Ela só é conferida quando alguém tenta entrar vindo pela rede (<code>\\servidor\pasta</code>). Se estiver marcada apenas como "Leitura", ninguém que vem pela rede consegue gravar ou apagar nada lá dentro.</dd>
-        <dt>Permissão NTFS (aba Segurança)</dt><dd>É o <strong>cadeado de cada gaveta e pasta lá dentro</strong>. Vale tanto para quem acessa pela rede quanto para quem senta direto no servidor, e permite dar controle fino em subpastas específicas.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">Permissão de compartilhamento</th><th scope="col">Permissão NTFS</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Aba no Windows</th><td>Compartilhamento</td><td>Segurança</td></tr>
+          <tr><th scope="row">Vale para</th><td>Só quem chega pela rede, em <code>\\servidor\pasta</code></td><td>Todo mundo, pela rede ou sentado no servidor</td></tr>
+          <tr><th scope="row">Alcance</th><td>A pasta compartilhada inteira</td><td>Cada subpasta e cada arquivo</td></tr>
+          <tr><th scope="row">Comparando</th><td>A porta de entrada da sala</td><td>O cadeado de cada gaveta</td></tr>
+        </tbody>
+      </table>
       <p>A regra de ouro do Windows quando alguém acessa pela rede é simples: <strong>as duas trancas são conferidas juntas, e sempre vence a mais restritiva</strong>.</p>
       <p>Veja um exemplo prático: se na porta da sala (Compartilhamento) o grupo Financeiro tem só <strong>Leitura</strong>, e na gaveta (NTFS) tem <strong>Modificar</strong>, o resultado final pela rede é <strong>apenas Leitura</strong>. O contrário também vale: se o Compartilhamento liberar tudo, mas o NTFS der apenas Leitura, vence a Leitura.</p>
 
@@ -205,7 +210,7 @@
       <div class="seguranca"><strong>Boa prática de mercado para nunca se perder</strong>Para não ficar brigando com duas listas diferentes, a prática adotada na maioria das empresas é deixar a <strong>Permissão de Compartilhamento</strong> mais aberta para quem tem crachá válido (por exemplo, <code>Usuários Autenticados</code> com permissão de <strong>Alteração</strong>) e fazer todo o controle fino de quem pode ler, gravar ou ficar de fora exclusivamente na aba <strong>Segurança (NTFS)</strong>, sempre usando <strong>grupos do AD</strong> em vez de colocar usuário por usuário na mão.</div>
 
       <h2>Herança NTFS, Deny e Access-Based Enumeration (ABE)</h2>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Herança de permissões</dt><dd>Por padrão, toda subpasta herda as permissões da pasta pai. Só quebre a herança em subpastas realmente restritas (como <code>Financeiro\Folha_Pagamento</code>), mantendo sempre o grupo <code>Administrators</code> e <code>SYSTEM</code> com acesso.</dd>
         <dt>Negar (Deny) sempre vence Liberar (Allow)</dt><dd>Se um usuário participa de dois grupos e um deles tiver <code>Negar</code> explícito, o acesso é bloqueado. Evite usar <code>Negar</code> sem necessidade: normalmente basta não incluir o usuário no grupo autorizado.</dd>
         <dt>ABE (Access-Based Enumeration)</dt><dd>Recurso do Windows Server que <strong>oculta automaticamente</strong> as pastas para as quais o usuário não tem permissão de leitura. Quem é da Operação nem enxerga que existe a pasta <code>Diretoria</code> dentro do compartilhamento geral.</dd>

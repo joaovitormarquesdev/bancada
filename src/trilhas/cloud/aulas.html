@@ -47,7 +47,7 @@
     <section data-aba="Arquitetura: Engine, Imagem, Camadas e Registry"><div class="txt">
       <h2>As quatro peças da arquitetura do Docker</h2>
       <p>Quando você digita um comando <code>docker</code> no terminal, quatro peças trabalham juntas:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Docker CLI + Docker Daemon (<code>dockerd</code>)</dt>
         <dd>O <code>docker</code> no terminal é apenas o cliente (CLI) que envia ordens para o motor em segundo plano (<code>dockerd</code>), que é quem realmente cria redes, baixa imagens e gerencia contêineres.</dd>
         <dt>Imagem (Image) e Camadas (Layers)</dt>
@@ -142,7 +142,7 @@ docker system prune</code></pre>
     <section data-aba="Portas (-p) sem erro"><div class="txt">
       <h2>Esquerda é o Host; Direita é o Contêiner</h2>
       <p>Por padrão, um contêiner nasce isolado na rede interna do Docker: mesmo que o Nginx dentro dele esteja rodando na porta <code>80</code>, ninguém de fora consegue acessar até você publicar a porta com <code>-p</code>:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>-p 8080:80</code></dt>
         <dd>Liga a porta <strong>8080 do seu computador/servidor (host)</strong> à porta <strong>80 dentro do contêiner</strong>. Você acessa <code>http://localhost:8080</code> no navegador e o Docker encaminha para a porta 80 do Nginx.</dd>
         <dt><code>-p 127.0.0.1:5432:5432</code></dt>
@@ -477,7 +477,7 @@ server {
 
     <section data-aba="Logs, Limites e Segurança"><div class="txt">
       <h2>Quatro configurações obrigatórias antes de ir para produção</h2>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>1. Rotação de logs (<code>logging</code>)</dt>
         <dd>Por padrão, o Docker guarda logs em JSON no disco <strong>sem limite de tamanho</strong>. Uma API gerando erros em loop pode encher 100% do SSD do servidor em poucos dias e travar o banco! Sempre limite o tamanho dos logs no Compose.</dd>
         <dt>2. Limites de memória e CPU (Cgroups)</dt>

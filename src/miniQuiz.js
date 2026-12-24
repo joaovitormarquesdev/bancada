@@ -196,6 +196,18 @@ const QUIZZES = {
       correta: 1,
       explicacao: 'W = VA x fator de potência. Um nobreak de 1.200 VA com fator 0,6 entrega só 720 W.',
     },
+    {
+      pergunta: 'O PC tem fonte 80 Plus com PFC ativo. Toda vez que a luz cai ele reinicia, mesmo com a bateria do nobreak nova. Qual é a suspeita?',
+      opcoes: ['O nobreak entrega onda aproximada e a fonte não aceita.', 'Falta estabilizador antes do nobreak.', 'O HD está com defeito.'],
+      correta: 0,
+      explicacao: 'O PFC ativo acompanha a curva da tomada. Nos degraus da onda aproximada ele pode desligar. Um nobreak de senoidal pura resolve.',
+    },
+    {
+      pergunta: 'O comando upsc mostra ups.status: OB LB no nobreak do rack. O que está acontecendo?',
+      opcoes: ['Está na tomada e carregando.', 'Está na bateria, e ela está acabando.', 'A placa de rede dele falhou.'],
+      correta: 1,
+      explicacao: 'OB é on battery e LB é low battery. É o sinal para desligar os servidores que ainda estiverem ligados.',
+    },
   ],
   'infra-5': [
     {
@@ -241,16 +253,16 @@ const QUIZZES = {
   ],
   'infra-controladora': [
     {
-      pergunta: 'O escritório tem oito APs e é preciso trocar a senha do Wi-Fi de visitantes. Qual é a vantagem da controladora?',
-      opcoes: ['Muda a senha uma vez e ela vale em todos os APs.', 'Deixa o Wi-Fi sem senha.', 'Aumenta a velocidade da internet.'],
+      pergunta: 'Na chamada, a voz some no meio do corredor e volta perto do outro AP. Os dois estão em potência alta. O que fazer primeiro?',
+      opcoes: ['Baixar a potência, para o celular trocar de AP mais cedo.', 'Dar um nome de rede diferente para cada AP.', 'Colocar os dois no mesmo canal.'],
       correta: 0,
-      explicacao: 'A controladora aplica a mesma configuração em todos os APs adotados, sem entrar em um por um.',
+      explicacao: 'O celular ainda ouvia o AP antigo e não quis trocar, mas o AP já não ouvia o celular. Com potência média, ele percebe a hora de trocar.',
     },
     {
-      pergunta: 'A rede de visitantes deve ter isolamento ligado. Por quê?',
-      opcoes: ['Para os visitantes navegarem mais rápido.', 'Para os aparelhos de visitantes não enxergarem uns aos outros nem a rede interna.', 'Para economizar energia do AP.'],
+      pergunta: 'A rede de visitantes já está na VLAN 30, separada da empresa. Por que ainda ligar o isolamento de clientes?',
+      opcoes: ['Para os visitantes navegarem mais rápido.', 'Para o aparelho de um visitante não enxergar o do outro.', 'Para esconder o nome da rede.'],
       correta: 1,
-      explicacao: 'Com isolamento, um celular com vírus na rede de visitantes não alcança os outros aparelhos.',
+      explicacao: 'A VLAN protege a empresa. O isolamento protege um visitante do outro, porque os dois estão na mesma VLAN.',
     },
   ],
   'infra-patch': [
@@ -2330,7 +2342,7 @@ const QUIZZES = {
 };
 
 const LETRAS = ['A', 'B', 'C', 'D'];
-const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, #sim-vlan, [data-sim-vlan-cli], [data-sim-github], #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
+const SIMULADORES_SEL = '.cena-host, #sim-bios, [data-sim-bios], #sim-ad, [data-sim-ad], [data-terminal], #rack-builder, [data-bancada-desafio], #decifrador-help, #quiz-linux, [data-sim-vlan], [data-sim-vlan-cli], [data-sim-escritorio], [data-sim-nobreak], #pc-builder, #sim-controladora, [data-sim-github], #sim-nat, #sim-ctrl, #sim-crimpar, [data-animada]';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function embaralhar(lista) {

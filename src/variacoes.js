@@ -1,4 +1,5 @@
 // Listas "termo + explicação" das aulas (<dl class="variacoes">) viram cartões lado a lado.
+// Classe "lista" (consulta) ou "etapas" (etapas em ordem) troca o cartão por outra forma, em style.css.
 // Sem JavaScript a lista continua legível: aqui só se agrupa cada par e se escolhe o número de colunas.
 
 // Desenho simples da área de trabalho de cada distro: mostra onde ficam a barra, o menu e os programas.
@@ -27,6 +28,8 @@ function porTela(dd, id) {
 }
 
 export function montarVariacoes(raiz = document) {
+  // no celular cada linha da comparação vira um bloco, e a célula precisa dizer de qual coluna veio
+  raiz.querySelectorAll('table.comp').forEach(t => { const cab = [...t.tHead.rows[0].cells].map(c => c.textContent.trim()); for (const tr of t.tBodies[0].rows) for (const td of tr.querySelectorAll('td')) td.dataset.r = cab[td.cellIndex]; });
   raiz.querySelectorAll('dl.variacoes:not([data-cols])').forEach(dl => {
     const dts = [...dl.children].filter(e => e.tagName === 'DT');
     if (!dts.length) return;
@@ -51,6 +54,6 @@ export function montarVariacoes(raiz = document) {
       if (dd && TELAS[tela]) { porTela(dd, tela); dl.classList.add('com-tela'); }
     });
     const n = dts.length, media = letras / n;
-    dl.dataset.cols = n === 1 ? 1 : n % 3 === 0 && media < 190 && !dl.classList.contains('com-tela') ? 3 : 2;
+    dl.dataset.cols = dl.matches('.lista, .etapas') || n === 1 ? 1 : n % 3 === 0 && media < 190 && !dl.classList.contains('com-tela') ? 3 : 2;
   });
 }

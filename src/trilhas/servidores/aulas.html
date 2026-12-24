@@ -120,10 +120,15 @@
       <div class="seguranca"><strong>Snapshot não é backup</strong>Em produção, nunca deixe um snapshot aberto por meses achando que ele substitui o backup. O snapshot guarda apenas as diferenças no disco e vai crescendo sem parar até lotar o armazenamento do servidor. Use snapshot para testes curtos e faça backup de verdade em outro disco ou nuvem.</div>
 
       <h2>Rede da VM: NAT vs Bridge (qual escolher?)</h2>
-      <dl class="variacoes">
-        <dt>NAT (padrão rápido)</dt><dd>A VM pega carona na internet do seu computador, escondida numa rede interna particular. Ela navega na internet normalmente, mas você não consegue dar ping nem abrir SSH nela direto de outros PCs da sua casa ou empresa.</dd>
-        <dt>Bridge / Placa em modo ponte (para laboratório real)</dt><dd>A VM entra direto no roteador da sua rede e recebe um IP próprio (ex.: <code>192.168.0.45</code>), como se fosse um computador físico plugado no cabo. Escolha <strong>Bridge</strong> sempre que quiser praticar SSH, acesso a pastas SMB ou testar servidores pela rede.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">NAT</th><th scope="col">Bridge (modo ponte)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">IP da VM</th><td>De uma rede escondida dentro do seu PC</td><td>Da sua rede, como <code>192.168.0.45</code></td></tr>
+          <tr><th scope="row">Navega na internet</th><td>Sim</td><td>Sim</td></tr>
+          <tr><th scope="row">Outro PC faz ping ou SSH nela</th><td>Não, sem redirecionar porta</td><td>Sim</td></tr>
+          <tr><th scope="row">Escolha para</th><td>Testar um sistema sem mexer com a rede</td><td>Treinar SSH, pasta compartilhada e servidor</td></tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Seu laboratório em 15 minutos"><div class="txt">
@@ -183,7 +188,7 @@ ssh suporte@192.168.10.20
 
 # Quando o servidor usa uma porta personalizada (ex.: 2222)
 ssh -p 2222 suporte@192.168.10.20</pre>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>ssh</dt><dd>Chama o programa cliente SSH do seu computador.</dd>
         <dt>-p 2222 (opcional)</dt><dd>Define outra porta caso o administrador tenha trocado a porta padrão 22 por segurança.</dd>
         <dt>suporte@192.168.10.20</dt><dd>O nome do usuário que existe lá no servidor, seguido de <code>@</code> e do IP (ou nome DNS) do equipamento.</dd>
@@ -232,7 +237,7 @@ ssh-copy-id suporte@192.168.10.20</pre>
       <p>A partir daí, basta digitar <code>ssh srv-prod</code> (ou <code>scp backup.conf srv-prod:/tmp/</code>) no terminal que o SSH preenche IP, usuário, porta e chave automaticamente.</p>
 
       <h2>Ferramentas famosas no Windows para o dia a dia</h2>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Windows Terminal + OpenSSH nativo</dt><dd>Já vem no Windows 10/11, rápido, limpo e funciona com os mesmos comandos <code>ssh</code> e <code>scp</code> do Linux.</dd>
         <dt>PuTTY</dt><dd>O clássico veterano do Windows. Muito usado para salvar perfis de vários servidores e também para conectar em <strong>cabo console serial (COM)</strong> de switches Cisco, Mikrotik e firewalls.</dd>
         <dt>WinSCP</dt><dd>Perfeito para quem prefere interface visual: abre duas janelas lado a lado (seu PC na esquerda, o servidor Linux na direita) para você arrastar arquivos com o mouse usando o mesmo protocolo seguro do SSH.</dd>
@@ -398,12 +403,16 @@ df -h /mnt/dados</code></pre>
     <section data-aba="Acessar de fora sem abrir portas"><div class="txt">
       <h2>Como acessar seu Homelab no 4G (inclusive atrás de CGNAT)</h2>
       <p>Muita gente trava na hora de acessar o servidor fora de casa porque a operadora usa <a href="#infra-nat">CGNAT</a> ou porque abrir portas direto no roteador residencial é arriscado. Hoje existem dois jeitos modernos, gratuitos e muito mais seguros:</p>
-      <dl class="variacoes">
-        <dt>1. Tailscale (VPN Mesh em 2 minutos: ideal para uso pessoal)</dt>
-        <dd>Você instala o Tailscale no seu servidor Linux e no seu celular/notebook fazendo login na mesma conta. Ele cria uma rede privada criptografada (WireGuard) ponto a ponto que <strong>atravessa CGNAT sozinha</strong>, sem abrir uma única porta no roteador. Seus serviços continuam invisíveis para a internet inteira: só os seus aparelhos enxergam o servidor!</dd>
-        <dt>2. Cloudflare Tunnel (para publicar um site/app com domínio próprio)</dt>
-        <dd>Um contêiner leve (<code>cloudflared</code>) abre um túnel de saída do seu homelab até a Cloudflare. Você aponta <code>fotos.seudominio.com</code> para o seu contêiner interno com <strong>HTTPS automático</strong> e sem expor o IP da sua casa nem abrir portas 80/443 no roteador.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">Tailscale</th><th scope="col">Cloudflare Tunnel</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Quem consegue abrir</th><td>Só os seus aparelhos, com a sua conta</td><td>Qualquer pessoa com o endereço, a não ser que você ponha login</td></tr>
+          <tr><th scope="row">O que instala</th><td>O programa no servidor e em cada aparelho</td><td>Um contêiner leve no servidor, o <code>cloudflared</code></td></tr>
+          <tr><th scope="row">Precisa de domínio</th><td>Não</td><td>Sim</td></tr>
+          <tr><th scope="row">Atravessa CGNAT</th><td>Sim</td><td>Sim</td></tr>
+          <tr><th scope="row">Escolha para</th><td>Uso pessoal: fotos, arquivos, painel</td><td>Publicar um site ou app com HTTPS</td></tr>
+        </tbody>
+      </table>
       <div class="seguranca"><strong>Regra de ouro para acesso externo</strong>Se só você e sua família vão usar o serviço (SSH, Portainer, Proxmox, Samba, Immich), prefira <strong>Tailscale</strong>: nada fica exposto para robôs da internet. Só publique via Cloudflare Tunnel o que realmente precisa abrir sem VPN, e ative autenticação forte (2FA).</div>
     </div></section>
 

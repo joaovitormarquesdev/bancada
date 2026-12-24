@@ -88,12 +88,15 @@ Ações:       logrotate em /var/log/erp
 
       <h2>Incidente, requisição, problema e mudança</h2>
       <p>São os quatro tipos de registro do ITIL, e ferramentas como GLPI e Jira separam as filas assim:</p>
-      <dl class="variacoes">
-        <dt>Incidente (algo parou)</dt><dd>"A API responde 502." O objetivo é voltar rápido.</dd>
-        <dt>Requisição (alguém pediu)</dt><dd>"Criar uma VLAN para as câmeras." Tem prazo, mas nada caiu.</dd>
-        <dt>Problema (a causa por trás)</dt><dd>"O disco enche todo mês." O objetivo é não repetir.</dd>
-        <dt>Mudança (vai alterar produção)</dt><dd>"Trocar a versão do banco." Pede teste, janela e <a href="#rotina-ambientes">plano de volta</a>.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">O que aconteceu</th><th scope="col">O que a TI quer</th><th scope="col">No caso do servidor com disco cheio</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Incidente</th><td>Algo parou</td><td>Voltar a funcionar rápido</td><td>"A API responde 502." Você libera espaço e ela volta.</td></tr>
+          <tr><th scope="row">Problema</th><td>O incidente se repete</td><td>Achar a causa</td><td>O disco enche todo mês porque ninguém gira os logs.</td></tr>
+          <tr><th scope="row">Mudança</th><td>Vai mexer em produção</td><td>Não derrubar nada</td><td>Ligar a rotação de logs, com teste, janela e <a href="#rotina-ambientes">plano de volta</a>.</td></tr>
+          <tr><th scope="row">Requisição</th><td>Alguém pediu algo novo</td><td>Entregar no prazo</td><td>"Criem um alerta para 80% do disco." Nada caiu, mas entra na fila.</td></tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
@@ -129,7 +132,7 @@ Ações:       logrotate em /var/log/erp
       <h2>Por que empresas separam o sistema em três ambientes</h2>
       <p>Quem está começando costuma achar exagero ter três cópias do mesmo sistema ou servidor. Até o dia em que uma atualização simples de banco de dados, firewall ou ERP derruba o faturamento da empresa inteira às 10h da manhã.</p>
       <figure data-il="ambientesDevProd"></figure>
-      <dl class="variacoes">
+      <dl class="variacoes etapas">
         <dt>Desenvolvimento (Dev)</dt><dd>Onde desenvolvedores e analistas criam, alteram e testam livremente (na própria máquina ou num servidor interno). Se quebrar aqui, ninguém fora da TI percebe.</dd>
         <dt>Homologação (HML / Staging / QA)</dt><dd>Uma cópia o mais parecida possível com a Produção (mesma versão do sistema, mesmo banco, mas com dados de teste). É aqui que a equipe e os usuários-chave validam se a atualização não quebrou nada antes de ir ao ar.</dd>
         <dt>Produção (Prod)</dt><dd>O ambiente real, usado pelos clientes, pelo financeiro e pelo escritório inteiro. Em Produção ninguém "experimenta": só entra o que já foi validado em Homologação.</dd>
@@ -151,11 +154,14 @@ Ações:       logrotate em /var/log/erp
 
       <h2>A GMUD, ou pedido de mudança</h2>
       <p>Em empresas maiores, a mudança vira um documento chamado <strong>GMUD</strong> (gestão de mudança). Alguém lê e aprova antes. Nem toda mudança passa pelo mesmo caminho:</p>
-      <dl class="variacoes">
-        <dt>Padrão (já aprovada)</dt><dd>Rotina conhecida e de baixo risco, como trocar um toner ou criar uma conta. Segue o procedimento, sem reunião.</dd>
-        <dt>Normal (precisa de aprovação)</dt><dd>Atualizar o ERP ou trocar um firewall. Tem data, risco, plano de volta e alguém que aprova.</dd>
-        <dt>Emergencial (faz agora)</dt><dd>O sistema já caiu ou há uma falha de segurança grave. A aprovação é rápida, e o registro completo vem depois.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col">Tipo de mudança</th><th scope="col">Exemplo</th><th scope="col">Quem aprova</th><th scope="col">Quando entra</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Padrão</th><td>Criar uma conta, trocar um toner</td><td>Já está aprovada: é só seguir o procedimento</td><td>Na hora</td></tr>
+          <tr><th scope="row">Normal</th><td>Atualizar o ERP, trocar o firewall</td><td>Alguém lê risco, data e plano de volta</td><td>Na janela marcada</td></tr>
+          <tr><th scope="row">Emergencial</th><td>Sistema fora do ar, falha de segurança grave</td><td>Aprovação rápida, até por telefone</td><td>Agora. O registro completo vem depois</td></tr>
+        </tbody>
+      </table>
       <p>Uma GMUD simples responde a seis perguntas:</p>
       <pre><code>O que muda:      ERP da versão 4.1 para a 4.2
 Por quê:         corrige o erro no relatório de impostos
@@ -194,7 +200,7 @@ Como voltar:     restaurar o snapshot das 20h, leva 10 minutos</code></pre>
       <h2>Saber o que existe antes de consertar</h2>
       <p><strong>Inventário</strong> é a lista de todos os equipamentos da empresa: PCs, notebooks, monitores, impressoras, switches, nobreaks e licenças de software. Cada item ganha uma <strong>etiqueta de patrimônio</strong> com número único, colada num lugar fácil de ver (embaixo do notebook, na lateral do gabinete).</p>
       <p>Para cada equipamento, o mínimo que vale anotar:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>O que é</dt><dd>Patrimônio, marca, modelo e <strong>número de série</strong>, que o fabricante pede na garantia.</dd>
         <dt>Com quem está</dt><dd>Nome, setor e desde quando.</dd>
         <dt>Até quando vale</dt><dd>Data da compra e fim da garantia.</dd>
@@ -209,7 +215,7 @@ Como voltar:     restaurar o snapshot das 20h, leva 10 minutos</code></pre>
     <section data-aba="Padrão de nomes"><div class="txt">
       <h2>Um nome que já diz onde a máquina está</h2>
       <p>Nomes como <code>DESKTOP-8F3K2LQ</code> (o padrão do Windows) não dizem nada. Um padrão simples resolve: <strong>SETOR-TIPO-NÚMERO</strong>.</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>FIN-PC07</code></dt><dd>Computador de mesa número 7 do Financeiro.</dd>
         <dt><code>REC-NB02</code></dt><dd>Notebook número 2 da Recepção.</dd>
         <dt><code>TI-SRV01</code></dt><dd>Primeiro servidor da TI.</dd>
@@ -236,10 +242,15 @@ Como voltar:     restaurar o snapshot das 20h, leva 10 minutos</code></pre>
       <h2>Por que não dá para usar programa pirata</h2>
       <p>Em casa, muita gente já instalou programa ativado por "crack". Numa empresa, isso traz dois riscos: <strong>segurança</strong> (ativadores piratas costumam trazer vírus e roubo de senhas) e <strong>auditoria jurídica</strong> (multas pesadas da Microsoft, Adobe ou Autodesk).</p>
       <p>No dia a dia corporativo, você vai lidar com dois modelos principais de licença:</p>
-      <dl class="variacoes">
-        <dt>Assinatura por usuário (SaaS)</dt><dd>Como <strong>Microsoft 365</strong> (Word, Excel, Teams, Exchange, OneDrive) e <strong>Google Workspace</strong>. Cada colaborador tem sua licença vinculada ao e-mail corporativo; quando sai da empresa, você remove a licença para parar de pagar por ela.</dd>
-        <dt>Licença perpétua / OEM</dt><dd>Paga uma vez só, como o Windows Pro que já vem gravado na placa-mãe do notebook corporativo (OEM). Não pode ser transferida para outra máquina.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">Assinatura (SaaS)</th><th scope="col">Perpétua ou OEM</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Exemplos</th><td>Microsoft 365, Google Workspace</td><td>Windows Pro que já vem no notebook</td></tr>
+          <tr><th scope="row">Como se paga</th><td>Todo mês, por pessoa</td><td>Uma vez</td></tr>
+          <tr><th scope="row">Presa a</th><td>Conta da pessoa</td><td>Máquina. A OEM não passa para outra</td></tr>
+          <tr><th scope="row">Quando alguém sai</th><td>Remova a licença, senão continua pagando</td><td>Fica no computador para quem vier depois</td></tr>
+        </tbody>
+      </table>
 
     </div></section>
 
@@ -391,7 +402,7 @@ AllowUsers ana davi</code></pre>
     <section data-aba="N1, N2 e N3: quem resolve o quê"><div class="txt">
       <h2>Quem resolve o quê</h2>
       <p>O atendimento é dividido em níveis. A maioria dos pedidos termina no primeiro, e só o que exige mais acesso ou mais experiência sobe.</p>
-      <dl class="variacoes">
+      <dl class="variacoes etapas">
         <dt>N1 (triagem e casos conhecidos)</dt><dd>Recebe, registra e resolve o que já é conhecido: senha bloqueada, impressora, VPN de quem está em casa, instalação de programas aprovados.</dd>
         <dt>N2 (infraestrutura e sistemas)</dt><dd>Entra quando é preciso mexer em servidor, switch, firewall ou banco de dados: mudar uma VLAN, criar uma GPO, ler logs, restaurar um backup.</dd>
         <dt>N3 (especialistas)</dt><dd>Cuida de projetos e dos incidentes mais difíceis: migrar servidores, responder a um ataque, resolver o que ninguém viu antes. Às vezes é o próprio fabricante.</dd>
@@ -402,7 +413,7 @@ AllowUsers ana davi</code></pre>
     <section data-aba="Ferramentas abertas o dia inteiro"><div class="txt">
       <h2>As seis que quase toda equipe usa</h2>
       <p>Os nomes mudam de empresa para empresa, mas as funções são estas:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Chamados e inventário (GLPI, Jira Service Management)</dt><dd>Onde entram os pedidos e fica o histórico de cada equipamento.</dd>
         <dt>Contas e permissões (Active Directory, Microsoft 365, Google Workspace)</dt><dd>Onde a equipe cria contas, dá acesso às pastas e bloqueia quem saiu.</dd>
         <dt>Monitoramento (Zabbix, Grafana, Uptime Kuma)</dt><dd>Avisa que o disco encheu ou que o link caiu antes de alguém reclamar.</dd>

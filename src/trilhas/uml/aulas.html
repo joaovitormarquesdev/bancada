@@ -217,12 +217,15 @@ Critérios de Aceitação:
     <section data-aba="include vs extend na prática"><div class="txt">
       <h2>Como separar etapas obrigatórias de extras opcionais</h2>
       <p>Quando um caso de uso grande compartilha passos com outros ou ganha comportamentos condicionais, a UML usa duas setas tracejadas que vivem caindo em entrevistas e provas:</p>
-      <dl class="variacoes">
-        <dt><code>&lt;&lt;include&gt;&gt;</code> (obrigatório)</dt>
-        <dd>Significa que um caso de uso <strong>sempre</strong> chama o outro como parte obrigatória. Exemplo: <em>Fazer Pedido</em> <code>&lt;&lt;include&gt;&gt;</code> <em>Validar Estoque</em>. Não dá para fechar pedido sem checar se o item existe. A seta tracejada aponta do caso principal para o obrigatório.</dd>
-        <dt><code>&lt;&lt;extend&gt;&gt;</code> (opcional ou condicional)</dt>
-        <dd>Significa um comportamento extra que <strong>pode ou não acontecer</strong> dependendo de uma condição. Exemplo: <em>Aplicar Cupom</em> <code>&lt;&lt;extend&gt;&gt;</code> <em>Fazer Pedido</em>. Repare que a seta aqui aponta no sentido contrário: do opcional para o caso principal.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col"><code>&lt;&lt;include&gt;&gt;</code></th><th scope="col"><code>&lt;&lt;extend&gt;&gt;</code></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Acontece</th><td>Sempre</td><td>Só se uma condição for verdadeira</td></tr>
+          <tr><th scope="row">Exemplo</th><td><em>Fazer Pedido</em> inclui <em>Validar Estoque</em></td><td><em>Aplicar Cupom</em> estende <em>Fazer Pedido</em></td></tr>
+          <tr><th scope="row">A seta aponta</th><td>Do principal para o obrigatório</td><td>Do opcional para o principal</td></tr>
+          <tr><th scope="row">Sem ele</th><td>O caso principal fica incompleto</td><td>O caso principal funciona igual</td></tr>
+        </tbody>
+      </table>
 
       <h2>3 pares práticos para nunca mais confundir <code>&lt;&lt;include&gt;&gt;</code> e <code>&lt;&lt;extend&gt;&gt;</code></h2>
       <p>A dúvida número 1 de quem está começando em UML é saber quando usar cada seta e para qual lado ela aponta. Compare três cenários do dia a dia lado a lado:</p>
@@ -753,7 +756,7 @@ function mudarStatusTicket(statusAtual, novoStatus) {
       <figure data-il="umlScrumKanban"></figure>
 
       <h2>Os 4 rituais essenciais do Scrum</h2>
-      <dl class="variacoes">
+      <dl class="variacoes etapas">
         <dt>1. Sprint Planning (Planejamento)</dt>
         <dd>O time escolhe os itens mais prioritários do Backlog que cabem com realismo na próxima Sprint e combina a meta da entrega.</dd>
         <dt>2. Daily (Reunião diária de 15 minutos)</dt>

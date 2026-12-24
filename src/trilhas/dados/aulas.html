@@ -73,7 +73,7 @@
 
     <section data-aba="Tipos de dados e Chaves (PK/FK)"><div class="txt">
       <h2>Estrutura de uma tabela e tipos de coluna</h2>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Tabela</dt>
         <dd>Guarda um assunto específico, como uma aba super organizada: uma tabela <code>clientes</code>, outra <code>pedidos</code>, outra <code>produtos</code>.</dd>
         <dt>Linha (registro) e Coluna (campo)</dt>
@@ -911,12 +911,15 @@ mysql -u root -p teste_restore &lt; backup_erp.sql</code></pre>
       <div class="seguranca"><strong>Regra 3-2-1 e teste periódico de restauração</strong>Guarde pelo menos <strong>3 cópias</strong> dos dados, em <strong>2 mídias ou locais diferentes</strong>, sendo <strong>1 cópia fora do servidor</strong> (em nuvem separada ou armazenamento imutável contra ransomware). E o mais importante: <strong>teste o restore regularmente</strong> num banco de homologação. Backup que nunca foi restaurado é só um arquivo ocupando espaço até o dia em que você descobre que ele estava vazio ou corrompido.</div>
 
       <h3>Dois números que toda empresa precisa combinar</h3>
-      <dl class="variacoes">
-        <dt>RPO (Recovery Point Objective)</dt>
-        <dd>Quanto tempo de dados a empresa aceita perder num desastre. Se o backup roda 1 vez por dia às 03h e o servidor queima às 16h, você perdeu até 13 horas de trabalho (RPO = 24h). Sistemas críticos usam backup contínuo de logs (WAL) para reduzir o RPO a poucos minutos.</dd>
-        <dt>RTO (Recovery Time Objective)</dt>
-        <dd>Quanto tempo a equipe leva para restaurar o backup e colocar o sistema no ar de novo. Só testando o restore no relógio você sabe se seu RTO real é de 15 minutos ou 6 horas.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">RPO (Recovery Point Objective)</th><th scope="col">RTO (Recovery Time Objective)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pergunta</th><td>Quanto dado podemos perder?</td><td>Quanto tempo podemos ficar fora do ar?</td></tr>
+          <tr><th scope="row">Exemplo</th><td>Backup às 3h, servidor queima às 16h: 13 horas de trabalho perdidas</td><td>Restaurar o backup levou 6 horas: 6 horas parados</td></tr>
+          <tr><th scope="row">O que melhora</th><td>Backup mais frequente ou cópia contínua dos logs (WAL)</td><td>Restauração treinada e servidor reserva</td></tr>
+          <tr><th scope="row">Como saber o seu</th><td>Pelo intervalo entre os backups</td><td>Só fazendo o restore com o relógio ligado</td></tr>
+        </tbody>
+      </table>
 
       <figure data-il="dbBackupRegra321"></figure>
     </div></section>

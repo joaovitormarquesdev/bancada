@@ -57,7 +57,7 @@ export const MODULOS = {
     ['infra-firewall', 'Firewall: zonas, regras e Stateful/NGFW', 'Zonas (WAN/LAN/DMZ/Guest), ordem das regras, Default Deny, Stateful/NGFW e Windows vs firewall no rack.'],
     ['infra-proxy', 'Proxy: filtro de navegação, logs e cache', 'Como o proxy controla e registra a navegação web, transparente vs configurado e a pegadinha dos programas de terminal.'],
     ['infra-vpn', 'VPN na prática: túneis, protocolos e Split Tunnel', 'Client-to-Site vs Site-to-Site, WireGuard, IPsec, OpenVPN, SSL-VPN, Split vs Full Tunnel e CGNAT.'],
-    ['infra-vlan', 'VLANs: segmentação, 802.1Q e roteamento', 'Domínio de broadcast, Access vs Trunk, Tagged/Untagged, PVID, Native VLAN, Inter-VLAN (Router-on-a-Stick vs L3) e Voice VLAN.'],
+    ['infra-vlan', 'VLANs: segmentação, 802.1Q e roteamento', 'Siga o quadro por sete casos: access, trunk, etiqueta 802.1Q, VLAN nativa e roteamento pelo firewall.'],
   ],
   'lista-infra-cabo': [
     ['infra-patch', 'Patch panel, tomada e localizador de cabos', 'As duas pontas do cabo fixo, punch down, certificação e simulador prático de localizador de cabos (gerador de tom).'],
@@ -67,14 +67,14 @@ export const MODULOS = {
   ],
   'lista-infra-seg': [
     ['infra-5', 'Rack 19", servidor e sala técnica', 'Medidas em U, ordem ideal dos equipamentos, etiquetadora, planilha de pontos, patch cords, servidor de rack e sala técnica.'],
-    ['infra-2', 'Nobreak e proteção elétrica', 'Tipos, nobreak de rack até 10 kVA, placa SNMP, VA, W e fator de potência, com calculadora.'],
-    ['infra-planejar', 'Planejar a infraestrutura de um escritório do zero', 'Da contagem de aparelhos ao switch, patch panel, rack em U e nobreak com calculadora.'],
-    ['infra-rack-lab', 'Laboratório 3D: montando um rack 19" na prática', 'Arraste equipamentos com pré-visualização para dentro do rack de piso na sala técnica, veja os cabos conectando e mova a câmera.', true],
+    ['infra-2', 'Nobreak e proteção elétrica', 'Um nobreak aberto para derrubar a luz e seguir a energia, os três tipos, VA e W, modelos de rack e placa SNMP.'],
+    ['infra-planejar', 'Planejar a infraestrutura de um escritório do zero', 'Escolha a sala técnica, cubra a planta com Wi-Fi, compre switch, rack e nobreak e veja a inauguração.', true],
+    ['infra-rack-lab', 'Laboratório 3D: montando um rack 19" na prática', 'Porcas, parafusos, equipamentos, cabos e energia. Monte peça por peça e depois resolva os chamados que chegam.', true],
   ],
   'lista-infra-corp': [
-    ['infra-vlan-lab', 'Configurando VLANs de uma empresa pequena no terminal', 'Simulador CLI fiel de switch (SW-CORP-01): criar VLANs 10/20/30, portas Access, Trunks para AP/Firewall e salvar na NVRAM.'],
-    ['infra-ap', 'Access point e Wi-Fi 3D', 'Cobertura de 2,4 e 5 GHz em 3D, canais 1/6/11, PoE, roaming e gerações de Wi-Fi.'],
-    ['infra-controladora', 'Controladora de access points', 'Painel simulado (Omada/UniFi) para gerenciar SSIDs, VLANs, canais e potência de vários APs.'],
+    ['infra-vlan-lab', 'Configurando VLANs de uma empresa pequena no terminal', 'Digite os comandos no switch e veja a rede mudar no mapa. Depois, quatro chamados de VLAN para resolver.'],
+    ['infra-ap', 'Access point e Wi-Fi 3D', 'Abra um AP por dentro, arraste pelo andar e veja o que cada parede faz com o sinal. Canais, PoE e gerações.'],
+    ['infra-controladora', 'Controladora de access points', 'Adote um AP, separe os canais, ande sem derrubar a chamada e isole os visitantes em um painel no estilo Omada e UniFi.'],
   ],
   'lista-infra-junta': [
     ['infra-1', 'Laboratório prático: do cabo ao site', 'O escritório em 3D com o caminho de um pedido: cabo, switch, DHCP, DNS e roteador. E o desafio final: ache o defeito usando tudo o que viu na trilha.', true],
@@ -212,7 +212,7 @@ export const MODULOS = {
   'lista-sys-hw': [
     ['comecando', 'Ferramentas e segurança', 'O kit mínimo e os cuidados antes de abrir qualquer coisa.'],
     ['desk-montagem', 'Montagem de PC do zero', 'Estática, espaçadores da placa-mãe, CPU, pasta térmica, Dual-Channel, cabos da fonte, painel frontal e fluxo de ar.'],
-    ['sys-montar-3d', 'Laboratório 3D: montando um PC do zero', 'Abra o gabinete, encaixe o espelho, parafuse a placa-mãe, instale CPU, RAM, SSD M.2, fonte, GPU e conecte os cabos em 3D.', true],
+    ['sys-montar-3d', 'Laboratório 3D: montando um PC do zero', 'Parafuso, trava, pasta térmica e cabo, gesto por gesto, até o primeiro boot. Depois, três PCs com defeito para consertar.', true],
     ['sys-2', 'BIOS e UEFI na prática', 'Teclas de acesso, o que mexer ou evitar e um simulador clicável de BIOS clássica com tela de POST e missões.'],
   ],
   'lista-sys': [

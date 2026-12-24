@@ -191,7 +191,7 @@
       <figure data-il="curralIp"></figure>
       <p>Para visualizar o que é uma <strong>faixa de IP (range)</strong> sem sofrer com conta binária, imagine a sua rede como um curral numa fazenda. Os computadores, celulares, impressoras e câmeras são os aparelhos lá dentro, e a máscara de sub-rede é o tamanho da cerca.</p>
       <p>Num curral padrão <code>/24</code> (como <code>192.168.0.0/24</code>), existem 256 números no total, do <code>.0</code> ao <code>.255</code>, mas apenas <strong>254 endereços úteis</strong> para aparelhos (do <code>.1</code> ao <code>.254</code>). Dois números ficam sempre reservados:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
       <dt><code>192.168.0.0</code> (endereço de rede)</dt><dd>É a placa com o nome do curral. Nenhum computador recebe esse número.</dd>
       <dt><code>192.168.0.255</code> (broadcast)</dt><dd>É o grito na porteira para todo mundo dentro do curral ouvir ao mesmo tempo. Serve para avisos gerais da rede, então nenhum aparelho pode ficar com ele.</dd>
       </dl>
@@ -225,7 +225,7 @@
       <h2>E aquele IP cheio de letras? O básico de IPv6</h2>
       <p>Ao rodar <code>ipconfig</code> no Windows hoje, é quase certo ver linhas cheias de letras e dois-pontos como <code>fe80::a1b2:3c4d:5e6f</code> ou <code>2804:14d:5c60::10</code>. Isso é o <strong>IPv6</strong>.</p>
       <p>O IPv4 tem cerca de 4,3 bilhões de endereços, que já se esgotaram com tantos celulares, servidores e dispositivos conectados. O IPv6 usa 128 bits escritos em hexadecimal (números de 0 a 9 e letras de <code>a</code> a <code>f</code>) e praticamente nunca acaba. Para o dia a dia, guarde duas pistas rápidas:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
       <dt><code>fe80::...</code> (Link-Local)</dt><dd>Existe automaticamente em toda placa de rede ligada, só para conversa local. Ver <code>fe80::</code> não significa que a internet está funcionando.</dd>
       <dt><code>2804:...</code> ou <code>2001:...</code> (Global)</dt><dd>É um IPv6 público entregue pela operadora, alcançável na internet sem precisar de NAT.</dd>
       </dl>
@@ -299,10 +299,16 @@
       </ul>
       <p>Existem dois jeitos certos de garantir que esses equipamentos nunca mudem de endereço:</p>
       <figure data-il="faixaDhcp"></figure>
-      <dl class="variacoes">
-      <dt>Reserva de DHCP pelo endereço MAC</dt><dd>O aparelho continua configurado em automático, mas você avisa o servidor DHCP: "Sempre que chegar a placa com o MAC tal, entregue exatamente o IP <code>192.168.0.50</code>". Toda a organização fica centralizada num lugar só.</dd>
-      <dt>IP fixo (estático) fora da faixa automática</dt><dd>Você define a faixa automática do DHCP para entregar só de <code>.100</code> até <code>.220</code>. Assim, os endereços de <code>.2</code> até <code>.99</code> ficam livres para servidores, impressoras e switches sem risco de conflito.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">Reserva no DHCP</th><th scope="col">IP fixo no aparelho</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Onde se configura</th><td>No servidor DHCP, pelo endereço MAC</td><td>Dentro de cada aparelho</td></tr>
+          <tr><th scope="row">O aparelho fica em</th><td>Automático</td><td>Manual</td></tr>
+          <tr><th scope="row">Se o aparelho for formatado</th><td>Continua com o mesmo IP</td><td>Precisa configurar de novo</td></tr>
+          <tr><th scope="row">Se trocar a placa de rede</th><td>Atualize o MAC na reserva</td><td>Configure a placa nova</td></tr>
+          <tr><th scope="row">Cuidado</th><td>Anote para quem é cada reserva</td><td>Use um número fora da faixa automática. Se ela vai de <code>.100</code> a <code>.220</code>, fique entre <code>.2</code> e <code>.99</code></td></tr>
+        </tbody>
+      </table>
 
       <div class="seguranca"><strong>Cuidado com conflito de IP</strong>Nunca coloque um IP fixo manualmente dentro da faixa que o DHCP distribui. Se você fixar <code>192.168.0.115</code> numa impressora e o DHCP entregar de <code>.100</code> a <code>.200</code>, cedo ou tarde ele vai entregar o mesmo <code>.115</code> para outro aparelho, e os dois vão brigar pela rede até cair.</div>
     </div></section>
@@ -365,10 +371,15 @@
       <p>O <strong>DNS</strong> (Domain Name System) é essa agenda distribuída. Quando você digita um endereço no navegador, seu computador pergunta ao servidor DNS configurado na placa de rede: "Qual é o IP de <code>google.com</code>?". O DNS devolve o número (por exemplo, <code>142.250.219.46</code>) e só então o navegador abre a conexão.</p>
 
       <h2>DNS interno e DNS externo</h2>
-      <dl class="variacoes">
-      <dt>DNS externo (público ou da operadora)</dt><dd>Resolve nomes da internet. Toda operadora oferece o seu, mas é muito comum usar servidores públicos rápidos e confiáveis, como Google (<code>8.8.8.8</code> e <code>8.8.4.4</code>), Cloudflare (<code>1.1.1.1</code>) ou Quad9 (<code>9.9.9.9</code>).</dd>
-      <dt>DNS interno (da empresa)</dt><dd>Em empresas com servidor Windows (<a href="#trilha-ad">Active Directory</a>) ou DNS local em Linux, os computadores apontam primeiro para o servidor interno (como <code>192.168.0.10</code>). Ele traduz nomes internos como <code>financeiro.empresa.local</code> e repassa o que for da internet para um DNS externo.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">DNS externo</th><th scope="col">DNS interno</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Quem mantém</th><td>Operadora, Google (<code>8.8.8.8</code>), Cloudflare (<code>1.1.1.1</code>), Quad9 (<code>9.9.9.9</code>)</td><td>A própria empresa, no <a href="#trilha-ad">Active Directory</a> ou em um Linux</td></tr>
+          <tr><th scope="row">Conhece</th><td>Os nomes da internet</td><td>Também os da empresa, como <code>financeiro.empresa.local</code></td></tr>
+          <tr><th scope="row">Quando não sabe</th><td>Procura nos servidores da internet</td><td>Repassa a pergunta para um DNS externo</td></tr>
+          <tr><th scope="row">Se o PC usar só ele</th><td>Não acha servidor nem impressora pelo nome</td><td>Funciona para tudo</td></tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Registros DNS essenciais"><div class="txt">
@@ -470,7 +481,7 @@
         <li>Teste <strong>de fora</strong>, com o celular no 4G e o Wi-Fi desligado. De dentro da rede o teste engana.</li>
       </ol>
       <h2>Termos que aparecem no painel</h2>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>DMZ</dt><dd>Manda <strong>todas</strong> as portas para um aparelho só. Resolve na pressa e deixa o aparelho inteiro exposto. Evite.</dd>
         <dt>UPnP</dt><dd>Deixa programas e aparelhos abrirem portas sozinhos, sem pedir. Prático em casa, perigoso na empresa: desligue.</dd>
         <dt>DDNS</dt><dd>Um nome fixo (como <code>loja.ddns.net</code>) que acompanha o IP público quando a operadora troca o endereço.</dd>
@@ -578,7 +589,7 @@
       </table>
       <p>Na caixa, o gerenciável às vezes aparece como "smart" ou "L2". O "L3" também faz roteamento entre VLANs, coisa que normalmente fica com o roteador.</p>
       <h2>Velocidade e portas</h2>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>100 Mb/s</dt><dd>Fast Ethernet. Só serve para impressora e telefone. Para computador, já está ultrapassado.</dd>
         <dt>1 Gb/s</dt><dd>Gigabit. O padrão de hoje em qualquer escritório.</dd>
         <dt>2,5 e 10 Gb/s</dt><dd>Aparecem nas portas de ligação entre switches, no servidor e nos access points mais novos.</dd>
@@ -641,7 +652,7 @@
       <figure data-il="redeCasa"></figure>
       <p>A operadora entrega a internet por fibra até a ONU, ou por cabo até um modem. O roteador liga a porta WAN nesse aparelho e cria a rede interna nas portas LAN. Como ele tem poucas portas, um switch multiplica as portas para os computadores, e um access point leva a rede para o Wi-Fi.</p>
       <h2>O que ele faz o tempo todo</h2>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>DHCP e Gateway</dt><dd>Entrega os IPs internos automaticamente e atua como a porta de saída da rede (detalhados na aula de <a href="#infra-dhcp">DHCP e gateway</a>).</dd>
         <dt>NAT (Network Address Translation)</dt><dd>A operadora entrega um único IP público. O roteador traduz todos os IPs privados de dentro para esse único IP público na saída e usa a tabela de portas para devolver cada resposta ao aparelho certo.</dd>
         <dt>DNS</dt><dd>Repassa as consultas de nome, como "google.com", para o servidor DNS configurado.</dd>
@@ -650,7 +661,7 @@
       <figure data-il="roteador"></figure>
     </div></section>
     <section data-aba="Tipos e diferenças"><div class="txt">
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Roteador com Wi-Fi</dt><dd>O de casa e de escritório pequeno: roteador, switch de quatro portas e access point na mesma caixa.</dd>
         <dt>ONU com roteador</dt><dd>Muitas operadoras entregam a ONU já roteando. Quando a empresa usa um roteador próprio, a ONU costuma ir para o modo bridge, para não ficar com dois roteadores em sequência.</dd>
         <dt>Roteador corporativo ou firewall</dt><dd>Sem Wi-Fi, com várias WANs, regras de bloqueio, VPN para quem trabalha de fora e relatórios. Fica no rack.</dd>
@@ -782,11 +793,16 @@
       <figure data-il="vpnTunel"></figure>
       <h2>Encapsulamento + criptografia</h2>
       <p>A VPN cria uma <strong>placa de rede virtual</strong> no notebook (ex.: <code>10.8.0.12</code>) e trafega os pacotes internos encapsulados e cifrados (<code>AES-256</code> / <code>ChaCha20</code>) pela internet. Dentro do túnel, você acessa pastas SMB, ERP e servidores sem nunca expor portas como RDP (<code>3389</code>) ou SMB (<code>445</code>).</p>
-      <dl class="variacoes">
-        <dt>Client-to-Site (Acesso Remoto)</dt><dd>Conecta o notebook em home office ao firewall da empresa — sempre com <strong>MFA (2FA)</strong> obrigatório.</dd>
-        <dt>Site-to-Site (Matriz ↔ Filial ou Nuvem)</dt><dd>Túnel permanente 24h entre dois firewalls (ou VPC na nuvem). Os usuários acessam tudo sem abrir aplicativo de VPN.</dd>
-        <dt>Split vs Full Tunnel</dt><dd><strong>Split:</strong> só IPs internos vão pela VPN (evita entupir o link da empresa com vídeo-chamadas). <strong>Full:</strong> 100% do tráfego passa pela empresa (ideal em Wi-Fi público).</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">Client-to-site</th><th scope="col">Site-to-site</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Liga</th><td>O notebook de uma pessoa à empresa</td><td>Duas redes inteiras: matriz e filial, ou empresa e nuvem</td></tr>
+          <tr><th scope="row">Quem abre o túnel</th><td>A pessoa, no aplicativo, com senha e <strong>MFA</strong></td><td>Os dois firewalls, sozinhos</td></tr>
+          <tr><th scope="row">Fica ligado</th><td>Enquanto a pessoa trabalha</td><td>24 horas por dia</td></tr>
+          <tr><th scope="row">Quem usa percebe?</th><td>Sim, precisa conectar</td><td>Não</td></tr>
+        </tbody>
+      </table>
+      <p>No client-to-site ainda se escolhe o que passa pelo túnel. No <strong>split tunnel</strong>, só o que é da empresa: a chamada de vídeo sai direto pela internet da casa. No <strong>full tunnel</strong>, passa tudo, o que protege em Wi-Fi público mas ocupa o link da empresa.</p>
       <div class="destaque"><strong>VPN também atravessa CGNAT</strong>Soluções como <strong>Tailscale</strong> ou WireGuard em VPS iniciam a conexão de dentro para fora, resolvendo <a href="#infra-nat">CGNAT</a> sem abrir porta no roteador.</div>
     </div></section>
 
@@ -815,86 +831,96 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>VLANs: segmentação, 802.1Q e roteamento</h1>
-    <p class="lead">Numa empresa, o financeiro, a operação, as câmeras, os telefones IP e os visitantes do Wi-Fi não podem dividir o mesmo curral de rede. A VLAN divide um único switch físico em várias redes lógicas isoladas, reduzindo ruído e contendo ataques.</p>
+    <p class="lead">Uma empresa tem financeiro, câmeras, telefones e visitantes ligados no mesmo switch. A VLAN corta esse switch em vários, sem comprar outro. Siga um quadro pelos cabos e veja como ele sabe para onde pode ir.</p>
   </div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="802.1Q: Access, Trunk e PVID"><div class="txt">
-      <h2>Por que segmentar em VLANs (domínio de broadcast)</h2>
-      <figure data-il="vlanSwitch"></figure>
-      <p>Sem VLAN, todas as portas do switch pertencem ao mesmo <strong>domínio de broadcast</strong>: toda vez que um aparelho grita na rede procurando um IP (ARP) ou um servidor DHCP, o pacote vai para todas as portas. Além de gerar ruído desnecessário, se um notebook de visitante ou uma câmera antiga for comprometido, ele enxerga diretamente o servidor do financeiro.</p>
-      <p>Com <strong>VLAN (Virtual LAN)</strong>, você divide um <a href="#infra-3">switch gerenciável</a> em várias redes independentes identificadas por um número de <strong>1 a 4094</strong> (padrão <strong>IEEE 802.1Q</strong>). Aparelhos na mesma VLAN conversam direto em Camada 2; aparelhos em VLANs diferentes ficam completamente isolados até que um roteador ou <a href="#infra-firewall">firewall</a> autorize o tráfego.</p>
-
-      <h2>Porta Access vs Porta Trunk (e a etiqueta 802.1Q)</h2>
-      <figure data-il="trunk"></figure>
-      <p>Para transportar várias VLANs num único cabo sem misturar os pacotes, o padrão <strong>802.1Q</strong> insere uma etiqueta (<em>tag</em>) de <strong>4 bytes</strong> dentro do cabeçalho do quadro Ethernet contendo o número da VLAN. É daí que nascem os dois tipos de porta:</p>
-      <dl class="variacoes">
-        <dt>Porta Access (Untagged)</dt><dd>Pertence a <strong>uma única VLAN</strong>. Usada para computadores, impressoras, câmeras e NVR. O switch remove a etiqueta 802.1Q antes de entregar o quadro ao PC (<em>Untagged</em>) e coloca a etiqueta quando o quadro entra no switch. O computador nem sabe que está numa VLAN.</dd>
-        <dt>Porta Trunk (Tagged)</dt><dd>Transporta <strong>várias VLANs no mesmo cabo</strong>, mantendo a etiqueta 802.1Q em cada pacote (<em>Tagged</em>). Usada para ligar <strong>switch ↔ switch</strong>, <strong>switch ↔ firewall/roteador</strong> e <strong>switch ↔ access point</strong> (que transmite vários SSIDs).</dd>
-      </dl>
-
-      <h2>Tagged, Untagged, PVID e Native VLAN (sem confusão)</h2>
-      <p>Quando você abre a tela de um switch TP-Link, Intelbras, MikroTik ou Cisco, aparecem três siglas que derrubam muita gente:</p>
-      <table class="tabela">
-        <thead>
-          <tr><th>Termo</th><th>O que faz na prática</th><th>Onde configurar</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Untagged (U)</strong></td><td>Envia os pacotes dessa VLAN <strong>sem etiqueta</strong> 802.1Q naquela porta.</td><td>Portas Access (PCs, impressoras, câmeras) e na VLAN nativa de um Trunk.</td></tr>
-          <tr><td><strong>Tagged (T)</strong></td><td>Envia os pacotes dessa VLAN <strong>com etiqueta</strong> 802.1Q.</td><td>Portas Trunk (entre switches, firewall e Access Points com múltiplos SSIDs).</td></tr>
-          <tr><td><strong>PVID (Port VLAN ID)</strong></td><td>Diz ao switch: "se chegar um pacote <em>sem etiqueta</em> nesta porta, jogue ele na VLAN X".</td><td>Em toda porta Access, o PVID <strong>precisa ser igual</strong> à VLAN Untagged da porta. Esquecer o PVID em VLAN 1 é o erro nº 1 em switches web!</td></tr>
-          <tr><td><strong>Native VLAN</strong></td><td>A única VLAN que trafega sem etiqueta dentro de um cabo Trunk (usada para gerência de APs ou compatibilidade).</td><td>Os dois lados do Trunk precisam concordar na mesma Native VLAN. Boa prática: tirar da VLAN 1 padrão.</td></tr>
-        </tbody>
-      </table>
-      <div class="seguranca"><strong>Nunca use a VLAN 1 em produção</strong>Todo switch sai de fábrica com todas as portas na VLAN 1. Migre usuários, gerência e servidores para VLANs próprias (ex.: 10, 20, 99) e deixe portas livres desligadas ou numa VLAN "estacionamento" sem saída, evitando acesso físico indevido e ataques de <em>VLAN Hopping</em>.</div>
+    <section data-aba="Como a VLAN separa a rede"><div class="txt">
+      <p>Cada cor é uma VLAN. Resolva os sete casos: você manda um quadro, vê onde ele ganha a etiqueta e descobre por que às vezes ele não chega.</p>
+      <div data-sim-vlan></div>
+      <h2>O que muda com ela</h2>
+      <p>Num switch sem VLAN, todas as portas formam um só <strong>domínio de broadcast</strong>. Quando um PC pergunta "quem tem este IP?" (ARP) ou "alguém me dá um endereço?" (DHCP), a pergunta sai por todas as portas. Com 20 aparelhos ninguém nota. Com 300, é ruído o dia todo, e um notebook infectado alcança qualquer máquina.</p>
+      <p>Cada VLAN tem um número de <strong>1 a 4094</strong>. Quem está na mesma VLAN conversa direto. Quem está em VLANs diferentes não se enxerga, mesmo com os cabos lado a lado no mesmo <a href="#infra-3">switch gerenciável</a>.</p>
     </div></section>
 
-    <section data-aba="Roteamento Inter-VLAN e Arquitetura"><div class="txt">
-      <h2>Como duas VLANs conversam: Inter-VLAN Routing</h2>
-      <figure data-il="vlanInterVlan"></figure>
-      <p>Como cada VLAN é uma sub-rede IP separada (Camada 3), o switch de Camada 2 sozinho não consegue levar pacotes de uma VLAN para outra. Existem duas arquiteturas clássicas para fazer o <strong>roteamento entre VLANs</strong>:</p>
-      <dl class="variacoes">
-        <dt>Router-on-a-Stick (via Firewall / Roteador)</dt><dd>Um único cabo <strong>Trunk</strong> liga o switch ao firewall. Dentro do firewall, você cria <strong>subinterfaces virtuais</strong>: uma para cada VLAN (ex.: <code>eth1.10</code> com gateway <code>10.10.10.1</code>, <code>eth1.20</code> com <code>10.10.20.1</code>). É a opção ideal para pequenas e médias empresas, pois todo tráfego entre setores passa direto pelas regras de segurança do firewall.</dd>
-        <dt>Switch Layer 3 (SVI: Switched Virtual Interface)</dt><dd>Em empresas grandes com muito tráfego interno (ex.: backups ou servidores de vídeo entre setores), um switch L3 cria gateways virtuais internos (SVIs) e roteia pacotes entre VLANs na velocidade do cabo (<em>wire-speed</em>), sem sobrecarregar o link do firewall, que fica dedicado à internet e às regras mais críticas.</dd>
-      </dl>
-
-      <h2>Modelo real de plano de VLANs para uma empresa</h2>
-      <p>Ao documentar ou montar uma rede do zero, padronize o número da VLAN com o terceiro octeto do IP: isso torna o diagnóstico instantâneo só de olhar um endereço:</p>
+    <section data-aba="Access, trunk e a etiqueta"><div class="txt">
+      <p>Tudo em VLAN se resume a uma pergunta: neste cabo, o quadro vai com etiqueta ou sem?</p>
+      <div class="vl-dupla">
+        <div><div class="vl-cabo" aria-hidden="true"><b>Switch</b><div><i style="--v:#2f6bb8" data-t="sem etiqueta"></i></div><b>PC</b></div>
+          <h4>Porta access</h4><p>Leva <strong>uma VLAN só</strong>, sem etiqueta. O switch põe a etiqueta quando o quadro entra e tira quando ele sai.</p>
+          <ul><li>PC, impressora, câmera</li><li>Também chamada de <em>untagged</em></li></ul></div>
+        <div><div class="vl-cabo" aria-hidden="true"><b>Switch</b><div><i style="--v:#2f6bb8" data-t="10"></i><i style="--v:#2d7a47" data-t="20"></i><i style="--v:#c25a12" data-t="30"></i></div><b>Firewall</b></div>
+          <h4>Porta trunk</h4><p>Leva <strong>várias VLANs no mesmo cabo</strong>. Cada quadro viaja com a etiqueta, e o outro lado sabe de qual rede ele é.</p>
+          <ul><li>Firewall, access point, outro switch</li><li>Também chamada de <em>tagged</em></li></ul></div>
+      </div>
+      <p>A etiqueta segue o padrão <strong>802.1Q</strong>: são 4 bytes encaixados dentro do quadro Ethernet, entre o MAC de origem e o tipo. Placa de rede comum não espera esses 4 bytes e joga o quadro fora. Por isso PC não vai em trunk.</p>
+      <h2>PVID e VLAN nativa</h2>
+      <p>Falta um caso: o quadro que chega sem etiqueta. Em qual VLAN ele entra?</p>
       <table class="tabela">
-        <thead>
-          <tr><th>VLAN</th><th>Setor / Uso</th><th>Sub-rede e Gateway</th><th>Regra típica no Firewall</th></tr>
-        </thead>
+        <thead><tr><th>Nome</th><th>O que decide</th><th>Cuidado</th></tr></thead>
         <tbody>
-          <tr><td><code>10</code></td><td>ADM / Escritório</td><td><code>10.10.10.0/24</code> (GW <code>.1</code>)</td><td>Acessa servidores, impressoras e internet</td></tr>
-          <tr><td><code>20</code></td><td>Financeiro</td><td><code>10.10.20.0/24</code> (GW <code>.1</code>)</td><td>Acessa sistema financeiro e servidor; isolado de Visitantes e IoT</td></tr>
-          <tr><td><code>30</code></td><td>Wi-Fi Visitantes</td><td><code>10.10.30.0/24</code> (GW <code>.1</code>)</td><td><strong>Só internet</strong>; bloqueada de todas as redes internas (RFC 1918)</td></tr>
-          <tr><td><code>40</code></td><td>Câmeras / CFTV / IoT</td><td><code>10.10.40.0/24</code> (GW <code>.1</code>)</td><td>Fala só com o NVR; <strong>sem saída livre para a internet</strong></td></tr>
-          <tr><td><code>50</code></td><td>Voz / Telefones IP</td><td><code>10.10.50.0/24</code> (GW <code>.1</code>)</td><td>Fala com o PABX IP com prioridade de banda (QoS)</td></tr>
-          <tr><td><code>99</code></td><td>Gerência (TI)</td><td><code>10.10.99.0/24</code> (GW <code>.1</code>)</td><td>IPs dos switches, APs e nobreaks; acessível apenas pela máquina da TI</td></tr>
+          <tr><td><strong>PVID</strong></td><td>A VLAN de quem entra sem etiqueta naquela porta. Aparece em switch com tela web, como TP-Link e Intelbras.</td><td>Em porta access, o PVID tem que ser igual à VLAN untagged. Se você troca uma e esquece a outra, o PC envia por uma VLAN e recebe por outra.</td></tr>
+          <tr><td><strong>VLAN nativa</strong></td><td>A única VLAN que anda sem etiqueta dentro de um trunk. De fábrica, é a 1.</td><td>Os dois lados do cabo precisam usar a mesma.</td></tr>
         </tbody>
       </table>
-      <div class="destaque"><strong>Quer configurar um switch real no terminal?</strong>Na trilha de Infraestrutura de Empresa você coloca a mão na massa no <a href="#infra-vlan-lab">laboratório prático de VLAN no terminal CLI</a> configurando uma empresa pequena do zero.</div>
+      <h2>O mesmo comando em cada marca</h2>
+      <table class="tabela">
+        <thead><tr><th>Você quer</th><th>Cisco e parecidos</th><th>TP-Link, Intelbras, HP</th></tr></thead>
+        <tbody>
+          <tr><td>PC na VLAN 10</td><td><code>switchport mode access</code><br><code>switchport access vlan 10</code></td><td>VLAN 10 <em>untagged</em> e PVID 10</td></tr>
+          <tr><td>AP com as redes 10 e 30</td><td><code>switchport mode trunk</code><br><code>switchport trunk allowed vlan 10,30</code></td><td>VLANs 10 e 30 <em>tagged</em></td></tr>
+        </tbody>
+      </table>
+      <div class="seguranca"><strong>Tire a empresa da VLAN 1</strong>Todo switch sai de fábrica com todas as portas nela. Se os usuários ficam na 1, qualquer porta nova ou esquecida já nasce dentro da rede. Use números próprios e deixe as portas livres desligadas.</div>
     </div></section>
 
-    <section data-aba="Voz, Gerência e Troubleshooting"><div class="txt">
-      <h2>VLAN de Voz (Telefone IP + PC no mesmo cabo)</h2>
-      <p>Na mesa do funcionário quase sempre existe apenas uma tomada de rede, mas ele precisa ligar o <strong>Telefone IP</strong> e o <strong>computador</strong>. O telefone IP tem um mini-switch interno com duas portas (rede e PC). No switch do rack, configuramos a porta com a <strong>VLAN de Dados (10) como Untagged</strong> (para o PC) e a <strong>VLAN de Voz (50) como Tagged</strong> (para o telefone, anunciada automaticamente via LLDP-MED). Assim, voz e dados ficam isolados no mesmo cabo físico.</p>
+    <section data-aba="Roteamento entre VLANs"><div class="txt">
+      <p>O financeiro precisa imprimir na impressora do ADM. São duas VLANs, então são duas redes IP, e trocar de rede é trabalho de roteador. Há dois lugares para isso acontecer.</p>
+      <div class="vl-dupla">
+        <div><h4>No firewall</h4><p>Um trunk liga o switch ao firewall, que tem um endereço em cada VLAN: <code>10.10.10.1</code>, <code>10.10.20.1</code>. É o gateway de cada setor.</p>
+          <ul><li>Toda conversa entre setores passa pelas regras</li><li>O cabo do firewall vira o limite de velocidade</li><li>O normal em empresa pequena e média</li></ul></div>
+        <div><h4>No switch de camada 3</h4><p>O próprio switch tem os gateways, em interfaces virtuais chamadas <strong>SVI</strong>, e roteia sem o quadro sair dele.</p>
+          <ul><li>Muito mais rápido entre setores</li><li>O filtro é feito com ACL no switch, mais simples que um firewall</li><li>Usado com backup pesado, vídeo e muitos servidores</li></ul></div>
+      </div>
+      <p>O primeiro modelo tem apelido: <strong>router-on-a-stick</strong>, o roteador no palito, porque tudo sobe e desce pelo mesmo cabo.</p>
+      <h2>Um plano de VLANs pronto para copiar</h2>
+      <p>Use o número da VLAN como terceiro número do IP. Quando alguém disser "meu IP é 10.10.30.57", você já sabe que essa pessoa está na rede de visitantes.</p>
+      <table class="tabela">
+        <thead><tr><th>VLAN</th><th>Para quem</th><th>Rede</th><th>Regra no firewall</th></tr></thead>
+        <tbody>
+          <tr><td><code>10</code></td><td>ADM</td><td><code>10.10.10.0/24</code></td><td>Servidores, impressoras e internet</td></tr>
+          <tr><td><code>20</code></td><td>Financeiro</td><td><code>10.10.20.0/24</code></td><td>Sistema financeiro e internet</td></tr>
+          <tr><td><code>30</code></td><td>Visitantes</td><td><code>10.10.30.0/24</code></td><td><strong>Só internet</strong></td></tr>
+          <tr><td><code>40</code></td><td>Câmeras e IoT</td><td><code>10.10.40.0/24</code></td><td>Só o gravador, sem internet livre</td></tr>
+          <tr><td><code>50</code></td><td>Telefones IP</td><td><code>10.10.50.0/24</code></td><td>Só a central, com prioridade</td></tr>
+          <tr><td><code>99</code></td><td>Gerência</td><td><code>10.10.99.0/24</code></td><td>Switches, APs e nobreaks. Só a TI entra</td></tr>
+        </tbody>
+      </table>
+    </div></section>
 
-      <h2>Os 4 erros de VLAN que mais derrubam empresas</h2>
-      <ol>
-        <li><strong>Esquecer a VLAN nova no Trunk:</strong> você criou a VLAN 40 e colocou a porta da câmera nela, mas esqueceu de marcar a VLAN 40 como <em>Tagged</em> no cabo Trunk que vai até o firewall ou até o switch do outro andar. Resultado: a câmera não pega IP (<code>169.254.x.x</code>).</li>
-        <li><strong>Mudar a VLAN da porta sem atualizar o PVID:</strong> em switches web (como TP-Link/Intelbras), trocar o Untagged sem alterar o PVID faz o tráfego de ida sair numa VLAN e o de volta cair na VLAN 1.</li>
-        <li><strong>Colocar um PC ou impressora em porta Trunk:</strong> placas comuns não leem etiqueta 802.1Q e descartam os pacotes. Aparelho final comum é sempre <strong>Access</strong>.</li>
-        <li><strong>Deixar o Access Point em porta Access:</strong> se o AP transmite "Empresa" (VLAN 10) e "Visitantes" (VLAN 30), uma porta Access na VLAN 10 faz o Wi-Fi de visitantes ficar sem internet. A porta do AP precisa ser <strong>Trunk</strong>.</li>
-      </ol>
+    <section data-aba="Quando não funciona"><div class="txt">
+      <p>Olhe primeiro <strong>quem</strong> parou. O tamanho do estrago aponta para a porta certa.</p>
+      <table class="tabela">
+        <thead><tr><th>Sintoma</th><th>Causa provável</th><th>Onde olhar</th></tr></thead>
+        <tbody>
+          <tr><td>Um PC só, com IP de outra rede</td><td>Porta na VLAN errada</td><td><code>show vlan brief</code></td></tr>
+          <tr><td>Um setor inteiro sem internet</td><td>VLAN não liberada no trunk do firewall</td><td><code>show interfaces trunk</code></td></tr>
+          <tr><td>IP <code>169.254.x.x</code> em uma VLAN nova</td><td>O pedido de DHCP não chega: falta a VLAN no trunk, ou falta DHCP para ela</td><td>Trunk e firewall</td></tr>
+          <tr><td>Wi-Fi de visitantes sem rede, o da empresa normal</td><td>Porta do AP em access, ou trunk sem a VLAN 30</td><td>Porta do AP</td></tr>
+          <tr><td>Troquei a VLAN e o PC continua com o IP velho</td><td>O Windows ainda guarda o endereço antigo</td><td><code>ipconfig /release</code> e <code>/renew</code></td></tr>
+        </tbody>
+      </table>
+      <h2>Telefone e PC no mesmo ponto</h2>
+      <p>A mesa tem uma tomada de rede e dois aparelhos. O telefone IP resolve: ele tem um pequeno switch dentro, e o PC liga nele. A porta do rack leva a VLAN 10 <strong>sem etiqueta</strong>, para o PC, e a VLAN 50 <strong>com etiqueta</strong>, para o telefone. O switch avisa o número da VLAN de voz ao telefone por LLDP.</p>
+      <div class="destaque"><strong>Sua vez</strong>No <a href="#infra-vlan-lab">laboratório do switch</a> você monta esta mesma empresa digitando os comandos, e depois atende quatro chamados.</div>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
-      <details><summary>A VLAN 1 serve para quê?</summary><p>É a VLAN padrão que vem configurada de fábrica em todas as portas. Boa prática: não usar a VLAN 1 para produção nem gerência; crie VLANs próprias documentadas.</p></details>
-      <details><summary>Preciso configurar VLAN no Windows do computador?</summary><p>Não. Em porta Access, quem coloca o computador na VLAN é o switch (via Untagged + PVID). O computador só recebe o IP da faixa daquela VLAN pelo DHCP.</p></details>
-      <details><summary>Mudei a porta de VLAN e o computador ficou sem rede.</summary><p>Ele ainda está segurando o IP da sub-rede antiga. Desconecte e reconecte o cabo, ou rode <code>ipconfig /release</code> seguido de <code>ipconfig /renew</code> para pegar um IP da nova VLAN.</p></details>
-      <details><summary>VLAN deixa a rede mais rápida?</summary><p>Indiretamente, sim. Ela organiza e protege a rede, e ao reduzir o tamanho do domínio de broadcast evita que centenas de aparelhos inundem todas as portas com tráfego de descoberta.</p></details>
-      <details><summary>Qual a diferença entre Access/Trunk (Cisco) e Untagged/Tagged (TP-Link/HP)?</summary><p>É o mesmo padrão 802.1Q com nomes diferentes. Uma porta <strong>Access</strong> equivale a uma porta com 1 VLAN <strong>Untagged</strong> + PVID igual a ela. Uma porta <strong>Trunk</strong> equivale a várias VLANs marcadas como <strong>Tagged</strong> (e opcionalmente 1 Untagged como VLAN nativa).</p></details>
+      <details><summary>Preciso configurar VLAN no Windows?</summary><p>Não. Em porta access, quem decide é o switch. O PC só recebe o IP daquela rede pelo DHCP.</p></details>
+      <details><summary>VLAN deixa a rede mais rápida?</summary><p>Só indiretamente. Ela corta o broadcast que cada aparelho recebe. A velocidade do cabo continua a mesma.</p></details>
+      <details><summary>VLAN já é segurança?</summary><p>É metade. Ela separa, mas quem decide o que passa de uma rede para outra é a regra do firewall. Com o firewall liberando tudo, as VLANs conversam como se fossem uma rede só.</p></details>
+      <details><summary>Funciona em qualquer switch?</summary><p>Não. O switch não gerenciável, aquele simples de cinco ou oito portas, não tem onde configurar. Se ele estiver no meio do caminho, todos os aparelhos ligados nele ficam na VLAN da porta de cima.</p></details>
+      <details><summary>Posso ter a mesma VLAN em dois switches?</summary><p>Pode, e é o comum em prédio com mais de um andar. Crie a VLAN nos dois e ligue um ao outro por trunk com ela liberada.</p></details>
     </div></section>
   </div>
 
@@ -929,7 +955,7 @@
       <figure data-il="caminho"></figure>
     </div></section>
     <section data-aba="Tipos e diferenças"><div class="txt">
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Cat5e, Cat6, Cat6A</dt><dd>O patch panel, os keystones e o cabo precisam ser da mesma categoria. Um componente Cat5e numa instalação Cat6 limita tudo ao Cat5e.</dd>
         <dt>24 ou 48 portas</dt><dd>O de 24 ocupa 1U do rack, o de 48 ocupa 2U.</dd>
         <dt>Fixo ou modular</dt><dd>No fixo, as portas fazem parte do painel. No modular (descarregado), você encaixa keystones, e pode misturar rede, telefone e fibra.</dd>
@@ -1080,14 +1106,14 @@
     <section data-aba="Conectores e módulos SFP"><div class="txt">
       <h2>Os conectores que você vai encontrar</h2>
       <figure data-il="fibraSfp"></figure>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>SC</dt><dd>Quadrado, de encaixe por pressão. É o que chega na ONU da operadora e nos DIOs (a caixa onde a fibra termina no rack).</dd>
         <dt>LC</dt><dd>Pequeno, quase sempre em par (duplex): uma fibra transmite e a outra recebe. É o padrão dos módulos SFP.</dd>
         <dt>Verde (APC) ou azul (UPC)</dt><dd>É o polimento da ponta. O verde (APC) tem a ponta inclinada, o azul (UPC) é reto. <strong>Nunca encaixe verde com azul:</strong> as pontas não se encostam direito, o sinal cai e a ponta pode riscar.</dd>
       </dl>
       <h2>O módulo SFP</h2>
       <p>O switch não tem a parte óptica embutida: ele tem uma <strong>gaiola SFP</strong> vazia, onde você encaixa um módulo do tamanho de um pendrive. O módulo converte o sinal elétrico do switch em luz. Na etiqueta dele vem tudo o que importa:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>SFP ou SFP+</dt><dd>SFP é de 1 Gb/s. SFP+ é de 10 Gb/s. A gaiola SFP+ costuma aceitar os dois, a SFP comum só aceita o de 1 Gb/s.</dd>
         <dt>SX</dt><dd>Para multimodo, curta distância (ex.: 1000BASE-SX, cerca de 550 m).</dd>
         <dt>LX / LR</dt><dd>Para monomodo, longa distância (ex.: 1000BASE-LX, cerca de 10 km).</dd>

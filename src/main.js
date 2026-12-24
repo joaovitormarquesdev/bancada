@@ -6,13 +6,11 @@ import { desenharFluxo } from './fluxograma.js';
 import { montarIlustracoes, montarDetalhe, FIG, PECAS } from './ilustra.js';
 import { montarCmd, cmdHTML } from './cmd.js';
 import { DETALHE } from './pecasDetalhe.js';
-import { montarAbas, montarNobreak, montarVlan, montarPlanejar, montarCalcSubrede } from './redeUI.js';
+import { montarAbas, montarCalcSubrede } from './redeUI.js';
 import { montarSimOsi, montarSimTcpUdp, montarSimDns, montarSimToner } from './redeSims.js';
-import { montarVlanCli } from './vlanCliSim.js';
-import './vlanCliSim.css';
+import './vlan.css';
 import { montarGithubSim } from './githubSim.js';
 import './githubSim.css';
-import './montarPcUI.css';
 import { montarGlossario, montarApoie, carregarIssues } from './apoio.js';
 import { montarGlossarioInline, anotarElemento } from './glossarioInline.js';
 import { montarCrimparSim } from './crimparSim.js';
@@ -20,7 +18,6 @@ import { CASOS } from './praticaData.js';
 import { TERMOS } from './glossario.js';
 import { montarBusca } from './busca.js';
 import './cola.css';
-import { montarConstrutorRack, RACK_IDEAL } from './rackBuilder.js';
 import { montarMiniQuizzes } from './miniQuiz.js';
 import { montarPerguntas } from './perguntas.js';
 import { montarVariacoes } from './variacoes.js';
@@ -55,7 +52,7 @@ const META_AULAS = {
   'sys-particoes': { tempo: '~5 min', classe: 'quiz' },
   'sys-2': { tempo: '~8 min', tipo: 'Simulador', classe: 'sim' },
   'sys-3': { tempo: '~5 min', classe: 'quiz' },
-  'sys-montar-3d': { tempo: '~10 min', tipo: '3D Interativo', classe: 'sim' },
+  'sys-montar-3d': { tempo: '~20 min', tipo: '3D Interativo', classe: 'sim' },
   'desk-1': { tempo: '~5 min' },
   'desk-2': { tempo: '~5 min' },
   fonteatx: { tempo: '~6 min', tipo: '3D', classe: 'sim' },
@@ -84,21 +81,21 @@ const META_AULAS = {
   'infra-proxy': { tempo: '~4 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-vpn': { tempo: '~6 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-empresa-mapa': { tempo: '~8 min', tipo: 'Quiz', classe: 'quiz' },
-  'infra-ap': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
+  'infra-ap': { tempo: '~12 min', tipo: '3D Interativo', classe: 'sim' },
   'infra-patch': { tempo: '~6 min' },
-  'infra-2': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
+  'infra-2': { tempo: '~12 min', tipo: 'Interativo', classe: 'sim' },
   'infra-5': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
-  'infra-rack-lab': { tempo: '~10 min', tipo: '3D Interativo', classe: 'sim' },
+  'infra-rack-lab': { tempo: '~20 min', tipo: '3D Interativo', classe: 'sim' },
   'infra-1': { tempo: '~10 min', tipo: '3D e desafio', classe: 'sim' },
   'infra-6': { tempo: '~7 min', tipo: '3D', classe: 'sim' },
   'infra-fibra': { tempo: '~7 min', tipo: 'Quiz', classe: 'quiz' },
   'infra-nat': { tempo: '~10 min', tipo: 'Simulador', classe: 'sim' },
   'infra-4': { tempo: '~8 min' },
-  'infra-vlan': { tempo: '~9 min', tipo: 'Quiz', classe: 'quiz' },
-  'infra-vlan-lab': { tempo: '~10 min', tipo: 'Terminal CLI', classe: 'sim' },
-  'infra-planejar': { tempo: '~7 min', tipo: 'Interativo', classe: 'sim' },
+  'infra-vlan': { tempo: '~15 min', tipo: 'Simulador', classe: 'sim' },
+  'infra-vlan-lab': { tempo: '~20 min', tipo: 'Terminal CLI', classe: 'sim' },
+  'infra-planejar': { tempo: '~15 min', tipo: 'Interativo', classe: 'sim' },
   'infra-andar': { tempo: '~15 min', tipo: '3D e desafio', classe: 'sim' },
-  'infra-controladora': { tempo: '~7 min', tipo: 'Simulador', classe: 'sim' },
+  'infra-controladora': { tempo: '~15 min', tipo: 'Simulador', classe: 'sim' },
   'cmd-1': { tempo: '~7 min' },
   'linux-escolher': { tempo: '~7 min', tipo: 'Assistente', classe: 'sim' },
   'linux-funciona': { tempo: '~4 min', classe: 'quiz' },
@@ -1069,20 +1066,14 @@ for (const host of $$('[data-animada]')) {
   });
 }
 
-// sala com o access point em 3D, com os botões das faixas de 2,4 e 5 GHz
+// access point em 3D: por dentro e no andar
 {
-  let sala = null;
+  let sair = null;
   const b = registrar('c-ap', async cena => {
-    const m = await import('./three/apSala.js');
-    sala = m.montarSalaAP(cena);
-    $$('[data-ap]').forEach(bt => sala.mostrar(bt.dataset.ap, bt.getAttribute('aria-pressed') === 'true'));
+    const { montarApLab } = await import('./apLab.js');
+    if (b.cena === cena) sair = montarApLab(cena, $('#ap-painel'), $('#ap-modos'));
   });
-  b.aoDesligar = () => { sala = null; };
-  $$('[data-ap]').forEach(bt => bt.addEventListener('click', () => {
-    const on = bt.getAttribute('aria-pressed') !== 'true';
-    bt.setAttribute('aria-pressed', String(on));
-    sala?.mostrar(bt.dataset.ap, on);
-  }));
+  b.aoDesligar = () => { sair?.(); sair = null; };
 }
 
 // andar de empresa em 3D separado por VLANs
@@ -1185,247 +1176,18 @@ for (const host of $$('[data-animada]')) {
   }
 }
 
-// rack de piso 19" em 3D interativo ("Monte seu próprio rack")
-{
-  let rack = null;
-  let estadoRack = { equipamentos: RACK_IDEAL, portaAberta: true };
-  const btnPorta = $('#rack-porta');
-  const hostBuilder = $('#rack-builder');
-  const atualizarBotaoPorta = aberta => {
-    if (!btnPorta) return;
-    btnPorta.setAttribute('aria-pressed', String(aberta));
-    btnPorta.textContent = aberta ? 'Fechar porta' : 'Abrir porta';
-  };
-  if (hostBuilder) {
-    montarConstrutorRack(hostBuilder, st => {
-      estadoRack = st;
-      atualizarBotaoPorta(st.portaAberta);
-      if (rack) {
-        rack.atualizar(st.equipamentos, Boolean(st.animar));
-        rack.abrirPorta(st.portaAberta, false);
-      }
-    });
-  }
-  $$('[data-rack-cam]').forEach(bt => {
-    bt.addEventListener('click', () => rack?.moverCamera(bt.dataset.rackCam));
+// montagem do rack 19" em 3D
+for (const [id, painel, cam, abrir] of [
+  ['c-rack', '#rack-builder', '[data-rack-cam]', async () => { const m = await import('./three/rackMontagem.js'); return { sim: 'rack', etapas: m.ETAPAS_RACK, chamados: m.CHAMADOS, montar: m.montarRackPassoAPasso, fim: 'Você montou o rack e resolveu os quatro chamados. Ainda sobram os U8 a U14 para crescer.' }; }],
+  ['c-montar-pc', '#pc-builder', '[data-pc-cam]', async () => { const m = await import('./three/pcMontagem.js'); return { sim: 'pc', etapas: m.ETAPAS, chamados: m.CHAMADOS, montar: m.montar, fim: 'Você montou um PC do zero e consertou três. Falta instalar o sistema.' }; }],
+]) {
+  let lab = null;
+  const b = registrar(id, async cena => {
+    const [{ montarPainel }, opcoes] = await Promise.all([import('./rackBuilder.js'), abrir()]);
+    if (b.cena === cena) lab = montarPainel(cena, $(painel), opcoes);
   });
-  btnPorta?.addEventListener('click', () => {
-    estadoRack = { ...estadoRack, portaAberta: !estadoRack.portaAberta };
-    atualizarBotaoPorta(estadoRack.portaAberta);
-    rack?.abrirPorta(estadoRack.portaAberta, false);
-  });
-  const b = registrar('c-rack', async cena => {
-    const { montarRack3D } = await import('./three/rack3d.js');
-    rack = montarRack3D(cena);
-    rack.atualizar(estadoRack.equipamentos, false);
-    rack.abrirPorta(estadoRack.portaAberta, true);
-  });
-  b.aoDesligar = () => { rack?.destruir(); rack = null; };
-}
-
-// Simulador 3D de montagem de PC do zero ("sys-montar-3d") estilo PC Building Simulator
-{
-  let mpc = null;
-  let etapa = 0;
-  let subLabel = '';
-  let modoAtual = 'instalar';
-  let cabosChecklist = null;
-  let caboAtivo = '';
-  let somAtivo = true;
-  let listaAberta = false;
-  let etapasLista = [];
-  let ancoraAtual = { x: 420, y: 240, w: 900, h: 600, visivel: true, arrastando: false, snapPronto: false };
-  const hud = $('#mpc-hud');
-
-  const posicionarCallout = () => {
-    if (!hud) return;
-    const card = hud.querySelector('.mpc-callout');
-    const badge = hud.querySelector('.mpc-acao-badge');
-    const linha = hud.querySelector('.mpc-linha-traco');
-    const ponto = hud.querySelector('.mpc-linha-ponto');
-    if (!card || !ancoraAtual.w) return;
-    const { x, y, w, h, arrastando, snapPronto } = ancoraAtual;
-    card.classList.toggle('arrastando', Boolean(arrastando));
-    card.classList.toggle('snap-ok', Boolean(snapPronto));
-    if (badge && badge.dataset.baseTxt) {
-      badge.textContent = snapPronto ? 'Solte agora para encaixar ✓' : badge.dataset.baseTxt;
-      badge.classList.toggle('verde', Boolean(snapPronto || etapa >= etapasLista.length || modoAtual === 'power'));
-    }
-    // Card fixo no canto superior direito (NUNCA tampa gabinete, parafusos nem manta!)
-    // Linha SVG aponta direto do card ate o ponto exato do equipamento/slot na cena 3D!
-    if (linha && ponto) {
-      const ax = Math.max(8, Math.min(w - 8, x));
-      const ay = Math.max(8, Math.min(h - 8, y));
-      const rectC = card.getBoundingClientRect();
-      const rectH = hud.getBoundingClientRect();
-      const left = rectC.left - rectH.left;
-      const top = rectC.top - rectH.top;
-      const ch = rectC.height || 160;
-      const cx = ax < left ? left : Math.min(left + rectC.width - 24, ax);
-      const cy = ax < left ? Math.max(top + 20, Math.min(top + ch - 20, ay)) : top + ch;
-      ponto.setAttribute('cx', ax);
-      ponto.setAttribute('cy', ay);
-      linha.setAttribute('d', `M ${ax} ${ay} L ${(ax + cx) / 2} ${cy} L ${cx} ${cy}`);
-    }
-  };
-
-  const renderHud = () => {
-    if (!hud || !etapasLista.length) return;
-    const total = etapasLista.length;
-    const concluido = etapa >= total;
-    const prox = !concluido ? etapasLista[etapa] : null;
-    const badgeTxt = concluido
-      ? 'POST OK · PC Ligado ✓'
-      : caboAtivo
-        ? `Conectando: ${caboAtivo}`
-        : subLabel || prox.acao;
-
-    hud.innerHTML = `
-      <svg class="mpc-linha-svg" aria-hidden="true">
-        <path class="mpc-linha-traco" d=""></path>
-        <circle class="mpc-linha-ponto" r="5.5" cx="0" cy="0"></circle>
-      </svg>
-      <div class="mpc-topbar">
-        <span class="mpc-pop-pill">${concluido ? 'POST OK ✓' : `Passo ${etapa + 1}/${total}`}</span>
-        <div class="mpc-modos" aria-label="Modo de ferramenta atual">
-          <span class="mpc-modo-pill${modoAtual === 'instalar' ? ' ativo' : ''}">Instalar</span>
-          <span class="mpc-modo-pill${modoAtual === 'parafusar' ? ' ativo' : ''}">Parafusar</span>
-          <span class="mpc-modo-pill${modoAtual === 'cabos' ? ' ativo' : ''}">Cabos</span>
-        </div>
-        <button type="button" class="rb-hud-toggle" data-mpc-som title="${somAtivo ? 'Silenciar efeitos sonoros' : 'Ativar efeitos sonoros'}">${somAtivo ? '🔊' : '🔇'}</button>
-        <button type="button" class="rb-hud-toggle" data-mpc-lista>${listaAberta ? 'Fechar' : 'Passos ▾'}</button>
-        <button type="button" class="rb-hud-toggle" data-mpc-reset title="Recomeçar montagem">↺</button>
-      </div>
-      ${listaAberta ? `
-        <div class="mpc-lista-drop">
-          <ol class="mpc-lista">
-            ${etapasLista.map((it, idx) => {
-              const n = idx + 1;
-              const feita = etapa >= n;
-              const ehProx = etapa === idx;
-              return `<li><button type="button" class="mpc-step${feita ? ' feita' : ''}${ehProx ? ' prox' : ''}" data-mpc-ir="${n}">
-                <span class="mpc-ico">${feita ? '✓' : n}</span>
-                <span class="mpc-txt"><strong>${esc(it.titulo)}</strong></span>
-              </button></li>`;
-            }).join('')}
-          </ol>
-        </div>
-      ` : ''}
-      <div class="mpc-callout" role="region" aria-label="Instrução do equipamento atual">
-        <span class="mpc-acao-badge${concluido || modoAtual === 'power' ? ' verde' : ''}" data-base-txt="${esc(badgeTxt)}">${esc(badgeTxt)}</span>
-        <div class="mpc-pop-body">
-          <strong>${concluido ? 'PC montado e POST OK no monitor!' : esc(prox.titulo)}</strong>
-          <p>${concluido ? '1 bipe curto, monitor aceso com UEFI/BIOS, 16GB Dual-Channel, NVMe, RTX 4070 e todas as ventoinhas rodando!' : esc(prox.desc)}</p>
-          ${cabosChecklist ? `
-            <div class="mpc-cabos-check">
-              ${cabosChecklist.map(c => `<span class="mpc-cabo-tag${c.feito ? ' feito' : ''}${c.ativo ? ' ativo' : ''}">${c.feito ? '✓' : '○'} ${esc(c.nome.split('(')[0].trim())}</span>`).join('')}
-            </div>
-            ${etapa === 10 ? `
-              <div class="mpc-diag">
-                <div class="mpc-diag-tit">Entradas do HD/SSD SATA (formato em L)</div>
-                <div class="mpc-cabo-legenda">
-                  <span><b>• SATA Dados (7p, menor):</b> vai para a porta <b>SATA_1</b> na placa-mãe.</span>
-                  <span><b>• SATA Energia (15p, maior):</b> vem direto da <b>Fonte ATX</b>.</span>
-                </div>
-              </div>
-            ` : etapa === 12 ? `
-              <div class="mpc-diag">
-                <div class="mpc-diag-tit">Pinagem dos cabos da Fonte ATX</div>
-                <div class="mpc-cabo-legenda">
-                  <span><b>• ATX 24P:</b> +3.3V (laranja), +5V (verm.), +12V (amar.), PS_ON (verde).</span>
-                  <span><b>• EPS 4+4P (CPU):</b> +12V no topo esquerdo da placa-mãe.</span>
-                  <span><b>• PCIe 6+2P (GPU):</b> +12V da placa de vídeo (pinagem oposta ao EPS!).</span>
-                </div>
-              </div>
-            ` : etapa === 13 ? `
-              <div class="mpc-diag">
-                <div class="mpc-diag-tit">Mapa real dos 9 pinos do F_PANEL</div>
-                <div class="mpc-fpanel-grid">
-                  <span class="mpc-fp-pin led">2<br>LED+</span>
-                  <span class="mpc-fp-pin led">4<br>LED-</span>
-                  <span class="mpc-fp-pin pwr">6<br>PWR</span>
-                  <span class="mpc-fp-pin pwr">8<br>PWR</span>
-                  <span class="mpc-fp-pin nc">✕<br>vazio</span>
-                  <span class="mpc-fp-pin hdd">1<br>HDD+</span>
-                  <span class="mpc-fp-pin hdd">3<br>HDD-</span>
-                  <span class="mpc-fp-pin rst">5<br>RST</span>
-                  <span class="mpc-fp-pin rst">7<br>RST</span>
-                  <span class="mpc-fp-pin nc">9<br>NC</span>
-                </div>
-              </div>
-            ` : ''}
-          ` : ''}
-          ${!concluido && prox.dica ? `<div class="mpc-pop-dica"><b>Dica:</b> ${esc(prox.dica)}</div>` : ''}
-        </div>
-        <div class="mpc-acoes">
-          <button type="button" class="bt claro peq" data-mpc-ant ${etapa <= 0 ? 'disabled' : ''}>◀ Voltar</button>
-          <button type="button" class="bt peq" data-mpc-prox ${concluido ? 'disabled' : ''}>${concluido ? 'Concluído ✓' : 'Fazer automático ▶'}</button>
-        </div>
-      </div>
-    `;
-    posicionarCallout();
-  };
-
-  hud?.addEventListener('click', ev => {
-    if (ev.target.closest('[data-mpc-som]')) {
-      somAtivo = !somAtivo;
-      mpc?.setSomAtivo(somAtivo);
-      return;
-    }
-    if (ev.target.closest('[data-mpc-lista]')) {
-      listaAberta = !listaAberta;
-      renderHud();
-      return;
-    }
-    if (ev.target.closest('[data-mpc-ant]')) {
-      if (etapa > 0) {
-        etapa--;
-        mpc?.irPara(etapa);
-      }
-      return;
-    }
-    if (ev.target.closest('[data-mpc-prox]')) {
-      if (etapa < etapasLista.length) {
-        mpc?.irPara(etapa + 1);
-      }
-      return;
-    }
-    if (ev.target.closest('[data-mpc-reset]')) {
-      etapa = 0;
-      mpc?.irPara(0);
-      return;
-    }
-    const btIr = ev.target.closest('[data-mpc-ir]');
-    if (btIr) {
-      etapa = Number(btIr.dataset.mpcIr);
-      listaAberta = false;
-      mpc?.irPara(etapa);
-    }
-  });
-  $$('[data-mpc-cam]').forEach(bt => {
-    bt.addEventListener('click', () => mpc?.moverCamera(bt.dataset.mpcCam));
-  });
-  const bm = registrar('c-montar-pc', async cena => {
-    const mod = await import('./three/montarPc3d.js');
-    etapasLista = mod.ETAPAS_PC;
-    mpc = mod.montarPc3D(cena, {
-      aoAtualizar: (st) => {
-        etapa = st.etapa;
-        subLabel = st.subLabel || '';
-        modoAtual = st.modo || 'instalar';
-        cabosChecklist = st.cabosChecklist || null;
-        caboAtivo = st.caboAtivo || '';
-        if (typeof st.somAtivo === 'boolean') somAtivo = st.somAtivo;
-        renderHud();
-      },
-      aoAncora: (anc) => {
-        ancoraAtual = anc;
-        posicionarCallout();
-      },
-    });
-    renderHud();
-  });
-  bm.aoDesligar = () => { mpc?.destruir(); mpc = null; };
+  b.aoDesligar = () => { lab?.destruir(); lab = null; };
+  $$(cam).forEach(bt => bt.addEventListener('click', () => lab?.ver(Object.values(bt.dataset)[0])));
 }
 
 function montarExpandir3D() {
@@ -1502,9 +1264,6 @@ function montarExpandir3D() {
 }
 
 montarAbas();
-montarNobreak();
-montarVlan();
-montarVlanCli();
 montarGithubSim();
 {
   const secCola = $('[data-rota="cola"]');
@@ -1533,7 +1292,6 @@ montarGithubSim();
     });
   }
 }
-montarPlanejar();
 montarCalcSubrede();
 montarSimOsi();
 montarSimTcpUdp();
@@ -1766,6 +1524,10 @@ function rota() {
     $('#quiz-linux', alvo).dataset.montado = '1';
     lazy('linuxQuiz', () => import('./linuxQuiz.js')).then(m => m.montarLinuxQuiz(alvo));
   }
+  if ($('[data-sim-escritorio]', alvo)) lazy('escritorio', () => import('./escritorioSim.js')).then(m => m.montarEscritorio(alvo));
+  if ($('[data-sim-nobreak]', alvo)) lazy('nobreak', () => import('./nobreakSim.js')).then(m => m.montarNobreaks(alvo));
+  if ($('[data-sim-vlan]', alvo)) lazy('vlan', () => import('./vlanSim.js')).then(m => m.montarVlanSim(alvo));
+  if ($('[data-sim-vlan-cli]', alvo)) lazy('vlanCli', () => import('./vlanCliSim.js')).then(m => m.montarVlanCli(alvo));
   if ($('#sim-controladora', alvo)) lazy('controladora', () => import('./controladoraUI.js')).then(m => m.montarControladora(alvo));
   if ($('#sim-nat', alvo) && !$('#sim-nat', alvo).dataset.montado) {
     $('#sim-nat', alvo).dataset.montado = '1';

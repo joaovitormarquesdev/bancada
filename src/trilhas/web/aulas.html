@@ -120,7 +120,7 @@
     <section data-aba="Métodos HTTP"><div class="txt">
       <h2>Os quatro verbos que resolvem quase tudo</h2>
       <p>Quando o navegador ou aplicativo faz um pedido para um servidor, ele informa o endereço (como <code>/api/clientes/42</code>) e o <strong>método HTTP</strong> dizendo qual ação quer realizar:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>GET</code> (Buscar / Ler)</dt>
         <dd>Pede uma informação sem alterar nada no servidor. Ex.: <code>GET /api/clientes</code> lista os clientes; abrir uma página no navegador também é um <code>GET</code>.</dd>
         <dt><code>POST</code> (Criar / Enviar)</dt>
@@ -197,7 +197,7 @@
 
       <h2>Path Params vs Query Params na URL</h2>
       <p>Na prática, as APIs recebem parâmetros na própria URL de dois jeitos bem claros:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Path Params (<code>/produtos/42</code>)</dt><dd>Fazem parte do caminho e identificam <strong>um item específico</strong> (aqui, o produto de ID 42).</dd>
         <dt>Query Params (<code>/produtos?categoria=mouse&amp;pagina=2</code>)</dt><dd>Vêm depois do ponto de interrogação <code>?</code> separados por <code>&amp;</code>. Servem para <strong>filtrar, ordenar ou paginar</strong> uma lista sem mudar o recurso principal.</dd>
       </dl>
@@ -308,7 +308,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 Accept: application/json
 
 { "cliente_id": 10, "valor": 350.00 }</code></pre>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt><code>Content-Type</code></dt>
         <dd>Avisa o formato do corpo enviado (quase sempre <code>application/json</code> em APIs REST). Esquecer esse header faz o servidor ignorar o JSON e devolver <code>400 Bad Request</code> ou <code>415 Unsupported Media Type</code>.</dd>
         <dt><code>Authorization</code></dt>

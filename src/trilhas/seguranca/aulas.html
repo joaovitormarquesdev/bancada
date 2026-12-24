@@ -83,16 +83,14 @@
       <h2>2FA (autenticação em dois fatores): a segunda fechadura</h2>
       <figure data-il="senhas2fa"></figure>
       <p>Mesmo que um golpista descubra sua senha, o <strong>2FA</strong> (ou MFA) exige uma segunda prova de que é realmente você entrando: algo que você <strong>sabe</strong> (a senha) + algo que você <strong>tem</strong> (seu celular ou uma chave física). Mas nem todo 2FA tem o mesmo nível de proteção:</p>
-      <dl class="variacoes">
-        <dt>SMS (melhor que nada, mas o mais fraco)</dt>
-        <dd>Códigos por mensagem de texto podem ser interceptados ou roubados em golpes de clonagem/troca de chip na operadora (<strong>SIM swap</strong>). Use apenas se o site não oferecer opção melhor.</dd>
-
-        <dt>Aplicativo autenticador (recomendado no dia a dia)</dt>
-        <dd>Apps como <strong>Google Authenticator</strong>, <strong>Microsoft Authenticator</strong> ou <strong>Ente Auth</strong> geram códigos temporários de 6 dígitos direto no aparelho, sem depender da rede de telefonia.</dd>
-
-        <dt>Chave física de segurança (nível máximo)</dt>
-        <dd>Dispositivos USB/NFC como <strong>YubiKey</strong> ou passkeys. Só funcionam no domínio verdadeiro, sendo praticamente imunes até a páginas de phishing muito bem feitas.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col">Segundo fator</th><th scope="col">Como funciona</th><th scope="col">Como é burlado</th><th scope="col">Use</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">SMS</th><td>Código por mensagem</td><td>Golpe do chip: a linha é passada para outro aparelho (<strong>SIM swap</strong>)</td><td>Só se não houver outro</td></tr>
+          <tr><th scope="row">Aplicativo autenticador</th><td>Código de 6 dígitos gerado no aparelho, sem rede (Google, Microsoft, Ente Auth)</td><td>Página falsa que pede o código e usa na hora</td><td>No dia a dia</td></tr>
+          <tr><th scope="row">Chave física ou passkey</th><td>Você toca na chave USB ou NFC, como a <strong>YubiKey</strong></td><td>Quase nunca: ela só responde ao endereço verdadeiro do site</td><td>E-mail principal, banco e contas de administrador</td></tr>
+        </tbody>
+      </table>
     </div></section>
     <section data-aba="Perguntas rápidas"><div class="txt">
     <details>

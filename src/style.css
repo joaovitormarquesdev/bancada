@@ -418,6 +418,26 @@ footer p{margin:0; max-width:46em}
 @media (min-width:1100px){ .variacoes[data-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (min-width:760px) and (max-width:1099px){ .variacoes[data-cols="3"] > .va-item:last-child:nth-child(odd){grid-column:1 / -1} }
 @media (max-width:600px){ .va-item{padding:15px 16px} .variacoes dd{font-size:16px} }
+/* lista de consulta: termo ou comando de um lado, o que faz do outro */
+.variacoes.lista{gap:0; background:var(--branco); border:2px solid var(--tinta); border-radius:12px; overflow:hidden}
+.variacoes.lista .va-item{display:grid; grid-template-columns:minmax(150px,31%) minmax(0,1fr); gap:4px 22px; padding:13px 18px; border:0; border-radius:0; background:none}
+.variacoes.lista .va-item + .va-item{border-top:1.5px solid var(--linha)}
+.variacoes.lista dt{font-size:17px} .variacoes.lista .va-sub{color:var(--tinta-2); font-weight:500}
+/* trilho: etapas ou níveis que acontecem nesta ordem */
+@media (min-width:760px){ .variacoes.etapas{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:0} }
+.variacoes.etapas .va-item{position:relative; padding:34px 20px 4px 0; border:0; border-top:3px solid var(--tinta); border-radius:0; background:none; margin-top:10px}
+.variacoes.etapas .va-item::before{content:''; position:absolute; left:0; top:-10px; width:17px; height:17px; border-radius:50%; background:var(--amarelo); border:3px solid var(--tinta); box-sizing:border-box}
+.variacoes.etapas .va-item:not(:last-child)::after{content:''; position:absolute; right:8px; top:-9px; border:7.5px solid transparent; border-left:11px solid var(--tinta); border-right:0}
+.variacoes.etapas .va-item{padding-top:18px}
+@media (max-width:759px){ .variacoes.etapas{gap:0} .variacoes.etapas .va-item{border-top:0; border-left:3px solid var(--tinta); margin:0 0 0 8px; padding:0 0 20px 20px} .variacoes.etapas .va-item::before{left:-10px; top:3px} .variacoes.etapas .va-item:not(:last-child)::after{right:auto; left:-9px; top:auto; bottom:0; border:7.5px solid transparent; border-top:11px solid var(--tinta); border-bottom:0} }
+@media (max-width:600px){ .variacoes.lista .va-item{grid-template-columns:1fr; padding:12px 14px} }
+/* comparação: o critério fica na primeira coluna */
+.tabela.comp tbody th{padding:12px 15px; border-top:1px solid var(--linha); border-right:1px solid var(--linha); text-align:left; vertical-align:top; font-weight:700; width:23%}
+.aula .tabela.comp thead th{text-transform:none; letter-spacing:0; font-size:16px}
+@media (max-width:600px){ .tabela.comp thead{position:absolute; clip-path:inset(50%)} .tabela.comp :is(tbody, tr, th, td){display:block; width:auto !important; min-width:0; border-right:0 !important} .tabela.comp tbody tr{padding:12px 14px; border-top:1.5px solid var(--linha)} .tabela.comp tbody :is(th, td){padding:0; border:0} .tabela.comp tbody th{font-size:16.5px} .tabela.comp tbody td{margin-top:7px; font-size:15.5px; line-height:1.45} .tabela.comp td::before{content:attr(data-r); display:block; font-weight:600; font-size:14px; color:var(--tinta-2)} }
+/* régua de sinal do Wi-Fi */
+.ap-regua{display:grid; grid-template-columns:repeat(4,1fr); margin:16px 0 26px} .ap-regua span{padding:11px 14px 0 0; border-top:12px solid var(--c); font-size:15.5px; line-height:1.4} .ap-regua b{display:block; font-size:17px}
+@media (max-width:700px){ .ap-regua{grid-template-columns:1fr; gap:0} .ap-regua span{border-top:0; border-left:12px solid var(--c); padding:9px 14px} }
 /* tabelas das aulas: letra do mesmo tamanho dos cartões */
 @media (min-width:760px){ .aula .txt > table.tabela :is(td, th[scope="row"]){font-size:16px; line-height:1.5} }
 /* distros: logo maior, desenho da área de trabalho e para quem serve */
@@ -713,13 +733,9 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .lab-rack-grande{max-width:none; width:100%; margin:10px 0 18px}
 .rack-palco{display:block}
 .rack-palco .lab-cena{position:relative; aspect-ratio:auto; height:calc(100vh - 155px); min-height:640px}
-#rack-builder.rack-hud{position:absolute; top:12px; right:12px; bottom:12px; width:min(360px, calc(100% - 24px)); z-index:8; display:flex; flex-direction:column; border:1.5px solid var(--tinta); border-radius:11px; background:rgba(255, 253, 248, 0.94); backdrop-filter:blur(8px); box-shadow:4px 4px 0 rgba(35, 38, 58, 0.2); overflow:hidden}
-#rack-builder.rack-hud.recolhido{bottom:auto; width:auto}
 @media (max-width:760px){
   .aula.aula-fullsim{padding:10px 10px 24px}
   .rack-palco .lab-cena{height:calc(100vh - 180px); min-height:520px}
-  #rack-builder.rack-hud{top:10px; right:10px; left:10px; bottom:auto; max-height:56%; width:auto}
-  #rack-builder.rack-hud.recolhido{left:auto}
 }
 
 /* cartão Continuar de onde parei */

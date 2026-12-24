@@ -103,39 +103,98 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Nobreak</h1>
-    <p class="lead">Parece uma caixa preta com tomadas, mas por dentro tem só três partes: bateria, carregador e inversor. Entender cada uma, e saber ler VA e W na etiqueta, é o que separa comprar o modelo certo de comprar um que desarma na primeira queda de luz.</p>
+    <p class="lead">Parece uma caixa preta com tomadas, mas o essencial por dentro são três partes: bateria, carregador e inversor. Entender cada uma, e saber ler VA e W na etiqueta, é o que separa comprar o modelo certo de comprar um que desarma na primeira queda de luz.</p>
   </div>
   <div class="abas-host" data-abas>
     <section data-aba="Como funciona"><div class="txt">
-      <figure data-il="nobreakDentro"></figure>
+      <div data-sim-nobreak></div>
       <h2>As três partes</h2>
       <p>A bateria guarda a energia. Nos nobreaks de escritório ela é selada, de chumbo-ácido, quase sempre de 12 V e 7 Ah, a mesma de alarme e cerca elétrica. Modelos maiores usam duas ou mais em série.</p>
       <p>O carregador mantém a bateria cheia enquanto há energia na tomada. O inversor faz o caminho contrário: pega os 12 V contínuos da bateria e transforma em 127 V ou 220 V alternados. É ele que entra em ação quando a luz cai.</p>
-      <h2>A forma da onda</h2>
-      <figure data-il="onda"></figure>
-      <p>Na etiqueta aparece "senoidal pura" ou "senoidal aproximada" (às vezes "PWM" ou "semi-senoidal"). Computador comum funciona com as duas. Algumas fontes com PFC ativo desligam ou fazem barulho com a onda aproximada. Se isso acontecer, o problema é a combinação, não a fonte.</p>
       <h2>Trocar a bateria</h2>
       <p>A bateria dura de dois a quatro anos. Os sinais de que acabou: o nobreak desliga assim que a luz cai, o teste pelo botão falha, ou a luz de bateria fica acesa mesmo depois de horas na tomada.</p>
       <ol data-passos="bateria"></ol>
       <div class="seguranca"><strong>Cuidado com os terminais</strong>A bateria de 12 V não dá choque, mas fecha um curto enorme se a chave de fenda encostar nos dois polos ao mesmo tempo. Solte primeiro o negativo. Bateria velha vai para descarte em loja que recebe, nunca no lixo comum.</div>
     </div></section>
+    <section data-aba="A onda e o instante da queda"><div class="txt">
+      <h2>Senoidal pura, aproximada ou quadrada</h2>
+      <p>A tomada entrega uma onda <strong>senoidal</strong>: a tensão sobe e desce em curva, 60 vezes por segundo. A bateria só tem corrente contínua, então o inversor precisa desenhar essa curva. Desenhar bem custa caro, e é aí que os modelos se separam.</p>
+      <figure data-il="ondas"></figure>
+      <p>Fonte com <strong>PFC ativo</strong>, comum em servidor e em PC com selo 80 Plus, acompanha a curva para puxar corrente. Nos degraus da onda aproximada ela pode perder o passo e desligar. Se o PC reinicia justo quando a luz cai, com a bateria boa, suspeite disso.</p>
+      <p>Na etiqueta procure "senoidal pura" ou <em>pure sine wave</em>. "Semi-senoidal", "PWM" e "por aproximação" são a onda em degraus.</p>
+      <h2>Os milissegundos que importam</h2>
+      <figure data-il="quedaLuz"></figure>
+      <p>A fonte do computador guarda energia nos capacitores e costuma aguentar pelo menos 10 ms, às vezes 16 ou mais. Por isso o corte do nobreak comum passa despercebido no PC. Servidor cheio, storage e equipamento médico não contam com essa sorte e usam o online.</p>
+      <p>Para ver acontecendo, volte ao nobreak do começo da aula, clique em <strong>Sem luz</strong> e compare a tela da saída em cada tipo.</p>
+    </div></section>
     <section data-aba="Tipos e diferenças"><div class="txt">
       <h2>Offline, interativo e online</h2>
+      <p>O que muda é o caminho da energia. No online ela sempre passa pelo inversor, com luz ou sem luz.</p>
       <figure data-il="nobreakTipos"></figure>
-      <table class="tabela">
-        <thead><tr><th></th><th>Offline</th><th>Interativo</th><th>Online (dupla conversão)</th></tr></thead>
+      <table class="tabela comp">
+        <thead><tr><th></th><th scope="col">Offline</th><th scope="col">Interativo</th><th scope="col">Online (dupla conversão)</th></tr></thead>
         <tbody>
-          <tr><td>Com a luz boa</td><td>A tomada passa direto</td><td>Um regulador corrige a tensão</td><td>Tudo passa pela bateria e pelo inversor</td></tr>
-          <tr><td>Quando a luz cai</td><td>Um relé troca para a bateria</td><td>Um relé troca para a bateria</td><td>Nada muda: já estava no inversor</td></tr>
-          <tr><td>Onda</td><td>Quase sempre aproximada</td><td>Aproximada ou pura</td><td>Pura</td></tr>
-          <tr><td>Onde usar</td><td>PC de casa</td><td>Escritório</td><td>Servidor, rack, equipamento sensível</td></tr>
+          <tr><th scope="row">Com a luz boa</th><td>A tomada passa direto</td><td>Um regulador corrige a tensão</td><td>Vira corrente contínua e volta a ser alternada</td></tr>
+          <tr><th scope="row">Quando a luz cai</th><td>Relé troca, até uns 10 ms</td><td>Relé troca, de 2 a 6 ms</td><td>Nada muda</td></tr>
+          <tr><th scope="row">Onda na bateria</th><td>Quase sempre aproximada</td><td>Aproximada ou pura</td><td>Pura</td></tr>
+          <tr><th scope="row">Gasto e barulho</th><td>Baixos</td><td>Baixos</td><td>Esquenta mais, com ventilador sempre ligado</td></tr>
+          <tr><th scope="row">Onde usar</th><td>PC de casa</td><td>Escritório, rack pequeno</td><td>Servidor, storage, rack principal</td></tr>
         </tbody>
       </table>
-      <h2>Nobreak de rack e de servidor (3 kVA a 10 kVA)</h2>
+    </div></section>
+    <section data-aba="Nobreak de rack"><div class="txt">
+      <h2>O que muda no rack</h2>
+      <p>Ele vira uma gaveta de 2U a 6U e vai sempre embaixo, por causa do peso das baterias. A frente mostra carga e autonomia. O que interessa para quem instala está atrás.</p>
       <figure data-il="nobreakServidor"></figure>
-      <p>No rack da empresa, o nobreak tem formato de gaveta (de 2U a 6U, sempre instalado na base do rack por causa do peso das baterias) e quase sempre é <strong>online de dupla conversão com onda senoidal pura</strong>. Em salas técnicas maiores entram os modelos de <strong>3 kVA, 6 kVA e 10 kVA</strong>, com módulos externos de bateria para segurar servidores, switches PoE e firewall por mais tempo. Atenção à elétrica: nobreak comum usa tomada de 10 A, modelos intermediários pedem tomada de 20 A (pino grosso), e equipamentos de <strong>6 kVA ou 10 kVA</strong> não vão em tomada comum: exigem ligação direta em borneira com disjuntor exclusivo em 220 V.</p>
-      <h2>Placa SNMP: controle e alertas pela rede</h2>
-      <p>Os nobreaks de rack trazem um slot traseiro onde encaixa a <strong>placa SNMP</strong> (uma plaquinha de rede dedicada do próprio nobreak). Com ela ligada num cabo de rede, o nobreak ganha um endereço IP na rede de gerenciamento. Isso permite abrir uma página web para acompanhar carga em tempo real, tensão da entrada, temperatura e saúde das baterias de longe, receber alertas automáticos por e-mail ou no Zabbix assim que a energia cai, e avisar os servidores pela rede para desligarem com segurança antes de a bateria zerar.</p>
+      <dl class="variacoes lista">
+        <dt>Tomadas C13 e C19</dt><dd>C13 vai até 10 A e atende switch e servidor comum. C19 é a maior, para servidor potente e régua de rack (PDU).</dd>
+        <dt>Slot SNMP</dt><dd>Recebe uma plaquinha de rede. O nobreak ganha IP, página web e alertas.</dd>
+        <dt>USB ou serial</dt><dd>Avisa um único servidor, sem passar pela rede.</dd>
+        <dt>Conector de bateria externa</dt><dd>Aceita módulos extras para somar minutos sem trocar o nobreak.</dd>
+        <dt>Bypass</dt><dd>Liga a carga direto na tomada para trocar o nobreak ou a bateria sem parar nada. Durante o bypass não há proteção.</dd>
+        <dt>EPO</dt><dd>Desligamento de emergência, usado com o sistema de incêndio. Não é o botão de desligar do dia a dia.</dd>
+      </dl>
+      <h2>Que tomada ele pede</h2>
+      <p>Divida o VA pela tensão e você tem a corrente. É essa conta que decide a tomada, e ela muda muito entre 127 e 220 V.</p>
+      <table class="tabela comp">
+        <thead><tr><th scope="col">Nobreak</th><th scope="col">Em 127 V</th><th scope="col">Em 220 V</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1.200 VA</th><td>9,4 A: tomada de 10 A, já no limite</td><td>5,5 A: tomada de 10 A</td></tr>
+          <tr><th scope="row">2.200 VA</th><td>17,3 A: tomada de 20 A</td><td>10 A: tomada de 20 A, para ter folga</td></tr>
+          <tr><th scope="row">3.000 VA</th><td>23,6 A: passa de qualquer tomada comum</td><td>13,6 A: tomada de 20 A</td></tr>
+          <tr><th scope="row">6.000 VA</th><td>Não se usa</td><td>27,3 A: ligação direta nos bornes</td></tr>
+        </tbody>
+      </table>
+      <div class="seguranca"><strong>Circuito próprio e aterramento</strong>O rack precisa de um disjuntor só dele e de terra de verdade. Quem dimensiona o cabo e o disjuntor e faz a ligação nos bornes é eletricista. Nunca troque o pino de 20 A por um de 10 A para caber na tomada.</div>
+      <h2>Desligar na ordem certa</h2>
+      <p>O nobreak do rack não serve para trabalhar a tarde inteira no escuro. Ele compra tempo para desligar tudo sem corromper nada.</p>
+      <figure data-il="quedaRack"></figure>
+      <p>Quando a luz volta, a ordem se inverte: rede, storage, host e por último as máquinas virtuais. Espere a bateria carregar um pouco antes de ligar, porque a segunda queda costuma vir logo.</p>
+      <h2>Na prática: ler o nobreak pelo Linux</h2>
+      <p>O <strong>NUT</strong> (Network UPS Tools) é gratuito e conversa com a maioria das marcas. Com o cabo USB ligado no servidor:</p>
+      <pre><code>sudo apt install nut
+sudo nut-scanner -U        # procura nobreak no USB
+upsc rack@localhost        # lê tudo o que ele informa</code></pre>
+      <p>Antes do <code>upsc</code>, o nobreak precisa ganhar um nome em <code>/etc/nut/ups.conf</code>. Aqui ele se chama <code>rack</code>:</p>
+      <pre><code>[rack]
+  driver = usbhid-ups
+  port = auto</code></pre>
+      <p>Falta dizer que tudo roda nesta máquina: troque para <code>MODE=standalone</code> em <code>/etc/nut/nut.conf</code> e reinicie o servidor.</p>
+      <p>A resposta tem dezenas de linhas. Estas cinco contam quase tudo:</p>
+      <dl class="variacoes lista">
+        <dt><code>ups.status: OL</code></dt><dd><code>OL</code> está na tomada, <code>OB</code> está na bateria e <code>LB</code> é bateria no fim, a hora de desligar.</dd>
+        <dt><code>ups.load: 42</code></dt><dd>Quanto da capacidade está em uso, em %. Passou de 80, tire carga ou troque de modelo.</dd>
+        <dt><code>battery.charge: 100</code></dt><dd>Carga da bateria, em %.</dd>
+        <dt><code>battery.runtime: 1680</code></dt><dd>Autonomia estimada em segundos. Aqui, 28 minutos.</dd>
+        <dt><code>input.voltage: 221.0</code></dt><dd>Tensão que chega da tomada. Bom para provar que a rede elétrica oscila.</dd>
+      </dl>
+      <h2>Rotina de quem cuida</h2>
+      <ul>
+        <li>Teste de bateria todo mês, agendado no próprio nobreak, fora do expediente.</li>
+        <li>Uma vez por ano, puxe a tomada de verdade, com aviso, e veja se tudo desliga na ordem.</li>
+        <li>Troque a bateria de 2 a 4 anos, antes de falhar. Anote a data na frente do nobreak.</li>
+        <li>Sala quente encurta a vida da bateria: a cada 8 a 10 °C acima de 25 °C, ela dura cerca de metade.</li>
+      </ul>
     </div></section>
     <section data-aba="Qual comprar"><div class="txt">
       <h2>VA, W e fator de potência</h2>
@@ -143,36 +202,17 @@
       <p>A etiqueta mostra duas potências. O W (watt) é a potência que o aparelho realmente usa para trabalhar. O VA (volt-ampère) é a tensão vezes a corrente que circula no fio. Eles diferem porque fontes de computador e motores puxam corrente fora do ritmo da tensão, e parte dessa corrente vai e volta sem virar trabalho.</p>
       <p>O fator de potência (FP) é a relação entre os dois: <b>W = VA × FP</b>. Um nobreak de 1200 VA com FP 0,5 entrega no máximo 600 W. kVA é só o VA dividido por mil: 3 kVA são 3000 VA.</p>
       <p>Os dois limites valem ao mesmo tempo. Para escolher, a conta que importa é em W, porque é o número que costuma estourar primeiro em nobreak barato.</p>
-      <h2>Calculadora</h2>
-      <div class="calc" id="calc-nobreak">
-        <div class="calc-itens"></div>
-        <label>Fator de potência do nobreak <small>o W da etiqueta dividido pelo VA</small>
-          <select id="cn-fp"><option value="0.5">0,5: o mais comum nos de escritório</option><option value="0.6">0,6</option><option value="0.7">0,7</option><option value="0.9">0,9: online e de servidor</option></select></label>
-        <label>Baterias de 12 V 7 Ah dentro <small>para estimar a autonomia</small><input type="number" id="cn-bat" min="1" max="8" value="1"></label>
-        <div class="calc-res" aria-live="polite"></div>
-      </div>
-      <p>A conta soma o consumo médio, põe 30% de folga e converte para VA pelo fator de potência do nobreak. A autonomia é uma estimativa: bateria de chumbo rende menos quando a carga é alta, e uma bateria velha rende bem menos.</p>
+      <h2>Quanto tempo ele segura?</h2>
+      <div id="calc-nobreak"></div>
+      <p>A autonomia é uma estimativa com bateria nova. A de chumbo rende menos quando a carga é alta, e uma velha rende bem menos.</p>
     </div></section>
     <section data-aba="Perguntas rápidas"><div class="txt">
       <details><summary>Posso ligar a impressora laser no nobreak?</summary><p>Não. O aquecedor dela puxa centenas de watts ao imprimir e o nobreak desarma ou desgasta a bateria. Ligue na tomada comum ou num filtro de linha. A jato de tinta pode ir no nobreak.</p></details>
       <details><summary>Preciso de estabilizador junto com o nobreak?</summary><p>Não. O interativo e o online já corrigem a tensão. Estabilizador antes do nobreak pode até atrapalhar, e as fontes de computador de hoje aceitam variação de tensão sem problema.</p></details>
-      <details><summary>Quanto tempo ele segura?</summary><p>Um nobreak pequeno com um PC segura poucos minutos. Ele serve para salvar o trabalho e desligar, ou atravessar uma piscada. Para horas sem luz, só gerador ou banco de baterias grande.</p></details>
+      <details><summary>Quanto tempo ele segura?</summary><p>Um nobreak pequeno com um PC segura poucos minutos. Ele serve para salvar o trabalho e desligar, ou atravessar uma piscada. Para horas sem luz, só gerador: o nobreak segura os segundos até ele entrar.</p></details>
       <details><summary>Ele fica apitando. O que é?</summary><p>Apito a cada poucos segundos: está na bateria, a luz caiu ou a tensão da tomada está fora da faixa. Apito contínuo: sobrecarga ou bateria no fim. Veja o manual, porque cada fabricante usa um código.</p></details>
       <details><summary>A bateria inchou. Posso continuar usando?</summary><p>Não. Desligue o nobreak e troque a bateria. Bateria inchada costuma ser carregador com defeito ou calor, e pode vazar.</p></details>
       <details><summary>Posso ligar um filtro de linha na saída do nobreak?</summary><p>Os fabricantes desaconselham, porque fica fácil passar do limite de potência ligando coisas a mais. Se faltar tomada, use um nobreak maior ou uma régua própria indicada pelo fabricante.</p></details>
-    </div></section>
-    <section data-aba="Na empresa"><div class="txt">
-      <h2>Um nobreak para o rack</h2>
-      <p>O rack recebe um nobreak online de rack, que alimenta switches, firewall, servidor e gravador de câmeras. Os computadores das mesas ficam com nobreaks pequenos ou sem nobreak, conforme o trabalho.</p>
-      <h2>O que se configura e se acompanha</h2>
-      <ul>
-        <li>Desligamento automático do servidor pela porta USB ou pela placa de rede.</li>
-        <li>Alerta por e-mail quando a luz cai e quando a bateria passa de um limite.</li>
-        <li>Teste de bateria agendado e troca planejada a cada dois ou três anos, antes de falhar.</li>
-        <li>Carga sempre abaixo de uns 70% da capacidade, para sobrar autonomia.</li>
-      </ul>
-      <h2>Gerador e bypass</h2>
-      <p>Empresas que não podem parar têm gerador. O nobreak segura os segundos até o gerador entrar. Os nobreaks maiores têm chave de bypass, que liga a carga direto na rede para trocar a bateria sem desligar nada.</p>
     </div></section>
   </div>
   <div class="txt">
@@ -219,7 +259,7 @@
       <div class="destaque"><strong>Hora de montar na prática</strong>Depois de ver nobreak e planejamento, você vai montar seu próprio rack 19" arrastando equipamentos e cabos no <a href="#infra-rack-lab">Laboratório 3D de montagem de rack</a>.</div>
     </div></section>
     <section data-aba="Tipos e diferenças"><div class="txt">
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Rack de parede</dt><dd>De 4U a 12U, preso na parede. Serve para escritório pequeno: um patch panel, um switch, o roteador e um nobreak pequeno.</dd>
         <dt>Rack de piso</dt><dd>De 24U a 44U, com rodinhas ou pés. É o da sala técnica, com servidor e nobreak de rack.</dd>
         <dt>Aberto ou fechado</dt><dd>O aberto é só a estrutura e ventila melhor. O fechado tem porta com chave e laterais, e precisa de ventilador.</dd>
@@ -265,18 +305,9 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Planejar a rede de um escritório</h1>
-    <p class="lead">Antes de comprar qualquer coisa, conte os aparelhos. Dessa contagem saem o número de pontos, o switch, o patch panel, o tamanho do rack e o nobreak. Preencha com um escritório que você conhece.</p>
+    <p class="lead">Dois clientes esperam por você. Escolha onde fica o rack, cubra o lugar com Wi-Fi, compre os equipamentos e veja o que acontece no dia da inauguração.</p>
   </div>
-  <div class="calc calc-plan" id="calc-plan">
-    <div class="campos">
-      <label>Computadores <input type="number" min="0" max="500" value="15" data-p="pcs"></label>
-      <label>Impressoras <input type="number" min="0" max="50" value="2" data-p="impressoras"></label>
-      <label>Câmeras <small>PoE</small><input type="number" min="0" max="100" value="4" data-p="cameras"></label>
-      <label>Access points <small>PoE</small><input type="number" min="0" max="50" value="2" data-p="aps"></label>
-      <label>Telefones IP <small>PoE</small><input type="number" min="0" max="200" value="0" data-p="telefones"></label>
-    </div>
-    <div class="calc-res plan-res" aria-live="polite"></div>
-  </div>
+  <div class="es-host" data-sim-escritorio></div>
   <div class="txt">
     <figure data-il="planejarRede"></figure>
     <h2>De onde vem cada número</h2>
@@ -305,23 +336,24 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Laboratório prático: montando um rack 19" em 3D</h1>
-    <p class="lead">Arraste os equipamentos para dentro do rack de piso na sala técnica, veja os cabos conectando automaticamente e mova a câmera para os lados (botão direito do mouse ou botões no canto) para inspecionar cada detalhe.</p>
+    <p class="lead">Monte como na vida real: porca no trilho, equipamento no U certo, parafuso, cabo e energia. Depois, atenda os chamados. Arraste o fundo para girar a cena.</p>
   </div>
-  <div class="lab lab-rack-grande" id="lab-rack">
-    <div class="rack-palco">
-      <div class="lab-cena">
-        <div class="cena-host" data-cena="c-rack" tabindex="0" role="img" aria-label="Simulador 3D de montagem de rack de piso 19 polegadas dentro da sala técnica. Arraste equipamentos para encaixar, gire com o botão esquerdo e mova para os lados com o botão direito."></div>
-        <div class="rack-cam-bar" role="group" aria-label="Mover câmera do rack">
-          <button type="button" data-rack-cam="esq" title="Mover câmera para a esquerda">◀</button>
-          <button type="button" data-rack-cam="dir" title="Mover câmera para a direita">▶</button>
-          <button type="button" data-rack-cam="frente" title="Focar na frente do rack">Frente</button>
-          <button type="button" data-rack-cam="sala" title="Ver sala técnica completa">Sala</button>
-        </div>
-        <div id="rack-builder" class="rack-hud"></div>
-      </div>
+  <div class="rk" id="lab-rack">
+    <div class="lab-cena">
+      <div class="cena-host" data-cena="c-rack" tabindex="0" role="img" aria-label="Rack de piso de 19 polegadas em 3D, com os equipamentos sobre uma mesa ao lado. O painel diz o próximo passo."></div>
+      <div class="rk-cams" role="group" aria-label="Câmera"><button type="button" data-rack-cam="passo">Ver o passo</button><button type="button" data-rack-cam="sala">Ver tudo</button></div>
     </div>
+    <div id="rack-builder" class="rk-painel"></div>
   </div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+  <div class="txt">
+    <h2>O que muda em um rack de verdade</h2>
+    <ul>
+      <li><b>Trilhos:</b> servidores e nobreaks pesados apoiam em trilhos ou bandejas. Só os parafusos da frente não seguram o peso.</li>
+      <li><b>Teste antes de entregar:</b> cada ponto passa pelo testador de cabo, e a planilha guarda sala, painel e porta.</li>
+      <li><b>Força por trás:</b> as entradas de energia ficam na traseira. Aqui, os cabos somem pela lateral.</li>
+    </ul>
+    <div class="rodape-aula" data-auto></div>
+  </div>
 </article>
 
 <article data-rota="infra-vlan-lab" class="aula" hidden>
@@ -329,44 +361,44 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Configurando VLANs de uma empresa pequena no terminal</h1>
-    <p class="lead">Na trilha de Redes você entendeu o que é <a href="#infra-vlan">VLAN, Access e Trunk</a>. Agora vamos aprender primeiro como funciona o terminal CLI de um switch gerenciável passo a passo, e depois colocar a mão na massa no simulador do <code>SW-CORP-01</code>.</p>
+    <p class="lead">Um switch novo, seis cabos e três setores para separar. Você digita os comandos de verdade e vê a rede mudar ao lado. Depois, quatro chamados em que alguém mexeu onde não devia. Se ainda não viu, passe antes na aula de <a href="#infra-vlan">VLAN</a>.</p>
   </div>
 
+  <div class="vc-host" data-sim-vlan-cli></div>
+
   <div class="abas-host" data-abas>
-    <section data-aba="1. Entendendo o terminal do switch"><div class="txt">
-      <h2>Como você entra no switch na vida real?</h2>
-      <p>Um switch gerenciável não tem monitor nem mouse ligados nele. No dia a dia de infraestrutura, existem dois jeitos de abrir o terminal (CLI) dele:</p>
-      <ul>
-        <li><strong>Cabo console (primeira configuração):</strong> quando o switch sai da caixa ainda sem IP, você pluga um cabo console azul (USB-para-Serial/RJ45) no seu notebook e abre o <strong>PuTTY</strong> em modo Serial (<code>9600 bps</code>).</li>
-        <li><strong>SSH pela rede (dia a dia):</strong> depois que o switch já tem um IP na VLAN de gerência, você acessa remoto de qualquer PC da TI com <code>ssh admin@10.10.99.2</code>.</li>
-      </ul>
+    <section data-aba="O terminal do switch"><div class="txt">
+      <h2>Como se entra nele</h2>
+      <div class="vl-dupla">
+        <div><h4>Cabo console</h4><p>Para o switch novo, que ainda não tem IP. O cabo vai da porta <em>console</em> até o USB do notebook. No <strong>PuTTY</strong>, escolha Serial e <code>9600</code>.</p></div>
+        <div><h4>SSH</h4><p>Para o dia a dia, depois que ele tem IP na rede de gerência: <code>ssh admin@10.10.99.2</code>. Telnet faz o mesmo, mas manda a senha sem proteção.</p></div>
+      </div>
+      <h2>Cada modo aceita comandos diferentes</h2>
+      <p>O erro mais comum de quem começa é digitar o comando certo no modo errado. O fim da linha diz onde você está. Um modo fica dentro do outro:</p>
+      <ol class="vl-modos">
+        <li><code>SW-CORP-01&gt;</code><p>Usuário. Só dá para olhar. <code>enable</code> entra no próximo.</p><ol>
+          <li><code>SW-CORP-01#</code><p>Privilegiado. Mostra tudo e salva. <code>configure terminal</code> entra no próximo.</p><ol>
+            <li><code>SW-CORP-01(config)#</code><p>Configuração. Daqui você escolhe o que vai mexer.</p><ol class="par">
+              <li><code>(config-vlan)#</code><p><code>vlan 10</code> entra aqui. Serve para dar nome à VLAN.</p></li>
+              <li><code>(config-if)#</code><p><code>interface gi0/1</code> entra aqui. Tudo vale só para essa porta.</p></li>
+            </ol></li></ol></li></ol></li>
+      </ol>
+      <p><code>exit</code> volta um nível. <code>end</code> volta direto para o <code>#</code>. E <code>do</code> na frente roda um comando do <code>#</code> sem sair: <code>do show vlan brief</code>.</p>
+      <h2>Atalhos que valem no switch real</h2>
+      <table class="tabela">
+        <thead><tr><th>Atalho</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><td><code>?</code></td><td>Lista os comandos do modo em que você está</td></tr>
+          <tr><td>Tab</td><td>Completa a palavra</td></tr>
+          <tr><td><code>conf t</code>, <code>sh vlan br</code>, <code>wr</code></td><td>Qualquer palavra pode ser cortada, se não houver dúvida de qual é</td></tr>
+          <tr><td><code>int range gi0/1-2</code></td><td>Configura várias portas de uma vez</td></tr>
+          <tr><td>Ctrl + Z</td><td>O mesmo que <code>end</code></td></tr>
+        </tbody>
+      </table>
+    </div></section>
 
-      <h2>Por que o prompt muda? Os 5 modos do terminal</h2>
-      <figure data-il="switchModosCli"></figure>
-      <p>Quem abre o terminal de um switch pela primeira vez quase sempre trava porque digita um comando certo no "lugar errado". Pense nos modos do switch como <strong>salas dentro de um prédio</strong>: cada sala libera um grupo diferente de comandos, e o texto antes do cursor sempre te avisa em qual sala você está:</p>
-      <dl class="variacoes">
-        <dt><code>SW-CORP-01&gt;</code> (Modo Usuário)</dt>
-        <dd>A portaria. Só permite comandos básicos de leitura. Para subir de nível, digite <code>enable</code> (ou só <code>en</code>).</dd>
-
-        <dt><code>SW-CORP-01#</code> (Modo Privilegiado)</dt>
-        <dd>Aqui você pode consultar tudo (<code>show vlan brief</code>, <code>show interfaces trunk</code>, <code>show running-config</code>) e <strong>salvar a configuração</strong> com <code>write memory</code> (ou <code>wr</code>).</dd>
-
-        <dt><code>SW-CORP-01(config)#</code> (Configuração Global)</dt>
-        <dd>Você entra aqui digitando <code>configure terminal</code> (ou <code>conf t</code>). É o corredor central onde você escolhe se quer mexer em uma VLAN ou em uma porta física.</dd>
-
-        <dt><code>SW-CORP-01(config-vlan)#</code> (Modo VLAN)</dt>
-        <dd>Você entra digitando <code>vlan 10</code>. Aqui dentro você dá um nome legível para ela (ex.: <code>name ADM</code>).</dd>
-
-        <dt><code>SW-CORP-01(config-if)#</code> (Modo Interface / Porta)</dt>
-        <dd>Você entra digitando <code>interface gi0/1</code> (ou <code>int gi0/1</code>). Tudo que você digitar aqui vale <strong>apenas para aquela porta</strong> (Access ou Trunk).</dd>
-      </dl>
-      <p><strong>Para voltar:</strong> <code>exit</code> volta uma sala para trás; <code>end</code> volta direto para o modo privilegiado (<code>#</code>).</p>
-
-      <h2>Passo a passo explicado: configurando a empresa pequena</h2>
-      <figure data-il="vlanInterVlan"></figure>
-      <p>Imagine um escritório pequeno com um switch novo (<code>SW-CORP-01</code>) saindo de fábrica com todas as portas na VLAN 1. Precisamos separar <strong>ADM (VLAN 10)</strong>, <strong>Financeiro (VLAN 20)</strong> e <strong>Visitantes (VLAN 30)</strong>. Veja o que cada bloco de comando faz antes de testar no simulador:</p>
-
-      <h3>Passo 1: Criar e nomear as 3 VLANs</h3>
+    <section data-aba="Os comandos, bloco a bloco"><div class="txt">
+      <h2>Criar as VLANs</h2>
 <pre>enable
 configure terminal
 vlan 10
@@ -375,19 +407,13 @@ vlan 20
  name FINANCEIRO
 vlan 30
  name VISITANTES</pre>
-      <p>Dar nomes claros evita que daqui a seis meses ninguém lembre para que serve a VLAN 20.</p>
-
-      <h3>Passo 2: Colocar os PCs em portas Access (Untagged)</h3>
-<pre>interface gi0/1
+      <p>O nome não muda nada no funcionamento. Ele existe para quem abrir este switch daqui a um ano.</p>
+      <h2>Portas dos PCs</h2>
+<pre>interface range gi0/1-2
  switchport mode access
- switchport access vlan 10
-
-interface gi0/5
- switchport mode access
- switchport access vlan 20</pre>
-      <p>Computadores comuns não entendem etiquetas 802.1Q, por isso <code>switchport mode access</code> é obrigatório. O segundo comando associa a porta à VLAN certa.</p>
-
-      <h3>Passo 3: Subir o Trunk do Access Point e o Trunk do Firewall</h3>
+ switchport access vlan 10</pre>
+      <p>São dois comandos porque são duas decisões: que tipo de porta é, e de qual VLAN. Se a VLAN não existir, o switch cria uma sem nome.</p>
+      <h2>Trunk do AP e do firewall</h2>
 <pre>interface gi0/23
  switchport mode trunk
  switchport trunk allowed vlan 10,30
@@ -395,42 +421,15 @@ interface gi0/5
 interface gi0/24
  switchport mode trunk
  switchport trunk allowed vlan 10,20,30</pre>
-      <p>A porta <code>gi0/23</code> vai para o Access Point que transmite Wi-Fi da Empresa (VLAN 10) e Visitantes (VLAN 30), então ela precisa ser <strong>Trunk</strong> liberando apenas <code>10,30</code>. Já a porta <code>gi0/24</code> é o uplink que sobe para o Firewall rotear todas as redes, então libera <code>10,20,30</code>.</p>
-
-      <h3>Passo 4: Conferir e salvar na memória permanente (NVRAM)</h3>
+      <p>Sem a linha <code>allowed</code>, o trunk leva todas as VLANs. Libere só o que o aparelho do outro lado precisa: o AP não tem rede do financeiro, então a 20 fica de fora.</p>
+      <div class="seguranca"><strong>O comando que derruba setor</strong><code>switchport trunk allowed vlan 40</code> não acrescenta a 40: ele <strong>troca a lista inteira</strong> por ela. Para acrescentar, use <code>switchport trunk allowed vlan add 40</code>.</div>
+      <h2>Conferir e salvar</h2>
 <pre>end
 show vlan brief
 show interfaces trunk
 write memory</pre>
-      <div class="seguranca"><strong>RAM (running-config) vs NVRAM (startup-config)</strong>Tudo que você altera no switch fica primeiro apenas na memória <strong>RAM</strong> (<code>running-config</code>). Funciona na hora, mas se acabar a energia e o nobreak zerar, o switch reinicia zerado na VLAN 1! O comando <code>write memory</code> (ou <code>wr</code>) copia a configuração da RAM para a <strong>NVRAM</strong> permanente (<code>startup-config</code>).</div>
-
-      <p><strong>Dica de ouro no terminal real:</strong> você não precisa digitar tudo por extenso. A tecla <code>Tab</code> completa o comando, <code>?</code> mostra ajuda e abreviações como <code>en</code>, <code>conf t</code>, <code>int gi0/1</code>, <code>sw mode trunk</code> e <code>wr</code> funcionam tanto em switches reais quanto no simulador da próxima aba.</p>
+      <p>O que você digita vale na hora, mas fica na <strong>RAM</strong> (<code>running-config</code>). O <code>write memory</code> copia para a <strong>NVRAM</strong> (<code>startup-config</code>), que é o que o switch lê ao ligar.</p>
     </div></section>
-
-    <section data-aba="2. Pratique no terminal (SW-CORP-01)"><div class="txt">
-      <h2>Agora é com você: configure o switch da empresa pequena</h2>
-      <p>Use o que acabou de aprender na aba anterior para configurar o <code>SW-CORP-01</code> abaixo. Observe que o painel de portas no topo muda de cor ao vivo conforme você digita, e o checklist na direita marca cada etapa concluída:</p>
-      <table class="tabela">
-        <thead>
-          <tr><th>Porta</th><th>Equipamento ligado</th><th>Modo</th><th>Configuração esperada</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>gi0/1</code></td><td>PC-ADM01</td><td>Access</td><td>VLAN <code>10</code> (<code>ADM</code> · <code>10.10.10.0/24</code>)</td></tr>
-          <tr><td><code>gi0/5</code></td><td>PC-FIN01</td><td>Access</td><td>VLAN <code>20</code> (<code>FINANCEIRO</code> · <code>10.10.20.0/24</code>)</td></tr>
-          <tr><td><code>gi0/23</code></td><td>AP-Teto (Wi-Fi Empresa + Visitantes)</td><td>Trunk</td><td>Permitir VLANs <code>10,30</code></td></tr>
-          <tr><td><code>gi0/24</code></td><td>Uplink Firewall (Router-on-a-Stick)</td><td>Trunk</td><td>Permitir VLANs <code>10,20,30</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="vcli-host" data-sim-vlan-cli></div>
-    </section>
-
-    <section data-aba="3. Testar comunicação entre portas"><div class="txt">
-      <h2>Simulador visual de portas e roteamento no firewall</h2>
-      <p>Depois de configurar no terminal, use o painel visual abaixo para testar o que acontece quando você coloca um Access Point em modo Access por engano ou desliga o roteamento entre VLANs no firewall.</p>
-    </div>
-    <div class="sim-vlan" id="sim-vlan"></div>
-    </section>
   </div>
 
   <div class="txt">
@@ -451,81 +450,100 @@ write memory</pre>
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Access point</h1>
-    <p class="lead">O access point, ou AP, é o aparelho que leva a rede cabeada para o Wi-Fi. Em casa ele vem dentro do roteador. Em escritório, fica separado, preso no teto, ligado por um cabo de rede que também leva a energia.</p>
+    <p class="lead">O access point, ou AP, é o aparelho que leva a rede cabeada para o Wi-Fi. Abra um por dentro, depois ande com ele por um escritório e veja o que cada parede faz com o sinal.</p>
+  </div>
+  <div class="rk ap-lab" id="lab-ap">
+    <div class="lab-cena">
+      <div class="cena-host" data-cena="c-ap" tabindex="0" role="img" aria-label="Access point em 3D, aberto em camadas ou instalado no teto de um escritório com mapa de sinal. O painel tem botões para todas as ações."></div>
+      <div class="rk-cams" id="ap-modos" role="group" aria-label="O que ver"><button type="button" data-ap-modo="dentro" aria-pressed="true">Por dentro</button><button type="button" data-ap-modo="andar" aria-pressed="false">No escritório</button><button type="button" data-vista="c-ap">Ver tudo</button></div>
+    </div>
+    <div id="ap-painel" class="rk-painel"></div>
   </div>
   <div class="abas-host" data-abas>
-    <section data-aba="Como funciona e 3D"><div class="txt">
-      <h2>Cobertura em 3D</h2>
-      <p>Um AP de teto numa sala de 12 por 8 metros. A área de 2,4 GHz vai mais longe e atravessa melhor as paredes. A de 5 GHz é menor e mais rápida.</p>
-    </div>
-      <div class="lab" id="lab-ap">
-        <div class="lab-topo"><span class="n">Rede · access point</span><span class="t">Cobertura Wi-Fi em 3D</span>
-          <div class="ctl"><button type="button" class="bt claro peq" data-ap="24" aria-pressed="true">2,4 GHz</button><button type="button" class="bt claro peq" data-ap="5" aria-pressed="true">5 GHz</button><button type="button" class="bt claro peq" data-vista="c-ap">Vista inicial</button></div></div>
-        <div class="lab-cena"><div class="cena-host" data-cena="c-ap" tabindex="0" role="img" aria-label="Sala de escritório em 3D com um access point no teto e as áreas de cobertura de 2,4 e 5 GHz. Arraste ou use as setas para girar."></div><span class="girar">Arraste para girar</span></div>
-      </div>
-      <div class="txt">
-      <h2>O aparelho</h2>
+    <section data-aba="Do cabo ao celular"><div class="txt">
+      <h2>Um cabo só, da parede ao teto</h2>
+      <p>Em casa, o Wi-Fi vem dentro do roteador. No escritório ele se separa: o roteador fica no rack e cada AP fica no teto, perto das pessoas, ligado ao <a href="#infra-3">switch</a> por um cabo de rede.</p>
       <figure data-il="apPartes"></figure>
-      <p>Por dentro tem um rádio para cada faixa e as antenas, escondidas na tampa. Atrás fica uma porta de rede só. Por ela chegam os dados e, com PoE, a energia. Por isso não precisa de tomada no teto.</p>
-      <h2>2,4 e 5 GHz</h2>
-      <table class="tabela">
-        <thead><tr><th></th><th>2,4 GHz</th><th>5 GHz</th></tr></thead>
+      <p>Esse cabo também leva a energia. É o <strong>PoE</strong>, e por isso ninguém precisa de tomada no teto.</p>
+      <h2>2,4 ou 5 GHz</h2>
+      <table class="tabela comp">
+        <thead><tr><th></th><th scope="col">2,4 GHz</th><th scope="col">5 GHz</th></tr></thead>
         <tbody>
-          <tr><td>Alcance</td><td>Maior, atravessa paredes</td><td>Menor, perde força nas paredes</td></tr>
-          <tr><td>Velocidade</td><td>Menor</td><td>Maior</td></tr>
-          <tr><td>Canais livres</td><td>3: o 1, o 6 e o 11</td><td>Muitos</td></tr>
-          <tr><td>Interferência</td><td>Muita: vizinhos, micro-ondas, Bluetooth</td><td>Pouca</td></tr>
+          <tr><th scope="row">Alcance</th><td>Maior</td><td>Menor</td></tr>
+          <tr><th scope="row">Perda no concreto</th><td>Cerca de 12 dB</td><td>Cerca de 20 dB</td></tr>
+          <tr><th scope="row">Velocidade</th><td>Dezenas de Mb/s</td><td>Centenas de Mb/s</td></tr>
+          <tr><th scope="row">Canais que não se atrapalham</th><td>Três: 1, 6 e 11</td><td>Mais de dez</td></tr>
+          <tr><th scope="row">Quem mais usa a faixa</th><td>Vizinhos, micro-ondas, Bluetooth</td><td>Pouca gente</td></tr>
+          <tr><th scope="row">Bom para</th><td>Câmera, sensor, impressora</td><td>Notebook, celular, chamada de vídeo</td></tr>
         </tbody>
       </table>
-      <p>Os aparelhos de hoje escolhem sozinhos a faixa melhor quando as duas têm o mesmo nome de rede (SSID).</p>
+      <p>Com o mesmo nome de rede nas duas, o aparelho escolhe sozinho. Os mais simples, como câmeras e tomadas inteligentes, só têm 2,4 GHz.</p>
+      <h2>Como ler o sinal</h2>
+      <p>O sinal é medido em <strong>dBm</strong>, sempre negativo. Quanto mais perto de zero, melhor. A cada 3 dB perdidos, a potência que chega cai pela metade.</p>
+      <div class="ap-regua" role="img" aria-label="Régua de sinal: até -55 dBm perfeito, de -55 a -67 bom para chamada de vídeo, de -67 a -75 trava, abaixo de -75 quase não conecta."><span style="--c:#1f9d55"><b>até −55</b>Perfeito. Você está perto do AP.</span><span style="--c:#8cc63f"><b>−55 a −67</b>Bom. Chamada de vídeo sem travar.</span><span style="--c:#f0b429"><b>−67 a −75</b>Abre site, mas a chamada falha.</span><span style="--c:#d64545"><b>abaixo de −75</b>Aparece a rede e quase não conecta.</span></div>
     </div></section>
-    <section data-aba="Tipos e diferenças"><div class="txt">
-      <dl class="variacoes">
-        <dt>AP de teto</dt><dd>Redondo ou quadrado, espalha o sinal para baixo e para os lados. O mais comum em escritório.</dd>
-        <dt>AP de parede</dt><dd>Fica no lugar de uma tomada de rede, com algumas portas embaixo. Bom para quarto de hotel e sala pequena.</dd>
-        <dt>AP externo</dt><dd>Vedado contra chuva, para pátio, galpão e estacionamento.</dd>
-        <dt>Roteador com Wi-Fi</dt><dd>Faz o papel de AP, mas também é roteador. Dois deles numa rede geram duas redes, a não ser que um seja configurado como AP.</dd>
-        <dt>Repetidor</dt><dd>Pega o sinal pelo ar e repete. Fácil de instalar, mas corta a velocidade pela metade. Só use quando não dá para passar cabo.</dd>
-        <dt>Mesh</dt><dd>Vários aparelhos que se coordenam. Funciona melhor quando eles se ligam por cabo.</dd>
+    <section data-aba="Qual aparelho usar"><div class="txt">
+      <h2>Cada lugar pede um tipo</h2>
+      <table class="tabela comp">
+        <thead><tr><th scope="col">Aparelho</th><th scope="col">Onde vai bem</th><th scope="col">Como recebe a rede</th><th scope="col">Cuidado</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">AP de teto</th><td>Escritório, escola, loja</td><td>Cabo com PoE</td><td>Longe de metal e luminária</td></tr>
+          <tr><th scope="row">AP de parede</th><td>Quarto de hotel, sala pequena</td><td>Cabo com PoE, no lugar da tomada de rede</td><td>Alcance menor</td></tr>
+          <tr><th scope="row">AP externo</th><td>Pátio, galpão, estacionamento</td><td>Cabo próprio para área externa</td><td>Vedação e proteção contra raio</td></tr>
+          <tr><th scope="row">Mesh</th><td>Casa, ou onde falta algum ponto</td><td>Cabo, ou pelo ar entre os aparelhos</td><td>Pelo ar, perde velocidade</td></tr>
+          <tr><th scope="row">Repetidor</th><td>Quebra-galho em casa</td><td>Pelo ar</td><td>Corta a velocidade pela metade</td></tr>
+          <tr><th scope="row">Roteador com Wi-Fi</th><td>Casa e escritório bem pequeno</td><td>Cabo da operadora</td><td>Para virar só AP, ligue o modo AP. Senão ele cria outra rede</td></tr>
+        </tbody>
+      </table>
+      <h2>Geração do Wi-Fi</h2>
+      <table class="tabela comp">
+        <thead><tr><th scope="col">Nome</th><th scope="col">Padrão</th><th scope="col">Faixas</th><th scope="col">O que mudou</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Wi-Fi 5</th><td>802.11ac</td><td>5 GHz</td><td>Velocidade para vídeo. Ainda é muito comum</td></tr>
+          <tr><th scope="row">Wi-Fi 6</th><td>802.11ax</td><td>2,4 e 5 GHz</td><td>Atende vários aparelhos na mesma transmissão. É o que conta em sala cheia</td></tr>
+          <tr><th scope="row">Wi-Fi 6E</th><td>802.11ax</td><td>2,4, 5 e 6 GHz</td><td>Uma faixa nova, quase vazia</td></tr>
+          <tr><th scope="row">Wi-Fi 7</th><td>802.11be</td><td>2,4, 5 e 6 GHz</td><td>Usa duas faixas ao mesmo tempo</td></tr>
+        </tbody>
+      </table>
+      <h2>Energia pelo cabo</h2>
+      <table class="tabela comp">
+        <thead><tr><th scope="col">PoE</th><th scope="col">Padrão</th><th scope="col">Até, por porta</th><th scope="col">Alimenta</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">PoE</th><td>802.3af</td><td>15,4 W</td><td>Telefone, câmera, AP simples</td></tr>
+          <tr><th scope="row">PoE+</th><td>802.3at</td><td>30 W</td><td>A maioria dos APs Wi-Fi 6</td></tr>
+          <tr><th scope="row">PoE++</th><td>802.3bt</td><td>60 ou 90 W</td><td>AP Wi-Fi 7, câmera que gira</td></tr>
+        </tbody>
+      </table>
+      <p>O switch também tem um limite somado. Dez APs de 20 W pedem 200 W de PoE, então confira esse total na etiqueta antes de comprar.</p>
+    </div></section>
+    <section data-aba="Instalar na empresa"><div class="txt">
+      <h2>A ordem que evita retrabalho</h2>
+      <dl class="variacoes etapas">
+        <dt>Medir</dt><dd>Olhe a planta e marque paredes de concreto, elevador e armário de metal. Salas fechadas com muita gente costumam pedir um AP próprio.</dd>
+        <dt>Cabear</dt><dd>Um cabo do rack até cada AP. Repetidor não entra em escritório.</dd>
+        <dt>Configurar a porta</dt><dd>PoE ligado e <a href="#infra-vlan">trunk</a> com a VLAN de cada rede: equipe, visitantes, câmeras.</dd>
+        <dt>Conferir andando</dt><dd>Ande com o celular medindo. Onde as pessoas fazem chamada, o sinal deve ficar em −67 dBm ou mais perto de zero.</dd>
       </dl>
-      <h2>As gerações de Wi-Fi</h2>
-      <p>Wi-Fi 5 (802.11ac) ainda é muito comum. Wi-Fi 6 (802.11ax) aguenta mais aparelhos ao mesmo tempo, que é o que importa num escritório cheio. Wi-Fi 6E e 7 usam também a faixa de 6 GHz.</p>
-      <h2>PoE: quanto cada AP puxa</h2>
-      <p>O padrão 802.3af entrega até 15,4 W por porta, o 802.3at (PoE+) até 30 W e o 802.3bt até 60 ou 90 W. Um AP Wi-Fi 6 de teto costuma pedir PoE+. Como vimos na <a href="#infra-3">aula de switch</a>, confira o orçamento de PoE na etiqueta antes de escolher o switch.</p>
+      <p>Com três APs ou mais, vale usar uma <a href="#infra-controladora">controladora</a>: você cria a rede uma vez e ela vai para todos.</p>
     </div></section>
     <section data-aba="Perguntas rápidas"><div class="txt">
-      <details><summary>Colocar a potência no máximo melhora o Wi-Fi?</summary><p>Quase nunca. O celular ouve o AP de longe, mas o AP não ouve o celular, que tem um rádio fraco. A conexão fica instável. Mais APs com potência média funcionam melhor que um no máximo.</p></details>
+      <details><summary>Colocar a potência no máximo melhora o Wi-Fi?</summary><p>Quase nunca. O celular ouve o AP de longe, mas o AP não ouve o celular, que transmite fraco. A conexão fica instável. Mais APs em potência média funcionam melhor que um no máximo.</p></details>
       <details><summary>Quantas pessoas um AP aguenta?</summary><p>Depende do modelo e do uso. Uma conta prática para escritório é um AP para cada 20 a 30 pessoas, e um por sala fechada com paredes grossas.</p></details>
-      <details><summary>Por que o Wi-Fi cai num canto da sala?</summary><p>Pode ser distância, parede, armário de metal, ou dois APs no mesmo canal. Use um aplicativo de análise de Wi-Fi no celular para ver o sinal e os canais em uso.</p></details>
-      <details><summary>Qual canal usar no 2,4 GHz?</summary><p>O 1, o 6 ou o 11, que não se sobrepõem. APs vizinhos em canais diferentes entre esses três.</p></details>
+      <details><summary>Por que o Wi-Fi cai num canto da sala?</summary><p>Pode ser distância, parede, armário de metal ou dois APs no mesmo canal. Um aplicativo de análise de Wi-Fi mostra o sinal e os canais em uso.</p></details>
       <details><summary>Posso usar o mesmo nome de rede em todos os APs?</summary><p>Deve. Com o mesmo SSID e a mesma senha, o aparelho passa de um AP para outro enquanto a pessoa anda, o roaming. Com nomes diferentes, ele fica preso no primeiro até o sinal acabar.</p></details>
-    </div></section>
-    <section data-aba="Na empresa"><div class="txt">
-      <h2>Controladora</h2>
-      <p>Com mais de dois ou três APs, eles passam a ser configurados juntos por uma <a href="#infra-controladora">controladora</a>, que pode ser um aparelho, um programa num servidor ou um serviço na nuvem do fabricante. Você cria a rede uma vez e ela vale para todos os APs. A controladora também escolhe os canais e a potência de cada um.</p>
-      <h2>Uma rede Wi-Fi para cada VLAN</h2>
-      <p>O AP pode transmitir várias redes ao mesmo tempo. A rede "Empresa" cai na VLAN dos funcionários, e a "Visitantes" numa VLAN separada que só chega na internet. Para isso, a porta do switch onde o AP está precisa levar as duas VLANs, em modo trunk. A <a href="#infra-vlan">aula de VLAN</a> mostra a configuração.</p>
-      <h2>Antes de instalar</h2>
-      <ul>
-        <li>Passe um cabo para cada AP até o rack. Nada de repetidor em escritório.</li>
-        <li>Prefira o centro da sala, no teto, longe de armários de metal.</li>
-        <li>Confira o orçamento de PoE do switch.</li>
-        <li>Depois de instalar, ande pela sala com o celular medindo o sinal.</li>
-      </ul>
     </div></section>
   </div>
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>"O Wi-Fi é fraco na sala de reunião" é uma das reclamações mais comuns do escritório. Antes de comprar outro aparelho, vale medir onde o sinal cai.</p>
+      <p>"O Wi-Fi é fraco na sala de reunião" é uma das reclamações mais comuns do escritório. Antes de comprar outro aparelho, meça onde o sinal cai.</p>
       <ul class="ferramentas">
-        <li><b>Speedtest em cada sala</b>: compare perto e longe do access point.</li>
-        <li><b>WiFi Analyzer (Android)</b>: aplicativo gratuito que mostra as redes por perto e os canais de cada uma.</li>
-        <li><b>Omada e UniFi</b>: as controladoras mais comuns para cuidar de vários access points juntos.</li>
+        <li><b>WiFi Analyzer (Android)</b>: aplicativo gratuito que mostra o sinal em dBm e os canais de cada rede.</li>
+        <li><b>netsh wlan show interfaces</b>: no Windows, mostra faixa, canal e sinal da conexão atual.</li>
       </ul>
     </aside>
     <div data-quiz="infra-ap"></div>
+    <div class="rodape-aula" data-auto></div>
   </div>
-  <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
 <article data-rota="infra-controladora" class="aula" hidden>
@@ -533,74 +551,87 @@ write memory</pre>
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Controladora de access points</h1>
-    <p class="lead">Configurar um access point sozinho pelo navegador é fácil. O problema começa quando o escritório tem dois, cinco ou vinte APs e alguém pede para trocar a senha do Wi-Fi de visitantes ou criar uma rede nova para câmeras.</p>
+    <p class="lead">Com um AP, você entra no endereço dele e configura. Com vinte, usa uma controladora: uma tela só que manda em todos. Abaixo, um andar com cinco problemas para resolver nela.</p>
   </div>
+  <div id="sim-controladora"></div>
 
   <div class="abas-host" data-abas>
-    <section data-aba="Por que usar controladora"><div class="txt">
-      <h2>Por que configurar AP por AP dá dor de cabeça</h2>
-      <p>Sem controladora, cada <a href="#infra-ap">access point</a> vive no seu próprio mundo. Se você precisar mudar a senha da rede "Empresa", tem que entrar no IP de cada AP, um por um, e torcer para não digitar uma letra errada no terceiro aparelho.</p>
-      <p>Pior ainda: quando um AP fica com uma configuração diferente dos outros, o funcionário anda da recepção para a sala de reunião, o Wi-Fi cai do nada e ninguém entende o motivo, até descobrir que um dos APs estava sem a <a href="#infra-vlan">VLAN</a> nova ou brigando no mesmo canal que o vizinho.</p>
-
-      <h2>O que a controladora faz na prática</h2>
-      <p>A controladora é uma tela central (como UniFi, Omada ou Aruba Instant On) que pode rodar num aparelhinho no rack, num servidor interno ou na nuvem. Você "adota" os APs nela uma vez e, a partir daí, configura tudo num lugar só:</p>
-      <ul>
-        <li><strong>Redes Wi-Fi (SSIDs) centralizadas:</strong> você cria o nome, a senha, a banda e a VLAN uma única vez, e a controladora aplica em todos os APs do escritório em segundos.</li>
-        <li><strong>Canais e potência sob controle:</strong> você enxerga todos os APs lado a lado para evitar que dois APs vizinhos briguem no mesmo canal ou gritem alto demais num andar pequeno.</li>
-        <li><strong>Diagnóstico rápido:</strong> dá para ver em qual AP cada celular ou notebook está conectado, com quanto sinal e em qual VLAN ele caiu.</li>
-      </ul>
-      <figure data-il="controladoraAps"></figure>
+    <section data-aba="O que ela faz"><div class="txt">
+      <h2>Configurar um por um ou todos juntos</h2>
+      <table class="tabela comp">
+        <thead><tr><th scope="col">Tarefa</th><th scope="col">Sem controladora</th><th scope="col">Com controladora</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Trocar a senha dos visitantes</th><td>Entrar em cada AP e torcer para não errar uma letra</td><td>Salvar uma vez</td></tr>
+          <tr><th scope="row">Instalar mais um AP</th><td>Repetir toda a configuração</td><td>Adotar. Ele recebe tudo pronto</td></tr>
+          <tr><th scope="row">Escolher canais</th><td>Anotar em papel quem usa qual</td><td>Ver no mapa quem atrapalha quem</td></tr>
+          <tr><th scope="row">"O Wi-Fi dele está ruim"</th><td>Adivinhar em qual AP a pessoa está</td><td>Abrir o cliente: AP, sinal, faixa e VLAN</td></tr>
+        </tbody>
+      </table>
+      <h2>Onde ela roda</h2>
+      <table class="tabela comp">
+        <thead><tr><th scope="col">Forma</th><th scope="col">Bom quando</th><th scope="col">Cuidado</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Aparelho no rack</th><td>Você quer ligar e usar</td><td>Mais um equipamento para manter</td></tr>
+          <tr><th scope="row">Programa em servidor ou VM</th><td>Já existe um servidor ligado o dia todo</td><td>Atualização e backup são com você</td></tr>
+          <tr><th scope="row">Nuvem do fabricante</th><td>Há várias filiais para cuidar de longe</td><td>Pode ter mensalidade e depende da internet para mudar algo</td></tr>
+        </tbody>
+      </table>
+      <p>Se a controladora desligar, o Wi-Fi costuma continuar: cada AP guarda a última configuração. O que para é a tela de gerenciar, os relatórios e, em alguns modelos, o portal de visitantes.</p>
+      <h2>O que acontece quando você adota um AP</h2>
+      <dl class="variacoes etapas">
+        <dt>Ligar</dt><dd>O AP recebe energia e rede pela mesma porta do switch e pega um IP pelo <a href="#infra-dhcp">DHCP</a>.</dd>
+        <dt>Aparecer</dt><dd>Ele se anuncia na rede e surge como pendente. Em outra VLAN, você precisa informar o endereço da controladora.</dd>
+        <dt>Adotar</dt><dd>A controladora troca a senha de fábrica e assume o aparelho.</dd>
+        <dt>Receber tudo</dt><dd>Redes, VLANs, canais e potência chegam juntos. Costuma levar um ou dois minutos.</dd>
+      </dl>
     </div></section>
 
-    <section data-aba="Simulador Omada / UniFi"><div class="txt">
-      <h2>Teste você mesmo na controladora simulada</h2>
-      <p>O cenário abaixo começa com dois problemas clássicos: os dois APs estão no mesmo canal 2,4 GHz e com potência Alta. Em <strong>Dispositivos</strong>, troque canal e potência; em <strong>Redes Wi-Fi</strong>, crie e edite SSIDs; em <strong>Clientes</strong>, veja em qual AP e VLAN cada aparelho caiu.</p>
-    </div>
-    <div id="sim-controladora"></div>
-    </section>
+    <section data-aba="Roaming de verdade"><div class="txt">
+      <h2>Quem decide trocar é o celular</h2>
+      <p>O AP não puxa ninguém. O celular ouve o sinal e só procura outro AP quando o atual fica fraco para ele, perto de −70 dBm em muitos modelos.</p>
+      <p>O problema é que os dois não falam na mesma altura. O AP transmite forte e o celular transmite fraco:</p>
+      <table class="tabela comp">
+        <thead><tr><th></th><th scope="col">AP em potência alta</th><th scope="col">AP em potência média</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">O celular ouve o AP</th><td>Bem, mesmo de longe</td><td>Fica fraco na distância certa</td></tr>
+          <tr><th scope="row">O AP ouve o celular</th><td>Quase nada</td><td>Ainda bem</td></tr>
+          <tr><th scope="row">O celular decide</th><td>Ficar onde está</td><td>Trocar para o AP perto</td></tr>
+          <tr><th scope="row">Na chamada</th><td>A voz some no corredor</td><td>Ninguém percebe</td></tr>
+        </tbody>
+      </table>
+      <h2>O que precisa ser igual e o que precisa ser diferente</h2>
+      <p>Entre os APs, <strong>nome da rede, senha e VLAN</strong> têm que ser iguais. Se um deles tiver outra VLAN, o celular troca de AP e perde o IP no meio da chamada. Já o <strong>canal</strong> tem que ser diferente do vizinho.</p>
+      <p>Para voz, procure também as opções <strong>802.11k, v e r</strong>. As duas primeiras ajudam o celular a achar o próximo AP, e a última acelera a entrada nele. Aparelho antigo às vezes não conecta com o 802.11r ligado, então teste antes.</p>
+    </div></section>
 
-    <section data-aba="Roaming e segurança de visitantes"><div class="txt">
-      <h2>Boas práticas de roaming no escritório</h2>
-      <p>Roaming é a troca de um AP para o outro enquanto a pessoa caminha pelo andar, sem derrubar a chamada de vídeo. Três regras simples fazem o roaming funcionar liso:</p>
-      <ul>
-        <li><strong>Mesmo SSID e mesma senha em todos os APs:</strong> nunca crie "Escritorio_1" e "Escritorio_2". Com o mesmo nome, o celular sabe que se trata da mesma rede e troca sozinho.</li>
-        <li><strong>Canais 1, 6 e 11 no 2,4 GHz:</strong> são os únicos três canais que não se sobrepõem. APs vizinhos devem sempre usar canais diferentes entre esses três.</li>
-        <li><strong>Potência equilibrada, não no máximo:</strong> potência Alta numa sala pequena faz o celular continuar grudado no AP distante. Potência Média ou Baixa entrega roaming muito mais estável.</li>
-      </ul>
-
-      <h2>Segurança na rede de visitantes e IoT</h2>
-      <ol>
-        <li><strong>VLAN dedicada:</strong> coloque o SSID "Visitantes" na VLAN 30 e o SSID "IoT / Câmeras" na VLAN 40, separados da VLAN 10 da equipe.</li>
-        <li><strong>Isolar clientes (Client Isolation):</strong> ligue essa caixinha na rede de visitantes para impedir que dois celulares na recepção enxerguem um ao outro.</li>
-      </ol>
+    <section data-aba="Visitantes e câmeras"><div class="txt">
+      <h2>Uma rede para cada tipo de gente</h2>
+      <table class="tabela comp">
+        <thead><tr><th scope="col">Rede</th><th scope="col">VLAN</th><th scope="col">Faixa</th><th scope="col">Isolar clientes</th><th scope="col">Chega em</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Empresa</th><td>10</td><td>2,4 e 5 GHz</td><td>Não</td><td>Servidor e internet</td></tr>
+          <tr><th scope="row">Visitantes</th><td>30</td><td>2,4 e 5 GHz</td><td>Sim</td><td>Só internet</td></tr>
+          <tr><th scope="row">Câmeras</th><td>40</td><td>Só 2,4 GHz</td><td>Sim</td><td>Gravador, liberado no firewall</td></tr>
+        </tbody>
+      </table>
+      <p>A <a href="#infra-vlan">VLAN</a> impede o visitante de chegar no servidor. O isolamento impede um visitante de chegar no celular do outro. São duas proteções, e a rede de visitantes precisa das duas.</p>
+      <p>Pare em três ou quatro redes. Cada nome extra é anunciado várias vezes por segundo, em todos os APs, e gasta tempo de rádio de todo mundo.</p>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">
-      <details>
-        <summary>Por que não devemos usar o canal 3 no Wi-Fi de 2,4 GHz?</summary>
-        <p>Porque cada canal de 2,4 GHz é mais largo que o número sugere. O canal 3 sobrepõe parte do canal 1 e parte do canal 6, gerando interferência em ambos. Usando apenas 1, 6 e 11, os canais ficam limpos lado a lado.</p>
-      </details>
-      <details>
-        <summary>Se eu baixar a potência dos APs de Alta para Média, o Wi-Fi vai ficar pior?</summary>
-        <p>Pelo contrário, quando há mais de um AP no andar. Com potência muito alta, o celular fica preso no AP distante e não troca para o mais perto. Baixar a potência ajuda o celular a fazer o roaming na hora certa.</p>
-      </details>
-      <details>
-        <summary>Qual a diferença entre colocar visitantes numa VLAN separada e marcar "Isolar clientes"?</summary>
-        <p>A VLAN separada impede o visitante de chegar em outras redes, como a dos computadores e servidores internos. Já o "Isolar clientes" impede também que um visitante enxergue o celular ou notebook de outro visitante na mesma rede Wi-Fi.</p>
-      </details>
-      <details>
-        <summary>Por que a rede de câmeras e IoT costuma ficar em "Só 2,4 GHz"?</summary>
-        <p>Muitos aparelhos simples (câmeras, tomadas inteligentes, sensores) só têm rádio de 2,4 GHz ou se confundem quando a mesma rede anuncia 2,4 e 5 GHz juntos. Deixar o SSID de IoT apenas em 2,4 GHz evita falhas de pareamento e queda de conexão.</p>
-      </details>
+      <details><summary>Por que não usar o canal 3 em 2,4 GHz?</summary><p>Cada canal é mais largo do que o número sugere. O 3 invade parte do 1 e parte do 6 e atrapalha os dois. Usando só 1, 6 e 11, ninguém encosta em ninguém.</p></details>
+      <details><summary>E quando há mais de três APs?</summary><p>Os canais se repetem, com o maior espaço possível entre os iguais. Muita gente também desliga o 2,4 GHz de alguns APs e deixa o trabalho para o 5 GHz.</p></details>
+      <details><summary>O AP aparece como desconectado, mas o Wi-Fi funciona. O que é?</summary><p>Ele perdeu contato com a controladora e segue com a última configuração. Confira se a controladora está ligada, se mudou de IP e se o firewall não bloqueou a conversa entre os dois.</p></details>
+      <details><summary>Posso misturar marcas?</summary><p>Na mesma controladora, quase nunca. A do Omada só cuida de Omada e a do UniFi só de UniFi. Por isso a marca do primeiro AP costuma decidir a dos próximos.</p></details>
     </div></section>
   </div>
 
   <div class="txt">
     <aside class="vida-real"><strong>Na prática</strong>
-      <p>Em escritório com mais de dois access points, ninguém configura um por um. A senha do Wi-Fi de visitantes muda uma vez na controladora e todos os aparelhos recebem juntos.</p>
+      <p>As telas mudam de marca para marca, mas os nomes são quase os mesmos: dispositivos, redes Wi-Fi e clientes.</p>
       <ul class="ferramentas">
         <li><b>Omada (TP-Link)</b>: muito comum em escritórios pequenos e médios.</li>
-        <li><b>UniFi (Ubiquiti)</b>: a outra controladora que você mais vai encontrar.</li>
+        <li><b>UniFi (Ubiquiti)</b>: a outra que você mais vai encontrar. As duas têm versão gratuita para instalar no computador e testar.</li>
       </ul>
     </aside>
     <div data-quiz="infra-controladora"></div>
@@ -680,7 +711,7 @@ nslookup -type=txt _dmarc.suaempresa.com.br</pre>
     <section data-aba="Visualizador de Eventos do Windows"><div class="txt">
       <h2>O diário de bordo do Windows</h2>
       <p>Tudo o que acontece de importante no Windows vira um registro no <strong>Visualizador de Eventos</strong>. Abra com <code>eventvwr.msc</code> (Win + R). Em <strong>Logs do Windows</strong>, três pastas resolvem quase tudo:</p>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>Sistema</dt><dd>Drivers, serviços, desligamentos, disco e rede.</dd>
         <dt>Aplicativo</dt><dd>Programas que travaram ou deram erro (Office, ERP, banco de dados).</dd>
         <dt>Segurança</dt><dd>Logons certos e errados, contas bloqueadas e mudanças de permissão.</dd>

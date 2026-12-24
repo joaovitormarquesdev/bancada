@@ -110,7 +110,7 @@
       <h2>Os cabos principais da fonte de alimentação</h2>
       <p>Uma fonte nova sai cheia de cabos que assustam no começo, mas para o computador ligar de verdade você só precisa dominar três conectores principais (e o de discos, se usar HD ou SSD SATA):</p>
       <figure data-il="montagemPcMapa"></figure>
-      <dl class="variacoes">
+      <dl class="variacoes lista">
         <dt>ATX 24 pinos (placa-mãe)</dt><dd>É o cabo mais largo da fonte, geralmente dividido em <code>20+4</code> pinos. Ele alimenta a placa-mãe inteira e fica na borda direita. Empurre com firmeza apoiando a placa por trás até a trava lateral prender no degrau do conector.</dd>
         <dt>EPS 4+4 pinos (CPU)</dt><dd>Vai lá no canto superior esquerdo da placa-mãe, bem perto do processador, levando energia dedicada para a CPU. Quase sempre vem escrito <code>CPU</code> na lateral do conector plástico.</dd>
         <dt>PCIe 6+2 pinos (placa de vídeo)</dt><dd>Alimenta a placa de vídeo dedicada (GPU). Vem escrito <code>PCIe</code> ou <code>VGA</code> no plugue. Placas modernas mais potentes também podem usar o cabo <code>12VHPWR</code> / <code>12V-2x6</code> de 16 pinos.</dd>
@@ -204,10 +204,16 @@
 
     <h2>Rufus ou Ventoy: qual usar no dia a dia?</h2>
     <p>Copiar o arquivo <code>.iso</code> solto para um pendrive comum não faz o PC iniciar por ele. Você precisa preparar o pendrive com uma ferramenta. As duas mais usadas na TI são o <strong>Rufus</strong> e o <strong>Ventoy</strong>:</p>
-    <dl class="variacoes">
-      <dt>Rufus</dt><dd>Grava uma única ISO no pendrive. Você escolhe a ISO, seleciona o esquema de partição (GPT ou MBR), ele apaga o pendrive e cria a mídia daquele sistema específico. É ótimo quando você quer um pendrive dedicado só para uma máquina ou quando precisa de alguma opção especial de compatibilidade.</dd>
-      <dt>Ventoy</dt><dd>Instala um pequeno gerenciador de boot no pendrive uma única vez. Depois disso, o pendrive volta a parecer um pendrive normal, e você só copia quantos arquivos <code>.iso</code> quiser lá para dentro. Quando o PC liga pelo pendrive, aparece um menu perguntando qual ISO você quer abrir.</dd>
-    </dl>
+    <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">Rufus</th><th scope="col">Ventoy</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Quantas ISOs cabem</th><td>Uma</td><td>Quantas couberem no pendrive</td></tr>
+          <tr><th scope="row">Para trocar de sistema</th><td>Grava tudo de novo</td><td>Copia o arquivo <code>.iso</code>, como em um pendrive comum</td></tr>
+          <tr><th scope="row">Ao ligar o PC</th><td>Vai direto para o instalador</td><td>Mostra um menu com as ISOs</td></tr>
+          <tr><th scope="row">Apaga o pendrive</th><td>A cada gravação</td><td>Só na primeira vez</td></tr>
+          <tr><th scope="row">Melhor para</th><td>Uma máquina, ou quando precisa ajustar GPT, MBR e compatibilidade</td><td>O pendrive que mora no bolso de quem atende</td></tr>
+        </tbody>
+      </table>
     <figure data-il="ventoyBoot"></figure>
     <div class="dica-box"><strong>Dica de bancada</strong>Monte um pendrive Ventoy de 32 GB ou 64 GB com Windows 11, Linux Mint e MemTest86 juntos. Ele vira o seu canivete suíço para formatar, testar hardware e resgatar arquivos.</div>
 
@@ -306,10 +312,16 @@
 
     <h2>Copiar arquivos ou clonar o disco?</h2>
     <p>Quando o cliente troca um HD lento por um SSD novo, muita gente fica na dúvida entre formatar do zero e copiar os arquivos, ou <strong>clonar</strong> o disco antigo para o novo:</p>
-    <dl class="variacoes">
-      <dt>Backup + instalação limpa</dt><dd>Você copia só os arquivos pessoais, instala o Windows do zero no SSD novo e reinstala os programas. Dá um pouco mais de trabalho, mas elimina arquivos corrompidos, lixo acumulado e vírus antigos. É a melhor escolha quando o Windows atual já estava lento, travando ou cheio de erros.</dd>
-      <dt>Clonagem de disco</dt><dd>Copia o disco inteiro bit a bit (Windows, programas instalados, configurações, licenças de sistemas chatos de reinstalar e arquivos) do HD antigo para o SSD novo, usando ferramentas como Macrium Reflect, Rescuezilla ou Clonezilla. Vale muito a pena quando o Windows atual está saudável e o cliente tem vários programas difíceis de reconfigurar.</dd>
-    </dl>
+    <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">Backup e instalação limpa</th><th scope="col">Clonagem</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">O que vai para o SSD</th><td>Só os arquivos pessoais</td><td>Tudo: Windows, programas e configurações</td></tr>
+          <tr><th scope="row">Depois disso</th><td>Reinstalar os programas</td><td>Ligar e usar</td></tr>
+          <tr><th scope="row">Vírus e lixo antigos</th><td>Ficam para trás</td><td>Vão junto</td></tr>
+          <tr><th scope="row">Ferramentas</th><td>Pendrive de instalação</td><td>Macrium Reflect, Rescuezilla, Clonezilla</td></tr>
+          <tr><th scope="row">Escolha quando</th><td>O Windows estava lento, travando ou com erros</td><td>O Windows está bom e há programa difícil de reinstalar</td></tr>
+        </tbody>
+      </table>
     <p>Atenção prática na clonagem: o SSD de destino precisa ter espaço suficiente para caber todos os dados ocupados do HD antigo, e depois de clonar você deve desligar o PC, tirar o HD antigo e testar se o SSD novo sobe sozinho antes de apagar qualquer coisa.</p>
 
     <h2>Perguntas rápidas</h2>
@@ -361,22 +373,14 @@
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
     <h1>Laboratório 3D: montando um PC do zero</h1>
-    <p class="lead">Monte o PC com as próprias mãos em 14 etapas estilo PC Building Simulator: clique nos parafusos para soltar/apertar, arraste cada peça da manta antiestática até o encaixe verde no gabinete e conecte os cabos da fonte, SATA e F_PANEL ligando os conectores laranjas até o primeiro boot.</p>
+    <p class="lead">Do gabinete vazio ao primeiro boot, gesto por gesto: alavanca, trava, parafuso e cabo. Depois, três PCs com defeito para consertar. Arraste o fundo para girar a cena.</p>
   </div>
-  <div class="lab lab-rack-grande" id="lab-montar-pc">
-    <div class="rack-palco">
-      <div class="lab-cena">
-        <div class="cena-host" data-cena="c-montar-pc" tabindex="0" role="img" aria-label="Simulador 3D de montagem de computador passo a passo. Gire com o botão esquerdo e mova a câmera para os lados com o botão direito."></div>
-        <div class="rack-cam-bar" role="group" aria-label="Mover câmera da montagem de PC">
-          <button type="button" data-mpc-cam="esq" title="Mover câmera para a esquerda">◀</button>
-          <button type="button" data-mpc-cam="dir" title="Mover câmera para a direita">▶</button>
-          <button type="button" data-mpc-cam="placa" title="Focar na placa-mãe">Placa</button>
-          <button type="button" data-mpc-cam="tras" title="Ver cabos atrás do gabinete">Trás (Cabos)</button>
-          <button type="button" data-mpc-cam="geral" title="Vista geral do gabinete">Geral</button>
-        </div>
-        <div id="mpc-hud" class="mpc-hud"></div>
-      </div>
+  <div class="rk" id="lab-montar-pc">
+    <div class="lab-cena">
+      <div class="cena-host" data-cena="c-montar-pc" tabindex="0" role="img" aria-label="Bancada em 3D com o gabinete, a placa-mãe e as peças do PC. O painel diz o próximo passo."></div>
+      <div class="rk-cams" role="group" aria-label="Câmera"><button type="button" data-pc-cam="passo">Ver o passo</button><button type="button" data-pc-cam="sala">Ver tudo</button></div>
     </div>
+    <div id="pc-builder" class="rk-painel"></div>
   </div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
@@ -482,10 +486,14 @@ net start spooler</pre>
 
       <h2>PCL6 ou PostScript (PS)?</h2>
       <p>Quando você baixa um Driver Universal no site do fabricante, quase sempre aparecem duas versões: <strong>PCL6</strong> e <strong>PS (PostScript)</strong>. Qual escolher?</p>
-      <dl class="variacoes">
-        <dt>PCL6 (padrão de escritório)</dt><dd>É o mais rápido e leve para o dia a dia: planilhas do Excel, contratos no Word, notas fiscais e PDFs comuns. Na dúvida, comece sempre pelo PCL6.</dd>
-        <dt>PS / PostScript (gráficas e artes)</dt><dd>Focado em fidelidade de fontes, vetores e cores. Vale testar quando um PDF pesado, um arquivo do CorelDRAW ou um projeto do Illustrator sai com letras trocadas ou demora uma eternidade no PCL6.</dd>
-      </dl>
+      <table class="tabela comp">
+        <thead><tr><th scope="col"></th><th scope="col">PCL6</th><th scope="col">PostScript (PS)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Ponto forte</th><td>Rápido e leve</td><td>Fiel em fontes, vetores e cores</td></tr>
+          <tr><th scope="row">Bom para</th><td>Planilha, contrato, nota fiscal, PDF comum</td><td>Arte do CorelDRAW ou Illustrator, PDF pesado</td></tr>
+          <tr><th scope="row">Quando escolher</th><td>Sempre comece por ele</td><td>Quando o PCL6 troca letras ou demora demais</td></tr>
+        </tbody>
+      </table>
     </div></section>
 
     <section data-aba="Perguntas rápidas"><div class="txt">

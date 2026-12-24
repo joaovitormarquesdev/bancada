@@ -62,10 +62,10 @@ export function montarRack3D(cena) {
   const regTex = t => { texCompartilhadas.push(t); return t; };
 
   const matLinha = regMat(new THREE.LineBasicMaterial({ color: TINTA }));
-  const matPretoRack = regMat(new THREE.MeshLambertMaterial({ color: 0x1a1d24 }));
-  const matPretoPainel = regMat(new THREE.MeshLambertMaterial({ color: 0x222630 }));
-  const matPretoFosco = regMat(new THREE.MeshLambertMaterial({ color: 0x14161c }));
-  const matAcoEscuro = regMat(new THREE.MeshLambertMaterial({ color: 0x2b303c }));
+  const matPretoRack = regMat(new THREE.MeshLambertMaterial({ color: 0x3b4250 }));
+  const matPretoPainel = regMat(new THREE.MeshLambertMaterial({ color: 0x4a5162 }));
+  const matPretoFosco = regMat(new THREE.MeshLambertMaterial({ color: 0x1b1f28 }));
+  const matAcoEscuro = regMat(new THREE.MeshLambertMaterial({ color: 0x5a6273 }));
   const matPrata = regMat(new THREE.MeshLambertMaterial({ color: 0xb9c0cb }));
   const matPrataEscuro = regMat(new THREE.MeshLambertMaterial({ color: 0x7c8494 }));
   const matBorracha = regMat(new THREE.MeshLambertMaterial({ color: 0x121318 }));
@@ -399,9 +399,9 @@ export function montarRack3D(cena) {
 
   // Textura dos painéis laterais com aletas de ventilação
   const texLateral = regTex(criarTextura((ctx, w, h) => {
-    ctx.fillStyle = '#1b1e26';
+    ctx.fillStyle = '#3b4250';
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#2c313e';
+    ctx.strokeStyle = '#4c5466';
     ctx.lineWidth = 4;
     ctx.strokeRect(18, 18, w - 36, h - 36);
     // Aletas superiores e inferiores
@@ -572,7 +572,8 @@ export function montarRack3D(cena) {
   addCaixa(estatico, 8, altCol - 8, RD - 52, matLateral, RW / 2 - 10, yMid, 0);
 
   // Painel traseiro escuro
-  addCaixa(estatico, RW - 52, altCol - 8, 8, matPretoFosco, 0, yMid, -RD / 2 + 10);
+  const matFundo = regMat(new THREE.MeshLambertMaterial({ color: 0x8b94a5 }));
+  addCaixa(estatico, RW - 52, altCol - 8, 8, matFundo, 0, yMid, -RD / 2 + 10);
 
   // Trilhos verticais 19" (frente e fundo) com marcação de Us
   const geoFaceTrilho = regGeo(new THREE.PlaneGeometry(24, INTERNO_H));
@@ -642,15 +643,12 @@ export function montarRack3D(cena) {
   addCaixa(pivoPorta, 8, 22, 6, matPrataEscuro, -portaW + 18, -14, 15, { sombra: false });
 
   // ---------- 3. Grupo dinâmico de equipamentos e cabos ----------
-  const grupoEquip = new THREE.Group();
-  raiz.add(grupoEquip);
 
-  // Rastreia geometrias dinâmicas (ex.: TubeGeometry dos cabos) para descartar ao atualizar
+  // Rastreia geometrias dinâmicas para descartar ao atualizar
   let geosDinamicas = [];
   let ledsPiscando = [];
 
   function limparEquipamentos() {
-    grupoEquip.clear();
     for (const g of geosDinamicas) g.dispose();
     geosDinamicas = [];
     ledsPiscando = [];
@@ -667,20 +665,6 @@ export function montarRack3D(cena) {
     return m;
   }
 
-  let ultimosCabos = [];
-
-  function addCaboDin(pai, pontos, raio, mat, segs = 26) {
-    const curva = new THREE.CatmullRomCurve3(pontos);
-    const geo = new THREE.TubeGeometry(curva, segs, raio, 6, false);
-    geosDinamicas.push(geo);
-    const m = new THREE.Mesh(geo, mat);
-    m.castShadow = false;
-    m.receiveShadow = true;
-    pai.add(m);
-    ultimosCabos.push(m);
-    return m;
-  }
-
   function addOrelhasEParafusos(pai, y, alturaU) {
     const geoOr = alturaU === 3 ? geoOrelha3U : alturaU === 2 ? geoOrelha2U : geoOrelha1U;
     for (const sx of [-1, 1]) {
@@ -692,6 +676,8 @@ export function montarRack3D(cena) {
       for (const sy of [-dy, dy]) {
         const pf = new THREE.Mesh(geoParafuso, matPrata);
         pf.position.set(sx * (W_19 / 2 - 10), y + sy, FRENTE_Z + 4);
+        pf.visible = false;
+        (pai.userData.parafusos ||= []).push(pf);
         pai.add(pf);
       }
     }
@@ -707,8 +693,10 @@ export function montarRack3D(cena) {
     return -134 + i * 12.1 + bloco * 6;
   };
 
+  // parafusos ficam em userData.parafusos: quem monta decide quando aparecem
   function construirEquipamento(tipo, y) {
     const g = new THREE.Group();
+    g.userData.tipo = tipo;
     const alturaU = ALTURA_U[tipo] || 1;
     const h = alturaU * U - 2.4;
     addOrelhasEParafusos(g, y, alturaU);
@@ -767,11 +755,12 @@ export function montarRack3D(cena) {
         mtx.makeTranslation(px, y - 3, FRENTE_Z + 3.4);
         bocaInst.setMatrixAt(i, mtx);
 
-        const ativa = i % 3 !== 2;
-        const led = new THREE.Mesh(geoLed, ativa ? matLedVerde : matLedApagado);
+        const led = new THREE.Mesh(geoLed, matLedVerde);
+        led.userData.porta = i; // só acende com um cabo na porta
         led.position.set(px, y + 8, FRENTE_Z + 3.2);
         g.add(led);
-        if (ativa) ledsPiscando.push({ mesh: led, cor: i % 4 === 0 ? 'ambar' : 'verde' });
+        ledsPiscando.push({ mesh: led, cor: i % 4 === 1 ? 'ambar' : 'verde' });
+        (g.userData.portas ||= []).push(led);
       }
       g.add(moldInst, bocaInst);
 
@@ -922,163 +911,6 @@ export function montarRack3D(cena) {
     return g;
   }
 
-  // Gera patch cords azuis simétricos saindo dos patch panels e switches para as guias laterais
-  function construirCabos(posicionados) {
-    const patches = posicionados.filter(p => p.tipo === 'patch');
-    const switches = posicionados.filter(p => p.tipo === 'switch');
-    const servidores = posicionados.filter(p => p.tipo === 'servidor');
-    const nobreaks = posicionados.filter(p => p.tipo === 'nobreak');
-
-    const parUsado = new Set();
-
-    // Liga cada patch panel ao switch mais próximo com curvas azuis simétricas esquerda + direita
-    for (const pp of patches) {
-      if (!switches.length) continue;
-      let melhorSw = switches[0];
-      let menorDist = Math.abs(pp.y - melhorSw.y);
-      for (const sw of switches) {
-        const d = Math.abs(pp.y - sw.y);
-        if (d < menorDist) { menorDist = d; melhorSw = sw; }
-      }
-      parUsado.add(melhorSw);
-
-      // 6 cabos saindo para a guia esquerda + 6 cabos saindo para a guia direita
-      const indicesEsq = [0, 2, 4, 6, 8, 10];
-      const indicesDir = [13, 15, 17, 19, 21, 23];
-
-      for (const [lado, listaIdx] of [[-1, indicesEsq], [1, indicesDir]]) {
-        const xGuia = lado * (RW / 2 - 36);
-        listaIdx.forEach((pIdx, k) => {
-          const x1 = porta24X(pIdx);
-          const x2 = portaSwitchX(pIdx);
-          const zArco = FRENTE_Z + 18 + (k % 3) * 4.2;
-          const xCanal = xGuia - lado * (k % 3) * 3.5;
-          const mat = k % 2 === 0 ? matCaboAzul1 : matCaboAzul2;
-
-          // Plugues nas pontas
-          const pl1 = new THREE.Mesh(geoPlugue, matPlugueAzul);
-          pl1.position.set(x1, pp.y - 3.5, FRENTE_Z + 6);
-          grupoEquip.add(pl1);
-          const pl2 = new THREE.Mesh(geoPlugue, matPlugueAzul);
-          pl2.position.set(x2, melhorSw.y - 3, FRENTE_Z + 6);
-          grupoEquip.add(pl2);
-
-          const pts = [
-            V(x1, pp.y - 3.5, FRENTE_Z + 9),
-            V(x1 + lado * 16, pp.y - 4.5, zArco),
-            V(xCanal, pp.y - 10, zArco + 2),
-            V(xCanal, (pp.y + melhorSw.y) / 2, FRENTE_Z + 16 + (k % 3) * 3),
-            V(xCanal, melhorSw.y + 6, zArco + 2),
-            V(x2 + lado * 14, melhorSw.y - 2, zArco),
-            V(x2, melhorSw.y - 3, FRENTE_Z + 9),
-          ];
-          addCaboDin(grupoEquip, pts, 2.35, mat, 28);
-        });
-      }
-    }
-
-    // Se houver algum switch sem patch panel por perto, adiciona patch cords organizados indo às laterais
-    for (const sw of switches) {
-      if (parUsado.has(sw)) continue;
-      for (const lado of [-1, 1]) {
-        const xGuia = lado * (RW / 2 - 36);
-        const portas = lado < 0 ? [1, 4, 7] : [16, 19, 22];
-        portas.forEach((pIdx, k) => {
-          const px = portaSwitchX(pIdx);
-          const zArco = FRENTE_Z + 17 + k * 3.5;
-          addCaboDin(grupoEquip, [
-            V(px, sw.y - 3, FRENTE_Z + 8),
-            V(px + lado * 18, sw.y - 4, zArco),
-            V(xGuia, sw.y - 14, zArco),
-            V(xGuia, Y_BASE_U + 24, FRENTE_Z + 10 + k * 2.5),
-          ], 2.2, matCaboAzul1, 24);
-        });
-      }
-    }
-
-    // Feixe de cabos azuis e verdes organizados na base chegando ao servidor/nobreak
-    const alvoBase = servidores[0] || nobreaks[0] || posicionados[posicionados.length - 1];
-    if (alvoBase) {
-      const yTopoFeixe = Math.min(Y_BASE_U + INTERNO_H - 30, Math.max(alvoBase.y, Y_BASE_U + 140));
-      for (const lado of [-1, 1]) {
-        const xGuia = lado * (RW / 2 - 36);
-        const cores = lado < 0
-          ? [matCaboAzul1, matCaboAzul2, matCaboVerde]
-          : [matCaboVerde, matCaboAzul1, matCaboAmarelo];
-        cores.forEach((mat, i) => {
-          const dx = lado * (i - 1) * 4.5;
-          const dz = i * 3.5;
-          addCaboDin(grupoEquip, [
-            V(xGuia + dx, Y_BASE_U + 8, FRENTE_Z - 48 + dz),
-            V(xGuia + dx, Y_BASE_U + 22, FRENTE_Z + 6 + dz),
-            V(xGuia + dx, (Y_BASE_U + yTopoFeixe) / 2, FRENTE_Z + 12 + dz),
-            V(xGuia + dx, yTopoFeixe, FRENTE_Z + 8 + dz),
-            V(xGuia - lado * 32, yTopoFeixe - 12, FRENTE_Z - 32),
-          ], 2.6, mat, 22);
-        });
-      }
-    }
-  }
-
-  // Atualiza a montagem 3D a partir da lista ordenada de cima para baixo
-  let idsAnteriores = new Set();
-
-  function atualizar(listaEquipamentos = [], animar = false) {
-    limparEquipamentos();
-    ultimosCabos = [];
-    let uCursor = TOTAL_U;
-    const posicionados = [];
-    const novosMeshes = [];
-    const novosIds = new Set();
-
-    for (const item of listaEquipamentos) {
-      const tipo = typeof item === 'string' ? item : item?.tipo;
-      const id = typeof item === 'string' ? null : item?.id;
-      const alt = ALTURA_U[tipo];
-      if (!alt || uCursor - alt < 0) continue;
-      const y = posYEquip(uCursor, alt);
-      const meshEq = construirEquipamento(tipo, y);
-      grupoEquip.add(meshEq);
-      posicionados.push({ tipo, uTopo: uCursor, alt, y });
-      if (id) {
-        novosIds.add(id);
-        if (animar && !idsAnteriores.has(id)) {
-          meshEq.position.z = 320;
-          novosMeshes.push(meshEq);
-        }
-      }
-      uCursor -= alt;
-    }
-    idsAnteriores = novosIds;
-
-    construirCabos(posicionados);
-
-    if (animar && !REDUZIDO && (novosMeshes.length || ultimosCabos.length)) {
-      const cabosAnim = ultimosCabos.map((m) => {
-        const total = m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count;
-        m.geometry.setDrawRange(0, 0);
-        return { m, total };
-      });
-
-      if (novosMeshes.length) {
-        cena.tween(0.42, (k) => {
-          const z = 320 * (1 - k);
-          for (const m of novosMeshes) m.position.z = z;
-        });
-      }
-      if (cabosAnim.length) {
-        cena.tween(0.62, (k) => {
-          for (const c of cabosAnim) {
-            c.m.geometry.setDrawRange(0, Math.floor(c.total * k));
-          }
-        });
-      }
-    }
-
-    cena.renderer.shadowMap.needsUpdate = true;
-    cena.pedir();
-  }
-
   // Abre ou fecha a porta frontal perfurada com animação suave
   let portaAberta = false;
   const ANGULO_ABERTA = Math.PI * 0.62;
@@ -1099,37 +931,35 @@ export function montarRack3D(cena) {
     });
   }
 
-  // Habilita movimentacao lateral da camera (Pan + Orbit)
-  cena.controles.enablePan = true;
-  cena.controles.screenSpacePanning = true;
-  cena.controles.panSpeed = 1.15;
-
-  // Enquadramento 3/4 valorizando o rack de piso dentro da sala tecnica (com folga a direita para o HUD)
-  cena.dir.set(0.62, 0.36, 1.32).normalize();
-  cena.definir({ objeto: raiz, sombra: 1100 });
-  if (cena.host?.clientWidth) cena.medir();
-
-  function moverCamera(acao) {
-    const alvoAtual = cena.controles.target.clone();
-    if (acao === 'esq') {
-      alvoAtual.x -= 220;
-      cena.focar(alvoAtual, cena.camera.zoom, 0.35);
-    } else if (acao === 'dir') {
-      alvoAtual.x += 220;
-      cena.focar(alvoAtual, cena.camera.zoom, 0.35);
-    } else if (acao === 'frente') {
-      cena.focar(V(120, 520, 0), 1.35, 0.5, V(0.05, 0.14, 1.4));
-    } else if (acao === 'sala') {
-      cena.focar(V(100, 560, 0), 1.0, 0.5, V(0.62, 0.36, 1.32));
-    }
+  // Sem energia, todo LED fica apagado e os painéis escurecem
+  let energizado = false;
+  const LEDS = new Set([matLedVerde, matLedVerdeDim, matLedAmbar, matLedAzul, matChaveVerm]);
+  const PAINEIS = { servidor: matFaceServidor, nobreak: matFaceNobreak, firewall: matFaceFirewall };
+  const links = new Set();
+  function atualizarLeds(g) {
+    g.traverse(o => {
+      if (!o.isMesh) return;
+      if (!o.userData.led && LEDS.has(o.material)) o.userData.led = o.material;
+      if (!o.userData.led) return;
+      o.userData.aceso = Boolean(g.userData.ligado) && (o.userData.porta === undefined || links.has(o.userData.porta));
+      o.material = o.userData.aceso ? o.userData.led : matLedApagado;
+    });
   }
+  function energizar(grupos, liga) {
+    for (const g of grupos) { g.userData.ligado = liga; PAINEIS[g.userData.tipo]?.color.set(liga ? 0xffffff : 0x4a4a4a); atualizarLeds(g); }
+    energizado = grupos.some(g => g.userData.ligado) || (liga && energizado);
+    cena.pedir();
+  }
+  // cabo entrou ou saiu de uma porta do switch
+  function link(sw, portas, tem) { for (const p of portas) if (tem) links.add(p); else links.delete(p); atualizarLeds(sw); cena.pedir(); }
 
   // Piscar leve dos LEDs de atividade
   let timerLeds = 0;
   if (!REDUZIDO) {
     timerLeds = window.setInterval(() => {
-      if (!cena.visivel || cena.pausado || document.hidden || !ledsPiscando.length) return;
+      if (!energizado || !cena.visivel || cena.pausado || document.hidden || !ledsPiscando.length) return;
       for (const l of ledsPiscando) {
+        if (!l.mesh.userData.aceso) continue;
         const r = Math.random();
         if (l.cor === 'ambar') l.mesh.material = r > 0.45 ? matLedAmbar : matLedApagado;
         else l.mesh.material = r > 0.85 ? matLedVerdeDim : matLedVerde;
@@ -1139,7 +969,6 @@ export function montarRack3D(cena) {
   }
 
   function destruir() {
-    cena.controles.enablePan = false;
     if (timerLeds) {
       clearInterval(timerLeds);
       timerLeds = 0;
@@ -1154,10 +983,9 @@ export function montarRack3D(cena) {
   }
 
   return {
-    atualizar,
-    abrirPorta,
-    moverCamera,
-    destruir,
-    get portaAberta() { return portaAberta; },
+    raiz, pivoPorta, construirEquipamento, abrirPorta, energizar, link, destruir, porta24X, portaSwitchX, addCaixa,
+    regGeo, regMat, geoPlugue,
+    mats: { prata: matPrata, aco: matAcoEscuro, freio: matFreioVerm, azul: matCaboAzul1, azul2: matCaboAzul2, amarelo: matCaboAmarelo, preto: matBorracha, plugue: matPlugueAzul },
+    med: { U, RW, RD, W_19, FRENTE_Z, Y_BASE_U, RH, RODA_H },
   };
 }

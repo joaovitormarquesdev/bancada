@@ -276,7 +276,7 @@ const REVIEW_ITENS = [
     contexto: 'O método decolarBando(aves) chama ave.voar() para toda AveVoadora, mas quebra em produção quando recebe um Pinguim.',
     correta: 'lsp_separar',
     opcoes: [
-      { valor: 'try_catch', cod: 'Fix 1', rotulo: 'Manter a herança e envolver todo chamada de voar() com try/catch vazio' },
+      { valor: 'try_catch', cod: 'Fix 1', rotulo: 'Manter a herança e envolver toda chamada de voar() com try/catch vazio' },
       { valor: 'if_pinguim', cod: 'Fix 2', rotulo: 'Colocar if (!(ave instanceof Pinguim)) antes de chamar voar()' },
       { valor: 'lsp_separar', cod: 'Fix 3', rotulo: 'Corrigir a hierarquia (LSP): Pinguim herda de Ave, e apenas aves que voam implementam Voador' },
     ],

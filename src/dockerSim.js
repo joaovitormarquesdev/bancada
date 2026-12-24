@@ -297,6 +297,12 @@ function verificarConflitoPorta(estado, portas, ignorarId = null) {
   return null;
 }
 
+const COM_VALOR = new Set(['-p', '--publish', '--name', '-v', '--volume', '--network', '--net', '-e', '--env', '--env-file', '--restart', '--mount', '-w', '--workdir', '-u', '--user', '-m', '--memory', '--cpus', '-h', '--hostname', '--entrypoint', '-l', '--label']);
+// volume tem nome; o que começa com ponto, barra ou ~ é uma pasta do servidor (bind mount)
+const ehVolume = (v) => /^[a-z0-9]/i.test(v);
+// imagens sem um serviço rodando: fazem o que foi pedido e param
+const SEM_SERVICO = /^(alpine|ubuntu|debian|busybox|hello-world|node|python)$/;
+
 function executarDockerRun(estado, args) {
   let detached = false;
   let nome = '';
@@ -305,44 +311,46 @@ function executarDockerRun(estado, args) {
   const volumes = [];
   let imagem = '';
 
-  for (let i = 0; i < args.length; i++) {
-    const tok = args[i];
-    if (tok === '-d' || tok === '--detach') {
-      detached = true;
-    } else if (tok === '-p' || tok === '--publish') {
-      const val = args[++i];
-      if (!val || !val.includes(':')) {
-        return { linhas: [{ tipo: 'err', txt: 'Uso de porta inválido. Exemplo: -p 8080:80' }] };
-      }
-      const [host, cont] = val.split(':');
-      portas.push({ host, cont });
-    } else if (tok.startsWith('-p') && tok.length > 2 && tok.includes(':')) {
-      const [host, cont] = tok.slice(2).split(':');
-      portas.push({ host, cont });
-    } else if (tok === '--name') {
-      nome = args[++i] || '';
-    } else if (tok.startsWith('--name=')) {
-      nome = tok.slice('--name='.length);
-    } else if (tok === '-v' || tok === '--volume') {
-      const val = args[++i];
-      if (!val || !val.includes(':')) {
-        return { linhas: [{ tipo: 'err', txt: 'Uso de volume inválido. Exemplo: -v dados:/var/lib/data' }] };
-      }
-      volumes.push(val);
-    } else if (tok.startsWith('--volume=')) {
-      volumes.push(tok.slice('--volume='.length));
-    } else if (tok === '--network' || tok === '--net') {
-      rede = args[++i] || 'bridge';
-    } else if (tok.startsWith('--network=')) {
-      rede = tok.slice('--network='.length);
-    } else if (tok === '-e' || tok === '--env') {
-      i++;
-    } else if (tok.startsWith('-')) {
-      continue;
-    } else if (!imagem) {
+  const env = {};
+  let apagarNoFim = false;
+  let i = 0;
+  for (; i < args.length && !imagem; i++) {
+    let tok = args[i];
+    let val;
+    if (!tok.startsWith('-')) {
       imagem = tok;
+      continue;
+    }
+    if (tok.startsWith('--') && tok.includes('=')) [tok, val] = [tok.slice(0, tok.indexOf('=')), tok.slice(tok.indexOf('=') + 1)];
+    else if (/^-p\S*\d/.test(tok)) [tok, val] = ['-p', tok.slice(2)];
+    else if (/^-[a-z]{2,}$/.test(tok)) {
+      // opções curtas juntas, como -it e -dp
+      if (tok.includes('d')) detached = true;
+      const ultima = `-${tok.at(-1)}`;
+      if (!COM_VALOR.has(ultima)) continue;
+      tok = ultima;
+    }
+    if (COM_VALOR.has(tok) && val === undefined) {
+      val = args[++i];
+      if (val === undefined) return { linhas: [{ tipo: 'err', txt: `flag needs an argument: ${tok}` }] };
+    }
+    if (tok === '-d' || tok === '--detach') detached = true;
+    else if (tok === '--rm') apagarNoFim = true;
+    else if (tok === '--name') nome = val;
+    else if (tok === '--network' || tok === '--net') rede = val;
+    else if (tok === '-e' || tok === '--env') env[val.split('=')[0]] = val.split('=').slice(1).join('=');
+    else if (tok === '-p' || tok === '--publish') {
+      // aceita 8080:80 e também 127.0.0.1:8080:80
+      const [cont, host] = val.replace(/\/(tcp|udp)$/, '').split(':').reverse();
+      const vale = (n) => /^\d+$/.test(n || '') && +n > 0 && +n < 65536;
+      if (!vale(cont) || !vale(host)) return { linhas: [{ tipo: 'err', txt: `docker: invalid port: ${val}. Exemplo: -p 8080:80, sempre servidor:contêiner.` }] };
+      portas.push({ host, cont });
+    } else if (tok === '-v' || tok === '--volume') {
+      if (!val.includes(':')) return { linhas: [{ tipo: 'err', txt: 'Uso de volume inválido. Exemplo: -v dados:/var/lib/data' }] };
+      volumes.push(val);
     }
   }
+  const comando = args.slice(i);
 
   if (!imagem) {
     return {
@@ -350,6 +358,10 @@ function executarDockerRun(estado, args) {
         { tipo: 'err', txt: 'Informe a imagem. Exemplo: docker run -d -p 8080:80 --name site nginx:alpine' },
       ],
     };
+  }
+
+  if (!estado.redes.includes(rede)) {
+    return { linhas: [{ tipo: 'err', txt: `docker: Error response from daemon: network ${rede} not found.` }, { tipo: 'info', txt: `Crie a rede antes: docker network create ${rede}` }] };
   }
 
   const imagemNorm = normalizarImagem(imagem);
@@ -399,9 +411,9 @@ function executarDockerRun(estado, args) {
     };
   }
 
-  incluir(estado.redes, rede);
   for (const v of volumes) {
-    incluir(estado.volumes, v.split(':')[0]);
+    const origem = v.split(':')[0];
+    if (ehVolume(origem)) incluir(estado.volumes, origem);
   }
 
   const id = gerarId(estado, nomeFinal);
@@ -417,6 +429,21 @@ function executarDockerRun(estado, args) {
     compose: false,
     logs: criarLogsIniciais(imagemNorm, nomeFinal),
   };
+
+  if (repo === 'postgres' && !env.POSTGRES_PASSWORD && env.POSTGRES_HOST_AUTH_METHOD !== 'trust') {
+    Object.assign(novo, { status: 'exited', tempo: 'Exited (1) Less than a second ago', logs: ['Error: Database is uninitialized and superuser password is not specified.', '       You must specify POSTGRES_PASSWORD to a non-empty value for the superuser.'] });
+    estado.conteineres.push(novo);
+    return { linhas: [...linhas, { tipo: 'ok', txt: `${id}49a8b1c0e2f7a4d9` }, { tipo: 'aviso', txt: `O contêiner "${nomeFinal}" parou logo depois de subir. Veja o motivo com: docker logs ${nomeFinal}` }] };
+  }
+  if (comando.length || SEM_SERVICO.test(repo)) {
+    const saida = repo === 'hello-world' ? ['Hello from Docker!', 'This message shows that your installation appears to be working correctly.']
+      : comando[0] === 'echo' ? [comando.slice(1).join(' ')]
+      : comando[0] === 'ls' ? ['bin    dev    etc    home   lib    media  mnt    opt    proc   root   run    sbin   srv    sys    tmp    usr    var']
+      : comando[0] === 'hostname' ? [id] : [];
+    Object.assign(novo, { status: 'exited', tempo: 'Exited (0) Less than a second ago', logs: saida });
+    if (!apagarNoFim) estado.conteineres.push(novo);
+    return { linhas: [...linhas, ...(detached ? [`${id}49a8b1c0e2f7a4d9`] : saida).map((txt) => ({ tipo: 'ok', txt })), { tipo: 'info', txt: `O comando terminou, então o contêiner parou.${apagarNoFim ? ' O --rm já o apagou.' : ' Ele aparece no docker ps -a.'}` }] };
+  }
 
   estado.conteineres.push(novo);
 
@@ -602,7 +629,7 @@ function executarDockerExec(estado, args) {
     };
   }
 
-  estado.usou.exec = true;
+  if (c.nome === 'site') estado.usou.exec = true;
 
   const cmdTexto = cmdInterno.join(' ');
   const primeiro = cmdInterno[0];
@@ -630,9 +657,14 @@ function executarDockerExec(estado, args) {
   }
   if (primeiro === 'ping' && cmdInterno[1]) {
     const destino = cmdInterno[1];
+    if (destino === 'localhost' || destino === '127.0.0.1') return { linhas: [{ tipo: 'ok', txt: '64 bytes from 127.0.0.1: seq=0 ttl=64 time=0.04 ms' }, { tipo: 'info', txt: 'localhost, aqui dentro, é o próprio contêiner, e não o servidor.' }] };
     const alvoRede = estado.conteineres.find(
       (x) => x.nome === destino && x.status === 'running' && x.rede === c.rede
     );
+    // a rede bridge padrão não tem DNS: os nomes só funcionam em rede criada por você ou pelo Compose
+    if (alvoRede && c.rede === 'bridge') {
+      return { linhas: [{ tipo: 'err', txt: `ping: bad address '${destino}'` }, { tipo: 'info', txt: 'Na rede bridge padrão, os contêineres não se acham pelo nome. Crie uma rede com docker network create e use --network nos dois.' }] };
+    }
     if (alvoRede) {
       if (c.nome === 'api' && destino === 'banco') estado.usou.ping = true;
       return {
@@ -706,6 +738,8 @@ function executarComando(estado, entradaBruta) {
         { tipo: 'info', txt: '  docker exec <nome> <cmd>               roda um comando dentro do contêiner' },
         { tipo: 'info', txt: '  docker stop <nome> / start <nome>      para ou inicia um contêiner' },
         { tipo: 'info', txt: '  docker rm [-f] <nome>                  remove um contêiner' },
+        { tipo: 'info', txt: '  docker network ls / create / rm        cuida das redes (volume funciona igual)' },
+        { tipo: 'info', txt: '  docker pull <imagem> / restart <nome>  baixa uma imagem ou reinicia um contêiner' },
         { tipo: 'info', txt: '  docker compose up -d / down / ps       sobe ou derruba api + banco juntos' },
         { tipo: 'info', txt: '  cat docker-compose.yml                 mostra o arquivo do Compose' },
         { tipo: 'info', txt: '  ls, clear, reset                       utilitários da pasta e do terminal' },
@@ -838,6 +872,53 @@ function executarComando(estado, entradaBruta) {
     return { linhas: json.split('\n').map((l) => ({ tipo: 'info', txt: l })) };
   }
 
+  if (['stop', 'start', 'rm'].includes(sub)) {
+    // aceita vários nomes de uma vez, como no Docker
+    const opcoes = subArgs.filter((a) => a.startsWith('-'));
+    const nomes = subArgs.filter((a) => !a.startsWith('-'));
+    if (nomes.length > 1) return { linhas: nomes.flatMap((n) => executarComando(estado, ['docker', sub, ...opcoes, n].join(' ')).linhas) };
+  }
+
+  if (sub === 'restart') {
+    const c = encontrarConteiner(estado, subArgs[0]);
+    if (!c) return { linhas: [{ tipo: 'err', txt: `Error response from daemon: No such container: ${subArgs[0] || ''}` }] };
+    if (c.status === 'running') executarComando(estado, `docker stop ${c.nome}`);
+    return executarComando(estado, `docker start ${c.nome}`);
+  }
+
+  if (sub === 'pull') {
+    if (!subArgs[0]) return { linhas: [{ tipo: 'err', txt: 'Uso: docker pull <imagem>. Exemplo: docker pull nginx:alpine' }] };
+    const img = normalizarImagem(subArgs[0]);
+    const [repo, tag] = img.split(':');
+    const tem = estado.imagens.some((im) => im.repo === repo && im.tag === tag);
+    if (!tem) estado.imagens.push({ repo, tag, id: gerarId(estado, img), criada: 'Just now', tamanho: '64.5MB' });
+    return { linhas: [{ tipo: 'info', txt: `${tag}: Pulling from library/${repo}` }, { tipo: 'ok', txt: `Status: ${tem ? 'Image is up to date' : 'Downloaded newer image'} for ${img}` }] };
+  }
+
+  if (sub === 'network' || sub === 'volume') {
+    const [acao = 'ls', nome] = subArgs;
+    const rede = sub === 'network';
+    const lista = rede ? estado.redes : estado.volumes;
+    if (acao === 'ls') return { linhas: formatarTabela(rede ? ['NAME', 'DRIVER'] : ['DRIVER', 'VOLUME NAME'], lista.map((n) => (rede ? [n, 'bridge'] : ['local', n]))) };
+    if (!nome) return { linhas: [{ tipo: 'err', txt: `Uso: docker ${sub} ls, docker ${sub} create <nome> ou docker ${sub} rm <nome>` }] };
+    if (acao === 'create') {
+      if (rede && lista.includes(nome)) return { linhas: [{ tipo: 'err', txt: `Error response from daemon: network with name ${nome} already exists` }] };
+      incluir(lista, nome);
+      return { linhas: [{ tipo: 'ok', txt: nome }] };
+    }
+    if (acao === 'rm') {
+      if (!lista.includes(nome)) return { linhas: [{ tipo: 'err', txt: `Error response from daemon: ${rede ? `network ${nome} not found` : `get ${nome}: no such volume`}` }] };
+      const emUso = estado.conteineres.find((c) => (rede ? c.rede === nome : c.volumes.some((v) => v.startsWith(`${nome}:`))));
+      if (emUso || nome === 'bridge') return { linhas: [{ tipo: 'err', txt: `Error response from daemon: remove ${nome}: ${nome === 'bridge' ? 'bridge is a pre-defined network and cannot be removed' : `${sub} is in use by ${emUso.nome}`}` }] };
+      estado[rede ? 'redes' : 'volumes'] = lista.filter((n) => n !== nome);
+      return { linhas: [{ tipo: 'ok', txt: nome }] };
+    }
+  }
+
+  if (['build', 'push', 'tag', 'login', 'rmi', 'stats', 'top', 'cp', 'system', 'history', 'info', 'version', 'kill', 'network', 'volume', 'image', 'container', 'attach', 'commit', 'save', 'load', 'prune'].includes(sub)) {
+    return { linhas: [{ tipo: 'aviso', txt: `docker ${sub} existe no Docker de verdade, mas esta parte não funciona neste laboratório. Digite "help" para ver o que dá para usar.` }] };
+  }
+
   if (sub === 'stop') {
     const alvo = subArgs[0];
     if (!alvo) {
@@ -848,7 +929,7 @@ function executarComando(estado, entradaBruta) {
       return { linhas: [{ tipo: 'err', txt: `Error response from daemon: No such container: ${alvo}` }] };
     }
     if (c.status === 'exited') {
-      return { linhas: [{ tipo: 'info', txt: `${c.nome} já estáva parado.` }] };
+      return { linhas: [{ tipo: 'info', txt: `${c.nome} já estava parado.` }] };
     }
     c.status = 'exited';
     c.tempo = 'Exited (0) Just now';
@@ -1089,6 +1170,8 @@ function montarInstancia(container) {
   });
   lab.redesenhar();
 }
+
+export { executarComando as executarDocker, criarEstadoInicial as estadoDocker, MISSOES as MISSOES_DOCKER };
 
 export function montarDockerSim(raiz = document) {
   const alvos = [];

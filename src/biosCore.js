@@ -13,7 +13,7 @@ export function novoEstadoBios() {
     sataMode: 'IDE',
     vmd: true,
     ordemBoot: [
-      'NVMe0: Kingston 480GB (Windows)',
+      'SATA1: Kingston 480GB (Windows)',
       'USB: SanDisk 32GB (Ventoy)',
       'PXE: Realtek PCIe LAN',
     ],
@@ -24,13 +24,14 @@ export function novoEstadoBios() {
     salvo: false,
     hardware: {
       placa: 'Bancada B560M-Pro',
-      cpu: 'Intel Core i5-10400',
+      cpu: 'Intel Core i5-11400',
       ram: '16 GB DDR4-2666',
       slotsRam: [
         'Slot A1: 8 GB DDR4-2666',
         'Slot B1: 8 GB DDR4-2666',
       ],
-      ssd: 'NVMe Kingston 480 GB (GPT)',
+      ssd: 'SATA Kingston 480 GB (GPT)',
+      nvme: 'NVMe 1 TB (novo, vazio)',
       smartSsd: 'Saudável (98%)',
       usb: 'SanDisk 32 GB (Ventoy)',
       tempCpu: '42 °C',
@@ -304,9 +305,13 @@ export function avaliarBoot(estado) {
       notas.push(`SATA Configuration está em ${estado.sataMode}. Troque para AHCI na aba Advanced antes de formatar para evitar tela azul depois.`);
     }
 
+    if (estado.secureBoot) {
+      notas.push('Com Secure Boot ligado, o Ventoy pede para cadastrar a chave dele na primeira vez (Enroll Key). É esperado.');
+    }
+
     if (estado.vmd) {
       const avisoVmd =
-        'Atenção: o Intel VMD Controller está Enabled. Ao abrir o instalador do Windows, o SSD NVMe não vai aparecer na lista de discos até você carregar o driver Intel RST do pendrive ou mudar Intel VMD Controller para Disabled na aba Advanced.';
+        'Atenção: o Intel VMD Controller está Enabled. Ao abrir o instalador do Windows, o NVMe novo de 1 TB não vai aparecer na lista de discos até você carregar o driver Intel RST do pendrive ou mudar Intel VMD Controller para Disabled na aba Advanced.';
       const detalhe = [
         viaF12
           ? 'Boot único (F12) carregou o menu do Ventoy sem alterar a ordem fixa.'
@@ -321,7 +326,7 @@ export function avaliarBoot(estado) {
         telaTipo: 'vmd-aviso',
         telaAzul: false,
         titulo: 'Ventoy carregado (aviso Intel VMD)',
-        mensagem: 'Iniciou pelo pendrive Ventoy, mas o SSD ficará oculto no instalador com Intel VMD ligado.',
+        mensagem: 'Iniciou pelo pendrive Ventoy, mas o NVMe ficará oculto no instalador com Intel VMD ligado.',
         detalhe,
       };
     }
@@ -365,7 +370,7 @@ export function avaliarBoot(estado) {
     };
   }
 
-  // Dispositivo: NVMe0: Kingston 480GB (Windows)
+  // Dispositivo: SATA1: Kingston 480GB (Windows)
   if (estado.bootMode === 'Legacy') {
     return {
       ok: false,

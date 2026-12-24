@@ -1696,8 +1696,9 @@ function montarInstanciaAd(host) {
     if (ev.target.closest('[data-acao-redefinir-senha]') && estado.modal?.tipo === 'usuario') {
       const inp = host.querySelector('[data-nova-senha]');
       const senha = String(inp?.value || '').trim();
-      if (senha.length < 6) {
-        estado.modal.feedback = 'A nova senha precisa ter pelo menos 6 caracteres.';
+      // política padrão do domínio: 7 caracteres e 3 dos 4 tipos
+      if (senha.length < 7 || [/[a-z]/, /[A-Z]/, /\d/, /[^a-zA-Z\d]/].filter((x) => x.test(senha)).length < 3) {
+        estado.modal.feedback = 'A senha não cumpre a política do domínio: pelo menos 7 caracteres e 3 destes tipos: maiúscula, minúscula, número e símbolo.';
         estado.modal.feedbackTipo = 'erro';
       } else {
         const avisoTroca = estado.modal.draft.deveTrocarSenha

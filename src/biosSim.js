@@ -74,7 +74,7 @@ function renderMonitorBoot(bootRes, estadoTestado) {
           ]
         : [
             'American Megatrends BIOS v02.61 (Legacy CSM)',
-            'NVMe0: Kingston 480GB [GPT]',
+            'SATA1: Kingston 480GB [GPT]',
             'No bootable device: insert boot disk',
             'and press any key to retry',
           ];
@@ -159,13 +159,23 @@ function montarItensAba(abaAtiva, estado) {
       },
       { tipo: 'sep' },
       {
-        id: 'nvme0',
+        id: 'sata1',
         tipo: 'info',
         seta: true,
-        rotulo: 'NVMe0',
+        rotulo: 'SATA 1',
         valor: 'Kingston 480GB (GPT)',
         ajuda:
-          `SSD interno detectado no slot M.2 (${hw.smartSsd}). Como ele usa tabela de partições GPT, precisa do Boot Mode em UEFI na aba Boot para iniciar o Windows.`,
+          `SSD com o Windows, ligado por cabo na porta SATA 1 (${hw.smartSsd}). Como ele usa tabela de partições GPT, precisa do Boot Mode em UEFI na aba Boot para iniciar o Windows.`,
+      },
+      {
+        id: 'm2',
+        tipo: 'info',
+        seta: true,
+        rotulo: 'M.2 Slot 1',
+        valor: '1TB NVMe (Empty)',
+        ajuda: estado.vmd
+          ? 'SSD NVMe novo, ainda sem sistema. Com o Intel VMD ligado na aba Advanced, o instalador do Windows não mostra este disco sem o driver Intel RST.'
+          : 'SSD NVMe novo, ainda sem sistema. Com o Intel VMD desligado, o instalador do Windows enxerga este disco direto.',
       },
       {
         id: 'usb1',
@@ -233,7 +243,7 @@ function montarItensAba(abaAtiva, estado) {
         acao: 'sataMode',
         opcoes: MODOS_SATA,
         ajuda:
-          'Define como a placa conversa com os discos. AHCI é o padrão moderno para SSDs e Windows atual. IDE é modo antigo e causa tela azul INACCESSIBLE_BOOT_DEVICE. RAID exige driver extra.',
+          'Define como a placa conversa com os discos ligados nas portas SATA. O NVMe do slot M.2 não usa esta opção. AHCI é o padrão moderno para SSDs e Windows atual. IDE é modo antigo e causa tela azul INACCESSIBLE_BOOT_DEVICE. RAID exige driver extra.',
       },
       {
         id: 'vmd',

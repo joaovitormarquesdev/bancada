@@ -22,7 +22,7 @@ assert.strictEqual(e0.tpm, false);
 assert.strictEqual(e0.sataMode, 'IDE');
 assert.strictEqual(e0.vmd, true);
 assert.deepStrictEqual(e0.ordemBoot, [
-  'NVMe0: Kingston 480GB (Windows)',
+  'SATA1: Kingston 480GB (Windows)',
   'USB: SanDisk 32GB (Ventoy)',
   'PXE: Realtek PCIe LAN',
 ]);
@@ -34,12 +34,12 @@ assert.strictEqual(e0.salvo, false);
 
 // Hardware detalhado
 assert.strictEqual(e0.hardware.placa, 'Bancada B560M-Pro');
-assert.strictEqual(e0.hardware.cpu, 'Intel Core i5-10400');
+assert.strictEqual(e0.hardware.cpu, 'Intel Core i5-11400');
 assert.deepStrictEqual(e0.hardware.slotsRam, [
   'Slot A1: 8 GB DDR4-2666',
   'Slot B1: 8 GB DDR4-2666',
 ]);
-assert.strictEqual(e0.hardware.ssd, 'NVMe Kingston 480 GB (GPT)');
+assert.strictEqual(e0.hardware.ssd, 'SATA Kingston 480 GB (GPT)');
 assert.strictEqual(e0.hardware.smartSsd, 'Saudável (98%)');
 assert.strictEqual(e0.hardware.tempCpu, '42 °C');
 assert.strictEqual(e0.hardware.tensao12v, '12,05 V');
@@ -121,7 +121,7 @@ assert.strictEqual(acInvalido.ok, false);
 const f12Usb = aplicarAcaoBios(comAc.estado, 'bootUnico', 'USB: SanDisk 32GB (Ventoy)');
 assert.strictEqual(f12Usb.ok, true);
 assert.strictEqual(f12Usb.estado.bootUnico, 'USB: SanDisk 32GB (Ventoy)');
-assert.strictEqual(f12Usb.estado.ordemBoot[0], 'NVMe0: Kingston 480GB (Windows)');
+assert.strictEqual(f12Usb.estado.ordemBoot[0], 'SATA1: Kingston 480GB (Windows)');
 
 // Como VMD ainda está true, avaliarBoot no pendrive retorna telaTipo 'vmd-aviso'
 boot = avaliarBoot(f12Usb.estado);
@@ -148,7 +148,7 @@ assert.strictEqual(limiteTopo.ok, false);
 const sobeUsb = aplicarAcaoBios(prontoWin, 'moverBoot', { indice: 1, direcao: -1 });
 assert.strictEqual(sobeUsb.ok, true);
 assert.strictEqual(sobeUsb.estado.ordemBoot[0], 'USB: SanDisk 32GB (Ventoy)');
-assert.strictEqual(sobeUsb.estado.ordemBoot[1], 'NVMe0: Kingston 480GB (Windows)');
+assert.strictEqual(sobeUsb.estado.ordemBoot[1], 'SATA1: Kingston 480GB (Windows)');
 
 // Boot com PXE: Realtek PCIe LAN em 1º -> erro-preto (PXE-E61)
 let pxe = aplicarAcaoBios(e0, 'moverBoot', { indice: 2, direcao: -1 }).estado;
@@ -194,6 +194,6 @@ assert.strictEqual(resetado.estado.sataMode, 'IDE');
 assert.strictEqual(resetado.estado.tpm, false);
 assert.strictEqual(resetado.estado.vmd, true);
 assert.strictEqual(resetado.estado.acRecovery, 'Power Off');
-assert.strictEqual(resetado.estado.ordemBoot[0], 'NVMe0: Kingston 480GB (Windows)');
+assert.strictEqual(resetado.estado.ordemBoot[0], 'SATA1: Kingston 480GB (Windows)');
 
 console.log('bios.test.js: todos os testes passaram!');

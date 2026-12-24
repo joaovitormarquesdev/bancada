@@ -161,7 +161,7 @@ const MISSOES = [
     'Antes de apagar, rode um SELECT com o mesmo WHERE para conferir o que vai sair.',
     "DELETE FROM pedidos\nWHERE status = 'cancelado';",
     'Saiu só o pedido 4.',
-    (e, r) => r.acao === 'DELETE' && ids(e.banco.pedidos) === ids(criarBancoInicial().pedidos.filter((p) => p.id !== 4))),
+    (e, r) => r.acao === 'DELETE' && !e.banco.pedidos.some((p) => p.status === 'cancelado') && criarBancoInicial().pedidos.every((p) => p.id === 4 || achar(e.banco.pedidos, p.id))),
 
   { ...missao('gravar', E5, 'Grave as mudanças',
     'Suas mudanças ainda não foram para o arquivo do banco. Grave tudo.',
@@ -230,6 +230,7 @@ function falha(en, pt) {
   return e;
 }
 
+const NOMES_ESQUEMA = new Set(Object.entries(ESQUEMA).flatMap(([t, e]) => [t, ...e.colunas.map((c) => c.nome)]));
 const AGG_FUNCS = new Set(['COUNT', 'SUM', 'AVG', 'MIN', 'MAX']);
 
 function tokenizarSQL(sql) {
@@ -276,7 +277,9 @@ function tokenizarSQL(sql) {
       if (!fechou) {
         throw new Error('String não fechada na consulta SQL.');
       }
-      tokens.push({ tipo: 'STRING', valor: val });
+      // no SQLite, aspas duplas são para nome de coluna ou tabela; só vira texto se o nome não existir
+      if (aspa === '"' && NOMES_ESQUEMA.has(val.toLowerCase())) tokens.push({ tipo: 'IDENT', valor: val, upper: val.toUpperCase() });
+      else tokens.push({ tipo: 'STRING', valor: val });
       continue;
     }
 
@@ -915,16 +918,30 @@ function likeMatch(valor, padrao) {
   return new RegExp(regexStr, 'i').test(String(valor));
 }
 
+/* valor > '300' compara como número, igual ao SQLite em coluna numérica */
+function igualarTipos(a, b) {
+  if (typeof a === typeof b) return [a, b];
+  const [na, nb] = [a, b].map((x) => (String(x).trim() === '' ? NaN : Number(x)));
+  return Number.isNaN(na) || Number.isNaN(nb) ? [String(a), String(b)] : [na, nb];
+}
+
+const temAgregado = (e) => Boolean(e) && (e.tipo === 'AGG' || (e.tipo === 'BIN' && (temAgregado(e.left) || temAgregado(e.right))));
+
 function avaliarExpr(expr, linhaCombinada, refs) {
   if (!expr) return true;
 
   switch (expr.tipo) {
     case 'OR':
-      return avaliarExpr(expr.left, linhaCombinada, refs) || avaliarExpr(expr.right, linhaCombinada, refs);
-    case 'AND':
-      return avaliarExpr(expr.left, linhaCombinada, refs) && avaliarExpr(expr.right, linhaCombinada, refs);
-    case 'NOT':
-      return !avaliarExpr(expr.expr, linhaCombinada, refs);
+    case 'AND': {
+      // comparar com NULL não dá verdadeiro nem falso: dá NULL, e a linha fica de fora
+      const lados = [avaliarExpr(expr.left, linhaCombinada, refs), avaliarExpr(expr.right, linhaCombinada, refs)];
+      const decide = expr.tipo === 'OR';
+      return lados.includes(decide) ? decide : lados.includes(null) ? null : !decide;
+    }
+    case 'NOT': {
+      const v = avaliarExpr(expr.expr, linhaCombinada, refs);
+      return v === null ? null : !v;
+    }
     case 'IS_NULL': {
       const v = avaliarOperando(expr.left, linhaCombinada, refs);
       const isNull = v === null || v === undefined;
@@ -933,23 +950,23 @@ function avaliarExpr(expr, linhaCombinada, refs) {
     case 'LIKE': {
       const v = avaliarOperando(expr.left, linhaCombinada, refs);
       const p = avaliarOperando(expr.right, linhaCombinada, refs);
+      if (v === null || v === undefined || p === null || p === undefined) return null;
       const ok = likeMatch(v, p);
       return expr.negated ? !ok : ok;
     }
     case 'IN': {
       const v = avaliarOperando(expr.left, linhaCombinada, refs);
-      return v !== null && v !== undefined && expr.lista.includes(v) !== expr.negated;
+      if (v === null || v === undefined) return null;
+      const achou = expr.lista.some((x) => x !== null && igualarTipos(v, x).reduce((a, b) => a === b));
+      return achou ? !expr.negated : expr.lista.includes(null) ? null : expr.negated;
     }
     case 'CMP': {
       const a = avaliarOperando(expr.left, linhaCombinada, refs);
       const b = avaliarOperando(expr.right, linhaCombinada, refs);
       if (a === null || a === undefined || b === null || b === undefined) {
-        return false;
+        return null;
       }
-      const na = typeof a === 'number';
-      const nb = typeof b === 'number';
-      const va = na && nb ? a : String(a);
-      const vb = na && nb ? b : String(b);
+      const [va, vb] = igualarTipos(a, b);
 
       switch (expr.op) {
         case '=':
@@ -1029,8 +1046,9 @@ function compararValores(a, b, dir) {
   const aNull = a === null || a === undefined;
   const bNull = b === null || b === undefined;
   if (aNull && bNull) return 0;
-  if (aNull) return 1;
-  if (bNull) return -1;
+  // no SQLite, NULL é o menor valor: vem primeiro no ASC e por último no DESC
+  if (aNull) return -mult;
+  if (bNull) return mult;
   if (typeof a === 'number' && typeof b === 'number') {
     return (a - b) * mult;
   }
@@ -1071,8 +1089,10 @@ function executarSelect(banco, ast) {
     linhas = linhas.filter((l) => avaliarExpr(ast.where, l, refs));
   }
 
-  const temAgg = ast.colunas.some((c) => c.tipo === 'AGG');
+  const temAgg = ast.colunas.some(temAgregado);
   const usaGrupo = Boolean(ast.groupBy && ast.groupBy.length) || temAgg;
+
+  if (ast.having && !usaGrupo) throw falha('a GROUP BY clause is required before HAVING', 'O HAVING filtra grupos. Sem GROUP BY, use WHERE.');
 
   // Expandir * quando nao e agrupado
   const projecao = [];
@@ -1155,7 +1175,7 @@ function executarSelect(banco, ast) {
         if (p.spec.tipo === 'AGG') {
           val = calcularAgregado(p.spec.fn, p.spec.arg, grupo, refs, p.spec.distinto);
         } else {
-          val = grupo.length ? avaliarOperando(p.spec, grupo[0], refs) : null;
+          val = avaliarOperando(temAgregado(p.spec) ? fecharGrupo(p.spec, grupo, refs, {}) : p.spec, grupo[0] || {}, refs);
         }
         valores.push(val);
         mapaBusca[p.rotulo.toLowerCase()] = val;
@@ -1330,6 +1350,19 @@ function executarDelete(banco, ast) {
   };
 }
 
+/* Chave primária não repete, e chave estrangeira aponta para uma linha que existe */
+function conferirRegras(banco) {
+  for (const [tabela, { colunas }] of Object.entries(ESQUEMA)) {
+    const chaves = banco[tabela].map((l) => l.id);
+    if (new Set(chaves).size !== chaves.length) throw falha(`UNIQUE constraint failed: ${tabela}.id`, `Duas linhas de ${tabela} ficariam com o mesmo id. A chave primária não pode repetir.`);
+    for (const c of colunas.filter((x) => x.fk)) {
+      const [mae, col] = c.fk.split('.');
+      const solta = banco[tabela].find((l) => l[c.nome] !== null && !banco[mae].some((m) => m[col] === l[c.nome]));
+      if (solta) throw falha('FOREIGN KEY constraint failed', `A linha ${solta.id} de ${tabela} ficaria apontando para ${mae} com id ${solta[c.nome]}, que não existe. Nada mudou no banco.`);
+    }
+  }
+}
+
 function executarSQL(banco, sql) {
   const explicar = String(sql || '').trim().match(/^EXPLAIN(?:\s+QUERY\s+PLAN)?\s+([\s\S]+)$/i);
   if (explicar) {
@@ -1346,10 +1379,13 @@ function executarSQL(banco, sql) {
   }
   const ast = parseSQL(sql);
   if (ast.tipo === 'SELECT') return executarSelect(banco, ast);
-  if (ast.tipo === 'INSERT') return executarInsert(banco, ast);
-  if (ast.tipo === 'UPDATE') return executarUpdate(banco, ast);
-  if (ast.tipo === 'DELETE') return executarDelete(banco, ast);
-  throw new Error('Instrução SQL não suportada.');
+  const mudar = { INSERT: executarInsert, UPDATE: executarUpdate, DELETE: executarDelete }[ast.tipo];
+  if (!mudar) throw new Error('Instrução SQL não suportada.');
+  // muda uma cópia: se quebrar alguma regra do banco, nada é gravado
+  const copia = structuredClone(banco);
+  const r = mudar(copia, ast);
+  conferirRegras(copia);
+  return Object.assign(banco, copia) && r;
 }
 
 /* A condição acha a linha pelo id? Então o banco não precisa ler a tabela inteira. */
@@ -1806,6 +1842,8 @@ function montarInstancia(container) {
   voltar(INICIO);
   lab.redesenhar();
 }
+
+export { executarSQL, criarBancoInicial, MISSOES as MISSOES_SQL };
 
 export function montarSqlSim(raiz = document) {
   const alvos = [];

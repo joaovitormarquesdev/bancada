@@ -264,6 +264,13 @@ function mesclarArquivos(estado, a, b) {
   return juntos;
 }
 
+/* Quais mudanças não salvas o merge de `origem` iria sobrescrever */
+function riscoAoJuntar(estado, origem) {
+  const atual = estado.branches[estado.head];
+  if (ehAncestral(estado, origem, atual)) return [];
+  return mudancasEmRisco(estado, mesclarArquivos(estado, obterCommit(estado, atual), obterCommit(estado, origem)));
+}
+
 /* Junta o commit `origem` na branch atual */
 function juntar(estado, origem, msg) {
   const atual = estado.branches[estado.head];
@@ -427,6 +434,22 @@ function trocarWorkingTree(estado, hashDestino) {
   estado.workingTree = proximoWt;
 }
 
+/* Arquivos com mudança não salva que a troca iria sobrescrever. O Git recusa nesses casos. */
+function mudancasEmRisco(estado, destino) {
+  const head = commitHead(estado)?.arquivos || {};
+  return [...new Set([...Object.keys(head), ...Object.keys(destino)])].filter((a) => {
+    const meu = estado.staged[a] ?? estado.workingTree[a];
+    return !estado.ignorados.has(a) && meu !== undefined && meu !== head[a] && destino[a] !== head[a] && meu !== destino[a];
+  });
+}
+const recusar = (arqs, acao) => ({
+  linhas: [
+    { tipo: 'err', txt: `error: Your local changes to the following files would be overwritten by ${acao}:` },
+    ...arqs.map((a) => ({ tipo: 'err', txt: `        ${a}` })),
+    { tipo: 'info', txt: 'Faça um commit ou guarde com git stash antes. Nada foi alterado.' },
+  ],
+});
+
 function validarNomeBranch(nome) {
   return /^[a-zA-Z0-9._/-]+$/.test(nome) && !nome.startsWith('-') && !nome.includes('..');
 }
@@ -504,9 +527,15 @@ function executarComando(estado, entradaBruta) {
     const linhas = [{ tipo: 'info', txt: `On branch ${estado.head}` }];
     if (estado.conhecido[estado.head]) {
       const n = commitsAFrente(estado, estado.head);
+      const meus = new Set(listarAncestrais(estado, estado.branches[estado.head]).map((c) => c.hash));
+      const atras = listarAncestrais(estado, estado.conhecido[estado.head]).filter((c) => !meus.has(c.hash)).length;
       linhas.push({
         tipo: 'info',
-        txt: n
+        txt: atras
+          ? n
+            ? `Your branch and 'origin/${estado.head}' have diverged: ${n} aqui e ${atras} no GitHub.`
+            : `Your branch is behind 'origin/${estado.head}' by ${atras} commit${atras > 1 ? 's' : ''}, and can be fast-forwarded. (use "git pull")`
+          : n
           ? `Your branch is ahead of 'origin/${estado.head}' by ${n} commit${n > 1 ? 's' : ''}.`
           : `Your branch is up to date with 'origin/${estado.head}'.`,
       });
@@ -630,6 +659,7 @@ function executarComando(estado, entradaBruta) {
         linhas: [{ tipo: 'err', txt: 'Nada especificado. Use "git add login.js" ou "git add .".' }],
       };
     }
+    if (subArgs.length > 1) return { linhas: subArgs.flatMap((a) => executarComando(estado, `git add "${a}"`).linhas) };
     const alvo = subArgs[0];
     const headArquivos = commitHead(estado)?.arquivos || {};
 
@@ -764,6 +794,9 @@ function executarComando(estado, entradaBruta) {
         return { linhas: [{ tipo: 'err', txt: "error: mantenha a branch 'main' no sandbox." }] };
       }
       const hashApagado = estado.branches[alvo];
+      if (subArgs[0] === '-d' && !ehAncestral(estado, hashApagado, estado.branches[estado.head]) && !(estado.conhecido[alvo] && ehAncestral(estado, hashApagado, estado.conhecido[alvo]))) {
+        return { linhas: [{ tipo: 'err', txt: `error: the branch '${alvo}' is not fully merged` }, { tipo: 'info', txt: `Ela tem commits que não estão em nenhum outro lugar. Para apagar mesmo assim: git branch -D ${alvo}` }] };
+      }
       delete estado.branches[alvo];
       return {
         linhas: [{ tipo: 'ok', txt: `Deleted branch ${alvo} (was ${hashApagado}).` }],
@@ -825,6 +858,8 @@ function executarComando(estado, entradaBruta) {
       };
     }
 
+    const risco = mudancasEmRisco(estado, obterCommit(estado, estado.branches[alvo]).arquivos);
+    if (risco.length) return recusar(risco, 'checkout');
     trocarWorkingTree(estado, estado.branches[alvo]);
     estado.head = alvo;
 
@@ -847,6 +882,8 @@ function executarComando(estado, entradaBruta) {
     }
 
     const antes = estado.branches[estado.head];
+    const risco = riscoAoJuntar(estado, estado.branches[origem]);
+    if (risco.length) return recusar(risco, 'merge');
     const como = juntar(estado, estado.branches[origem], `Merge ${origem}`);
     if (como === 'nada') return { linhas: [{ tipo: 'info', txt: 'Already up to date.' }] };
     const agora = estado.branches[estado.head];
@@ -921,6 +958,8 @@ function executarComando(estado, entradaBruta) {
     if (!estado.remoto[branch]) {
       return { linhas: [...linhas, { tipo: 'err', txt: 'There is no tracking information for the current branch.' }, { tipo: 'info', txt: `A ${branch} não existe no GitHub. Para baixar novidades da main, entre nela com git switch main.` }] };
     }
+    const risco = riscoAoJuntar(estado, estado.remoto[branch]);
+    if (risco.length) return { linhas: [...linhas, ...recusar(risco, 'merge').linhas] };
     const como = juntar(estado, estado.remoto[branch], `Merge ${branch}`);
     const fim = { nada: 'Already up to date.', direto: `Fast-forward: a '${estado.head}' recebeu os commits do GitHub.`, merge: "Merge made by the 'ort' strategy." };
     return { linhas: [...linhas, { tipo: como === 'nada' ? 'info' : 'ok', txt: fim[como] }] };
@@ -974,7 +1013,12 @@ function executarComando(estado, entradaBruta) {
       return { linhas: [{ tipo: 'ok', txt: `'${arq}' retirado do staging.` }] };
     }
 
-    const headArquivos = commitHead(estado)?.arquivos || {};
+    if (arq === '.') {
+      const { modificados } = calcularStatus(estado);
+      return { linhas: modificados.length ? modificados.flatMap((a) => executarComando(estado, `git restore "${a}"`).linhas) : [{ tipo: 'info', txt: 'Nada para desfazer.' }] };
+    }
+    // volta ao que está preparado (staging); se não houver, ao último commit
+    const headArquivos = { ...(commitHead(estado)?.arquivos || {}), ...estado.staged };
     if (headArquivos[arq] === undefined) {
       return { linhas: [{ tipo: 'err', txt: `error: pathspec '${arq}' did not match any file(s) known to git` }] };
     }
@@ -1243,6 +1287,8 @@ function montarInstancia(container) {
 
   lab.redesenhar();
 }
+
+export { executarComando as executarGit, criarEstadoInicial as estadoGit, aconteceu as equipeGit, MISSOES as MISSOES_GIT };
 
 export function montarGitSim(raiz = document) {
   const alvos = [];

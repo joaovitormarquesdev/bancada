@@ -81,7 +81,7 @@ export function montarPaginas(raiz) {
   const soltas = {
     inicio: ['Bancada: TI na prática no dia a dia', 'TI na prática no dia a dia: hardware, redes, Linux, servidores e chamados reais com cenas em 3D e simuladores.', listaTrilhas],
     trilhas: ['Trilhas gratuitas de TI: hardware, redes, Linux e mais | Bancada', `${TRILHAS.length} trilhas gratuitas de TI com ${aulas.length} aulas práticas: hardware, redes, Linux, servidores, segurança, Git, SQL e Docker.`, listaTrilhas],
-    '3d': ['Laboratórios de TI em 3D e simuladores | Bancada', 'Simuladores gratuitos no navegador: montagem de PC e rack em 3D, BIOS, Active Directory, switch, SQL, Git, Docker e terminal.', ''],
+    '3d': ['Laboratórios de TI: simuladores gratuitos | Bancada', 'Simuladores no navegador: montagem de PC e rack em 3D, BIOS, Active Directory, switch, firewall, SQL, Git, Docker, UML e terminal.', ''],
     pratica: ['Central de chamados de TI para treinar suporte | Bancada', 'Treine suporte de TI com 10 chamados reais no estilo GLPI: rede, impressora, tela preta, permissão de pasta e e-mail no spam.', ''],
     cola: ['Cola rápida de TI: comandos, portas e atalhos | Bancada', 'Comandos de Windows, Linux, rede, Git, SQL e Docker, portas TCP/UDP, padrão T568A e teclas de BIOS em uma página só.', ''],
     glossario: ['Glossário de TI em português | Bancada', `${TERMOS.length} termos de TI explicados em português simples: redes, hardware, sistema, segurança, Linux e Git.`, `<dl>${TERMOS.map(([t, , d, r]) => `<dt>${r && caminhoDe(r) ? link(r, t) : esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`],

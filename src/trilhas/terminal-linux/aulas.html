@@ -98,6 +98,7 @@ Restart-Service -Name Spooler
 Get-NetIPAddress -AddressFamily IPv4
 Resolve-DnsName bancadati.vercel.app</code></pre>
       <p>A grande diferença do PowerShell para o CMD antigo é que o pipe (<code>|</code>) passa <strong>objetos estruturados</strong> (com colunas reais como <code>Name</code>, <code>CPU</code>, <code>Status</code>), e não apenas texto solto. Por isso dá para ordenar, filtrar e exportar para CSV em uma linha só.</p>
+      <figure data-il="powershellPipe"></figure>
     </div></section>
 
     <section data-aba="CMD vs PowerShell"><div class="txt">

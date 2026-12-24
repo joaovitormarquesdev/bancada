@@ -153,7 +153,11 @@ const META_AULAS = {
   'uml-classes-oo': { tempo: '~9 min', tipo: 'Desafio', classe: 'quiz' },
   'uml-estados-projetos': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
   'uml-gestao-projetos': { tempo: '~6 min', tipo: 'Desafio', classe: 'quiz' },
-  'uml-junta': { tempo: '~14 min', tipo: 'UML Workbench', classe: 'sim' },
+  'uml-visao': { tempo: '~5 min', tipo: 'Desafio', classe: 'quiz' },
+  'uml-atividades': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
+  'uml-arquitetura': { tempo: '~8 min', tipo: 'Desafio', classe: 'quiz' },
+  'uml-texto': { tempo: '~8 min', tipo: 'Editor ao vivo', classe: 'sim' },
+  'uml-junta': { tempo: '~25 min', tipo: 'Modelador', classe: 'sim' },
   'poo-classes-objetos': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'poo-encapsulamento': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
   'poo-heranca-polimorfismo': { tempo: '~7 min', tipo: 'Desafio', classe: 'quiz' },
@@ -1350,7 +1354,7 @@ for (const [id, [trilhaRota, secao, nome]] of Object.entries(SECAO_MOD)) MODULOS
 });
 // rodapé com a aula anterior e a próxima, dentro da mesma trilha, para as aulas marcadas com data-auto
 {
-  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-note', 'lista-desk-sis', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real', 'lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
+  const ordem = ['lista-sys-hw', 'lista-sys', 'lista-desk', 'lista-note', 'lista-desk-sis', 'lista-infra-proto', 'lista-infra-eq', 'lista-infra-cabo', 'lista-infra-junta', 'lista-linux-base', 'lista-linux', 'lista-term-junta', 'lista-seg-base', 'lista-seguranca', 'lista-seg-junta', 'lista-git-base', 'lista-git', 'lista-git-junta', 'lista-web-base', 'lista-web', 'lista-web-junta', 'lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta', 'lista-uml-req', 'lista-uml', 'lista-uml-arq', 'lista-uml-junta', 'lista-poo-base', 'lista-poo', 'lista-poo-junta', 'lista-cloud-base', 'lista-cloud', 'lista-cloud-junta', 'lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real', 'lista-cmd', 'lista-ad-dominio', 'lista-ad-perm', 'lista-ad-junta', 'lista-servidores-infra', 'lista-servidores-ops', 'lista-aulas', 'lista-aulas-junta'];
   const aulas = ordem.flatMap(id => MODULOS[id].filter(([r, , , , breve]) => r && !breve).map(([r, tit]) => ({ r, tit, trilha: SECAO_MOD[id][0], secao: SECAO_MOD[id][1] })));
   aulas.forEach((a, i) => {
     const el = $(`[data-rota="${a.r}"] .rodape-aula`); if (!el) return;
@@ -1519,6 +1523,7 @@ function rota() {
   if ($('[data-git-sim]', alvo)) lazy('git', () => import('./gitSim.js')).then(m => m.montarGitSim(alvo));
   if ($('[data-sql-sim]', alvo)) lazy('sql', () => import('./sqlSim.js')).then(m => m.montarSqlSim(alvo));
   if ($('[data-docker-sim]', alvo)) lazy('docker', () => import('./dockerSim.js')).then(m => m.montarDockerSim(alvo));
+  if ($('[data-uml-texto]', alvo)) lazy('umlTexto', () => Promise.all([import('./umlTexto.js'), import('./umlTexto.css')]).then(m => m[0])).then(m => m.montarUmlTexto(alvo));
   if ($('[data-uml-sim]', alvo)) lazy('uml', () => import('./umlSim.js')).then(m => m.montarUmlSim(alvo));
   if ($('[data-http-sim]', alvo)) lazy('http', () => import('./httpSim.js')).then(m => m.montarHttpSim(alvo));
   if ($('[data-seg-sim]', alvo)) lazy('seg', () => import('./segSim.js')).then(m => m.montarSegSim(alvo));
@@ -1575,8 +1580,13 @@ document.addEventListener('pointerdown', (e) => {
 document.addEventListener('click', (e) => {
   const a = e.target.closest?.('[data-vitrine]');
   if (a) evento('Vitrine 3D', { destino: rotaDoCaminho(a.pathname) || a.hash.slice(1) });
+  const vt = e.target.closest?.('[data-vt]');
+  if (vt) {
+    vt.parentElement.querySelectorAll('[data-vt]').forEach((b) => b.setAttribute('aria-pressed', b === vt));
+    vt.closest('.wrap').querySelectorAll('[data-grupo]').forEach((g) => { g.hidden = !!vt.dataset.vt && g.dataset.grupo !== vt.dataset.vt; });
+  }
   const fig = e.target.closest?.('.aula figure.il');
-  if (fig && !fig.closest('.vt-prev') && fig.querySelector('svg')) {
+  if (fig && fig.querySelector('svg')) {
     let lb = $('#svg-lightbox');
     if (!lb) {
       lb = document.createElement('div');

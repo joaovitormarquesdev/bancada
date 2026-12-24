@@ -1,5 +1,96 @@
 <!-- ============ AULAS: UML ============ -->
 
+<article data-rota="uml-visao" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>O que é UML e qual diagrama usar</h1>
+    <p class="lead">UML é uma linguagem de desenho para sistemas. O mesmo símbolo quer dizer a mesma coisa em qualquer empresa, então o time inteiro lê o mesmo desenho.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Escolher o diagrama"><div class="txt">
+      <h2>Comece pela pergunta</h2>
+      <p>A UML tem 14 diagramas. No trabalho e na faculdade, seis resolvem quase tudo. Cada um responde a uma pergunta diferente sobre o mesmo sistema.</p>
+      <figure data-il="umlMapa"></figure>
+      <h2>O mesmo sistema em seis ângulos</h2>
+      <p>Nesta trilha o exemplo é sempre o mesmo: o sistema de pedidos da pizzaria Forno Quente. Assim dá para ver que os diagramas se completam.</p>
+      <table class="tabela comp">
+        <thead><tr><th>Diagrama</th><th>No Forno Quente</th><th>Quem usa</th></tr></thead>
+        <tbody>
+          <tr><td>Casos de uso</td><td>O cliente faz pedido, o gateway confirma o PIX</td><td>Conversa com o dono</td></tr>
+          <tr><td>Classes</td><td>Pedido tem itens, item aponta para produto</td><td>Quem programa e quem cria o banco</td></tr>
+          <tr><td>Sequência</td><td>App chama API, que chama o gateway</td><td>Quem integra sistemas</td></tr>
+          <tr><td>Estados</td><td>Recebido, em preparo, saiu, entregue</td><td>Quem escreve a regra de cancelar</td></tr>
+          <tr><td>Atividades</td><td>Assar e separar bebida ao mesmo tempo</td><td>Quem cuida do processo</td></tr>
+          <tr><td>Implantação</td><td>nginx, API e banco no mesmo servidor</td><td>Quem cuida da infraestrutura</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Estrutura e comportamento"><div class="txt">
+      <h2>Os 14 em duas famílias</h2>
+      <p>Prova de faculdade adora esta divisão. <strong>Estrutura</strong> mostra o que existe, parado. <strong>Comportamento</strong> mostra o que acontece com o tempo.</p>
+      <table class="tabela comp">
+        <thead><tr><th>Estrutura</th><th>Comportamento</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Classes</strong></td><td><strong>Casos de uso</strong></td></tr>
+          <tr><td><strong>Implantação</strong></td><td><strong>Sequência</strong></td></tr>
+          <tr><td><strong>Componentes</strong></td><td><strong>Estados</strong></td></tr>
+          <tr><td>Objetos</td><td><strong>Atividades</strong></td></tr>
+          <tr><td>Pacotes</td><td>Comunicação</td></tr>
+          <tr><td>Estrutura composta</td><td>Tempo</td></tr>
+          <tr><td>Perfil</td><td>Visão geral de interação</td></tr>
+        </tbody>
+      </table>
+      <p>Os que estão em negrito têm aula nesta trilha.</p>
+      <h2>Quanto desenhar</h2>
+      <dl class="variacoes lista">
+        <dt>Rascunho</dt><dd>No quadro ou no papel, para o time entender um problema. Vive uma hora. É o uso mais comum.</dd>
+        <dt>Planta</dt><dd>Desenho completo antes de construir. Aparece em contrato, sistema bancário, governo e trabalho de faculdade.</dd>
+        <dt>Documentação</dt><dd>Fica no repositório, em texto, e muda junto com o código. Veja a aula de <a href="#uml-texto">diagramas em Mermaid</a>.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Ferramentas"><div class="txt">
+      <h2>Onde desenhar</h2>
+      <table class="tabela comp">
+        <thead><tr><th>Ferramenta</th><th>Como funciona</th><th>Boa para</th></tr></thead>
+        <tbody>
+          <tr><td>draw.io</td><td>Arrasta formas, grátis, salva em arquivo</td><td>Implantação, rede e rascunho</td></tr>
+          <tr><td>Astah e Visual Paradigm</td><td>Conhecem as regras da UML e geram código</td><td>Faculdade e projeto formal</td></tr>
+          <tr><td>PlantUML</td><td>Você escreve texto e ele desenha</td><td>Documentação técnica completa</td></tr>
+          <tr><td>Mermaid</td><td>Texto que o GitHub e o GitLab já desenham</td><td>README e wiki do time</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Empresa usa UML de verdade?</summary>
+        <p>Usa, quase sempre como rascunho. Sequência, estados e classes aparecem em reunião de time e em documento de integração. O diagrama completo com 14 tipos quase ninguém faz.</p>
+      </details>
+      <details>
+        <summary>Preciso decorar todos os símbolos?</summary>
+        <p>Não. Decore as cinco linhas do diagrama de classes e as três setas do de sequência. O resto você consulta.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Antes de desenhar, escreva a pergunta no topo da folha. Se o desenho não responde àquela pergunta, o diagrama é outro.</p>
+      <ul class="ferramentas">
+        <li><b>Seis diagramas</b>: cobrem quase tudo no trabalho</li>
+        <li><b>Estrutura</b>: o que existe</li>
+        <li><b>Comportamento</b>: o que acontece com o tempo</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="uml-visao"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
 <article data-rota="uml-requisitos" class="aula" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
@@ -130,6 +221,7 @@ Exemplo real:
 Como vendedor interno,
 quero filtrar pedidos por CPF ou número,
 para responder rápido quando o cliente liga cobrando a entrega.</code></pre>
+      <figure data-il="umlHistoria"></figure>
       <p>Uma história sozinha ainda deixa margem para dúvida. O que fecha a conta são os <strong>Critérios de Aceitação</strong>, escritos no formato testável <em>Dado / Quando / Então</em>. Veja duas histórias completas da <strong>Pizzaria Forno Quente</strong> que evitam retrabalho logo na largada:</p>
 
       <pre><code>HISTÓRIA 1 (Pizza meio a meio com preço correto)
@@ -348,6 +440,8 @@ Critérios de Aceitação:
 
       <div class="seguranca"><strong>Cenário de erro / timeout: e se o Gateway PIX demorar 15 segundos?</strong>Se a API não tiver timeout configurado, a conexão fica presa por 15 segundos, o cliente acha que travou, clica de novo e acaba gerando dois pedidos! Com o fluxo desenhado na Sequência, o time prevê o desvio: aos <strong>5 segundos</strong>, a API corta a espera (<code>TimeoutError</code>), mantém o pedido salvo como <code>PENDENTE_COBRANCA</code> e devolve uma mensagem clara ("Instabilidade no PIX, clique em tentar novamente"). Quando o cliente tenta de novo, a API reaproveita o mesmo pedido pela chave de idempotência, sem cobrar duas vezes e sem travar o servidor.</div>
 
+      <figure data-il="umlTimeout"></figure>
+
       <h2>Como a Idempotência protege a cobrança no código</h2>
       <p>Em integrações de pagamento, a rede sempre pode cair no meio da resposta. A <strong>chave de idempotência</strong> garante que repetir o mesmo pedido não duplique cobranças:</p>
       <pre><code>// Frontend gera 1 UUID por tentativa de checkout e manda no cabeçalho:
@@ -419,7 +513,7 @@ async function criarPedidoPix(req) {
         <li><strong>Base (Métodos):</strong> as ações que o objeto sabe executar. Ex.: <code>+ calcularTotal(): Decimal</code>, <code>+ cancelar(): void</code>.</li>
       </ol>
 
-      <h2>Os 4 relacionamentos que resolvem 95% dos sistemas</h2>
+      <h2>As cinco linhas que ligam as classes</h2>
       <dl class="variacoes">
         <dt>1. Associação + Multiplicidade (<code>1</code>, <code>0..1</code>, <code>1..*</code>, <code>*</code>)</dt>
         <dd>Liga duas classes que conversam entre si e informa quantos objetos entram de cada lado. Exemplo: um <code>Cliente</code> (<code>1</code>) pode fazer zero ou muitos <code>Pedidos</code> (<code>0..*</code>), e cada <code>Pedido</code> pertence a exatamente um <code>Cliente</code> (<code>1</code>).</dd>
@@ -429,10 +523,13 @@ async function criarPedidoPix(req) {
         <dd>A parte <strong>não existe sozinha</strong>: se o todo for apagado, as partes somem junto. Exemplo: <code>Pedido</code> é composto por <code>ItemPedido</code>. Não faz sentido existir um item solto sem pertencer a um pedido.</dd>
         <dt>4. Herança / Generalização (triângulo branco: "é um")</dt>
         <dd>Uma classe filha herda atributos e métodos de uma classe mãe para evitar repetição. Exemplo: <code>ClientePF</code> e <code>ClientePJ</code> herdam <code>nome</code> e <code>email</code> de <code>Pessoa</code>, adicionando apenas <code>cpf</code> ou <code>cnpj</code>.</dd>
+        <dt>5. Realização (tracejada, triângulo branco: "cumpre o contrato")</dt>
+        <dd>A classe promete ter os métodos de uma <strong>interface</strong>. Exemplo: <code>Pagamento</code> realiza <code>Estornavel</code>, então precisa ter <code>estornar()</code>. Em Java é o <code>implements</code>.</dd>
       </dl>
 
       <h2>Mais exemplos práticos: Agregação vs Composição</h2>
       <p>Teste o raciocínio da exclusão ("se eu apagar o todo, a parte continua viva no sistema?") nestes exemplos do dia a dia:</p>
+      <figure data-il="umlExclusao"></figure>
       <table class="tabela">
         <thead>
           <tr>
@@ -608,49 +705,22 @@ CREATE TABLE matriculas (
       <p>Quase todo sistema corporativo tem objetos que mudam de status ao longo do tempo: um pedido de compra, um chamado no GLPI, um boleto ou uma nota fiscal. Se o código aceitar trocar o campo <code>status</code> livremente para qualquer texto, cedo ou tarde alguém vai cancelar um pedido que já foi entregue ou marcar como pago um pedido cancelado.</p>
       <p>O <strong>Diagrama de Estados (Máquina de Estados)</strong> desenha exatamente quais estados existem e quais transições (setas com o evento disparador) são permitidas:</p>
       <ul>
-        <li><strong>Estado inicial (bolinha preta):</strong> onde o objeto nasce (<code>Criado</code>).</li>
-        <li><strong>Transições válidas:</strong> <code>Criado -&gt; Aguardando Pagamento -&gt; Pago -&gt; Enviado -&gt; Entregue</code>.</li>
-        <li><strong>Desvios permitidos:</strong> um pedido pode ir para <code>Cancelado</code> se ainda estiver em <code>Criado</code> ou <code>Aguardando Pagamento</code> (ou antes do envio, com estorno).</li>
-        <li><strong>Estados finais (bolinha com anel):</strong> <code>Entregue</code> e <code>Cancelado</code> encerram o ciclo. Dali não sai mais nenhuma seta de alteração normal.</li>
+        <li><strong>Início (bolinha preta):</strong> onde o pedido nasce, já como <code>RECEBIDO</code>.</li>
+        <li><strong>Transição (seta):</strong> o evento que muda o estado, como <em>aceitar</em> ou <em>despachar</em>.</li>
+        <li><strong>Fim (bolinha com anel):</strong> <code>ENTREGUE</code> e <code>CANCELADO</code>. Dali não sai mais nenhuma seta.</li>
       </ul>
 
       <figure data-il="umlEstadosPedido"></figure>
 
-      <h2>Resumo de transições válidas vs proibidas (Pedido)</h2>
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th>Estado atual</th>
-            <th>Próximos estados permitidos</th>
-            <th>Exemplo de transição proibida</th>
-          </tr>
-        </thead>
+      <h2>O que cada estado aceita</h2>
+      <table class="tabela comp">
+        <thead><tr><th>Estado atual</th><th>Pode ir para</th><th>O que a API recusa</th></tr></thead>
         <tbody>
-          <tr>
-            <td><code>CRIADO</code></td>
-            <td><code>AGUARDANDO_PAGAMENTO</code>, <code>CANCELADO</code></td>
-            <td>Pular direto para <code>ENVIADO</code> sem cobrar.</td>
-          </tr>
-          <tr>
-            <td><code>AGUARDANDO_PAGAMENTO</code></td>
-            <td><code>PAGO</code>, <code>CANCELADO</code></td>
-            <td>Ir para <code>ENTREGUE</code> antes do pagamento confirmar.</td>
-          </tr>
-          <tr>
-            <td><code>PAGO</code></td>
-            <td><code>ENVIADO</code>, <code>CANCELADO</code> (com estorno)</td>
-            <td>Voltar para <code>CRIADO</code>.</td>
-          </tr>
-          <tr>
-            <td><code>ENVIADO</code></td>
-            <td><code>ENTREGUE</code></td>
-            <td>Cancelar pelo app enquanto o motoboy já está na rua.</td>
-          </tr>
-          <tr>
-            <td><code>ENTREGUE</code> / <code>CANCELADO</code></td>
-            <td>Nenhum (estados finais)</td>
-            <td>Reabrir ou cancelar um pedido que já terminou.</td>
-          </tr>
+          <tr><td><code>RECEBIDO</code></td><td><code>EM_PREPARO</code>, <code>CANCELADO</code></td><td>Sair para entrega sem passar pelo forno</td></tr>
+          <tr><td><code>EM_PREPARO</code></td><td><code>SAIU</code></td><td>Cancelar: a pizza já está assando</td></tr>
+          <tr><td><code>SAIU</code></td><td><code>ENTREGUE</code></td><td>Voltar para o preparo</td></tr>
+          <tr><td><code>ENTREGUE</code></td><td>Nenhum</td><td>Reabrir ou cancelar</td></tr>
+          <tr><td><code>CANCELADO</code></td><td>Nenhum</td><td>Voltar a existir. O cliente faz outro pedido</td></tr>
         </tbody>
       </table>
     </div></section>
@@ -663,6 +733,7 @@ CREATE TABLE matriculas (
         <li><strong>Voltas permitidas:</strong> se o usuário responder a dúvida do técnico, o ticket volta de <code>Aguardando usuário -&gt; Em análise</code>. Se a solução não funcionou, o usuário pode reabrir em até 48h (<code>Resolvido -&gt; Em análise</code>).</li>
         <li><strong>Transições proibidas:</strong> um chamado <code>Aberto</code> não pode pular direto para <code>Fechado</code> sem passar por análise/resolução, e depois de <code>Fechado</code> (estado final) ninguém altera mais aquele ticket (se o problema voltar meses depois, abre-se um novo chamado).</li>
       </ul>
+      <figure data-il="umlEstadosChamado"></figure>
 
       <pre><code>// Como o Diagrama de Estados vira tabela de transições no backend:
 const TRANSICOES_TICKET = {
@@ -711,6 +782,235 @@ function mudarStatusTicket(statusAtual, novoStatus) {
     </aside>
   </div>
   <div class="txt"><div data-quiz="uml-estados-projetos"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="uml-atividades" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Diagrama de Atividades: decisões, paralelo e raias</h1>
+    <p class="lead">É o fluxograma da UML, com dois recursos a mais: mostrar tarefas ao mesmo tempo e dizer quem faz cada uma.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Símbolos"><div class="txt">
+      <h2>Cinco símbolos</h2>
+      <figure data-il="umlAtivSimbolos"></figure>
+      <p>A confusão mais comum é entre losango e barra. O <strong>losango</strong> escolhe um caminho só, conforme a resposta. A <strong>barra</strong> abre todos os caminhos juntos, e a segunda barra só libera quando todos chegarem.</p>
+      <h2>Paralelo economiza tempo</h2>
+      <figure data-il="umlParalelo"></figure>
+      <p>No código é a mesma ideia: em vez de esperar uma chamada para começar a outra, comece as duas.</p>
+      <pre><code>// em fila: 300 ms + 200 ms
+const cliente = await buscarCliente(id);
+const cardapio = await buscarCardapio();
+
+// barra que divide e barra que junta: 300 ms
+const [cliente, cardapio] = await Promise.all([
+  buscarCliente(id),
+  buscarCardapio(),
+]);</code></pre>
+    </div></section>
+
+    <section data-aba="Raias"><div class="txt">
+      <h2>Quem faz o quê</h2>
+      <figure data-il="umlRaias"></figure>
+      <p>Procure as setas que cruzam de raia. É ali que o trabalho muda de mão e onde os processos costumam parar: ninguém avisou, a tela não atualizou, a comanda não saiu.</p>
+      <h2>Do processo ao sistema</h2>
+      <dl class="variacoes etapas">
+        <dt>Desenhe como é hoje</dt><dd>Mesmo com papel e telefone. Inclua o que dá errado.</dd>
+        <dt>Marque as trocas de raia</dt><dd>Cada uma vira uma tela, um aviso ou uma integração.</dd>
+        <dt>Ache o que está em fila sem precisar</dt><dd>Se uma tarefa não depende da outra, use a barra.</dd>
+        <dt>Desenhe como vai ficar</dt><dd>Compare os dois com quem faz o trabalho.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Atividades ou sequência"><div class="txt">
+      <h2>Qual dos dois usar</h2>
+      <table class="tabela comp">
+        <thead><tr><th></th><th>Atividades</th><th>Sequência</th></tr></thead>
+        <tbody>
+          <tr><td>Mostra</td><td>O processo, com decisões</td><td>A conversa entre sistemas</td></tr>
+          <tr><td>Eixo</td><td>Passo seguinte</td><td>Tempo, de cima para baixo</td></tr>
+          <tr><td>Se tem muitos "se"</td><td>Fica claro</td><td>Fica poluído</td></tr>
+          <tr><td>Se tem muitas chamadas de API</td><td>Fica vago</td><td>Fica claro</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>É a mesma coisa que BPMN?</summary>
+        <p>Parecido. O BPMN é feito para processo de negócio e tem mais símbolos para eventos, prazo e mensagem. Para explicar um fluxo dentro de um sistema, o de atividades basta.</p>
+      </details>
+      <details>
+        <summary>Toda decisão precisa voltar a se juntar?</summary>
+        <p>Não. Um lado pode terminar ali mesmo, como o pedido cancelado. O que precisa se juntar são os caminhos abertos por uma barra.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Se o processo tem mais de umas 15 ações, quebre em dois diagramas. Quem lê perde o fio antes disso.</p>
+      <ul class="ferramentas">
+        <li><b>Losango</b>: um caminho</li>
+        <li><b>Barra</b>: todos os caminhos</li>
+        <li><b>Raia</b>: quem é o responsável</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="uml-atividades"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="uml-arquitetura" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Arquitetura: Componentes, Implantação e C4</h1>
+    <p class="lead">Aqui o desenho encontra a infraestrutura: em que máquina roda, qual porta abre e o que acontece quando uma parte cai.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Componentes"><div class="txt">
+      <h2>As partes de dentro</h2>
+      <p>Um componente é um pedaço do sistema com um assunto só. A seta sai de quem precisa e chega em quem atende.</p>
+      <figure data-il="umlComponentes"></figure>
+      <p>Leia as setas ao contrário para saber o estrago. Se o Repositório mudar, quem aponta para ele quebra: Pedidos. Se os Avisos caírem, o pedido ainda pode ser gravado, desde que ninguém fique esperando o e-mail.</p>
+    </div></section>
+
+    <section data-aba="Implantação"><div class="txt">
+      <h2>Onde cada parte roda</h2>
+      <figure data-il="umlImplantacao"></figure>
+      <p>Este desenho vira configuração quase direto. O que está dentro do servidor vira serviço no Docker Compose, e só quem recebe seta de fora ganha porta publicada:</p>
+      <pre><code>services:
+  nginx:
+    image: nginx:1.27
+    ports: ["443:443"]     # única seta que vem de fora
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://app:${DB_SENHA}@db:5432/forno
+  db:
+    image: postgres:17
+    volumes: ["dados:/var/lib/postgresql/data"]   # sem ports: ninguém de fora entra
+volumes:
+  dados:</code></pre>
+      <h2>Perguntas que o desenho responde</h2>
+      <table class="tabela comp">
+        <thead><tr><th>Pergunta</th><th>Onde olhar</th></tr></thead>
+        <tbody>
+          <tr><td>Que porta abro no <a href="#infra-firewall">firewall</a>?</td><td>Setas que entram no servidor</td></tr>
+          <tr><td>O que para se esta máquina cair?</td><td>Tudo que está dentro do retângulo dela</td></tr>
+          <tr><td>De onde pode vazar dado?</td><td>Setas que saem para outra empresa</td></tr>
+          <tr><td>O que precisa de backup?</td><td>A caixa que guarda dados</td></tr>
+        </tbody>
+      </table>
+    </div></section>
+
+    <section data-aba="C4"><div class="txt">
+      <h2>Zoom em vez de um desenho gigante</h2>
+      <p>O <strong>C4</strong> não é da UML, mas virou o jeito mais usado de documentar arquitetura. Cada nível abre uma caixa do anterior, para um público diferente.</p>
+      <figure data-il="umlC4"></figure>
+      <p>O quarto nível é o código, e o próprio editor mostra. Atenção ao nome: "contêiner" no C4 é qualquer coisa que roda sozinha, como app, API ou banco. Não precisa ser Docker.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Qual a diferença entre componente e implantação?</summary>
+        <p>Componente é divisão do software: módulos e quem depende de quem. Implantação é onde ele roda: máquina, contêiner, porta e rede. O mesmo componente pode rodar em três servidores.</p>
+      </details>
+      <details>
+        <summary>Preciso desenhar a rede inteira?</summary>
+        <p>Só o caminho do sistema. Switch, VLAN e cabo ficam no diagrama de rede, que é outro documento.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Guarde o diagrama de implantação junto com o contato de cada fornecedor. Às três da manhã, com o sistema fora, é a primeira coisa que se abre.</p>
+      <ul class="ferramentas">
+        <li><b>Componentes</b>: quem depende de quem</li>
+        <li><b>Implantação</b>: máquinas e portas</li>
+        <li><b>C4</b>: um nível de zoom para cada público</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="uml-arquitetura"></div></div>
+  <div class="txt"><div class="rodape-aula" data-auto></div></div>
+</article>
+
+<article data-rota="uml-texto" class="aula" hidden>
+  <div class="txt">
+    <a class="volta" href="#aulas">Voltar para a trilha</a>
+    <p class="onde"></p>
+    <h1>Diagrama em texto: Mermaid no README</h1>
+    <p class="lead">Diagrama em imagem envelhece: ninguém acha o arquivo original para editar. Em texto, ele muda no mesmo pull request que o código.</p>
+  </div>
+
+  <div class="abas-host" data-abas>
+    <section data-aba="Por que em texto"><div class="txt">
+      <h2>O que muda no dia a dia</h2>
+      <table class="tabela comp">
+        <thead><tr><th></th><th>Imagem exportada</th><th>Mermaid</th></tr></thead>
+        <tbody>
+          <tr><td>Corrigir um nome</td><td>Achar o arquivo, abrir, exportar, subir</td><td>Trocar uma palavra</td></tr>
+          <tr><td>Ver o que mudou</td><td>Duas imagens parecidas</td><td>Diff da linha, no pull request</td></tr>
+          <tr><td>Onde aparece</td><td>Onde você colar</td><td>Direto no GitHub, GitLab, Notion e Obsidian</td></tr>
+          <tr><td>Posição das caixas</td><td>Você controla</td><td>A ferramenta decide</td></tr>
+        </tbody>
+      </table>
+      <h2>As três setas</h2>
+      <dl class="variacoes lista">
+        <dt><code>App-&gt;&gt;API: texto</code></dt><dd>Chamada síncrona. Linha cheia, ponta cheia.</dd>
+        <dt><code>API--&gt;&gt;App: texto</code></dt><dd>Resposta. Dois traços deixam a linha tracejada.</dd>
+        <dt><code>GW-)API: texto</code></dt><dd>Assíncrona. Ninguém fica esperando.</dd>
+      </dl>
+    </div></section>
+
+    <section data-aba="Outros diagramas"><div class="txt">
+      <h2>O mesmo jeito para classes e estados</h2>
+      <pre><code>classDiagram
+  Cliente "1" --&gt; "0..*" Pedido
+  Pedido "1" *-- "1..*" ItemPedido
+  Pagamento &lt;|-- PagamentoPix</code></pre>
+      <pre><code>stateDiagram-v2
+  [*] --&gt; Recebido
+  Recebido --&gt; EmPreparo: aceitar
+  Recebido --&gt; Cancelado: cancelar
+  EmPreparo --&gt; Saiu: despachar
+  Saiu --&gt; Entregue</code></pre>
+      <p>No README, coloque o código entre três crases com a palavra <code>mermaid</code> na abertura. O GitHub desenha sozinho. A <a href="#git-readme">aula de README</a> mostra onde ele entra.</p>
+    </div></section>
+
+    <section data-aba="Perguntas rápidas"><div class="txt">
+      <details>
+        <summary>Mermaid ou PlantUML?</summary>
+        <p>Mermaid se o diagrama vai no GitHub: não instala nada. PlantUML se você precisa de casos de uso, implantação detalhada ou mais controle do desenho.</p>
+      </details>
+      <details>
+        <summary>E se eu errar uma linha?</summary>
+        <p>O GitHub mostra a mensagem de erro no lugar do desenho, com o número da linha. Teste antes no mermaid.live ou no editor abaixo.</p>
+      </details>
+    </div></section>
+  </div>
+
+  <div class="txt sim-intro"><h2>Escreva e veja o desenho</h2><p>Mude o texto da esquerda. São quatro ajustes no pagamento por PIX.</p></div>
+  <div data-uml-texto></div>
+
+  <div class="txt">
+    <aside class="vida-real"><strong>Na prática</strong>
+      <p>Combine com o time: mudou o fluxo, muda o diagrama no mesmo pull request. Quem revisa confere os dois.</p>
+      <ul class="ferramentas">
+        <li><b>```mermaid</b>: abre o bloco no README</li>
+        <li><b>mermaid.live</b>: editor oficial para testar</li>
+        <li><b>Diff</b>: mostra a mudança do diagrama</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="txt"><div data-quiz="uml-texto"></div></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
@@ -834,12 +1134,12 @@ function mudarStatusTicket(statusAtual, novoStatus) {
   <div class="txt"><div class="rodape-aula" data-auto></div></div>
 </article>
 
-<article data-rota="uml-junta" class="aula" hidden>
+<article data-rota="uml-junta" class="aula aula-fullsim" hidden>
   <div class="txt">
     <a class="volta" href="#aulas">Voltar para a trilha</a>
     <p class="onde"></p>
-    <h1>Laboratório prático: UML Workbench na prática</h1>
-    <p class="lead">Classifique requisitos, monte relações UML, traduza classes para tabelas de banco e valide transições de estado sem cola.</p>
+    <h1>Modelador de UML: o sistema da pizzaria</h1>
+    <p class="lead">Dez páginas de um mesmo projeto. Arraste as formas, ligue com a linha certa e veja o SQL, o Java e o PlantUML nascerem do desenho.</p>
   </div>
   <div data-uml-sim></div>
   <div class="txt"><div class="rodape-aula" data-auto></div></div>

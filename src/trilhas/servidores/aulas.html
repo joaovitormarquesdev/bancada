@@ -12,12 +12,14 @@
     <section data-aba="O que é um Homelab e por que montar"><div class="txt">
       <h2>Seu próprio laboratório real rodando 24h em casa</h2>
       <p>Um <strong>Homelab</strong> é um pequeno servidor montado em casa para testar sistemas, aprender Linux, Docker, redes e virtualização sem medo de quebrar o ambiente da empresa: e ainda hospedar serviços úteis para o seu dia a dia (bloqueador de anúncios na rede toda, backup de fotos do celular, nuvem privada, servidor de mídia e automação).</p>
+      <figure data-il="homelabPartes"></figure>
       <p>Na prática, quem mantém um homelab por alguns meses aprende na pele tudo que cai em entrevistas e chamados reais: IP fixo, DNS, SSH, discos cheios, backup, proxy reverso e atualização de serviços.</p>
     </div></section>
 
     <section data-aba="Qual hardware escolher (e conta de luz)"><div class="txt">
       <h2>Comparando opções reais de hardware para começar</h2>
       <p>O erro mais comum de iniciante é comprar um servidor usado de data center achando que vai economizar: ele faz barulho de turbina de avião e pesa R$ 100+ por mês na conta de luz. Veja as melhores opções reais:</p>
+      <figure data-il="homelabEnergia"></figure>
       <table class="tabela">
         <thead>
           <tr><th>Hardware</th><th>Consumo médio (24h)</th><th>Custo mensal aprox. de energia*</th><th>Prós e contras</th></tr>
@@ -26,7 +28,7 @@
           <tr><td><strong>Notebook antigo parado</strong></td><td>10 W a 18 W</td><td>~R$ 7 a R$ 12/mês</td><td><strong>Custo zero</strong> para começar, silencioso e a bateria funciona como um <strong>nobreak embutido</strong>! Limitação: menos espaço para HDs internos.</td></tr>
           <tr><td><strong>Mini PC usado corporativo</strong><br>(ThinkCentre Tiny, OptiPlex Micro, HP ProDesk)</td><td>10 W a 15 W</td><td>~R$ 7 a R$ 10/mês</td><td><strong>Melhor custo-benefício:</strong> processador Intel/AMD x86 real, cabe 16 a 32 GB de RAM, SSD NVMe, zero barulho e aguenta dezenas de contêineres.</td></tr>
           <tr><td><strong>Raspberry Pi / Orange Pi</strong></td><td>4 W a 7 W</td><td>~R$ 3 a R$ 5/mês</td><td>Minúsculo e econômico, ótimo para Pi-hole e Home Assistant. Limitação: arquitetura ARM (nem toda imagem Docker existe) e cartão SD desgasta rápido.</td></tr>
-          <tr><td><strong>PC de mesa antigo (torre)</strong></td><td>35 W a 70 W</td><td>~R$ 25 a R$ 50/mês</td><td>Excelente se você precisa ligar <strong>vários HDs grandes</strong> para montar um NAS/servidor de arquivos, mas consome mais energia e ocupa mais espaço.</td></tr>
+          <tr><td><strong>PC de mesa antigo (torre)</strong></td><td>35 W a 70 W</td><td>~R$ 23 a R$ 45/mês</td><td>Excelente se você precisa ligar <strong>vários HDs grandes</strong> para montar um NAS/servidor de arquivos, mas consome mais energia e ocupa mais espaço.</td></tr>
         </tbody>
       </table>
       <p><small>*Estimativa com tarifa média de R$ 0,90/kWh no Brasil rodando 720 horas por mês.</small></p>
@@ -216,6 +218,7 @@ scp -r ./meus-scripts suporte@192.168.10.20:/home/suporte/</pre>
     <section data-aba="Chaves SSH e ferramentas no Windows"><div class="txt">
       <h2>Chave SSH em vez de senha (o cadeado e a chave)</h2>
       <p>Quando você acessa servidores todo dia, digitar senha toda hora cansa e deixa a porta 22 vulnerável a robôs tentando adivinhar senhas fracas. O padrão profissional é usar um <strong>par de chaves SSH</strong>:</p>
+      <figure data-il="sshChave"></figure>
       <ul>
         <li><strong>Chave pública (<code>id_ed25519.pub</code>):</strong> é o <strong>cadeado</strong>. Você coloca ela lá no servidor (dentro do arquivo <code>~/.ssh/authorized_keys</code>). Pode entregar sem medo.</li>
         <li><strong>Chave privada (<code>id_ed25519</code>):</strong> é a <strong>única chave física</strong> que abre aquele cadeado. Ela nunca sai do seu computador e nunca deve ser enviada para ninguém.</li>
@@ -303,6 +306,7 @@ sudo dpkg-reconfigure -plow unattended-upgrades</code></pre>
     <section data-aba="2. Firewall (UFW) e proteção SSH"><div class="txt">
       <h2>Feche tudo e abra só o necessário com UFW</h2>
       <p>O <strong>UFW</strong> (<em>Uncomplicated Firewall</em>) é o jeito mais simples e legível de configurar o firewall do Linux. A regra de ouro é <strong>sempre liberar a porta do SSH ANTES de ligar o firewall</strong> para não se trancar para fora:</p>
+      <figure data-il="homelabCamadas"></figure>
       <pre><code># 1. Bloqueia tudo que chega por padrão e libera a saída
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
@@ -327,6 +331,7 @@ PasswordAuthentication no</code></pre>
     <section data-aba="3. Montar discos extras no boot (fstab)"><div class="txt">
       <h2>Adicionando um HD externo ou 2º SSD sem quebrar o boot</h2>
       <p>No homelab é muito comum plugar um HD de 2 TB para filmes, fotos e backups. No Linux, para o disco aparecer sempre na mesma pasta (ex.: <code>/mnt/dados</code>) toda vez que o servidor ligar, você configura o <code>/etc/fstab</code> usando o <strong>UUID</strong> do disco (nunca <code>/dev/sdb1</code>, que pode mudar de letra ao reiniciar):</p>
+      <figure data-il="homelabFstab"></figure>
       <pre><code># 1. Veja os discos e copie o UUID da partição desejada
 lsblk -f
 sudo blkid
@@ -403,6 +408,7 @@ df -h /mnt/dados</code></pre>
     <section data-aba="Acessar de fora sem abrir portas"><div class="txt">
       <h2>Como acessar seu Homelab no 4G (inclusive atrás de CGNAT)</h2>
       <p>Muita gente trava na hora de acessar o servidor fora de casa porque a operadora usa <a href="#infra-nat">CGNAT</a> ou porque abrir portas direto no roteador residencial é arriscado. Hoje existem dois jeitos modernos, gratuitos e muito mais seguros:</p>
+      <figure data-il="homelabAcesso"></figure>
       <table class="tabela comp">
         <thead><tr><th scope="col"></th><th scope="col">Tailscale</th><th scope="col">Cloudflare Tunnel</th></tr></thead>
         <tbody>

@@ -1,135 +1,86 @@
-<!-- ============ VITRINE: LABORATORIOS E 3D ============ -->
+<!-- ============ LABORATÓRIOS ============ -->
 
 <section data-rota="3d" class="aula" hidden>
   <div class="wrap">
-    <p class="onde">Vitrine</p>
-    <h1>Laboratórios e 3D</h1>
-    <p class="lead">Aqui estão todos os simuladores interativos, calculadoras e bancadas 3D da Bancada para você praticar direto no navegador, sem instalar nada e sem medo de quebrar ambiente de produção. Cada cartão abre direto dentro da aula correspondente.</p>
+    <h1>Laboratórios</h1>
+    <p class="lead">São 40 simuladores que abrem no navegador, com a cara das ferramentas do trabalho. Escolha um e comece: a explicação está na mesma aula.</p>
+    <div class="vt-filtro" role="group" aria-label="Filtrar por assunto"><button type="button" data-vt="" aria-pressed="true">Todos</button><button type="button" data-vt="maquinas" aria-pressed="false">Computador e notebook</button><button type="button" data-vt="eletronica" aria-pressed="false">Eletrônica</button><button type="button" data-vt="redes" aria-pressed="false">Redes e infraestrutura</button><button type="button" data-vt="servidores" aria-pressed="false">Terminal e servidores</button><button type="button" data-vt="dev" aria-pressed="false">Programação e projetos</button><button type="button" data-vt="seguranca" aria-pressed="false">Segurança e atendimento</button></div>
 
-    <h2>Simuladores e calculadoras interativas</h2>
-    <p>Sandboxes reais, terminais guiados, simuladores de infraestrutura e calculadoras práticas do dia a dia.</p>
-    <div class="trilhas-grade vitrine">
-      <a class="trilha-card" href="#db-junta" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="sqlTabelasJoin"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel inicio">Sandbox</span><span class="tc-tag">Banco de Dados</span></div>
-        <h3>SQL Sandbox</h3>
-        <p>Escreva SELECT, JOIN, UPDATE e DELETE num banco relacional ao vivo com tabelas, chaves e missões progressivas.</p>
-      </a>
-      <a class="trilha-card" href="#git-junta" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="gitFluxo"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel inicio">Sandbox</span><span class="tc-tag">Git</span></div>
-        <h3>Git Sandbox</h3>
-        <p>Pratique status, diff, branches, commits e merge num terminal interativo enquanto o grafo de commits se desenha ao vivo.</p>
-      </a>
-      <a class="trilha-card" href="#cloud-junta" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="dockerComposeRede"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel inicio">Sandbox</span><span class="tc-tag">Cloud e Docker</span></div>
-        <h3>Docker Sandbox</h3>
-        <p>Suba contêineres, mapeie portas, leia logs e rode docker compose up -d com painel visual em tempo real.</p>
-      </a>
-      <a class="trilha-card" href="#uml-junta" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="umlClassesRelacoes"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel inicio">Laboratório</span><span class="tc-tag">UML e Projetos</span></div>
-        <h3>UML Workbench</h3>
-        <p>Classifique requisitos, monte relações de Classes e Casos de Uso ao vivo e traduza UML para tabelas SQL.</p>
-      </a>
-      <a class="trilha-card" href="#poo-junta" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="pooSolidMapa"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel inicio">Laboratório</span><span class="tc-tag">POO</span></div>
-        <h3>POO Workbench</h3>
-        <p>Pratique encapsulamento, herança vs composição, polimorfismo, interfaces e SOLID em 7 etapas progressivas.</p>
-      </a>
-      <a class="trilha-card" href="#web-junta" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="httpStatusMapa"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel inicio">Laboratório</span><span class="tc-tag">Web e APIs</span></div>
-        <h3>API & HTTP Inspector</h3>
-        <p>Envie requisições GET e POST, ajuste headers e JSON e diagnostique erros 401, 403, 404, 502 e CORS ao vivo.</p>
-      </a>
-      <a class="trilha-card" href="#seg-junta" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="segVpnZeroTrust"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel inicio">Laboratório</span><span class="tc-tag">Segurança</span></div>
-        <h3>Incidentes de Segurança</h3>
-        <p>Inspecione cabeçalhos de phishing, logs suspeitos, BitLocker, ransomware e regras de firewall sem cola.</p>
-      </a>
-      <a class="trilha-card" href="#pratica" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="fluxoGlpi"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Simulador</span><span class="tc-tag">Dia a dia</span></div>
-        <h3>Central de Chamados GLPI</h3>
-        <p>Investigue pistas reais, acesse máquinas remotamente, documente o diagnóstico e feche demandas no GLPI.</p>
-      </a>
-      <a class="trilha-card" href="#sys-2" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="bios"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Simulador</span><span class="tc-tag">Sistema</span></div>
-        <h3>Simulador de BIOS</h3>
-        <p>Navegue pelo menu da BIOS e UEFI, mude a ordem de boot e ligue a virtualização como numa placa-mãe real.</p>
-      </a>
-      <a class="trilha-card" href="#ad-gpo" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="adDominio"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Simulador</span><span class="tc-tag">Servidores</span></div>
-        <h3>Active Directory (ADUC)</h3>
-        <p>Escolha usuários nas OUs, ajuste grupos de segurança e veja quem consegue abrir a pasta do Financeiro.</p>
-      </a>
-      <a class="trilha-card" href="#lab-terminal" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="terminalAnatomia"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Simulador</span><span class="tc-tag">Terminal</span></div>
-        <h3>Laboratório de Terminal</h3>
-        <p>Prompt do Windows e Bash lado a lado para testar comandos de rede, arquivos e diagnóstico sem medo.</p>
-      </a>
-      <a class="trilha-card" href="#infra-enderecos" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="curralIp"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Calculadora</span><span class="tc-tag">Redes</span></div>
-        <h3>Calculadora de Sub-rede (CIDR)</h3>
-        <p>Informe IP e máscara para ver rede, broadcast, faixa de hosts utilizáveis e divisão de sub-redes na hora.</p>
-      </a>
-      <a class="trilha-card" href="#infra-nat" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="natTabela"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Simulador</span><span class="tc-tag">Redes</span></div>
-        <h3>Simulador de NAT</h3>
-        <p>Libere as câmeras para o celular, feche uma porta perigosa e descubra por que a filial não abre de fora.</p>
-      </a>
-      <a class="trilha-card" href="#infra-vlan" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="vlanSwitch"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Simulador</span><span class="tc-tag">Redes</span></div>
-        <h3>Simulador de VLAN</h3>
-        <p>Separe os setores em portas e VLANs no switch e teste quem consegue falar com quem na rede.</p>
-      </a>
-      <a class="trilha-card" href="#infra-controladora" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="controladoraAps"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Simulador</span><span class="tc-tag">Wi-Fi</span></div>
-        <h3>Controladora Wi-Fi</h3>
-        <p>Gerencie vários access points de um painel só e ache o AP sem a VLAN certa ou no canal errado.</p>
-      </a>
-      <a class="trilha-card" href="#linux-help" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="terminalAnatomia"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Ferramenta</span><span class="tc-tag">Linux</span></div>
-        <h3>Decifrador de --help</h3>
-        <p>Entenda flags, colchetes e argumentos obrigatórios nas saídas de ajuda dos comandos do Linux.</p>
-      </a>
-      <a class="trilha-card" href="#linux-escolher" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="linuxArvore"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Assistente</span><span class="tc-tag">Linux</span></div>
-        <h3>Assistente de Linux</h3>
-        <p>Responda o perfil de uso e descubra qual distribuição Linux faz mais sentido para a máquina ou servidor.</p>
-      </a>
-      <a class="trilha-card" href="#infra-2" data-vitrine>
-        <div class="vt-prev" aria-hidden="true"><figure data-il="nobreakDentro"></figure></div>
-        <div class="tc-topo"><span class="tc-nivel">Calculadora</span><span class="tc-tag">Energia</span></div>
-        <h3>Calculadora de Nobreak</h3>
-        <p>Some a potência dos equipamentos do rack e calcule o nobreak em VA e Watts com margem de segurança.</p>
-      </a>
-    </div>
-
-    <h2>Cenas 3D</h2>
-    <p>Arraste para girar, use as setas do teclado ou toque nas peças.</p>
-    <div class="trilhas-grade vitrine">
-      <a class="trilha-card" href="#infra-andar" data-vitrine><img class="vt-img" src="/vitrine/infra-andar.webp" alt="" loading="lazy" width="600" height="340"><div class="tc-topo"><span class="tc-tag">Redes</span></div><h3>Um andar de empresa</h3><p>Maquete com sala técnica, setores em VLANs diferentes e o caminho dos cabos até o rack.</p></a>
-      <a class="trilha-card" href="#infra-5" data-vitrine><img class="vt-img" src="/vitrine/infra-5.webp" alt="" loading="lazy" width="600" height="340"><div class="tc-topo"><span class="tc-tag">Infra</span></div><h3>Rack montável</h3><p>Encaixe patch panel, switch, servidor e nobreak num rack de 19 polegadas, unidade por unidade.</p></a>
-      <a class="trilha-card" href="#infra-ap" data-vitrine><img class="vt-img" src="/vitrine/infra-ap.webp" alt="" loading="lazy" width="600" height="340"><div class="tc-topo"><span class="tc-tag">Wi-Fi</span></div><h3>Sala com access point</h3><p>Veja como o sinal de 2,4 GHz e o de 5 GHz se espalham pela sala a partir do AP no teto.</p></a>
-      <a class="trilha-card" href="#note-1" data-vitrine><img class="vt-img" src="/vitrine/note-1.webp" alt="" loading="lazy" width="600" height="340"><div class="tc-topo"><span class="tc-tag">Notebook</span></div><h3>Notebook por dentro</h3><p>Diagnóstico guiado: cada pergunta mostra no notebook em 3D o teste que você precisa fazer.</p></a>
-      <a class="trilha-card" href="#aula-5" data-vitrine><img class="vt-img" src="/vitrine/aula-5.webp" alt="" loading="lazy" width="600" height="340"><div class="tc-topo"><span class="tc-tag">Eletrônica</span></div><h3>Multímetro na prática</h3><p>Escolha a escala, encoste as pontas e leia tensão e resistência num circuito de verdade.</p></a>
-      <a class="trilha-card" href="#aula-4" data-vitrine><img class="vt-img" src="/vitrine/aula-4.webp" alt="" loading="lazy" width="600" height="340"><div class="tc-topo"><span class="tc-tag">Eletrônica</span></div><h3>Série e paralelo</h3><p>Ligue dois resistores em série ou em paralelo, mude os valores e veja a corrente mudar na hora.</p></a>
-      <a class="trilha-card" href="#infra-6" data-vitrine><img class="vt-img" src="/vitrine/infra-6.webp" alt="" loading="lazy" width="600" height="340"><div class="tc-topo"><span class="tc-tag">Cabeamento</span></div><h3>Crimpar um cabo de rede</h3><p>Do corte da capa ao testador: o alicate desencapa, os fios entram no RJ45 na ordem T568A e as luzes acendem. No fim da aula, você monta o seu.</p></a>
-      <a class="trilha-card" href="#infra-1" data-vitrine><img class="vt-img" src="/vitrine/infra-1.webp" alt="" loading="lazy" width="600" height="340"><div class="tc-topo"><span class="tc-tag">Redes</span></div><h3>Do cabo ao site</h3><p>Um escritório em corte: o cabo da mesa, o switch, o DHCP, o DNS e o roteador, com os defeitos mais comuns no meio.</p></a>
-    </div>
+    <section class="vt-grupo" data-grupo="maquinas">
+      <h2>Computador e notebook</h2>
+      <p>Monte, ligue, meça e descubra qual peça falhou.</p>
+      <div class="vt-grade">
+        <a href="#sys-montar-3d" data-vitrine><img src="/vitrine/sys-montar-3d.webp" alt="" loading="lazy" width="800" height="450"><h3>Montagem de um PC em 3D</h3><p>Parafuso, trava, pasta térmica e cabo, gesto por gesto, até o primeiro boot. Depois chegam três PCs com defeito.</p></a>
+        <a href="#desk-junta" data-vitrine><img src="/vitrine/desk-junta.webp" alt="" loading="lazy" width="800" height="450"><h3>PC que não liga</h3><p>Seis casos na bancada. Escolha o teste, leia o resultado e aponte a peça.</p></a>
+        <a href="#note-1" data-vitrine><img src="/vitrine/note-1.webp" alt="" loading="lazy" width="800" height="450"><h3>Notebook com defeito</h3><p>Seis casos, do conector de carga à tela preta.</p></a>
+        <a href="#fonteatx" data-vitrine><img src="/vitrine/fonteatx.webp" alt="" loading="lazy" width="800" height="450"><h3>Caminho da energia no PC</h3><p>Clique nos pontos da placa para medir da tomada até a CPU.</p></a>
+        <a href="#dcjack" data-vitrine><img src="/vitrine/dcjack.webp" alt="" loading="lazy" width="800" height="450"><h3>Placa de notebook</h3><p>Siga os 19 V do conector até o processador e ache onde param.</p></a>
+        <a href="#sys-2" data-vitrine><img src="/vitrine/sys-2.webp" alt="" loading="lazy" width="800" height="450"><h3>Configuração da BIOS</h3><p>Ordem de boot, UEFI e TPM na tela azul de verdade, pelo teclado.</p></a>
+        <a href="#erro-sistema" data-vitrine><img src="/vitrine/erro-sistema.webp" alt="" loading="lazy" width="800" height="450"><h3>Tela azul e minidump</h3><p>Leia o registro de erros e separe defeito de memória de defeito de driver.</p></a>
+      </div>
+    </section>
+    <section class="vt-grupo" data-grupo="eletronica">
+      <h2>Eletrônica</h2>
+      <p>Meça sem risco de queimar nada.</p>
+      <div class="vt-grade">
+        <a href="#aula-5" data-vitrine><img src="/vitrine/aula-5.webp" alt="" loading="lazy" width="800" height="450"><h3>Multímetro</h3><p>Gire a chave, encoste as pontas e veja o que o visor mostra.</p></a>
+        <a href="#aula-4" data-vitrine><img src="/vitrine/aula-4.webp" alt="" loading="lazy" width="800" height="450"><h3>Série e paralelo</h3><p>Ligue resistores, mude o valor e veja a corrente mudar.</p></a>
+        <a href="#ele-junta" data-vitrine><img src="/vitrine/ele-junta.webp" alt="" loading="lazy" width="800" height="450"><h3>Circuito com defeito</h3><p>Seis casos com bateria, LED e resistor na protoboard.</p></a>
+      </div>
+    </section>
+    <section class="vt-grupo" data-grupo="redes">
+      <h2>Redes e infraestrutura</h2>
+      <p>Do conector na ponta do cabo ao firewall da empresa.</p>
+      <div class="vt-grade">
+        <a href="#infra-rack-lab" data-vitrine><img src="/vitrine/infra-rack-lab.webp" alt="" loading="lazy" width="800" height="450"><h3>Montagem de um rack em 3D</h3><p>Porca-gaiola, nobreak, switch, servidor e cabos, na ordem certa. Depois, os chamados.</p></a>
+        <a href="#infra-vlan-lab" data-vitrine><img src="/vitrine/infra-vlan-lab.webp" alt="" loading="lazy" width="800" height="450"><h3>Switch pelo terminal</h3><p>Digite os comandos e veja quem passa a enxergar quem.</p></a>
+        <a href="#infra-vlan" data-vitrine><img src="/vitrine/infra-vlan.webp" alt="" loading="lazy" width="800" height="450"><h3>VLAN, quadro a quadro</h3><p>Mande um broadcast e veja em que portas ele chega.</p></a>
+        <a href="#infra-firewall" data-vitrine><img src="/vitrine/infra-firewall.webp" alt="" loading="lazy" width="800" height="450"><h3>Regras de firewall</h3><p>Arraste as regras, envie os pacotes e veja qual linha decidiu.</p></a>
+        <a href="#infra-vpn" data-vitrine><img src="/vitrine/infra-vpn.webp" alt="" loading="lazy" width="800" height="450"><h3>VPN por dentro</h3><p>Compare o que o Wi-Fi do café enxerga com e sem o túnel.</p></a>
+        <a href="#infra-nat" data-vitrine><img src="/vitrine/infra-nat.webp" alt="" loading="lazy" width="800" height="450"><h3>Redirecionamento de portas</h3><p>A tela do roteador para abrir uma câmera e fechar uma porta perigosa.</p></a>
+        <a href="#infra-controladora" data-vitrine><img src="/vitrine/infra-controladora.webp" alt="" loading="lazy" width="800" height="450"><h3>Controladora de Wi-Fi</h3><p>Adote access points, ajuste canais e ande pela planta para testar o sinal.</p></a>
+        <a href="#infra-ap" data-vitrine><img src="/vitrine/infra-ap.webp" alt="" loading="lazy" width="800" height="450"><h3>Access point em 3D</h3><p>Abra o aparelho, instale no teto e veja o sinal passar pelas paredes.</p></a>
+        <a href="#infra-planejar" data-vitrine><img src="/vitrine/infra-planejar.webp" alt="" loading="lazy" width="800" height="450"><h3>Projeto de um escritório</h3><p>Escolha a sala do rack, posicione o Wi-Fi e feche a lista de compras.</p></a>
+        <a href="#infra-2" data-vitrine><img src="/vitrine/infra-2.webp" alt="" loading="lazy" width="800" height="450"><h3>Nobreak por dentro</h3><p>Derrube a luz e siga a energia em cada tipo de nobreak.</p></a>
+        <a href="#infra-6" data-vitrine><img src="/vitrine/infra-6.webp" alt="" loading="lazy" width="800" height="450"><h3>Crimpagem de cabo</h3><p>Do corte da capa ao testador, com a ordem dos oito fios.</p></a>
+        <a href="#infra-1" data-vitrine><img src="/vitrine/infra-1.webp" alt="" loading="lazy" width="800" height="450"><h3>Do cabo ao site</h3><p>O caminho de um pedido pelo escritório, peça por peça.</p></a>
+        <a href="#infra-andar" data-vitrine><img src="/vitrine/infra-andar.webp" alt="" loading="lazy" width="800" height="450"><h3>Um andar de empresa</h3><p>Setores, VLANs e Wi-Fi na maquete, com oito problemas para resolver.</p></a>
+        <a href="#infra-enderecos" data-vitrine><img src="/vitrine/infra-enderecos.webp" alt="" loading="lazy" width="800" height="450"><h3>Rede no Prompt</h3><p>Use ipconfig, ping e arp para descobrir onde você está.</p></a>
+      </div>
+    </section>
+    <section class="vt-grupo" data-grupo="servidores">
+      <h2>Terminal e servidores</h2>
+      <p>Erre à vontade: nada aqui quebra.</p>
+      <div class="vt-grade">
+        <a href="#lab-terminal" data-vitrine><img src="/vitrine/lab-terminal.webp" alt="" loading="lazy" width="800" height="450"><h3>Terminal Linux e Prompt</h3><p>Um site fora do ar, um servidor e só a linha de comando.</p></a>
+        <a href="#cloud-junta" data-vitrine><img src="/vitrine/cloud-junta.webp" alt="" loading="lazy" width="800" height="450"><h3>Docker</h3><p>Suba contêineres, abra a porta e veja o site responder.</p></a>
+        <a href="#ad-junta" data-vitrine><img src="/vitrine/ad-junta.webp" alt="" loading="lazy" width="800" height="450"><h3>Active Directory</h3><p>Usuários, grupos e unidades na mesma tela do Windows Server.</p></a>
+        <a href="#linux-escolher" data-vitrine><img src="/vitrine/linux-escolher.webp" alt="" loading="lazy" width="800" height="450"><h3>Qual Linux instalar</h3><p>Diga para que serve a máquina e compare as distribuições.</p></a>
+        <a href="#linux-help" data-vitrine><img src="/vitrine/linux-help.webp" alt="" loading="lazy" width="800" height="450"><h3>Leitor de --help</h3><p>Cole a ajuda de um comando e entenda cada opção.</p></a>
+      </div>
+    </section>
+    <section class="vt-grupo" data-grupo="dev">
+      <h2>Programação e projetos</h2>
+      <p>As ferramentas que uma equipe abre todo dia.</p>
+      <div class="vt-grade">
+        <a href="#git-junta" data-vitrine><img src="/vitrine/git-junta.webp" alt="" loading="lazy" width="800" height="450"><h3>Git e GitHub</h3><p>Crie branches, abra um pull request e veja o histórico se desenhar.</p></a>
+        <a href="#uml-junta" data-vitrine><img src="/vitrine/uml-junta.webp" alt="" loading="lazy" width="800" height="450"><h3>Modelador de UML</h3><p>Dez diagramas de uma pizzaria. Ligue as formas e o SQL e o Java saem prontos.</p></a>
+        <a href="#uml-texto" data-vitrine><img src="/vitrine/uml-texto.webp" alt="" loading="lazy" width="800" height="450"><h3>Diagrama escrito em texto</h3><p>Escreva em Mermaid e o desenho aparece ao lado, como no GitHub.</p></a>
+        <a href="#db-junta" data-vitrine><img src="/vitrine/db-junta.webp" alt="" loading="lazy" width="800" height="450"><h3>Banco de dados SQL</h3><p>Um cliente de banco com tabelas, diagrama e missões de consulta.</p></a>
+        <a href="#web-junta" data-vitrine><img src="/vitrine/web-junta.webp" alt="" loading="lazy" width="800" height="450"><h3>Requisições HTTP</h3><p>Monte o pedido, envie e veja em qual servidor ele parou.</p></a>
+        <a href="#poo-junta" data-vitrine><img src="/vitrine/poo-junta.webp" alt="" loading="lazy" width="800" height="450"><h3>Orientação a objetos</h3><p>Rode os testes e corrija classes em sete etapas.</p></a>
+      </div>
+    </section>
+    <section class="vt-grupo" data-grupo="seguranca">
+      <h2>Segurança e atendimento</h2>
+      <p>Registros de verdade para ler e decidir.</p>
+      <div class="vt-grade">
+        <a href="#seg-junta" data-vitrine><img src="/vitrine/seg-junta.webp" alt="" loading="lazy" width="800" height="450"><h3>Incidentes de segurança</h3><p>Sete casos, do phishing ao ransomware, com as provas na tela.</p></a>
+        <a href="#seg-dia-a-dia" data-vitrine><img src="/vitrine/seg-dia-a-dia.webp" alt="" loading="lazy" width="800" height="450"><h3>Cabeçalho de e-mail</h3><p>Ache o servidor que enviou a mensagem falsa.</p></a>
+        <a href="#seg-senhas" data-vitrine><img src="/vitrine/seg-senhas.webp" alt="" loading="lazy" width="800" height="450"><h3>Registro de logins</h3><p>Descubra quais contas foram invadidas.</p></a>
+        <a href="#seg-ransomware" data-vitrine><img src="/vitrine/seg-ransomware.webp" alt="" loading="lazy" width="800" height="450"><h3>Linha do tempo do ataque</h3><p>Por onde entrou e qual backup ainda presta.</p></a>
+        <a href="#pratica" data-vitrine><img src="/vitrine/pratica.webp" alt="" loading="lazy" width="800" height="450"><h3>Central de chamados</h3><p>Atenda pelo GLPI: leia, acesse a máquina, resolva e registre.</p></a>
+      </div>
+    </section>
   </div>
 </section>

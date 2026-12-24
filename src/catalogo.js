@@ -9,7 +9,7 @@ export const TRILHAS = [
   { id: 'git', rota: 'trilha-git', grupo: 'dev', nivel: 'Intermediário', tag: 'Git e GitHub', titulo: 'Git e GitHub na Prática', resumo: 'Os 6 comandos essenciais, histórico e .gitignore, branches, conflitos de merge, stash, reset vs revert, Pull Request e Git Sandbox.', listas: ['lista-git-base', 'lista-git', 'lista-git-junta'] },
   { id: 'web', rota: 'trilha-web', grupo: 'dados', nivel: 'Intermediário', tag: 'Web e APIs', titulo: 'Web, HTTP e APIs na Prática', resumo: 'Como a web funciona, métodos e códigos HTTP, APIs REST, JSON, Headers, Autenticação (Cookies, Session e JWT), DevTools e API Inspector.', listas: ['lista-web-base', 'lista-web', 'lista-web-junta'] },
   { id: 'dados', rota: 'trilha-dados', grupo: 'dados', nivel: 'Intermediário', tag: 'SQL e Dados', titulo: 'Bancos de Dados e SQL na Prática', resumo: 'Tabelas, PK/FK, DER, Relacional vs NoSQL, SELECT/WHERE, GROUP BY, JOIN sem erro, transações ACID, índices e SQL Sandbox ao vivo.', listas: ['lista-dados-mod', 'lista-dados', 'lista-dados-ops', 'lista-dados-junta'] },
-  { id: 'uml', rota: 'trilha-uml', grupo: 'dados', nivel: 'Intermediário', tag: 'UML e Projetos', titulo: 'Análise de Sistemas, UML e Projetos', resumo: 'Requisitos (RF/RNF/RN), Casos de Uso, Sequência, Diagrama de Classes (OO) ligado ao Banco de Dados, Estados, Scrum/Kanban e UML Workbench.', listas: ['lista-uml-req', 'lista-uml', 'lista-uml-junta'] },
+  { id: 'uml', rota: 'trilha-uml', grupo: 'dados', nivel: 'Intermediário', tag: 'UML e Projetos', titulo: 'Análise de Sistemas, UML e Projetos', resumo: 'Requisitos (RF/RNF/RN), Casos de Uso, Sequência, Diagrama de Classes (OO) ligado ao Banco de Dados, Estados, Atividades, Arquitetura e Mermaid, com um modelador para desenhar.', listas: ['lista-uml-req', 'lista-uml', 'lista-uml-arq', 'lista-uml-junta'] },
   { id: 'poo', rota: 'trilha-poo', grupo: 'dados', nivel: 'Intermediário', tag: 'POO', titulo: 'Programação Orientada a Objetos (POO)', resumo: 'Classes e objetos, encapsulamento, herança vs composição, polimorfismo, interfaces, SOLID sem decoreba e POO Workbench.', listas: ['lista-poo-base', 'lista-poo', 'lista-poo-junta'] },
   { id: 'cloud', rota: 'trilha-cloud', grupo: 'dados', nivel: 'Intermediário', tag: 'Docker', titulo: 'Docker na Prática', resumo: 'O que é Docker, Namespaces e Cgroups, Imagem vs Contêiner vs VM, comandos, portas (-p), volumes (-v), Dockerfile, Multi-stage Build, Compose, redes, produção e Docker Sandbox.', listas: ['lista-cloud-base', 'lista-cloud', 'lista-cloud-junta'] },
   { id: 'infra', rota: 'trilha-infra', grupo: 'redes', nivel: 'Avançado', tag: 'Empresa', titulo: 'Infraestrutura de Empresa', resumo: 'Rack 19" em 3D, nobreak, switch com VLANs e Wi-Fi, acesso a servidores por SSH, contas com PowerShell, monitoramento, incidentes, SLA e mudanças sem derrubar o sistema.', listas: ['lista-infra-seg', 'lista-infra-corp', 'lista-infra-serv', 'lista-infra-oper', 'lista-infra-real'] },
@@ -28,14 +28,14 @@ export const MODULOS = {
     ['aula-5', 'Multímetro na prática', 'Chave, escalas, bornes e o que o "1" no visor quer dizer.'],
   ],
   'lista-aulas-junta': [
-    ['ele-junta', 'Laboratório prático: o multímetro no PC de verdade', 'Bancada 3D com multímetro na fonte de PC e sete erros clássicos para diagnosticar.', true],
+    ['ele-junta', 'Laboratório prático: o multímetro no PC de verdade', 'Bancada 3D com multímetro na fonte de PC e seis casos para diagnosticar.', true],
   ],
   'lista-desk': [
     ['desk-1', 'Por onde começar: tomada, cabos e inspeção visual', 'O mapa dos defeitos e os testes sem ferramenta que resolvem boa parte dos casos.'],
     ['fonteatx', 'Fonte ATX: medir e condenar com certeza', 'Como a fonte liga, tolerâncias, medida passo a passo em 3D e seis PCs para achar o defeito com o multímetro.', true],
     ['desk-3', 'Sem sinal de vida: o resto', 'Botão do gabinete, montagem mínima, curto na placa e processador.'],
     ['desk-4', 'Liga, mas não dá tela (e o que os bipes dizem)', 'Saída de vídeo certa, memória, CMOS, placa de vídeo e speaker.'],
-    ['desk-junta', 'Laboratório prático: o PC na bancada', 'Bancada 3D e desafio final com dez PCs com defeito para diagnosticar.', true],
+    ['desk-junta', 'Laboratório prático: o PC na bancada', 'Bancada 3D e seis PCs com defeito para diagnosticar.', true],
   ],
   'lista-desk-sis': [
     ['desk-6', 'O Windows não inicia (BIOS, UEFI/Legacy e MBR/GPT)', 'Disco na BIOS, ordem de boot, tabela MBR vs GPT e conversão com mbr2gpt.'],
@@ -104,7 +104,7 @@ export const MODULOS = {
     ['power', 'Botão power', 'Tirar a plaquinha e testar o botão em continuidade.', true],
     ['note-3', 'Sem sinal de vida', 'Bateria, conector de carga e botão, nessa ordem.'],
     ['note-4', 'Liga, mas não dá imagem', 'Monitor externo, luz de fundo e memória.'],
-    ['note-1', 'Laboratório prático: diagnóstico guiado', 'Bancada 3D e desafio final com nove notebooks com defeito para diagnosticar.', true],
+    ['note-1', 'Laboratório prático: diagnóstico guiado', 'Bancada 3D e seis notebooks com defeito para diagnosticar.', true],
   ],
   'lista-cmd': [
     ['cmd-1', 'Comandos essenciais do Windows (CMD)', 'Abrir o Prompt, navegar por pastas, diagnosticar rede e usar comandos de reparo na prática.'],
@@ -170,6 +170,7 @@ export const MODULOS = {
     ['db-junta', 'Laboratório prático: SQL Sandbox', 'Escreva consultas reais no SQL Sandbox usando 3 tabelas relacionais ao vivo.'],
   ],
   'lista-uml-req': [
+    ['uml-visao', 'O que é UML e qual diagrama usar', 'Seis diagramas, seis perguntas, estrutura e comportamento, e onde desenhar.'],
     ['uml-requisitos', 'Requisitos, Histórias de Usuário e Escopo de Projeto', 'RF, RNF e Regras de Negócio, histórias de usuário com critérios de aceitação e MVP.'],
     ['uml-casos-sequencia', 'Diagrama de Casos de Uso (include vs extend)', 'Atores, fronteira do sistema e 3 pares concretos para nunca confundir include e extend.'],
     ['uml-sequencia', 'Diagrama de Sequência (Síncrono, Assíncrono e Timeout)', 'Linhas de vida, timeline PIX passo a passo, timeout e proteção por idempotência.'],
@@ -177,10 +178,15 @@ export const MODULOS = {
   'lista-uml': [
     ['uml-classes-oo', 'Diagrama de Classes, OO e ponte com Banco de Dados', 'Associação, Multiplicidade, Agregação, Composição, Herança e tradução 1:1, 1:N e N:N para SQL.'],
     ['uml-estados-projetos', 'Diagrama de Estados (Máquina de Estados)', 'Ciclo de vida de Pedido e Chamado de TI com tabela de transições válidas no backend.'],
+    ['uml-atividades', 'Diagrama de Atividades: decisões, paralelo e raias', 'Losango, barra e raias, e como o paralelo vira Promise.all no código.'],
+  ],
+  'lista-uml-arq': [
+    ['uml-arquitetura', 'Arquitetura: Componentes, Implantação e C4', 'Quem depende de quem, em que máquina roda, que porta abre e o Docker Compose que sai do desenho.'],
+    ['uml-texto', 'Diagrama em texto: Mermaid no README', 'Escreva o diagrama como código, com editor ao vivo.'],
     ['uml-gestao-projetos', 'Gestão de Projetos: Cascata, Scrum, Kanban e Débito Técnico', 'Rituais do Scrum, limite de WIP no Kanban destravando a equipe e débito técnico.'],
   ],
   'lista-uml-junta': [
-    ['uml-junta', 'Laboratório prático: UML Workbench', 'Sete etapas progressivas de requisitos, diagramas UML ao vivo, ponte SQL e gestão.'],
+    ['uml-junta', 'Modelador de UML: o sistema da pizzaria', 'Dez diagramas em uma ferramenta de desenho, com SQL, Java e PlantUML gerados na hora.'],
   ],
   'lista-poo-base': [
     ['poo-classes-objetos', 'Classes, Objetos, Atributos, Métodos e Memória', 'O molde e as instâncias na memória (Heap), estado, comportamento e ponte com UML.'],
@@ -295,7 +301,8 @@ export const SECAO_MOD = {
   'lista-dados-ops': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Escrita segura, índices e backup'],
   'lista-dados-junta': ['trilha-dados', 'Bancos de Dados e SQL na Prática', 'Laboratório prático'],
   'lista-uml-req': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Requisitos e comportamento'],
-  'lista-uml': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Classes, estados e gestão'],
+  'lista-uml': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Classes, estados e atividades'],
+  'lista-uml-arq': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Arquitetura e gestão'],
   'lista-uml-junta': ['trilha-uml', 'Análise de Sistemas, UML e Projetos', 'Laboratório prático'],
   'lista-poo-base': ['trilha-poo', 'Programação Orientada a Objetos (POO)', 'Fundamentos de objetos'],
   'lista-poo': ['trilha-poo', 'Programação Orientada a Objetos (POO)', 'Polimorfismo e SOLID'],

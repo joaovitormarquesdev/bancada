@@ -763,11 +763,27 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 .pix h2{margin-top:0}
 .pix-chave{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
 
-/* vitrine 3D: captura da cena no topo do cartão */
-.trilhas-grade.vitrine{margin-bottom:12px}
-.vitrine .vt-img{display:block; width:calc(100% + 44px); height:auto; aspect-ratio:600/340; object-fit:cover; margin:-20px -22px 4px; border-bottom:1.5px solid var(--tinta); border-radius:11px 11px 0 0; background:var(--papel)}
-.vitrine .trilha-card h3{margin:0}
-.vitrine .trilha-card p{margin:0; color:var(--tinta-2)}
+/* página Laboratórios: foto do simulador em uso, o primeiro de cada assunto maior */
+.vt-filtro{display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 8px}
+.vt-filtro button{font:600 14px var(--sans, inherit); min-height:40px; padding:0 14px; border:1.5px solid var(--linha); border-radius:8px; background:var(--branco); color:var(--tinta); cursor:pointer}
+.vt-filtro button:hover{border-color:var(--tinta)}
+.vt-filtro button[aria-pressed=true]{background:var(--tinta); border-color:var(--tinta); color:#fff}
+.vt-grupo{margin-top:44px}
+.vt-grupo[hidden]{display:none}
+.vt-grupo h2{margin:0 0 4px}
+.vt-grupo > p{margin:0 0 18px; color:var(--tinta-2)}
+.vt-grade{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:28px 20px}
+.vt-grade a{color:var(--tinta); text-decoration:none; min-width:0}
+.vt-grade a:first-child{grid-column:span 2; grid-row:span 2}
+.vt-grade img{display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; border:1.5px solid var(--linha); border-radius:8px; background:var(--papel)}
+.vt-grade a:hover img,.vt-grade a:focus-visible img{border-color:var(--tinta)}
+.vt-grade a:hover h3{text-decoration:underline; text-underline-offset:3px}
+.vt-grade h3{margin:10px 0 2px; font-size:16.5px; line-height:1.3}
+.vt-grade p{margin:0; font-size:14.5px; line-height:1.45; color:var(--tinta-2)}
+.vt-grade a:first-child h3{font-size:22px; margin-top:14px}
+.vt-grade a:first-child p{font-size:16px; max-width:54ch}
+@media (max-width:980px){.vt-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.vt-grade a:first-child{grid-row:auto}}
+@media (max-width:480px){.vt-grade{gap:22px 14px}.vt-grade h3{font-size:15.5px}.vt-grade a:not(:first-child) p{display:none}}
 
 /* simulador de NAT (usa a janela .sv-* do simulador de VLAN) */
 .sim-nat{max-width:1072px; margin:12px 24px 32px}
@@ -1153,41 +1169,6 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
   margin-top: 28px;
 }
 
-/* Miniaturas visuais nos cards de simuladores em Laboratorios */
-.vt-prev {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 8px;
-  border: 1px solid var(--borda, #d8d1c2);
-  background: #fbf8f1;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px;
-}
-.vt-prev figure {
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.vt-prev figure svg {
-  width: 100%;
-  height: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  display: block;
-}
-.vt-prev figcaption {
-  display: none !important;
-}
 /* Selos de nivel progressivo nos laboratorios */
 .sim-nivel-tag {
   display: inline-block;
@@ -1270,3 +1251,7 @@ dl.glo .glo-item dd{margin:6px 0 0; padding:0; border:0; font-size:15px; color:v
 /* atalho da explicação para o simulador */
 .ir-sim { min-height: 42px; padding: 8px 15px; border: 1.5px solid var(--tinta); border-radius: 9px; background: var(--branco); color: var(--tinta); font: 650 15px var(--texto); cursor: pointer; } .ir-sim:hover { background: #fff1c4; }
 .sim-intro { scroll-margin-top: 90px; margin-top: 34px; } [data-aba="No simulador"] { scroll-margin-top: 90px; } .aula .sim-intro > h2:first-child { margin-top: 0; }
+
+/* símbolos de UML dentro das figuras */
+svg.uml text { font: 500 14px var(--texto); fill: var(--tinta); stroke: none; } svg.uml text.b { font: 700 14px var(--texto); fill: var(--tinta); } svg.uml text.p { font-size: 12.5px; fill: #55586a; } svg.uml text.a { font: 500 12.5px var(--mono); } svg.uml text.c { fill: #fff; font-weight: 700; } svg.uml text.g { font: 700 16px var(--texto); }
+svg.uml .um-n { stroke: var(--tinta); stroke-width: 1.7; } svg.uml .um-l { stroke-width: 2; } svg.uml .alvo { stroke: none; } svg.uml .front { fill: #faf9f6; stroke: var(--tinta); stroke-width: 1.5; } svg.uml .tag rect { fill: #fff; stroke: #cfccc1; stroke-width: 1; } svg.uml .tag text { font-size: 13px; font-weight: 600; } svg.uml .tag.q text { font: 700 13px var(--mono); } svg.uml .ativa { fill: #fdf0c2; stroke: var(--tinta); stroke-width: 1.4; }

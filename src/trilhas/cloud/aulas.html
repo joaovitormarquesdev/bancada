@@ -148,6 +148,7 @@ docker system prune</code></pre>
     <section data-aba="Portas (-p) sem erro"><div class="txt">
       <h2>Esquerda é o Host; Direita é o Contêiner</h2>
       <p>Por padrão, um contêiner nasce isolado na rede interna do Docker: mesmo que o Nginx dentro dele esteja rodando na porta <code>80</code>, ninguém de fora consegue acessar até você publicar a porta com <code>-p</code>:</p>
+      <figure data-il="dockerPortas"></figure>
       <dl class="variacoes lista">
         <dt><code>-p 8080:80</code></dt>
         <dd>Liga a porta <strong>8080 do seu computador/servidor (host)</strong> à porta <strong>80 dentro do contêiner</strong>. Você acessa <code>http://localhost:8080</code> no navegador e o Docker encaminha para a porta 80 do Nginx.</dd>
@@ -160,6 +161,7 @@ docker system prune</code></pre>
     <section data-aba="Volumes (-v): persistência de dados"><div class="txt">
       <h2>Contêiner é descartável; dados não são</h2>
       <p>Tudo que um programa grava dentro da camada temporária do contêiner <strong>desaparece para sempre</strong> quando o contêiner é removido (<code>docker rm</code>) ou atualizado para uma imagem nova. Para guardar dados de verdade, o Docker oferece <strong>três tipos de montagem</strong>:</p>
+      <figure data-il="dockerVolumes"></figure>
       <table class="tabela">
         <thead>
           <tr><th>Tipo</th><th>Como escreve</th><th>O que faz e quando usar</th></tr>

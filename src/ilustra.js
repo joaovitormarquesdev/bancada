@@ -1,6 +1,9 @@
 // Ilustrações em SVG no estilo do site: traço escuro, papel claro, anotações à mão em roxo.
 // FIG: figuras soltas. PASSOS: sequências numeradas. PECAS: peças do dia a dia com texto.
 
+import { ajustarTexto } from './ilTexto.js';
+import { FIG_UML } from './ilUml.js';
+import { FIG_EXTRA } from './ilExtra.js';
 const INK = '#23263a', ROXO = '#5753c9', B = '#fffdf8', CIN = '#d9d4c7', ESC = '#3a3f4a', PRETO = '#1c1d22';
 const PCB = '#2f6b4a', OURO = '#d9b45a', AM = '#f0c419', VERM = '#c8423a', LAR = '#e8862a', ROX = '#7a4bb0', AZ = '#2a59c9', VERDE = '#3f9b5a';
 
@@ -355,7 +358,7 @@ function pc(x, y) { // traseira de um gabinete, com a placa de rede
 export const FIG = {
   linuxCamadas: { legenda: 'Qualquer Linux tem três camadas. O kernel conversa com o hardware, o shell traduz o que você digita, e a distribuição junta tudo com programas e visual.',
     svg: () => {
-      let o = t(320, 18, 'MOTOR, TRADUTOR E CARROCERIA', 'm', 'middle');
+      let o = t(320, 18, 'Motor, tradutor e carroceria', 'm', 'middle');
       const cam = (y, w, cor, nome, sub, ex) => corpo(320 - w / 2, y, w, 44, cor, 8) + t(320, y + 20, nome, 'b2', 'middle') + t(320, y + 36, sub, 'mini', 'middle') + t(320 + w / 2 + 14, y + 27, ex, 'mini');
       o += cam(34, 340, '#e7f5ea', 'Distribuição (a carroceria)', 'programas, instalador e visual', 'Mint, Ubuntu, Fedora');
       o += cam(88, 260, '#efedfb', 'Shell / bash (o tradutor)', 'lê o que você digita', 'ls, cd, sudo');
@@ -365,7 +368,7 @@ export const FIG = {
     } },
   promptPartes: { legenda: 'Todo comando do Prompt tem o mesmo molde: onde você está, o comando, as opções e o alvo. Lendo assim, qualquer comando novo fica fácil de entender.',
     svg: () => {
-      let o = t(320, 18, 'AS PARTES DE UM COMANDO', 'm', 'middle');
+      let o = t(320, 18, 'As partes de um comando', 'm', 'middle');
       o += corpo(20, 38, 600, 56, PRETO, 8);
       o += `<text x="40" y="72" class="tela" style="font-size:20px"><tspan fill="#c9ccd4">C:\\Users\\Aluno&gt;</tspan> <tspan fill="#ffffff" font-weight="700">ping</tspan> <tspan fill="${AM}">-n 4</tspan> <tspan fill="#9fe3b0">8.8.8.8</tspan></text>`;
       const rot = (x, y, nome, sub) => l(x, 98, x, y - 18, ROXO, 1.6) + t(x, y, nome, 'b2', 'middle') + t(x, y + 16, sub, 'mini', 'middle');
@@ -379,7 +382,7 @@ export const FIG = {
         let s = corpo(x, 36, 144, 96, '#dbe8ff', 6) + barra(x) + t(x + 72, 152, nome, 'b2', 'middle') + t(x + 72, 168, sub, 'mini', 'middle');
         return s;
       };
-      let o = t(320, 18, 'AS 4 INTERFACES MAIS COMUNS', 'm', 'middle');
+      let o = t(320, 18, 'As 4 interfaces mais comuns', 'm', 'middle');
       o += tela(10, 'Cinnamon', 'parece o Windows', x => r(x, 116, 144, 16, ESC, 0, 1.4) + r(x + 4, 119, 18, 10, VERDE, 2, 1) + r(x + 116, 119, 24, 10, '#c9ccd4', 2, 1));
       o += tela(168, 'KDE Plasma', 'muito ajustável', x => r(x, 116, 144, 16, '#2a3550', 0, 1.4) + c(x + 12, 124, 5, AZ, 1) + r(x + 116, 119, 24, 10, '#c9ccd4', 2, 1));
       o += tela(326, 'GNOME', 'limpo, diferente', x => r(x, 36, 144, 12, PRETO, 0, 1.4) + r(x + 56, 108, 32, 18, ESC, 6, 1.2));
@@ -389,7 +392,7 @@ export const FIG = {
   caixaAgua: { legenda: 'Tensão é a pressão que empurra, como a altura da caixa d’água. Corrente é quanto passa por segundo, como a água no cano. Resistência é o cano fino que segura o fluxo.',
     svg: () => {
       const marca = (x, y, s, cor) => c(x, y, 14, cor, 1.6) + t(x, y + 5, s, 'b2', 'middle');
-      let o = t(320, 18, 'A CAIXA D’ÁGUA E O CANO', 'm', 'middle');
+      let o = t(320, 18, 'A caixa d’água e o cano', 'm', 'middle');
       o += r(40, 40, 90, 70, B, 4) + r(44, 52, 82, 54, '#bcd6f5', 2, 0) + t(140, 60, 'caixa alta', 'mini');
       o += p('M85 110 L85 170 L300 170', 'none', AZ, 14) + r(300, 158, 80, 24, B, 4, 1.6) + p('M302 170 L378 170', 'none', AZ, 5);
       o += p('M380 170 L460 170 L460 196', 'none', AZ, 14) + p('M452 206 q8 14 16 0', 'none', AZ, 3) + t(500, 214, 'sai água', 'mini', 'middle');
@@ -402,7 +405,7 @@ export const FIG = {
   visorEscala: { legenda: 'Na escala pequena demais, o visor mostra 1 ou OL: o valor não cabe. Suba a escala até aparecer o número. Para medir 12 V, a escala de 20 V é a certa.',
     svg: () => {
       const visor = (x, txt, esc, cor) => corpo(x, 40, 150, 120, ESC, 10) + r(x + 14, 54, 122, 44, '#c9d8b6', 4, 1.4) + t(x + 128, 86, txt, 'b', 'end').replace('class="b"', 'class="b2" style="font-size:26px"') + t(x + 75, 124, 'escala ' + esc, 'mini claro', 'middle') + c(x + 75, 146, 6, cor, 1.2);
-      let o = t(320, 18, 'MEDINDO 12 V DA FONTE', 'm', 'middle');
+      let o = t(320, 18, 'Medindo 12 V da fonte', 'm', 'middle');
       o += visor(20, '1.', '2 V', VERM) + t(95, 184, 'pequena demais', 'mini', 'middle') + xis(95, 204);
       o += visor(245, '12.08', '20 V', VERDE) + t(320, 184, 'a certa', 'mini', 'middle') + ok(320, 204);
       o += visor(470, '12', '200 V', AM) + t(545, 184, 'funciona, perde casas', 'mini', 'middle');
@@ -411,7 +414,7 @@ export const FIG = {
   caminhoFormatar: { legenda: 'Na bancada, cada etapa depende da anterior: não adianta instalar sem backup, nem gravar o pendrive sem saber se a placa está em UEFI.',
     svg: () => {
       const et = [['Montar', 'peças e cabos', '#e8e6e1'], ['BIOS', 'UEFI e boot', '#efedfb'], ['Backup', 'antes de apagar', '#fff3c9'], ['Pendrive', 'GPT + UEFI', '#efedfb'], ['Instalar', 'disco certo', '#e7f5ea'], ['Entregar', 'drivers e checklist', '#e7f5ea']];
-      let o = t(390, 18, 'DO PC MONTADO AO WINDOWS PRONTO', 'm', 'middle');
+      let o = t(390, 18, 'Do PC montado ao Windows pronto', 'm', 'middle');
       et.forEach(([n, s, cor], i) => {
         const x = 8 + i * 128;
         o += corpo(x, 40, 108, 70, cor, 8) + c(x + 18, 58, 11, AM, 1.4) + t(x + 18, 62, String(i + 1), 'mini', 'middle');
@@ -425,7 +428,7 @@ export const FIG = {
     svg: () => {
       const marcas = [['Dell', 'F2', 'F12'], ['Lenovo', 'F2 ou F1', 'F12'], ['HP', 'F10', 'F9'], ['Acer', 'F2', 'F12'], ['Asus', 'Del ou F2', 'F8'], ['Gigabyte', 'Del', 'F12'], ['MSI', 'Del', 'F11']];
       const tecla = (x, y, s) => r(x, y, Math.max(34, s.length * 9 + 14), 26, B, 5, 1.6) + l(x + 3, y + 22, x + Math.max(34, s.length * 9 + 14) - 3, y + 22, CIN, 2) + t(x + Math.max(34, s.length * 9 + 14) / 2, y + 17, s, 'mini', 'middle');
-      let o = t(320, 18, 'QUAL TECLA APERTAR AO LIGAR', 'm', 'middle');
+      let o = t(320, 18, 'Qual tecla apertar ao ligar', 'm', 'middle');
       o += t(130, 44, 'BIOS (configurar)', 'b2', 'middle') + t(300, 44, 'Menu de boot (uma vez)', 'b2', 'middle');
       marcas.forEach(([m, bios, boot], i) => {
         const y = 56 + i * 34;
@@ -439,7 +442,7 @@ export const FIG = {
     } },
   telaExterna: { legenda: 'Um monitor ou TV pelo HDMI separa tela de placa em um minuto. Imagem lá fora: a placa funciona e o defeito está na tela. Sem imagem em lugar nenhum: memória e placa.',
     svg: () => {
-      let o = t(390, 22, 'TESTE DO MONITOR EXTERNO: O DEFEITO E NA TELA OU NA PLACA?', 'b2', 'middle');
+      let o = t(390, 22, 'Teste do monitor externo: o defeito é na tela ou na placa?', 'b2', 'middle');
       // Notebook com tela preta
       o += corpo(20, 46, 178, 110, '#1e2430', 8) + r(30, 56, 158, 90, '#0b0e14', 4, 1.4);
       o += t(109, 98, 'Tela do notebook', 'mini claro', 'middle') + t(109, 114, 'apagada / escura', 'mini claro', 'middle');
@@ -471,7 +474,7 @@ export const FIG = {
     svg: () => {
       const col = (x, cab, cor, itens) => corpo(x, 34, 176, 46, cor, 7) + t(x + 88, 54, cab[0], 'b2', 'middle') + t(x + 88, 70, cab[1], 'mini', 'middle') +
         itens.map((s, i) => { const y = 104 + i * 52; return seta(x + 88, y - 22 + (i ? 0 : -2), x + 88, y - 2, 0) + r(x + 8, y, 160, 34, B, 6, 1.5) + t(x + 88, y + 21, s, 'mini', 'middle'); }).join('');
-      let o = t(390, 18, 'APERTOU O BOTÃO. E AGORA?', 'm', 'middle');
+      let o = t(390, 18, 'Apertou o botão. E agora?', 'm', 'middle');
       o += col(8, ['Nada acontece', 'sem luz, sem ventoinha'], '#fdecea', ['1. tomada, cabo, chave', '2. fio roxo e jumper', '3. botão PWR_SW', '4. mínimo de peças']);
       o += col(200, ['Liga, sem tela', 'ventoinhas giram'], '#fff3c9', ['1. cabo na saída certa', '2. memória e travas', '3. bipes e CMOS', '4. placa de vídeo']);
       o += col(392, ['Não acha o Windows', 'logo da placa e erro'], '#efedfb', ['1. disco aparece na BIOS?', '2. ordem de boot', '3. UEFI e GPT combinam?', '4. reparo do Windows']);
@@ -522,7 +525,7 @@ export const FIG = {
       // Painel de diagnostico a direita
       o += corpo(454, 40, 306, 206, '#ffffff', 8);
       o += r(454, 40, 306, 28, '#23263a', 8, 1.2) + `<rect x="455" y="58" width="304" height="10" fill="#23263a"/>`;
-      o += t(607, 58, 'O QUE O RESULTADO MOSTRA', 'mini claro', 'middle');
+      o += t(607, 58, 'O que o resultado mostra', 'mini claro', 'middle');
       o += r(468, 78, 278, 66, '#e7f5ea', 6, 1.2) + ok(486, 100) + t(502, 104, 'O PC ligou na hora!', 'b2');
       o += t(480, 122, 'Placa e fonte estão OK. O defeito é no', 'mini') + t(480, 136, 'botão do gabinete ou no fio rompido.', 'mini');
       o += r(468, 154, 278, 78, '#fdf0ee', 6, 1.2) + xis(486, 176, 8) + t(502, 180, 'Não deu sinal nenhum:', 'b2');
@@ -531,7 +534,7 @@ export const FIG = {
     } },
   caminhoVideo: { legenda: 'A imagem passa por quatro lugares até a tela. Teste do mais barato ao mais caro: entrada e cabo, saída da placa, driver e, por último, a própria placa de vídeo.',
     svg: () => {
-      let o = t(310, 18, 'O CAMINHO DA IMAGEM', 'm', 'middle');
+      let o = t(310, 18, 'O caminho da imagem', 'm', 'middle');
       const caixa = (x, cor, nome, sub, teste, n) => corpo(x, 44, 120, 62, cor, 7) + t(x + 60, 70, nome, 'b2', 'middle') + t(x + 60, 88, sub, 'mini', 'middle') +
         c(x + 60, 132, 13, AM, 1.5) + t(x + 60, 137, n, 'b2', 'middle') + t(x + 60, 166, teste[0], 'mini', 'middle') + t(x + 60, 180, teste[1], 'mini', 'middle');
       o += caixa(10, '#efedfb', 'Driver', 'no Windows', ['volta sozinha?', 'driver do fabricante'], '3');
@@ -881,7 +884,7 @@ export const FIG = {
     svg: () => {
       let o = '';
       // ===== VISTA FRONTAL (RACK 19" 2U + BANCO DE BATERIAS 2U) =====
-      o += t(330, 18, 'FRENTE: NOBREAK RACK 19" ONLINE (2U) + BANCO DE BATERIAS EXTERNO', 'm', 'middle');
+      o += t(330, 18, 'Frente: nobreak rack 19" online (2U) + banco de baterias externo', 'm', 'middle');
 
       // Chassi 2U principal com abas (rack ears)
       o += corpo(24, 30, 26, 62, '#2d323c', 3) + corpo(610, 30, 26, 62, '#2d323c', 3);
@@ -919,7 +922,7 @@ export const FIG = {
       o += r(634, 92, 16, 16, '#c8423a', 2, 1);
 
       // ===== VISTA TRASEIRA (TOMADAS IEC, SLOT SNMP, USB E DISJUNTOR 220V) =====
-      o += t(330, 194, 'TRASEIRA: TOMADAS IEC, SLOT DA PLACA SNMP E ENTRADA 220V', 'm', 'middle');
+      o += t(330, 194, 'Traseira: tomadas IEC, slot da placa SNMP e entrada 220V', 'm', 'middle');
       o += corpo(48, 204, 564, 72, '#2b303c', 4);
 
       // Ventoinha traseira
@@ -997,7 +1000,7 @@ export const FIG = {
     } },
   discos: { legenda: 'Comparação entre MBR (antigo, até 2 TB e 4 partições) e GPT (padrão moderno UEFI, discos gigantes, partição EFI FAT32 e cópia de segurança da tabela no final do disco).',
     svg: () => {
-      let o = t(390, 22, 'TABELA DE PARTIÇÕES NO MESMO SSD: MBR VS GPT', 'b2', 'middle');
+      let o = t(390, 22, 'Tabela de partições no mesmo SSD: MBR vs GPT', 'b2', 'middle');
       const faixa = (y, partes, titulo, sub) => {
         let s = t(24, y - 22, titulo, 'b2') + t(756, y - 22, sub, 'mini', 'end'), x = 24;
         for (const [w, cor, txt, sub2] of partes) {
@@ -1014,23 +1017,23 @@ export const FIG = {
         [480, '#c9e0cd', 'C: Windows (NTFS)', 'sistema e arquivos'],
       ], 'MBR (Padrão antigo · modo Legacy)', 'Limite: 2 TB e 4 partições primárias');
       o += faixa(166, [
-        [62, '#f5c84b', 'GPT', 'cabecalho'],
+        [62, '#f5c84b', 'GPT', 'início'],
         [102, '#e9d5ff', 'EFI', 'FAT32 100MB'],
         [56, '#e2e8f0', 'MSR', '16MB'],
         [374, '#c9e0cd', 'C: Windows (NTFS)', 'sistema, apps e arquivos'],
         [70, '#fff3c9', 'WinRE', 'reparo'],
-        [48, '#f5c84b', 'Copia', 'GPT'],
+        [48, '#f5c84b', 'Cópia', 'GPT'],
       ], 'GPT (Padrão moderno · modo UEFI)', 'Até 128 partições · discos acima de 2 TB · Windows 11 exige GPT');
       o += r(24, 234, 732, 26, '#eef2ff', 6, 1.2) + t(390, 251, 'Dica: se a BIOS estiver em UEFI e o SSD em MBR, o Windows não inicia. Use mbr2gpt ou formate em GPT.', 'mini', 'middle');
       return svg(780, 272, o);
     } },
   partida: { legenda: 'Os dois caminhos da partida do computador: no modo Legacy o firmware lê o código do Setor 0 (MBR); no modo UEFI ele abre diretamente o arquivo bootmgfw.efi dentro da partição EFI (GPT).',
     svg: () => {
-      let o = t(390, 22, 'COMO O WINDOWS INICIA: LEGACY (MBR) VS UEFI (GPT)', 'b2', 'middle');
+      let o = t(390, 22, 'Como o Windows inicia: legacy (MBR) vs UEFI (GPT)', 'b2', 'middle');
       const box = (x, y, w, h, cor, t1, t2) => corpo(x, y, w, h, cor, 7) + t(x + w / 2, y + 24, t1, 'b2', 'middle') + t(x + w / 2, y + 41, t2, 'mini', 'middle');
       // Linha 1: Legacy
       o += r(20, 38, 740, 88, '#f8fafc', 8, 1.3);
-      o += t(34, 56, 'MODO LEGACY (ANTIGO / CSM LIGADO) -> EXIGE DISCO MBR', 'b2');
+      o += t(34, 56, 'Modo legacy (antigo / CSM ligado) -> exige disco MBR', 'b2');
       o += box(34, 64, 186, 52, B, '1. BIOS (POST)', 'Testa CPU, RAM e vídeo');
       o += seta(224, 90, 274, 90, 0);
       o += box(278, 64, 214, 52, '#fff3c9', '2. Setor 0 do disco', 'Le 512 bytes do MBR');
@@ -1038,7 +1041,7 @@ export const FIG = {
       o += box(550, 64, 194, 52, '#e7f5ea', '3. Windows', 'Carrega bootmgr');
       // Linha 2: UEFI
       o += r(20, 140, 740, 88, '#f5f3ff', 8, 1.3);
-      o += t(34, 158, 'MODO UEFI (MODERNO / WINDOWS 11) -> EXIGE DISCO GPT', 'b2');
+      o += t(34, 158, 'Modo UEFI (moderno / Windows 11) -> exige disco GPT', 'b2');
       o += box(34, 166, 186, 52, B, '1. Firmware UEFI', 'POST rápido + Secure Boot');
       o += seta(224, 192, 274, 192, 0);
       o += box(278, 166, 214, 52, '#e9d5ff', '2. Partição EFI (FAT32)', 'Abre \\EFI\\...\\bootmgfw.efi');
@@ -1061,13 +1064,13 @@ export const FIG = {
       // patch panel
       o += corpo(84, 80, 122, 26, '#d9dbe0', 2);
       for (let i = 0; i < 12; i++) o += r(90 + i * 9.6, 88, 7, 7, PRETO, 1, 1);
-      o += `<text x="146" y="104" class="mini" text-anchor="middle">PATCH PANEL</text>` + r(90 + 6 * 9.6 - 1.5, 86.5, 10, 10, 'none', 2).replace(`stroke="${INK}"`, `stroke="${AM}" stroke-width="2.5"`);
+      o += `<text x="54" y="88" class="h" text-anchor="end">patch</text><text x="54" y="104" class="h" text-anchor="end">panel</text>` + r(90 + 6 * 9.6 - 1.5, 86.5, 10, 10, 'none', 2).replace(`stroke="${INK}"`, `stroke="${AM}" stroke-width="2.5"`);
       // organizador
       o += corpo(84, 114, 122, 14, PRETO, 2);
       // switch
       o += corpo(84, 136, 122, 26, '#e9e9ec', 2);
       for (let i = 0; i < 12; i++) o += r(90 + i * 9.6, 145, 7, 7, PRETO, 1, 1) + `<circle cx="${93.5 + i * 9.6}" cy="141" r="1.4" fill="${i % 3 ? '#6fd16a' : '#f5c84b'}"/>`;
-      o += `<text x="146" y="160" class="mini" text-anchor="middle">SWITCH</text>` + r(90 + 3 * 9.6 - 1.5, 143.5, 10, 10, 'none', 2).replace(`stroke="${INK}"`, `stroke="${AM}" stroke-width="2.5"`);
+      o += `<text x="54" y="152" class="h" text-anchor="end">switch</text>` + r(90 + 3 * 9.6 - 1.5, 143.5, 10, 10, 'none', 2).replace(`stroke="${INK}"`, `stroke="${AM}" stroke-width="2.5"`);
       // patch cord do rack: porta 07 do patch panel até o switch
       o += fio(`M${93.5 + 6 * 9.6} 95 C${93.5 + 6 * 9.6} 126 ${93.5 + 3 * 9.6} 122 ${93.5 + 3 * 9.6} 150`, '#2a59c9', 2.4);
       // prateleira e nobreak
@@ -1091,7 +1094,7 @@ export const FIG = {
     svg: () => svg(320, 180, conector24(62, 110, 14, true, true) + p(`M${62 + 2 * 14 + 7} ${110 + 7} q 7 -34 14 0`, 'none', '#ffffff', 5) + p(`M${62 + 2 * 14 + 7} ${110 + 7} q 7 -34 14 0`, 'none', '#9aa0aa', 3) + t(20, 168, 'clipe no 16 e no 15', 'h') + seta(70, 156, 100, 104, 14)) },
   chaveFonte: { legenda: 'Traseira da fonte ATX real: entrada de energia IEC C14, grade colmeia, chave liga/desliga (I/O) e chave seletora 115/230 V (ausente em fontes bivolt com PFC Ativo).',
     svg: () => {
-      let o = t(380, 22, 'TRASEIRA DA FONTE ATX: 3 CHECKS ANTES DE CONDENAR O PC', 'b2', 'middle');
+      let o = t(380, 22, 'Traseira da fonte ATX: 3 checks antes de condenar o PC', 'b2', 'middle');
       // Carcaca detalhada da fonte
       o += corpo(24, 42, 330, 182, '#1f2430', 8) + r(34, 52, 310, 162, '#151922', 4, 1.3);
       o += parafuso(40, 58, 4.5) + parafuso(338, 58, 4.5) + parafuso(40, 208, 4.5) + parafuso(338, 208, 4.5);
@@ -1118,7 +1121,7 @@ export const FIG = {
   saidas: { legenda: 'Com placa de vídeo, o monitor vai nas saídas de baixo. As saídas de cima, da placa-mãe, ficam desligadas.', svg: figSaidas },
   bios: { legenda: 'Tela de boot de uma BIOS/UEFI moderna: o Windows Boot Manager (ou o SSD principal) deve ficar em Boot Option #1, e Boot Mode em UEFI para discos GPT.',
     svg: () => {
-      let o = t(370, 20, 'CONFIGURAÇÃO DE BOOT NA BIOS / UEFI', 'b2', 'middle');
+      let o = t(370, 20, 'Configuração de boot na BIOS / UEFI', 'b2', 'middle');
       // Moldura da tela BIOS
       o += corpo(20, 32, 700, 238, '#162447', 8);
       // Barra de abas
@@ -1155,7 +1158,7 @@ export const FIG = {
     } },
   telaAzul: { legenda: 'O que olhar numa tela azul (BSOD): anote o código de parada em maiúsculas e o arquivo .sys citado abaixo, e cruze com os 4 culpados mais comuns.',
     svg: () => {
-      let o = t(370, 20, 'COMO LER UMA TELA AZUL (BSOD) EM 10 SEGUNDOS', 'b2', 'middle');
+      let o = t(370, 20, 'Como ler uma tela azul (BSOD) em 10 segundos', 'b2', 'middle');
       // Tela azul realista a esquerda
       o += corpo(20, 34, 396, 224, '#0078d7', 8);
       o += `<text x="44" y="88" fill="#ffffff" font-size="44" font-family="sans-serif" font-weight="300">:(</text>`;
@@ -1170,7 +1173,7 @@ export const FIG = {
       // Guia dos 4 codigos a direita
       o += corpo(436, 34, 284, 224, '#ffffff', 8);
       o += r(436, 34, 284, 28, '#23263a', 8, 1.2) + `<rect x="437" y="52" width="282" height="10" fill="#23263a"/>`;
-      o += t(578, 52, '4 CÓDIGOS QUE MAIS APARECEM', 'mini claro', 'middle');
+      o += t(578, 52, '4 Códigos que mais aparecem', 'mini claro', 'middle');
       const cods = [
         ['MEMORY_MANAGEMENT', 'RAM suja, mal encaixada ou com defeito', '#eef2ff'],
         ['INACCESSIBLE_BOOT_DEVICE', 'Modo AHCI/RAID na BIOS ou SSD falhando', '#fff3c9'],
@@ -1187,7 +1190,7 @@ export const FIG = {
     svg: () => {
       let o = r(14, 22, 412, 146, '#f8f4ea', 10, 2.2);
       o += r(22, 30, 396, 130, 'none', 6, 1.4).replace(`stroke="${INK}"`, `stroke="${ROXO}" stroke-dasharray="6 4"`);
-      o += t(220, 16, 'CURRAL /24: REDE 192.168.0.0 (LIMITE DE 254 APARELHOS)', 'm', 'middle');
+      o += t(220, 16, 'Curral /24: rede 192.168.0.0 (limite de 254 aparelhos)', 'm', 'middle');
       o += r(34, 48, 86, 42, '#efedfb', 6) + t(77, 66, '.0', 'b2', 'middle') + t(77, 81, 'nome da rede', 'mini', 'middle');
       o += r(132, 48, 176, 42, '#e7f5ea', 6) + t(220, 66, '.2 até .254', 'b2', 'middle') + t(220, 81, 'PCs, celulares, impressoras', 'mini', 'middle');
       o += r(320, 48, 86, 42, '#fff3c9', 6) + t(363, 66, '.255', 'b2', 'middle') + t(363, 81, 'broadcast', 'mini', 'middle');
@@ -1206,12 +1209,12 @@ export const FIG = {
       o += r(336, 36, 122, 88, '#fff3c9', 8) + t(397, 62, 'FIREWALL', 'b2', 'middle') + t(397, 79, 'regras por porta', 'mini', 'middle') + t(397, 92, 'separa VLANs', 'mini', 'middle') + t(397, 105, 'faz NAT / VPN', 'mini', 'middle');
       o += seta(460, 80, 500, 80, 0);
       o += r(504, 44, 80, 72, '#23263a', 8) + t(544, 76, 'INTERNET', 'mini claro', 'middle') + t(544, 91, '443 HTTPS', 'mini claro', 'middle');
-      o += t(300, 20, 'CAMINHO DE UM PEDIDO NA REDE CORPORATIVA', 'm', 'middle');
+      o += t(300, 20, 'Caminho de um pedido na rede corporativa', 'm', 'middle');
       return svg(600, 146, o);
     } },
   particoesGpt: { legenda: 'Mapa de um disco moderno em GPT + UEFI: o Windows cria pequenas partições técnicas antes e depois do disco C: onde ficam seus programas e arquivos.',
     svg: () => {
-      let o = t(300, 18, 'SSD NVME 480 GB EM GPT (MODO UEFI)', 'm', 'middle');
+      let o = t(300, 18, 'SSD NVMe 480 GB em GPT (modo UEFI)', 'm', 'middle');
       o += r(16, 32, 84, 70, '#efedfb', 6) + t(58, 60, 'EFI', 'b2', 'middle') + t(58, 76, '100 MB', 'mini', 'middle') + t(58, 89, 'boot UEFI', 'mini', 'middle');
       o += r(104, 32, 68, 70, '#e8e4d8', 6) + t(138, 60, 'MSR', 'b2', 'middle') + t(138, 76, '16 MB', 'mini', 'middle') + t(138, 89, 'reservada', 'mini', 'middle');
       o += r(176, 32, 304, 70, '#e7f5ea', 6) + t(328, 60, 'WINDOWS (C:)', 'b2', 'middle') + t(328, 76, '446 GB · NTFS', 'mini', 'middle') + t(328, 89, 'sistema, programas e arquivos', 'mini', 'middle');
@@ -1236,7 +1239,7 @@ export const FIG = {
     } },
   smbNtfs: { legenda: 'As duas trancas de uma pasta compartilhada no Windows: Compartilhamento (SMB) e Segurança (NTFS). Pela rede, sempre vence a mais restritiva.',
     svg: () => {
-      let o = t(300, 18, 'PASTA COMPARTILHADA \\\\SRV-ARQ01\\Financeiro (DUAS TRANCAS)', 'm', 'middle');
+      let o = t(300, 18, 'Pasta compartilhada \\\\srv-arq01\\Financeiro (duas trancas)', 'm', 'middle');
       o += corpo(14, 42, 96, 96, B, 8) + c(62, 65, 9, '#efedfb', 1.8) + p('M48 86 Q62 75 76 86', 'none', INK, 1.8);
       o += t(62, 103, 'Usuário', 'b2', 'middle') + t(62, 117, 'vindo pela rede', 'mini', 'middle') + t(62, 129, 'carla.mendes', 'mini', 'middle');
       o += seta(112, 90, 140, 90, 0);
@@ -1246,15 +1249,15 @@ export const FIG = {
       o += seta(282, 90, 310, 90, 0);
       o += corpo(314, 34, 136, 112, '#efedfb', 8) + p('M375 53 v-5 a7 7 0 0 1 14 0 v5', 'none', INK, 2) + r(371, 53, 22, 15, '#c9c6f5', 3, 1.6);
       o += t(382, 85, '2. NTFS (Segurança)', 'b2', 'middle') + t(382, 99, 'Cadeado da gaveta', 'mini', 'middle') + t(382, 113, 'Permissão na pasta:', 'mini', 'middle');
-      o += r(328, 120, 108, 18, B, 4, 1.2) + t(382, 133, 'CONTROLE TOTAL', 'm', 'middle');
+      o += r(328, 120, 108, 18, B, 4, 1.2) + t(382, 133, 'Controle total', 'm', 'middle');
       o += seta(452, 90, 480, 90, 0);
-      o += corpo(484, 42, 104, 96, '#23263a', 8) + t(536, 62, 'RESULTADO FINAL', 'mini claro', 'middle') + t(536, 85, 'SÓ LEITURA', 'b', 'middle') + t(536, 106, 'Vence sempre', 'mini claro', 'middle') + t(536, 119, 'a mais restritiva', 'mini claro', 'middle');
+      o += corpo(484, 42, 104, 96, '#23263a', 8) + t(536, 62, 'Resultado final', 'mini claro', 'middle') + t(536, 85, 'Só leitura', 'b', 'middle') + t(536, 106, 'Vence sempre', 'mini claro', 'middle') + t(536, 119, 'a mais restritiva', 'mini claro', 'middle');
       o += t(300, 170, 'Boa prática: Compartilhamento aberto (Alteração) e controle fino na aba Segurança (NTFS).', 'm', 'middle');
       return svg(600, 184, o);
     } },
   adGpoFluxo: { legenda: 'As GPOs são criadas no servidor (GPMC) e ligadas às OUs dos setores. Na máquina do usuário, gpupdate /force puxa as regras na hora.',
     svg: () => {
-      let o = t(300, 18, 'FLUXO DE GPOs: REGRAS DO SERVIDOR PARA CADA OU', 'm', 'middle');
+      let o = t(300, 18, 'Fluxo de GPOs: regras do servidor para cada OU', 'm', 'middle');
       o += corpo(16, 34, 206, 134, '#23263a', 8) + t(119, 54, 'Servidor GPMC (AD)', 'b', 'middle');
       o += r(28, 64, 182, 26, '#efedfb', 4, 1.2) + t(36, 80, 'GPO: Mapear unidade F:\\', 'mini');
       o += r(28, 96, 182, 26, '#fff3c9', 4, 1.2) + t(36, 112, 'GPO: Bloquear pendrive USB', 'mini');
@@ -1268,7 +1271,7 @@ export const FIG = {
     } },
   virtualizacao: { legenda: 'Camadas da virtualização: um único hardware físico dividido pelo Hypervisor em várias Máquinas Virtuais (VMs) isoladas, cada uma com Snapshot.',
     svg: () => {
-      let o = t(300, 18, 'VIRTUALIZAÇÃO: 1 MÁQUINA FÍSICA RODANDO VÁRIOS SISTEMAS', 'm', 'middle');
+      let o = t(300, 18, 'Virtualização: 1 máquina física rodando vários sistemas', 'm', 'middle');
       o += corpo(18, 32, 174, 76, '#efedfb', 6) + t(105, 53, 'VM 1: Windows Server', 'b2', 'middle') + t(105, 67, 'Active Directory (AD)', 'mini', 'middle') + t(105, 79, '4 GB RAM · 2 vCPU', 'mini', 'middle');
       o += r(36, 86, 138, 16, AM, 4, 1) + t(105, 97, 'Snapshot: voltar no tempo', 'mini', 'middle');
       o += corpo(213, 32, 174, 76, '#e7f5ea', 6) + t(300, 53, 'VM 2: Linux Mint', 'b2', 'middle') + t(300, 67, 'Desktop para testes', 'mini', 'middle') + t(300, 79, '2 GB RAM · 2 vCPU', 'mini', 'middle');
@@ -1281,14 +1284,14 @@ export const FIG = {
     } },
   sshTunel: { legenda: 'Conexão SSH e cópia SCP pela porta TCP 22: comandos, senhas e arquivos viajam dentro de um túnel criptografado até o servidor no rack.',
     svg: () => {
-      let o = t(300, 18, 'SSH (TCP 22) E SCP: TERMINAL E CÓPIA EM TÚNEL CRIPTOGRAFADO', 'm', 'middle');
+      let o = t(300, 18, 'SSH (TCP 22) e SCP: terminal e cópia em túnel criptografado', 'm', 'middle');
       o += corpo(14, 34, 164, 116, B, 8) + t(96, 54, 'Seu PC (CMD / Linux)', 'b2', 'middle');
       o += r(24, 62, 144, 34, '#23263a', 4, 1.2) + t(96, 76, 'ssh suporte@192.168.10.20', 'mini claro', 'middle') + t(96, 89, 'scp arquivo -> /tmp/', 'mini claro', 'middle');
       o += r(28, 104, 136, 36, '#fff3c9', 5, 1.2) + t(96, 119, 'Chave Privada (sua chave)', 'mini', 'middle') + t(96, 132, 'fica só no seu PC', 'mini', 'middle');
       o += seta(178, 86, 194, 86, 0);
       o += r(196, 42, 208, 88, '#e7f5ea', 12, 2).replace(`stroke="${INK}"`, `stroke="${VERDE}"`);
       o += p('M295 58 v-4 a5 5 0 0 1 10 0 v4', 'none', INK, 1.8) + r(292, 58, 16, 12, VERDE, 2, 1.4);
-      o += t(300, 86, 'TÚNEL CRIPTOGRAFADO', 'b2', 'middle') + t(300, 100, 'Porta TCP 22 · tudo embaralhado', 'mini', 'middle') + t(300, 114, 'comandos + senha + arquivos SCP', 'mini', 'middle');
+      o += t(300, 86, 'Túnel criptografado', 'b2', 'middle') + t(300, 100, 'Porta TCP 22 · tudo embaralhado', 'mini', 'middle') + t(300, 114, 'comandos + senha + arquivos SCP', 'mini', 'middle');
       o += seta(406, 86, 422, 86, 0);
       o += corpo(424, 34, 162, 116, '#23263a', 8) + c(440, 50, 3, '#6fd16a', 1) + c(450, 50, 3, AM, 1);
       o += t(505, 68, 'Servidor / Switch', 'b', 'middle') + t(505, 82, 'Linux no rack (sem monitor)', 'mini claro', 'middle') + t(505, 95, '192.168.10.20 : 22', 'mini claro', 'middle');
@@ -1298,11 +1301,11 @@ export const FIG = {
     } },
   emailDns: { legenda: 'Fluxo de validação do e-mail corporativo no DNS: MX indica o destino, SPF e DKIM comprovam autenticidade e DMARC define o destino se falhar.',
     svg: () => {
-      let o = t(300, 18, 'E-MAIL CORPORATIVO NO DNS: MX, SPF, DKIM E DMARC', 'm', 'middle');
+      let o = t(300, 18, 'E-mail corporativo no DNS: MX, SPF, DKIM e DMARC', 'm', 'middle');
       o += corpo(14, 58, 116, 86, B, 8) + r(52, 70, 40, 24, '#fff3c9', 2, 1.4) + p('M52 70 L72 84 L92 70', 'none', INK, 1.4);
       o += t(72, 112, 'Envio de e-mail', 'b2', 'middle') + t(72, 126, '@suaempresa.com.br', 'mini', 'middle');
       o += seta(132, 101, 158, 101, 0);
-      o += r(162, 30, 268, 144, '#f8f4ea', 8, 1.6) + t(296, 45, 'VERIFICAÇÃO NO DNS PÚBLICO', 'mini', 'middle');
+      o += r(162, 30, 268, 144, '#f8f4ea', 8, 1.6) + t(296, 45, 'Verificação no DNS público', 'mini', 'middle');
       o += r(172, 52, 248, 26, '#efedfb', 4, 1.2) + t(182, 69, 'MX', 'b2') + t(226, 68, 'caixa postal destino da empresa', 'mini');
       o += r(172, 82, 248, 26, '#e7f5ea', 4, 1.2) + t(182, 99, 'SPF', 'b2') + t(226, 98, 'lista de IPs autorizados a enviar', 'mini');
       o += r(172, 112, 248, 26, '#fff3c9', 4, 1.2) + t(182, 129, 'DKIM', 'b2') + t(226, 128, 'lacre digital que prova autoria', 'mini');
@@ -1315,7 +1318,7 @@ export const FIG = {
     } },
   spoolerFila: { legenda: 'Fila do Spooler de Impressão do Windows: quando um documento corrompido trava em Excluindo, parar o serviço, apagar os arquivos da pasta PRINTERS e iniciar novamente destrava a fila.',
     svg: () => {
-      let o = t(300, 18, 'SPOOLER DE IMPRESSÃO: FILA TRAVADA VS DESTRAVADA', 'm', 'middle');
+      let o = t(300, 18, 'Spooler de impressão: fila travada vs destravada', 'm', 'middle');
       o += corpo(14, 32, 186, 150, '#fdecea', 8) + t(107, 50, '1. Fila travada', 'b2', 'middle');
       o += r(24, 58, 166, 34, '#fff3c9', 4, 1.4).replace(`stroke="${INK}"`, `stroke="${VERM}"`);
       o += t(107, 72, 'doc_corrompido.pdf', 'mini', 'middle');
@@ -1341,7 +1344,7 @@ export const FIG = {
     } },
   phishingOlho: { legenda: 'Anatomia de um e-mail de phishing: 4 sinais para bater o olho em 5 segundos antes de clicar em qualquer botão ou abrir anexos.',
     svg: () => {
-      let o = t(300, 18, 'PHISHING: 4 SINAIS PARA BATER O OLHO EM 5 SEGUNDOS', 'm', 'middle');
+      let o = t(300, 18, 'Phishing: 4 sinais para bater o olho em 5 segundos', 'm', 'middle');
       o += corpo(14, 30, 328, 196, B, 8);
       o += r(14, 30, 328, 22, '#23263a', 8, 1.6) + c(26, 41, 3, VERM, 0) + c(36, 41, 3, AM, 0) + c(46, 41, 3, VERDE, 0);
       o += t(186, 44, 'Caixa de Entrada · Novo e-mail', 'mini claro', 'middle');
@@ -1360,7 +1363,7 @@ export const FIG = {
     } },
   gitFluxo: { legenda: 'Fluxo básico do Git e GitHub: da pasta no seu PC para a área de preparo (git add), depois para o histórico local (git commit) e enfim para a nuvem (git push e git pull).',
     svg: () => {
-      let o = t(300, 18, 'FLUXO DO GIT E GITHUB: DO SEU PC PARA A NUVEM', 'm', 'middle');
+      let o = t(300, 18, 'Fluxo do Git e GitHub: do seu PC para a nuvem', 'm', 'middle');
       o += corpo(10, 50, 104, 80, B, 8) + t(62, 76, 'Sua pasta', 'b2', 'middle') + t(62, 92, '(arquivos)', 'mini', 'middle') + t(62, 110, 'editando código', 'mini', 'middle');
       o += seta(116, 90, 168, 90, 0) + t(142, 80, 'git add .', 'mini', 'middle');
       o += corpo(170, 50, 112, 80, '#efedfb', 8) + t(226, 76, 'Área de preparo', 'b2', 'middle') + t(226, 92, '(Staging)', 'mini', 'middle') + t(226, 110, 'pronto p/ salvar', 'mini', 'middle');
@@ -1374,7 +1377,7 @@ export const FIG = {
     } },
   ventoyBoot: { legenda: 'Comparação entre pendrive comum (Rufus) e pendrive com Ventoy: no Ventoy você copia vários arquivos ISO direto na pasta e escolhe qual iniciar no menu de boot.',
     svg: () => {
-      let o = t(300, 18, 'PENDRIVE COMUM (RUFUS) VS PENDRIVE VENTOY', 'm', 'middle');
+      let o = t(300, 18, 'Pendrive comum (Rufus) vs pendrive Ventoy', 'm', 'middle');
       o += corpo(14, 32, 266, 168, '#fdecea', 8) + t(147, 52, 'Pendrive comum (Rufus)', 'b2', 'middle');
       o += r(34, 70, 20, 18, '#c9ccd3', 2, 1.4) + r(38, 74, 4, 4, INK, 0, 0) + r(38, 81, 4, 4, INK, 0, 0);
       o += r(54, 65, 70, 28, '#3a3f4a', 4, 1.6) + t(89, 82, '16 GB', 'mini claro', 'middle');
@@ -1386,7 +1389,7 @@ export const FIG = {
       o += r(310, 88, 18, 18, '#c9ccd3', 2, 1.4) + r(314, 92, 4, 4, INK, 0, 0) + r(314, 99, 4, 4, INK, 0, 0);
       o += r(328, 83, 56, 28, '#5753c9', 4, 1.6) + t(356, 100, 'Ventoy', 'mini claro', 'middle');
       o += seta(386, 97, 412, 97, 0);
-      o += r(414, 62, 158, 86, '#23263a', 6, 1.4) + t(493, 76, 'MENU BOOTÁVEL', 'mini claro', 'middle');
+      o += r(414, 62, 158, 86, '#23263a', 6, 1.4) + t(493, 76, 'Menu bootável', 'mini claro', 'middle');
       o += r(422, 82, 142, 18, '#5753c9', 3, 0) + t(430, 94, '> Windows_11.iso', 'mini claro');
       o += r(422, 103, 142, 18, '#323750', 3, 0) + t(430, 115, '  linuxmint-22.iso', 'mini claro');
       o += r(422, 124, 142, 18, '#323750', 3, 0) + t(430, 136, '  memtest86.iso', 'mini claro');
@@ -1395,15 +1398,15 @@ export const FIG = {
     } },
   backup321: { legenda: 'Regra 3-2-1 de backup: 3 cópias dos dados, em 2 mídias diferentes, com pelo menos 1 cópia fora do local para proteger contra roubo, incêndio e ransomware.',
     svg: () => {
-      let o = t(300, 18, 'REGRA 3-2-1 DE BACKUP: PROTEÇÃO REAL CONTRA PERDA DE DADOS', 'm', 'middle');
+      let o = t(300, 18, 'Regra 3-2-1 de backup: proteção real contra perda de dados', 'm', 'middle');
       o += corpo(18, 34, 178, 136, '#efedfb', 8) + r(77, 44, 60, 26, '#5753c9', 6, 1.4) + t(107, 61, '3', 'b', 'middle');
       o += t(107, 88, '3 CÓPIAS', 'b2', 'middle');
       o += r(28, 98, 158, 60, B, 6, 1.2) + t(107, 116, '1 original no PC', 'mini', 'middle') + t(107, 131, '+ 2 cópias de segurança', 'mini', 'middle') + t(107, 147, 'Nunca dependa de 1 cópia', 'mini', 'middle');
       o += corpo(211, 34, 178, 136, '#fff3c9', 8) + r(270, 44, 60, 26, LAR, 6, 1.4) + t(300, 61, '2', 'b', 'middle');
-      o += t(300, 88, '2 MÍDIAS DIFERENTES', 'b2', 'middle');
+      o += t(300, 88, '2 Mídias diferentes', 'b2', 'middle');
       o += r(221, 98, 158, 60, B, 6, 1.2) + t(300, 116, 'SSD do PC + HD externo', 'mini', 'middle') + t(300, 131, 'ou servidor NAS', 'mini', 'middle') + t(300, 147, 'Nunca só na mesma partição', 'mini', 'middle');
       o += corpo(404, 34, 178, 136, '#e7f5ea', 8) + r(463, 44, 60, 26, VERDE, 6, 1.4) + t(493, 61, '1', 'b', 'middle');
-      o += t(493, 88, '1 FORA DO LOCAL', 'b2', 'middle');
+      o += t(493, 88, '1 Fora do local', 'b2', 'middle');
       o += r(414, 98, 158, 60, B, 6, 1.2) + t(493, 116, 'Nuvem ou disco em', 'mini', 'middle') + t(493, 131, 'outro prédio / casa', 'mini', 'middle') + t(493, 147, 'Protege de roubo e incêndio', 'mini', 'middle');
       o += r(18, 180, 564, 24, '#23263a', 6, 1.2) + t(300, 195, 'Protege contra roubo, incêndio e ransomware · Um backup só vale depois de testar a restauração', 'mini claro', 'middle');
       return svg(600, 214, o);
@@ -1411,7 +1414,7 @@ export const FIG = {
   montagemPcMapa: { legenda: 'Placa-mãe ATX realista mostrando os 6 pontos que mais geram dúvida na montagem: espelho I/O e EPS 8 pinos, socket CPU com VRM, RAM em Dual-Channel (A2 + B2), ATX 24 pinos, SSD M.2 NVMe + PCIe x16 e Painel Frontal.',
     svg: () => {
       // Placa-mãe ATX detalhada centralizada em (250, 38) com 340 x 300
-      let o = t(430, 22, 'ANATOMIA DE UMA PLACA-MÃE ATX REAL: CONECTORES CRÍTICOS', 'b2', 'middle');
+      let o = t(430, 22, 'Anatomia de uma placa-mãe ATX real: conectores críticos', 'b2', 'middle');
       const px = 260, py = 38, pw = 340, ph = 296;
       // PCB preto/grafite fosco com trilhas finas
       o += sombra(px, py, pw, ph, 6) + r(px, py, pw, ph, '#1b222c', 6, 2);
@@ -1483,7 +1486,7 @@ export const FIG = {
     } },
   linuxArvore: { legenda: 'Árvore de diretórios do Linux: tudo nasce na raiz (/) e se divide em pastas com papéis fixos como /etc, /home, /var/log, /dev, /tmp e /usr/bin.',
     svg: () => {
-      let o = t(300, 18, 'ÁRVORE DE PASTAS DO LINUX: TUDO NASCE NA RAIZ (/)', 'm', 'middle');
+      let o = t(300, 18, 'Árvore de pastas do Linux: tudo nasce na raiz (/)', 'm', 'middle');
       o += p('M250 118 H234 M234 60 V176 M234 60 H220 M234 118 H220 M234 176 H220', 'none', ROXO, 2);
       o += p('M350 118 H366 M366 60 V176 M366 60 H380 M366 118 H380 M366 176 H380', 'none', ROXO, 2);
       o += corpo(250, 90, 100, 56, '#23263a', 8) + t(300, 114, '/', 'b', 'middle') + t(300, 130, 'Raiz do sistema', 'mini claro', 'middle');
@@ -1498,7 +1501,7 @@ export const FIG = {
     } },
   linuxChmod: { legenda: 'Leitura das permissões no Linux (chmod): os 9 caracteres se dividem em Dono, Grupo e Outros, somando r=4, w=2 e x=1 em cada bloco.',
     svg: () => {
-      let o = t(300, 18, 'PERMISSÕES NO LINUX (CHMOD): DONO, GRUPO E OUTROS', 'm', 'middle');
+      let o = t(300, 18, 'Permissões no Linux (chmod): dono, grupo e outros', 'm', 'middle');
       o += r(74, 30, 42, 32, '#eceae4', 6, 1.4) + t(95, 50, '-', 'b2', 'middle') + t(95, 74, 'tipo', 'mini', 'middle');
       o += r(126, 30, 124, 32, '#efedfb', 6, 1.6) + t(188, 50, 'r  w  x', 'b2', 'middle');
       o += r(260, 30, 124, 32, '#e7f5ea', 6, 1.6) + t(322, 50, 'r  -  x', 'b2', 'middle');
@@ -1516,7 +1519,7 @@ export const FIG = {
     } },
   gitBranches: { legenda: 'Fluxo de branches no Git: a linha principal (main) segue estável enquanto a branch feature/nova-tela recebe os commits C3 e C4 e volta via Pull Request e Merge em C5.',
     svg: () => {
-      let o = t(300, 18, 'BRANCHES NO GIT: DESENVOLVA EM PARALELO SEM QUEBRAR A MAIN', 'm', 'middle');
+      let o = t(300, 18, 'Branches no Git: desenvolva em paralelo sem quebrar a main', 'm', 'middle');
       o += corpo(14, 30, 572, 146, B, 8);
       o += r(26, 56, 72, 24, AZ, 5, 1.4) + t(62, 72, 'main', 'mini claro', 'middle');
       o += r(26, 120, 126, 24, ROXO, 5, 1.4) + t(89, 136, 'feature/nova-tela', 'mini claro', 'middle');
@@ -1533,7 +1536,7 @@ export const FIG = {
     } },
   fluxoGlpi: { legenda: 'Fluxo de atendimento de chamados no GLPI em 5 etapas, da abertura até a solução, com escalonamento documentado para N2 ou Infra quando necessário.',
     svg: () => {
-      let o = t(300, 18, 'FLUXO DE CHAMADOS NO GLPI: DO REGISTRO ATÉ A SOLUÇÃO', 'm', 'middle');
+      let o = t(300, 18, 'Fluxo de chamados no GLPI: do registro até a solução', 'm', 'middle');
       o += corpo(12, 34, 96, 74, '#f8f4ea', 6) + t(60, 54, '1. Aberto', 'b2', 'middle') + t(60, 71, 'usuário relata', 'mini', 'middle') + t(60, 85, 'setor + print', 'mini', 'middle');
       o += seta(110, 71, 124, 71, 0);
       o += corpo(126, 34, 108, 74, '#fff3c9', 6) + t(180, 54, '2. Triagem', 'b2', 'middle') + t(180, 71, 'Urgência x Impacto', 'mini', 'middle') + t(180, 85, 'prioridade e fila', 'mini', 'middle');
@@ -1550,7 +1553,7 @@ export const FIG = {
     } },
   segPrivilegioVpn: { legenda: 'Dois pilares de segurança no suporte: usar conta padrão com barreira UAC no dia a dia (Privilégio Mínimo) e proteger conexões em Wi-Fi público com túnel VPN.',
     svg: () => {
-      let o = t(300, 18, 'SEGURANÇA NO DIA A DIA: PRIVILÉGIO MÍNIMO E VPN', 'm', 'middle');
+      let o = t(300, 18, 'Segurança no dia a dia: privilégio mínimo e VPN', 'm', 'middle');
       o += corpo(12, 30, 282, 186, B, 8) + r(12, 30, 282, 26, '#23263a', 8, 1.6) + t(153, 47, 'Privilégio Mínimo', 'b', 'middle');
       o += r(22, 64, 262, 66, '#e7f5ea', 6, 1.2) + t(32, 80, 'Usuário Padrão (uso diário)', 'b2');
       o += r(30, 90, 72, 28, '#fdecea', 4, 1.2) + t(66, 108, '.exe malicioso', 'mini', 'middle');
@@ -1574,7 +1577,7 @@ export const FIG = {
     } },
   dhcpDora: { legenda: 'Sequência DHCP DORA em 4 passos entre um computador sem IP e o servidor DHCP ou roteador: Discover, Offer, Request e Ack.',
     svg: () => {
-      let o = t(300, 18, 'DHCP DORA: OS 4 PASSOS PARA RECEBER UM IP AUTOMÁTICO', 'm', 'middle');
+      let o = t(300, 18, 'DHCP DORA: os 4 passos para receber um IP automático', 'm', 'middle');
       o += corpo(14, 32, 124, 168, '#efedfb', 8) + t(76, 54, 'Seu PC', 'b2', 'middle') + t(76, 69, '(sem IP)', 'mini', 'middle');
       o += r(46, 82, 60, 34, '#23263a', 4, 1.4) + r(52, 88, 48, 22, '#3a3f4a', 2, 0) + r(64, 116, 24, 6, INK, 1, 0) + l(56, 124, 96, 124, INK, 2);
       o += r(24, 144, 104, 44, B, 5, 1.2) + t(76, 160, 'Ao final recebe:', 'mini', 'middle') + t(76, 173, 'IP · Máscara', 'mini', 'middle') + t(76, 184, 'Gateway · DNS', 'mini', 'middle');
@@ -1590,7 +1593,7 @@ export const FIG = {
     } },
   leiOhmMulti: { legenda: 'Guia rápido de eletrônica de bancada: Triângulo da Lei de Ohm com as 3 fórmulas e mapa das principais escalas e pontas de prova do multímetro.',
     svg: () => {
-      let o = t(300, 18, 'ELETRÔNICA DE BANCADA: LEI DE OHM E MAPA DO MULTÍMETRO', 'm', 'middle');
+      let o = t(300, 18, 'Eletrônica de bancada: lei de ohm e mapa do multímetro', 'm', 'middle');
       o += corpo(12, 30, 276, 198, B, 8) + r(12, 30, 276, 26, '#23263a', 8, 1.6) + t(150, 47, 'Triângulo da Lei de Ohm', 'b', 'middle');
       o += p('M150 66 L116 112 H184 Z', '#fff3c9', INK, 1.8);
       o += p('M116 112 L88 150 H150 V112 Z', '#efedfb', INK, 1.8);
@@ -1612,7 +1615,7 @@ export const FIG = {
     } },
   fibraSfp: { legenda: 'Guia visual de fibra óptica e SFP: conectores SC/APC, SC/UPC e LC Duplex, encaixe do módulo SFP no switch e diferença entre fibra monomodo e multimodo.',
     svg: () => {
-      let o = t(300, 18, 'FIBRA ÓPTICA E MÓDULO SFP: CONECTORES E ENCAIXE NO SWITCH', 'm', 'middle');
+      let o = t(300, 18, 'Fibra óptica e módulo SFP: conectores e encaixe no switch', 'm', 'middle');
       o += corpo(14, 30, 184, 84, '#e7f5ea', 6);
       o += l(40, 54, 72, 54, AM, 4) + r(72, 44, 48, 20, VERDE, 2, 1.5) + p('M120 48 L138 48 L142 60 L120 60 Z', B, INK, 1.4);
       o += t(106, 84, 'SC/APC (verde)', 'b2', 'middle') + t(106, 99, 'chanfrado · operadora/ONU', 'mini', 'middle');
@@ -1637,7 +1640,7 @@ export const FIG = {
     } },
   linuxProcessos: { legenda: 'O htop lista os processos com quem mais gasta CPU no topo. Achado o PID do travado, encerre na ordem: kill, confira com ps e só então kill -9.',
     svg: () => {
-      let o = t(300, 18, 'PROCESSOS: ACHAR QUEM TRAVOU E ENCERRAR NA ORDEM CERTA', 'm', 'middle');
+      let o = t(300, 18, 'Processos: achar quem travou e encerrar na ordem certa', 'm', 'middle');
       o += corpo(14, 32, 330, 170, '#23263a', 8) + c(28, 46, 4, VERM, 1) + c(41, 46, 4, AM, 1) + c(54, 46, 4, VERDE, 1) + t(70, 49, '$ htop', 'mini claro');
       const col = [26, 74, 140, 186, 232];
       o += ['PID', 'USUÁRIO', '%CPU', '%MEM', 'COMANDO'].map((s, i) => t(col[i], 70, s, 'mini claro')).join('') + l(24, 76, 334, 76, '#4a4f66', 1);
@@ -1656,7 +1659,7 @@ export const FIG = {
     } },
   linuxServicos: { legenda: 'Os estados de um serviço no systemd: start liga, stop desliga, e quando ele falha o journalctl mostra o motivo. O enable faz o serviço voltar sozinho em todo boot.',
     svg: () => {
-      let o = t(300, 18, 'SERVIÇOS COM SYSTEMCTL: ESTADOS E COMANDOS', 'm', 'middle');
+      let o = t(300, 18, 'Serviços com systemctl: estados e comandos', 'm', 'middle');
       o += corpo(20, 40, 170, 64, '#f8f4ea', 8) + t(105, 66, 'Parado', 'b2', 'middle') + t(105, 84, 'inactive (dead)', 'mini', 'middle');
       o += corpo(410, 40, 170, 64, '#e7f5ea', 8) + t(495, 66, 'Rodando', 'b2', 'middle') + t(495, 84, 'active (running)', 'mini', 'middle');
       o += seta(194, 56, 406, 56, 0) + t(300, 49, 'sudo systemctl start nome', 'mini', 'middle');
@@ -1671,7 +1674,7 @@ export const FIG = {
     } },
   acessoRemoto: { legenda: 'No acesso assistido o técnico e o usuário veem a mesma tela, sem abrir porta no roteador. O RDP abre uma sessão própria na porta 3389 e, de fora, só deve passar pela VPN.',
     svg: () => {
-      let o = t(300, 18, 'ACESSO REMOTO: ASSISTIDO OU RDP?', 'm', 'middle');
+      let o = t(300, 18, 'Acesso remoto: assistido ou RDP?', 'm', 'middle');
       o += corpo(12, 30, 282, 186, B, 8) + r(12, 30, 282, 26, '#23263a', 8, 1.6) + t(153, 47, 'Assistido (AnyDesk, RustDesk)', 'b', 'middle');
       o += corpo(24, 70, 70, 46, '#efedfb', 6) + t(59, 90, 'Técnico', 'b2', 'middle') + t(59, 104, 'na TI', 'mini', 'middle');
       o += seta(96, 93, 116, 93, 0) + r(118, 72, 70, 42, '#f8f4ea', 14, 1.4) + t(153, 90, 'Servidor', 'b2', 'middle') + t(153, 104, 'internet 443', 'mini', 'middle');
@@ -1689,8 +1692,8 @@ export const FIG = {
     } },
   inventarioPadrao: { legenda: 'Inventário na prática: etiqueta de patrimônio com número de série, nome de máquina no padrão SETOR-TIPO-NÚMERO e o GLPI Agent enviando os dados de cada PC para o servidor.',
     svg: () => {
-      let o = t(300, 18, 'INVENTÁRIO: ETIQUETA, NOME PADRÃO E GLPI AGENT', 'm', 'middle');
-      o += corpo(14, 34, 200, 98, '#fffdf8', 6) + r(14, 34, 200, 22, '#23263a', 6, 1.4) + t(114, 49, 'PATRIMÔNIO · EMPRESA', 'mini claro', 'middle');
+      let o = t(300, 18, 'Inventário: etiqueta, nome padrão e GLPI agent', 'm', 'middle');
+      o += corpo(14, 34, 200, 98, '#fffdf8', 6) + r(14, 34, 200, 22, '#23263a', 6, 1.4) + t(114, 49, 'Patrimônio · empresa', 'mini claro', 'middle');
       o += t(114, 76, 'Nº 000231', 'b2', 'middle');
       for (let i = 0; i < 36; i++) o += l(40 + i * 4, 86, 40 + i * 4, 106, INK, (i * 7 % 3) + 1);
       o += t(114, 122, 'série BRJ4X21 · garantia 03/2027', 'mini', 'middle');
@@ -1708,7 +1711,7 @@ export const FIG = {
     } },
   patchCiclo: { legenda: 'O que acontece depois que uma falha é descoberta: o patch sai, a falha vira pública e quem não atualiza passa a ser alvo de ataques automáticos.',
     svg: () => {
-      let o = t(300, 18, 'POR QUE ATUALIZAR: A CORRIDA DEPOIS DO PATCH', 'm', 'middle');
+      let o = t(300, 18, 'Por que atualizar: a corrida depois do patch', 'm', 'middle');
       const passos = [['#f8f4ea', '1. Falha achada', 'ganha um código CVE'], ['#e7f5ea', '2. Patch sai', 'Patch Tuesday (2ª terça)'], ['#fff3c9', '3. Fica pública', 'atacantes estudam o patch'], ['#fdecea', '4. Sem atualizar?', 'vira alvo automático']];
       passos.forEach(([cor, a, b], i) => { const x = 14 + i * 146; o += corpo(x, 36, 134, 60, cor, 6) + t(x + 67, 60, a, 'b2', 'middle') + t(x + 67, 78, b, 'mini', 'middle'); if (i < 3) o += seta(x + 136, 66, x + 144, 66, 0); });
       o += r(14, 112, 280, 42, '#e7f5ea', 6, 1.4) + ok(32, 132) + t(50, 129, 'Atualizou: porta fechada', 'b2') + t(50, 145, 'teste em poucas máquinas, depois em todas', 'mini');
@@ -1718,7 +1721,7 @@ export const FIG = {
     } },
   edrBitlocker: { legenda: 'O antivírus compara arquivos com uma lista de ameaças conhecidas; o EDR vigia o comportamento. O BitLocker deixa o SSD ilegível fora do notebook, desde que a chave de recuperação esteja guardada.',
     svg: () => {
-      let o = t(300, 18, 'PROTEÇÃO DO PC: ANTIVÍRUS, EDR E BITLOCKER', 'm', 'middle');
+      let o = t(300, 18, 'Proteção do PC: antivírus, EDR e BitLocker', 'm', 'middle');
       o += corpo(12, 30, 282, 190, B, 8) + r(12, 30, 282, 26, '#23263a', 8, 1.6) + t(153, 47, 'Antivírus x EDR', 'b', 'middle');
       o += r(22, 64, 262, 50, '#f8f4ea', 6, 1.2) + t(32, 80, 'Antivírus: lista de procurados', 'b2') + t(32, 96, 'compara o arquivo com assinaturas', 'mini') + t(32, 107, 'vírus novo pode passar', 'mini');
       o += r(22, 122, 262, 88, '#e7f5ea', 6, 1.2) + t(32, 138, 'EDR: olha o comportamento', 'b2');
@@ -1734,7 +1737,7 @@ export const FIG = {
     } },
   eventosReinicio: { legenda: 'Para descobrir por que um PC reiniciou sozinho, filtre o log Sistema: o evento 1074 mostra quem pediu o reinício; só 41 e 6008 indicam desligamento brusco.',
     svg: () => {
-      let o = t(300, 18, 'PC REINICIOU SOZINHO? O VISUALIZADOR DE EVENTOS RESPONDE', 'm', 'middle');
+      let o = t(300, 18, 'PC reiniciou sozinho? O visualizador de eventos responde', 'm', 'middle');
       o += corpo(14, 50, 150, 56, '#efedfb', 6) + t(89, 72, 'eventvwr.msc', 'b2', 'middle') + t(89, 90, 'log Sistema · filtrar IDs', 'mini', 'middle');
       o += seta(166, 78, 196, 78, 0);
       o += corpo(198, 50, 150, 56, '#fff3c9', 6) + t(273, 72, 'Tem evento 1074?', 'b2', 'middle') + t(273, 90, '(pedido de reinício)', 'mini', 'middle');
@@ -1747,7 +1750,7 @@ export const FIG = {
     } },
   zabbixFluxo: { legenda: 'O Zabbix coleta dados dos servidores (agente), de switches e nobreaks (SNMP) e de qualquer aparelho com ping, compara com os gatilhos e avisa a equipe antes de virar incidente.',
     svg: () => {
-      let o = t(300, 18, 'MONITORAMENTO: O ZABBIX AVISA ANTES DO PROBLEMA', 'm', 'middle');
+      let o = t(300, 18, 'Monitoramento: o Zabbix avisa antes do problema', 'm', 'middle');
       o += corpo(14, 36, 150, 42, '#efedfb', 6) + t(89, 54, 'Servidores', 'b2', 'middle') + t(89, 69, 'Zabbix Agent', 'mini', 'middle');
       o += corpo(14, 88, 150, 42, '#e7f5ea', 6) + t(89, 106, 'Switch e nobreak', 'b2', 'middle') + t(89, 121, 'SNMP · UDP 161', 'mini', 'middle');
       o += corpo(14, 140, 150, 42, '#fff3c9', 6) + t(89, 158, 'Câmera, impressora', 'b2', 'middle') + t(89, 173, 'ping a cada minuto', 'mini', 'middle');
@@ -1762,7 +1765,7 @@ export const FIG = {
     } },
   mapaDefeito: { legenda: 'Descubra em que ponto o PC para: cada "não" leva a um caso diferente, com a sua própria ordem de testes, do mais barato ao mais caro.',
     svg: () => {
-      let o = t(300, 18, 'POR ONDE COMEÇAR: EM QUE PONTO O PC PARA?', 'm', 'middle');
+      let o = t(300, 18, 'Por onde começar: em que ponto o PC para?', 'm', 'middle');
       const pergunta = [['Algo', 'acende?'], ['Tem', 'imagem?'], ['Windows', 'carrega?'], ['Roda sem', 'tela azul?'], ['Fica', 'ligado?']];
       const caso = [['#fdecea', 'Energia', 'tomada, cabo, fonte'], ['#fff3c9', 'Vídeo', 'RAM, saída, bipes'], ['#efedfb', 'Boot', 'disco, ordem, UEFI'], ['#e8f0fb', 'Tela azul', 'anote o código'], ['#f8f4ea', 'Desliga', 'temperatura e fonte']];
       pergunta.forEach((q, i) => {
@@ -1777,7 +1780,7 @@ export const FIG = {
     } },
   temperaturaCpu: { legenda: 'Termômetro do processador: abaixo de 50 C em repouso é normal; 80 a 90 C pede atenção; acima de 95 C ocorre redução de velocidade (thermal throttling) e no limite a placa desliga o PC para proteger o chip.',
     svg: () => {
-      let o = t(390, 22, 'TEMPERATURA DO PROCESSADOR (CPU): FAIXAS E AÇÃO NA PRÁTICA', 'b2', 'middle');
+      let o = t(390, 22, 'Temperatura do processador (CPU): faixas e ação na prática', 'b2', 'middle');
       const X = (T) => 40 + (T - 30) * 700 / 75;
       const faixas = [
         [30, 50, '#dcfce7', 'Repouso ideal', '30 a 50 C'],
@@ -1805,7 +1808,7 @@ export const FIG = {
     } },
   matrizPrioridade: { legenda: 'Matriz de prioridade: a TI cruza a urgência (alguém está parado agora?) com o impacto (quantas pessoas são afetadas) para decidir a ordem dos chamados.',
     svg: () => {
-      let o = t(300, 18, 'PRIORIDADE = URGÊNCIA x IMPACTO', 'm', 'middle');
+      let o = t(300, 18, 'Prioridade = urgência x impacto', 'm', 'middle');
       o += r(130, 30, 226, 20, '#23263a', 5, 1.2) + t(243, 44, 'IMPACTO: 1 pessoa', 'mini claro', 'middle');
       o += r(366, 30, 220, 20, '#23263a', 5, 1.2) + t(476, 44, 'IMPACTO: setor ou empresa', 'mini claro', 'middle');
       o += corpo(14, 58, 108, 72, '#23263a', 6) + t(68, 90, 'Urgente', 'b', 'middle') + t(68, 106, 'alguém parado', 'mini claro', 'middle');
@@ -1818,7 +1821,7 @@ export const FIG = {
     } },
   gitConflito: { legenda: 'Anatomia de um conflito de merge: entre HEAD e a divisória está a versão da sua branch; entre a divisória e o nome da outra branch, a versão que chegou. Escolha, apague os marcadores e faça o commit.',
     svg: () => {
-      let o = t(300, 18, 'CONFLITO DE MERGE: COMO LER E RESOLVER', 'm', 'middle');
+      let o = t(300, 18, 'Conflito de merge: como ler e resolver', 'm', 'middle');
       o += corpo(14, 32, 330, 132, '#23263a', 8) + t(26, 50, 'servidor.js', 'mini claro');
       o += r(20, 89, 318, 16, VERDE, 3, 0) + r(20, 125, 318, 16, ROXO, 3, 0);
       const linhas = [['&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD', 'começo do conflito'], ['const portaPadrao = 8080;', 'sua branch (HEAD)'], ['=======', 'divisória'], ['const portaPadrao = 3000;', 'a outra branch'], ['&gt;&gt;&gt;&gt;&gt;&gt;&gt; ajusta-porta', 'fim do conflito']];
@@ -1833,7 +1836,7 @@ export const FIG = {
     } },
   natTabela: { legenda: 'NAT: todos os aparelhos de dentro saem pelo mesmo endereço público. O roteador anota na tabela quem pediu o quê e usa essa anotação para devolver cada resposta ao aparelho certo.',
     svg: () => {
-      let o = t(300, 18, 'NAT: VÁRIOS APARELHOS, UM ENDEREÇO PÚBLICO', 'm', 'middle');
+      let o = t(300, 18, 'NAT: vários aparelhos, um endereço público', 'm', 'middle');
       const ap = [['Notebook', '192.168.0.10', '51320', '40001'], ['Celular', '192.168.0.11', '49800', '40002'], ['PC', '192.168.0.12', '52011', '40003']];
       o += corpo(196, 32, 216, 162, '#efedfb', 8) + t(304, 52, 'Roteador (NAT)', 'b2', 'middle');
       o += r(206, 62, 196, 18, '#23263a', 4, 1.2) + t(212, 75, 'DENTRO', 'mini claro') + t(396, 75, 'FORA', 'mini claro', 'end');
@@ -1851,7 +1854,7 @@ export const FIG = {
     } },
   portaRedirecionada: { legenda: 'Redirecionamento de porta: uma regra no roteador manda o que chega na porta 8080 do endereço público para o DVR na rede interna. Porta sem regra não entra.',
     svg: () => {
-      let o = t(300, 18, 'REDIRECIONAMENTO DE PORTA: DE FORA PARA DENTRO', 'm', 'middle');
+      let o = t(300, 18, 'Redirecionamento de porta: de fora para dentro', 'm', 'middle');
       o += corpo(14, 44, 140, 56, '#e7f5ea', 6) + t(84, 66, 'Celular na rua', 'b2', 'middle') + t(84, 84, 'abre :8080', 'mini', 'middle');
       o += seta(156, 72, 186, 72, 0);
       o += corpo(188, 32, 236, 150, '#efedfb', 8) + t(306, 52, 'Roteador', 'b2', 'middle') + t(306, 66, 'IP público 203.0.113.25', 'mini', 'middle');
@@ -1865,14 +1868,14 @@ export const FIG = {
     } },
   cgnat: { legenda: 'CGNAT: a operadora coloca o seu roteador atrás de mais um NAT e divide um endereço público entre vários clientes. Se o IP da WAN for diferente do que aparece num site de "qual é meu IP", redirecionar porta no seu roteador não resolve.',
     svg: () => {
-      let o = t(300, 18, 'CGNAT: QUANDO O IP DO SEU ROTEADOR NÃO É PÚBLICO', 'm', 'middle');
+      let o = t(300, 18, 'CGNAT: quando o IP do seu roteador não é público', 'm', 'middle');
       const cx = [['#fff3c9', 'DVR', '192.168.0.50'], ['#efedfb', 'Seu roteador', 'WAN 100.72.18.4'], ['#fdecea', 'Operadora', 'mais um NAT'], ['#e7f5ea', 'Internet', 'vê 203.0.113.25']];
       cx.forEach(([cor, tit, sub], i) => {
         const x = 14 + i * 146;
         o += corpo(x, 34, 134, 52, cor, 6) + t(x + 67, 56, tit, 'b2', 'middle') + t(x + 67, 74, sub, 'mini', 'middle');
         if (i < 3) o += seta(x + 136, 60, x + 144, 60, 0);
       });
-      o += t(300, 108, 'COMO DESCOBRIR', 'm', 'middle');
+      o += t(300, 108, 'Como descobrir', 'm', 'middle');
       o += corpo(14, 118, 262, 50, '#f8f4ea', 6) + t(145, 138, 'IP da WAN no painel do roteador', 'mini', 'middle') + t(145, 156, '100.72.18.4', 'b2', 'middle');
       o += t(300, 149, '≠', 'b2', 'middle');
       o += corpo(324, 118, 262, 50, '#f8f4ea', 6) + t(455, 138, 'IP num site como meuip.com.br', 'mini', 'middle') + t(455, 156, '203.0.113.25', 'b2', 'middle');
@@ -1881,7 +1884,7 @@ export const FIG = {
     } },
   ledPernas: { legenda: 'O LED só acende num sentido: a perna comprida (ânodo) vai no positivo, a curta (cátodo, do lado reto) no negativo. O resistor em série limita a corrente para ele não queimar.',
     svg: () => {
-      let o = t(300, 18, 'LED, DIODO E O RESISTOR QUE PROTEGE', 'm', 'middle');
+      let o = t(300, 18, 'LED, diodo e o resistor que protege', 'm', 'middle');
       // LED desenhado
       o += p('M70 50 a26 26 0 0 1 52 0 v34 h-52 z', '#fde3e0') + l(118, 50, 118, 84, INK, 3) + r(64, 84, 64, 8, '#fbd0cb', 2, 1.6);
       o += l(82, 92, 82, 160, '#9aa0ab', 3) + l(110, 92, 110, 140, '#9aa0ab', 3);
@@ -1904,7 +1907,7 @@ export const FIG = {
     } },
   serieParalelo: { legenda: 'Em série, a mesma corrente passa por tudo e as tensões se somam. Em paralelo, todos recebem a mesma tensão e as correntes se somam.',
     svg: () => {
-      let o = t(300, 18, 'SÉRIE E PARALELO', 'm', 'middle');
+      let o = t(300, 18, 'Série e paralelo', 'm', 'middle');
       const res = (x, y, vert = false) => vert ? r(x - 8, y, 16, 40, '#f3e2cf', 4) : r(x, y - 8, 40, 16, '#f3e2cf', 4);
       o += corpo(14, 32, 278, 170, B, 8) + t(153, 52, 'Série: um atrás do outro', 'b2', 'middle');
       o += r(32, 96, 22, 50, '#efedfb', 3) + t(43, 126, '9V', 'mini', 'middle');
@@ -1920,7 +1923,7 @@ export const FIG = {
     } },
   curtoFusivel: { legenda: 'No curto-circuito a corrente acha um caminho quase sem resistência, dispara e esquenta tudo. O fusível é o elo fraco de propósito: queima antes e protege o resto.',
     svg: () => {
-      let o = t(300, 18, 'CURTO-CIRCUITO E FUSÍVEL', 'm', 'middle');
+      let o = t(300, 18, 'Curto-circuito e fusível', 'm', 'middle');
       const circ = (x0, titulo, curto) => {
         let g = corpo(x0, 32, 278, 170, B, 8) + t(x0 + 139, 52, titulo, 'b2', 'middle');
         g += r(x0 + 18, 96, 22, 50, '#efedfb', 3) + t(x0 + 29, 126, '12V', 'mini', 'middle');
@@ -1937,7 +1940,7 @@ export const FIG = {
     } },
   capacitor: { legenda: 'Capacitor bom tem o topo reto. Estufado (topo abaulado) ou vazando um líquido marrom é defeito certo, muito comum em fontes e placas-mãe antigas.',
     svg: () => {
-      let o = t(300, 18, 'CAPACITOR BOM E ESTUFADO', 'm', 'middle');
+      let o = t(300, 18, 'Capacitor bom e estufado', 'm', 'middle');
       const cap = (cx, ruim) => {
         let g = r(cx - 30, 50, 60, 96, '#2a59c9', 6) + r(cx - 30, 50, 12, 96, '#e8ecf6', 6, 0);
         g += ruim ? p(`M${cx - 30} 52 Q${cx} 22 ${cx + 30} 52`, '#9fb6e8') : l(cx - 30, 50, cx + 30, 50, INK, 2);
@@ -1952,7 +1955,7 @@ export const FIG = {
     } },
   terminalAnatomia: { legenda: 'Um comando no terminal tem partes: quem executa (sudo), o programa (apt), a ação (install) e o alvo. Na dúvida, o --help e o man explicam cada opção.',
     svg: () => {
-      let o = t(300, 18, 'AS PARTES DE UM COMANDO NO TERMINAL', 'm', 'middle');
+      let o = t(300, 18, 'As partes de um comando no terminal', 'm', 'middle');
       o += r(14, 32, 572, 46, '#1c1d22', 8, 1.6) + `<text x="34" y="62" class="tela">$ sudo apt install htop</text>`;
       const partes = [[52, 'sudo', 'como administrador', 'pede a sua senha'], [112, 'apt', 'o programa:', 'instalador de pacotes'], [178, 'install', 'a ação', ''], [244, 'htop', 'o alvo:', 'o que instalar']];
       partes.forEach(([x, nome, a, b], i) => {
@@ -1966,7 +1969,7 @@ export const FIG = {
     } },
   ipPartes: { legenda: 'Um endereço IP tem duas partes. A máscara diz onde termina a parte da rede (a rua) e começa a parte do aparelho (o número da casa).',
     svg: () => {
-      let o = t(300, 18, 'AS DUAS PARTES DE UM ENDEREÇO IP', 'm', 'middle');
+      let o = t(300, 18, 'As duas partes de um endereço IP', 'm', 'middle');
       const oct = ['192', '168', '0', '27'];
       oct.forEach((v, i) => {
         const x = 96 + i * 104, rede = i < 3;
@@ -1982,9 +1985,9 @@ export const FIG = {
     } },
   natFluxo: { legenda: 'No NAT, o roteador anota em uma tabela qual PC interno abriu cada porta, troca o IP privado pelo único IP público da operadora e devolve cada resposta para o aparelho certo.',
     svg: () => {
-      let o = t(320, 18, 'COMO O NAT TRADUZ VÁRIOS IPS INTERNOS PARA UM IP PÚBLICO', 'm', 'middle');
+      let o = t(320, 18, 'Como o NAT traduz vários IPs internos para um IP público', 'm', 'middle');
       // Rede interna (LAN)
-      o += r(14, 32, 184, 166, '#eef3fb', 8, 1.4) + t(106, 48, 'REDE INTERNA (LAN)', 'mini', 'middle');
+      o += r(14, 32, 184, 166, '#eef3fb', 8, 1.4) + t(106, 48, 'Rede interna (LAN)', 'mini', 'middle');
       o += corpo(28, 60, 156, 48, B, 6) + t(106, 80, 'Notebook Ana', 'b2', 'middle') + t(106, 96, '192.168.0.27 : 51420', 'mini', 'middle');
       o += corpo(28, 130, 156, 48, B, 6) + t(106, 150, 'PC Financeiro', 'b2', 'middle') + t(106, 166, '192.168.0.34 : 51421', 'mini', 'middle');
       // Roteador NAT no centro
@@ -1997,7 +2000,7 @@ export const FIG = {
       o += `<text x="254" y="148" class="mini" style="fill:#e2e8f0">.34:51421 -&gt; :40002</text>`;
       o += `<text x="320" y="165" class="mini" text-anchor="middle" style="fill:#86efac">guarda ida e volta</text>`;
       // Internet / Servidor
-      o += r(442, 32, 184, 166, '#e7f5ea', 8, 1.4) + t(534, 48, 'INTERNET (WAN)', 'mini', 'middle');
+      o += r(442, 32, 184, 166, '#e7f5ea', 8, 1.4) + t(534, 48, 'Internet (WAN)', 'mini', 'middle');
       o += corpo(456, 78, 156, 76, B, 6) + t(534, 100, 'Site / API', 'b2', 'middle') + t(534, 117, '142.250.219.46 : 443', 'mini', 'middle') + t(534, 138, 'enxerga só 187.45.12.90', 'mini', 'middle');
       // Setas
       o += seta(186, 84, 230, 100, 0) + seta(186, 154, 230, 138, 0);
@@ -2007,7 +2010,7 @@ export const FIG = {
     } },
   dnsRegistros: { legenda: 'Os cinco registros DNS que aparecem o tempo todo em sites, servidores, cloud e e-mail corporativo.',
     svg: () => {
-      let o = t(320, 18, 'OS 5 REGISTROS DNS MAIS USADOS NA PRÁTICA', 'm', 'middle');
+      let o = t(320, 18, 'Os 5 registros DNS mais usados na prática', 'm', 'middle');
       const itens = [
         ['A', '#2563eb', '#e8f0fb', 'Nome -> IPv4', 'app.empresa.com -> 203.0.113.10'],
         ['AAAA', '#4f46e5', '#eef2ff', 'Nome -> IPv6', 'app.empresa.com -> 2804:14d:...'],
@@ -2027,7 +2030,7 @@ export const FIG = {
     } },
   linuxPipeline: { legenda: 'Cada comando faz uma tarefa pequena e passa o resultado adiante pelo pipe (|). No final, > grava o resultado filtrado em um arquivo.',
     svg: () => {
-      let o = t(320, 18, 'LINHA DE MONTAGEM NO LINUX: PIPE (|) E REDIRECIONAMENTO (>)', 'm', 'middle');
+      let o = t(320, 18, 'Linha de montagem no Linux: pipe (|) e redirecionamento (>)', 'm', 'middle');
       const etapas = [
         [14, '#23263a', '#ffffff', '#93c5fd', '1. LER ARQUIVO', 'cat auth.log', '50.000 linhas'],
         [172, '#1d4ed8', '#ffffff', '#dbeafe', '2. FILTRAR (|)', 'grep "Failed"', '18 linhas'],
@@ -2051,7 +2054,7 @@ export const FIG = {
     } },
   ambientesDevProd: { legenda: 'Nenhuma alteração vai direto para os clientes ou para o escritório inteiro: primeiro roda em Desenvolvimento, depois passa por Homologação (cópia fiel) e só então entra em Produção com plano de rollback.',
     svg: () => {
-      let o = t(320, 18, 'FLUXO SEGURO DE MUDANÇAS: DEV -> HOMOLOGAÇÃO -> PRODUÇÃO', 'm', 'middle');
+      let o = t(320, 18, 'Fluxo seguro de mudanças: dev -> homologação -> produção', 'm', 'middle');
       const cols = [
         [14, '#e8f0fb', '#1d4ed8', '1. DESENVOLVIMENTO', 'DEV / Local', 'Onde se cria e testa', 'Quebrou? Ninguém sofre'],
         [226, '#fef3c7', '#b45309', '2. HOMOLOGAÇÃO', 'Staging / QA', 'Cópia fiel da produção', 'Valida com equipe e dados'],
@@ -2071,7 +2074,7 @@ export const FIG = {
     } },
   restAnatomia: { legenda: 'Numa chamada REST, o método diz a ação, o Path Param aponta o item exato (/42) e a Query String (?moeda=BRL) filtra ou ordena o retorno.',
     svg: () => {
-      let o = t(320, 18, 'ANATOMIA DE UMA CHAMADA DE API REST', 'm', 'middle');
+      let o = t(320, 18, 'Anatomia de uma chamada de API REST', 'm', 'middle');
       // Barra de URL escura
       o += r(14, 34, 612, 42, '#1c1d22', 8, 1.4);
       o += r(24, 42, 54, 26, '#2563eb', 4, 0) + `<text x="51" y="59" class="b2" text-anchor="middle" style="fill:#ffffff">GET</text>`;
@@ -2096,7 +2099,7 @@ export const FIG = {
     } },
   faixaDhcp: { legenda: 'Uma rede /24 bem organizada: o roteador no .1, os aparelhos com IP fixo numa faixa reservada e o DHCP entregando o resto. Assim um IP fixo nunca bate com um automático.',
     svg: () => {
-      let o = t(300, 18, 'QUEM FICA COM CADA NÚMERO DA REDE 192.168.0.X', 'm', 'middle');
+      let o = t(300, 18, 'Quem fica com cada número da rede 192.168.0.x', 'm', 'middle');
       const fx = [[1, 1, '#23263a', '.1', 'roteador'], [2, 99, '#e8f0fb', '.2 a .99', 'IP fixo: impressora, servidor, câmeras'], [100, 220, '#e7f5ea', '.100 a .220', 'DHCP: notebooks e celulares'], [221, 254, '#f3f1ea', '.221 a .254', 'livre']];
       const X = v => 20 + (v - 1) * 560 / 254;
       fx.forEach(([a, b, cor, rot, desc], i) => {
@@ -2111,7 +2114,7 @@ export const FIG = {
     } },
   gatewaySaida: { legenda: 'Para falar com alguém da mesma rede, o computador vai direto. Para qualquer outro endereço, como um site, ele entrega o pacote ao gateway, que normalmente é o roteador.',
     svg: () => {
-      let o = t(300, 18, 'DIRETO OU PELO GATEWAY?', 'm', 'middle');
+      let o = t(300, 18, 'Direto ou pelo gateway?', 'm', 'middle');
       o += r(14, 30, 380, 176, '#eef3fb', 10, 1.4) + t(24, 48, 'REDE 192.168.0.0/24', 'mini');
       o += corpo(30, 70, 120, 44, B, 6) + t(90, 90, 'Seu PC', 'b2', 'middle') + t(90, 105, '192.168.0.27', 'mini', 'middle');
       o += corpo(250, 64, 130, 44, B, 6) + t(315, 84, 'Impressora', 'b2', 'middle') + t(315, 99, '192.168.0.50', 'mini', 'middle');
@@ -2125,7 +2128,7 @@ export const FIG = {
     } },
   dnsAgenda: { legenda: 'Antes de abrir um site, o computador pergunta ao servidor DNS qual é o número (IP) daquele nome. Só depois ele vai até o site, usando o número.',
     svg: () => {
-      let o = t(300, 18, 'A AGENDA DA INTERNET', 'm', 'middle');
+      let o = t(300, 18, 'A agenda da internet', 'm', 'middle');
       o += corpo(20, 70, 130, 56, B, 6) + t(85, 94, 'Seu PC', 'b2', 'middle') + t(85, 111, 'digitou google.com', 'mini', 'middle');
       o += corpo(250, 34, 140, 56, '#efedfb', 6) + t(320, 58, 'Servidor DNS', 'b2', 'middle') + t(320, 75, 'ex.: 8.8.8.8 ou 1.1.1.1', 'mini', 'middle');
       o += corpo(440, 116, 140, 56, '#e7f5ea', 6) + t(510, 140, 'Site', 'b2', 'middle') + t(510, 157, '142.250.78.14', 'mini', 'middle');
@@ -2150,7 +2153,7 @@ export const FIG = {
     } },
   iconeRede: { legenda: 'O ícone de rede no canto da tela do Windows já diz muito: tudo certo, conectado mas sem internet, ou sem conexão nenhuma.',
     svg: () => {
-      let o = t(300, 18, 'O QUE O ÍCONE DE REDE ESTÁ DIZENDO', 'm', 'middle');
+      let o = t(300, 18, 'O que o ícone de rede está dizendo', 'm', 'middle');
       const wifi = (cx, cy, cor) => p(`M${cx - 22} ${cy - 8} Q${cx} ${cy - 30} ${cx + 22} ${cy - 8}`, 'none', cor, 3) + p(`M${cx - 14} ${cy} Q${cx} ${cy - 15} ${cx + 14} ${cy}`, 'none', cor, 3) + c(cx, cy + 8, 3.5, cor, 1);
       const caixas = [
         ['Wi-Fi normal', 'conectado e com internet', 'Está tudo certo aqui', (cx, cy) => wifi(cx, cy, INK) + ok(cx + 30, cy + 6)],
@@ -2168,7 +2171,7 @@ export const FIG = {
     } },
   testesRede: { legenda: 'Os testes de rede vão de perto para longe: o computador, o roteador, a internet e o DNS. O primeiro que falha mostra onde está o problema.',
     svg: () => {
-      let o = t(300, 18, 'A ORDEM DOS TESTES: DE PERTO PARA LONGE', 'm', 'middle');
+      let o = t(300, 18, 'A ordem dos testes: de perto para longe', 'm', 'middle');
       const passo = [['Tenho IP?', 'ipconfig', 'cabo ou DHCP', '169.254 = sem DHCP'], ['Roteador?', 'ping 192.168.0.1', 'rede local', 'cabo, switch, Wi-Fi'], ['Internet?', 'ping 8.8.8.8', 'operadora', 'veja a ONU e o link'], ['DNS?', 'ping google.com', 'DNS', 'nslookup e flushdns'], ['Onde para?', 'tracert 8.8.8.8', 'último salto', 'que respondeu']];
       passo.forEach(([q, cmd, onde, dica], i) => {
         const x = 14 + i * 118, cx = x + 50;
@@ -2182,7 +2185,7 @@ export const FIG = {
     } },
   planejarRede: { legenda: 'Da contagem de aparelhos sai todo o resto: pontos com 20% de reserva, o switch, o patch panel, o rack e o nobreak. Exemplo com 10 PCs, 2 impressoras, 1 câmera e 2 access points.',
     svg: () => {
-      let o = t(300, 18, 'DA CONTAGEM AO RACK', 'm', 'middle');
+      let o = t(300, 18, 'Da contagem ao rack', 'm', 'middle');
       const et = [['#f8f4ea', 'Contar', 'cada aparelho', 'com cabo', '15 aparelhos'], ['#efedfb', 'Pontos', 'contagem', 'mais 20%', '18 pontos'], ['#e8f0fb', 'Switch', '1 porta por ponto', 'mais 1', '24 portas PoE'], ['#fff3c9', 'Patch', '24 pontos', 'por painel', '1 painel'], ['#e7f5ea', 'Rack', 'painéis, switch,', 'nobreak e folga', 'rack 8U'], ['#fdecea', 'Nobreak', 'consumo do rack', 'mais 30%', '600 VA']];
       et.forEach(([cor, tit, a, b, ex], i) => {
         const x = 14 + i * 97;
@@ -2196,7 +2199,7 @@ export const FIG = {
     } },
   controladoraAps: { legenda: 'A controladora configura todos os access points de uma vez: as mesmas redes Wi-Fi em todos, cada rede na sua VLAN e cada AP num canal diferente do vizinho.',
     svg: () => {
-      let o = t(300, 18, 'UMA CONTROLADORA, VÁRIOS ACCESS POINTS', 'm', 'middle');
+      let o = t(300, 18, 'Uma controladora, vários access points', 'm', 'middle');
       o += corpo(190, 32, 220, 54, '#23263a', 8) + t(300, 54, 'Controladora', 'b', 'middle') + t(300, 72, 'UniFi, Omada ou na nuvem', 'mini claro', 'middle');
       const aps = [['AP Recepção', 'canal 1'], ['AP Escritório', 'canal 6'], ['AP Reunião', 'canal 11']];
       aps.forEach(([nome, canal], i) => {
@@ -2204,7 +2207,7 @@ export const FIG = {
         o += seta(300, 88, cx, 118, i === 1 ? 0 : (i === 0 ? -14 : 14));
         o += corpo(x, 120, 172, 50, '#efedfb', 6) + t(cx, 141, nome, 'b2', 'middle') + t(cx, 158, '2,4 GHz no ' + canal, 'mini', 'middle');
       });
-      o += t(300, 190, 'AS MESMAS REDES EM TODOS OS APs', 'm', 'middle');
+      o += t(300, 190, 'As mesmas redes em todos os APs', 'm', 'middle');
       const ssid = [['#e8f0fb', 'Empresa', 'VLAN 10'], ['#fff3c9', 'Visitantes', 'VLAN 30'], ['#e7f5ea', 'Câmeras', 'VLAN 40']];
       ssid.forEach(([cor, nome, vlan], i) => { const x = 14 + i * 200; o += r(x, 200, 172, 26, cor, 13, 1.6) + t(x + 86, 217, nome + ' → ' + vlan, 'mini', 'middle'); });
       o += r(14, 240, 572, 24, '#f8f4ea', 6, 1.4) + t(300, 256, 'Configura uma vez e vale para todos: canais sem briga e roaming sem queda', 'm', 'middle');
@@ -2212,7 +2215,7 @@ export const FIG = {
     } },
   senhas2fa: { legenda: 'Um gerenciador guarda senhas únicas para cada serviço atrás de uma senha-mestra. A segunda fechadura (2FA por aplicativo autenticador) bloqueia o invasor mesmo se a senha vazar.',
     svg: () => {
-      let o = t(300, 18, 'COFRE DE SENHAS + SEGUNDA FECHADURA (2FA)', 'm', 'middle');
+      let o = t(300, 18, 'Cofre de senhas + segunda fechadura (2FA)', 'm', 'middle');
       // Esquerda: Cofre de Senhas
       o += corpo(14, 32, 278, 168, '#f8f4ea', 8) + t(153, 52, '1. Cofre de Senhas (Bitwarden / KeePass)', 'b2', 'middle');
       o += corpo(26, 66, 94, 52, '#23263a', 6) + t(73, 88, '1 senha-mestra', 'mini claro', 'middle') + t(73, 103, 'só você decora', 'mini claro', 'middle');
@@ -2234,7 +2237,7 @@ export const FIG = {
     } },
   bitlockerChave: { legenda: 'Com o BitLocker ligado, o SSD roubado fica ilegível em outro PC. A chave de recuperação de 48 dígitos precisa estar salva no AD ou na conta Microsoft antes de qualquer manutenção.',
     svg: () => {
-      let o = t(300, 18, 'BITLOCKER: DISCO CRIPTOGRAFADO E CHAVE DE RECUPERAÇÃO', 'm', 'middle');
+      let o = t(300, 18, 'BitLocker: disco criptografado e chave de recuperação', 'm', 'middle');
       // Esquerda: Notebook + SSD criptografado
       o += corpo(14, 34, 168, 144, '#e8f0fb', 8) + t(98, 54, 'Notebook corporativo', 'b2', 'middle');
       o += r(28, 64, 140, 44, '#23263a', 6, 1.4) + t(98, 83, 'SSD Criptografado', 'b2 claro', 'middle') + t(98, 98, 'BitLocker + chip TPM', 'mini claro', 'middle');
@@ -2257,7 +2260,7 @@ export const FIG = {
     } },
   smbMapeamento: { legenda: 'A pasta mapeada (como F:) viaja pela rede interna na porta TCP 445 (SMB) até o servidor de arquivos, onde as duas trancas (Compartilhamento e NTFS) são conferidas juntas.',
     svg: () => {
-      let o = t(300, 18, 'PASTA DE REDE (SMB): DO PC DO SETOR AO SERVIDOR', 'm', 'middle');
+      let o = t(300, 18, 'Pasta de rede (SMB): do PC do setor ao servidor', 'm', 'middle');
       // Esquerda: PC do setor
       o += corpo(14, 36, 156, 110, '#e8f0fb', 8) + t(92, 56, 'PC do setor', 'b2', 'middle');
       o += r(26, 66, 132, 34, '#fffdf8', 5, 1.3) + t(92, 81, 'Unidade F:\\ mapeada', 'b2', 'middle') + t(92, 95, 'aparece como HD extra', 'mini', 'middle');
@@ -2283,7 +2286,7 @@ export const FIG = {
     } },
   gpoEscopo: { legenda: 'As GPOs aplicam na ordem LSDOU (Local, Site, Domínio, OU): em caso de conflito, a OU mais próxima vence. Use gpupdate /force para puxar na hora e gpresult /r para conferir o que aplicou.',
     svg: () => {
-      let o = t(300, 18, 'ORDEM LSDOU DAS GPOs: A ÚLTIMA QUE APLICA VENCE', 'm', 'middle');
+      let o = t(300, 18, 'Ordem LSDOU das GPOs: a última que aplica vence', 'm', 'middle');
       const etapas = [
         ['#f8f4ea', '#23263a', 'L', 'Local', 'Política local', 'do próprio PC', '1º a aplicar'],
         ['#e8f0fb', '#23263a', 'S', 'Site', 'Filial ou prédio', 'na rede AD', '2º a aplicar'],
@@ -2309,7 +2312,7 @@ export const FIG = {
     } },
   modeloOsi7: { legenda: 'As 7 camadas do Modelo OSI organizam como os dados viajam pela rede. No dia a dia, você diagnostica de baixo para cima: primeiro cabo e switch (1-2), depois IP e ping (3), e por fim porta, DNS e aplicativo (4-7).',
     svg: () => {
-      let o = t(300, 18, 'MODELO OSI: AS 7 CAMADAS E COMO DIAGNOSTICAR DE BAIXO PARA CIMA', 'm', 'middle');
+      let o = t(300, 18, 'Modelo OSI: as 7 camadas e como diagnosticar de baixo para cima', 'm', 'middle');
       const camadas = [
         ['7', 'Aplicação', 'HTTP, HTTPS, DNS, SSH, SMTP', '#efedfb', ROXO],
         ['6', 'Apresentação', 'TLS (cadeado), UTF-8, JSON', '#efedfb', ROXO],
@@ -2351,7 +2354,7 @@ export const FIG = {
     } },
   tcpVsUdp: { legenda: 'O TCP negocia a conexão (SYN, SYN-ACK, ACK) e garante que cada pacote chegue na ordem certa. O UDP manda direto sem esperar confirmação para manter a latência mínima.',
     svg: () => {
-      let o = t(300, 18, 'TCP VS UDP: ENTREGA GARANTIDA OU VELOCIDADE MÁXIMA', 'm', 'middle');
+      let o = t(300, 18, 'TCP vs UDP: entrega garantida ou velocidade máxima', 'm', 'middle');
       // Esquerda: TCP
       o += corpo(14, 32, 278, 232, '#e8f0fb', 8);
       o += r(24, 42, 258, 26, AZ, 5, 1.2) + t(153, 59, 'TCP · Carta registrada', 'b2 claro', 'middle');
@@ -2385,7 +2388,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'DO ENTER NO NAVEGADOR ATÉ A PÁGINA NA TELA (5 ETAPAS)', 'b2', 'middle');
+      o += t(430, 30, 'Do Enter no navegador até a página na tela (5 etapas)', 'b2', 'middle');
       const etapas = [
         { x: 24, n: '1', cor: IND, fundo: '#eef2ff', tit: 'Navegador', l1: 'Usuário digita', l2: 'erp.empresa.com', erro: 'URL errada' },
         { x: 188, n: '2', cor: TEAL, fundo: '#ecfdf5', tit: 'DNS', l1: 'Traduz nome', l2: 'em IP 200.10.2.5', erro: 'NAME_NOT_RESOLVED' },
@@ -2414,12 +2417,12 @@ export const FIG = {
       });
       // Faixas inferiores: Frontend vs Backend
       o += `<rect x="24" y="222" width="396" height="74" rx="8" fill="#eef2ff" stroke="${IND}" stroke-width="1.6"/>`;
-      o += t(40, 245, 'LADO DO CLIENTE (FRONTEND)', 'b2');
+      o += t(40, 245, 'Lado do cliente (frontend)', 'b2');
       o += t(40, 265, 'Roda no navegador do usuário (Chrome, Edge, celular).', 'mini');
       o += t(40, 282, 'Desenha telas, envia pedidos HTTP e mostra resultados.', 'mini');
 
       o += `<rect x="440" y="222" width="396" height="74" rx="8" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.6"/>`;
-      o += t(456, 245, 'LADO DO SERVIDOR (BACKEND + BANCO)', 'b2');
+      o += t(456, 245, 'Lado do servidor (backend + banco)', 'b2');
       o += t(456, 265, 'Roda no servidor ou nuvem. Valida login e permissões.', 'mini');
       o += t(456, 282, 'Processa regras de negócio, consulta SQL e devolve JSON.', 'mini');
       return svg(860, 320, o);
@@ -2428,7 +2431,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'MAPA RÁPIDO DOS CÓDIGOS DE STATUS HTTP', 'b2', 'middle');
+      o += t(430, 30, 'Mapa rápido dos códigos de status HTTP', 'b2', 'middle');
       const cols = [
         { x: 24, cor: TEAL, fundo: '#ecfdf5', fam: '2xx · Sucesso', sub: 'Pedido atendido', itens: [['200 OK', 'Resposta normal'], ['201 Created', 'Registro criado'], ['204 No Content', 'OK sem corpo']], quem: 'Servidor respondeu bem' },
         { x: 230, cor: IND, fundo: '#eef2ff', fam: '3xx · Redireciona', sub: 'Mudou de endereço', itens: [['301 Moved', 'Mudança definitiva'], ['302 Found', 'Desvio temporário'], ['304 Not Modified', 'Usa cópia em cache']], quem: 'Navegador segue a rota' },
@@ -2457,7 +2460,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'TABELAS RELACIONAIS: CHAVE PRIMÁRIA (PK), ESTRANGEIRA (FK) E JOIN', 'b2', 'middle');
+      o += t(430, 30, 'Tabelas relacionais: chave primária (PK), estrangeira (FK) e JOIN', 'b2', 'middle');
 
       // Tabela clientes (esquerda)
       o += sombra(28, 48, 340, 146, 8);
@@ -2565,7 +2568,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'CHAVES E RELACIONAMENTOS: PK, FK, 1:N E TABELAS CONECTADAS', 'b2', 'middle');
+      o += t(430, 30, 'Chaves e relacionamentos: PK, FK, 1:N e tabelas conectadas', 'b2', 'middle');
 
       // Tabela clientes (esquerda)
       o += sombra(24, 48, 224, 180, 8);
@@ -2641,7 +2644,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'BANCO RELACIONAL (SQL) VS NOSQL NA PRÁTICA', 'b2', 'middle');
+      o += t(430, 30, 'Banco relacional (SQL) vs NoSQL na prática', 'b2', 'middle');
 
       // Painel Esquerdo: Relacional (SQL)
       o += sombra(24, 46, 396, 252, 8);
@@ -2700,7 +2703,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', CORAL = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'COMO O BANCO PROCESSA UMA CONSULTA SQL (ORDEM REAL DE EXECUÇÃO)', 'b2', 'middle');
+      o += t(430, 30, 'Como o banco processa uma consulta SQL (ordem real de execução)', 'b2', 'middle');
 
       const etapas = [
         { n: '1', tit: 'FROM / JOIN', sub: 'Acha e cruza', sub2: 'as tabelas', cor: IND, bg: '#eef2ff' },
@@ -2746,7 +2749,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'ÍNDICES (VELOCIDADE) E TRANSAÇÕES ACID (SEGURANÇA)', 'b2', 'middle');
+      o += t(430, 30, 'Índices (velocidade) e transações ACID (segurança)', 'b2', 'middle');
 
       // Painel Esquerdo: Índices
       o += sombra(24, 46, 396, 252, 8);
@@ -2810,7 +2813,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'QUEM CUIDA DE CADA CAMADA: LOCAL VS IAAS VS PAAS VS SAAS', 'b2', 'middle');
+      o += t(430, 30, 'Quem cuida de cada camada: local vs IaaS vs PaaS vs SaaS', 'b2', 'middle');
 
       const camadas = ['Aplicação e Dados', 'Runtime / Docker', 'Sistema Operacional', 'Rede e Virtualização', 'Hardware e Data Center'];
       const colunas = [
@@ -2852,7 +2855,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'MÁQUINAS VIRTUAIS (VM) VS CONTÊINERES (DOCKER)', 'b2', 'middle');
+      o += t(430, 30, 'Máquinas virtuais (VM) vs contêineres (Docker)', 'b2', 'middle');
 
       // Painel Esquerdo: VMs
       o += sombra(24, 46, 396, 252, 8);
@@ -2902,7 +2905,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'DOCKER COMPOSE: PORTAS, DNS INTERNO, .ENV E VOLUME PERSISTENTE', 'b2', 'middle');
+      o += t(430, 30, 'Docker Compose: portas, DNS interno, .env e volume persistente', 'b2', 'middle');
 
       // Navegador / Usuário (esquerda)
       o += sombra(20, 86, 134, 96, 8);
@@ -2930,7 +2933,7 @@ export const FIG = {
       o += t(343, 103, 'serviço: api', 'b2 claro', 'middle');
       o += t(252, 132, 'Node.js · porta 3000', 'b2');
       o += t(252, 152, 'Lê variáveis do .env', 'mini');
-      o += t(252, 172, 'DB_HOST = banco (não localhost!)', 'mini');
+      o += t(252, 172, 'DB_HOST = banco', 'mini');
 
       // Seta DNS interno api -> banco
       o += p('M450 140 H544', 'none', TEAL, 2.5) + p('M536 135 L546 140 L536 145', 'none', TEAL, 2.2);
@@ -2958,14 +2961,14 @@ export const FIG = {
       o += p('M343 256 V202', 'none', ROX2, 2.2) + p('M338 210 L343 200 L348 210', 'none', ROX2, 2);
       o += `<rect x="218" y="256" width="250" height="44" rx="7" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.6"/>`;
       o += t(343, 275, 'Arquivo .env (fora do Git!)', 'b2', 'middle');
-      o += t(343, 291, 'DB_PASS, JWT_SECRET e chaves no servidor', 'mini', 'middle');
+      o += t(343, 291, 'DB_PASS e JWT_SECRET', 'mini', 'middle');
       return svg(860, 320, o);
     } },
   cicdPipeline: { legenda: 'No deploy moderno, o CI/CD testa e empacota o código automaticamente; o Proxy Reverso recebe HTTPS na porta 443 e encaminha para a aplicação, que responde ao healthcheck e permite rollback imediato.',
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', RED = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'DO GITHUB À PRODUÇÃO: PIPELINE CI/CD, PROXY REVERSO E ROLLBACK', 'b2', 'middle');
+      o += t(430, 30, 'Do GitHub à produção: pipeline CI/CD, proxy reverso e rollback', 'b2', 'middle');
 
       const passos = [
         { tit: '1. Git Push', sub: 'Pull Request', sub2: 'branch main', cor: '#1e1b2e', bg: '#f1f5f9' },
@@ -3017,412 +3020,11 @@ export const FIG = {
       o += t(466, 280, 'leia os logs centralizados (stdout) e corrija sem pressa.', 'mini');
       return svg(860, 320, o);
     } },
-  umlRequisitosMapa: { legenda: 'Separar Requisito Funcional (o que faz), Não Funcional (como performa e protege) e Regra de Negócio (políticas da empresa) evita retrabalho e guia um MVP enxuto.',
-    svg: () => {
-      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
-      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 30, 'MAPA DE REQUISITOS: RF, RNF, REGRA DE NEGÓCIO E MVP', 'b2', 'middle');
-
-      // Card 1: RF
-      o += sombra(24, 46, 258, 158, 8);
-      o += `<rect x="24" y="46" width="258" height="158" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
-      o += `<rect x="24" y="46" width="258" height="30" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.5"/>`;
-      o += `<rect x="25" y="66" width="256" height="10" fill="${IND}"/>`;
-      o += t(38, 66, 'RF · Requisito Funcional', 'b2 claro');
-      o += t(38, 96, 'O QUE o sistema faz', 'b2');
-      o += `<rect x="36" y="106" width="234" height="40" rx="5" fill="#eef2ff" stroke="${IND}" stroke-width="1"/>`;
-      o += t(44, 123, 'Gerar QR Code PIX ao fechar', 'mini');
-      o += t(44, 138, 'pedido e enviar recibo por e-mail.', 'mini');
-      o += t(38, 168, 'Vira: telas, rotas de API, botões', 'mini');
-      o += t(38, 186, 'e casos de uso do sistema.', 'mini');
-
-      // Card 2: RNF
-      o += sombra(301, 46, 258, 158, 8);
-      o += `<rect x="301" y="46" width="258" height="158" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
-      o += `<rect x="301" y="46" width="258" height="30" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.5"/>`;
-      o += `<rect x="302" y="66" width="256" height="10" fill="${TEAL}"/>`;
-      o += t(315, 66, 'RNF · Não Funcional', 'b2 claro');
-      o += t(315, 96, 'COMO o sistema se comporta', 'b2');
-      o += `<rect x="313" y="106" width="234" height="40" rx="5" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1"/>`;
-      o += t(321, 123, 'Responder busca em menos de 1 s;', 'mini');
-      o += t(321, 138, 'senhas com hash + HTTPS ativo.', 'mini');
-      o += t(315, 168, 'Define: desempenho, segurança,', 'mini');
-      o += t(315, 186, 'disponibilidade e backup.', 'mini');
-
-      // Card 3: RN
-      o += sombra(578, 46, 258, 158, 8);
-      o += `<rect x="578" y="46" width="258" height="158" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
-      o += `<rect x="578" y="46" width="258" height="30" rx="8" fill="${AMB}" stroke="${BORDA}" stroke-width="1.5"/>`;
-      o += `<rect x="579" y="66" width="256" height="10" fill="${AMB}"/>`;
-      o += t(592, 66, 'RN · Regra de Negócio', 'b2 claro');
-      o += t(592, 96, 'POLÍTICAS e leis da empresa', 'b2');
-      o += `<rect x="590" y="106" width="234" height="40" rx="5" fill="#fffbeb" stroke="${AMB}" stroke-width="1"/>`;
-      o += t(598, 123, '10% de desconto no PIX acima de', 'mini');
-      o += t(598, 138, 'R$ 200; pedido enviado não cancela.', 'mini');
-      o += t(592, 168, 'Existe mesmo no papel e caneta;', 'mini');
-      o += t(592, 186, 'o software apenas faz cumprir.', 'mini');
-
-      // Barra inferior: História -> Critério -> MVP
-      o += sombra(24, 222, 812, 76, 8);
-      o += `<rect x="24" y="222" width="812" height="76" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
-      o += `<rect x="36" y="234" width="242" height="52" rx="6" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.2"/>`;
-      o += t(48, 253, '1. História de Usuário', 'b2');
-      o += t(48, 272, 'Como [perfil], quero [ação], para [valor]', 'mini');
-
-      o += p('M282 260 L306 260', 'none', ROX2, 2.2) + p('M300 255 L307 260 L300 265', 'none', ROX2, 2);
-
-      o += `<rect x="312" y="234" width="246" height="52" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.2"/>`;
-      o += t(324, 253, '2. Critérios de Aceitação', 'b2');
-      o += t(324, 272, 'Dado / Quando / Então (testável)', 'mini');
-
-      o += p('M562 260 L586 260', 'none', TEAL, 2.2) + p('M580 255 L587 260 L580 265', 'none', TEAL, 2);
-
-      o += `<rect x="592" y="234" width="232" height="52" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.2"/>`;
-      o += t(604, 253, '3. Corte de MVP (Versão 1)', 'b2');
-      o += t(604, 272, 'Núcleo no ar cedo; extras vão p/ V2', 'mini');
-      return svg(860, 320, o);
-    } },
-  umlCasosUso: { legenda: 'No Diagrama de Casos de Uso, atores ficam fora da fronteira do sistema. <<include>> liga uma etapa obrigatória e <<extend>> liga um comportamento opcional ou condicional.',
-    svg: () => {
-      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
-      const ator = (cx, cy, nome, sub) => {
-        let s = c(cx, cy, 12, '#ffffff', 2);
-        s += l(cx, cy + 12, cx, cy + 44, BORDA, 2);
-        s += l(cx - 18, cy + 24, cx + 18, cy + 24, BORDA, 2);
-        s += l(cx, cy + 44, cx - 14, cy + 66, BORDA, 2);
-        s += l(cx, cy + 44, cx + 14, cy + 66, BORDA, 2);
-        s += t(cx, cy + 84, nome, 'b2', 'middle');
-        if (sub) s += t(cx, cy + 98, sub, 'mini', 'middle');
-        return s;
-      };
-      const oval = (cx, cy, rx, ry, txt, cor, fill) =>
-        `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${cor}" stroke-width="2"/>` +
-        t(cx, cy + 4, txt, 'b2', 'middle');
-
-      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'DIAGRAMA DE CASOS DE USO: ATORES, FRONTEIRA, INCLUDE E EXTEND', 'b2', 'middle');
-
-      // Fronteira do sistema
-      o += sombra(164, 42, 532, 256, 10);
-      o += `<rect x="164" y="42" width="532" height="256" rx="10" fill="#ffffff" stroke="${BORDA}" stroke-width="2"/>`;
-      o += `<rect x="164" y="42" width="532" height="28" rx="10" fill="#eef2ff" stroke="${BORDA}" stroke-width="1.4"/>`;
-      o += `<rect x="165" y="60" width="530" height="10" fill="#eef2ff"/>`;
-      o += t(430, 61, 'Fronteira do Sistema: Loja Online (Pedidos)', 'b2', 'middle');
-
-      // Atores
-      o += ator(78, 126, 'Cliente', '(Ator humano)');
-      o += ator(782, 126, 'Gateway PIX', '(Sistema externo)');
-
-      // Casos de uso (ovais)
-      o += oval(296, 134, 86, 26, 'Fazer Pedido', IND, '#eef2ff');
-      o += oval(564, 108, 92, 24, 'Validar Estoque', TEAL, '#ecfdf5');
-      o += oval(564, 184, 92, 24, 'Pagar via PIX', IND, '#eef2ff');
-      o += oval(296, 244, 86, 24, 'Aplicar Cupom', AMB, '#fffbeb');
-
-      // Ligações de associação com atores
-      o += l(102, 150, 210, 134, BORDA, 2);
-      o += l(656, 184, 756, 152, BORDA, 2);
-
-      // <<include>> Fazer Pedido -> Validar Estoque (obrigatório)
-      o += `<path d="M382 126 L468 112" fill="none" stroke="${TEAL}" stroke-width="2" stroke-dasharray="6,4"/>`;
-      o += p('M459 108 L470 112 L461 119', 'none', TEAL, 2);
-      o += `<rect x="388" y="88" width="84" height="18" rx="9" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1"/>`;
-      o += t(430, 100, '&lt;&lt;include&gt;&gt;', 'mini', 'middle');
-
-      // <<include>> Fazer Pedido -> Pagar via PIX (obrigatório)
-      o += `<path d="M376 146 L472 178" fill="none" stroke="${IND}" stroke-width="2" stroke-dasharray="6,4"/>`;
-      o += p('M462 170 L473 178 L459 180', 'none', IND, 2);
-      o += `<rect x="386" y="158" width="84" height="18" rx="9" fill="#eef2ff" stroke="${IND}" stroke-width="1"/>`;
-      o += t(428, 170, '&lt;&lt;include&gt;&gt;', 'mini', 'middle');
-
-      // <<extend>> Aplicar Cupom -> Fazer Pedido (opcional, aponta para a base)
-      o += `<path d="M296 220 L296 164" fill="none" stroke="${AMB}" stroke-width="2" stroke-dasharray="6,4"/>`;
-      o += p('M291 173 L296 162 L301 173', 'none', AMB, 2);
-      o += `<rect x="254" y="184" width="84" height="18" rx="9" fill="#fffbeb" stroke="${AMB}" stroke-width="1"/>`;
-      o += t(296, 196, '&lt;&lt;extend&gt;&gt;', 'mini', 'middle');
-
-      // Legenda interna rápida
-      o += `<rect x="424" y="228" width="256" height="54" rx="6" fill="#fcfaf5" stroke="${ROX2}" stroke-width="1.2"/>`;
-      o += t(436, 248, 'include = sempre acontece (obrigatório)', 'mini');
-      o += t(436, 266, 'extend = só se o cliente usar (opcional)', 'mini');
-      return svg(860, 320, o);
-    } },
-  umlSequencia: { legenda: 'No Diagrama de Sequência, o tempo corre de cima para baixo pelas linhas de vida. Setas cheias são chamadas síncronas (esperam resposta) e setas tracejadas mostram o retorno.',
-    svg: () => {
-      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
-      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'DIAGRAMA DE SEQUÊNCIA: FLUXO REAL DE PAGAMENTO PIX', 'b2', 'middle');
-
-      const participantes = [
-        { x: 96, nome: 'Cliente', cor: IND },
-        { x: 262, nome: 'Frontend', cor: IND },
-        { x: 430, nome: 'API Backend', cor: TEAL },
-        { x: 598, nome: 'Banco SQL', cor: ROX2 },
-        { x: 764, nome: 'Gateway PIX', cor: AMB },
-      ];
-
-      // Caixas no topo e linhas de vida verticais
-      participantes.forEach(pt => {
-        o += sombra(pt.x - 58, 42, 116, 30, 6);
-        o += `<rect x="${pt.x - 58}" y="42" width="116" height="30" rx="6" fill="${pt.cor}" stroke="${BORDA}" stroke-width="1.6"/>`;
-        o += t(pt.x, 61, pt.nome, 'b2 claro', 'middle');
-        o += `<line x1="${pt.x}" y1="72" x2="${pt.x}" y2="278" stroke="#9aa0aa" stroke-width="1.6" stroke-dasharray="5,5"/>`;
-      });
-
-      // Barras de ativação
-      o += `<rect x="256" y="92" width="12" height="162" rx="2" fill="#eef2ff" stroke="${IND}" stroke-width="1.2"/>`;
-      o += `<rect x="424" y="114" width="12" height="124" rx="2" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.2"/>`;
-      o += `<rect x="592" y="136" width="12" height="28" rx="2" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.2"/>`;
-      o += `<rect x="758" y="176" width="12" height="36" rx="2" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
-
-      const setaDir = (x1, x2, y, cor, txt, tracejada = false) => {
-        const dir = x2 > x1 ? 1 : -1;
-        let s = `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${cor}" stroke-width="2"${tracejada ? ' stroke-dasharray="5,4"' : ''}/>`;
-        if (tracejada) {
-          s += p(`M${x2 - dir * 8} ${y - 4.5} L${x2} ${y} L${x2 - dir * 8} ${y + 4.5}`, 'none', cor, 2);
-        } else {
-          s += `<polygon points="${x2},${y} ${x2 - dir * 9},${y - 4.5} ${x2 - dir * 9},${y + 4.5}" fill="${cor}"/>`;
-        }
-        s += t((x1 + x2) / 2, y - 6, txt, 'mini', 'middle');
-        return s;
-      };
-
-      // Mensagens
-      o += setaDir(102, 254, 100, IND, '1. Clica em Pagar PIX');
-      o += setaDir(268, 422, 122, IND, '2. POST /pedidos');
-      o += setaDir(436, 590, 144, ROX2, '3. INSERT aguardando');
-      o += setaDir(590, 436, 162, ROX2, 'id = 501', true);
-      o += setaDir(436, 756, 184, AMB, '4. Gerar cobrança PIX (síncrono)');
-      o += setaDir(756, 436, 208, AMB, '5. QR Code + txid', true);
-      o += setaDir(422, 268, 232, TEAL, '6. 201 Created + QR', true);
-      o += setaDir(254, 102, 252, IND, '7. Mostra QR na tela', true);
-
-      // Rodapé legenda
-      o += `<rect x="24" y="282" width="812" height="24" rx="5" fill="#ffffff" stroke="${BORDA}" stroke-width="1.2"/>`;
-      o += t(430, 298, 'Seta cheia = síncrona (espera)  |  Seta tracejada = retorno  |  Quando o cliente paga, o Gateway manda webhook assíncrono p/ API', 'mini', 'middle');
-      return svg(860, 320, o);
-    } },
-  umlClassesRelacoes: { legenda: 'A anatomia da Classe mostra nome, atributos (+ público, - privado) e métodos. Os 4 relacionamentos (Associação, Agregação, Composição e Herança) definem como os objetos se conectam.',
-    svg: () => {
-      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
-      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'ANATOMIA DE CLASSE UML E OS 4 RELACIONAMENTOS ESSENCIAIS', 'b2', 'middle');
-
-      // Esquerda: Anatomia de Classe
-      o += sombra(24, 46, 246, 248, 8);
-      o += `<rect x="24" y="46" width="246" height="248" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
-      o += `<rect x="24" y="46" width="246" height="32" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.5"/>`;
-      o += `<rect x="25" y="68" width="244" height="10" fill="${IND}"/>`;
-      o += t(147, 67, 'Pedido', 'b2 claro', 'middle');
-
-      // Atributos
-      o += t(36, 98, 'ATRIBUTOS (dados)', 'mini');
-      o += t(36, 118, '- id: Int', 'mini');
-      o += t(36, 136, '- status: String', 'mini');
-      o += t(36, 154, '- valorTotal: Decimal', 'mini');
-      o += t(36, 172, '# dataCriacao: Date', 'mini');
-      o += l(24, 184, 270, 184, BORDA, 1.4);
-
-      // Métodos
-      o += t(36, 202, 'MÉTODOS (ações)', 'mini');
-      o += t(36, 222, '+ calcularTotal(): Decimal', 'mini');
-      o += t(36, 240, '+ aprovarPagamento(): void', 'mini');
-      o += t(36, 258, '+ cancelar(): void', 'mini');
-      o += `<rect x="34" y="268" width="226" height="20" rx="4" fill="#eef2ff"/>`;
-      o += t(147, 282, '+ público  |  - privado  |  # protegido', 'mini', 'middle');
-
-      // Direita: Grade 2x2 com os 4 relacionamentos
-      const card = (x, y, tit, cor, bg, corpoHtml, nota) => {
-        let s = sombra(x, y, 266, 116, 8);
-        s += `<rect x="${x}" y="${y}" width="266" height="116" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
-        s += `<rect x="${x}" y="${y}" width="266" height="24" rx="8" fill="${cor}"/>`;
-        s += `<rect x="${x + 1}" y="${y + 15}" width="264" height="9" fill="${cor}"/>`;
-        s += t(x + 12, y + 16, tit, 'mini claro');
-        s += `<rect x="${x + 10}" y="${y + 32}" width="246" height="46" rx="5" fill="${bg}"/>`;
-        s += corpoHtml;
-        s += t(x + 12, y + 100, nota, 'mini');
-        return s;
-      };
-
-      // 1. Associação + Multiplicidade
-      o += card(294, 46, '1. Associação + Multiplicidade', IND, '#eef2ff',
-        r(314, 88, 70, 26, '#ffffff', 4, 1.4) + t(349, 105, 'Cliente', 'mini', 'middle') +
-        l(384, 101, 464, 101, IND, 2) +
-        t(394, 96, '1', 'b2') + t(440, 96, '0..*', 'b2') +
-        r(464, 88, 70, 26, '#ffffff', 4, 1.4) + t(499, 105, 'Pedido', 'mini', 'middle'),
-        '1 cliente pode ter vários pedidos.');
-
-      // 2. Agregação (losango branco)
-      o += card(572, 46, '2. Agregação (losango branco)', TEAL, '#ecfdf5',
-        r(592, 88, 70, 26, '#ffffff', 4, 1.4) + t(627, 105, 'Equipe', 'mini', 'middle') +
-        `<polygon points="662,101 672,95 682,101 672,107" fill="#ffffff" stroke="${TEAL}" stroke-width="2"/>` +
-        l(682, 101, 742, 101, TEAL, 2) +
-        r(742, 88, 74, 26, '#ffffff', 4, 1.4) + t(779, 105, 'Analista', 'mini', 'middle'),
-        'Parte existe mesmo se o todo acabar.');
-
-      // 3. Composição (losango preto)
-      o += card(294, 178, '3. Composição (losango preto)', AMB, '#fffbeb',
-        r(314, 220, 70, 26, '#ffffff', 4, 1.4) + t(349, 237, 'Pedido', 'mini', 'middle') +
-        `<polygon points="384,233 394,227 404,233 394,239" fill="${BORDA}" stroke="${BORDA}" stroke-width="1.6"/>` +
-        l(404, 233, 460, 233, BORDA, 2) +
-        r(460, 220, 78, 26, '#ffffff', 4, 1.4) + t(499, 237, 'ItemPedido', 'mini', 'middle'),
-        'Apagou o Pedido? Itens somem junto.');
-
-      // 4. Herança (triângulo branco)
-      o += card(572, 178, '4. Herança ("é um")', ROX2, '#f5f3ff',
-        r(592, 220, 76, 26, '#ffffff', 4, 1.4) + t(630, 237, 'ClientePF', 'mini', 'middle') +
-        l(668, 233, 730, 233, ROX2, 2) +
-        `<polygon points="742,233 730,226 730,240" fill="#ffffff" stroke="${ROX2}" stroke-width="2"/>` +
-        r(742, 220, 74, 26, '#ffffff', 4, 1.4) + t(779, 237, 'Pessoa', 'mini', 'middle'),
-        'Herda nome/email e adiciona cpf.');
-
-      return svg(860, 320, o);
-    } },
-  umlParaBanco: { legenda: 'Classes viram tabelas, atributos viram colunas, relações 1..* viram Chave Estrangeira (FK) no lado muitos, e relações *..* criam uma tabela intermediária.',
-    svg: () => {
-      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
-      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'A PONTE UML -> BANCO DE DADOS RELACIONAL (SQL)', 'b2', 'middle');
-
-      // Painel Esquerdo: UML
-      o += sombra(24, 44, 344, 254, 8);
-      o += `<rect x="24" y="44" width="344" height="254" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
-      o += `<rect x="24" y="44" width="344" height="28" rx="8" fill="${IND}"/>`;
-      o += `<rect x="25" y="62" width="342" height="10" fill="${IND}"/>`;
-      o += t(40, 63, 'Modelo UML (Classes e Multiplicidade)', 'b2 claro');
-
-      // Classe Cliente
-      o += r(42, 88, 120, 56, '#eef2ff', 5, 1.5);
-      o += t(102, 105, 'Cliente', 'b2', 'middle') + l(42, 112, 162, 112, IND, 1);
-      o += t(50, 127, '- id: Int', 'mini') + t(50, 139, '- nome: String', 'mini');
-
-      // Classe Pedido
-      o += r(216, 88, 134, 56, '#ecfdf5', 5, 1.5);
-      o += t(283, 105, 'Pedido', 'b2', 'middle') + l(216, 112, 350, 112, TEAL, 1);
-      o += t(224, 127, '- id: Int', 'mini') + t(224, 139, '- status: String', 'mini');
-
-      // Ligação 1 -> 0..*
-      o += l(162, 116, 216, 116, BORDA, 2);
-      o += t(170, 110, '1', 'b2') + t(194, 110, '0..*', 'b2');
-
-      // Classe Produto
-      o += r(216, 198, 134, 54, '#f5f3ff', 5, 1.5);
-      o += t(283, 215, 'Produto', 'b2', 'middle') + l(216, 222, 350, 222, ROX2, 1);
-      o += t(224, 237, '- id: Int', 'mini') + t(224, 248, '- preco: Decimal', 'mini');
-
-      // Ligação * -> *
-      o += l(283, 144, 283, 198, AMB, 2);
-      o += t(292, 160, '*', 'b2') + t(292, 192, '*', 'b2');
-      o += `<rect x="42" y="198" width="146" height="54" rx="5" fill="#fffbeb" stroke="${AMB}" stroke-width="1.2"/>`;
-      o += t(50, 216, 'Regra de ouro:', 'b2');
-      o += t(50, 231, '1..* -> FK no lado muitos', 'mini');
-      o += t(50, 245, '*..* -> tabela do meio', 'mini');
-
-      // Seta central de tradução
-      o += p('M378 168 L428 168', 'none', TEAL, 3.5);
-      o += `<polygon points="434,168 422,161 422,175" fill="${TEAL}"/>`;
-      o += t(404, 156, 'vira', 'b2', 'middle');
-
-      // Painel Direito: Tabelas SQL
-      o += sombra(444, 44, 392, 254, 8);
-      o += `<rect x="444" y="44" width="392" height="254" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.8"/>`;
-      o += `<rect x="444" y="44" width="392" height="28" rx="8" fill="${TEAL}"/>`;
-      o += `<rect x="445" y="62" width="390" height="10" fill="${TEAL}"/>`;
-      o += t(460, 63, 'Banco Relacional (Tabelas, PK e FK)', 'b2 claro');
-
-      // Tabela clientes
-      o += r(460, 86, 168, 66, '#eef2ff', 5, 1.4);
-      o += t(470, 103, 'clientes', 'b2') + l(460, 110, 628, 110, IND, 1);
-      o += t(470, 126, 'id (PK)', 'b2') + t(470, 142, 'nome VARCHAR', 'mini');
-
-      // Tabela pedidos
-      o += r(652, 86, 168, 78, '#ecfdf5', 5, 1.4);
-      o += t(662, 103, 'pedidos', 'b2') + l(652, 110, 820, 110, TEAL, 1);
-      o += t(662, 126, 'id (PK)', 'b2');
-      o += t(662, 142, 'cliente_id (FK)', 'b2');
-      o += t(662, 156, 'status VARCHAR', 'mini');
-      o += l(628, 122, 652, 138, IND, 1.8);
-
-      // Tabela itens_pedido (N:N)
-      o += r(460, 194, 186, 86, '#fffbeb', 5, 1.5);
-      o += t(470, 211, 'itens_pedido (N:N)', 'b2') + l(460, 218, 646, 218, AMB, 1);
-      o += t(470, 234, 'pedido_id (FK)', 'b2');
-      o += t(470, 250, 'produto_id (FK)', 'b2');
-      o += t(470, 266, 'quantidade INT', 'mini');
-
-      // Tabela produtos
-      o += r(668, 194, 152, 66, '#f5f3ff', 5, 1.4);
-      o += t(678, 211, 'produtos', 'b2') + l(668, 218, 820, 218, ROX2, 1);
-      o += t(678, 234, 'id (PK)', 'b2') + t(678, 250, 'preco DECIMAL', 'mini');
-      o += l(646, 246, 668, 232, ROX2, 1.8);
-      o += l(646, 210, 668, 164, AMB, 1.8);
-
-      return svg(860, 320, o);
-    } },
-  umlEstadosPedido: { legenda: 'A Máquina de Estados define cada status permitido de um pedido e bloqueia transições impossíveis (como cancelar um pedido que já foi entregue).',
-    svg: () => {
-      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
-      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'DIAGRAMA DE ESTADOS: CICLO DE VIDA DE UM PEDIDO', 'b2', 'middle');
-
-      const estado = (x, y, w, h, txt, cor, bg) =>
-        sombra(x, y, w, h, 10) +
-        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${bg}" stroke="${cor}" stroke-width="2"/>` +
-        t(x + w / 2, y + h / 2 + 4, txt, 'b2', 'middle');
-
-      // Estado inicial
-      o += `<circle cx="42" cy="112" r="10" fill="${BORDA}"/>`;
-      o += p('M52 112 L78 112', 'none', BORDA, 2) + p('M72 107 L80 112 L72 117', 'none', BORDA, 2);
-
-      // Fluxo principal horizontal
-      o += estado(82, 86, 102, 52, 'Criado', IND, '#eef2ff');
-      o += p('M184 112 L228 112', 'none', IND, 2) + p('M222 107 L230 112 L222 117', 'none', IND, 2);
-      o += t(206, 103, 'checkout', 'mini', 'middle');
-
-      o += estado(232, 86, 148, 52, 'Aguardando Pgto', AMB, '#fffbeb');
-      o += p('M380 112 L434 112', 'none', TEAL, 2) + p('M428 107 L436 112 L428 117', 'none', TEAL, 2);
-      o += t(407, 103, 'PIX ok', 'mini', 'middle');
-
-      o += estado(438, 86, 94, 52, 'Pago', TEAL, '#ecfdf5');
-      o += p('M532 112 L580 112', 'none', TEAL, 2) + p('M574 107 L582 112 L574 117', 'none', TEAL, 2);
-      o += t(556, 103, 'despacha', 'mini', 'middle');
-
-      o += estado(584, 86, 102, 52, 'Enviado', IND, '#eef2ff');
-      o += p('M686 112 L730 112', 'none', TEAL, 2) + p('M724 107 L732 112 L724 117', 'none', TEAL, 2);
-      o += t(708, 103, 'recebe', 'mini', 'middle');
-
-      o += estado(734, 86, 96, 52, 'Entregue', TEAL, '#ecfdf5');
-
-      // Estado final (Entregue)
-      o += p('M782 138 L782 164', 'none', TEAL, 2) + p('M777 158 L782 166 L787 158', 'none', TEAL, 2);
-      o += c(782, 180, 12, '#ffffff', 2) + `<circle cx="782" cy="180" r="6.5" fill="${TEAL}"/>`;
-      o += t(782, 206, 'Fim', 'mini', 'middle');
-
-      // Desvios válidos para Cancelado
-      o += estado(196, 212, 132, 48, 'Cancelado', RED, '#fef2f2');
-      o += p('M133 138 L133 236 L194 236', 'none', RED, 2) + p('M186 231 L195 236 L186 241', 'none', RED, 2);
-      o += t(126, 194, 'desistiu', 'mini', 'end');
-
-      o += p('M286 138 L286 210', 'none', RED, 2) + p('M281 202 L286 211 L291 202', 'none', RED, 2);
-      o += t(296, 178, 'expirou / cancelou', 'mini');
-
-      // Estado final (Cancelado)
-      o += p('M328 236 L364 236', 'none', RED, 2) + p('M358 231 L366 236 L358 241', 'none', RED, 2);
-      o += c(380, 236, 12, '#ffffff', 2) + `<circle cx="380" cy="236" r="6.5" fill="${RED}"/>`;
-
-      // Caixa de transição proibida
-      o += `<rect x="438" y="212" width="392" height="74" rx="8" fill="#fef2f2" stroke="${RED}" stroke-width="1.6"/>`;
-      o += xis(464, 249, 10);
-      o += t(488, 237, 'Transições impossíveis bloqueadas no backend:', 'b2');
-      o += t(488, 256, 'Entregue -> Cancelado  |  Cancelado -> Pago', 'mini');
-      o += t(488, 273, 'Se não existe seta no diagrama, a API devolve erro 409/422.', 'mini');
-      return svg(860, 320, o);
-    } },
   pooMoldeObjetos: { legenda: 'Uma única Classe (o molde) fabrica vários Objetos independentes na memória com new: cada instância guarda seu próprio estado e corresponde a uma linha na tabela do banco.',
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'CLASSE (MOLDE) -> OBJETOS NA MEMÓRIA (INSTÂNCIAS)', 'b2', 'middle');
+      o += t(430, 28, 'Classe (molde) -> objetos na memória (instâncias)', 'b2', 'middle');
 
       // Esquerda: Classe (Planta/Molde)
       o += sombra(24, 48, 246, 220, 8);
@@ -3489,7 +3091,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'ENCAPSULAMENTO: ATRIBUTO PÚBLICO EXPOSTO VS ESTADO PROTEGIDO', 'b2', 'middle');
+      o += t(430, 28, 'Encapsulamento: atributo público exposto vs estado protegido', 'b2', 'middle');
 
       // Lado Esquerdo: SEM Encapsulamento (perigo)
       o += sombra(22, 46, 392, 248, 8);
@@ -3549,7 +3151,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'HERANÇA ("É UM") VS COMPOSIÇÃO ("TEM UM")', 'b2', 'middle');
+      o += t(430, 28, 'Herança ("é um") vs composição ("tem um")', 'b2', 'middle');
 
       // Esquerda: Herança
       o += sombra(22, 46, 390, 250, 8);
@@ -3609,7 +3211,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626', ROX2 = '#7c3aed';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'POLIMORFISMO E INTERFACES: FIM DOS IF/ELSE GIGANTES', 'b2', 'middle');
+      o += t(430, 28, 'Polimorfismo e interfaces: fim dos if/else gigantes', 'b2', 'middle');
 
       // Esquerda: Jeito acoplado (if/else)
       o += sombra(22, 48, 260, 246, 8);
@@ -3679,7 +3281,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', AZ2 = '#2563eb';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'OS 5 PRINCÍPIOS SOLID NA PRÁTICA', 'b2', 'middle');
+      o += t(430, 28, 'Os 5 princípios SOLID na prática', 'b2', 'middle');
 
       const itens = [
         ['S', 'Responsabilidade', 'Única (SRP)', IND, '#eef2ff', '1 motivo para', 'mudar por classe.', 'Evita "Classe Deus"', 'Pedido + Repo +', 'Email separados.'],
@@ -3719,7 +3321,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'ROTINA SEGURA NO GIT: DIFF, RESTORE, .GITIGNORE E LOG', 'b2', 'middle');
+      o += t(430, 28, 'Rotina segura no Git: diff, restore, .gitignore e log', 'b2', 'middle');
 
       const card = (x, y, w, h, cor, titulo) =>
         sombra(x, y, w, h, 8) +
@@ -3795,7 +3397,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'WI-FI PÚBLICO (SEM VPN VS COM VPN) E PRIVILÉGIO MÍNIMO', 'b2', 'middle');
+      o += t(430, 28, 'Wi-Fi público (sem VPN vs com VPN) e privilégio mínimo', 'b2', 'middle');
 
       // Painel Esquerdo: Sem VPN
       o += sombra(22, 44, 398, 158, 8);
@@ -3832,7 +3434,7 @@ export const FIG = {
 
       // Túnel VPN
       o += `<rect x="542" y="96" width="194" height="48" rx="18" fill="#ecfdf5" stroke="${TEAL}" stroke-width="2.2"/>`;
-      o += t(639, 117, 'TÚNEL CRIPTOGRAFADO', 'b2', 'middle');
+      o += t(639, 117, 'Túnel criptografado', 'b2', 'middle');
       o += t(639, 133, 'dados embaralhados (AES)', 'mini', 'middle');
 
       o += r(744, 92, 82, 56, '#eef2ff', 6, 1.4);
@@ -3846,7 +3448,7 @@ export const FIG = {
       o += `<rect x="22" y="214" width="816" height="86" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
       o += `<rect x="22" y="214" width="816" height="24" rx="8" fill="${IND}"/>`;
       o += `<rect x="23" y="228" width="814" height="10" fill="${IND}"/>`;
-      o += t(430, 231, 'PRIVILÉGIO MÍNIMO NO COMPUTADOR (CONTA PADRÃO VS ADMIN)', 'b2 claro', 'middle');
+      o += t(430, 231, 'Privilégio mínimo no computador (conta padrão vs admin)', 'b2 claro', 'middle');
 
       o += `<rect x="34" y="246" width="388" height="44" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.3"/>`;
       o += ok(52, 268);
@@ -3863,7 +3465,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', RED = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'ORDEM CERTA DE DRIVERS PÓS-FORMATAÇÃO', 'b2', 'middle');
+      o += t(430, 28, 'Ordem certa de drivers pós-formatação', 'b2', 'middle');
 
       const passos = [
         { n: '1', cor: IND, bg: '#eef2ff', tit: 'Chipset', l1: 'Base da placa-mãe', l2: 'USB, SATA e PCIe', l3: 'Sempre primeiro' },
@@ -3912,7 +3514,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'ACTIVE DIRECTORY: ÁRVORE DE OUs E REGRA DE OURO AGDLP', 'b2', 'middle');
+      o += t(430, 28, 'Active Directory: árvore de OUs e regra de ouro AGDLP', 'b2', 'middle');
 
       // Painel Esquerdo: Árvore de OUs
       o += sombra(22, 44, 376, 256, 8);
@@ -3978,14 +3580,14 @@ export const FIG = {
       o += `<rect x="432" y="238" width="392" height="48" rx="6" fill="#fef2f2" stroke="${RED}" stroke-width="1.3"/>`;
       o += xis(452, 262, 7);
       o += t(472, 258, 'Jeito errado: colocar nome da pessoa em 12 pastas', 'b2');
-      o += t(472, 275, 'OU não dá permissão em pasta; só Grupo de Segurança dá.', 'mini');
+      o += t(472, 275, 'OU não dá permissão; só grupo dá.', 'mini');
       return svg(860, 320, o);
     } },
   sqlJoinComparacao: { legenda: 'O INNER JOIN devolve apenas linhas com par nas duas tabelas. O LEFT JOIN mantém todos os clientes da tabela da esquerda e preenche com NULL quem não tem pedido.',
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'INNER JOIN VS LEFT JOIN: COMPARAÇÃO DIRETA DO RESULTADO', 'b2', 'middle');
+      o += t(430, 26, 'INNER JOIN vs LEFT JOIN: comparação direta do resultado', 'b2', 'middle');
 
       // Tabelas de origem no topo
       o += r(22, 38, 396, 86, '#ffffff', 7, 1.5);
@@ -4047,7 +3649,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', RED = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'COMO O LINUX FUNCIONA: CAMADAS E A REGRA "TUDO É ARQUIVO"', 'b2', 'middle');
+      o += t(430, 28, 'Como o Linux funciona: camadas e a regra "tudo é arquivo"', 'b2', 'middle');
 
       // Painel Esquerdo: Camadas empilhadas
       o += sombra(22, 44, 412, 256, 8);
@@ -4057,10 +3659,10 @@ export const FIG = {
       o += t(36, 63, '1. Camadas (do usuário até o hardware)', 'b2 claro');
 
       const camadas = [
-        { y: 84, cor: ROX2, bg: '#f5f3ff', tit: 'Aplicativos', desc: 'Navegador, editor, nginx, docker, scripts' },
-        { y: 138, cor: IND, bg: '#eef2ff', tit: 'Shell (bash)', desc: 'Traduz seus comandos (ls, grep, apt) para o sistema' },
-        { y: 192, cor: TEAL, bg: '#ecfdf5', tit: 'Kernel Linux', desc: 'Coração: gerencia CPU, RAM, disco e rede' },
-        { y: 246, cor: AMB, bg: '#fffbeb', tit: 'Hardware Físico', desc: 'Processador, memória RAM, SSD e placa de rede' }
+        { y: 84, cor: ROX2, bg: '#f5f3ff', tit: 'Aplicativos', desc: 'Navegador, nginx, scripts' },
+        { y: 138, cor: IND, bg: '#eef2ff', tit: 'Shell (bash)', desc: 'Entende ls, grep e apt' },
+        { y: 192, cor: TEAL, bg: '#ecfdf5', tit: 'Kernel Linux', desc: 'Divide CPU, RAM e disco' },
+        { y: 246, cor: AMB, bg: '#fffbeb', tit: 'Hardware Físico', desc: 'CPU, RAM, SSD e placa de rede' }
       ];
       camadas.forEach((cm, i) => {
         o += `<rect x="40" y="${cm.y}" width="376" height="42" rx="6" fill="${cm.bg}" stroke="${cm.cor}" stroke-width="1.5"/>`;
@@ -4099,7 +3701,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'FINOPS NA NUVEM: SEGURAR CUSTOS E GARANTIR ALTA DISPONIBILIDADE', 'b2', 'middle');
+      o += t(430, 28, 'FinOps na nuvem: segurar custos e garantir alta disponibilidade', 'b2', 'middle');
 
       // Painel Esquerdo: Sem controle
       o += sombra(22, 44, 382, 256, 8);
@@ -4154,87 +3756,11 @@ export const FIG = {
       o += t(732, 263, 'Assume se AZ-a cair', 'mini', 'middle');
       return svg(860, 320, o);
     } },
-  umlScrumKanban: { legenda: 'O Scrum organiza entregas em Sprints fechadas com rituais curtos (Planning, Daily, Review). O Kanban usa fluxo contínuo com limite de WIP para evitar tarefas travadas.',
-    svg: () => {
-      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed', RED = '#dc2626';
-      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'SCRUM (SPRINTS) VS KANBAN (FLUXO CONTÍNUO COM LIMITE WIP)', 'b2', 'middle');
-
-      // Painel Esquerdo: Scrum
-      o += sombra(22, 44, 396, 256, 8);
-      o += `<rect x="22" y="44" width="396" height="256" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
-      o += `<rect x="22" y="44" width="396" height="28" rx="8" fill="${IND}" stroke="${BORDA}" stroke-width="1.4"/>`;
-      o += `<rect x="23" y="62" width="394" height="10" fill="${IND}"/>`;
-      o += t(36, 63, '1. Scrum (Ciclos fixos de 2 semanas)', 'b2 claro');
-
-      // 4 etapas Scrum em 2x2 conectado
-      o += `<rect x="38" y="88" width="166" height="62" rx="6" fill="#eef2ff" stroke="${IND}" stroke-width="1.4"/>`;
-      o += t(121, 110, '1. Backlog', 'b2', 'middle');
-      o += t(121, 128, 'Lista priorizada', 'mini', 'middle');
-      o += t(121, 142, 'Planning escolhe itens', 'mini', 'middle');
-
-      o += p('M206 119 H232', 'none', IND, 2.2) + p('M225 114 L234 119 L225 124', 'none', IND, 2);
-
-      o += `<rect x="236" y="88" width="166" height="62" rx="6" fill="#f5f3ff" stroke="${ROX2}" stroke-width="1.4"/>`;
-      o += t(319, 110, '2. Sprint (2 sem.)', 'b2', 'middle');
-      o += t(319, 128, 'Escopo protegido', 'mini', 'middle');
-      o += t(319, 142, 'Time constrói e testa', 'mini', 'middle');
-
-      o += p('M319 152 V170', 'none', ROX2, 2.2) + p('M314 164 L319 172 L324 164', 'none', ROX2, 2);
-
-      o += `<rect x="236" y="174" width="166" height="62" rx="6" fill="#fffbeb" stroke="${AMB}" stroke-width="1.4"/>`;
-      o += t(319, 196, '3. Daily (15 min)', 'b2', 'middle');
-      o += t(319, 214, 'Alinhamento diário', 'mini', 'middle');
-      o += t(319, 228, 'Destrava impedimentos', 'mini', 'middle');
-
-      o += p('M234 205 H208', 'none', TEAL, 2.2) + p('M215 200 L206 205 L215 210', 'none', TEAL, 2);
-
-      o += `<rect x="38" y="174" width="166" height="62" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.4"/>`;
-      o += t(121, 196, '4. Review e Retro', 'b2', 'middle');
-      o += t(121, 214, 'Mostra pronto ao cliente', 'mini', 'middle');
-      o += t(121, 228, 'Melhora próxima Sprint', 'mini', 'middle');
-
-      o += `<rect x="38" y="250" width="364" height="36" rx="6" fill="#f8fafc" stroke="${BORDA}" stroke-width="1.2"/>`;
-      o += t(220, 272, 'Brilha em produtos novos com entregas quinzenais.', 'mini', 'middle');
-
-      // Painel Direito: Kanban
-      o += sombra(442, 44, 396, 256, 8);
-      o += `<rect x="442" y="44" width="396" height="256" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.7"/>`;
-      o += `<rect x="442" y="44" width="396" height="28" rx="8" fill="${TEAL}" stroke="${BORDA}" stroke-width="1.4"/>`;
-      o += `<rect x="443" y="62" width="394" height="10" fill="${TEAL}"/>`;
-      o += t(456, 63, '2. Kanban (Fluxo contínuo + Limite WIP)', 'b2 claro');
-
-      // 4 colunas Kanban
-      const cols = [
-        { x: 454, w: 86, tit: 'A Fazer', cor: IND, bg: '#eef2ff', cards: ['Chamado 1', 'Chamado 2', 'Chamado 3'] },
-        { x: 548, w: 94, tit: 'Fazendo', cor: AMB, bg: '#fffbeb', wip: 'WIP max 2', cards: ['Bug API', 'Relatório'] },
-        { x: 650, w: 86, tit: 'Revisão', cor: ROX2, bg: '#f5f3ff', cards: ['PR #42'] },
-        { x: 744, w: 82, tit: 'Feito', cor: TEAL, bg: '#ecfdf5', cards: ['Deploy', 'Backup'] }
-      ];
-      cols.forEach(col => {
-        o += `<rect x="${col.x}" y="86" width="${col.w}" height="152" rx="6" fill="${col.bg}" stroke="${col.cor}" stroke-width="1.4"/>`;
-        o += t(col.x + col.w / 2, 104, col.tit, 'b2', 'middle');
-        let cy = 114;
-        if (col.wip) {
-          o += `<rect x="${col.x + 8}" y="110" width="${col.w - 16}" height="18" rx="9" fill="${RED}"/>`;
-          o += t(col.x + col.w / 2, 123, col.wip, 'mini claro', 'middle');
-          cy = 136;
-        }
-        col.cards.forEach((txt, idx) => {
-          o += `<rect x="${col.x + 7}" y="${cy + idx * 32}" width="${col.w - 14}" height="24" rx="4" fill="#ffffff" stroke="${col.cor}" stroke-width="1.1"/>`;
-          o += t(col.x + col.w / 2, cy + idx * 32 + 16, txt, 'mini', 'middle');
-        });
-      });
-
-      o += `<rect x="454" y="250" width="372" height="36" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.2"/>`;
-      o += t(640, 272, 'Regra de ouro: pare de começar e comece a terminar.', 'mini', 'middle');
-      return svg(860, 320, o);
-    } },
   dbPlanilhaVsBanco: { legenda: 'Na planilha, repetir o cliente em cada linha gera telefones divergentes e nomes duplicados. No banco relacional, a Ana existe uma única vez em clientes e cada pedido aponta para id=10.',
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'PLANILHA COM DADOS REPETIDOS VS BANCO RELACIONAL ORGANIZADO', 'b2', 'middle');
+      o += t(430, 28, 'Planilha com dados repetidos vs banco relacional organizado', 'b2', 'middle');
 
       // Lado Esquerdo: Planilha bagunçada
       o += sombra(22, 46, 382, 248, 8);
@@ -4301,7 +3827,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 28, 'ARQUITETURA HÍBRIDA: APP + REDIS (CACHE EM RAM) + POSTGRESQL', 'b2', 'middle');
+      o += t(430, 28, 'Arquitetura híbrida: app + Redis (cache em RAM) + PostgreSQL', 'b2', 'middle');
 
       // Box App esquerda
       o += sombra(24, 96, 174, 126, 8);
@@ -4371,7 +3897,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'COMO SELECT, WHERE, ORDER BY E LIMIT FILTRAM UMA TABELA', 'b2', 'middle');
+      o += t(430, 26, 'Como SELECT, WHERE, ORDER BY e LIMIT filtram uma tabela', 'b2', 'middle');
 
       // Coluna 1: Tabela inicial (FROM pedidos - 6 linhas)
       o += sombra(18, 44, 210, 254, 8);
@@ -4460,7 +3986,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'GROUP BY EM BALDES + SUM/COUNT + FILTRO HAVING', 'b2', 'middle');
+      o += t(430, 26, 'GROUP BY em baldes + SUM/COUNT + filtro HAVING', 'b2', 'middle');
 
       // Esquerda: Linhas soltas
       o += sombra(20, 48, 214, 246, 8);
@@ -4531,7 +4057,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'TRANSAÇÃO ACID (EXEMPLO DO PIX) E O PERIGO DO UPDATE SEM WHERE', 'b2', 'middle');
+      o += t(430, 26, 'Transação ACID (exemplo do PIX) e o perigo do UPDATE sem WHERE', 'b2', 'middle');
 
       // Painel Esquerdo: Transação PIX (BEGIN -> COMMIT / ROLLBACK)
       o += sombra(20, 44, 494, 254, 8);
@@ -4590,7 +4116,7 @@ export const FIG = {
       o += t(578, 108, 'UPDATE clientes SET ativo = 0;', 'b2');
       o += t(556, 128, '[id=1] ativo=0   [id=2] ativo=0', 'mini');
       o += t(556, 144, '[id=3] ativo=0   [id=42] ativo=0', 'mini');
-      o += t(556, 162, 'ZEROU TODOS OS 840 CLIENTES!', 'b2');
+      o += t(556, 162, 'Zerou todos os 840 clientes!', 'b2');
 
       // Com WHERE (seguro)
       o += `<rect x="544" y="182" width="282" height="102" rx="6" fill="#ecfdf5" stroke="${TEAL}" stroke-width="1.5"/>`;
@@ -4605,7 +4131,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'REGRA DE BACKUP 3-2-1, TESTE DE RESTORE E RPO VS RTO', 'b2', 'middle');
+      o += t(430, 26, 'Regra de backup 3-2-1, teste de restore e RPO vs RTO', 'b2', 'middle');
 
       // Topo: 3 cópias em fluxo
       const box = (x, w, cor, bg, tit, l1, l2) => {
@@ -4666,7 +4192,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
       let o = r(6, 6, 848, 328, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'DO MUNDO REAL AO CÓDIGO: COMO NASCE UMA CLASSE EM POO', 'b2', 'middle');
+      o += t(430, 26, 'Do mundo real ao código: como nasce uma classe em POO', 'b2', 'middle');
 
       // Etapa 1: Mundo Real (Ficha física na clínica)
       o += sombra(20, 46, 246, 264, 8);
@@ -4678,7 +4204,7 @@ export const FIG = {
       // Desenho de prancheta / ficha
       o += `<rect x="38" y="88" width="210" height="148" rx="6" fill="#ffffff" stroke="${BORDA}" stroke-width="1.4"/>`;
       o += `<rect x="108" y="80" width="70" height="14" rx="4" fill="${BORDA}"/>`;
-      o += t(143, 112, 'FICHA DE CONSULTA', 'b2', 'middle');
+      o += t(143, 112, 'Ficha de consulta', 'b2', 'middle');
       o += l(48, 120, 238, 120, '#cbd5e1', 1);
       o += t(50, 138, 'Paciente: Carla Souza', 'mini');
       o += t(50, 156, 'Médico: Dr. Marcos', 'mini');
@@ -4752,7 +4278,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'ENCAPSULAMENTO NO MUNDO REAL: GAVETA ABERTA VS CAIXA ELETRÔNICO', 'b2', 'middle');
+      o += t(430, 26, 'Encapsulamento no mundo real: gaveta aberta vs caixa eletrônico', 'b2', 'middle');
 
       // Esquerda: Gaveta aberta (sem encapsulamento)
       o += sombra(20, 46, 394, 248, 8);
@@ -4769,7 +4295,7 @@ export const FIG = {
       o += p('M192 138 H238', 'none', RED, 2.4) + p('M232 133 L240 138 L232 143', 'none', RED, 2);
 
       o += `<rect x="244" y="92" width="152" height="90" rx="6" fill="#fee2e2" stroke="${RED}" stroke-width="1.5" stroke-dasharray="5 3"/>`;
-      o += t(320, 116, 'GAVETA ABERTA', 'b2', 'middle');
+      o += t(320, 116, 'Gaveta aberta', 'b2', 'middle');
       o += t(320, 138, 'public saldo', 'mini', 'middle');
       o += t(320, 162, 'Aceita tudo sem checar!', 'mini', 'middle');
 
@@ -4800,7 +4326,7 @@ export const FIG = {
       o += `<rect x="648" y="92" width="176" height="94" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="2"/>`;
       o += `<rect x="648" y="92" width="176" height="24" rx="6" fill="${TEAL}"/>`;
       o += `<rect x="649" y="106" width="174" height="10" fill="${TEAL}"/>`;
-      o += t(736, 108, 'COFRE TRANCADO (-)', 'mini claro', 'middle');
+      o += t(736, 108, 'Cofre trancado (-)', 'mini claro', 'middle');
       o += t(736, 134, 'private saldo', 'b2', 'middle');
       o += t(736, 154, 'Valida: valor > 0?', 'mini', 'middle');
       o += t(736, 170, 'Valida: tem saldo?', 'mini', 'middle');
@@ -4816,7 +4342,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'NO MUNDO REAL: PEÇA RÍGIDA (HERANÇA) VS BLOCOS DE ENCAIXE (COMPOSIÇÃO)', 'b2', 'middle');
+      o += t(430, 26, 'No mundo real: peça rígida (herança) vs blocos de encaixe (composição)', 'b2', 'middle');
 
       // Esquerda: Herança rígida explodindo
       o += sombra(20, 46, 386, 248, 8);
@@ -4881,7 +4407,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'POLIMORFISMO NO MUNDO REAL: A TOMADA PADRÃO -> INTERFACE NO CÓDIGO', 'b2', 'middle');
+      o += t(430, 26, 'Polimorfismo no mundo real: a tomada padrão -> interface no código', 'b2', 'middle');
 
       // Metade superior: Mundo Real (Tomada 3 pinos)
       o += sombra(20, 44, 820, 114, 8);
@@ -4892,7 +4418,7 @@ export const FIG = {
       o += `<rect x="44" y="78" width="184" height="64" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
       o += `<circle cx="72" cy="110" r="14" fill="#f1f5f9" stroke="${BORDA}" stroke-width="1.4"/>`;
       o += `<circle cx="66" cy="110" r="2.5" fill="${BORDA}"/><circle cx="78" cy="110" r="2.5" fill="${BORDA}"/><circle cx="72" cy="103" r="2.5" fill="${BORDA}"/>`;
-      o += t(96, 105, 'TOMADA PADRÃO', 'b2');
+      o += t(96, 105, 'Tomada padrão', 'b2');
       o += t(96, 123, 'Contrato: 3 pinos', 'mini');
 
       // Setas para 3 aparelhos
@@ -4940,7 +4466,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'SOLID NO MUNDO REAL: RESTAURANTE DE 1 PESSOA VS ESTAÇÕES SEPARADAS', 'b2', 'middle');
+      o += t(430, 26, 'SOLID no mundo real: restaurante de 1 pessoa vs estações separadas', 'b2', 'middle');
 
       // Esquerda: 1 pessoa faz tudo (Classe Deus)
       o += sombra(20, 46, 366, 248, 8);
@@ -4989,7 +4515,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', ROX2 = '#7c3aed';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'AS 4 ÁREAS DO GIT: DO SEU COMPUTADOR ATÉ O GITHUB', 'b2', 'middle');
+      o += t(430, 26, 'As 4 áreas do Git: do seu computador até o GitHub', 'b2', 'middle');
       const cols = [
         { x: 20, cor: AMB, bg: '#fffbeb', tit: '1. Pasta de Trabalho', l1: 'Arquivos editados', l2: 'no seu editor', l3: 'git status mostra' },
         { x: 230, cor: IND, bg: '#eef2ff', tit: '2. Staging (Caixa)', l1: 'O que você separou', l2: 'para entrar na foto', l3: 'git add arquivo' },
@@ -5018,7 +4544,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'COMO LER E RESOLVER UM CONFLITO DE MERGE NO GIT', 'b2', 'middle');
+      o += t(430, 26, 'Como ler e resolver um conflito de merge no Git', 'b2', 'middle');
       // Esquerda: Arquivo com marcadores
       o += sombra(20, 46, 412, 248, 8);
       o += `<rect x="20" y="46" width="412" height="248" rx="8" fill="#1e1b2e" stroke="${RED}" stroke-width="1.8"/>`;
@@ -5044,9 +4570,9 @@ export const FIG = {
       o += `<rect x="471" y="64" width="368" height="10" fill="${TEAL}"/>`;
       o += t(484, 65, '2. Como resolver em 3 passos limpos', 'b2 claro');
       const passos = [
-        { y: 88, tit: 'Passo 1: Edite o arquivo', desc: 'Deixe só a linha final (const taxaEntrega = 15;) e apague <<< === >>>.' },
+        { y: 88, tit: 'Passo 1: Edite o arquivo', desc: 'Deixe a linha certa e apague os sinais.' },
         { y: 152, tit: 'Passo 2: Marque como resolvido', desc: 'Rode: git add frete.js' },
-        { y: 216, tit: 'Passo 3: Conclua o merge', desc: 'Rode: git commit (ou git merge --abort se quiser cancelar).' }
+        { y: 216, tit: 'Passo 3: Conclua o merge', desc: 'Rode: git commit (--abort cancela)' }
       ];
       passos.forEach(ps => {
         o += `<rect x="484" y="${ps.y}" width="342" height="52" rx="6" fill="#ffffff" stroke="${TEAL}" stroke-width="1.3"/>`;
@@ -5059,7 +4585,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'AUTENTICAÇÃO NA WEB: COOKIE + SESSION VS TOKEN JWT (BEARER)', 'b2', 'middle');
+      o += t(430, 26, 'Autenticação na web: cookie + session vs token JWT (Bearer)', 'b2', 'middle');
       // Esquerda: Cookie + Session
       o += sombra(20, 46, 398, 248, 8);
       o += `<rect x="20" y="46" width="398" height="248" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.8"/>`;
@@ -5096,7 +4622,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'LINUX PRODUTIVO: PIPES EM CADEIA (|) E ANATOMIA DO CHMOD', 'b2', 'middle');
+      o += t(430, 26, 'Linux produtivo: pipes em cadeia (|) e anatomia do chmod', 'b2', 'middle');
       // Topo: Fluxo de Pipe
       o += sombra(20, 44, 820, 106, 8);
       o += `<rect x="20" y="44" width="820" height="106" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
@@ -5141,7 +4667,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'SQL INTERMEDIÁRIO: CTE (WITH) EM BLOCOS + CLASSIFICAÇÃO CASE WHEN', 'b2', 'middle');
+      o += t(430, 26, 'SQL intermediário: CTE (WITH) em blocos + classificação CASE WHEN', 'b2', 'middle');
       // Esquerda: CTE em 2 blocos
       o += sombra(20, 46, 444, 248, 8);
       o += `<rect x="20" y="46" width="444" height="248" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.8"/>`;
@@ -5178,7 +4704,7 @@ export const FIG = {
     } },
   deskMontagemPlaca: { legenda: 'Ordem segura de montagem fora e dentro do gabinete: primeiro monte CPU, cooler, RAM e SSD M.2 fora sobre a caixa da placa-mãe; depois instale o espelho, os espaçadores, a placa-mãe, a fonte, a GPU e os cabos.',
     svg: () => {
-      let o = t(430, 22, 'ORDEM SEGURA DE MONTAGEM: DA BANCADA ATÉ O PRIMEIRO BOOT', 'b2', 'middle');
+      let o = t(430, 22, 'Ordem segura de montagem: da bancada até o primeiro boot', 'b2', 'middle');
       const passos = [
         { x: 18, cor: '#eef2ff', n: '1. Fora do gabinete', l1: 'Sobre a caixa da placa:', l2: 'CPU + Cooler + RAM', l3: '+ SSD M.2 NVMe' },
         { x: 186, cor: '#fff3c9', n: '2. Espelho + Base', l1: 'Encaixe o I/O Shield', l2: 'Confira espaçadores', l3: 'só nos furos da placa' },
@@ -5200,7 +4726,7 @@ export const FIG = {
     } },
   fluxoArGabinete: { legenda: 'Fluxo de ar ideal em um gabinete ATX: ventoinhas frontais puxam ar frio (intake), o ar passa pelo cooler da CPU e pela GPU, e as ventoinhas traseira e superiores expulsam o ar quente (exhaust).',
     svg: () => {
-      let o = t(430, 22, 'FLUXO DE AR NO GABINETE: AR FRIO ENTRA NA FRENTE, QUENTE SAI ATRÁS E EM CIMA', 'b2', 'middle');
+      let o = t(430, 22, 'Fluxo de ar no gabinete: ar frio entra na frente, quente sai atrás e em cima', 'b2', 'middle');
       // Gabinete em corte lateral (x=150..630, y=54..304)
       o += corpo(150, 54, 480, 250, '#1e2430', 10) + r(164, 68, 452, 222, '#141821', 5, 1.4);
       // PSU shroud (compartimento inferior da fonte)
@@ -5242,7 +4768,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'FIBRA ÓPTICA NA PRÁTICA: CABOS, CONECTORES SC/LC E POLIMENTO APC VS UPC', 'b2', 'middle');
+      o += t(430, 26, 'Fibra óptica na prática: cabos, conectores SC/LC e polimento APC vs UPC', 'b2', 'middle');
       // Esquerda: Monomodo vs Multimodo
       o += sombra(20, 46, 404, 248, 8);
       o += `<rect x="20" y="46" width="404" height="248" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
@@ -5286,7 +4812,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'IMPRESSORA DE REDE: POR QUE FICA OFFLINE E COMO DESTRAVAR O SPOOLER', 'b2', 'middle');
+      o += t(430, 26, 'Impressora de rede: por que fica offline e como destravar o spooler', 'b2', 'middle');
       // Esquerda: WSD (problema)
       o += sombra(20, 46, 396, 248, 8);
       o += `<rect x="20" y="46" width="396" height="248" rx="8" fill="#fef2f2" stroke="${RED}" stroke-width="1.7"/>`;
@@ -5322,7 +4848,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'ANATOMIA DE UM RANSOMWARE E OS PRIMEIROS 5 MINUTOS DE REAÇÃO', 'b2', 'middle');
+      o += t(430, 26, 'Anatomia de um ransomware e os primeiros 5 minutos de reação', 'b2', 'middle');
       const passos = [
         { x: 20, cor: AMB, bg: '#fffbeb', tit: '1. Entrada', l1: 'Anexo falso / RDP', l2: 'exposto na internet' },
         { x: 230, cor: RED, bg: '#fef2f2', tit: '2. Execução', l1: 'Criptografa disco', l2: 'local (.locked)' },
@@ -5360,40 +4886,11 @@ export const FIG = {
       });
       return svg(860, 320, o);
     } },
-  umlRequisitosMapa: { legenda: 'Uma única frase do cliente quase sempre mistura Requisito Funcional (o que faz), Requisito Não Funcional (desempenho/segurança) e Regra de Negócio (política da empresa).',
-    svg: () => {
-      const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
-      let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'SEPARANDO UM PEDIDO REAL DO CLIENTE EM RF, RNF E REGRA DE NEGÓCIO', 'b2', 'middle');
-      o += sombra(20, 44, 820, 56, 8);
-      o += `<rect x="20" y="44" width="820" height="56" rx="8" fill="#ffffff" stroke="${BORDA}" stroke-width="1.6"/>`;
-      o += t(430, 68, 'Pedido do cliente: "Quero emitir boleto rápido em até 2 segundos, mas clientes bloqueados não podem comprar."', 'b2', 'middle');
-      o += t(430, 88, 'Como o analista quebra essa frase antes de abrir o editor de código:', 'mini', 'middle');
-      const cols = [
-        { x: 20, cor: IND, bg: '#eef2ff', tit: 'RF (Funcional)', pergunta: 'O QUE o sistema faz?', ex1: '"O sistema deve gerar', ex2: 'boleto bancário para o pedido."', rod: 'Vira tela, rota API e caso de uso.' },
-        { x: 300, cor: TEAL, bg: '#ecfdf5', tit: 'RNF (Não Funcional)', pergunta: 'QUÃO rápido / seguro?', ex1: '"A geração deve responder', ex2: 'em até 2 segundos (99,9% SLA)."', rod: 'Define arquitetura, cache e nuvem.' },
-        { x: 580, cor: AMB, bg: '#fffbeb', tit: 'RN (Regra de Negócio)', pergunta: 'QUAL política da empresa?', ex1: '"Cliente com título vencido', ex2: 'há 15 dias fica bloqueado."', rod: 'Muda quando a diretoria decide.' }
-      ];
-      cols.forEach(c => {
-        o += p(`M${c.x + 130} 102 V124`, 'none', c.cor, 2.2) + p(`M${c.x + 125} 118 L${c.x + 130} 126 L${c.x + 135} 118`, 'none', c.cor, 2);
-        o += sombra(c.x, 128, 260, 168, 8);
-        o += `<rect x="${c.x}" y="128" width="260" height="168" rx="8" fill="${c.bg}" stroke="${c.cor}" stroke-width="1.7"/>`;
-        o += `<rect x="${c.x}" y="128" width="260" height="28" rx="8" fill="${c.cor}"/>`;
-        o += `<rect x="${c.x + 1}" y="146" width="258" height="10" fill="${c.cor}"/>`;
-        o += t(c.x + 130, 146, c.tit, 'b2 claro', 'middle');
-        o += t(c.x + 130, 178, c.pergunta, 'b2', 'middle');
-        o += `<rect x="${c.x + 14}" y="192" width="232" height="52" rx="6" fill="#ffffff" stroke="${c.cor}" stroke-width="1.2"/>`;
-        o += t(c.x + 130, 214, c.ex1, 'mini', 'middle');
-        o += t(c.x + 130, 232, c.ex2, 'mini', 'middle');
-        o += t(c.x + 130, 274, c.rod, 'mini', 'middle');
-      });
-      return svg(860, 320, o);
-    } },
   cloudDockerfileFluxo: { legenda: 'O Dockerfile é a receita que gera a Imagem; o docker-compose.yml sobe API e Banco juntos na mesma rede interna lendo senhas do arquivo .env (que nunca vai para o Git).',
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'DO DOCKERFILE AO DOCKER COMPOSE COM .ENV FORA DO GIT', 'b2', 'middle');
+      o += t(430, 26, 'Do Dockerfile ao Docker Compose com .env fora do Git', 'b2', 'middle');
       // 1. Dockerfile
       o += sombra(20, 48, 196, 240, 8);
       o += `<rect x="20" y="48" width="196" height="240" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.7"/>`;
@@ -5443,7 +4940,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'INVERSÃO DE DEPENDÊNCIA (D): PRODUÇÃO VS TESTE UNITÁRIO EM 1 MS', 'b2', 'middle');
+      o += t(430, 26, 'Inversão de dependência (D): produção vs teste unitário em 1 ms', 'b2', 'middle');
       // Esquerda: PedidoService + Interface
       o += sombra(24, 72, 246, 174, 8);
       o += `<rect x="24" y="72" width="246" height="174" rx="8" fill="#ffffff" stroke="${IND}" stroke-width="1.8"/>`;
@@ -5478,7 +4975,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'COMO LER UM DIAGRAMA DE BANCO DE DADOS (DER / PÉ DE GALINHA)', 'b2', 'middle');
+      o += t(430, 26, 'Como ler um diagrama de banco de dados (DER / pé de galinha)', 'b2', 'middle');
 
       // Painel Esquerdo: Os 4 símbolos nas pontas
       o += sombra(20, 44, 344, 254, 8);
@@ -5550,7 +5047,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', RED = '#dc2626', AMB = '#d97706';
       let o = r(6, 6, 848, 308, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'OWASP BÁSICO: AS 3 FALHAS MAIS COMUNS EM SISTEMAS E COMO BLINDAR', 'b2', 'middle');
+      o += t(430, 26, 'OWASP básico: as 3 falhas mais comuns em sistemas e como blindar', 'b2', 'middle');
       const cards = [
         {
           x: 20, cor: RED, bg: '#fef2f2', tit: '1. SQL Injection',
@@ -5599,7 +5096,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706';
       let o = r(6, 6, 848, 258, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'WINDOWS (LETRAS POR DISCO) VS LINUX (ÁRVORE ÚNICA /)', 'b2', 'middle');
+      o += t(430, 26, 'Windows (letras por disco) vs Linux (árvore única /)', 'b2', 'middle');
 
       // Lado esquerdo: Windows
       o += sombra(24, 44, 386, 200, 8);
@@ -5860,7 +5357,7 @@ export const FIG = {
     svg: () => {
       const BORDA = '#1e1b2e', IND = '#4f46e5', TEAL = '#0f766e', AMB = '#d97706', RED = '#dc2626', ROX2 = '#7c3aed';
       let o = r(6, 6, 848, 328, '#fcfaf5', 10, 1.5);
-      o += t(430, 26, 'A ÁRVORE DE PASTAS DO LINUX (/): ONDE FICA CADA COISA', 'b2', 'middle');
+      o += t(430, 26, 'A árvore de pastas do Linux (/): onde fica cada coisa', 'b2', 'middle');
 
       // Raiz / no topo centro
       o += sombra(355, 40, 150, 34, 8);
@@ -6104,7 +5601,7 @@ export const FIG = {
     } },
   firewallZonas: { legenda: 'Arquitetura por zonas de um firewall corporativo: a internet (WAN) entra filtrada, servidores públicos ficam isolados na DMZ, a rede interna (LAN) fica protegida e visitantes saem direto para fora sem enxergar a empresa.',
     svg: () => {
-      let o = t(430, 22, 'ZONAS DE SEGURANÇA DE UM FIREWALL CORPORATIVO', 'b2', 'middle');
+      let o = t(430, 22, 'Zonas de segurança de um firewall corporativo', 'b2', 'middle');
       // WAN
       o += corpo(18, 86, 140, 124, '#23263a', 8);
       o += t(88, 114, 'ZONA WAN', 'b claro', 'middle');
@@ -6115,10 +5612,10 @@ export const FIG = {
       o += seta(162, 148, 228, 148, 0);
       // Firewall central
       o += corpo(232, 46, 236, 210, '#fff3c9', 8);
-      o += r(244, 56, 212, 26, '#23263a', 5, 1.2) + t(350, 73, 'FIREWALL (STATEFUL / NGFW)', 'mini claro', 'middle');
+      o += r(244, 56, 212, 26, '#23263a', 5, 1.2) + t(350, 73, 'Firewall (stateful / NGFW)', 'mini claro', 'middle');
       o += t(252, 102, 'Prancheta de regras (topo -> base):', 'mini');
       o += r(246, 110, 208, 24, '#e7f5ea', 4, 1.2) + t(254, 126, '1. LAN -> Internet (443, 53)   ALLOW', 'mini');
-      o += r(246, 139, 208, 24, '#e7f5ea', 4, 1.2) + t(254, 155, '2. WAN -> DMZ (443 Web)       ALLOW', 'mini');
+      o += r(246, 139, 208, 24, '#e7f5ea', 4, 1.2) + t(254, 155, '2. WAN -> DMZ (443 Web)       allow', 'mini');
       o += r(246, 168, 208, 24, '#fdf0ee', 4, 1.2) + t(254, 184, '3. Visitantes -> LAN          DENY', 'mini');
       o += r(246, 197, 208, 24, '#23263a', 4, 1.2) + t(254, 213, '*. Default Deny (resto)       BLOCK', 'mini claro');
       o += t(350, 243, 'NAT + VPN + IPS + Logs em tempo real', 'mini', 'middle');
@@ -6138,7 +5635,7 @@ export const FIG = {
       o += t(562, 171, 'Acesso interno controlado; internet via NAT', 'mini');
       // Visitantes
       o += corpo(548, 198, 294, 64, '#f3f0fb', 7);
-      o += t(562, 220, 'ZONA GUEST / VISITANTES (VLAN 30)', 'b2');
+      o += t(562, 220, 'Zona guest / visitantes (VLAN 30)', 'b2');
       o += t(562, 236, 'Saída apenas para a internet (portas 80/443/53)', 'mini');
       o += t(562, 250, 'Bloqueio total contra IPs privados (RFC 1918)', 'mini');
       // Rodape
@@ -6147,26 +5644,26 @@ export const FIG = {
     } },
   firewallStateful: { legenda: 'Inspeção Stateful na prática: quando um PC interno abre um site, o firewall registra a sessão na tabela de estados e deixa a resposta voltar. Já uma tentativa externa para a porta 3389 (RDP) não tem sessão aberta e é descartada.',
     svg: () => {
-      let o = t(430, 22, 'FIREWALL STATEFUL: COMO ELE SABE O QUE DEIXAR VOLTAR', 'b2', 'middle');
+      let o = t(430, 22, 'Firewall stateful: como ele sabe o que deixar voltar', 'b2', 'middle');
       // Cenario 1: Trafego legitimo (cima)
       o += r(18, 38, 824, 114, '#edf7ef', 8, 1.5);
-      o += t(32, 58, '1. CONEXÃO INICIADA DE DENTRO (PERMITIDA + RESPOSTA AUTOMÁTICA)', 'b2');
+      o += t(32, 58, '1. Conexão iniciada de dentro (permitida + resposta automática)', 'b2');
       o += corpo(34, 72, 150, 62, B, 6) + t(109, 98, 'PC Interno', 'b2', 'middle') + t(109, 116, '10.10.10.25:51420', 'mini', 'middle');
       o += seta(188, 92, 294, 92, 0) + t(241, 84, 'HTTPS :443', 'mini', 'middle');
       o += seta(294, 118, 188, 118, 0) + t(241, 134, 'Resposta OK', 'mini', 'middle');
       o += corpo(298, 68, 256, 70, '#fff3c9', 6);
-      o += t(426, 86, 'TABELA DE ESTADOS (STATE TABLE)', 'mini', 'middle');
+      o += t(426, 86, 'Tabela de estados (state table)', 'mini', 'middle');
       o += r(310, 94, 232, 34, B, 4, 1) + t(426, 108, '10.10.10.25:51420 -> 142.250.x.x:443', 'mini', 'middle') + t(426, 122, 'Estado: ESTABLISHED (volta liberada)', 'mini', 'middle');
       o += seta(558, 92, 668, 92, 0);
       o += seta(668, 118, 558, 118, 0);
       o += corpo(672, 72, 150, 62, '#23263a', 6) + t(747, 98, 'Site HTTPS', 'b claro', 'middle') + t(747, 116, '142.250.x.x:443', 'mini claro', 'middle');
       // Cenario 2: Ataque externo (baixo)
       o += r(18, 166, 824, 114, '#fdf0ee', 8, 1.5);
-      o += t(32, 186, '2. TENTATIVA INICIADA DE FORA SEM REGRA (BLOQUEADA NO DEFAULT DENY)', 'b2');
+      o += t(32, 186, '2. Tentativa iniciada de fora sem regra (bloqueada no default deny)', 'b2');
       o += corpo(34, 200, 150, 62, '#23263a', 6) + t(109, 226, 'Bot na Internet', 'b claro', 'middle') + t(109, 244, 'varredura porta 3389', 'mini claro', 'middle');
       o += seta(188, 231, 294, 231, 0) + t(241, 222, 'SYN -> RDP :3389', 'mini', 'middle');
       o += corpo(298, 196, 256, 70, '#fff3c9', 6);
-      o += t(426, 215, 'CONFERE TABELA + REGRAS', 'mini', 'middle');
+      o += t(426, 215, 'Confere tabela + regras', 'mini', 'middle');
       o += t(426, 232, 'Não existe sessão aberta nem regra WAN->LAN', 'mini', 'middle');
       o += t(426, 249, 'Ação: DROP silencioso + grava log de alerta', 'mini', 'middle');
       o += xis(590, 231, 13);
@@ -6175,16 +5672,16 @@ export const FIG = {
     } },
   vpnTunel: { legenda: 'Como a VPN protege o acesso remoto e entre filiais: o tráfego viaja encapsulado e criptografado sobre a internet pública. No Split Tunnel, só o tráfego da empresa passa pelo túnel; no Full Tunnel, 100% da navegação passa pelo firewall.',
     svg: () => {
-      let o = t(430, 22, 'VPN NA PRÁTICA: TÚNEL CRIPTOGRAFADO, CLIENT-TO-SITE E SITE-TO-SITE', 'b2', 'middle');
+      let o = t(430, 22, 'VPN na prática: túnel criptografado, client-to-site e site-to-site', 'b2', 'middle');
       // Bloco superior: Client-to-Site
       o += r(18, 36, 824, 126, '#f8f6ff', 8, 1.5);
-      o += t(32, 56, '1. CLIENT-TO-SITE (HOME OFFICE / VIAGEM -> EMPRESA)', 'b2');
+      o += t(32, 56, '1. Client-to-site (home office / viagem -> empresa)', 'b2');
       o += corpo(34, 70, 146, 76, B, 6) + t(107, 94, 'Notebook remoto', 'b2', 'middle') + t(107, 111, 'WireGuard / OpenVPN', 'mini', 'middle') + t(107, 127, 'IP VPN: 10.8.0.12', 'mini', 'middle');
       // Tunel criptografado sobre internet
       o += r(202, 70, 304, 76, '#23263a', 10, 2);
-      o += t(354, 88, 'INTERNET PÚBLICA (WI-FI / OPERADORA)', 'mini claro', 'middle');
+      o += t(354, 88, 'Internet pública (Wi-Fi / operadora)', 'mini claro', 'middle');
       o += r(216, 98, 276, 36, '#3f9b5a', 18, 1.6);
-      o += t(354, 114, 'TÚNEL CRIPTOGRAFADO (AES-256 / ChaCha20)', 'mini claro', 'middle');
+      o += t(354, 114, 'Túnel criptografado (AES-256 / ChaCha20)', 'mini claro', 'middle');
       o += t(354, 127, 'Quem espiona só vê pacotes cifrados', 'mini claro', 'middle');
       o += seta(182, 114, 200, 114, 0) + seta(508, 114, 526, 114, 0);
       o += corpo(530, 70, 128, 76, '#fff3c9', 6) + t(594, 98, 'Firewall', 'b2', 'middle') + t(594, 114, 'Valida chave', 'mini', 'middle') + t(594, 128, '+ usuário + MFA', 'mini', 'middle');
@@ -6192,7 +5689,7 @@ export const FIG = {
       o += corpo(690, 70, 136, 76, '#e8f1fb', 6) + t(758, 96, 'Rede Interna', 'b2', 'middle') + t(758, 113, 'AD, Pastas SMB,', 'mini', 'middle') + t(758, 128, 'ERP e RDP 3389', 'mini', 'middle');
       // Bloco inferior esquerdo: Site-to-Site
       o += r(18, 176, 404, 118, '#edf7ef', 8, 1.5);
-      o += t(32, 196, '2. SITE-TO-SITE (MATRIZ <-> FILIAL 24/7)', 'b2');
+      o += t(32, 196, '2. Site-to-site (matriz <-> filial 24/7)', 'b2');
       o += corpo(34, 212, 112, 64, '#fff3c9', 6) + t(90, 236, 'FW Matriz', 'b2', 'middle') + t(90, 253, '10.10.0.0/16', 'mini', 'middle');
       o += r(160, 228, 120, 32, '#3f9b5a', 16, 1.5) + t(220, 248, 'IPsec / WireGuard', 'mini claro', 'middle');
       o += l(146, 244, 160, 244, INK, 2) + l(280, 244, 294, 244, INK, 2);
@@ -6200,7 +5697,7 @@ export const FIG = {
       o += t(220, 286, 'Transparente: usuários não abrem app de VPN', 'mini', 'middle');
       // Bloco inferior direito: Split vs Full Tunnel
       o += r(438, 176, 404, 118, '#fff9e6', 8, 1.5);
-      o += t(452, 196, '3. SPLIT TUNNEL VS FULL TUNNEL', 'b2');
+      o += t(452, 196, '3. Split tunnel vs full tunnel', 'b2');
       o += r(452, 208, 184, 72, B, 6, 1.2);
       o += t(544, 226, 'Split Tunnel', 'b2', 'middle');
       o += t(544, 243, 'Só IPs da empresa na VPN', 'mini', 'middle');
@@ -6215,7 +5712,7 @@ export const FIG = {
     } },
   githubAnatomia: { legenda: 'Mapa de uma página real de repositório no GitHub: abas no topo, botão verde Code para clonar ou baixar ZIP, lista de arquivos com README.md embaixo e coluna direita com Releases (onde ficam instaladores prontos).',
     svg: () => {
-      let o = t(430, 20, 'ANATOMIA DE UM REPOSITÓRIO NO GITHUB', 'b2', 'middle');
+      let o = t(430, 20, 'Anatomia de um repositório no GitHub', 'b2', 'middle');
       // Moldura da janela do GitHub
       o += corpo(18, 32, 824, 264, '#ffffff', 8);
       // Topo escuro do GitHub
@@ -6259,7 +5756,7 @@ export const FIG = {
     } },
   githubInstalarFluxo: { legenda: 'Roteiro prático quando você abre um repositório no GitHub e não sabe como instalar ou rodar o programa: comece por Releases, depois leia o README e identifique o arquivo de receita na pasta.',
     svg: () => {
-      let o = t(430, 20, 'ENTREI NUM REPOSITÓRIO NO GITHUB: COMO INSTALAR OU RODAR?', 'b2', 'middle');
+      let o = t(430, 20, 'Entrei num repositório no GitHub: como instalar ou rodar?', 'b2', 'middle');
       // Passo 1
       o += corpo(18, 44, 184, 96, '#fff3c9', 7);
       o += t(110, 66, '1. Olhe "Releases"', 'b2', 'middle');
@@ -6289,7 +5786,7 @@ export const FIG = {
       o += t(763, 120, 'e inicie o comando', 'mini', 'middle');
       // Faixa inferior: Pistas dos arquivos
       o += r(18, 160, 824, 114, '#f8fafc', 8, 1.4);
-      o += t(430, 180, 'PISTAS NA PASTA: QUAL ARQUIVO DIZ COMO O PROJETO RODA?', 'b2', 'middle');
+      o += t(430, 180, 'Pistas na pasta: qual arquivo diz como o projeto roda?', 'b2', 'middle');
       o += r(32, 194, 188, 66, B, 6, 1.2) + t(126, 214, 'package.json', 'b2', 'middle') + t(126, 232, 'Projeto Node.js / JS', 'mini', 'middle') + t(126, 248, 'npm install && npm run dev', 'mini', 'middle');
       o += r(234, 194, 188, 66, B, 6, 1.2) + t(328, 214, 'requirements.txt', 'b2', 'middle') + t(328, 232, 'Projeto Python', 'mini', 'middle') + t(328, 248, 'pip install -r requirements.txt', 'mini', 'middle');
       o += r(436, 194, 188, 66, B, 6, 1.2) + t(530, 214, 'docker-compose.yml', 'b2', 'middle') + t(530, 232, 'Container Docker', 'mini', 'middle') + t(530, 248, 'docker compose up -d', 'mini', 'middle');
@@ -6298,7 +5795,7 @@ export const FIG = {
     } },
   githubDeployFluxo: { legenda: 'Como funciona o deploy a partir do GitHub: você envia o código com git push, o GitHub Pages ou a Vercel/Netlify faz o build automático e publica o site num link HTTPS público.',
     svg: () => {
-      let o = t(430, 20, 'DO SEU COMPUTADOR ATÉ O SITE NO AR (DEPLOY COM GITHUB)', 'b2', 'middle');
+      let o = t(430, 20, 'Do seu computador até o site no ar (deploy com GitHub)', 'b2', 'middle');
       // 4 blocos horizontais
       o += corpo(18, 46, 178, 102, '#eef2ff', 7);
       o += t(107, 70, '1. Seu Computador', 'b2', 'middle');
@@ -6333,7 +5830,7 @@ export const FIG = {
     } },
   githubReadmeEstrutura: { legenda: 'Os 6 blocos de um README.md bem organizado para projetos e o truque do repositório com o mesmo nome do seu usuário para personalizar o perfil no GitHub.',
     svg: () => {
-      let o = t(430, 20, 'COMO ORGANIZAR UM README.MD PROFISSIONAL (PROJETO E PERFIL)', 'b2', 'middle');
+      let o = t(430, 20, 'Como organizar um README.md profissional (projeto e perfil)', 'b2', 'middle');
       // Esquerda: README de Projeto
       o += corpo(18, 36, 488, 250, '#ffffff', 8);
       o += r(18, 36, 488, 28, '#23263a', 8, 1.4) + `<rect x="19" y="52" width="486" height="12" fill="#23263a"/>`;
@@ -6347,14 +5844,14 @@ export const FIG = {
 
       // Direita: README de Perfil + Ferramentas
       o += corpo(524, 36, 318, 128, '#fff9e6', 8);
-      o += t(540, 58, 'TRUQUE DO README DE PERFIL', 'b2');
+      o += t(540, 58, 'Truque do README de perfil', 'b2');
       o += t(540, 78, 'Crie um repositório público com o', 'mini');
       o += t(540, 93, 'MESMO NOME do seu usuário:', 'mini');
       o += r(540, 104, 286, 24, '#23263a', 5, 1) + t(683, 120, 'github.com/joao/joao/README.md', 'mini claro', 'middle');
       o += t(540, 148, 'Ele aparece no topo do seu perfil como vitrine!', 'mini');
 
       o += corpo(524, 178, 318, 108, '#eef2ff', 8);
-      o += t(540, 200, 'FERRAMENTAS QUE AJUDAM', 'b2');
+      o += t(540, 200, 'Ferramentas que ajudam', 'b2');
       o += t(540, 219, 'readme.so -> monta blocos prontos no navegador', 'mini');
       o += t(540, 236, 'shields.io -> badges de versão, licença e stack', 'mini');
       o += t(540, 253, 'skillicons.dev -> ícones limpos de tecnologias', 'mini');
@@ -6363,7 +5860,7 @@ export const FIG = {
     } },
   githubPrFluxo: { legenda: 'Ciclo completo de um Pull Request em equipe: você trabalha em uma branch separada, envia para o GitHub, abre o PR para revisão de código (Code Review), faz ajustes se precisar e só então faz o Merge na main.',
     svg: () => {
-      let o = t(430, 20, 'COMO FUNCIONA UM PULL REQUEST (PR) NA PRÁTICA', 'b2', 'middle');
+      let o = t(430, 20, 'Como funciona um pull request (PR) na prática', 'b2', 'middle');
       // 5 etapas
       const passos = [
         { x: 18, cor: '#eef2ff', n: '1. Branch', l1: 'git switch -c', l2: 'feat/nova-tela', l3: 'Sai da main' },
@@ -6825,6 +6322,8 @@ Object.assign(VAR, {
 for (const id of ['cabo', 'switch', 'rack']) peca(id).variacoes = VAR[id];
 
 
+Object.assign(FIG, FIG_UML, FIG_EXTRA);
+
 // ---------- montagem na página ----------
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 export function montarIlustracoes(raiz = document) {
@@ -6833,6 +6332,7 @@ export function montarIlustracoes(raiz = document) {
     if (!f) continue;
     el.classList.add('il');
     el.innerHTML = f.svg() + `<figcaption>${esc(f.legenda || f.nome)}</figcaption>`;
+    if (!el.firstElementChild.classList.contains('uml')) ajustarTexto(el.firstElementChild);
   }
   for (const el of raiz.querySelectorAll('[data-passos]')) {
     const lista = PASSOS[el.dataset.passos]; if (!lista) continue;

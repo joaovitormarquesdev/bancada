@@ -1863,6 +1863,62 @@ const QUIZZES = {
       explicacao: 'docker logs -f api lê a saída padrão (stdout/stderr) do contêiner em tempo real, mostrando exatamente por que a aplicação falhou antes de voltar para a imagem anterior.',
     },
   ],
+  'uml-visao': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'O time escolheu um diagrama para cada dúvida. Uma escolha não responde à pergunta. Qual?',
+      tela: 'painel',
+      tituloTela: 'Plano de documentação',
+      linhas: [
+        { rotulo: 'Que porta abrir no firewall?', texto: 'Diagrama de implantação' },
+        { rotulo: 'Em que ordem a API chama o gateway e o banco?', texto: 'Diagrama de classes', correto: true },
+        { rotulo: 'Dá para cancelar depois que saiu para entrega?', texto: 'Diagrama de estados' },
+        { rotulo: 'Quais tabelas o banco vai ter?', texto: 'Diagrama de classes' },
+      ],
+      explicacao: 'Classes mostra o que existe, sem ordem. Quem mostra ordem de chamadas é o diagrama de sequência.',
+    },
+  ],
+  'uml-atividades': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'A entrega está saindo sem a bebida. Qual linha do processo causa isso?',
+      tela: 'painel',
+      tituloTela: 'Processo da cozinha',
+      linhas: [
+        { rotulo: 'Passo 1', texto: 'Losango: pago? Se não, cancelar' },
+        { rotulo: 'Passo 2', texto: 'Barra abre: assar pizza e separar bebida' },
+        { rotulo: 'Passo 3', texto: 'Assar pizza segue direto para entregar', correto: true },
+        { rotulo: 'Passo 4', texto: 'Separar bebida chega na segunda barra' },
+      ],
+      explicacao: 'O caminho da pizza pulou a segunda barra. Sem as duas chegando nela, nada garante que a bebida ficou pronta.',
+    },
+  ],
+  'uml-arquitetura': [
+    {
+      tipo: 'ache-erro',
+      pergunta: 'Você compara o docker-compose com o diagrama de implantação. Qual linha abriu uma porta que o desenho não tem?',
+      tela: 'terminal',
+      tituloTela: 'docker-compose.yml',
+      linhas: [
+        { texto: 'nginx: ports: ["443:443"]' },
+        { texto: 'api: expose: ["3000"]' },
+        { texto: 'db: ports: ["5432:5432"]', correto: true },
+        { texto: 'db: volumes: ["dados:/var/lib/postgresql/data"]' },
+      ],
+      explicacao: 'ports publica no servidor inteiro. No desenho, só a API chega ao banco, e pela rede interna. expose apenas documenta a porta, sem publicar.',
+    },
+  ],
+  'uml-texto': [
+    {
+      tipo: 'montar-cmd',
+      pergunta: 'Monte a linha Mermaid em que o gateway avisa a API sem ninguém esperar:',
+      prompt: 'mermaid>',
+      sequencia: ['GW', '-)', 'API', ': pagamento confirmado'],
+      extras: ['->>', '-->>', 'participant'],
+      saida: 'GW-)API: pagamento confirmado',
+      explicacao: 'O -) é a seta assíncrona. ->> espera resposta e -->> é a própria resposta.',
+    },
+  ],
   'uml-requisitos': [
     {
       tipo: 'ache-erro',
